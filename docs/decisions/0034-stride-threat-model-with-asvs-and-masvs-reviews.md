@@ -1,11 +1,11 @@
 # DR-0034: STRIDE Threat Model, with ASVS and MASVS Reviews
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
 
-The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock, as recorded in DR-0011. No `.env` file with secret values exists in any worktree. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address, as recorded in DR-0021. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. @fastify/rate-limit is in the technology stack.
+The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock, as recorded in DR-0011. No `.env` file with secret values exists in any worktree. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address, as recorded in DR-0021. The refresh tokens are encrypted with `TOKEN_ENCRYPTION_KEY`, as recorded in DR-0029. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. @fastify/rate-limit is in the technology stack.
 
 OWASP's threat modeling method answers four questions: what is being built, what can go wrong, what is done about it, and whether that was good enough. STRIDE is a list of six threat types used as prompts:
 
@@ -48,9 +48,16 @@ Threat model:
 Security review:
 
 * A security review runs before the paid hosted version takes other people's data.
-* ASVS serves as the checklist for the Fastify server and the web build.
+* The developer runs the review with Claude Code's security-review skill and the ASVS and MASVS checklists.
+* ASVS Level 2 serves as the checklist for the Fastify server and the web build.
 * MASVS serves as the checklist for the Android and iOS apps.
 * Each OpenSpec change that touches authentication, sync, or Google tokens includes a short security review.
+
+Device data:
+
+* The SQLite database has no app-level encryption on phones or on web.
+* The device's built-in disk encryption protects the file.
+* App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app holds the key.
 
 Example: the change that adds the Google push address adds a "fake push notification" row to the threat model. The row records that the server checks the `X-Goog-Channel-Token` header.
 
@@ -73,21 +80,14 @@ MASVS as the only method, rejected:
 ## Consequences
 
 * STRIDE produces a list of threats, not a list of tests to pass.
-* Whether the offline SQLite file is encrypted is open.
-* Encrypting Google refresh tokens in the database is an option, not a decision.
+* A MASVS review flags the unencrypted SQLite file as sensitive data stored unencrypted in private storage.
+* A copied database file, such as one read on a rooted phone, shows the schedule.
 
 ## Assumptions
 
 * A security review before the paid hosted version takes other people's data catches security problems early enough. Not found in official sources as of 2026-11-28.
 * A short security review in each OpenSpec change that touches authentication, sync, or Google tokens catches security problems in those changes. Not found in official sources as of 2026-11-28.
 * The threats listed for Run My Day without a source are real threats to the app. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-1. Is the offline SQLite database encrypted on phones? Example: a stolen unlocked phone shows tomorrow's appointments.
-2. Are Google refresh tokens encrypted in PostgreSQL? Example: a database backup leaks, and the tokens in it cannot be used without a separate key.
-3. Which ASVS level is used for the review before the hosted version? Example: the Fastify server is checked against one ASVS level before the hosted version takes other people's data.
-4. Who runs the security review? Example: you with Claude's security-review skill, or an outside reviewer before launch.
 
 ## Sources
 

@@ -12,7 +12,6 @@ CI/CD and release:
 
 Security:
 
-- [ ] Threat model and security review
 
 Remaining technology records:
 
