@@ -1,6 +1,6 @@
 # DR-0030: GitHub Actions Pull Request, Nightly, and Release Workflows
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -20,7 +20,7 @@ Facts from earlier decisions:
 * The technology stack lists ESLint, Knip, Prettier, commitlint, actionlint, Betterleaks, and Renovate.
 * Secrets come from Doppler, as recorded in DR-0011.
 
-Betterleaks ships no GitHub Action. It runs as a CLI or as the Docker image `ghcr.io/betterleaks/betterleaks:v2`.
+Betterleaks ships no GitHub Action. It runs as a CLI or as a Docker image.
 
 Example: a pull request changes the "Morning" routine screen. The fast checks run on the pull request. Playwright and Maestro test the change that night on `main`.
 
@@ -29,16 +29,22 @@ Example: a pull request changes the "Morning" routine screen. The fast checks ru
 Workflows:
 
 * A pull request workflow runs the fast checks on each pull request.
-* A scheduled workflow runs Playwright and Maestro each night.
-* A release workflow runs the same slow checks before a release, started by hand through `workflow_dispatch`.
+* A scheduled workflow runs Playwright and Maestro each night at 08:00 UTC, 03:00 US Eastern time.
+* The same workflow can also be started by hand from GitHub Actions through `workflow_dispatch`, at any time.
+* When a scheduled run fails, the workflow opens a GitHub issue with `gh issue create`, with a link to the run. The workflow has the `issues: write` permission. GitHub also emails the failure.
+* A release workflow runs the same slow checks before a release. It starts when release-please opens or updates its release pull request. Merging the release pull request creates the release.
+* The release pull request also carries the SemVer version and the other release versioning steps, as recorded in DR-0031.
 * The pull request workflow skips the code jobs at the job level when only `docs/` or `openspec/` files change. The workflow itself always starts.
 
 Pull request checks:
 
 * ESLint, `tsc` type check, Prettier check, Knip, Vitest, and Jest.
+* The server's boundary tests run in their own job, against a `postgres:18` service container.
+* The boundary test job runs only when the pull request changes database code: the Drizzle schema, a migration, a repository, or the boundary tests themselves. Otherwise the job is skipped at the job level, and the required check passes.
+* The other Vitest unit tests run on every pull request that changes code.
 * actionlint checks the workflow files.
 * commitlint checks every commit in the pull request.
-* Betterleaks scans for secrets. The job runs the Betterleaks CLI or the Docker image `ghcr.io/betterleaks/betterleaks:v2`.
+* Betterleaks scans for secrets. The job runs the Betterleaks version pinned in DR-0047.
 * `actions/setup-node` caches the package manager's download folder.
 
 Required status checks on `main`:
@@ -82,13 +88,22 @@ Everything on each pull request, rejected:
 * The cache limit is 10 GB for each repository. Entries unused for 7 days are deleted.
 * Betterleaks v2 is still in development. Until the first stable v2 release, package managers and the Docker `latest` tag may still provide v1.
 
-## Open Questions
-
-1. When does the scheduled run start? Example: every night at 03:00 UTC, so failures are visible each morning.
-2. Does a failed nightly run open a GitHub issue automatically, or only send the usual email? Example: a Maestro failure on the iOS simulator opens an issue on the board.
-3. Does the Vitest boundary test against Postgres run on each pull request in a Postgres service container? Example: the routine endpoint tests start a `postgres` service in the job.
-
 ## Sources
+
+### [Using GitHub CLI in workflows](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-github-cli-in-workflows)
+
+Retrieved 2026-11-28.
+
+- Fact: GitHub CLI is preinstalled on GitHub-hosted runners, and a workflow can open an issue with it.
+  > "GitHub CLI is preinstalled on all GitHub-hosted runners."
+  > "gh issue create --title \"Issue report\" --body \"$NUM_OPEN_ISSUES issues remaining\" --repo $GITHUB_REPOSITORY"
+
+### [Automatic token authentication](https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication)
+
+Retrieved 2026-11-28.
+
+- Fact: Creating an issue needs the `issues: write` permission.
+  > "issues: write"
 
 ### [Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 

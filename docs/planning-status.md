@@ -9,7 +9,6 @@ Hosting and operations:
 
 CI/CD and release:
 
-- [ ] GitHub Actions pipeline: checks on each pull request, on a schedule, and before a release
 - [ ] Releases: how a version is cut and numbered
 - [ ] App distribution: Expo Build, Expo Submit, TestFlight, Play internal testing, and Expo over-the-air updates
 
