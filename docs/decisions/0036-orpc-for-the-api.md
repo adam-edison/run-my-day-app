@@ -1,6 +1,6 @@
 # DR-0036: oRPC for the API
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -39,11 +39,10 @@ tRPC, rejected:
 * oRPC's comparison page lists no contract-first support in tRPC.
 * oRPC's comparison page lists only partial OpenAPI support in tRPC.
 
-ts-rest, not chosen:
+ts-rest, rejected:
 
 * ts-rest is no longer maintained. It has no planned releases, bug fixes, or security updates.
 * ts-rest defines a contract first.
-* ts-rest supports Fastify and any validation library with Standard Schema support.
 
 ## Rationale
 
@@ -53,10 +52,6 @@ ts-rest, not chosen:
 ## Consequences
 
 * An oRPC stream ends when its handler returns. EventSource clients then try to reconnect. A push handler that returns early causes repeated reconnects.
-
-## Open Questions
-
-1. Do you want to consider ts-rest in place of oRPC? Example: a fork of ts-rest takes over maintenance, and the sync contract moves to it.
 
 ## Sources
 
@@ -82,10 +77,6 @@ Retrieved 2026-11-28.
   > "There are no planned releases, bug fixes, security updates, or support."
 - Fact: ts-rest defines a contract first.
   > "Contract-First API"
-- Fact: ts-rest supports Fastify.
-  > "We support Nest, Next.js, Express, Fastify and more"
-- Fact: ts-rest supports any validation library with Standard Schema support.
-  > "We support any Typescript validation library that supports Standard Schema."
 
 ### [Comparison | oRPC](https://orpc.dev/docs/comparison)
 
