@@ -28,12 +28,13 @@ Example: the "Routines" milestone closes. Its `feat` commits must become a new v
 * The release pull request is merged by hand when a milestone closes. The developer decides when.
 * No release is cut until Run My Day is ready for the developer's own daily use.
 * The repository has one SemVer version for the app and the server.
-* The first release is `1.0.0`, tagged `v1.0.0`. It is the first version ready for daily use.
+* The alpha releases are `0.x`, starting at `0.1.0`, tagged `v0.1.0`. The alpha is the first version ready for the developer's daily use, installed through TestFlight and Play internal testing, as recorded in DR-0032.
+* The MVP is `1.0.0`, tagged `v1.0.0`. The MVP adds public store listings, as recorded in DR-0032.
 * The Expo `version` is set from the release version.
 * An over-the-air JavaScript fix goes through the release pull request as a PATCH release, such as `1.2.0` to `1.2.1`, before it is published through Expo Update.
 * Build numbers use Expo's `remote` version source with `autoIncrement` under the `production` build profile.
 
-Example: a `fix` commit for the "Stretch" task lands on `main`. The release pull request proposes `1.3.1`. Merging it tags `v1.3.1`, and the next production build gets a higher build number from Expo.
+Example: a `fix` commit for the "Stretch" task lands on `main`. The release pull request proposes `0.3.1`. Merging it tags `v0.3.1`, and the next production build gets a higher build number from Expo.
 
 ## Alternatives Considered
 

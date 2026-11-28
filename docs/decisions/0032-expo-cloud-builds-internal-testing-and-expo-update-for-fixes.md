@@ -49,6 +49,8 @@ Distribution:
 
 * Expo Submit sends iOS builds to TestFlight.
 * Expo Submit sends Android builds to the Google Play internal testing track.
+* The alpha stays in TestFlight and Play internal testing, for the developer's own use.
+* The MVP adds public listings on the App Store and Google Play. Users of local hosting and self-hosting get the phone app from the stores.
 
 Over-the-air updates:
 
@@ -91,8 +93,7 @@ No over-the-air updates, rejected:
 
 ## Open Questions
 
-1. Does the app go to public store listings, or stay in TestFlight and Play internal testing for now? Example: only the owner uses the MVP. Internal testing would be enough, and no store review would be needed for listings.
-2. Are the $99 Apple fee each year and the $25 Google fee accepted now, or after the MVP?
+1. Are the $99 Apple fee each year and the $25 Google fee accepted now, or after the MVP?
 
 ## Sources
 
