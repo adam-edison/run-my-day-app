@@ -5,7 +5,7 @@
 
 ## Context
 
-Better Auth is the authentication library. The server runs Fastify with oRPC, Drizzle, and PostgreSQL. Clients work offline. They store data in expo-sqlite and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token, as recorded in DR-0021. Run My Day is offered as local hosting, self-hosting, and a paid hosted version, as recorded in DR-0049. The alpha is for the developer's own use. The MVP adds public store listings, as recorded in DR-0032.
+Better Auth is the authentication library. The server runs Express with oRPC, Drizzle, and PostgreSQL. Clients work offline. They store data in expo-sqlite and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token, as recorded in DR-0021. Run My Day is offered as local hosting, self-hosting, and a paid hosted version, as recorded in DR-0049. The alpha is for the developer's own use. The MVP adds public store listings, as recorded in DR-0032.
 
 SSE (server-sent events) is the one-way push stream from the server to a device.
 

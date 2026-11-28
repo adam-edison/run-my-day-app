@@ -28,7 +28,7 @@ Example: the phone and the laptop both edit the Workout block's end time while o
 
 SQLite on the server, rejected:
 
-* SQLite does not fit more than one server instance. The shared store of @fastify/rate-limit plans for more than one instance.
+* SQLite does not fit more than one server instance. The shared store of express-rate-limit plans for more than one instance.
 * SQLite's docs advise a client/server database when many programs send SQL to one database over a network.
 * SQLite allows only one writer at a time.
 

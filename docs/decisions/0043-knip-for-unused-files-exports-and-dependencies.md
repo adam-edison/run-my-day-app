@@ -5,7 +5,7 @@
 
 ## Context
 
-The repository is a monorepo with an Expo client, a shared core package, and a Fastify server.
+The repository is a monorepo with an Expo client, a shared core package, and an Express server.
 
 Vitest tests the core package and the server, as recorded in DR-0006. Jest with jest-expo tests the display, as recorded in DR-0007.
 

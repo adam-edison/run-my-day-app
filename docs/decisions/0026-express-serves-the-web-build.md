@@ -1,4 +1,4 @@
-# DR-0026: Fastify Serves the Web Build
+# DR-0026: Express Serves the Web Build
 
 **Status:** Accepted  
 **Date:** 2026-11-28
@@ -23,15 +23,15 @@ Example: the laptop opens `https://home-mac.tailnet-name.ts.net/` and gets both 
 
 ## Decision
 
-* The Fastify server serves `dist` with `@fastify/static`, in local hosting, self-hosting, and the hosted version.
-* Fastify sets `Cross-Origin-Embedder-Policy: credentialless` on the files.
-* Fastify sets `Cross-Origin-Opener-Policy: same-origin` on the files.
+* The Express server serves `dist` with `express.static`, in local hosting, self-hosting, and the hosted version.
+* Express sets `Cross-Origin-Embedder-Policy: credentialless` on the files.
+* Express sets `Cross-Origin-Opener-Policy: same-origin` on the files.
 * The app and the API share one origin.
 * When a new service worker is waiting, the app shows an update bar with an update button.
 * The update button activates the waiting service worker, then reloads the page.
 * A new service worker never takes over without the user's action.
 
-Example: the laptop loads the "Morning" routine page from the Fastify server. The page calls the API on the same origin with no CORS setup.
+Example: the laptop loads the "Morning" routine page from the Express server. The page calls the API on the same origin with no CORS setup.
 
 ## Alternatives Considered
 
@@ -57,7 +57,7 @@ GitHub Pages, rejected:
 
 ## Rationale
 
-* `@fastify/static` can set custom headers on each file, such as COOP and COEP.
+* `express.static` can set custom headers on each file, such as COOP and COEP, through its `setHeaders` option.
 * One origin needs no CORS setup for API calls.
 * The app is reachable wherever the server is reachable, including inside a private tailnet.
 * A self-hoster deploys one thing.
@@ -66,7 +66,7 @@ GitHub Pages, rejected:
 
 ## Consequences
 
-* The Fastify process also serves static files. For one user the load is small.
+* The Express process also serves static files. For one user the load is small.
 * A cached `sw.js` does not delay an update. Chrome ignores caching headers when it checks for a new service worker script.
 * A CDN may be added to the hosted version later, if load times require it.
 * A tab left open keeps the old version until the user presses the update button.
@@ -121,14 +121,14 @@ Retrieved 2026-11-27.
 - Fact: Self-hosting is allowed.
   > "You can also self-host or use a third-party service."
 
-### [@fastify/static](https://github.com/fastify/fastify-static)
+### [express() | Express 5.x API Reference](https://expressjs.com/en/5x/api/express/)
 
-Retrieved 2026-11-27.
+Retrieved 2026-11-28.
 
-- Fact: The plugin serves static files.
-  > "Plugin for serving static files as fast as possible."
-- Fact: The plugin can set custom headers.
-  > "A function to set custom headers on the response."
+- Fact: `express.static` is built into Express and serves static files.
+  > "This is a built-in middleware function in Express. It serves static files and is based on serve-static."
+- Fact: The `setHeaders` option sets custom response headers.
+  > "For this option, specify a function to set custom response headers. Alterations to the headers must occur synchronously."
 
 ### [Headers | Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/)
 

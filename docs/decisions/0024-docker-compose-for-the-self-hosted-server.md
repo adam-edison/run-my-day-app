@@ -5,11 +5,11 @@
 
 ## Context
 
-One person can host Run My Day themselves. The Fastify server and the PostgreSQL database must run somewhere for that person.
+One person can host Run My Day themselves. The Express server and the PostgreSQL database must run somewhere for that person.
 
 Facts from earlier decisions:
 
-* The server is Fastify with oRPC and Drizzle, and stores data in PostgreSQL.
+* The server is Express with oRPC and Drizzle, and stores data in PostgreSQL.
 * The repository is public under the MIT license, as recorded in DR-0001. Anyone can run their own copy.
 * Each development worktree runs its own Postgres container through Docker Compose, as recorded in DR-0011.
 * Secrets come from Doppler through `doppler run`, checked by Varlock against `.env.schema`, as recorded in DR-0011.

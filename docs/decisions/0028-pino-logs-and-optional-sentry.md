@@ -9,10 +9,10 @@ The server writes a Pino log. Errors from the server and the apps can go to Sent
 
 Facts from earlier decisions:
 
-* The technology stack lists Pino for structured JSON logging on the server, with redaction and request-correlated logs through Fastify.
+* The technology stack lists Pino for structured JSON logging on the server, with redaction and request-correlated logs through pino-http.
 * The technology stack lists Sentry for error tracking on web, mobile, and backend.
 * The repository is public under the MIT license, as recorded in DR-0001.
-* Sync runs on the Fastify server through oRPC, with an outbox on each device, as recorded in DR-0017.
+* Sync runs on the Express server through oRPC, with an outbox on each device, as recorded in DR-0017.
 * The server renews each Google Calendar watch before it expires, and checks each calendar every 5 minutes as a backup, as recorded in DR-0021.
 * Every secret is an environment variable from Doppler or a local file, checked by Varlock, as recorded in DR-0011 and DR-0024.
 
@@ -30,7 +30,7 @@ Sentry:
 * No DSN is set by default. With no DSN, nothing is sent.
 * The project's own deployment sets the project's DSN.
 * A self-hoster may set the DSN of their own Sentry account.
-* Fastify uses the Sentry Node SDK.
+* Express uses the Sentry Node SDK.
 * The Expo app uses `@sentry/react-native`.
 
 Logging and redaction:
@@ -78,7 +78,7 @@ No Sentry, logs only, rejected:
 * Config in environment variables keeps credentials out of the public code.
 * OWASP lists session values, access tokens, passwords, and personal data as data to exclude from logs.
 * Sentry also scrubs data on its own servers. Advanced Data Scrubbing can redact more before data is saved.
-* The Node SDK instruments Fastify and skips errors with 3xx and 4xx status codes.
+* The Node SDK instruments Express and skips errors with 3xx and 4xx status codes.
 * `@sentry/react-native` uploads source maps during the release build.
 * Sentry's Expo SDK captures errors on phones and in browsers once `Sentry.init()` is called.
 * Every Sentry plan includes one cron monitor. That monitor covers the 5-minute backup calendar check.
@@ -146,16 +146,27 @@ Retrieved 2026-11-28.
 - Fact: `WARNING` means something unexpected happened while the software still works as expected.
   > "An indication that something unexpected happened, or indicative of some problem in the near future (e.g. ‘disk space low’). The software is still working as expected."
 
-### [Fastify | Sentry for Node.js](https://docs.sentry.io/platforms/javascript/guides/fastify/)
+### [Express | Sentry for Node.js](https://docs.sentry.io/platforms/javascript/guides/express/)
 
-Retrieved 2026-11-27.
+Retrieved 2026-11-28.
 
-- Fact: Fastify needs no separate Sentry SDK.
-  > "Fastify doesn't need its own Sentry SDK."
-- Fact: The runtime SDK instruments Fastify.
-  > "Set up Sentry for the runtime your app runs on, and the SDK instruments Fastify automatically."
+- Fact: Express needs no separate Sentry SDK.
+  > "Express doesn't need its own Sentry SDK."
+- Fact: The runtime SDK instruments Express.
+  > "the SDK instruments Express automatically"
+- Fact: The Express integration captures errors from routes and middleware.
+  > "`expressIntegration` captures errors from your routes and middleware"
 - Fact: Errors with 3xx and 4xx status codes are skipped.
-  > "Errors with a 3xx or 4xx status code are skipped."
+  > "Errors with a 3xx or 4xx status code are skipped, since they're usually expected redirects or client errors."
+
+### [pino-http](https://github.com/pinojs/pino-http)
+
+Retrieved 2026-11-28.
+
+- Fact: pino-http is an HTTP logger for Node.js.
+  > "High-speed HTTP logger for Node.js"
+- Fact: pino-http can generate a request ID for each request.
+  > "you can pass a function which gets used to generate a request id"
 
 ### [Expo | Sentry for React Native](https://docs.sentry.io/platforms/react-native/manual-setup/expo/)
 

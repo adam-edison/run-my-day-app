@@ -5,7 +5,7 @@
 
 ## Context
 
-The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock, as recorded in DR-0011. No `.env` file with secret values exists in any worktree. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address, as recorded in DR-0021. The refresh tokens are encrypted with `TOKEN_ENCRYPTION_KEY`, as recorded in DR-0029. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. @fastify/rate-limit is in the technology stack.
+The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock, as recorded in DR-0011. No `.env` file with secret values exists in any worktree. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address, as recorded in DR-0021. The refresh tokens are encrypted with `TOKEN_ENCRYPTION_KEY`, as recorded in DR-0029. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. express-rate-limit is in the technology stack.
 
 OWASP's threat modeling method answers four questions: what is being built, what can go wrong, what is done about it, and whether that was good enough. STRIDE is a list of six threat types used as prompts:
 
@@ -49,7 +49,7 @@ Security review:
 
 * A security review runs before the paid hosted version takes other people's data.
 * The developer runs the review with Claude Code's security-review skill and the ASVS and MASVS checklists.
-* ASVS Level 2 serves as the checklist for the Fastify server and the web build.
+* ASVS Level 2 serves as the checklist for the Express server and the web build.
 * MASVS serves as the checklist for the Android and iOS apps.
 * Each OpenSpec change that touches authentication, sync, or Google tokens includes a short security review.
 

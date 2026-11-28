@@ -7,8 +7,9 @@
 
 ## API & Communication
 
-- [Fastify](https://fastify.dev/) - High-performance HTTP server framework, plugin encapsulation, request lifecycle management, and backend infrastructure.
-- [oRPC](https://orpc.dev/) - Contract-first, end-to-end type-safe APIs, request/response validation, and OpenAPI generation. Requests use oRPC's RPC protocol over HTTP. Push to open clients uses server-sent events through oRPC streaming, with expo/fetch on Android and iOS. Sync of the outbox runs through oRPC on the Fastify server.
+- [Express](https://expressjs.com/) - HTTP server framework, middleware, routing, and static file serving for the web build.
+- [awilix](https://github.com/jeffijoe/awilix) - Dependency injection with per-request scopes.
+- [oRPC](https://orpc.dev/) - Contract-first, end-to-end type-safe APIs, request/response validation, and OpenAPI generation. Requests use oRPC's RPC protocol over HTTP. Push to open clients uses server-sent events through oRPC streaming, with expo/fetch on Android and iOS. Sync of the outbox runs through oRPC on the Express server.
 ## Architecture & Code Quality
 
 - [ESLint](https://eslint.org/) - Static code analysis, coding standards, and deterministic rule enforcement.
@@ -70,12 +71,12 @@
 ## Security
 
 - [Better Auth](https://better-auth.com/docs) - Self-hosted, TypeScript-native authentication and identity management, session management, API keys, OAuth, and integration with Drizzle, Expo, and oRPC.
-- [@fastify/rate-limit](https://github.com/fastify/fastify-rate-limit) - HTTP request rate limiting, abuse prevention, configurable rate limit policies, and support for shared storage when scaling across multiple backend instances.
+- [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) - HTTP request rate limiting, abuse prevention, configurable rate limit policies, and support for shared storage when scaling across multiple backend instances.
 - [Betterleaks](https://github.com/betterleaks/betterleaks) - Automated secret detection across source code and Git history, with configurable detection rules and CI enforcement to prevent credential exposure.
 
 ## Logging
 
-- [Pino](https://getpino.io/) - High-performance structured JSON logging, contextual child loggers, sensitive data redaction, and request-correlated logging through Fastify integration.
+- [Pino](https://getpino.io/) - High-performance structured JSON logging, contextual child loggers, sensitive data redaction, and request-correlated logging through pino-http.
 
 ## Observability & Monitoring
 

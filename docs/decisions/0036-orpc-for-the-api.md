@@ -5,7 +5,7 @@
 
 ## Context
 
-Sync runs through oRPC on the Fastify server, as recorded in DR-0017. Requests use oRPC's RPC protocol over HTTP, as recorded in DR-0018. Push uses SSE through oRPC streaming. Each client fetches every change since its last sync after it reconnects.
+Sync runs through oRPC on the Express server, as recorded in DR-0017. Requests use oRPC's RPC protocol over HTTP, as recorded in DR-0018. Push uses SSE through oRPC streaming. Each client fetches every change since its last sync after it reconnects.
 
 oRPC facts:
 

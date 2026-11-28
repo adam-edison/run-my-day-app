@@ -9,7 +9,7 @@ A change made offline has to reach the server and every other device. Two device
 
 ## Decision
 
-* Sync is built on the existing Fastify server, through oRPC.
+* Sync is built on the existing Express server, through oRPC.
 * Each change is saved on the device with an outbox entry. Each outbox entry is sent to the server in order.
 * Conflicts are resolved per field. The change the server receives last wins.
 

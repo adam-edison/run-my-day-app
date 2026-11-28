@@ -15,7 +15,7 @@ Security:
 
 Remaining technology records:
 
-- [ ] One record for each remaining technology in `technology-stack.md`: Fastify, oRPC, Zod, Drizzle, PostgreSQL, ESLint and its plugins, Knip, Prettier, Husky, lint-staged, commitlint, fast-check, Renovate, Betterleaks, actionlint, and @fastify/rate-limit. Each needs a rationale.
+- [ ] One record for each remaining technology in `technology-stack.md`: Express, oRPC, Zod, Drizzle, PostgreSQL, ESLint and its plugins, Knip, Prettier, Husky, lint-staged, commitlint, fast-check, Renovate, Betterleaks, actionlint, and express-rate-limit. Each needs a rationale.
 
 ## 2. Domain model wrap-up (step 2 of planning)
 
