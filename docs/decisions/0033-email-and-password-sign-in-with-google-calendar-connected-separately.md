@@ -1,11 +1,11 @@
 # DR-0033: Email and Password Sign-In, with Google Calendar Connected Separately
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
 
-Better Auth is the authentication library. The server runs Fastify with oRPC, Drizzle, and PostgreSQL. Clients work offline. They store data in expo-sqlite and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token, as recorded in DR-0021. The first version is single-user and self-hosted. A paid multi-user hosted version comes later.
+Better Auth is the authentication library. The server runs Fastify with oRPC, Drizzle, and PostgreSQL. Clients work offline. They store data in expo-sqlite and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token, as recorded in DR-0021. Run My Day is offered as local hosting, self-hosting, and a paid hosted version, as recorded in DR-0049. The alpha is for the developer's own use. The MVP adds public store listings, as recorded in DR-0032.
 
 SSE (server-sent events) is the one-way push stream from the server to a device.
 
@@ -28,14 +28,16 @@ A browser `EventSource` sends cookies on same-origin requests by default. The we
 
 A Google Cloud project in Testing status issues refresh tokens that expire after 7 days.
 
-Example: the phone is offline for 8 days while the user ticks off routine steps. Back online, the server rejects the session. The queued ticks must still reach the server.
+Example: the phone is offline while the user ticks off routine steps. Back online, the server rejects the session because the session was revoked. The queued ticks must still reach the server.
 
 ## Decision
 
 Sign-in:
 
-* The first version offers email and password sign-in.
-* Passkeys are added later.
+* The alpha offers email and password sign-in and Google sign-in.
+* Google sign-in uses the same Google Cloud project as the Google Calendar connection, as recorded in DR-0021.
+* The MVP adds passkeys.
+* Email and password sign-in stays available, so a self-hoster can sign in before setting up a Google Cloud project.
 
 Google Calendar:
 
@@ -47,7 +49,9 @@ Sessions:
 * Phones use Better Auth's Expo plugin with expo-secure-store.
 * oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
 * The web build uses same-site cookies.
-* Sessions use the default 7-day expiry with a 1-day `updateAge`.
+* Sessions do not end on a timer. `expiresIn` is set to 10 years. A session ends when the user signs out.
+* In the alpha, signing out ends only the session on that device.
+* The MVP adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
 
 Offline expiry:
 
@@ -56,7 +60,7 @@ Offline expiry:
 * When the device is back online and the server rejects the session, the app shows the sign-in screen.
 * After sign-in, the outbox sends its queued changes.
 
-Example: the user opens Run My Day on a new laptop and types an email and password. In settings, the user taps "Connect Google Calendar", and the Workout event appears.
+Example: in the alpha, the user opens Run My Day on a new laptop and types an email and password. In settings, the user taps "Connect Google Calendar", and the Workout event appears.
 
 ## Alternatives Considered
 
@@ -66,7 +70,7 @@ Google sign-in only, with the Calendar scope added at sign-in or later, rejected
 * A Google project in Testing status issues refresh tokens that expire after 7 days.
 * Outlook and iCloud calendars come later, as recorded in DR-0021. Sign-in would stay tied to Google after those arrive.
 
-Email and password plus passkeys in the first version, rejected:
+Passkeys in the alpha, rejected:
 
 * Passkeys on Expo native apps need extra setup.
 
@@ -78,13 +82,13 @@ Magic links, rejected:
 
 * Sign-in does not depend on a Google Cloud project. A self-hoster can sign in before setting up Google.
 * Better Auth stores sessions on phones in expo-secure-store and sends them on each request.
-* A device used at least weekly stays signed in with the 7-day sliding expiry.
+* A device stays signed in however rarely it is used, such as an iPad opened once a month.
 * A separate calendar step leaves room for Outlook and iCloud.
 
 ## Consequences
 
 * Passwords can be reused or phished.
-* A device unused for more than 7 days asks for sign-in again.
+* A lost device stays signed in until the session is revoked.
 * If the cookie cache is turned on, a revoked session may keep working until the cache expires.
 * Better Auth has 30.9k GitHub stars, 8,169 commits, and an MIT license. Release dates were not visible on the page.
 
@@ -92,10 +96,6 @@ Magic links, rejected:
 
 * A separate calendar step after sign-in leaves room to add Outlook and iCloud calendars later. Not found in official sources as of 2026-11-28.
 * Better Auth supports passkey setup on Expo native apps. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-1. Is signing out other devices needed in the first version? Example: you lose the phone and sign it out from the laptop.
 
 ## Sources
 

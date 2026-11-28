@@ -12,7 +12,6 @@ CI/CD and release:
 
 Security:
 
-- [ ] Authentication with Better Auth: sign-in methods, sessions, and tokens on phones
 - [ ] Threat model and security review
 
 Remaining technology records:
