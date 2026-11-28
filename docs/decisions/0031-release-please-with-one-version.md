@@ -1,6 +1,6 @@
 # DR-0031: release-please with One Version
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -25,12 +25,15 @@ Example: the "Routines" milestone closes. Its `feat` commits must become a new v
 
 * release-please keeps an open release pull request that collects changes from Conventional Commits.
 * Merging the release pull request updates `CHANGELOG.md`, bumps the version, and tags the commit.
+* The release pull request is merged by hand when a milestone closes. The developer decides when.
+* No release is cut until Run My Day is ready for the developer's own daily use.
 * The repository has one SemVer version for the app and the server.
-* The first version is `0.1.0`, tagged `v0.1.0`.
+* The first release is `1.0.0`, tagged `v1.0.0`. It is the first version ready for daily use.
 * The Expo `version` is set from the release version.
+* An over-the-air JavaScript fix goes through the release pull request as a PATCH release, such as `1.2.0` to `1.2.1`, before it is published through Expo Update.
 * Build numbers use Expo's `remote` version source with `autoIncrement` under the `production` build profile.
 
-Example: a `fix` commit for the "Stretch" task lands on `main`. The release pull request proposes `0.3.1`. Merging it tags `v0.3.1`, and the next production build gets a higher build number from Expo.
+Example: a `fix` commit for the "Stretch" task lands on `main`. The release pull request proposes `1.3.1`. Merging it tags `v1.3.1`, and the next production build gets a higher build number from Expo.
 
 ## Alternatives Considered
 
@@ -66,12 +69,6 @@ Changesets, rejected:
 
 * A release on every merge with a `feat` or `fix` commit leaves no time for hand checks before a phone app release. Not found in official sources as of 2026-11-28.
 * A Changesets file in each pull request repeats what the Conventional Commit already records. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-1. Is the release pull request merged when a milestone closes, or on a fixed rhythm? Example: release `0.3.0` when the "Routines" milestone closes.
-2. Does `0.x` end with the MVP? Example: the MVP is tagged `v1.0.0`.
-3. Does an over-the-air JavaScript update get its own PATCH version? Example: a text fix shipped through Expo Update raises `1.2.0` to `1.2.1` with no new store build.
 
 ## Sources
 
