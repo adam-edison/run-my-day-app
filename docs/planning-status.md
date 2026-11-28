@@ -9,7 +9,6 @@ Hosting and operations:
 
 CI/CD and release:
 
-- [ ] App distribution: Expo Build, Expo Submit, TestFlight, Play internal testing, and Expo over-the-air updates
 
 Security:
 

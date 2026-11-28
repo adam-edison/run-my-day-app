@@ -1,6 +1,6 @@
 # DR-0032: Expo Cloud Builds, Internal Testing, and Expo Update for Fixes
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -50,6 +50,7 @@ Distribution:
 * Expo Submit sends iOS builds to TestFlight.
 * Expo Submit sends Android builds to the Google Play internal testing track.
 * The alpha stays in TestFlight and Play internal testing, for the developer's own use.
+* The Apple Developer Program fee and the Google Play registration fee are paid when phone work starts, before the phone alpha.
 * The MVP adds public listings on the App Store and Google Play. Users of local hosting and self-hosting get the phone app from the stores.
 
 Over-the-air updates:
@@ -90,10 +91,6 @@ No over-the-air updates, rejected:
 ## Assumptions
 
 * Apple guideline 2.5.2 allows over-the-air updates that fix bugs. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-1. Are the $99 Apple fee each year and the $25 Google fee accepted now, or after the MVP?
 
 ## Sources
 
