@@ -7,6 +7,8 @@
 
 Run My Day runs on Android, iOS, and web. The phone is used both to plan the day and to run it, so every platform needs the same features. The app works fully offline on every platform. Building a separate app for each platform would build every feature more than once.
 
+While a block runs, the app speaks announcements with on-device text-to-speech and plays sounds at exact times, as recorded in DR-0022. Both need native code on Android and iOS.
+
 ## Decision
 
 The client is one Expo codebase for Android, iOS, and web.
