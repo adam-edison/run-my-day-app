@@ -314,7 +314,7 @@ Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows
 
 A free entry is a metric value that you add directly, outside a step.
 
-- A target's metric values come from free entries and from steps.
+- A free entry counts toward metric conditions the same as a value from a step.
 
 Example: You log 24 oz each time you finish a water bottle.
 
@@ -342,7 +342,7 @@ Example: At 07:18, "Free time until 08:00, then Work" plays.
 
 ### Goal
 
-A goal is a target that is reached once and is then done.
+A goal is something to reach once, and it is then done.
 
 - A goal completes the first time its conditions pass.
 - A deadline is optional.
@@ -350,7 +350,7 @@ A goal is a target that is reached once and is then done.
 - A reached goal becomes an achievement.
 - Run My Day ships built-in goals with fixed conditions.
 
-Example: A built-in goal is a 30-day streak.
+Example: A built-in goal is completing any task on each of 30 days in a row.
 
 ### Guidance
 
@@ -433,6 +433,16 @@ An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
 
+### Keep condition
+
+A keep condition is a condition on the top level of a progression that shows what the top level asks of you.
+
+- A keep condition has the same form as a move-up condition.
+- A keep condition moves nothing when it passes.
+- Only the top level has a keep condition, in place of move-up conditions.
+
+Example: The water progression's top level, 100 oz, has the keep condition "100 oz or more each day".
+
 ### Learned estimate
 
 Learned estimate is a step setting.
@@ -457,21 +467,19 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 
 A level is one stage in the ordered list of levels of a progression.
 
-- A level has at least one of these parts, and can have both:
-  - sessions and one rotation for them
-  - a target
+- A level's conditions say what the level asks of you.
+- A level can have sessions and one rotation for them.
 - Exactly one level is active at a time.
-- The active level is the level in effect now.
-  - Its rotation sets which session is due.
-  - Its target is the target that each day must meet.
+- The active level is the level in effect now. Its rotation sets which session is due.
 - A level's number is its position in the order.
 - Goals and conditions point at a level itself, never at its number.
 - Each level can have move-up conditions and move-down conditions.
+- The top level can have a keep condition in place of move-up conditions.
 - Every level stays editable.
 
 Example: The push-up progression's first level is 10 push-ups twice a week, with sessions on a rotation. A later level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-Example: The water progression moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass. Its active level is 70 oz, so today passes at 70 oz.
+Example: The water progression has no sessions. It moves from its 60 oz level to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
 
 ### Limit
 
@@ -535,7 +543,7 @@ Move-up conditions are conditions on a level that move a progression up to the n
 
 - The top level has no move-up conditions.
 - A move up to a level with sessions does not happen while the new level does not fit in the blocks that run it.
-- A move up to a level with only a target happens as soon as its move-up conditions pass.
+- A move up to a level without sessions happens as soon as its move-up conditions pass.
 
 Example: After 7 days in a row at or above 60 oz, the water progression moves to 70 oz.
 
@@ -588,7 +596,7 @@ Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's i
 
 ### Nudge
 
-A nudge is an announcement during the day that compares your progress on a progression with its target.
+A nudge is an announcement during the day that compares your progress with the active level's move-up or keep condition.
 
 - Each progression has a nudge frequency setting, which can be never.
 
@@ -662,16 +670,13 @@ A progression is an ordered list of levels.
 - A progression routine entry plays the active level's session due that day.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
-- A progression with a target shows:
-  - its current streak
-  - the percentage of passing days this week, this month, and this year
-- A progression with a target can have nudges.
+- A progression can have nudges.
 - A progression never finishes.
 - Archiving a progression stops it. Unarchiving it shows its full history again.
 
 Example: Push-ups is a progression with L5 as its active level.
 
-Example: Water is a progression with a target and no sessions. Its active level is 70 oz a day.
+Example: Water is a progression with no sessions. Its active level is 70 oz.
 
 ### Project
 
@@ -967,15 +972,6 @@ Still due is the default if missed choice.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
 
-### Streak
-
-A progression's streak is the number of passing days in a row for its target.
-
-- A level change never breaks a streak.
-- Any day the target is not met breaks the streak.
-
-Example: The water progression met its 60 oz target on each of the last 12 days, so its streak is 12.
-
 ### Tag
 
 A tag is a label on a task.
@@ -985,18 +981,6 @@ A tag is a label on a task.
 - Tags nest up to three levels deep.
 
 Example: "Water plants" is tagged Home/Garden/Watering.
-
-### Target
-
-A target is an amount of a metric to reach in each window, set by a level of a progression.
-
-- Each level sets its own target and its own window.
-- A target is measured over a sliding window of N days, weeks, months, or years.
-- Each day passes or misses, based on the window that ends that day.
-- A target's metric values come from free entries and from steps.
-- A target updates from metric values. You never tick off a target directly.
-
-Example: The water progression's 60 oz level has the target "60 oz in any 1 day". A gym progression's level has the target "gym 3 times in any 7 days".
 
 ### Task
 

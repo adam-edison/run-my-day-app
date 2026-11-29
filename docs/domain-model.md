@@ -29,7 +29,6 @@ flowchart LR
     Progression -->|one active at a time| Level
     Level -->|can contain| Session
     Level -->|schedules sessions by| Rotation
-    Level -->|can set a target over a window of| Metric
     Session -->|ordered, at least one| Step
 ```
 
@@ -430,25 +429,16 @@ Deleting anything that an unmet condition points at is refused, such as a level 
 
 ### Progression
 
-A progression is an ordered list of levels. Exactly one level is active at a time. A level can have two parts, and it has at least one of them:
+A progression is an ordered list of levels. Exactly one level is active at a time. A level's conditions say what the level asks of you. A level can also have sessions and a rotation, which put sessions into your day.
 
-- **Sessions and a rotation:** a whole training plan that puts sessions into your day. For example, a push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
-- **A target over a window:** an amount of a metric to reach in each window, logged after the fact. For example, a water progression starts at 60 oz a day. After 7 days in a row at or above the target, it moves to 70 oz, then 80 oz, then 100 oz, which is the top level. Each level sets its own target and its own window.
+- **A level with sessions:** for example, a push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
+- **A level without sessions:** you log the metric after the fact, from free entries or from steps of other tasks. For example, a water progression starts at a 60 oz level with the move-up condition "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
 
-A level can have both parts. For example, a running level has a rotation of runs and a target of 15 km in any 7 days.
+The top level has no move-up condition. It can have a keep condition instead: a condition with the same form as a move-up condition, which moves nothing and shows what the top level asks of you. For example, the water progression's 100 oz level has the keep condition "100 oz or more each day".
 
-#### Targets
+A metric condition can count over a sliding window of N days, weeks, months, or years, such as "3 gym visits in any 7 days".
 
-A target is measured over a sliding window of N days, weeks, months, or years, such as "gym 3 times in any 7 days". A target's metric values come from free entries and from steps, such as logging 24 oz each time you finish a water bottle. A target updates automatically from metric values. You never tick off a target directly.
-
-Each day passes or misses, based on the window that ends that day. The streak is the number of passing days in a row. The percentages are the share of passing days. A progression with a target shows:
-
-- its current streak
-- the percentage of passing days this week, this month, and this year
-
-A level change never breaks a streak. Any day the target is not met breaks the streak.
-
-A progression with a target can have nudges: announcements during the day that compare your progress with the target, such as "30 of 60 oz, and it's 3 pm". Each progression has a nudge frequency setting, which can be never.
+A progression can have nudges: announcements during the day that compare your progress with the active level's move-up or keep condition, such as "30 of 60 oz, and it's 3 pm". Each progression has a nudge frequency setting, which can be never.
 
 A progression never finishes. Archiving a progression stops it. Unarchiving it shows its full history again, because Run My Day computes that history from the metric values.
 
@@ -483,7 +473,7 @@ L3  sets/reps   <- goal         L3  4x a week   <- still active
                                 L4  sets/reps   <- goal still points here
 ```
 
-A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to a new level with sessions. A move up to a level with only a target happens as soon as its move-up conditions pass.
+A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to a new level with sessions. A move up to a level without sessions happens as soon as the move-up conditions pass.
 
 When a progression's session is about to start, you can choose a lower level for that one run, such as level 2 instead of level 5. Only levels below the active level can be chosen. Run My Day then lists the chosen level's sessions, and you pick the one to run, such as "Wall push-ups". The choice changes only that run. A lower-level run records its metrics like any other run. Move-up and move-down conditions are metric conditions, so each condition counts the run only if the run's metrics meet it. The active level stays the same, and the next run uses the active level again. The active level's rotation stays on the same slot, so the session that was due plays at the next run.
 
@@ -973,7 +963,7 @@ Nov 20  L2 -> L3   no new achievement; history records the move
 
 Each achievement has a trophy image. An achievement shows the conditions that were met, the history records that met them, and the level or goal as it was when reached.
 
-Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. A reached built-in goal becomes an achievement in the same way as your own goals.
+Run My Day ships built-in goals with fixed conditions, such as completing any task on each of 30 days in a row. A reached built-in goal becomes an achievement in the same way as your own goals.
 
 ### Guidance
 

@@ -81,9 +81,9 @@ Kinds:
 - [ ] **MISSING: re-checking a waiting move up.** KIV-302.2 #4, F1428: each day, and on a "Check again" button.
 - [ ] **CONFLICT between sources: changing a level by hand.** KIV-162.8 #5: no button to change the level. F34: every field the app changes by itself can also be changed by hand.
 - [ ] **MISSING: when celebrations play.** KIV-162.6 #1, KIV-162.8 #4: at the next block start or free time, never during a routine. F1404, F1434: at the next block start.
-- [ ] **CONFLICT: streaks.** KIV-162.4 #5: habits do not show or store streaks. DM: a progression with a target shows its current streak. F1451 also has a miss allowance.
+- [ ] **CONFLICT: streaks.** KIV-162.4 #5: habits do not show or store streaks. DM has no streaks: "N days in a row" is part of a condition. F1451 also has a miss allowance.
 - [ ] **MISSING: unfinished periods.** KIV-162.4 #4, F1445: only finished spans count. The current span never counts as a miss.
-- [ ] **MISSING: empty periods.** F1446: a finished period with no entries is missed, for any target.
+- [ ] **MISSING: empty periods.** F1446: a finished period with no entries is missed, for any metric condition.
 - [ ] **MISSING and CONFLICT between sources: goal pace.** KIV-162.5 #4–6: on track within 2% of the plan line, plus a 30-day projection within 7 days. F1402: no tolerance band. DM says ahead, on track, or behind without a definition.
 - [ ] **MISSING: editing a condition.** KIV-162.3 #9: an edit applies from the edit time. Each past span shows the result of the version in force then.
 
