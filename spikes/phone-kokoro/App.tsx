@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { Button, ScrollView, StyleSheet, Text } from 'react-native';
+import { createAudioPlayer } from 'expo-audio';
+import { Paths } from 'expo-file-system';
+import { assetModelPath } from 'react-native-sherpa-onnx';
+import { createTTS, saveAudioToFile } from 'react-native-sherpa-onnx/tts';
+
+const ANNOUNCEMENT =
+  'Next up, squats, one minute. Keep your feet shoulder width apart, chest up, and push through your heels. After that, a thirty second rest, then lunges for one minute. You are doing great, keep going.';
+
+type Engine = Awaited<ReturnType<typeof createTTS>>;
+
+let engine: Engine | null = null;
+
+export default function App() {
+  const [status, setStatus] = useState('Model not loaded.');
+  const [error, setError] = useState('');
+
+  async function loadModel() {
+    setError('');
+    setStatus('Loading model...');
+    try {
+      const start = Date.now();
+      engine = await createTTS({
+        modelPath: assetModelPath('models/kokoro'),
+        modelType: 'kokoro',
+        numThreads: 4,
+      });
+      const loadMs = Date.now() - start;
+      setStatus(`Model loaded in ${loadMs} ms.`);
+    } catch (error) {
+      setError(String(error));
+      setStatus('Load failed.');
+    }
+  }
+
+  async function speak() {
+    setError('');
+    if (!engine) {
+      setError('Load the model first.');
+      return;
+    }
+    setStatus('Generating...');
+    try {
+      const start = Date.now();
+      const audio = await engine.generateSpeech(ANNOUNCEMENT, { sid: 0, speed: 1.0 });
+      const generateMs = Date.now() - start;
+      const audioSeconds = audio.samples.length / audio.sampleRate;
+      const filePath = `${Paths.cache.uri.replace('file://', '')}/announcement.wav`;
+      await saveAudioToFile(audio, filePath);
+      const player = createAudioPlayer({ uri: `file://${filePath}` });
+      player.play();
+      setStatus(
+        `Generated ${ANNOUNCEMENT.length} characters in ${generateMs} ms. Audio length ${audioSeconds.toFixed(1)} s.`,
+      );
+    } catch (error) {
+      setError(String(error));
+      setStatus('Generation failed.');
+    }
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Kokoro on Android spike</Text>
+      <Button title="Load model" onPress={loadModel} />
+      <Button title="Speak announcement" onPress={speak} />
+      <Text>{status}</Text>
+      <Text style={styles.error}>{error}</Text>
+      <Text>{ANNOUNCEMENT}</Text>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 24, paddingTop: 64, gap: 16 },
+  title: { fontSize: 20, fontWeight: 'bold' },
+  error: { color: 'red' },
+});
