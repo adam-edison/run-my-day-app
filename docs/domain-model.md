@@ -322,6 +322,8 @@ A repeat has either a repeat rule or repeat dates:
 - **Repeat rule:** every N days, weeks, months, or years, repeating by due date or by completion date.
 - **Repeat dates:** a list of dates, repeating by due date.
 
+An occurrence is one date that a repeat falls on.
+
 A repeat by due date sets the next due date from the old due date. A repeat by completion date sets it from when you finished.
 
 A repeat by due date has an "if missed" setting. **Still due**, the default, moves the due date to the next occurrence after today. **Catch up** moves it to the next occurrence after the old due date. **Let go** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
@@ -397,7 +399,7 @@ A condition is a check against your history of completions, metric values, and d
 
 ### Unlock conditions
 
-Any task, one-time or recurring, can have a list of unlock conditions. Each task has a setting for whether it unlocks when all of its conditions are met or when any one of them is met. A locked task stays hidden until it unlocks. A condition can be:
+Any task, one-time or recurring, can have a list of unlock conditions. Each task has a setting for whether it unlocks when all of its conditions are met or when any one of them is met. A locked task stays hidden until it unlocks. A task shows its unlock conditions. A condition can be:
 
 - another task completed a set number of times, including once
 - a metric condition
