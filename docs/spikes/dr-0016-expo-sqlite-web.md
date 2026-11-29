@@ -1,0 +1,48 @@
+# Spike test: DR-0016, expo-sqlite and Drizzle in the Expo web build
+
+Question: in the Expo web build, is a task saved with expo-sqlite still listed after a reload with the network off, and do Drizzle queries on expo-sqlite run?
+
+## Setup
+
+Run these from the repository root. When you are done, run `git switch main` to go back.
+
+```
+git switch spike/dr-0016-expo-sqlite-web
+cd spikes/expo-sqlite-web
+npm ci
+npm run spike
+```
+
+`npm run spike` exports the web build, generates the service worker, and serves the files at http://localhost:8099.
+
+## Steps
+
+1. Open http://localhost:8099 in Chrome.
+2. Type "Stretch" and click "Add task".
+3. Reload the page.
+4. In DevTools, open Application, then Service Workers. Check that `sw.js` shows as activated.
+5. In DevTools, open Network and set throttling to "Offline".
+6. Reload the page.
+7. Optional: while still offline, add the task "Walk", then reload again.
+
+## Pass condition
+
+- After step 2, "Stretch" is listed.
+- After step 3, "Stretch" is still listed.
+- After step 6, the page loads and "Stretch" is still listed.
+- After step 7, both "Stretch" and "Walk" are listed.
+
+## Known limits
+
+- Workbox skips files under a `node_modules` path by default. The SQLite wasm file is exported under `dist/assets/node_modules/expo-sqlite/`, so `workbox-config.js` sets `globIgnores: []` to cache it.
+
+## Result
+
+- Date:
+- Browser and version:
+- Step 2, task listed (yes / no):
+- Step 3, task listed after reload (yes / no):
+- Step 6, page loads offline with the task listed (yes / no):
+- Step 7, both tasks listed (yes / no / skipped):
+- Pass or fail:
+- Notes:
