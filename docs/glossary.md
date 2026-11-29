@@ -453,7 +453,6 @@ An interruption stops a running step before it ends.
 - A task view's limit never causes an interruption.
 - An interrupted step is not ended.
 - An interrupted step resumes later with its elapsed time.
-- An interrupted step's time left is its estimate minus its elapsed time.
 - History records each interruption.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
@@ -498,7 +497,7 @@ A limit is an optional cap on each run of a task view in a block.
 - Each run of the task view ends when its limit is reached.
 - A minutes limit ends at a step boundary when either:
   - the time is up
-  - the next step's estimate does not fit in the time left
+  - the next step's estimate does not fit in the minutes remaining
 - The first step of each run always starts.
 - A partly done task that a task view continues counts toward the tasks limit.
 - Paused time does not count toward a minutes limit.
@@ -1049,7 +1048,6 @@ Time left is a step warning that plays a set time before the step's time runs ou
 
 - Its setting is stored on the step.
 - It is off for a new step.
-- Time left is also a step's estimate minus its elapsed time. Every fit check uses that value.
 
 Example: At 07:25, "5 minutes left" plays during the step "Draft".
 

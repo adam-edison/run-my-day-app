@@ -156,15 +156,15 @@ Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
 
 A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
 
-A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the time left. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
-A step that runs past a minutes limit through overtime or an extension keeps running while the block has time left. The run ends when that step ends.
+A step that runs past a minutes limit through overtime or an extension keeps running until the block ends. The run ends when that step ends.
 
 ```text
 Work block 09:00-10:00: 1. Errands view (limit 10 min)  2. Email view
 09:00  Pack gym bag starts, 5 min, wait for done
 09:05  overtime
-09:10  Errands' 10 min are up; the block has time left -> Pack gym bag keeps running
+09:10  Errands' 10 min are up; the block has not ended -> Pack gym bag keeps running
 09:14  you confirm done -> Errands' run ends -> Email view's run starts
 ```
 
@@ -872,7 +872,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 #### Interruptions
 
-Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time, and its time left is its estimate minus its elapsed time. Every fit check uses a step's time left, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
+Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. Every fit check uses a step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
