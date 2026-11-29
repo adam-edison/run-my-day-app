@@ -616,7 +616,7 @@ An on-demand run is a run of a routine, task, or session that you start yourself
 
 - Time during an on-demand run is not free time.
 
-Example: [No on-demand run example appears in the product docs.]
+Example: On Saturday, with no block on the calendar, you start the Morning routine yourself.
 
 ### One-time task
 
