@@ -90,6 +90,8 @@
 
 - [GitHub Actions](https://docs.github.com/en/actions) - Automated build, verification, and deployment workflows with integrations for cloud deployment services.
 - [actionlint](https://github.com/rhysd/actionlint) - Static analysis of GitHub Actions workflows, including syntax validation, expression type checking, and configuration error detection.
+- [zizmor](https://github.com/zizmorcore/zizmor) - Security checks for GitHub Actions workflows, such as template injection and overly broad permissions.
+- [CodeRabbit](https://www.coderabbit.ai/) - Automated pull request review, free for public repositories, triggered by a comment from the pull request script.
 - [Expo Build](https://docs.expo.dev/build/introduction/) - Managed builds and code signing for the Android and iOS apps.
 - [Expo Submit](https://docs.expo.dev/submit/introduction/) - App store submission for the Android and iOS apps.
 
