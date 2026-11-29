@@ -37,16 +37,16 @@ Example: "Water plants", every 7 days, due Monday the 1st.
 | Team report every Friday | Haircut every 6 weeks |
 | Rent on the 1st | New toothbrush every 3 months |
 
-### If missed: jump to today or every date is owed
+### If missed: move on or catch up
 
 This setting applies only to repeats by due date. It decides where the due date moves after a late completion.
 
 Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and on Friday the task is still due Monday.
 
-- **Jump to today** (default): the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
-- **Every date is owed:** the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
+- **Move on** (default): the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
+- **Catch up:** the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
 
-| Practices: jump to today | Obligations: every date is owed |
+| Practices: move on | Obligations: catch up |
 | --- | --- |
 | Push-ups: three sessions on Friday help nobody | Rent: March and April are both still owed |
 | Water plants: watering twice today drowns them | Client invoice: each month bills different hours |

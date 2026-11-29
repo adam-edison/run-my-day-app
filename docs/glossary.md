@@ -183,6 +183,14 @@ A calendar is an external calendar that Run My Day reads and never changes.
 
 Example: You move the Workout event's end to 10:30 in your calendar, and the next read gives the Workout block the new end time.
 
+### Catch up
+
+Catch up is an if missed choice.
+
+- With it, a late completion moves the due date to the next occurrence after the old due date.
+
+Example: Rent is owed for March and April, so each missed month stays due.
+
 ### Category
 
 A category is a label that groups tasks.
@@ -274,14 +282,6 @@ An estimate is the planned length of a step.
 - A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
 Example: The step "10 push-ups" has an estimate of 2 minutes and 3 loops, so it counts as 6 minutes.
-
-### Every date is owed
-
-Every date is owed is an if missed choice.
-
-- With it, a late completion moves the due date to the next occurrence after the old due date.
-
-Example: Rent is owed for March and April, so each missed month stays due.
 
 ### Extend
 
@@ -411,8 +411,8 @@ If missed is a setting on a repeat by due date.
 
 - It sets where the due date moves after a late completion.
 - Its choices are:
-  - jump to today, the default
-  - every date is owed
+  - move on, the default
+  - catch up
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is still due Monday.
 
@@ -456,14 +456,6 @@ An interruption stops a running step before it ends.
 - History records each interruption.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
-
-### Jump to today
-
-Jump to today is the default if missed choice.
-
-- With it, a late completion moves the due date to the next occurrence after today.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You complete it on Friday while it is due Monday, so the next due date is next Monday.
 
 ### Learned estimate
 
@@ -559,6 +551,14 @@ Move-up conditions are conditions on a level that move a progression or habit up
 - A habit move up happens as soon as its move-up conditions pass.
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
+
+### Move on
+
+Move on is the default if missed choice.
+
+- With it, a late completion moves the due date to the next occurrence after today.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You complete it on Friday while it is due Monday, so the next due date is next Monday.
 
 ### Nag
 

@@ -89,7 +89,7 @@ Kinds:
 
 ## 19. Recurring tasks and projects
 
-- [ ] **MISSING: more "if missed" options.** KIV-161 #4–7: "Optional: a missed repeat never shows as overdue", and "Make up each" as separate tasks. DM has only Jump to today and Every date is owed.
+- [ ] **MISSING: more "if missed" options.** KIV-161 #4–7: "Optional: a missed repeat never shows as overdue", and "Make up each" as separate tasks. DM has only Move on and Catch up.
 - [ ] **MISSING: history records every missed repeat.** KIV-161 #8.
 - [ ] **MISSING: N times per span.** KIV-161 #10: "repeat N times per span… 1 of 3 this week".
 - [ ] **CONFLICT: recurring tasks and unlock conditions.** KIV-50.5 #3: a repeating task cannot block or be blocked. DM: any task, one-time or recurring, can have unlock conditions.
