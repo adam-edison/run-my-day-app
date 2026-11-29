@@ -5,32 +5,30 @@
 
 ## Context
 
-Each branch is worked on in its own git worktree of one repository. Worktrees are created inside the repository folder, as recorded in DR-0011. Up to 4 worktrees have work in progress at once, as recorded in DR-0014.
+Each branch is worked on in its own git worktree of one repository. Worktrees are created inside the repository folder. Up to 4 worktrees have work in progress at once. Each worktree that runs code has its dependencies installed.
 
 Git hooks in worktrees:
 
-* The repository `config` file is shared by all worktrees. Husky sets `core.hooksPath` once, and every worktree reads it.
-* Husky sets `core.hooksPath` to the relative path `.husky/_`.
-* Git resolves a relative hooks path from the root of the worktree where the hook runs. Each worktree uses its own `.husky/_` folder.
-* Husky generates `.husky/_` during install and gitignores it.
-* lefthook writes its hooks into `.git/hooks/`. That folder is in the shared git directory. The hooks exist in every worktree at once.
-* lint-staged backs up the original state with `git stash`. All refs under `refs/` are shared by worktrees, and the stash is a ref.
+* All worktrees share the repository git config. Husky sets the hooks path in that config once, and every worktree reads it.
+* Husky sets a relative hooks path.
+* Git resolves a relative hooks path from the root of the worktree where the hook runs. Each worktree uses its own Husky hooks folder.
+* Husky generates its hooks folder when dependencies are installed.
+* lefthook writes its hooks into the shared git directory. The hooks exist in every worktree at once.
+* lint-staged backs up the original state in a git stash. All worktrees share the stash.
 
 Tools:
 
-* Husky is 2 kB with no dependencies, and it uses git's `core.hooksPath`. Its latest version is 9.1.7. It is the only release that npm metadata shows in the last months. npm metadata was last updated on 2026-09-02.
-* Husky's install script warns that hook files with the old `husky.sh` lines will fail in Husky v10.
-* lefthook passes the staged files to a command through its `{staged_files}` template. Its `stage_fixed` option adds the fixed files back with `git add`.
-* lefthook can run hook jobs in parallel. Its version 2.2.4 was updated on 2026-11-26.
+* Husky is 2 kB with no dependencies. Its latest version is 9.1.7.
+* lefthook passes the staged files to a command. It can add the fixed files back to the commit.
 * lint-staged runs formatters and linters on staged files only. It supports one config per package in a monorepo. Its latest version is 17.6.2.
 * commitlint checks commit messages against a convention when they are written. Its latest version is 21.2.4.
 
-Example: a new worktree is created for the branch `feature/morning-routine`. Dependencies are installed in it. A commit with a badly formatted file runs Prettier on that file through lint-staged, and commitlint checks the message.
+Example: a new worktree is created for a feature branch. Dependencies are installed in it. A commit with a badly formatted file runs Prettier on that file through lint-staged, and commitlint checks the message.
 
 ## Decision
 
 * Husky 9 runs the git hooks.
-* lint-staged 17 runs Prettier and the full type-aware ESLint on staged files before each commit, as recorded in DR-0042.
+* lint-staged 17 runs Prettier and the full type-aware ESLint on staged files before each commit.
 * commitlint 21 checks each commit message.
 * Every worktree installs packages, including a worktree with only docs changes. The hooks run in every worktree.
 
@@ -49,7 +47,6 @@ nano-staged in place of lint-staged, rejected:
 * nano-staged runs commands on staged files, like lint-staged.
 * It has no dependencies and is 52 kB. Its README claims it is more than 2 times lighter than lint-staged.
 * Its README does not document one config per package in a monorepo.
-* Its latest version is 1.0.2, last updated on npm on 2026-04-08.
 
 Cocogitto in place of commitlint, rejected:
 
@@ -61,7 +58,7 @@ Cocogitto in place of commitlint, rejected:
 
 * Husky is small.
 * Husky works in a worktree after dependencies are installed in it.
-* Each worktree that runs code has its dependencies installed, as recorded in DR-0011.
+* Each worktree that runs code has its dependencies installed.
 
 ## Consequences
 
@@ -69,7 +66,7 @@ Cocogitto in place of commitlint, rejected:
 
 ## Assumptions
 
-* A new worktree has no `.husky/_` until dependencies are installed in it. Until then, no hook runs in that worktree. Not found in official sources as of 2026-11-28.
+* A new worktree has no Husky hooks folder until dependencies are installed in it. Until then, no hook runs in that worktree. Not found in official sources as of 2026-11-28.
 * Two worktrees that commit at the same moment can touch the same lint-staged stash list. Not found in official sources as of 2026-11-28.
 
 ## Sources
@@ -78,7 +75,7 @@ Cocogitto in place of commitlint, rejected:
 
 Retrieved 2026-11-27.
 
-- Fact: A relative `core.hooksPath` is resolved from where the hooks run.
+- Fact: A relative hooks path is resolved from where the hooks run.
   > "A relative path is taken as relative to the directory where the hooks are run"
 
 ### [githooks Documentation](https://git-scm.com/docs/githooks)
@@ -108,7 +105,7 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: Husky is small and uses `core.hooksPath`.
+- Fact: Husky is small and sets git's hooks path.
   > "Just `2 kB` (📦 _gzipped_) with no dependencies."
   > "Uses new Git feature (`core.hooksPath`)."
 
@@ -116,27 +113,27 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: Husky sets `core.hooksPath` to `.husky/_` and writes a `.gitignore` of `*` into it. The page was read as a summary, so no verbatim quote is available.
+- Fact: Husky sets a relative hooks path and generates its hooks folder during install. The page was read as a summary, so no verbatim quote is available.
 
 ### [Lefthook](https://lefthook.dev/)
 
 Retrieved 2026-11-27.
 
-- Fact: lefthook installs hooks into `.git/hooks/`.
+- Fact: lefthook installs hooks into the git directory.
   > "Lefthook installs the configured hooks into `.git/hooks/`."
 
 ### [run | Lefthook](https://lefthook.dev/configuration/run/)
 
 Retrieved 2026-11-28.
 
-- Fact: lefthook's `{staged_files}` template passes the staged files to a command.
+- Fact: lefthook passes the staged files to a command.
   > "staged files which you try to commit."
 
 ### [stage_fixed | Lefthook](https://lefthook.dev/configuration/stage_fixed/)
 
 Retrieved 2026-11-28.
 
-- Fact: `stage_fixed` adds the fixed files back with `git add`.
+- Fact: lefthook can add the fixed files back to the commit.
   > "When set to `true` lefthook will automatically call `git add` on files after running the command or script."
 
 ### [nano-staged | GitHub](https://github.com/usmanyunusov/nano-staged)
@@ -150,14 +147,6 @@ Retrieved 2026-11-28.
   > "Small: 52kB"
 - Fact: It claims to be more than 2 times lighter than lint-staged.
   > "2x+ lighter than lint-staged."
-
-### [npm registry: nano-staged](https://www.npmjs.com/package/nano-staged)
-
-Retrieved 2026-11-28.
-
-- Fact: nano-staged's latest version is 1.0.2, last updated 2026-04-08.
-  > "version = '1.0.2'"
-  > "time.modified = '2026-04-08T10:26:36.120Z'"
 
 ### [Cocogitto | GitHub](https://github.com/cocogitto/cocogitto)
 
@@ -202,11 +191,8 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: Husky's latest version is 9.1.7, last updated 2026-09-02.
+- Fact: Husky's latest version is 9.1.7.
   > "version = '9.1.7'"
-  > "time.modified = '2026-09-02T19:31:26.814Z'"
-- Fact: lefthook's latest version is 2.2.4.
-  > "version = '2.2.4'"
 - Fact: lint-staged's latest version is 17.6.2.
   > "version = '17.6.2'"
 - Fact: commitlint's latest version is 21.2.4.

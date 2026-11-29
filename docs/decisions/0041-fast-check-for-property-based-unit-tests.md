@@ -5,9 +5,9 @@
 
 ## Context
 
-Vitest runs the unit tests for the core package and the server, as recorded in DR-0006.
+Vitest runs the unit tests for the core package and the server.
 
-Property-based testing runs one test against many generated inputs. fast-check is a property-based testing library for JavaScript and TypeScript. Its latest version on npm is 4.11.0.
+Property-based testing runs one test against many generated inputs. fast-check is a property-based testing library for JavaScript and TypeScript.
 
 fast-check needs no special test runner integration. It works with Vitest.
 

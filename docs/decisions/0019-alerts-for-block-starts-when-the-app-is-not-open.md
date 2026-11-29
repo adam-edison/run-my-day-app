@@ -62,7 +62,7 @@ A desktop app outside the browser, rejected:
 ## Consequences
 
 * With Chrome fully quit, or the tab closed while offline, no web alert appears.
-* Alerts after a calendar change depend on the server reading the calendar. The server reads Google Calendar with push notifications, as recorded in DR-0021.
+* Alerts after a calendar change depend on the server reading the calendar.
 
 ## Sources
 

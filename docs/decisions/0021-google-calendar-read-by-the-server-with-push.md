@@ -37,13 +37,13 @@ Reading:
 
 * The server reads the calendar. Devices do not call Google.
 * Each user connects Google Calendar once, on Google's consent screen. The server stores that user's refresh token.
-* Calendar events reach each device through the Sync actor, like any other change.
+* Calendar events reach each device through sync, like any other change.
 
 Changes:
 
 * The server watches each connected calendar for Google push notifications.
 * The server renews each watch before it expires.
-* The server also checks each calendar every 5 minutes. A server environment variable sets the interval.
+* The server also checks each calendar every 5 minutes. The interval is configurable.
 * The server checks the user's calendars when the app is opened.
 * Each check uses incremental sync.
 
@@ -51,9 +51,9 @@ Self-hosted version:
 
 * Push is used in the self-hosted version too.
 * The self-hoster creates their own Google Cloud project.
-* The self-hosted server gets a public HTTPS address for Google's push notifications, such as one from Tailscale Funnel.
+* The self-hosted server gets a public HTTPS address for Google's push notifications.
 
-Example: at 10:05 the Workout event is moved. Google sends a push notification to the server. The server reads the change, and the Sync actor brings it to the laptop and the phone by 10:06. If the push notification is lost, the 5-minute check finds the change by 10:10.
+Example: at 10:05 the Workout event is moved. Google sends a push notification to the server. The server reads the change, and sync brings it to the laptop and the phone by 10:06. If the push notification is lost, the 5-minute check finds the change by 10:10.
 
 ## Alternatives Considered
 
@@ -84,7 +84,7 @@ Push for the hosted version and checking every minute for the self-hosted versio
 
 * Google's push notifications are not 100% reliable. A lost push notification delays a change until the next check, 5 minutes at most by default.
 * Reading Google Calendar events is a sensitive scope. Google must verify the hosted app before more than 100 users can connect.
-* The self-hosted version needs a public HTTPS address, which the hosting and remote access decisions must provide.
+* The self-hosted version needs a public HTTPS address.
 * A Google Cloud project in Testing status gets refresh tokens that expire after 7 days. A self-hoster's project in Personal mode needs no verification.
 
 ## Assumptions
@@ -159,11 +159,3 @@ Retrieved 2026-11-27.
   > "will be limited to 100 new users until it is verified."
 - Fact: An app in Personal mode needs no verification.
   > "does not display the unverified app screen, and does not need to go through verification."
-
-### [Tailscale Funnel](https://tailscale.com/kb/1223/funnel)
-
-Retrieved 2026-11-27.
-
-- Fact: Tailscale Funnel gives a home server a public HTTPS address.
-  > "exposes a local resource to the internet through a unique Funnel URL."
-  > "Funnel only works over TLS-encrypted connections."

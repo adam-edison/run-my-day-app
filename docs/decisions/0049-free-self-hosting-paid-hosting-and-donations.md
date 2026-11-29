@@ -5,7 +5,7 @@
 
 ## Context
 
-Run My Day is open source under the MIT license, as recorded in DR-0001. It is offered in three ways:
+Run My Day is open source under the MIT license. It is offered in three ways:
 
 * Local hosting: the server runs on the user's own computer, for that user only.
 * Self-hosting: the user runs the server on a machine they control, at home or on a rented server, and reaches it from anywhere.
@@ -16,7 +16,6 @@ The hosted version has running costs, such as the server and the database. Marke
 Facts about earning money:
 
 * Freemium apps convert a median 2.1% of trials to paid. Apps with a hard paywall convert 10.7%.
-* About 72% of annual subscribers cancelled in their first year in 2026.
 * Plausible sells hosting of its open-source analytics. It passed $1M in annual recurring revenue in 2022, with no advertising.
 * Actual Budget, an open-source budgeting app, raised $57,187 in total through donations.
 
@@ -73,9 +72,6 @@ Retrieved 2026-11-28.
 
 - Fact: Freemium apps convert a median 2.1% of trials to paid. Apps with a hard paywall convert 10.7%.
   > "hard paywalls have a median Day-35 trial-to-paid conversion rate of 10.7%, compared to just 2.1% for freemium apps"
-- Fact: About 72% of annual subscribers cancelled in their first year in 2026.
-  > "worsened to ~72% in 2026"
-
 ### [About Plausible Analytics](https://plausible.io/about)
 
 Retrieved 2026-11-28.

@@ -5,7 +5,7 @@
 
 ## Context
 
-The web build runs in a browser, with a service worker for offline use. Code written only for the web, such as `Player.web.tsx`, runs only in a browser. Jest and Vitest run in Node. They can't test the service worker, browser storage, or browser audio.
+The web build runs in a browser, with a service worker for offline use. Code written only for the web runs only in a browser. Jest and Vitest run in Node. They can't test the service worker, browser storage, or browser audio.
 
 Playwright's request routing does not see requests that the service worker handles. Requests for an updated service worker script can't be routed.
 
@@ -17,9 +17,9 @@ Playwright tests the exported Expo web build in a real browser, against the real
 - sync of changes made offline after the connection returns
 - code written only for the web
 
-Playwright tests run in Chromium, the only browser engine Run My Day supports on desktop, as recorded in DR-0008.
+Playwright tests run in Chromium, the only browser engine Run My Day supports on desktop.
 
-- **Offline tests** turn off the network with `setOffline` and keep the service worker on.
+- **Offline tests** turn off the network and keep the service worker on.
 - **Tests that intercept requests** block the service worker.
 - **Service worker update tests** run against the real server.
 
@@ -27,7 +27,7 @@ Playwright tests run on a schedule in GitHub Actions and before a release.
 
 ## Alternatives Considered
 
-- **Cypress:** Rejected because its documented offline recipe overrides `navigator.onLine` and fails requests with `cy.intercept`. That recipe does not turn off the browser's real network. Cypress has no built-in offline switch. A built-in offline mode is still an open feature request.
+- **Cypress:** Rejected because its documented offline recipe fakes the browser's online status and fails requests. That recipe does not turn off the browser's real network. Cypress has no built-in offline switch. A built-in offline mode is still an open feature request.
 - **Jest with jsdom:** Rejected because jsdom has no real audio.
 
 ## Rationale
@@ -50,7 +50,7 @@ Playwright tests run on a schedule in GitHub Actions and before a release.
 
 Retrieved 2026-11-27.
 
-- Fact: Playwright turns the network off and on for a whole browser context with `setOffline`.
+- Fact: Playwright turns the network off and on for a whole browser context.
   > "Whether to emulate network being offline for the browser context."
 - Fact: Playwright's request routing does not see requests that the service worker handles. Tests that intercept requests block the service worker.
   > "browserContext.route() will not intercept requests intercepted by Service Worker."
@@ -76,26 +76,11 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: Cypress's documented offline recipe overrides `navigator.onLine` and fails requests with `cy.intercept`.
+- Fact: Cypress's documented offline recipe fakes the browser's online status and fails requests.
   > "Defining `onLine` as an own property on `window.navigator` shadows the getter inherited from `Navigator.prototype`,"
   > "Where an entire test is offline, the static `{ forceNetworkError: true }` response is enough."
 - Fact: That recipe does not turn off the browser's real network.
   > "Neither touches the browser's real network stack, so nothing here is specific to one browser engine."
-
-### [server-communication__offline recipe does not work with Chromium browsers v97+ · Issue #772](https://github.com/cypress-io/cypress-example-recipes/issues/772)
-
-Retrieved 2026-11-27.
-
-- Fact: Cypress's documented offline recipe no longer uses Chrome DevTools Protocol commands.
-  > "the recipe now simulates the two things an application actually observes when the network drops"
-
-### [Testing an Application in Offline Network Mode](https://www.cypress.io/blog/testing-application-in-offline-network-mode)
-
-Retrieved 2026-11-27.
-
-- Fact: Cypress's older offline method sent Chrome DevTools Protocol commands.
-  > "we need to actually go offline using the Network.emulateNetworkConditions command."
-  > "The only browser that cannot run these tests is Firefox."
 
 ### [Simulate offline mode · Issue #235 · cypress-io/cypress](https://github.com/cypress-io/cypress/issues/235)
 

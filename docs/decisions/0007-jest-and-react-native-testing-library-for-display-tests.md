@@ -28,7 +28,7 @@ Display tests run on every commit, with the unit tests.
 ## Consequences
 
 - Two test runners are maintained: Vitest and Jest.
-- Code for one platform, such as `Player.android.tsx`, is not covered by display tests. Maestro covers it on Android and iOS, and Playwright covers it on the web.
+- Code for one platform is not covered by display tests. Maestro covers it on Android and iOS, and Playwright covers it on the web.
 
 ## Sources
 

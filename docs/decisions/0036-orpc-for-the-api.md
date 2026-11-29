@@ -5,22 +5,19 @@
 
 ## Context
 
-Sync runs through oRPC on the Express server, as recorded in DR-0017. Requests use oRPC's RPC protocol over HTTP, as recorded in DR-0018. Push uses SSE through oRPC streaming. Each client fetches every change since its last sync after it reconnects.
+Sync runs on the Express server. Requests use an RPC protocol over HTTP. Push uses SSE. Each client fetches every change since its last sync after it reconnects.
 
 oRPC facts:
 
-* The npm latest version of `@orpc/server` is 1.16.7.
-* `@orpc/server` was first published on npm on 16 November 2024. `@trpc/server` was first published on 25 January 2021. oRPC is about four years younger than tRPC.
 * oRPC combines typed RPC with first-class OpenAPI support.
 * The same procedures serve the RPC protocol and OpenAPI endpoints.
 * oRPC supports contract-first APIs and typed SSE.
-* On reconnect, the client sends the last event ID it received in `lastEventId`.
+* On reconnect, the client sends the last event ID it received.
 * A stream ends when its handler returns.
 * EventSource clients do not recognize this end and try to reconnect.
 
 tRPC facts:
 
-* The npm latest version of `@trpc/server` is 11.32.2.
 * tRPC supports typed SSE.
 * oRPC's comparison page lists no contract-first support in tRPC and only partial OpenAPI support.
 
@@ -30,7 +27,7 @@ Example: the laptop loses Wi-Fi for 30 seconds. The Workout block moves during t
 
 * The API uses oRPC.
 * The push handler keeps running while the client is connected.
-* The push stream resumes from `lastEventId` after a reconnect.
+* The push stream resumes from the last event ID after a reconnect.
 
 ## Alternatives Considered
 
@@ -47,27 +44,13 @@ ts-rest, rejected:
 ## Rationale
 
 * oRPC's docs list contract-first support, typed SSE, and first-party OpenAPI.
-* Resuming a stream from `lastEventId` matches the reconnect design in DR-0018.
+* Resuming a stream from the last event ID fits the reconnect design, in which each client fetches every change since its last sync.
 
 ## Consequences
 
 * An oRPC stream ends when its handler returns. EventSource clients then try to reconnect. A push handler that returns early causes repeated reconnects.
 
 ## Sources
-
-### [@orpc/server on the npm registry](https://registry.npmjs.org/@orpc/server)
-
-Retrieved 2026-11-28.
-
-- Fact: `@orpc/server` was first published on 16 November 2024.
-  > "created": "2024-11-16T06:14:34.679Z"
-
-### [@trpc/server on the npm registry](https://registry.npmjs.org/@trpc/server)
-
-Retrieved 2026-11-28.
-
-- Fact: `@trpc/server` was first published on 25 January 2021.
-  > "created": "2021-01-25T22:34:03.428Z"
 
 ### [ts-rest](https://ts-rest.com/)
 

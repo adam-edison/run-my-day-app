@@ -5,30 +5,30 @@
 
 ## Context
 
-Sync runs on a Node.js server through oRPC, as recorded in DR-0017. Requests use oRPC over HTTP, and push uses server-sent events (SSE) through oRPC streaming, as recorded in DR-0018. The server also serves the web build, as recorded in DR-0026.
+Sync runs on a Node.js server through oRPC. Requests use oRPC over HTTP. Push uses server-sent events (SSE) through oRPC streaming. The server also serves the web build.
 
 oRPC handles routing, input validation, and errors for its procedures. The HTTP framework carries the oRPC handler, serves the web build, applies rate limiting, and logs requests.
 
 Two things belong to a single request:
 
 * The signed-in user, read from the Better Auth session.
-* The database transaction that sets the current user for PostgreSQL row-level security, as recorded in DR-0029. Every repository call in the request uses that transaction.
+* The database transaction that sets the current user for PostgreSQL row-level security. Every repository call in the request uses that transaction.
 
 Config, the connection pool, and the Google client are shared by all requests.
 
 Express facts:
 
-* Express 5 was released on 15 October 2024.
 * Express 5 passes a rejected promise in a route handler to the error handler.
 * oRPC mounts on Express as middleware through its Node HTTP adapter.
-* Express's body-parser can parse a body before oRPC reads it. oRPC's docs advise registering body-parsing middleware after the oRPC middleware, or only on routes that don't use oRPC.
+* Express body-parsing middleware can parse a body before oRPC reads it.
+* oRPC's docs advise registering body-parsing middleware after the oRPC middleware, or only on routes that don't use oRPC.
 
 awilix facts:
 
 * awilix is a dependency injection container for Node.js, written in TypeScript.
-* `asClass` registers a class that the container builds.
-* A `SCOPED` registration is reused within one scope.
-* `container.createScope()` creates a scope, and awilix's docs show one scope per request.
+* A scoped registration is reused within one scope.
+* A singleton registration is always reused.
+* awilix's docs show one scope per request.
 
 Example: a request to tick off the "Stretch" step arrives. Middleware creates a scope and registers the user and the transaction in it. The task service resolved from that scope writes through the transaction, and row-level security limits the write to that user's rows.
 
@@ -37,18 +37,17 @@ Example: a request to tick off the "Stretch" step arrives. Middleware creates a 
 * The server uses Express 5 as its HTTP framework.
 * The oRPC handler mounts as Express middleware.
 * Body-parsing middleware is registered only on routes outside oRPC.
-* awilix builds every service, in strict mode.
-* Classes take one object of their dependencies in the constructor.
+* awilix builds every service.
 * Config, the connection pool, and the Google client are singletons.
 * Each request gets an awilix scope. The scope holds the signed-in user and the request's database transaction.
-* Repositories and services that use the transaction are registered as `SCOPED`.
+* Repositories and services that use the transaction are scoped to the request.
 * Tests replace repositories with fakes by registering them on the same container.
 
 ## Alternatives Considered
 
 Fastify 5, rejected:
 
-* oRPC request bodies skip Fastify's `bodyLimit`.
+* oRPC request bodies skip Fastify's body size limit.
 * Fastify has no class-based dependency injection. awilix would still be needed.
 * Fastify's speed advantage does not matter for a small app.
 
@@ -70,8 +69,8 @@ Hand wiring with no container, rejected:
 ## Consequences
 
 * Services that use the transaction are built again for each request.
-* express-rate-limit replaces @fastify/rate-limit, as recorded in DR-0040.
-* Express serves the web build, as recorded in DR-0026.
+* Rate limiting needs an Express middleware.
+* Express serves the web build.
 * Pino logging uses an Express middleware.
 
 ## Sources
@@ -80,8 +79,6 @@ Hand wiring with no container, rejected:
 
 Retrieved 2026-11-28.
 
-- Fact: Express 5 was released on 15 October 2024.
-  > "October 15, 2024"
 - Fact: Express 5 passes a rejected promise in a route handler to the error handler.
   > "the router will now catch the rejected promise and treat that as calling `next(err)`."
 

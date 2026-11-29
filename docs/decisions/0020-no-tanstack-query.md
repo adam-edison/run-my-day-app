@@ -7,7 +7,7 @@
 
 TanStack Query fetches server data for screens and keeps a cached copy of it.
 
-Each device keeps its own copy of the data in expo-sqlite, as recorded in DR-0016. The Sync actor sends changes to the server through the outbox and fetches changes from the server, as recorded in DR-0017 and DR-0018. The server stays the source of truth.
+Each device keeps its own copy of the data in expo-sqlite. The Sync actor sends changes to the server through the outbox and fetches changes from the server. The server stays the source of truth.
 
 Example: the task "Stretch" is created on the phone. The phone saves "Stretch" and an outbox entry, and the task list shows "Stretch" at once. The Sync actor sends the outbox entry to the server later.
 

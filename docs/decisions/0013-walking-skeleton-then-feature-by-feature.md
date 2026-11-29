@@ -45,7 +45,7 @@ Stage 2, feature by feature, one layer per pull request:
 * Each feature is built in every layer it needs before the next feature starts.
 * Each pull request covers one layer of one feature.
 
-Example: Routines is built before Progressions starts. The Routines pull requests add the routines table, the routine endpoints, the Task run actor's routine steps, and the routine screens. While building the routine screens, a step's spoken count turns out to be needed. The change is made in the Routines work that is still open.
+Example: Routines is built before Progressions starts. The Routines pull requests add the routines table, the routine endpoints, the routine steps in the client state, and the routine screens. While building the routine screens, a step's spoken count turns out to be needed. The change is made in the Routines work that is still open.
 
 ## Alternatives Considered
 

@@ -7,7 +7,7 @@
 
 Users move tasks into Run My Day from other task apps, and out of it to other tools. AI tools can import tasks for the user. Some users do not use AI tools, for privacy reasons.
 
-Repeats are not imported from or exported to calendars as RRULE text, as recorded in DR-0023.
+Repeats are not imported from or exported to calendars as RRULE text.
 
 Example: a user exports a list of tasks from another task app as a CSV file. The user imports the file, and each row becomes a task in Run My Day.
 

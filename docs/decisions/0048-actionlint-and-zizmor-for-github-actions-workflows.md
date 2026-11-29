@@ -5,13 +5,11 @@
 
 ## Context
 
-The repository is public, so GitHub Actions minutes on standard runners are free, as recorded in DR-0001.
+The repository is public. The project's checks and device tests run in GitHub Actions.
 
-Checks of a docs-only worktree run in GitHub Actions on the pull request, as recorded in DR-0011. Maestro device tests run in GitHub Actions, as recorded in DR-0010.
+actionlint checks the types of workflow expressions. It checks shell scripts in workflow steps with shellcheck. It runs with one command and finds workflow files by itself.
 
-actionlint checks the types of `${{ }}` expressions. It checks shell scripts in `run:` steps with shellcheck. It runs with one command and finds workflow files by itself.
-
-Example: the Maestro workflow refers to `${{ matrix.devise }}` in place of `${{ matrix.device }}`. actionlint reports the error before the workflow runs on GitHub.
+Example: a workflow refers to a misspelled matrix field. actionlint reports the error before the workflow runs on GitHub.
 
 ## Decision
 
@@ -54,7 +52,7 @@ Recommending the GitHub Actions extension for VS Code, rejected:
 
 * The latest actionlint release is v1.7.12, from 2026-03-30. No release came in the 8 months since.
 * The latest commit on the actionlint `main` branch is from 2026-04-19.
-* zizmor had one medium-severity security advisory, GHSA-f42p-wjw5-97qh, published 2026-07-21.
+* zizmor had one medium-severity security advisory, published 2026-07-21.
 
 ## Assumptions
 
@@ -84,7 +82,7 @@ Retrieved 2026-11-27.
 
 - Fact: actionlint checks expression types.
   > "Strong type check for `${{ }}` expressions."
-- Fact: It checks `run:` scripts with shellcheck and pyflakes.
+- Fact: It checks workflow step scripts with shellcheck.
   > "shellcheck and pyflakes integrations"
 - Fact: It runs with one command.
   > "Basically all you need to do is run the `actionlint` command in your repository."

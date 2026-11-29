@@ -5,37 +5,36 @@
 
 ## Context
 
-Run My Day is offered as local hosting, self-hosting, and a paid hosted version, as recorded in DR-0049. The hosted version serves many paying users on one server. Some choices must be made now so that the hosted version is not blocked.
+Run My Day is offered as local hosting, self-hosting, and a paid hosted version. The hosted version serves many paying users on one server. Some choices must be made now so that the hosted version is not blocked.
 
-Facts from earlier decisions:
-
-* Each user connects Google Calendar once, and the server stores that user's refresh token, as recorded in DR-0021.
-* The hosted version must serve thousands of users, as recorded in DR-0021.
-* Each self-hoster creates their own Google Cloud project, as recorded in DR-0021.
-* Every secret is an environment variable from Doppler or a local file, checked by Varlock against `.env.schema`, as recorded in DR-0011 and DR-0024.
-* Better Auth handles sign-in and sessions, with Drizzle integration.
+* Each user connects Google Calendar once, and the server stores that user's refresh token.
+* The hosted version must serve thousands of users.
+* Each self-hoster creates their own Google Cloud project.
+* Every secret is an environment variable, from Doppler or a local file.
+* Better Auth handles sign-in and sessions.
 * The architecture principles require the database to enforce data integrity.
-* The repository is public under MIT, as recorded in DR-0001.
+* The repository is public.
+* Local and self-hosted servers are reached through Tailscale.
 
 Row-level security (RLS) is a PostgreSQL feature. A policy on a table limits which rows a query can see or change.
 
-Example: the `task` table holds "Stretch hips" for one user. A query for another user's tasks must never return that row.
+Example: the tasks table holds "Stretch hips" for one user. A query for another user's tasks must never return that row.
 
 ## Decision
 
 Data separation:
 
-* Every user-owned table gets a `user_id` column from the first migration.
-* Push channels, outbox entries, and history rows also carry `user_id`.
+* Every user-owned table gets a user ID column from the first migration.
+* Push channels, outbox entries, and history rows also carry the user ID.
 * RLS is turned on from the first migration. RLS policies filter each table by the request's user ID.
-* The server connects as a role that does not own the tables, or the tables use `FORCE ROW LEVEL SECURITY`.
+* The server connects as a role that does not own the tables, or RLS is forced on the tables.
 
 Secrets and configuration:
 
 * Google refresh tokens are encrypted at rest.
-* The encryption key comes from the `TOKEN_ENCRYPTION_KEY` environment variable, from Doppler or a local `.env` file, as recorded in DR-0024.
+* The encryption key comes from an environment variable, from Doppler or a local environment file.
 * The key is stored apart from the database and is never in a database dump.
-* The install step looks for `TOKEN_ENCRYPTION_KEY`. When it does not exist, the install step generates a random key and writes it to the local `.env` file.
+* When no encryption key exists at install, the install step generates a random key and writes it to the local environment file.
 * All configuration comes from environment variables, including the Google client ID, the Sentry DSN, and the backup check interval.
 * The public code holds no credentials.
 
@@ -50,13 +49,13 @@ Google Cloud project:
 
 * The hosted version uses one Google Cloud project for all its users.
 
-Example: a request for user A sets A's user ID in its transaction. A query on `task` returns only A's "Stretch hips", even without a `WHERE user_id = ...` clause.
+Example: a request for user A sets A's user ID in its transaction. A query on the tasks table returns only A's "Stretch hips", even without a user ID filter in the query.
 
 ## Alternatives Considered
 
 A user ID column on every table, filtered in application code only, rejected:
 
-* One missing `WHERE user_id = ...` in one query exposes another user's rows.
+* One missing user ID filter in one query exposes another user's rows.
 
 Single-user shortcuts now, migration later, rejected:
 
@@ -76,10 +75,10 @@ Single-user shortcuts now, migration later, rejected:
 
 ## Consequences
 
-* Table owners bypass RLS unless `FORCE ROW LEVEL SECURITY` is set.
+* Table owners bypass RLS unless RLS is forced on the table.
 * When the encryption key is lost, the stored Google tokens cannot be read. Each user must connect Google Calendar again.
-* The user must back up the `.env` file apart from the database dumps.
-* Each request must set the user ID in its transaction. This adds work to every Drizzle query.
+* The user must back up the environment file apart from the database dumps.
+* Each request must set the user ID in its transaction. This adds work to every query.
 
 ## Sources
 
@@ -114,9 +113,6 @@ Retrieved 2026-11-27.
 
 - Fact: Keys should be stored apart from the encrypted data.
   > "Where possible, encryption keys should be stored in a separate location from encrypted data."
-- Fact: Not storing sensitive data is the best protection.
-  > "The best way to protect sensitive information is to not store it in the first place."
-
 ### [The Twelve-Factor App: Config](https://12factor.net/config)
 
 Retrieved 2026-11-27.

@@ -28,7 +28,7 @@ Challenges:
 
 Browser storage facts:
 
-* When Chrome grants the request from `navigator.storage.persist()`, Chrome deletes the stored data only when the user chooses to.
+* A site can request persistent storage. When Chrome grants the request, Chrome deletes the stored data only when the user chooses to.
 * Chrome grants the request without a prompt, and only to a site it considers important. Otherwise, Chrome denies the request silently.
 * Chrome counts an installed site as one sign of importance.
 
@@ -36,11 +36,11 @@ Browser storage facts:
 
 * Client storage is expo-sqlite on Android, iOS, and web.
 * One SQLite schema and one set of queries serve every platform.
-* The web build calls `navigator.storage.persist()`.
+* The web build requests persistent storage.
 * The web build asks the user to install the app.
-* The web build calls `navigator.storage.persist()` again after installation.
-* The web build checks the result with `navigator.storage.persisted()`.
-* The status stays Proposed until the Expo web trial from DR-0004 passes two checks:
+* The web build requests persistent storage again after installation.
+* The web build checks whether persistent storage was granted.
+* The status stays Proposed until the Expo web trial passes two checks:
   * A task saved in expo-sqlite is still listed after a reload with the network off.
   * Drizzle queries on expo-sqlite run in the web build.
 
@@ -66,7 +66,7 @@ A sync tool that includes its own storage, such as PowerSync, TinyBase, or LiveS
 * One schema serves every platform.
 * SQL handles the nested filter groups of task views.
 * Device storage stays at about 7 MB of history, from 90 days at about 30 MB a year.
-* Chrome counts an installed site as a sign of importance when it decides on `navigator.storage.persist()`. Asking the user to install the app raises the chance that Chrome keeps the stored data.
+* Chrome counts an installed site as a sign of importance when it decides on a persistent storage request. Asking the user to install the app raises the chance that Chrome keeps the stored data.
 
 ## Consequences
 
@@ -106,7 +106,7 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: When Chrome grants the request from `navigator.storage.persist()`, Chrome deletes the stored data only when the user chooses to.
+- Fact: When Chrome grants a persistent storage request, Chrome deletes the stored data only when the user chooses to.
   > "Persistent storage is kept by the browser, even if storage is running low. It's only deleted if the user chooses to remove it using their site settings."
 - Fact: Chrome grants the request without a prompt, and only to a site it considers important. Otherwise, Chrome denies the request silently.
   > "Chrome, and most other Chromium-based browsers automatically handle the permission request, and do not show any prompts to the user. Instead, if a site is considered important, the persistent storage permission is automatically granted, otherwise it is silently denied."

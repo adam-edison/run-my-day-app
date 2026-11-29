@@ -11,7 +11,7 @@ Client state changes only in response to events. Inputs arrive from many sources
 
 Client state is held in XState v5 actors, the current stable version. Each actor is a statechart with nested and parallel states. Actors communicate only through events. An event that is not allowed in the current state is ignored.
 
-The actors are Day, Block run, Task run, Waits, Announcer, and Sync. Each actor's module is built around one type. The actors are kept in a shared core package used by every platform. Components only display state.
+The actors are Day, Block run, Task run, Waits, Announcer, and Sync. The actors are kept in a shared core package used by every platform. Components only display state.
 
 Only the core package imports XState. Screens and the platform shell read state and send events through the core package's own API. A static boundary check rejects any other import of XState.
 
@@ -35,7 +35,7 @@ A later migration changes only the core package. The protections are:
 - **Parallel and nested state tests:** Each parallel actor has tests that check that an event in one region leaves the other regions unchanged. Model-based tests generate a path through every state.
 - **Recorded behavior traces:** Stately's baseline tool records each machine's behavior under v5. Its verify tool replays the traces under v6 and reports any difference.
 - **One version installed:** XState has no supported way to install v5 and v6 together. The core package moves from v5 to v6 in one step, and only v6 is installed afterward.
-- **Saved state:** v6 cannot read state saved by v5. Before the migration, real v5 snapshots are saved to test fixture files. After the migration, a test converts each fixture with `machineVersions`, restores it, and checks that the day continues from where it stopped.
+- **Saved state:** v6 cannot read state saved by v5. Before the migration, real v5 snapshots are saved to test fixture files. After the migration, a test converts each fixture, restores it, and checks that the day continues from where it stopped.
 
 ## Consequences
 
@@ -68,10 +68,8 @@ Retrieved 2026-11-27.
   > "XState v6 is currently in beta (`npm install xstate@beta`)."
 - Fact: v6 changes how a transition inside one region of a parallel state behaves.
   > "A transition whose targets stay inside one region of a parallel state exits and reenters that region only."
-- Fact: Saved v5 state is converted with `machineVersions`.
+- Fact: Saved v5 state must be converted for v6.
   > "v6 does not read that shape, so convert those entries with"
-- Fact: Machines move one at a time, and the tests run after each move.
-  > "Upgrade one machine at a time and run its tests after each change."
 - Fact: Stately's baseline and verify tools compare a migrated machine with the v5 original.
   > "`baseline` and `verify` check that a migrated machine behaves like the v5 original."
 

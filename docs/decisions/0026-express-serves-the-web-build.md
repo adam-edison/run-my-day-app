@@ -5,27 +5,21 @@
 
 ## Context
 
-The Expo web export produces static files in the `dist` folder: the web app's HTML, JavaScript, and images. The files must be served from somewhere.
+The Expo web export produces static files: the web app's HTML, JavaScript, and images. The files must be served from somewhere.
 
-Sound and music files are never served by the server. Each device plays its own local files, as recorded in DR-0003.
-
-Facts from earlier decisions:
-
-* The web build is exported as static files. Expo API routes are not used, as recorded in DR-0004.
-* Workbox generates a service worker after the export, for offline use.
-* expo-sqlite on web needs the `Cross-Origin-Embedder-Policy` and `Cross-Origin-Opener-Policy` headers, as recorded in DR-0016.
-* Only Chromium-based desktop browsers are supported, as recorded in DR-0008.
+* Expo API routes are not used.
+* A service worker is generated after the export, for offline use.
+* expo-sqlite on web needs the Cross-Origin-Embedder-Policy (COEP) and Cross-Origin-Opener-Policy (COOP) headers.
 * The server is reached over Tailscale or a tunnel.
 
-A service worker must be on the same origin as the page. A cross-origin API call in `cors` mode must be permitted by CORS.
+A service worker must be on the same origin as the page. A cross-origin API call must be permitted by CORS.
 
-Example: the laptop opens `https://home-mac.tailnet-name.ts.net/` and gets both the app and the API.
+Example: the laptop opens the home server's tailnet address and gets both the app and the API.
 
 ## Decision
 
-* The Express server serves `dist` with `express.static`, in local hosting, self-hosting, and the hosted version.
-* Express sets `Cross-Origin-Embedder-Policy: credentialless` on the files.
-* Express sets `Cross-Origin-Opener-Policy: same-origin` on the files.
+* The Express server serves the web build, in local hosting, self-hosting, and the hosted version.
+* Express sets the COEP and COOP headers on the files.
 * The app and the API share one origin.
 * When a new service worker is waiting, the app shows an update bar with an update button.
 * The update button activates the waiting service worker, then reloads the page.
@@ -35,10 +29,10 @@ Example: the laptop loads the "Morning" routine page from the Express server. Th
 
 ## Alternatives Considered
 
-A new service worker takes over as soon as it installs (`skipWaiting`), rejected:
+A new service worker takes over as soon as it installs, rejected:
 
 * The app's code could change in the middle of a running routine.
-* Chrome's Workbox documentation warns that `skipWaiting` "may be a bad idea."
+* Chrome's Workbox documentation warns against it.
 
 A new service worker waits until every tab is closed, rejected:
 
@@ -52,12 +46,13 @@ Cloudflare Pages or Netlify, rejected:
 
 GitHub Pages, rejected:
 
-* GitHub Pages cannot set custom HTTP headers.* Without the COOP and COEP headers, expo-sqlite web cannot work.
+* GitHub Pages cannot set custom HTTP headers.
+* Without the COOP and COEP headers, expo-sqlite web cannot work.
 * The app and the API are on different origins, as with Cloudflare Pages or Netlify.
 
 ## Rationale
 
-* `express.static` can set custom headers on each file, such as COOP and COEP, through its `setHeaders` option.
+* Express can serve static files and set custom headers on each file, such as COOP and COEP.
 * One origin needs no CORS setup for API calls.
 * The app is reachable wherever the server is reachable, including inside a private tailnet.
 * A self-hoster deploys one thing.
@@ -67,7 +62,7 @@ GitHub Pages, rejected:
 ## Consequences
 
 * The Express process also serves static files. For one user the load is small.
-* A cached `sw.js` does not delay an update. Chrome ignores caching headers when it checks for a new service worker script.
+* A cached service worker script does not delay an update. Chrome ignores caching headers when it checks for a new service worker script.
 * A CDN may be added to the hosted version later, if load times require it.
 * A tab left open keeps the old version until the user presses the update button.
 
@@ -100,7 +95,7 @@ Retrieved 2026-11-28.
 
 Retrieved 2026-11-28.
 
-- Fact: Chrome's Workbox documentation warns against `skipWaiting`.
+- Fact: Chrome's Workbox documentation warns against a new service worker taking over as soon as it installs.
   > "You can speed up activation of updated service workers by calling `self.skipWaiting`, but this may be a bad idea."
 
 ### [SQLite | Expo Documentation](https://docs.expo.dev/versions/latest/sdk/sqlite/)
@@ -110,41 +105,15 @@ Retrieved 2026-11-27.
 - Fact: A deployed web build needs the COEP and COOP headers.
   > "If you deploy your app to web hosting services, you will also need to add the"
   > "`Cross-Origin-Embedder-Policy` and `Cross-Origin-Opener-Policy` headers to your web server."
-- Fact: The documented values are `credentialless` and `same-origin`. (Values read from the page's configuration example.)
-
-### [Publishing websites | Expo Documentation](https://docs.expo.dev/guides/publishing-websites/)
-
-Retrieved 2026-11-27.
-
-- Fact: The export writes files to `dist`.
-  > "The resulting project files are located in the **dist** directory."
-- Fact: Self-hosting is allowed.
-  > "You can also self-host or use a third-party service."
 
 ### [express() | Express 5.x API Reference](https://expressjs.com/en/5x/api/express/)
 
 Retrieved 2026-11-28.
 
-- Fact: `express.static` is built into Express and serves static files.
+- Fact: Express can serve static files.
   > "This is a built-in middleware function in Express. It serves static files and is based on serve-static."
-- Fact: The `setHeaders` option sets custom response headers.
+- Fact: Express can set custom headers on each static file.
   > "For this option, specify a function to set custom response headers. Alterations to the headers must occur synchronously."
-
-### [Headers | Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/)
-
-Retrieved 2026-11-27.
-
-- Fact: Pages applies `_headers` rules to static files.
-  > "and its rules will be applied to static asset responses."
-- Fact: Pages allows 100 header rules.
-  > "You may define up to 100 header rules."
-
-### [Custom headers | Netlify](https://docs.netlify.com/manage/routing/headers/)
-
-Retrieved 2026-11-27.
-
-- Fact: Netlify supports custom headers.
-  > "You can configure custom headers for your Netlify site in two ways:"
 
 ### [Cross-Origin-Embedder-Policy | MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy)
 

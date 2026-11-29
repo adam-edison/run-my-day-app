@@ -7,13 +7,13 @@
 
 The code is TypeScript in strict mode.
 
-Only the core package imports XState. A static boundary check rejects any other import of XState, as recorded in DR-0005.
+Only the core package may import XState. A static boundary check must reject any other import of XState.
 
 typescript-eslint runs type-aware rules. These rules use the TypeScript type checker to find bugs that plain syntax rules miss.
 
-ESLint Boundaries sorts files into element types, such as "core" and "app". It rejects imports that break a policy. A policy can also match an external package, such as `xstate`.
+ESLint Boundaries sorts files into element types, such as "core" and "app". It rejects imports that break a policy. A policy can also match an external package, such as XState.
 
-ESLint's built-in `no-restricted-imports` rule rejects imports of named packages, such as `xstate`. An ESLint config object with a `files` pattern applies its rules only to the matching files. One config object can turn on the rule for every folder except the core package.
+ESLint has a built-in rule that rejects imports of named packages, such as XState. An ESLint config can apply a rule only to matching files.
 
 Latest npm versions:
 
@@ -27,12 +27,12 @@ Other linters:
 * Oxlint has type-aware linting, and ESLint Boundaries lists Oxlint as supported.
 * Biome v2 has some type-aware rules.
 
-Example: a display component in the Expo app adds `import { createActor } from "xstate"`. ESLint Boundaries reports an error in the editor and in CI.
+Example: a display component in the Expo app imports XState. ESLint Boundaries reports an error in the editor and in CI.
 
 ## Decision
 
 * The linter is ESLint 10 with typescript-eslint 8 and ESLint Boundaries 7.
-* The full type-aware lint runs before each commit, through lint-staged, as recorded in DR-0045.
+* The full type-aware lint runs before each commit.
 * The full type-aware lint also runs in CI.
 * ESLint Boundaries enforces every import rule: XState only in the core package, and the server layers (controller, service, repository, domain).
 
@@ -47,7 +47,7 @@ Biome, rejected:
 * The Biome linter page shows no rule that restricts imports by folder.
 * The XState boundary check would need another tool.
 
-ESLint's built-in `no-restricted-imports` for the boundary check, rejected:
+ESLint's built-in import restriction rule for the boundary check, rejected:
 
 * The rule takes a list of forbidden import paths for each group of files.
 * Many layers need helper code that builds these lists.
@@ -129,14 +129,14 @@ Retrieved 2026-11-27.
 
 - Fact: ESLint has a built-in rule that rejects named modules.
   > "Disallow specified modules when loaded by `import`"
-- Fact: The `paths` option lists the package names to reject.
+- Fact: The rule takes a list of forbidden import paths.
   > "This is an object option whose value is an array containing the names of the modules you want to restrict."
 
 ### [Configuration Files | ESLint](https://eslint.org/docs/latest/use/configure/configuration-files)
 
 Retrieved 2026-11-28.
 
-- Fact: A config object with a `files` pattern applies its rules only to the matching files.
+- Fact: An ESLint config can apply a rule only to matching files.
   > "Here, only the JavaScript files in the `src` directory have the `semi` rule applied."
 
 ### [dependency-cruiser | GitHub](https://github.com/sverweij/dependency-cruiser)

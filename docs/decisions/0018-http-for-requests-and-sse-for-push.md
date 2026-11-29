@@ -57,9 +57,8 @@ OpenAPI REST, not used now:
 ## Consequences
 
 * Expo SDK 56 or later is needed for streaming without extra setup.
-* `EXPO_PUBLIC_USE_RN_FETCH` must not be set. Setting it turns streaming off.
 * When a proxy cuts the stream, the client reconnects and fetches the changes.
-* A suspended app receives no push. During a run with the phone locked, the app stays awake only if background audio (iOS) or a foreground service (Android) keeps it running. This is tested in the phone trial from DR-0012.
+* A suspended app receives no push. During a run with the phone locked, the app stays awake only if background audio (iOS) or a foreground service (Android) keeps it running. This is tested in an early phone trial.
 
 ## Sources
 
@@ -100,17 +99,6 @@ Retrieved 2026-11-27.
   > "expo/fetch is native-backed and streams properly. From SDK 56 it replaces the global fetch on Android and iOS, so there is nothing to wire up."
 - Fact: Expo SDK 56 or later is needed for streaming without extra setup.
   > "Use SDK 56 or later to get everything working out of the box. SDK 53 to 55 work too, but you must pass expo/fetch to the link yourself,"
-- Fact: Setting `EXPO_PUBLIC_USE_RN_FETCH` turns streaming off.
-  > "On SDK 56 and later you can opt back out of expo/fetch by setting EXPO_PUBLIC_USE_RN_FETCH=1. Doing so restores React Native’s XMLHttpRequest polyfill and silently disables streaming, so AsyncIteratorObject and streamed responses stop working."
-
-### [Expo - Expo Documentation (SDK 56)](https://docs.expo.dev/versions/v56.0.0/sdk/expo)
-
-Retrieved 2026-11-27.
-
-- Fact: From SDK 56, expo/fetch is the global fetch on Android and iOS, and `EXPO_PUBLIC_USE_RN_FETCH` turns that off.
-  > "On Android and iOS, `expo/fetch` is also installed as the global `fetch`."
-  > "set `EXPO_PUBLIC_USE_RN_FETCH=1` in your environment variables."
-
 ### [EventSource - Web APIs | MDN](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)
 
 Retrieved 2026-11-27.

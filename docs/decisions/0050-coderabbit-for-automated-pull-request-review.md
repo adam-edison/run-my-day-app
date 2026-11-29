@@ -8,29 +8,28 @@
 Review of every change is the slowest step in delivery. Three strategies reduce the review load, in this order:
 
 1. Write less code. Use existing libraries and tools in place of custom code.
-2. Keep pull requests small. Each pull request covers one ticket, as recorded in DR-0015.
+2. Keep pull requests small. Each pull request covers one ticket.
 3. Use an automated review tool that is not built in this repository and does not use the developer's Claude Code limits.
 
-The repository is public, as recorded in DR-0001.
+The repository is public.
 
 CodeRabbit facts:
 
 * Open-source projects receive CodeRabbit's Team features with no paid subscription.
 * Open-source reviews use a separate rate-limit tier. The limit varies with the repository's star count, from 1 to 10 pull request reviews.
 * Open-source review limits apply per repository.
-* A public repository with fewer than 10 stars must trigger each review by hand. A pull request comment `@coderabbitai review` triggers a review of the latest changes.
-* `@coderabbitai full review` reviews the whole pull request from the start.
+* A public repository with fewer than 10 stars must trigger each review by hand. A pull request comment triggers a review of the latest changes.
 * CodeRabbit's docs do not state whether a comment from a bot account triggers a command.
 
-Example: a pull request for the "Morning" routine screen is opened by the package script. The script comments `@coderabbitai review` from the developer's account. CodeRabbit posts review comments on the pull request before the developer reviews it.
+Example: a script opens a pull request. The script posts the review comment from the developer's account. CodeRabbit posts review comments on the pull request before the developer reviews it.
 
 ## Decision
 
 * CodeRabbit reviews every pull request.
-* A package script opens each pull request with the `gh` CLI. AI agents open pull requests only through this script.
-* The script then posts `@coderabbitai review` as a pull request comment with `gh pr comment`, from the developer's own GitHub account.
+* One script opens each pull request. AI agents open pull requests only through this script.
+* The script then posts the review trigger comment from the developer's own GitHub account.
 * The developer still reviews and merges each pull request.
-* A `.coderabbit.yaml` file in the repository sets `reviews.profile: chill` and `path_instructions` to cut noise. Style comments are skipped, because Prettier and ESLint cover style.
+* The repository's CodeRabbit settings cut noise. Style comments are skipped, because Prettier and ESLint cover style.
 
 ## Alternatives Considered
 
@@ -48,7 +47,7 @@ Qodo Merge, rejected:
 
 Greptile, rejected:
 
-* Greptile is free only for approved non-commercial projects with an OSI-approved license. The paid hosted version makes Run My Day commercial, as recorded in DR-0049.
+* Greptile is free only for approved non-commercial projects with an OSI-approved license. The paid hosted version makes Run My Day commercial.
 
 Sourcery, rejected:
 
@@ -70,8 +69,8 @@ Sourcery, rejected:
 
 ## Assumptions
 
-* A comment posted with `gh pr comment` triggers CodeRabbit the same way as a comment typed in the browser. Not found in official sources as of 2026-11-29.
-* The open-source tier includes the `.coderabbit.yaml` settings `reviews.profile` and `path_instructions`. Not found in official sources as of 2026-11-29.
+* A comment posted by the script triggers CodeRabbit the same way as a comment typed in the browser. Not found in official sources as of 2026-11-29.
+* The open-source tier includes the settings that cut noise. Not found in official sources as of 2026-11-29.
 
 ## Sources
 
@@ -137,5 +136,5 @@ Retrieved 2026-11-29.
 
 Retrieved 2026-11-29.
 
-- Fact: `@coderabbitai review` reviews the changes since the last review. `@coderabbitai full review` reviews everything.
+- Fact: A review comment triggers a review of the changes since the last review.
   > "`@coderabbitai review` does only incremental review (what changed since last review). When you want CodeRabbit to review all changes from scratch, use `@coderabbitai full review`."

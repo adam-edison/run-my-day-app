@@ -5,7 +5,7 @@
 
 ## Context
 
-The server runs on Express 5, as recorded in DR-0035.
+The server runs on Express 5.
 
 express-rate-limit facts:
 
@@ -43,6 +43,7 @@ Rate limits at a proxy or host, rejected:
 
 * With the in-memory store, each server instance counts requests on its own.
 * A second server instance needs an external store.
+
 ## Sources
 
 ### [Tailscale Funnel](https://tailscale.com/kb/1223/funnel)

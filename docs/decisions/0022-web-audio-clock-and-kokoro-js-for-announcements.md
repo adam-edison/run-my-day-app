@@ -17,7 +17,7 @@ The Web Audio clock schedules playback to the sample. An AudioContext created be
 
 Timing:
 
-* Every sound is scheduled ahead on the Web Audio clock with `AudioBufferSourceNode.start(when)`.
+* Every sound is scheduled ahead on the Web Audio clock.
 * A timer loop schedules each sound that falls inside a lookahead window. Sounds are never started directly by a timer.
 * The lookahead is long enough to cover hidden-tab timer throttling.
 * The AudioContext is started by a user gesture, such as pressing Start.
@@ -37,13 +37,13 @@ Example: a posture held for 4 seconds is looped. A few seconds before each loop,
 
 ## Alternatives Considered
 
-The Web Speech API (`speechSynthesis`), rejected:
+The Web Speech API, rejected:
 
 * It speaks an utterance when it reaches the front of a queue, and cannot be scheduled at an exact time.
 * Its output cannot be captured as audio.
 * Only local voices work offline.
 
-Starting sounds directly with `setTimeout`, rejected:
+Starting sounds directly from a timer, rejected:
 
 * A hidden tab's timers are checked once per second.
 
@@ -69,7 +69,7 @@ Starting sounds directly with `setTimeout`, rejected:
 
 Retrieved 2026-11-27.
 
-- Fact: `start(when)` schedules playback on the AudioContext clock.
+- Fact: A sound is scheduled ahead on the Web Audio clock.
   > "The time, in seconds, at which the sound should begin to play, in the same time coordinate system used by the AudioContext."
 
 ### [Web Audio API specification](https://webaudio.github.io/web-audio-api/)

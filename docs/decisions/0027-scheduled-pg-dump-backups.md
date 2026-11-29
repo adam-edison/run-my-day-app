@@ -7,9 +7,9 @@
 
 The self-hosted Postgres database must be backed up, and a restore must be tested.
 
-Postgres on the server holds all data, including history older than 90 days. Devices do not keep that history, as recorded in DR-0016.
+Postgres on the server holds all data, including history older than 90 days. Devices do not keep that history.
 
-Postgres runs in Docker Compose in development, as recorded in DR-0011.
+Postgres runs in a Docker Compose container.
 
 The PostgreSQL docs state that databases should be backed up regularly. The docs describe three approaches: SQL dump, file-level backup, and continuous archiving.
 
@@ -17,18 +17,17 @@ Example: on a self-hosted Mac mini, a dump runs at 17:00. The disk fails at 17:4
 
 ## Decision
 
-* A scheduled job runs `pg_dump -Fc` every hour in local hosting and self-hosting.
-* A scheduled job runs `pg_dump -Fc` every day in the hosted version.
+* A scheduled job writes a custom-format `pg_dump` every hour in local hosting and self-hosting.
+* A scheduled job writes a custom-format `pg_dump` every day in the hosted version.
 * Local hosting and self-hosting keep the last 24 hourly, 7 daily, and 4 weekly dumps. Older dumps are deleted.
-* In local hosting and self-hosting, each dump is written to a folder set by an environment variable.
-* The user chooses the folder, such as a second disk or a folder that a sync app copies to cloud storage.
+* In local hosting and self-hosting, each dump is written to a folder the user chooses, such as a second disk or a folder that a sync app copies to cloud storage.
 * In the hosted version, each dump is kept in the hosting provider's storage, off the server machine.
 * Restores use `pg_restore`.
-* After each dump, the job checks that the file exists, is not empty, and that `pg_restore --list` can read its table of contents.
+* After each dump, the job checks that the file exists, is not empty, and that `pg_restore` can read its table of contents.
 * The server reports an error when a dump check fails, or when no new dump exists for 2 hours in local hosting and self-hosting.
 * The restore steps, including creating the database roles first, are documented.
 
-Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore --list` reads it, and Dropbox copies it to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The server reports an error.
+Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore` reads its table of contents, and Dropbox copies it to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The server reports an error.
 
 ## Alternatives Considered
 
@@ -62,7 +61,7 @@ Copying the Docker volume's files, rejected:
 
 ## Assumptions
 
-* A dump that `pg_restore --list` can read is usable for a restore. Not found in official sources as of 2026-11-28.
+* A dump whose table of contents `pg_restore` can read is usable for a restore. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
@@ -94,8 +93,6 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: `pg_dump` dumps one database.
-  > "pg_dump only dumps a single database."
 - Fact: Roles need `pg_dumpall`.
   > "To export an entire cluster, or to export global objects that are common to all databases in a cluster (such as roles and tablespaces), use"
 - Fact: A dump loads into newer versions.

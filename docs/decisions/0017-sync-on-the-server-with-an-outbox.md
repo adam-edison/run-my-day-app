@@ -24,7 +24,7 @@ Failed outbox entries:
 * The device keeps working as it does offline.
 * When the device's app version is no longer supported, the server answers "update required." The device keeps its outbox and asks the user to update the app.
 * The server records each blocked device and the error. The record holds no outbox entries.
-* The server emails the operator about each blocked device, as recorded in DR-0028.
+* The server emails the operator about each blocked device.
 * The app tells the user that the administrator has been emailed about a sync problem. It tells the user not to clear the app's data or the browser's storage.
 * When a new server version starts, the server tells each blocked device to retry: through SSE to an open app, and through a visible push notification to a closed app.
 * When the retry succeeds, the rest of the outbox follows in order. The app tells the user that the problem is fixed and the changes have synced. The server deletes the blocked-device record.

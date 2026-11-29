@@ -9,7 +9,7 @@ Most logic is plain TypeScript: the client state actors in the core package, the
 
 ## Decision
 
-Vitest runs the unit tests for the core package and the server. It also runs the server's boundary tests against the API and the database. React Native component tests use Jest, as recorded in DR-0007.
+Vitest runs the unit tests for the core package and the server. It also runs the server's boundary tests against the API and the database. React Native component tests use Jest.
 
 ## Alternatives Considered
 
@@ -25,7 +25,7 @@ Vitest runs the unit tests for the core package and the server. It also runs the
 ## Consequences
 
 - Two test runners are maintained: Vitest and Jest.
-- Shared test helpers can't be imported by both runners without care, because their mock APIs differ (`vi` against `jest`).
+- Shared test helpers can't be imported by both runners without care, because their mock APIs differ.
 
 ## Assumptions
 

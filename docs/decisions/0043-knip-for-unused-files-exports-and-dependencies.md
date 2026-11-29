@@ -7,13 +7,13 @@
 
 The repository is a monorepo with an Expo client, a shared core package, and an Express server.
 
-Vitest tests the core package and the server, as recorded in DR-0006. Jest with jest-expo tests the display, as recorded in DR-0007.
+Vitest tests the core package and the server. Jest tests the display.
 
-Knip finds unused dependencies, exports, and files. Knip has over 200 plugins. The list includes ESLint, Jest, and Vitest. The Expo plugin turns on when `expo` is a dependency.
+Knip finds unused dependencies, exports, and files. Knip has over 200 plugins. The list includes ESLint, Jest, and Vitest. Knip also has an Expo plugin.
 
-Knip's latest version, 6.49.0, was published on npm on 2026-11-27.
+Knip's latest version was published on npm on 2026-11-27.
 
-Example: the core package exports a `formatBlockDuration` helper that no file imports anymore. Knip reports the unused export.
+Example: the core package exports a helper that no file imports anymore. Knip reports the unused export.
 
 ## Decision
 
@@ -61,7 +61,7 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: The Expo plugin turns on when Expo is a dependency.
+- Fact: Knip has an Expo plugin.
   > "This plugin is enabled if `\"expo\"` is listed in `\"dependencies\"` or `\"devDependencies\"` in `package.json`."
 
 ### [Configuring Project Files | Knip](https://knip.dev/guides/configuring-project-files)
@@ -89,6 +89,5 @@ Retrieved 2026-11-28.
 
 Retrieved 2026-11-27.
 
-- Fact: Knip's latest version is 6.49.0, updated 2026-11-27.
-  > "version = '6.49.0'"
+- Fact: Knip's latest version was published on 2026-11-27.
   > "time.modified = '2026-11-27T20:21:35.201Z'"

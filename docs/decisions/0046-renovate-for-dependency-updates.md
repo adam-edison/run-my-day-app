@@ -5,29 +5,29 @@
 
 ## Context
 
-The repository is public on GitHub, as recorded in DR-0001.
+The repository is public on GitHub.
 
-A dependency update is a small task. Up to 3 small tasks run beside the big task, as recorded in DR-0014.
+A dependency update is a small task. Up to 3 small tasks run beside the big task.
 
-Renovate finds package files automatically, including in monorepos. Its latest version, 45.3.2, was published on 2026-11-27. A Renovate schedule can be set per dependency or per package manager.
+Renovate finds package files automatically, including in monorepos. A Renovate schedule can be set per dependency or per package manager.
 
 The Mend Renovate app has a free tier for an unlimited number of public and private repositories.
 
 Dependabot is built into GitHub.
 
-Example: Expo releases a new SDK. Renovate opens one pull request that updates `expo` and every related `expo-*` package together.
+Example: Expo releases a new SDK. Renovate opens one pull request that updates Expo and every related Expo package together.
 
 ## Decision
 
 * Renovate opens the dependency update pull requests.
-* The `group:monorepos` preset groups the packages of one monorepo, such as Expo or typescript-eslint, into one pull request.
+* Renovate groups the packages of one monorepo, such as Expo or typescript-eslint, into one pull request.
 * The Dependency Dashboard lists every pending update in one issue.
 
 ## Alternatives Considered
 
 Dependabot, rejected:
 
-* Dependabot opens one pull request per package unless a group rule is written for each package family, such as `expo*`.
+* Dependabot opens one pull request per package unless a group rule is written for each package family.
 * Dependabot has no dashboard of pending updates.
 
 ## Rationale
@@ -73,11 +73,3 @@ Retrieved 2026-11-28.
 
 - Fact: The Mend Renovate app has a free tier for public and private repositories.
   > "A generous free tier, available for all across an unlimited number of public and private repositories."
-
-### [npm registry: renovate](https://www.npmjs.com/package/renovate)
-
-Retrieved 2026-11-27.
-
-- Fact: Renovate's latest version is 45.3.2.
-  > "version = '45.3.2'"
-  > "time.modified = '2026-11-27T17:48:50.669Z'"

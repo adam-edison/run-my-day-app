@@ -24,8 +24,6 @@ The phone capability trials run early, before features depend on their results:
 - audio starting within 100 milliseconds of its start mark on a phone
 - local storage for offline use
 
-The Expo web trial from DR-0004 is the first task.
-
 ## Alternatives Considered
 
 - **Every feature on all platforms at once:** Rejected because every feature would need native builds, emulators, and device tests.
@@ -38,7 +36,6 @@ The Expo web trial from DR-0004 is the first task.
 - **Early proof:** The trials show whether the phones can do what the design assumes before features depend on it.
 - **One codebase:** Shared components and core code carry over to the phones unchanged.
 - **Phone-ready layouts:** Responsive layouts fit phone screens.
-- **Web trial first:** All early development runs in the web build.
 
 ## Consequences
 

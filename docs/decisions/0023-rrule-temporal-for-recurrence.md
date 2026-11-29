@@ -7,8 +7,6 @@
 
 Run My Day computes the next due date of a recurring task. The same code must give the same answer on the phone, on the web, and on the server, while offline.
 
-The technology stack lists rrule for recurring tasks, events, and schedules. No decision record has chosen it yet.
-
 The domain model defines the repeat rules:
 
 * A pattern is "every N days, weeks, months, or years" or "specific dates".
@@ -19,7 +17,7 @@ The domain model defines the repeat rules:
 * A "day starts at" setting, 4:00 by default, decides which date counts as today.
 * Every day rule uses the time zone stored in the user's settings.
 
-The domain logic lives in a shared core package. The core package runs on the devices and on the server, as recorded in DR-0005, DR-0016, and DR-0017.
+The domain logic lives in a shared core package. The core package runs on the devices and on the server.
 
 Moments, such as a completion time, are stored in UTC. A rule in local clock time, such as "every day at 07:00," needs the user's time zone. UTC does not follow daylight saving time, and the user's clock does.
 
@@ -104,8 +102,6 @@ Retrieved 2026-11-27.
   > "THE BOTTOM LINE: Returned "UTC" dates are always meant to be interpreted as dates in your local timezone."
 - Fact: The README tells users to pass only UTC dates.
   > "make sure to only use JS `Date` objects that are represented in UTC"
-- Fact: The repository shows 188 issues.
-  > "Issues188 (188)"
 
 ### [rrule on npm (npm view output)](https://www.npmjs.com/package/rrule)
 
@@ -113,8 +109,6 @@ Retrieved 2026-11-27.
 
 - Fact: The latest version is 2.8.1, last modified 2023-11-10.
   > "time.modified = '2023-11-10T20:05:55.900Z' version = '2.8.1'"
-- Fact: It ships TypeScript types.
-  > "types = 'dist/esm/index.d.ts'"
 
 ### [ggaabe/rrule-temporal on GitHub](https://github.com/ggaabe/rrule-temporal)
 
@@ -124,8 +118,6 @@ Retrieved 2026-11-27.
   > "The first and only fully compliant Recurrence rule processing JS/TS library built on the Temporal API."
 - Fact: It returns zoned date-times.
   > "returns `Temporal.ZonedDateTime` instances for easy time‑zone aware scheduling."
-- Fact: It skips dates that do not exist.
-  > "Following RFC 5545, generated dates that do not exist are omitted and do not consume `COUNT`."
 
 ### [rrule-temporal on npm (npm view output)](https://www.npmjs.com/package/rrule-temporal)
 
@@ -140,5 +132,3 @@ Retrieved 2026-11-27.
 
 - Fact: RFC 5545 defines a value type for recurrence rules.
   > "This value type is used to identify properties that contain a recurrence rule specification."
-- Fact: A rule ends after a count or on a date, never both.
-  > "The UNTIL or COUNT rule parts are OPTIONAL, but they MUST NOT occur in the same 'recur'."

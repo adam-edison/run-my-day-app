@@ -50,7 +50,7 @@ Small tasks:
 * A small task needs no OpenSpec change.
 * A small task gets its own issue only when it needs to be tracked, such as a bug.
 
-Example: issue #12, "Routines," says "A routine is a list of steps that are played in order, with timed announcements." The proposal for the OpenSpec change `add-routines` starts with "Source: #12" and turns that description into requirements with scenarios. Its `tasks.md` has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, `add-routines` is archived, and `openspec/specs/routines/spec.md` describes routines.
+Example: issue #12, "Routines," says "A routine is a list of steps that are played in order, with timed announcements." The proposal for the OpenSpec change `add-routines` starts with "Source: #12" and turns that description into requirements with scenarios. Its `tasks.md` has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, `add-routines` is archived, and the routines feature spec describes routines.
 
 ## Alternatives Considered
 

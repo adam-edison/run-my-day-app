@@ -9,10 +9,9 @@ The stack lists Zod 4 for runtime validation and JSON Schema generation. oRPC va
 
 Zod facts:
 
-* The npm latest version is 4.6.7.
 * Zod 4 is stable.
 * Zod 4 is faster and slimmer than Zod 3.
-* Zod 4 converts schemas to JSON Schema itself with `z.toJSONSchema()`.
+* Zod 4 converts schemas to JSON Schema itself.
 * The regular Zod API is hard to tree-shake. Tree shaking removes unused code from a bundle.
 * Zod Mini has the same features as Zod, with a tree-shakable API.
 
@@ -89,30 +88,12 @@ Retrieved 2026-11-28.
 - Fact: Valibot's bundle for a login form is 3 to 5 times smaller than Zod Mini's.
   > "Zod Mini requires approximately 6.88 kB with esbuild and 3.94 kB with Rolldown, still about 3 to 5x larger than Valibot's 1.37 kB"
 
-### [Integrations | ArkType](https://arktype.io/docs/integrations)
-
-Retrieved 2026-11-28.
-
-- Fact: ArkType supports Standard Schema.
-  > "ArkType is proud to support and co-author the new Standard Schema API with Valibot and Zod."
-- Fact: oRPC accepts ArkType through Standard Schema.
-  > "oRPC has built-in support for Standard Schema, so ArkType works seamlessly right out of the box"
-- Fact: ArkType converts schemas to and from JSON Schema.
-  > "ArkType supports bidirectional conversion with JSON Schema."
-
 ### [ArkType](https://arktype.io/)
 
 Retrieved 2026-11-28.
 
 - Fact: ArkType's site states that ArkType validates 20 times faster than Zod 4.
   > "20x faster than Zod 4 and 2,000x faster than Yup at runtime"
-
-### [Setup | ArkType](https://arktype.io/docs/intro/setup)
-
-Retrieved 2026-11-28.
-
-- Fact: ArkType needs TypeScript 5.1 or later.
-  > "TypeScript version `>=5.1`"
 
 ### [Release notes | Zod](https://zod.dev/v4)
 

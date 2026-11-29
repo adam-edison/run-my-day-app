@@ -5,7 +5,7 @@
 
 ## Context
 
-The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock, as recorded in DR-0011. No `.env` file with secret values exists in any worktree. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address, as recorded in DR-0021. The refresh tokens are encrypted with `TOKEN_ENCRYPTION_KEY`, as recorded in DR-0029. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. express-rate-limit is in the technology stack.
+The repository is public under the MIT license. Secrets come from Doppler and are checked by Varlock. Betterleaks scans for leaked secrets. The server stores each user's Google refresh token and receives Google push notifications on a public HTTPS address. The refresh tokens are encrypted. Clients store data offline in expo-sqlite. The web build runs in desktop Chromium. express-rate-limit is in the technology stack.
 
 OWASP's threat modeling method answers four questions: what is being built, what can go wrong, what is done about it, and whether that was good enough. STRIDE is a list of six threat types used as prompts:
 
@@ -21,8 +21,8 @@ OWASP facts:
 * STRIDE is a mature and popular technique.
 * Threat modeling is ideally done early, in the design phase.
 * Threat modeling is repeated as the system changes.
-* ASVS (Application Security Verification Standard) lists security requirements for web apps and APIs. Version 5.0.0 was published on 30 May 2025.
-* MASVS (Mobile Application Security Verification Standard) has groups such as MASVS-STORAGE and MASVS-AUTH.
+* ASVS (Application Security Verification Standard) lists security requirements for web apps and APIs.
+* MASVS (Mobile Application Security Verification Standard) evaluates the security of mobile apps.
 * MASVS lists sensitive data stored unencrypted in private storage as weakness MASWE-0001.
 
 Main threats for Run My Day:
@@ -30,9 +30,9 @@ Main threats for Run My Day:
 * Stolen device with offline data. The expo-sqlite database holds the schedule. The session sits in expo-secure-store.
 * Stolen Google refresh token. The server holds a token that reads the user's calendar. A refresh token for a confidential client only works for the client it was issued to. A leaked token together with the Google client secret would still work.
 * Sync endpoint abuse. Someone floods or replays outbox uploads. Rate limiting and per-user checks address this.
-* Webhook spoofing. Someone posts fake notifications to the Google push address. Google sends a channel token in the `X-Goog-Channel-Token` header, and the server can check it. A fake notification only causes an extra incremental sync.
+* Webhook spoofing. Someone posts fake notifications to the Google push address. Google sends a channel token with each notification. The server can check the token. A fake notification only causes an extra incremental sync.
 * XSS (cross-site scripting) in the web build. An injected script could act as the signed-in user. A Content Security Policy and React's escaping reduce this.
-* Secrets in the public repository. Doppler, Varlock, and Betterleaks address this, as recorded in DR-0011.
+* Secrets in the public repository. Doppler, Varlock, and Betterleaks address this.
 
 Example: an unlocked phone is stolen. The thief opens Run My Day and sees tomorrow's appointments from the offline database.
 
@@ -59,7 +59,7 @@ Device data:
 * The device's built-in disk encryption protects the file.
 * App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app holds the key.
 
-Example: the change that adds the Google push address adds a "fake push notification" row to the threat model. The row records that the server checks the `X-Goog-Channel-Token` header.
+Example: the change that adds the Google push address adds a "fake push notification" row to the threat model. The row records that the server checks the channel token.
 
 ## Alternatives Considered
 
@@ -113,21 +113,6 @@ Retrieved 2026-11-27.
 - Fact: The first two of the four questions.
   > "What are we working on?"
   > "What can go wrong?"
-
-### [OWASP ASVS](https://asvs.owasp.org/)
-
-Retrieved 2026-11-27.
-
-- Fact: Version 5.0.0 is the current stable release.
-  > "Published 30 May 2025"
-
-### [OWASP MASVS](https://mas.owasp.org/MASVS/)
-
-Retrieved 2026-11-27.
-
-- Fact: MASVS has storage and authentication groups.
-  > "MASVS-STORAGE: Storage"
-  > "MASVS-AUTH: Authentication and Authorization"
 
 ### [MASVS-STORAGE | OWASP](https://mas.owasp.org/MASVS/05-MASVS-STORAGE/)
 

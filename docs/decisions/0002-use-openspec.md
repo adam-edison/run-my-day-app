@@ -100,13 +100,6 @@ Retrieved 2026-11-27.
 - Fact: BMAD Method agents are role-based personas.
   > "Load an agent when you want role-specific coaching or want to move across related tasks in one persona."
 
-### [Build Your First Change | BMad Method](https://docs.bmad-method.org/start/build-your-first-change/)
-
-Retrieved 2026-11-28.
-
-- Fact: BMAD Method describes itself as fit for work from a small bug fix to a multi-team product.
-  > "BMad helps you plan and build anything from a small bug fix to a multi-team software product."
-
 ### [Spec-Driven Development Benchmark 2026: Spec Kit vs Kiro vs BMAD vs OpenSpec vs No Spec on 50 Production Python Tickets (vendor blog, Uvik Software)](https://uvik.net/?p=7598)
 
 Retrieved 2026-11-28.
@@ -128,14 +121,10 @@ Retrieved 2026-11-28. Posted April 23.
 
 - Fact: More BMAD agents use more tokens.
   > "more agents means more tokens per cycle"
-- Fact: BMAD handoffs between personas cause failures.
-  > "Handoff failures between personas are a real debugging surface."
 - Fact: OpenSpec is lightweight and suits existing codebases.
   > "Lightweight, brownfield-first SDD."
 - Fact: The full OpenSpec cycle can be too heavy for small changes.
   > "can feel like performing surgery with a forklift"
-- Fact: The author recommends OpenSpec by default.
-  > "If in doubt, start with OpenSpec."
 
 ### [BMAD, Spec Kit, Superpowers, OpenSpec: Which Agent Skill Framework Fits Your Project Size (blog)](https://www.stephanmiller.com/bmad-spec-kit-superpowers-openspec-which-agent-skill-framework-fits-your-project-size/)
 

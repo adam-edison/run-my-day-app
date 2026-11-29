@@ -5,14 +5,14 @@
 
 ## Context
 
-The server keeps history older than 90 days, and devices keep data in SQLite, as recorded in DR-0016. The server receives every outbox entry and resolves conflicts per field, as recorded in DR-0017.
+The server keeps history older than 90 days. Devices keep data in SQLite. The server receives every outbox entry and resolves conflicts per field.
 
 PostgreSQL facts:
 
 * Each major version is supported for 5 years after its first release.
 * Version 19 is current and is supported until November 19, 2031.
 * Version 18 is supported until November 14, 2030.
-* Version 19 was released on November 19, 2026. The official Docker image has a `19` tag.
+* Version 19 was released on November 19, 2026.
 * Of the managed hosts checked, only Neon lists version 19. AWS RDS and Azure offer it as a preview. Google Cloud SQL, Crunchy Bridge, and DigitalOcean list versions up to 18.
 * A `pg_dump` backup loads into newer PostgreSQL versions.
 
@@ -28,7 +28,7 @@ Example: the phone and the laptop both edit the Workout block's end time while o
 
 SQLite on the server, rejected:
 
-* SQLite does not fit more than one server instance. The shared store of express-rate-limit plans for more than one instance.
+* SQLite does not fit more than one server instance. The rate limiting plans for an external store when more than one server instance runs.
 * SQLite's docs advise a client/server database when many programs send SQL to one database over a network.
 * SQLite allows only one writer at a time.
 
@@ -63,13 +63,6 @@ Retrieved 2026-11-28.
 
 - Fact: Version 19 was released on November 19, 2026.
   > "| 19 | 19.0 | Yes | November 19, 2026 | November 19, 2031 |"
-
-### [Docker Hub postgres tag 19](https://hub.docker.com/v2/repositories/library/postgres/tags/19)
-
-Retrieved 2026-11-28.
-
-- Fact: The official Docker image has a `19` tag.
-  > "\"name\":\"19\""
 
 ### [pg_dump (PostgreSQL documentation)](https://www.postgresql.org/docs/current/app-pgdump.html)
 

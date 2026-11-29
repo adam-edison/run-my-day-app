@@ -7,25 +7,23 @@
 
 The server writes a Pino log. Errors from the server and the apps can go to Sentry. Some conditions must alert the operator. A self-hoster's install must not send personal data to a third party without consent.
 
-Facts from earlier decisions:
-
-* The technology stack lists Pino for structured JSON logging on the server, with redaction and request-correlated logs through pino-http.
-* The technology stack lists Sentry for error tracking on web, mobile, and backend.
-* The repository is public under the MIT license, as recorded in DR-0001.
-* Sync runs on the Express server through oRPC, with an outbox on each device, as recorded in DR-0017.
-* The server renews each Google Calendar watch before it expires, and checks each calendar every 5 minutes as a backup, as recorded in DR-0021.
-* Every secret is an environment variable from Doppler or a local file, checked by Varlock, as recorded in DR-0011 and DR-0024.
+* The repository is public.
+* Sync runs on the Express server, with an outbox on each device.
+* The server renews each Google Calendar watch before it expires.
+* The server checks each calendar every 5 minutes as a backup.
+* The server checks each database dump and reports an error when a check fails or no new dump exists for 2 hours.
+* Every secret is an environment variable.
 
 The DSN is the Sentry project address that the SDK sends errors to. A DSN is safe to keep public. It allows only sending new events, not reading data.
 
-Example: a self-hoster installs Run My Day and sets no `SENTRY_DSN`. A crash in the "Morning" block run is written to the Pino log and sent nowhere else.
+Example: a self-hoster installs Run My Day and sets no Sentry DSN. A crash in the "Morning" block run is written to the Pino log and sent nowhere else.
 
 ## Decision
 
 Sentry:
 
 * Sentry is optional.
-* The server reads the DSN from an environment variable such as `SENTRY_DSN`.
+* The server reads the DSN from an environment variable.
 * The app build reads the DSN from a build-time variable.
 * No DSN is set by default. With no DSN, nothing is sent.
 * The project's own deployment sets the project's DSN.
@@ -35,7 +33,7 @@ Sentry:
 
 Logging and redaction:
 
-* Pino's `redact` option removes the `authorization` header, cookies, session tokens, Google access and refresh tokens, and passwords.
+* Pino redaction removes the authorization header, cookies, session tokens, Google access and refresh tokens, and passwords.
 * The log holds no task titles, step text, or calendar event titles.
 * Sentry reports follow the same rule. A report holds IDs, such as the task ID, and never titles or step text.
 
@@ -51,8 +49,8 @@ Alert conditions:
 * Any new server error in Sentry.
 * A calendar watch renewal fails, or a watch expires without renewal.
 * The 5-minute backup calendar check misses its schedule or fails. Sentry Crons watches this check.
-* No new database dump exists for 2 hours, or a dump check fails. The server reports this error itself, as recorded in DR-0027.
-* A device is blocked because the server cannot apply an outbox entry, as recorded in DR-0017. The alert fires on the first such entry. Network failures and server errors that are retried raise no alert.
+* No new database dump exists for 2 hours, or a dump check fails. The server reports this error itself.
+* A device is blocked because the server cannot apply an outbox entry. The alert fires on the first such entry. Network failures and server errors that are retried raise no alert.
 * Alerts reach the operator by email.
 
 Example: the watch on the Workout calendar fails to renew at 03:00. The server logs an `error` line, and Sentry emails an alert.
@@ -73,7 +71,7 @@ No Sentry, logs only, rejected:
 * With no DSN, the SDK sends no events. A self-hoster's data never leaves their server by default.
 * The free Developer plan covers one user and 5,000 errors. This fits one developer.
 * The free Developer plan includes alerts by email.
-* Pino's levels, from high to low, are `fatal` (60), `error` (50), `warn` (40), `info` (30), `debug` (20), and `trace` (10).
+* Pino's levels, from high to low, are `fatal`, `error`, `warn`, `info`, `debug`, and `trace`.
 * Pino's docs reserve `fatal` for messages logged just before the process exits. A failure that needs action while the server keeps running fits `error`.
 * Pino's docs map `error` to Google Cloud Logging's `ERROR` severity and `warn` to `WARNING`. Google defines `ERROR` as events likely to cause problems and `WARNING` as events that might cause problems. A failure that succeeds on retry fits `warn`.
 * Config in environment variables keeps credentials out of the public code.
@@ -81,7 +79,7 @@ No Sentry, logs only, rejected:
 * Sentry also scrubs data on its own servers. Advanced Data Scrubbing can redact more before data is saved.
 * The Node SDK instruments Express and skips errors with 3xx and 4xx status codes.
 * `@sentry/react-native` uploads source maps during the release build.
-* Sentry's Expo SDK captures errors on phones and in browsers once `Sentry.init()` is called.
+* Sentry's Expo SDK captures errors on phones and in browsers once the SDK is initialized.
 * Every Sentry plan includes one cron monitor. That monitor covers the 5-minute backup calendar check.
 * A missed check-in also shows that the whole server is down.
 
@@ -154,9 +152,6 @@ Retrieved 2026-11-29.
 - Fact: Pino maps `error` to `ERROR` and `warn` to `WARNING`.
   > "warn: 'WARNING',"
   > "error: 'ERROR',"
-- Fact: In Pino's help doc, an `error` level log has the value 50.
-  > "# View all \"ERROR\" level logs"
-  > "jq 'select(.level == 50)'"
 
 ### [LogSeverity | Google Cloud Logging](https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity)
 
@@ -174,19 +169,8 @@ Retrieved 2026-11-28.
   > "Express doesn't need its own Sentry SDK."
 - Fact: The runtime SDK instruments Express.
   > "the SDK instruments Express automatically"
-- Fact: The Express integration captures errors from routes and middleware.
-  > "`expressIntegration` captures errors from your routes and middleware"
 - Fact: Errors with 3xx and 4xx status codes are skipped.
   > "Errors with a 3xx or 4xx status code are skipped, since they're usually expected redirects or client errors."
-
-### [pino-http](https://github.com/pinojs/pino-http)
-
-Retrieved 2026-11-28.
-
-- Fact: pino-http is an HTTP logger for Node.js.
-  > "High-speed HTTP logger for Node.js"
-- Fact: pino-http can generate a request ID for each request.
-  > "you can pass a function which gets used to generate a request id"
 
 ### [Expo | Sentry for React Native](https://docs.sentry.io/platforms/react-native/manual-setup/expo/)
 
@@ -238,7 +222,7 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- Fact: Pino redacts the keys given in the `redact` option.
+- Fact: Pino redacts the keys it is given.
   > "To redact sensitive information, supply paths to keys that hold sensitive data using the `redact` option."
 
 ### [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
