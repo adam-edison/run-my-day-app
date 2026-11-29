@@ -37,16 +37,17 @@ Example: "Water plants", every 7 days, due Monday the 1st.
 | Team report every Friday | Haircut every 6 weeks |
 | Rent on the 1st | New toothbrush every 3 months |
 
-### If missed: move on or catch up
+### If missed: still due, catch up, or let go
 
 This setting applies only to repeats by due date. It decides where the due date moves after a late completion.
 
 Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and on Friday the task is still due Monday.
 
-- **Move on** (default): the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
+- **Still due** (default): the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
 - **Catch up:** the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
+- **Let go:** a missed date passes, and the task is never overdue. When the day ends without a completion, the due date moves to the next occurrence. On Friday the task is due Friday.
 
-| Practices: move on | Obligations: catch up |
+| Practices: still due | Obligations: catch up |
 | --- | --- |
 | Push-ups: three sessions on Friday help nobody | Rent: March and April are both still owed |
 | Water plants: watering twice today drowns them | Client invoice: each month bills different hours |

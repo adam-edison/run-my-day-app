@@ -411,8 +411,9 @@ If missed is a setting on a repeat by due date.
 
 - It sets where the due date moves after a late completion.
 - Its choices are:
-  - move on, the default
+  - still due, the default
   - catch up
+  - let go
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is still due Monday.
 
@@ -467,6 +468,15 @@ Learned estimate is a step setting.
 - A skipped step does not feed learned estimates.
 
 Example: With real times of 8, 10, 12, and 40 minutes, the kept times are 10 and 12, and the estimate is 11 minutes.
+
+### Let go
+
+Let go is an if missed choice.
+
+- With it, a missed date passes, and the task is never overdue.
+- When the day ends without a completion, the due date moves to the next occurrence.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
 
 ### Level
 
@@ -551,14 +561,6 @@ Move-up conditions are conditions on a level that move a progression or habit up
 - A habit move up happens as soon as its move-up conditions pass.
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
-
-### Move on
-
-Move on is the default if missed choice.
-
-- With it, a late completion moves the due date to the next occurrence after today.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You complete it on Friday while it is due Monday, so the next due date is next Monday.
 
 ### Nag
 
@@ -939,6 +941,15 @@ A status is a task's state.
 - A task with the Backlog status is never checked for being unscheduled.
 
 Example: You set "Fix sink" to Started when you start on it.
+
+### Still due
+
+Still due is the default if missed choice.
+
+- With it, a missed task stays due until you complete it once.
+- That completion moves the due date to the next occurrence after today.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
 
 ### Step
 
