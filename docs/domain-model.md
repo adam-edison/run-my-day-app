@@ -156,7 +156,7 @@ Morning block event 07:00-07:30, Tidy view picks tasks tagged "Home"
 
 A block runs its list in order. The list can hold the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends.
 
-A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the time left. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next incomplete step in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the time left. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
 A step that runs past a minutes limit through overtime or an extension keeps running while the block has time left. The run ends when that step ends.
 
@@ -328,20 +328,20 @@ A repeat by due date has an "if missed" setting. **Jump to today**, the default,
 
 A repeat ends never, on a date, or after a number of repeats.
 
-A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Todo, In Progress, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, In Progress, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
 The Inbox status marks a new task that has not been reviewed yet. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
 
-A task created in the task editor gets the Todo status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
+A task created in the task editor gets the Ready status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
 
 A task in the inbox is reviewed with one of these actions:
 
-- Accept moves the task to Todo.
+- Accept moves the task to Ready.
 - Decline moves the task to Canceled.
 - Mark as duplicate moves the task to Canceled and links it to the existing task.
 - Snooze hides the task from the inbox until a time you choose. The task keeps the Inbox status.
 
-Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Todo.
+Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Ready.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
 
@@ -643,7 +643,27 @@ Pack gym bag, estimate 5 min, wait for done
 
 #### How a task ends
 
-A step ends as done or skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task whose every step was skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step has one of six fixed statuses:
+
+| Step status | Meaning |
+| --- | --- |
+| Ready | The step has not run in this pass of its task. |
+| Current | The step runs in the foreground. |
+| Background | The step is a background step whose time is counting down. |
+| Interrupted | The step stopped partway and resumes later with its elapsed time. |
+| Done | The step ended when you confirmed it done or when its time ran out. |
+| Skipped | The step ended when you skipped it or skipped its task. |
+
+```text
+Laundry, partway through
+  Load washer   Done
+  Wash          Background
+  Load dryer    Ready
+  Dry           Ready
+  Fold          Ready
+```
+
+A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task whose every step was skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
 ```text
 Clean kitchen
@@ -658,7 +678,7 @@ Clean kitchen
   [-] Floor      skipped  -> no step done -> task skipped
 ```
 
-A task keeps its completed steps when a run stops partway, and its next run starts at its first step that is not complete. A partly done task counts only its incomplete steps toward a block's room. When a recurring task completes, it first gets the Done status, and history records the change. Then it gets the Todo status, and history records that change too. Its due date moves to the next due date, and its steps are reset to not done.
+A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status, and history records the change. Then it gets the Ready status, and history records that change too. Its due date moves to the next due date, and its steps are reset to the Ready status.
 
 ```text
 Clean kitchen (estimate 25 min)
@@ -715,13 +735,13 @@ Workout block ends 10:00
 
 #### Undo
 
-Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to not started, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the step goes back to not done. History records the undo itself as an action.
+Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the undone step gets the Interrupted status. History records the undo itself as an action.
 
 ```text
 09:00  Dishes starts
 09:06  you confirm done by mistake   -> Counters starts
 09:07  undo                          -> Dishes is current again, 7 min elapsed
-                                        Counters back to not started, its start removed
+                                        Counters back to Ready, its start removed
 ```
 
 #### Background steps

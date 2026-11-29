@@ -422,7 +422,7 @@ Inbox is the status of a new task that has not been reviewed yet.
 - A task created by quick capture, by an import, or by an AI tool has the Inbox status.
 - A task with the Inbox status cannot run.
 - An inbox task is reviewed with one of these actions:
-  - Accept moves the task to Todo.
+  - Accept moves the task to Ready.
   - Decline moves the task to Canceled.
   - Mark as duplicate moves the task to Canceled and links it to the existing task.
   - Snooze hides the task from the inbox until a time you choose.
@@ -738,9 +738,9 @@ A recurring task is one task with a repeat.
 - A missed recurring task stays overdue until you complete it or move its due date.
 - When a recurring task completes:
   1. It gets the Done status, and history records the change.
-  2. It gets the Todo status, and history records the change.
+  2. It gets the Ready status, and history records the change.
   3. Its due date moves to the next due date.
-  4. Its steps are reset to not done.
+  4. Its steps are reset to the Ready status.
 
 Example: "Water plants" repeats Monday, Wednesday, and Friday.
 
@@ -792,7 +792,7 @@ A block's room is the time a block has for work.
 
 - An appointment that overlaps a block takes its time out of the block's room.
 - Only normal steps count toward room.
-- A partly done task counts only its incomplete steps.
+- A partly done task counts only its steps with the Ready or Interrupted status.
 
 Example: The Housework block has 60 minutes and uses 50 minutes of room, so 10 minutes are spare.
 
@@ -926,9 +926,9 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 A status is a task's state.
 
 - A task has one status.
-- There are six fixed statuses: Inbox, Backlog, Todo, In Progress, Done, and Canceled.
+- There are six fixed statuses: Inbox, Backlog, Ready, In Progress, Done, and Canceled.
 - Statuses cannot be added, renamed, or removed.
-- A task created in the task editor has the Todo status.
+- A task created in the task editor has the Ready status.
 - A task with the Inbox, Backlog, or Canceled status cannot run.
 - A task with the Backlog status is never checked for being unscheduled.
 
@@ -946,6 +946,22 @@ A step is a small unit of work inside a task or a session.
 - A step is a normal step or a background step.
 
 Example: "10 push-ups" is a step in the Push-up task.
+
+### Step status
+
+A step status is a step's state.
+
+- A step has one step status.
+- There are six fixed step statuses:
+  - Ready: the step has not run in this pass of its task.
+  - Current: the step runs in the foreground.
+  - Background: the step is a background step whose time is counting down.
+  - Interrupted: the step stopped partway and resumes later with its elapsed time.
+  - Done: the step ended when you confirmed it done or when its time ran out.
+  - Skipped: the step ended when you skipped it or skipped its task.
+- A step ends as Done or Skipped.
+
+Example: Partway through the Laundry task, Load washer is Done, Wash is Background, and Load dryer, Dry, and Fold are Ready.
 
 ### Step start
 
@@ -1040,8 +1056,8 @@ Undo reverses your latest done or skip of a step, with no time limit.
 
 - Only the latest one can be undone.
 - The undone step's countdown continues as if the done never happened.
-- The step that started after it goes back to not started.
-- Undo after the block ended starts nothing.
+- The step that started after it goes back to the Ready status.
+- Undo after the block ended starts nothing. The undone step gets the Interrupted status.
 - History records the undo as an action.
 
 Example: You confirm Dishes done by mistake at 09:06, undo at 09:07, and Dishes is current again with 7 minutes elapsed.
