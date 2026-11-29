@@ -24,7 +24,14 @@ cd spikes/alerts-and-hidden-tab-audio
 npm ci
 ```
 
-- Test A: connect the phone by USB and run `npm run android`. It builds the app, installs it on the phone, and starts the dev server. The first build takes several minutes. The app is called "alerts-and-hidden-tab-audio" on the phone.
+- Test A: point the build at Android Studio's Java and the Android SDK, in the same terminal:
+
+  ```
+  export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+  export ANDROID_HOME="$HOME/Library/Android/sdk"
+  ```
+
+  Then connect the phone by USB and run `npm run android`. It builds the app, installs it on the phone, and starts the dev server. The first build takes several minutes. The app is called "alerts-and-hidden-tab-audio" on the phone.
 - Test B: run `npm run web`. The web version opens at http://localhost:8081.
 
 To turn on USB debugging: in Settings, open About phone, then Software information, and tap Build number 7 times. Then open Developer options and turn on USB debugging. When the phone asks, allow the computer.
