@@ -1,6 +1,6 @@
 # DR-0045: Husky, lint-staged, and commitlint for Git Hooks
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -25,13 +25,14 @@ Tools:
 * lint-staged runs formatters and linters on staged files only. It supports one config per package in a monorepo. Its latest version is 17.6.2.
 * commitlint checks commit messages against a convention when they are written. Its latest version is 21.2.4.
 
-Example: a new worktree is created for the branch `feature/streaks`. Dependencies are installed in it. A commit with a badly formatted file runs Prettier on that file through lint-staged, and commitlint checks the message.
+Example: a new worktree is created for the branch `feature/morning-routine`. Dependencies are installed in it. A commit with a badly formatted file runs Prettier on that file through lint-staged, and commitlint checks the message.
 
 ## Decision
 
 * Husky 9 runs the git hooks.
-* lint-staged 17 runs formatters and linters on staged files before each commit.
+* lint-staged 17 runs Prettier and the full type-aware ESLint on staged files before each commit, as recorded in DR-0042.
 * commitlint 21 checks each commit message.
+* Every worktree installs packages, including a worktree with only docs changes. The hooks run in every worktree.
 
 ## Alternatives Considered
 
@@ -43,14 +44,14 @@ simple-git-hooks, rejected:
 
 * It allows only one command per hook.
 
-nano-staged in place of lint-staged, not chosen:
+nano-staged in place of lint-staged, rejected:
 
 * nano-staged runs commands on staged files, like lint-staged.
 * It has no dependencies and is 52 kB. Its README claims it is more than 2 times lighter than lint-staged.
 * Its README does not document one config per package in a monorepo.
 * Its latest version is 1.0.2, last updated on npm on 2026-04-08.
 
-Cocogitto in place of commitlint, not chosen:
+Cocogitto in place of commitlint, rejected:
 
 * Cocogitto checks commits against the Conventional Commits specification.
 * It offers a GitHub Action and a bot that check pull requests. The bot is standalone and needs no config.
@@ -70,12 +71,6 @@ Cocogitto in place of commitlint, not chosen:
 
 * A new worktree has no `.husky/_` until dependencies are installed in it. Until then, no hook runs in that worktree. Not found in official sources as of 2026-11-28.
 * Two worktrees that commit at the same moment can touch the same lint-staged stash list. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-* Should a docs-only worktree still run commit hooks? DR-0011 does not install dependencies in a docs-only worktree. If yes, lefthook fits better, because its hooks sit in the shared `.git/hooks/`. Example: a worktree created only to edit `docs/planning-status.md` has no `node_modules`, so Husky runs no commitlint check on its commits.
-* Should nano-staged replace lint-staged? Example: nano-staged adds 52 kB with no dependencies, but its README does not document one config per package in the monorepo.
-* Should Cocogitto replace commitlint? Example: the Cocogitto bot checks the commit messages of a pull request from a docs-only worktree that has no `node_modules`.
 
 ## Sources
 
