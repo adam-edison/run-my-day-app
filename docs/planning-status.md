@@ -42,7 +42,7 @@ Remaining technology records:
 - [ ] **Technology decisions:** the decision records above, plus the Expo web trial and service worker.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
-- [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work:
+- [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work. The spikes run in parallel, each in its own worktree, and are merged in. Spike code gets no code review: only the results are tested by hand. Spike code that is not needed is deleted after the spikes.
   - [ ] DR-0004 Expo: one screen plus a service worker in the Expo web build works offline.
   - [ ] DR-0016 expo-sqlite: in the web build, a task saved in expo-sqlite is still listed after a reload with the network off, and Drizzle queries on expo-sqlite run.
   - [ ] DR-0019 alerts: on phones, tapping the alert opens the app into the block. In the Expo web build, audio keeps playing in a hidden tab.
