@@ -190,7 +190,7 @@ A category is a label that groups tasks.
 - A task has at most one category.
 - Categories have an order you set.
 
-Example: [No category example appears in the product docs.]
+Example: "Pay rent" and "Update the budget" are in the Bills category.
 
 ### Comment
 
