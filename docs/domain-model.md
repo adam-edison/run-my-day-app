@@ -424,14 +424,14 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 A level's schedule is a rotation: an ordered list of slots, where each slot holds one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
-A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest slot passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and history records the skip.
+A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and history records the skip.
 
 ### Levels in your day
 
 - The active level's sessions are due on the days its rotation sets.
 - Inactive levels' sessions are hidden everywhere except the progression editor and the level choice for one run. A move back down to a level makes that level's same sessions active again.
 
-A progression runs only as a routine entry. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest slot. The routine itself does not change when the level changes.
+A progression runs only as a routine entry. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
 Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
 
