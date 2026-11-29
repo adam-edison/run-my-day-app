@@ -1014,7 +1014,8 @@ A task is a unit of work with an ordered list of steps, with at least one step.
   - Its status is Done.
   - It has an unlock condition that is not met.
   - It has an earlier task in its project that is not complete.
-- A task has no subtasks and no start date.
+- A task has no subtasks.
+- A task can have a start date. The task stays hidden until that date.
 
 Example: "Clean kitchen" has the steps Dishes, Counters, and Floor.
 

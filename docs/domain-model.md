@@ -402,7 +402,7 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 - another task completed a set number of times, including once
 - a metric condition
 
-A task has no start date.
+A task can have a start date. The task stays hidden until that date.
 
 A condition is stored on the item that it changes.
 
@@ -974,7 +974,7 @@ A task is unscheduled when no block event before its due date is calculated to r
 - **Not on the calendar:** a block could pick it, but no event for that block comes before its due date.
 - **Overbooked:** block events before its due date pick it, but the work ahead of it fills those events before it is reached.
 
-Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task with the Backlog status.
+Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task with a start date, or a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task with the Backlog status.
 
 ```text
 today: Nov 1                     Nov 8 (+7 days)
