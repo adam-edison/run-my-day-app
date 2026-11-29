@@ -89,7 +89,7 @@ flowchart LR
 
 Run My Day reads the calendar and never changes it. It reads events from 24 hours back to a set number of days ahead. How far ahead is a setting in your app settings: 30 days by default, at least 2 days, at most 90 days. A failed read keeps the events from the last good read.
 
-Each connected calendar is a blocks calendar or an appointments calendar. An event on a blocks calendar starts a block. An event on an appointments calendar is an appointment, such as a dentist visit. Run My Day warns you before each appointment. An appointment always stops a block: a running block is paused during the appointment. The warning times are a setting in your app settings, a list of times before the appointment, 10 minutes and 5 minutes by default.
+Each connected calendar is a blocks calendar or an appointments calendar. An event on a blocks calendar starts a block. An event on an appointments calendar is an appointment, such as a dentist visit. Run My Day warns you before each appointment. An appointment always pauses a running block. The warning times are a setting in your app settings, a list of times before the appointment, 10 minutes and 5 minutes by default.
 
 An appointment that overlaps a block takes its time out of the block, so the block has less room for work.
 
@@ -136,7 +136,7 @@ Each time Run My Day reads the calendar, it checks the blocks calendar and the a
 - a block event that overlaps another block event
 - a block event that overlaps an appointment
 
-Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment gets no warning. An appointment always stops a block: nothing in the block runs during the appointment. The appointment takes its time out of the block's room.
+Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment gets no warning. An appointment always pauses a running block. Nothing in the block runs during the appointment, and the appointment takes its time out of the block's room.
 
 ```text
 Monday 18:00 calendar read
