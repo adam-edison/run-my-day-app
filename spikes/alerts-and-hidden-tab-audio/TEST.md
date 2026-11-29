@@ -12,9 +12,12 @@ Questions:
 
 ## Setup
 
+Run these from the repository root. When you are done, run `git switch main` to go back.
+
 You need Node and npm, Expo Go from the Play Store on an Android phone on the same network as the computer, and Chrome.
 
 ```
+git switch spike/dr-0019-alerts-and-hidden-tab-audio
 cd spikes/alerts-and-hidden-tab-audio
 npm ci
 ```
