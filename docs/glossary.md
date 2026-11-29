@@ -4,9 +4,9 @@ Each entry defines one term used across the product docs. The first line is the 
 
 ### Achievement
 
-An achievement is a reached goal, or a level move up in a progression or a habit.
+An achievement is a reached goal, or a level move up in a progression.
 
-- A level move up is an achievement only the first time the progression or habit reaches that level.
+- A level move up is an achievement only the first time the progression reaches that level.
 - Each achievement has a trophy image.
 - An achievement shows:
   - the conditions that were met
@@ -212,7 +212,7 @@ Example: On "Fix sink", the Nov 3 comment says "Plumber says the valve is worn" 
 
 A condition is a check against your history of completions, metric values, and dates.
 
-- Unlock conditions, habits, goals, and progression levels use conditions.
+- Unlock conditions, goals, and progression levels use conditions.
 - A condition is stored on the item that it changes.
 - Conditions are never circular.
 - Deleting anything that an unmet condition points at is refused.
@@ -314,7 +314,7 @@ Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows
 
 A free entry is a metric value that you add directly, outside a step.
 
-- A habit's metric values come from free entries and from steps.
+- A target's metric values come from free entries and from steps.
 
 Example: You log 24 oz each time you finish a water bottle.
 
@@ -361,31 +361,6 @@ Guidance is how Run My Day guides you through your day.
 
 Example: At 07:00, "Shower, 10 minutes" plays as the Shower step starts.
 
-### Habit
-
-A habit tracks a metric for unplanned behavior, logged after the fact.
-
-- A habit's metric values come from free entries and from steps.
-- A habit creates no tasks.
-- A habit updates from metric values. You never tick off a habit directly.
-- A habit measures its target over a sliding window of N days, weeks, months, or years.
-- Each day passes or misses, based on the window that ends that day.
-- A habit shows:
-  - its current streak
-  - the percentage of passing days this week, this month, and this year
-- A habit can have levels and nudges.
-- A habit never finishes.
-- Archiving a habit stops tracking. Unarchiving it shows its full history again.
-
-Example: A water habit starts at 60 oz a day. A gym habit has the target "gym 3 times in any 7 days".
-
-### Habit level
-
-A habit level is a level of a habit.
-
-- Each habit level sets a higher target than the level below it.
-
-Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 
 ### Halfway
 
@@ -480,21 +455,23 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 
 ### Level
 
-A level is one stage in the ordered list of levels of a progression or a habit.
+A level is one stage in the ordered list of levels of a progression.
 
+- A level has at least one of these parts, and can have both:
+  - sessions and one rotation for them
+  - a target
 - Exactly one level is active at a time.
 - The active level is the level in effect now.
-  - Progression: the active level's rotation sets which session is due.
-  - Habit: the active level's target is the target that each day must meet.
+  - Its rotation sets which session is due.
+  - Its target is the target that each day must meet.
 - A level's number is its position in the order.
 - Goals and conditions point at a level itself, never at its number.
 - Each level can have move-up conditions and move-down conditions.
 - Every level stays editable.
-- The two kinds of level are progression level and habit level.
 
-Example: The water habit moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass.
+Example: The push-up progression's first level is 10 push-ups twice a week, with sessions on a rotation. A later level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-Example: The push-up progression's active level is L5, so L5's rotation sets today's session. The water habit's active level is 70 oz, so today passes at 70 oz.
+Example: The water progression moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass. Its active level is 70 oz, so today passes at 70 oz.
 
 ### Limit
 
@@ -545,7 +522,7 @@ Example: The step "Push-ups" records the metric "push-ups".
 
 ### Move-down conditions
 
-Move-down conditions are conditions on a level that move a progression or habit down one level when they pass.
+Move-down conditions are conditions on a level that move a progression down one level when they pass.
 
 - Move-down conditions are optional.
 - The bottom level has no move-down conditions.
@@ -554,13 +531,13 @@ Example: The push-up progression moves from L3 to L2 on Nov 10.
 
 ### Move-up conditions
 
-Move-up conditions are conditions on a level that move a progression or habit up to the next level when they pass.
+Move-up conditions are conditions on a level that move a progression up to the next level when they pass.
 
 - The top level has no move-up conditions.
-- A progression move up does not happen while the new level does not fit in the blocks that run it.
-- A habit move up happens as soon as its move-up conditions pass.
+- A move up to a level with sessions does not happen while the new level does not fit in the blocks that run it.
+- A move up to a level with only a target happens as soon as its move-up conditions pass.
 
-Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
+Example: After 7 days in a row at or above 60 oz, the water progression moves to 70 oz.
 
 ### Nag
 
@@ -611,9 +588,9 @@ Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's i
 
 ### Nudge
 
-A nudge is an announcement during the day that compares your progress on a habit with its target.
+A nudge is an announcement during the day that compares your progress on a progression with its target.
 
-- Each habit has a nudge frequency setting, which can be never.
+- Each progression has a nudge frequency setting, which can be never.
 
 Example: "30 of 60 oz, and it's 3 pm".
 
@@ -685,16 +662,16 @@ A progression is an ordered list of levels.
 - A progression routine entry plays the active level's session due that day.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
+- A progression with a target shows:
+  - its current streak
+  - the percentage of passing days this week, this month, and this year
+- A progression with a target can have nudges.
+- A progression never finishes.
+- Archiving a progression stops it. Unarchiving it shows its full history again.
 
 Example: Push-ups is a progression with L5 as its active level.
 
-### Progression level
-
-A progression level is a level of a progression.
-
-- Each progression level is a whole training plan: a set of sessions and one rotation for them.
-
-Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
+Example: Water is a progression with a target and no sessions. Its active level is 70 oz a day.
 
 ### Project
 
@@ -992,12 +969,12 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 
 ### Streak
 
-A habit's streak is the number of passing days in a row.
+A progression's streak is the number of passing days in a row for its target.
 
 - A level change never breaks a streak.
 - Any day the target is not met breaks the streak.
 
-Example: The water habit met its 60 oz target on each of the last 12 days, so its streak is 12.
+Example: The water progression met its 60 oz target on each of the last 12 days, so its streak is 12.
 
 ### Tag
 
@@ -1008,6 +985,18 @@ A tag is a label on a task.
 - Tags nest up to three levels deep.
 
 Example: "Water plants" is tagged Home/Garden/Watering.
+
+### Target
+
+A target is an amount of a metric to reach in each window, set by a level of a progression.
+
+- Each level sets its own target and its own window.
+- A target is measured over a sliding window of N days, weeks, months, or years.
+- Each day passes or misses, based on the window that ends that day.
+- A target's metric values come from free entries and from steps.
+- A target updates from metric values. You never tick off a target directly.
+
+Example: The water progression's 60 oz level has the target "60 oz in any 1 day". A gym progression's level has the target "gym 3 times in any 7 days".
 
 ### Task
 
