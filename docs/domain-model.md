@@ -129,6 +129,18 @@ An event on a blocks calendar that matches no block still reserves its time: not
 10:00  "Strech matches no block" -> nothing runs until 11:00
 ```
 
+Two block events that overlap are refused. The block that started first keeps running. The later block does not start while the overlap exists, and Run My Day warns you that the two events overlap. The later block starts once you fix the calendar, if its event has not ended.
+
+Run My Day also checks for overlapping block events each time it reads the calendar, across the whole read window. It warns you as soon as it finds an overlap, so you can fix the calendar before either event begins.
+
+```text
+Monday 18:00 calendar read
+  Tue 07:00-08:00 "Morning", Tue 07:30-08:30 "Workout"
+  -> warning now: Morning and Workout overlap on Tuesday
+Tue 07:30, not fixed
+  -> warning again; Morning keeps running, Workout does not start
+```
+
 A block has an ordered list of routines and task views. A block never has a task directly in its list.
 
 A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. Tasks not reached before the block ends stay due.

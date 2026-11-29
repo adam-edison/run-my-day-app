@@ -8,7 +8,6 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 
 ## 2. Domain model wrap-up (step 2 of planning)
 
-- [ ] **Open question:** two blocks with overlapping events. Options: the later block takes over, the running block finishes first, or overlaps are refused.
 - [ ] **`docs/domain-model-review.md`** has about 60 remaining items. Most are edge cases, and they should be decided inside each feature's OpenSpec change rather than all up front. The new features in it aren't needed for an MVP:
   - conditions on steps and custom metric units
   - guidance channels (music cues, vibration, notifications)
