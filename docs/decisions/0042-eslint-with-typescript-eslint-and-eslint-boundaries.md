@@ -1,6 +1,6 @@
 # DR-0042: ESLint with typescript-eslint and ESLint Boundaries
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -32,7 +32,9 @@ Example: a display component in the Expo app adds `import { createActor } from "
 ## Decision
 
 * The linter is ESLint 10 with typescript-eslint 8 and ESLint Boundaries 7.
-* Type-aware linting runs in CI and before push.
+* The full type-aware lint runs before each commit, through lint-staged, as recorded in DR-0045.
+* The full type-aware lint also runs in CI.
+* ESLint Boundaries enforces every import rule: XState only in the core package, and the server layers (controller, service, repository, domain).
 
 ## Alternatives Considered
 
@@ -45,6 +47,11 @@ Biome, rejected:
 * The Biome linter page shows no rule that restricts imports by folder.
 * The XState boundary check would need another tool.
 
+ESLint's built-in `no-restricted-imports` for the boundary check, rejected:
+
+* The rule takes a list of forbidden import paths for each group of files.
+* Many layers need helper code that builds these lists.
+
 dependency-cruiser for the boundary check, rejected:
 
 * It checks import rules from the command line.
@@ -55,19 +62,16 @@ dependency-cruiser for the boundary check, rejected:
 * typescript-eslint documents type-aware rules.
 * ESLint Boundaries documents import policies by element type and by external package.
 * All three packages are actively released.
-* The typescript-eslint docs suggest running type-aware linting in CI and before push.
 
 ## Consequences
 
-* Type-aware linting is slower, because TypeScript builds the whole project first.
+* Type-aware linting is slower, because TypeScript builds the whole project first. Each commit waits for it.
+* The typescript-eslint docs suggest running type-aware linting in CI and before push, not before each commit.
 
 ## Assumptions
 
 * Type-aware linting is fast enough in a pre-commit hook for this repository. Not found in official sources as of 2026-11-28.
 
-## Open Questions
-
-* Is one rule for XState the only boundary planned? If yes, ESLint's built-in `no-restricted-imports` rule alone would cover it, and ESLint Boundaries could be dropped. If more layer rules are planned, ESLint Boundaries fits. Example: a later rule that the server never imports from the Expo app would be a second boundary.
 
 ## Sources
 
