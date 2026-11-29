@@ -17,7 +17,6 @@ Kinds:
 
 ## 1. How steps advance and when a task completes
 
-- [ ] **OPEN: seasonal tasks.** The user stated this case. "Wipe condensation off the windows" repeats daily, but only from October through March. From April through September the task should not appear at all. The task must show what its condition is, and you must be able to set it. DM's unlock conditions are only "another task completed" and "a metric condition". The task start date was removed, so DM has no date-based condition. To decide: how a task can be active only in part of each year, and how it moves between hidden and active, for example between a backlog status and Ready.
 - [ ] **OPEN: conditions on steps.** A step that runs only when a condition is met, so a task carries no unnecessary steps. DM has unlock conditions on tasks only.
 
 

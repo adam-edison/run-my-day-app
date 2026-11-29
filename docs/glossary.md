@@ -1058,9 +1058,11 @@ A time window is an unlock condition that is met while the current time is insid
 
 - A time window happens once, or repeats every year, month, week, or day.
 - A task with a time window condition is locked outside the window and unlocks when the window starts.
+- A due date that falls while the task is locked is never missed.
+- When the task unlocks, such a due date moves to the first pattern date inside the window.
 - A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows.
 
-Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
+Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. You last complete it on March 31. It is hidden from April 1, unlocks on October 1, and is due October 1, not overdue.
 
 Example: "Walk the dog" unlocks when any one condition is met. Its time windows are every week Mon–Fri 06:00–08:00, and every week Sat–Sun 08:00–10:00.
 

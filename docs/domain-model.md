@@ -403,7 +403,7 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 - a metric condition
 - a time window
 
-A time window is a stretch of time that is met while the current time is inside it. A time window either happens once or repeats every year, month, week, or day. A task with a time window condition is locked outside the window and unlocks when the window starts. A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows. The task shows its windows.
+A time window is a stretch of time that is met while the current time is inside it. A time window either happens once or repeats every year, month, week, or day. A task with a time window condition is locked outside the window and unlocks when the window starts. A due date that falls while the task is locked is never missed. When the task unlocks, such a due date moves to the first pattern date inside the window. A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows. The task shows its windows.
 
 | Time window | Example task |
 | --- | --- |
