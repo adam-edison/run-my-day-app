@@ -3,6 +3,10 @@
 # dependencies
 node_modules/
 
+# kokoro-js, ONNX runtime, and model files that npm run fetch-kokoro-assets puts in public/
+public/kokoro/
+public/hf/
+
 # Expo
 .expo/
 dist/

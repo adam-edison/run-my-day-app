@@ -3,9 +3,20 @@ import { Button, ScrollView, Text, View } from "react-native";
 import type { KokoroTTS } from "kokoro-js";
 
 // Metro cannot bundle onnxruntime-web (dynamic import of a variable), so the
-// kokoro-js web build is loaded at run time, outside the Metro bundle.
-const KOKORO_URL = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+// kokoro-js web build is served by this app from public/ and loaded at run time.
+// The service worker in public/sw.js answers the model requests to Hugging Face
+// with the copies in public/hf/, so nothing loads from an outside server.
+const KOKORO_URL = "/kokoro/kokoro.web.js";
+const ONNX_RUNTIME_PATH = "/kokoro/";
 const importAtRunTime = new Function("url", "return import(url)") as (url: string) => Promise<typeof import("kokoro-js")>;
+
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
+
+function serviceWorkerIsReady(): boolean {
+  return navigator.serviceWorker.controller !== null;
+}
 
 const CLICK_INTERVAL_S = 4;
 const CLICK_COUNT = 30;
@@ -81,9 +92,14 @@ export default function App() {
   }
 
   async function loadModel() {
+    if (!serviceWorkerIsReady()) {
+      setSpeechStatus("service worker not active yet: reload the page, then load the model");
+      return;
+    }
     const startMs = performance.now();
     setSpeechStatus("loading model...");
     const kokoro = await importAtRunTime(KOKORO_URL);
+    kokoro.env.wasmPaths = ONNX_RUNTIME_PATH;
     ttsRef.current = await kokoro.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
       dtype: "q8",
       device: "wasm",

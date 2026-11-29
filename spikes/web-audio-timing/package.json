@@ -20,7 +20,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web --port 8091",
+    "fetch-kokoro-assets": "sh scripts/fetch-kokoro-assets.sh",
+    "web": "npm run fetch-kokoro-assets && expo start --web --port 8091",
     "export:web": "expo export --platform web"
   },
   "private": true
