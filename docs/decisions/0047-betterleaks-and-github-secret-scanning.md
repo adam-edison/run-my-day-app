@@ -1,6 +1,6 @@
 # DR-0047: Betterleaks and GitHub Secret Scanning
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -25,6 +25,8 @@ Example: a Google OAuth client secret is pasted into a test file by mistake. Bet
 ## Decision
 
 * Betterleaks scans for secrets, pinned to v1.10.1 until v2 is stable.
+* lint-staged runs Betterleaks on staged files before each commit, as recorded in DR-0045.
+* The pull request workflow runs Betterleaks again as a required check, as recorded in DR-0030.
 * GitHub secret scanning is turned on for the repository.
 * GitHub push protection is turned on for the repository.
 
@@ -56,10 +58,6 @@ GitHub secret scanning and push protection alone, rejected:
 * Pinning Betterleaks to v1.10.1 protects the project from breaking changes in v2. Not found in official sources as of 2026-11-28.
 * GitHub secret scanning does not check a commit before it leaves the machine. A source contradicts this.
 * Running both Betterleaks and GitHub secret scanning catches more secrets than either alone. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-* Should Betterleaks run in a git hook, in CI, or both? Example: in a git hook, a commit that adds a Doppler token is stopped on the laptop. In CI only, the token is found after the push to the public repository.
 
 ## Sources
 
