@@ -35,6 +35,7 @@ npm run spike
 
 ## Known limits
 
+- On web, expo-sqlite runs SQLite in a web worker. `openDatabaseSync()` at page load throws "The SQLite web worker has not finished loading", so the spike awaits `openDatabaseAsync()` once before any query.
 - Workbox skips files under a `node_modules` path by default. The SQLite wasm file is exported under `dist/assets/node_modules/expo-sqlite/`, so `workbox-config.js` sets `globIgnores: []` to cache it.
 
 ## Result
