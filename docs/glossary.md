@@ -36,7 +36,7 @@ Example: The step "10 push-ups" with an Automatic metric records 10 push-ups eac
 
 Background is where a task sits while another task runs in the foreground. A task goes to the background when one of its background steps starts. You can also send the current task to the background for any length you choose. Run My Day then inserts a temporary background step of that length before the current step. When the temporary background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip.
 
-Example: The office says "call back in 30 minutes", so you say "background 30 minutes" on the "Call dentist" task. "Empty dishwasher" starts now, and the Call step returns at the next step boundary 30 minutes later.
+Example: The office says "call back in 30 minutes", so you send the "Call dentist" task to the background for 30 minutes. "Empty dishwasher" starts now, and the Call step returns at the next step boundary 30 minutes later.
 
 ### Background step
 
@@ -228,7 +228,7 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is s
 
 Inbox is the status of a new task that has not been reviewed yet. A task created by quick capture, by an import, or by an AI tool has the Inbox status. A task with the Inbox status cannot run. An inbox task is reviewed with accept, decline, mark as duplicate, or snooze. Accept moves the task to Todo. Decline moves the task to Canceled. Mark as duplicate moves the task to Canceled and links it to the existing task. Snooze hides the task from the inbox until a time you choose.
 
-Example: During the Morning routine you say "add task call the dentist". "Call the dentist" has the Inbox status until you accept it that evening.
+Example: During the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" has the Inbox status until you accept it that evening.
 
 ### Interrupt when done
 
@@ -384,7 +384,7 @@ Example: [No project example appears in the product docs.]
 
 Prompt is a recording mode for a metric on a step. With Prompt, the step asks for the value when it ends. The next step starts after you answer. You answer only by giving the value.
 
-Example: You confirm "Push-ups" done, "How many push-ups?" plays, and you say "12".
+Example: You confirm "Push-ups" done, "How many push-ups?" plays, and you answer 12.
 
 ### Real time
 
@@ -408,9 +408,9 @@ Example: "Water plants" repeats Monday, Wednesday, and Friday.
 
 A reminder is an announcement that you set for a length of time from now or for a clock time. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
 
-Example: At 10:05 in free time you say "remind me in 12 minutes: ride is here". At 10:17, "Ride is here" plays and interrupts whatever is running.
+Example: At 10:05 in free time you set a reminder "Ride is here" for 12 minutes from now. At 10:17, "Ride is here" plays and interrupts whatever is running.
 
-Example: At 13:40 during the Work block you say "remind me at 15:00: call the pharmacy". At 15:00, "Call the pharmacy" plays and interrupts the current step.
+Example: At 13:40 during the Work block you set a reminder "Call the pharmacy" for 15:00. At 15:00, "Call the pharmacy" plays and interrupts the current step.
 
 ### Repeat
 

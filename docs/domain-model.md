@@ -341,7 +341,7 @@ A task in the inbox is reviewed with one of these actions:
 - Mark as duplicate moves the task to Canceled and links it to the existing task.
 - Snooze hides the task from the inbox until a time you choose. The task keeps the Inbox status.
 
-Example: during the Morning routine you say "add task call the dentist". "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Todo.
+Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Todo.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
 
@@ -815,10 +815,10 @@ Housework block 09:00-11:00: Laundry task, Tidy view
 A reminder is an announcement that you set for a length of time from now or for a clock time. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
 
 ```text
-10:05  free time; you say "remind me in 12 minutes: ride is here"
+10:05  free time; you set a reminder "Ride is here" for 12 minutes from now
 10:17  "Ride is here" plays and interrupts whatever is running
 
-13:40  during the Work block; you say "remind me at 15:00: call the pharmacy"
+13:40  during the Work block; you set a reminder "Call the pharmacy" for 15:00
 15:00  "Call the pharmacy" plays and interrupts the current step
 ```
 
@@ -826,7 +826,7 @@ You can also send the current task to the background for any length you choose. 
 
 ```text
 "Call dentist" task:  Call
-you say "background 30 min"  ->  [background step 30 min, temporary]  Call
+you send the task to the background for 30 min  ->  [background step 30 min, temporary]  Call
 30 min later                 ->  Call returns at the next step boundary; the temporary background step is deleted
 ```
 
@@ -875,7 +875,7 @@ Each metric on a step has one recording mode:
 Step "Push-ups", metric "push-ups", mode Prompt
 07:02  you confirm done
 07:02  "How many push-ups?"
-07:02  you say "12"  -> records 12
+07:02  you answer 12  -> records 12
 07:02  "Squats, 2 minutes"  -> the next step starts only now
 ```
 
@@ -885,7 +885,7 @@ With nagging on, an unanswered prompt repeats:
 Push-ups, nagging on, every 30 s
 07:02     "How many push-ups?"
 07:02:30  "How many push-ups?"
-07:02:40  you say "12" -> records 12, nagging stops, next step starts
+07:02:40  you answer 12 -> records 12, nagging stops, next step starts
 ```
 
 Steps record metrics. Loops do not. A step records its metrics every time it ends. Looping repeats the step, and each repetition ends the step, so each repetition records. With an Automatic metric, every repetition records the same fixed value. With a Prompt metric, each repetition can record a different value.
@@ -897,7 +897,7 @@ step ends (2nd) -> "How many push-ups?" 9
 step ends (3rd) -> "How many push-ups?" 7    -> 3 entries
 ```
 
-A step records its metrics however it ends: when you confirm done, or when its time runs out without "wait for done". The next step starts only after every metric of the step is recorded. You answer a prompt only by giving the value, never with a combined command.
+A step records its metrics however it ends: when you confirm done, or when its time runs out without "wait for done". The next step starts only after every metric of the step is recorded. A prompt is answered with its value only.
 
 ### Habit
 
