@@ -87,7 +87,7 @@ flowchart LR
 
 ### Calendar
 
-Run My Day reads the calendar and never changes it. It reads events from 24 hours back to a set number of days ahead. How far ahead is a setting in your app settings: 30 days by default, at most 90 days. A failed read keeps the events from the last good read.
+Run My Day reads the calendar and never changes it. It reads events from 24 hours back to a set number of days ahead. How far ahead is a setting in your app settings: 30 days by default, at least 2 days, at most 90 days. A failed read keeps the events from the last good read.
 
 Each connected calendar is a blocks calendar or an appointments calendar. An event on a blocks calendar starts a block. An event on an appointments calendar is an appointment, such as a dentist visit. Run My Day warns you before each appointment, and a running routine is paused during it. The warning times are a setting in your app settings, a list of times before the appointment, 10 minutes and 5 minutes by default.
 
