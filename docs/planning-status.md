@@ -15,7 +15,6 @@ Security:
 
 Remaining technology records:
 
-- [ ] One record for each remaining technology in `technology-stack.md`: Express, oRPC, Zod, Drizzle, PostgreSQL, ESLint and its plugins, Knip, Prettier, Husky, lint-staged, commitlint, fast-check, Renovate, Betterleaks, actionlint, and express-rate-limit. Each needs a rationale.
 
 - [ ] After every decision record is final, rewrite all records to one standard format, with the same sections in the same order and a predictable flow.
 
