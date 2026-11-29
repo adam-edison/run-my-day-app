@@ -10,7 +10,21 @@ Example: The push-up progression moves from L2 to L3 on Nov 1, which records the
 
 ### Announcement
 
-An announcement is a spoken message that Run My Day plays.
+An announcement is a spoken message that Run My Day plays. The kinds of announcement are:
+
+- **Block start:** plays when a block starts.
+- **Block end:** plays when a block ends.
+- **Block-end warning:** plays a set lead time before a block ends.
+- **Overbooked:** plays when a block starts with more work than room.
+- **Routine start:** plays when a routine run starts.
+- **Routine complete:** plays when a routine run completes.
+- **Step start:** plays when a step starts.
+- **Resuming:** plays when a task returns to the foreground partway through.
+- **Halfway:** a step warning that plays at the middle of the step's time.
+- **Time-left warning:** a step warning that plays a set time before the step's time runs out.
+- **Next up:** a step warning that plays a set time before the step's time runs out and gives the next step.
+- **Nag:** the announcement that nagging repeats during overtime.
+- **Free time announcement:** gives the end of a stretch of free time and the next event.
 
 Example: At 07:00, "Morning block" plays, then "Morning routine", then "Shower, 10 minutes".
 
@@ -50,29 +64,11 @@ A block is a named period of your day that starts when a block event with the bl
 
 Example: The Morning block runs from 07:00 to 07:30 and has the Morning routine in its list.
 
-### Block end
-
-Block end is the announcement that plays when a block ends.
-
-Example: At 07:18, "Morning ended" plays.
-
 ### Block event
 
 A block event is an event on a blocks calendar.
 
 Example: A 10-minute "Stretch" block event starts the Stretch block. A "Strech" event from 10:00 to 11:00 matches no block, so nothing runs until 11:00.
-
-### Block start
-
-Block start is the announcement that plays when a block starts.
-
-Example: At 07:00, "Morning block" plays.
-
-### Block-end warning
-
-The block-end warning is the announcement that plays a set lead time before a block ends.
-
-Example: The Morning block ends at 07:30, and at 07:25 "Morning ends in 5 minutes" plays.
 
 ### Blocks calendar
 
@@ -182,12 +178,6 @@ Free time is time with no block running, no appointment, no block event that mat
 
 Example: The Morning block ends at 07:18, and free time lasts until the Work block at 08:00.
 
-### Free time announcement
-
-The free time announcement gives the end of a stretch of free time and the next event.
-
-Example: At 07:18, "Free time until 08:00, then Work" plays.
-
 ### Goal
 
 A goal has a condition, and it is done the first time its condition passes.
@@ -211,12 +201,6 @@ Example: A water habit starts with the condition "60 oz or more in any 1 day". A
 A habit level is a level of a habit, with its own condition over its own window.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
-
-### Halfway
-
-Halfway is a step warning that plays at the middle of the step's time.
-
-Example: The 30-minute step "Draft" starts at 07:00, and at 07:15 "Halfway through Draft" plays.
 
 ### History
 
@@ -302,23 +286,11 @@ Move-up conditions are conditions on a level that move a progression or habit up
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
-### Nag
-
-The nag is the announcement that nagging repeats during overtime.
-
-Example: At 07:05:30, Pack gym bag's nag plays.
-
 ### Nagging
 
 Nagging is a repeated announcement that plays while a step needs your input.
 
 Example: Pack gym bag has nagging every 30 seconds, so after its countdown reaches zero at 07:05, the nag plays at 07:05:30 and 07:06.
-
-### Next up
-
-Next up is a step warning that plays a set time before the step's time runs out and gives the next step.
-
-Example: At 07:29, "Next: Review" plays during the step "Draft".
 
 ### Normal step
 
@@ -355,12 +327,6 @@ Example: On Saturday, with no block on the calendar, you start the Morning routi
 A one-time task is a task without a repeat.
 
 Example: "Pay rent" is a one-time task due Dec 1.
-
-### Overbooked
-
-Overbooked is the announcement that plays when a block starts with more work than room.
-
-Example: The Morning block has 30 minutes and 45 minutes of steps, so at 07:00 "Morning block is overbooked by 15 minutes" plays.
 
 ### Overtime
 
@@ -454,12 +420,6 @@ A rest day is a rotation slot with no session.
 
 Example: The 14-day standing postures rotation has rest days on day 5 and day 14.
 
-### Resuming
-
-Resuming is the announcement that plays when a task returns to the foreground partway through.
-
-Example: At 09:52, "Resuming Laundry" plays, then "Load dryer, 5 minutes".
-
 ### Room
 
 A block's room is the time a block has for work.
@@ -478,23 +438,11 @@ A routine is an ordered list of routine entries that repeats.
 
 Example: The Morning routine has the entries Shower, Pack gym bag, and Vitamins.
 
-### Routine complete
-
-Routine complete is the announcement that plays when a routine run completes.
-
-Example: At 07:15, "Morning routine complete" plays.
-
 ### Routine entry
 
 A routine entry is one item in a routine: a task, a progression, or another routine.
 
 Example: The Circuit routine is a routine entry in the Workout routine with 3 loops.
-
-### Routine start
-
-Routine start is the announcement that plays when a routine run starts.
-
-Example: At 07:00, "Morning routine" plays.
 
 ### Session
 
@@ -538,12 +486,6 @@ A step is a small unit of work inside a task or a session.
 
 Example: "10 push-ups" is a step in the Push-up task.
 
-### Step start
-
-Step start is the announcement that plays when a step starts.
-
-Example: At 07:00, "Shower, 10 minutes" plays.
-
 ### Step status
 
 A step status is a step's state: Ready, Current, Background, Interrupted, Done, or Skipped.
@@ -585,12 +527,6 @@ Example: The Email view in the Admin block has a limit of 1 task.
 A template is the editable text of an announcement.
 
 Example: The default overbooked template is "{block name} is overbooked by {minutes over}".
-
-### Time-left warning
-
-The time-left warning is a step warning that plays a set time before the step's time runs out.
-
-Example: At 07:25, "5 minutes left" plays during the step "Draft".
 
 ### Time window
 
