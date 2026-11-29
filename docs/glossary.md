@@ -342,7 +342,7 @@ Example: At 07:18, "Free time until 08:00, then Work" plays.
 
 ### Goal
 
-A goal is something to reach once, and it is then done.
+A goal is a condition to reach once, and it is then done.
 
 - A goal completes the first time its conditions pass.
 - A deadline is optional.

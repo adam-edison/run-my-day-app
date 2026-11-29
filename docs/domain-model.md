@@ -962,7 +962,7 @@ A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows i
 
 ### Goal
 
-A goal is reached once and is then done. It completes the first time its conditions pass. A deadline is optional. A goal with a deadline shows its pace: ahead, on track, or behind.
+A goal is a condition to reach once, and it is then done. It completes the first time its conditions pass. A deadline is optional. A goal with a deadline shows its pace: ahead, on track, or behind.
 
 ### Achievement
 
