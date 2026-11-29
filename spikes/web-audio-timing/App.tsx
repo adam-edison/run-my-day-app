@@ -91,22 +91,31 @@ export default function App() {
     log(`started ${CLICK_COUNT} clicks every ${CLICK_INTERVAL_S} s`);
   }
 
-  async function loadModel() {
+  async function loadModel(device: "wasm" | "webgpu" = "wasm") {
     if (!serviceWorkerIsReady()) {
       setSpeechStatus("service worker not active yet: reload the page, then load the model");
       return;
     }
+    const dtype = device === "webgpu" ? "fp32" : "q8";
     const startMs = performance.now();
-    setSpeechStatus("loading model...");
+    setSpeechStatus(`loading model (${device}, ${dtype})...`);
     const kokoro = await importAtRunTime(KOKORO_URL);
     kokoro.env.wasmPaths = ONNX_RUNTIME_PATH;
     ttsRef.current = await kokoro.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
-      dtype: "q8",
-      device: "wasm",
+      dtype,
+      device,
     });
     const loadMs = performance.now() - startMs;
-    setSpeechStatus(`model loaded in ${loadMs.toFixed(0)} ms`);
-    log(`model loaded in ${loadMs.toFixed(0)} ms`);
+    setSpeechStatus(`model (${device}, ${dtype}) loaded in ${loadMs.toFixed(0)} ms`);
+    log(`model (${device}, ${dtype}) loaded in ${loadMs.toFixed(0)} ms`);
+  }
+
+  async function loadModelOrShowError(device: "wasm" | "webgpu") {
+    try {
+      await loadModel(device);
+    } catch (error) {
+      setSpeechStatus(`model load failed: ${error}`);
+    }
   }
 
   async function announce() {
@@ -134,7 +143,8 @@ export default function App() {
       <Text style={{ fontSize: 20 }}>Web Audio timing spike</Text>
       <Button title="A. Start clicks" onPress={startClicks} />
       <Text style={{ fontSize: 18 }}>Largest click difference: {maxClickErrorMs.toFixed(1)} ms</Text>
-      <Button title="B0. Load model (first use downloads it)" onPress={() => void loadModel()} />
+      <Button title="B0. Load model: WebAssembly, q8" onPress={() => void loadModelOrShowError("wasm")} />
+      <Button title="B0. Load model: WebGPU, fp32" onPress={() => void loadModelOrShowError("webgpu")} />
       <Button title="B. Generate announcement, play in 10 s" onPress={() => void announce()} />
       <Text>{speechStatus}</Text>
       <ScrollView style={{ height: 400 }}>
