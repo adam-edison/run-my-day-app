@@ -812,11 +812,14 @@ Housework block 09:00-11:00: Laundry task, Tidy view
 10:30  Dry ends -> Fold starts, outside the block
 ```
 
-A reminder is an announcement that you set for a length of time from now. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
+A reminder is an announcement that you set for a length of time from now or for a clock time. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
 
 ```text
 10:05  free time; you say "remind me in 12 minutes: ride is here"
 10:17  "Ride is here" plays and interrupts whatever is running
+
+13:40  during the Work block; you say "remind me at 15:00: call the pharmacy"
+15:00  "Call the pharmacy" plays and interrupts the current step
 ```
 
 You can also make the current step wait, for any length you choose. Run My Day inserts a temporary wait step of that length before the current step, and the task goes to the background. When the wait step ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip: the skip count does not change.

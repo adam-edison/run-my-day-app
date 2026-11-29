@@ -394,9 +394,11 @@ Example: "Water plants" repeats Monday, Wednesday, and Friday.
 
 ### Reminder
 
-A reminder is an announcement that you set for a length of time from now. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
+A reminder is an announcement that you set for a length of time from now or for a clock time. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
 
 Example: At 10:05 in free time you say "remind me in 12 minutes: ride is here". At 10:17, "Ride is here" plays and interrupts whatever is running.
+
+Example: At 13:40 during the Work block you say "remind me at 15:00: call the pharmacy". At 15:00, "Call the pharmacy" plays and interrupts the current step.
 
 ### Repeat
 
