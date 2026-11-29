@@ -21,7 +21,7 @@ Remaining technology records:
 ## 2. Domain model wrap-up (step 2 of planning)
 
 - [x] **Create `docs/glossary.md`:** every term, with a definition and an example. Definitions use only glossary terms.
-- [ ] **Shrink `docs/domain-model.md` to the overview:** the diagrams of how items relate. Behavior rules move into OpenSpec feature specs as requirements with scenarios, and most existing examples become scenarios.
+- **Shrinking `docs/domain-model.md` to the overview** happens as each OpenSpec change is archived: the passages its specs cover are deleted and replaced with links to the specs. Behavior rules become requirements with scenarios, and most existing examples become scenarios. No work is needed before the first OpenSpec change.
 - [ ] **Open proofread questions:**
   - [ ] A repeating block list that contains a routine plays the routine on every pass. Confirm this. The recommendation is yes, as written.
   - [ ] Fixed numbers that might need to be settings: appointment warnings (10 and 5 minutes), an appointment pause lasting until you resume, the 7-day window for unscheduled tasks, and the 5 and 3 loop counts for learned estimates.
