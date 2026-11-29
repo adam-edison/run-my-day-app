@@ -600,7 +600,7 @@ Notes is one Markdown text on a task with the current facts.
 
 - Notes can have links, embedded images, and collapsible sections.
 
-Example: [No notes example appears in the product docs.]
+Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's install video, and a collapsible section with the steps that did not work last time.
 
 ### Nudge
 
