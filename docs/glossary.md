@@ -468,7 +468,7 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 A level is one stage in the ordered list of levels of a progression.
 
 - A level's conditions say what the level asks of you.
-- A level can have sessions and one rotation for them.
+- Every level has sessions and one rotation for them.
 - Exactly one level is active at a time.
 - The active level is the level in effect now. Its rotation sets which session is due.
 - A level's number is its position in the order.
@@ -479,7 +479,7 @@ A level is one stage in the ordered list of levels of a progression.
 
 Example: The push-up progression's first level is 10 push-ups twice a week, with sessions on a rotation. A later level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-Example: The water progression has no sessions. It moves from its 60 oz level to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
+Example: The water progression's 60 oz level has the session "Drink water", which records oz. It moves to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
 
 ### Limit
 
@@ -542,8 +542,7 @@ Example: The push-up progression moves from L3 to L2 on Nov 10.
 Move-up conditions are conditions on a level that move a progression up to the next level when they pass.
 
 - The top level has no move-up conditions.
-- A move up to a level with sessions does not happen while the new level does not fit in the blocks that run it.
-- A move up to a level without sessions happens as soon as its move-up conditions pass.
+- A move up does not happen while the new level does not fit in the blocks that run it.
 
 Example: After 7 days in a row at or above 60 oz, the water progression moves to 70 oz.
 
@@ -676,7 +675,7 @@ A progression is an ordered list of levels.
 
 Example: Push-ups is a progression with L5 as its active level.
 
-Example: Water is a progression with no sessions. Its active level is 70 oz.
+Example: Water is a progression with the session "Drink water". Its active level is 70 oz.
 
 ### Project
 

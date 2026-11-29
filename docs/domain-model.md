@@ -27,7 +27,7 @@ You can also run any routine, task, or session on demand, without the calendar.
 ```mermaid
 flowchart LR
     Progression -->|one active at a time| Level
-    Level -->|can contain| Session
+    Level -->|contains| Session
     Level -->|schedules sessions by| Rotation
     Session -->|ordered, at least one| Step
 ```
@@ -429,10 +429,10 @@ Deleting anything that an unmet condition points at is refused, such as a level 
 
 ### Progression
 
-A progression is an ordered list of levels. Exactly one level is active at a time. A level's conditions say what the level asks of you. A level can also have sessions and a rotation, which put sessions into your day.
+A progression is an ordered list of levels. Exactly one level is active at a time. Every level has sessions and one rotation for them, which put sessions into your day. A level's conditions say what the level asks of you.
 
-- **A level with sessions:** for example, a push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
-- **A level without sessions:** you log the metric after the fact, from free entries or from steps of other tasks. For example, a water progression starts at a 60 oz level with the move-up condition "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
+- A push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
+- A water progression starts at a 60 oz level. Its session "Drink water" has one step that records oz with a prompt. Its move-up condition is "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
 
 The top level has no move-up condition. It can have a keep condition instead: a condition with the same form as a move-up condition, which moves nothing and shows what the top level asks of you. For example, the water progression's 100 oz level has the keep condition "100 oz or more each day".
 
@@ -473,7 +473,7 @@ L3  sets/reps   <- goal         L3  4x a week   <- still active
                                 L4  sets/reps   <- goal still points here
 ```
 
-A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to a new level with sessions. A move up to a level without sessions happens as soon as the move-up conditions pass.
+A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room.
 
 When a progression's session is about to start, you can choose a lower level for that one run, such as level 2 instead of level 5. Only levels below the active level can be chosen. Run My Day then lists the chosen level's sessions, and you pick the one to run, such as "Wall push-ups". The choice changes only that run. A lower-level run records its metrics like any other run. Move-up and move-down conditions are metric conditions, so each condition counts the run only if the run's metrics meet it. The active level stays the same, and the next run uses the active level again. The active level's rotation stays on the same slot, so the session that was due plays at the next run.
 
