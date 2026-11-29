@@ -47,7 +47,6 @@ Any step can loop a set number of times.
 ```mermaid
 flowchart LR
     Task -->|has one| Status
-    Status -->|belongs to one of five| StatusType["Status type"]
     Task -->|at most one| Category
     Task -->|any number| Tag
     Tag -->|nests, up to three levels| Tag
@@ -274,7 +273,7 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when it is in the backlog or canceled status type, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins
@@ -329,19 +328,20 @@ A repeat by due date has an "if missed" setting. **Jump to today**, the default,
 
 A repeat ends never, on a date, or after a number of repeats.
 
-A task has one status. Each status belongs to one of five fixed status types: backlog, ready, started, complete, and canceled. You can add and rename statuses inside each status type. Domain rules read only the status type. Task view filters can pick a single status or a whole status type.
+A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Todo, In Progress, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Run My Day ships these statuses:
+The Inbox status marks a new task that has not been reviewed yet. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
 
-| Status type | Statuses |
-| --- | --- |
-| backlog | Ideas, Future |
-| ready | Ready |
-| started | Started |
-| complete | Complete |
-| canceled | Canceled, Duplicate |
+A task created in the task editor gets the Todo status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
 
-A new task is ready. You move a task to backlog, or create it as backlog, when you don't plan to do it soon or it has no due date yet.
+A task in the inbox is reviewed with one of these actions:
+
+- Accept moves the task to Todo.
+- Decline moves the task to Canceled.
+- Mark as duplicate moves the task to Canceled and links it to the existing task.
+- Snooze hides the task from the inbox until a time you choose. The task keeps the Inbox status.
+
+Example: during the Morning routine you say "add task call the dentist". "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Todo.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
 
@@ -950,7 +950,7 @@ A task or session is unscheduled when no block event before its due date is calc
 - **Not on the calendar:** a block could pick it, but no event for that block comes before its due date.
 - **Overbooked:** block events before its due date pick it, but the work ahead of it fills those events before it is reached.
 
-Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task in the backlog status type.
+Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task with the Backlog status.
 
 ```text
 today: Nov 1                     Nov 8 (+7 days)
