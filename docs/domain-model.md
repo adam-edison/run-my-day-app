@@ -432,7 +432,7 @@ Deleting anything that an unmet condition points at is refused, such as a level 
 A progression is an ordered list of levels. Exactly one level is active at a time. Every level has sessions and one rotation for them, which put sessions into your day. A level's conditions say what the level asks of you.
 
 - A push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
-- A water progression starts at a 60 oz level. Its session "Drink water" has one step that records oz with a prompt. Its move-up condition is "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
+- A water progression starts at a 60 oz level. Its session "Log Water Intake" has one step that logs the metric oz with a prompt. Its move-up condition is "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
 
 The top level has no move-up condition. It can have a keep condition instead: a condition with the same form as a move-up condition, which moves nothing and shows what the top level asks of you. For example, the water progression's 100 oz level has the keep condition "100 oz or more each day".
 
@@ -460,6 +460,8 @@ A rotation starts at its first slot on the day its level becomes active. A misse
 - Inactive levels' sessions are hidden everywhere except the progression editor and the level choice for one run. A move back down to a level makes that level's same sessions active again.
 
 A progression runs as a routine entry or on demand. A routine runs from a block or on demand. An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot. An on-demand run of any other session leaves the rotation on the same slot. An on-demand run on a rest day leaves the rotation on the rest day, and the rest day passes when the day passes. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
+
+A slot can be set to run its session several times on its day. With this setting, every routine entry with the progression plays the session that day, and the slot passes when the day ends. For example, the Morning, Lunch, and Evening routines each have the water progression, and each one plays "Log Water Intake".
 
 Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
 

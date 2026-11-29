@@ -479,7 +479,7 @@ A level is one stage in the ordered list of levels of a progression.
 
 Example: The push-up progression's first level is 10 push-ups twice a week, with sessions on a rotation. A later level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-Example: The water progression's 60 oz level has the session "Drink water", which records oz. It moves to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
+Example: The water progression's 60 oz level has the session "Log Water Intake", with one step that logs the metric oz with a prompt. It moves to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
 
 ### Limit
 
@@ -675,7 +675,7 @@ A progression is an ordered list of levels.
 
 Example: Push-ups is a progression with L5 as its active level.
 
-Example: Water is a progression with the session "Drink water". Its active level is 70 oz.
+Example: Water is a progression with the session "Log Water Intake". Its active level is 70 oz.
 
 ### Project
 
