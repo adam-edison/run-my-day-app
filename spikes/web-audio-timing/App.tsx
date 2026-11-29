@@ -85,7 +85,7 @@ export default function App() {
     setSpeechStatus("loading model...");
     const kokoro = await importAtRunTime(KOKORO_URL);
     ttsRef.current = await kokoro.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
-      dtype: "q8f16" as "q8",
+      dtype: "q8",
       device: "wasm",
     });
     const loadMs = performance.now() - startMs;
