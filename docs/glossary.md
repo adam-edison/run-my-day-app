@@ -208,7 +208,7 @@ Example: A water habit starts at 60 oz a day. A gym habit has the target "gym 3 
 
 ### Habit level
 
-A habit level is one stage of a habit. Each habit level sets a higher target than the level below it. Exactly one habit level is active at a time. A habit level's number is its position in the habit's order. Goals and conditions point at a habit level itself, never at its number. Each habit level can have move-up conditions and move-down conditions. Every habit level stays editable.
+A habit level is a level of a habit. Each habit level sets a higher target than the level below it.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 
@@ -260,6 +260,12 @@ Learned estimate is a step setting. With it on, the step's estimate is a trimmed
 
 Example: With real times of 8, 10, 12, and 40 minutes, the kept times are 10 and 12, and the estimate is 11 minutes.
 
+### Level
+
+A level is one stage in the ordered list of levels of a progression or a habit. Exactly one level is active at a time. A level's number is its position in the order. Goals and conditions point at a level itself, never at its number. Each level can have move-up conditions and move-down conditions. Every level stays editable. A progression level and a habit level are the two kinds of level.
+
+Example: The water habit moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass.
+
 ### Limit
 
 A limit is an optional cap on each run of a task view in a block. A limit is a number of tasks, a number of steps, or a number of minutes. Each run of the task view ends when its limit is reached. A minutes limit ends at a step boundary when the time is up or the next step's estimate does not fit in the time left. The first step of each run always starts. A partly done task that a task view continues counts toward the tasks limit. Paused time does not count toward a minutes limit.
@@ -286,13 +292,13 @@ Example: The step "Push-ups" records the metric "push-ups".
 
 ### Move-down conditions
 
-Move-down conditions are conditions on a progression level or a habit level that move a progression or habit down one level when they pass. Move-down conditions are optional. The bottom level has no move-down conditions.
+Move-down conditions are conditions on a level that move a progression or habit down one level when they pass. Move-down conditions are optional. The bottom level has no move-down conditions.
 
 Example: The push-up progression moves from L3 to L2 on Nov 10.
 
 ### Move-up conditions
 
-Move-up conditions are conditions on a progression level or a habit level that move a progression or habit up to the next level when they pass. The top level has no move-up conditions. A progression move up does not happen while the new level does not fit in the blocks that run it.
+Move-up conditions are conditions on a level that move a progression or habit up to the next level when they pass. The top level has no move-up conditions. A progression move up does not happen while the new level does not fit in the blocks that run it.
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
@@ -376,7 +382,7 @@ Example: Push-ups is a progression whose active level is L5.
 
 ### Progression level
 
-A progression level is one stage of a progression. Each progression level is a whole training plan: a set of sessions and one rotation for them. Exactly one progression level is active at a time. A progression level's number is its position in the progression's order. Goals and conditions point at a progression level itself, never at its number. Each progression level can have move-up conditions and move-down conditions. Every progression level stays editable.
+A progression level is a level of a progression. Each progression level is a whole training plan: a set of sessions and one rotation for them.
 
 Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
