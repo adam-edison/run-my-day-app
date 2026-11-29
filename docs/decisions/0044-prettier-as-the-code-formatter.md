@@ -1,6 +1,6 @@
 # DR-0044: Prettier as the Code Formatter
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -20,6 +20,7 @@ Example: a decision record in `docs/decisions/` and a TypeScript file in the cor
 ## Decision
 
 * The code formatter is Prettier 3.
+* `eslint-config-prettier` comes last in the ESLint config. It turns off ESLint rules that conflict with Prettier.
 
 ## Alternatives Considered
 
@@ -27,14 +28,13 @@ Biome formatter, rejected:
 
 * With ESLint as the linter, Biome would add only formatting. Prettier does that.
 * Biome follows the same approach as Prettier. A switch would bring no new formatting style.
+* The package that turns off conflicting ESLint rules for Biome, `eslint-config-biome`, is a community package. It bundles `eslint-config-prettier`.
+* Biome's speed matters little, because the full type-aware lint runs before each commit, as recorded in DR-0042.
 
 ## Rationale
 
-* Prettier is maintained.
-
-## Assumptions
-
-* Biome's formatter does not format Markdown and YAML. A source contradicts this.
+* Prettier formats TypeScript, Markdown, and YAML.
+* `eslint-config-prettier` is the standard way to run Prettier with ESLint.
 
 ## Sources
 
@@ -89,3 +89,10 @@ Retrieved 2026-11-28.
   > "The Markdown formatter is ~92% compatible with Prettier"
 - Fact: Biome's YAML formatter is fully compatible with Prettier.
   > "the formatter has 100% compatibility with Prettier"
+
+### [eslint-config-biome README](https://app.unpkg.com/eslint-config-biome@1.9.4/files/README.md)
+
+Retrieved 2026-11-28.
+
+- Fact: eslint-config-biome turns off ESLint rules that Biome covers.
+  > "Disables ESLint rules that have an equivalent and recommended Biome rule"
