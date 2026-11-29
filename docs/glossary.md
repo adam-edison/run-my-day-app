@@ -98,6 +98,7 @@ A block is a named period of your day that starts when a block event with the bl
 - A block never has a task directly in its list.
 - A block's start and end times are the start and end times of its block event as last read.
 - A block ends when its time is up, or when its list has nothing left to run in the foreground, whichever comes first.
+- A block that repeats its list ends when a full pass over its list runs nothing.
 - A block that ended early starts again whenever its list has something to run before its block event ends.
 - A block can repeat its list until the block ends.
 - History records each run of a block.
