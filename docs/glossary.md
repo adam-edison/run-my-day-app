@@ -342,7 +342,7 @@ Example: At 07:18, "Free time until 08:00, then Work" plays.
 
 ### Goal
 
-A goal is a target that is reached once and is then done.
+A goal is something to reach once, and it is then done.
 
 - A goal completes the first time its conditions pass.
 - A deadline is optional.
@@ -368,7 +368,7 @@ A habit tracks a metric for unplanned behavior, logged after the fact.
 - A habit's metric values come from free entries and from steps.
 - A habit creates no tasks.
 - A habit updates from metric values. You never tick off a habit directly.
-- A habit measures its target over a sliding window of N days, weeks, months, or years. The active habit level sets the target and the window.
+- The active habit level's condition sets what each day must meet. The condition is a metric condition over a sliding window of N days, weeks, months, or years.
 - Each day passes or misses, based on the window that ends that day.
 - A habit shows:
   - its current streak
@@ -377,13 +377,13 @@ A habit tracks a metric for unplanned behavior, logged after the fact.
 - A habit never finishes.
 - Archiving a habit stops tracking. Unarchiving it shows its full history again.
 
-Example: A water habit starts at 60 oz a day. A gym habit has the target "gym 3 times in any 7 days".
+Example: A water habit starts with the condition "60 oz or more in any 1 day". A gym habit has the condition "gym 3 times in any 7 days".
 
 ### Habit level
 
 A habit level is a level of a habit.
 
-- Each habit level sets its own target and its own window.
+- Each habit level has its own condition, including its own window.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 
@@ -485,7 +485,7 @@ A level is one stage in the ordered list of levels of a progression or a habit.
 - Exactly one level is active at a time.
 - The active level is the level in effect now.
   - Progression: the active level's rotation sets which session is due.
-  - Habit: the active level's target is the target that each day must meet.
+  - Habit: the active level's condition is what each day must meet.
 - A level's number is its position in the order.
 - Goals and conditions point at a level itself, never at its number.
 - Each level can have move-up conditions and move-down conditions.
@@ -611,7 +611,7 @@ Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's i
 
 ### Nudge
 
-A nudge is an announcement during the day that compares your progress on a habit with its target.
+A nudge is an announcement during the day that compares your progress on a habit with the active level's condition.
 
 - Each habit has a nudge frequency setting, which can be never.
 
@@ -995,9 +995,9 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 A habit's streak is the number of passing days in a row.
 
 - A level change never breaks a streak.
-- Any day the target is not met breaks the streak.
+- Any day the active level's condition is not met breaks the streak.
 
-Example: The water habit met its 60 oz target on each of the last 12 days, so its streak is 12.
+Example: The water habit met "60 oz or more in any 1 day" on each of the last 12 days, so its streak is 12.
 
 ### Tag
 
