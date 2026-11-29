@@ -39,6 +39,8 @@ Example: "Water plants" repeats every 3 days by completion date. It is completed
 * The user's time zone is stored only as its canonical IANA identifier, in IANA's exact case, such as "America/New_York."
 * The server converts any alias to its canonical identifier before the time zone reaches a device.
 * Device tests on iOS and Android cover every supported time zone, including "Asia/Kolkata."
+* Repeats are not imported from or exported to calendars as RRULE text. The repeat format is not limited to what calendars can express.
+* Tasks are imported from a CSV file in the MVP. AI tools can also import tasks for the user.
 
 Example: "Team report" repeats on the 2nd Tuesday of each month, by due date, with "if missed" set to "jump to today." rrule-temporal lists the 2nd Tuesdays. The report due on Tuesday is missed, and on Thursday the core package picks the next 2nd Tuesday after today.
 
@@ -65,6 +67,7 @@ Hand-written patterns on Temporal plain dates only, rejected:
 ## Consequences
 
 * The core package still contains the code for repeating by completion date, the "if missed" setting, and specific dates.
+* A task's repeat cannot be shown on an external calendar.
 * rrule-temporal is maintained by one person.
 * rrule-temporal uses native Temporal when present and otherwise bundles `temporal-polyfill`.
 * The bugs in `temporal-polyfill` and Hermes are open, with no fix from the maintainers. A time zone picker that offers an alias would break repeats on iOS.
@@ -74,9 +77,6 @@ Hand-written patterns on Temporal plain dates only, rejected:
 * `temporal-polyfill` works on Hermes when it receives only canonical identifiers. The device tests check this.
 * "Asia/Kolkata" failed in the bug report, although IANA treats it as canonical. Apple's list may hold "Asia/Calcutta" as the primary name. The device tests check this.
 
-## Open Questions
-
-1. Should a repeat be importable from or exportable to a calendar as an RRULE string? Example: copying a Google Calendar repeating event into a task.
 
 ## Sources
 
