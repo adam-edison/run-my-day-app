@@ -368,7 +368,7 @@ A habit tracks a metric for unplanned behavior, logged after the fact.
 - A habit's metric values come from free entries and from steps.
 - A habit creates no tasks.
 - A habit updates from metric values. You never tick off a habit directly.
-- A habit measures its target over a sliding window of N days, weeks, months, or years.
+- A habit measures its target over a sliding window of N days, weeks, months, or years. The active habit level sets the target and the window.
 - Each day passes or misses, based on the window that ends that day.
 - A habit shows:
   - its current streak
@@ -383,7 +383,7 @@ Example: A water habit starts at 60 oz a day. A gym habit has the target "gym 3 
 
 A habit level is a level of a habit.
 
-- Each habit level sets a higher target than the level below it.
+- Each habit level sets its own target and its own window.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 

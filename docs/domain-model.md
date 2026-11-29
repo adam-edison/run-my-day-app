@@ -947,7 +947,7 @@ A habit can have nudges: announcements during the day that compare your progress
 
 A habit can have levels. Each level sets a higher target, and conditions move the habit up or down automatically. For example, a water habit starts at 60 oz a day. After 7 days in a row at or above the target, it moves to 70 oz, then 80 oz, then 100 oz, which is the top level. Habit levels follow the same rules as progression levels: move-down conditions are optional, the top level has no move-up conditions, and the bottom level has no move-down conditions. A habit level's number is its position. Goals and conditions point at a habit level itself, never at its number.
 
-A habit measures its target over a sliding window of N days, weeks, months, or years. For example, "gym 3 times in any 7 days".
+A habit measures its target over a sliding window of N days, weeks, months, or years. For example, "gym 3 times in any 7 days". Each habit level sets its own target and its own window. For example, a gym habit's level 1 is "gym 3 times in any 7 days", and its level 2 is "gym 12 times in any 30 days".
 
 Each day passes or misses, based on the window that ends that day. The streak is the number of passing days in a row. The percentages are the share of passing days.
 
