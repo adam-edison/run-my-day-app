@@ -131,12 +131,19 @@ An event on a blocks calendar that matches no block still reserves its time: not
 
 Two block events that overlap are refused. The block that started first keeps running. The later block does not start while the overlap exists, and Run My Day warns you that the two events overlap. The later block starts once you fix the calendar, if its event has not ended.
 
-Run My Day also checks for overlapping block events each time it reads the calendar, across the whole read window. It warns you as soon as it finds an overlap, so you can fix the calendar before either event begins.
+Each time Run My Day reads the calendar, it checks the blocks calendar and the appointments calendar across the whole read window. It warns you as soon as it finds either problem, so you can fix the calendar before the events begin:
+
+- a block event that overlaps another block event
+- a block event that overlaps an appointment
+
+Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment gets no warning. A block event that overlaps an appointment still runs: the appointment takes its time out of the block's room, and a running routine is paused during the appointment.
 
 ```text
 Monday 18:00 calendar read
   Tue 07:00-08:00 "Morning", Tue 07:30-08:30 "Workout"
   -> warning now: Morning and Workout overlap on Tuesday
+  Wed 09:00-10:00 "Housework", Wed 09:30-09:45 Dentist
+  -> warning now: Housework overlaps Dentist on Wednesday
 Tue 07:30, not fixed
   -> warning again; Morning keeps running, Workout does not start
 ```
