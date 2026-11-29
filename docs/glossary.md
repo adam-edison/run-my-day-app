@@ -412,7 +412,7 @@ Example: The Housework block has 60 minutes and uses 50 minutes of room, so 10 m
 
 ### Rotation
 
-A rotation is a progression level's schedule: an ordered list of slots. Rotations exist only on progression levels. A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A skip on a session keeps the rotation on the same slot.
+A rotation is a progression level's schedule: an ordered list of slots. Rotations exist only on progression levels. A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A skip on a session keeps the rotation on the same slot, and every later slot shifts by a day.
 
 Example: In a 14-day rotation of standing postures, you are sick on day 3, so on day 4 the rotation is still on Triangle and Chair moves to day 5.
 
@@ -448,7 +448,7 @@ Example: "Wide push-ups" and "Tree pose" are sessions.
 
 ### Skip
 
-A skip passes a step, a task, or a session without doing it. Skipping a task means "not now". A skip changes nothing on the task, and history records it. Skipping a task skips all its remaining steps. A skipped task stays out of every task view for the rest of the block's block event. A skip on a session means "not today", and the rotation stays on the same slot. A skipped step records no real time.
+A skip passes a step, a task, or a session without doing it. Skipping a task means "not now". A skip changes nothing on the task, and history records it. Skipping a task skips all its remaining steps. A skipped task stays out of every task view for the rest of the block's block event. A skip on a session means "not today". The rotation stays on the same slot, and every later slot shifts by a day. A skipped step records no real time.
 
 Example: You skip "Water plants" on Monday, so it stays due Monday and plays again on Tuesday.
 
