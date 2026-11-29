@@ -57,3 +57,10 @@ Remaining technology records:
 - Prefer existing data structures over special cases. Keep every setting independent: no setting changes what another setting does.
 - Ask one focused question per message, with options and an example in a narrow ASCII block. Check earlier decisions, in past conversations, kivaro, and the archived prototype, before asking anything.
 - Confirm before writing files other than `docs/domain-model.md` and `docs/task-settings-guide.md`. Commit and push each finished change without asking.
+
+## 5. After the MVP
+
+- [ ] **Sharing and browsing setups:** work out this feature in detail.
+  - People share their routines, progressions, and habits for other people to use.
+  - A browser lists shared routines, progressions, and habits.
+  - People copy a shared routine, progression, or habit into their own setup.

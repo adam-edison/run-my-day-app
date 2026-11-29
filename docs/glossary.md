@@ -674,7 +674,8 @@ A progression is an ordered list of levels.
 
 - Exactly one level is active at a time.
 - A progression changes levels automatically when its move-up conditions or move-down conditions pass.
-- A progression runs only as a routine entry.
+- On the calendar, a progression runs only as a routine entry.
+- You can also run a session on demand.
 - A progression routine entry plays the active level's session due that day.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
