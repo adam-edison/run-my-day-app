@@ -36,6 +36,7 @@ The status stays Proposed until a trial passes: one screen plus a service worker
 
 - Some libraries work only on native, not on the web.
 - Service workers can serve stale files from their cache. Updates to the web app need a clear refresh path.
+- A service worker that saves files only as they are requested leaves the app unavailable offline right after the first visit. The web app saves its files when the service worker installs.
 - Builds go through Expo Build.
 - App store releases go through Expo Submit.
 

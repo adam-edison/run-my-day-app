@@ -74,7 +74,8 @@ A sync tool that includes its own storage, such as PowerSync, TinyBase, or LiveS
 * Expo marked web support in expo-sqlite as alpha up to SDK 57.
 * The SDK 58 docs no longer mark web support in expo-sqlite as alpha.
 * The web build needs Metro set up for WASM files and COOP/COEP HTTP headers.
-* If the web trial fails, the fallback is IndexedDB on web.
+* On web, expo-sqlite runs SQLite in a web worker. The database is opened once with `openDatabaseAsync()` before any query, because `openDatabaseSync()` at page load fails while the worker is loading.
+* Workbox skips files under a `node_modules` path by default. The web build exports the SQLite wasm file under such a path, so the service worker config includes it on purpose.
 * A condition is evaluated on the device and on the server, and both must give the same answer.
 
 ## Sources

@@ -33,6 +33,12 @@ After step 5, the page still shows "Run My Day spike: offline OK" and a ticking 
 
 - The service worker has no update flow. It does not show that new files replace stale cached ones.
 
+## Conclusion
+
+Run My Day has to work with no internet. A web app normally downloads its code from a server each time it opens, so with no network it shows an error page. A service worker saves the app's files in the browser and returns them when the network is gone.
+
+This test showed that an Expo web app with a service worker opens and runs with the network off, and with the server stopped. Expo can be the one codebase for Android, iOS, and web, and the web version can open offline. DR-0004 is accepted.
+
 ## Result
 
 - Date: 2026-11-29
