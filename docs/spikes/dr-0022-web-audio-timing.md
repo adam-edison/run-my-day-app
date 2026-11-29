@@ -38,7 +38,7 @@ Pass condition: "Largest click difference" on screen is under 100 ms. The consol
 
 1. Reload the page once, so the service worker controls it.
 2. Open the DevTools Network tab, and clear it.
-3. Press "B0. Load model". The screen shows the load time. If it says the service worker is not active yet, reload and press it again.
+3. Press "B0. Load model: WebGPU, fp32". The screen shows the load time. If it says the service worker is not active yet, reload and press it again. To compare, reload the page and use "B0. Load model: WebAssembly, q8" for a second run.
 4. Press "B. Generate announcement, play in 10 s".
 5. Read the generation time, the time "to spare", and the audio length on screen.
 6. In the Network tab, check the address of every request.
@@ -52,10 +52,8 @@ Pass condition: "to spare" is positive, and the speech starts about 10 seconds a
 - Test A, largest click difference (ms):
 - Test A, largest difference while hidden (ms):
 - Test A, even beat by ear (yes / no):
-- Test B, model type that loaded: q8
-- Test B, model load time (ms):
-- Test B, generation time (ms):
-- Test B, time to spare (ms):
+- Test B, WebAssembly q8: load time (ms), generation time (ms), time to spare (ms):
+- Test B, WebGPU fp32: load time (ms), generation time (ms), time to spare (ms):
 - Test B, any request to an outside server (yes / no):
 - Pass or fail:
 - Notes:
