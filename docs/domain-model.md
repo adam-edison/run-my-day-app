@@ -357,7 +357,7 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
-A task has notes: one Markdown text that holds the current facts. A task also has comments: a dated log of entries, each of which can hold images.
+A task has notes: one Markdown text that holds the current facts. Notes can hold links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can hold images.
 
 A task's skip count is the number of times you skipped it since you last completed it. Run My Day computes it from history. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 

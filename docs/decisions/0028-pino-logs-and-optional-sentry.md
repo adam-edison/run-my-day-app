@@ -73,8 +73,9 @@ No Sentry, logs only, rejected:
 * With no DSN, the SDK sends no events. A self-hoster's data never leaves their server by default.
 * The free Developer plan covers one user and 5,000 errors. This fits one developer.
 * The free Developer plan includes alerts by email.
-* The Python logging guide defines `ERROR` as a failure to perform some function. A failure that needs action fits `error`.
-* The same guide defines `WARNING` as a problem while the software still works as expected. A failure that succeeds on retry fits `warn`.
+* Pino's levels, from high to low, are `fatal` (60), `error` (50), `warn` (40), `info` (30), `debug` (20), and `trace` (10).
+* Pino's docs reserve `fatal` for messages logged just before the process exits. A failure that needs action while the server keeps running fits `error`.
+* Pino's docs map `error` to Google Cloud Logging's `ERROR` severity and `warn` to `WARNING`. Google defines `ERROR` as events likely to cause problems and `WARNING` as events that might cause problems. A failure that succeeds on retry fits `warn`.
 * Config in environment variables keeps credentials out of the public code.
 * OWASP lists session values, access tokens, passwords, and personal data as data to exclude from logs.
 * Sentry also scrubs data on its own servers. Advanced Data Scrubbing can redact more before data is saved.
@@ -137,14 +138,33 @@ Retrieved 2026-11-28.
 - Fact: A DSN is safe to keep public. A DSN only allows sending new events and gives no read access.
   > "DSNs are safe to keep public because they only allow submission of new events and related event data"
 
-### [Logging HOWTO | Python documentation](https://docs.python.org/3/howto/logging.html)
+### [Pino API](https://github.com/pinojs/pino/blob/main/docs/api.md)
 
-Retrieved 2026-11-28.
+Retrieved 2026-11-29.
 
-- Fact: `ERROR` means the software could not perform some function.
-  > "Due to a more serious problem, the software has not been able to perform some function."
-- Fact: `WARNING` means something unexpected happened while the software still works as expected.
-  > "An indication that something unexpected happened, or indicative of some problem in the near future (e.g. ‘disk space low’). The software is still working as expected."
+- Fact: Pino's levels are `fatal`, `error`, `warn`, `info`, `debug`, and `trace`.
+  > "One of `'fatal'`, `'error'`, `'warn'`, `'info'`, `'debug'`, `'trace'` or `'silent'`."
+- Fact: `fatal` is for messages just before the process exits.
+  > "Since `'fatal'` level messages are intended to be logged just before the process exiting the `fatal` method will always sync flush the destination."
+
+### [Pino Help: Mapping Pino Log Levels to Google Cloud Logging](https://github.com/pinojs/pino/blob/main/docs/help.md#stackdriver)
+
+Retrieved 2026-11-29.
+
+- Fact: Pino maps `error` to `ERROR` and `warn` to `WARNING`.
+  > "warn: 'WARNING',"
+  > "error: 'ERROR',"
+- Fact: In Pino's help doc, an `error` level log has the value 50.
+  > "# View all \"ERROR\" level logs"
+  > "jq 'select(.level == 50)'"
+
+### [LogSeverity | Google Cloud Logging](https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#logseverity)
+
+Retrieved 2026-11-29.
+
+- Fact: `ERROR` events are likely to cause problems. `WARNING` events might cause problems.
+  > "Error events are likely to cause problems."
+  > "Warning events might cause problems."
 
 ### [Express | Sentry for Node.js](https://docs.sentry.io/platforms/javascript/guides/express/)
 

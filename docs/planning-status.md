@@ -37,7 +37,7 @@ Remaining technology records:
 
 ## 3. Remaining planning steps
 
-- [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0023. Feature to place: Markdown notes with embedded images, links, and collapsible sections. Open question: where embedded images are stored.
+- [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [ ] **Architecture:** finish principles, constraints, security, and performance.
 - [ ] **Technology decisions:** the decision records above, plus the Expo web trial and service worker.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
