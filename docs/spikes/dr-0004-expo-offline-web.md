@@ -36,7 +36,7 @@ After step 5, the page still shows "Run My Day spike: offline OK" and a ticking 
 ## Result
 
 - Date: 2026-11-29
-- Browser and version: Chrome
+- Browser and version: Brave 1.100.58
 - Step 3, service worker activated (yes / no): yes
 - Step 5, page loads offline (yes / no): yes
 - Step 6, page loads with the server stopped (yes / no / skipped): yes
