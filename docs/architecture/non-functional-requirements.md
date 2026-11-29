@@ -4,7 +4,7 @@ These constraints shape the architecture. Each one gets worked through when the 
 
 ## Performance
 
-- **Announcement timing.** The first sound of each step plays within 100 milliseconds of the moment the step is due to start. Timing is metronomic: every step boundary in a run keeps the same accuracy, with no drift that builds up over a run. Example: a posture held for 4 seconds, looped, starts each loop on the 4-second mark. The first sound may be a cue sound or an announcement, depending on the step's settings. An earlier app, Timer Machine, sometimes played an announcement late, so steps that should each last 4 seconds came out uneven.
+- **Announcement timing.** The first sound of each step plays within 100 milliseconds of the moment the step is due to start. Timing is metronomic: every step start in a run keeps the same accuracy, with no drift that builds up over a run. Example: a posture held for 4 seconds, looped, starts each loop on the 4-second mark. The first sound may be a cue sound or an announcement, depending on the step's settings. An earlier app, Timer Machine, sometimes played an announcement late, so steps that should each last 4 seconds came out uneven.
 
 - **Calendar change latency.** Run My Day reacts to a calendar change within 1 minute of the edit. Example: at 10:05 you move the Workout event's end from 10:00 to 10:30, and the Workout block runs again by 10:06.
 

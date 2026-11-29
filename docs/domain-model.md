@@ -156,7 +156,7 @@ Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
 
 A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
 
-A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
+A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends the run when a step ends, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
 A step that runs past a minutes limit through overtime or an extension keeps running until the block ends. The run ends when that step ends.
 
@@ -776,9 +776,9 @@ A background step is a kind of step that sits between two steps of a task, such 
 | Needs you | yes | no |
 | Ends | done, time runs out, or skip | only when its time runs out |
 | Pause and appointments | its timer stops | its timer keeps running |
-| After it ends | the next step starts at once | the next step returns at the next step boundary |
+| After it ends | the next step starts at once | the next step returns when the current step ends |
 
-When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns at the next step boundary, so the returning task does not cut the current step. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns when the current step ends, so the returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
 
 ```text
 Laundry task
@@ -800,7 +800,7 @@ Laundry task
 11:27  Dry ends on time -> Fold is ready
 ```
 
-A background step has an "interrupt when done" setting, off by default. With it off, the task returns at the next step boundary. With it on, the background step's end interrupts the current step at once. The interrupted step keeps its elapsed time and resumes later, as with any interruption.
+A background step has an "interrupt when done" setting, off by default. With it off, the task returns when the current step ends. With it on, the background step's end interrupts the current step at once. The interrupted step keeps its elapsed time and resumes later, as with any interruption.
 
 ```text
 "Ride" background step, 12 min, interrupt when done
@@ -820,13 +820,13 @@ When a background step with "interrupt when done" ends during a pause, including
 
 You can extend a background step like any other step, such as when the ride is running late. Extending a background step adds time to it for this run only.
 
-A task in the background returns at the next step boundary of whatever is running, even after its block has ended: in free time, in another block, or in an on-demand run.
+A task in the background returns when the current step of whatever is running ends, even after its block has ended: in free time, in another block, or in an on-demand run.
 
 ```text
 Housework block 09:00-10:00
 09:57  Dry starts, ends 11:27
 10:00  block ends; Laundry stays in the background
-11:27  Dry ends during the Work block -> at the next step boundary,
+11:27  Dry ends during the Work block -> when the current step ends,
        "Resuming Laundry", and Fold runs
 ```
 
@@ -838,7 +838,7 @@ Laundry: Load washer 5 + Wash (background) 45 + Load dryer 5
 block room used: 5 + 5 + 40 = 50 min -> fits, 10 min spare
 ```
 
-When several tasks in the background are ready at the same step boundary, they return in the order their background steps ended. Background steps that ended at the same moment return in the order of the block's list.
+When several tasks in the background are ready when the same step ends, they return in the order their background steps ended. Background steps that ended at the same moment return in the order of the block's list.
 
 ```text
 Laundry: Dry ends 10:30     Dinner: Roast ends 10:31
@@ -869,7 +869,7 @@ You can also send the current task to the background for any length you choose. 
 ```text
 "Call dentist" task:  Call
 you send the task to the background for 30 min  ->  [background step 30 min, temporary]  Call
-30 min later                 ->  Call returns at the next step boundary; the temporary background step is deleted
+30 min later                 ->  Call returns when the current step ends; the temporary background step is deleted
 ```
 
 #### Interruptions

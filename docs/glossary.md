@@ -36,7 +36,7 @@ Example: The step "10 push-ups" with an Automatic metric records 10 push-ups eac
 
 Background is where a task sits while another task runs in the foreground.
 
-Example: The office says "call back in 30 minutes", so you send the "Call dentist" task to the background for 30 minutes. "Empty dishwasher" starts now, and the Call step returns at the next step boundary 30 minutes later.
+Example: The office says "call back in 30 minutes", so you send the "Call dentist" task to the background for 30 minutes. "Empty dishwasher" starts now, and the Call step returns 30 minutes later, when the step running at that time ends.
 
 ### Background step
 
