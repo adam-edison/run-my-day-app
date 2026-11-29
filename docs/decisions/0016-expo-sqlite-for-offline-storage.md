@@ -10,7 +10,7 @@ Run My Day works fully offline on every platform.
 Data kept on each device:
 
 * every definition, such as tasks, routines, task views, and progressions
-* the last good calendar read, covering 24 hours back to 14 days ahead
+* the last good calendar read, covering 24 hours back to the set number of days ahead, at most 90 days
 * 90 days of history
 * a snapshot of each value read from history, such as a streak, a run count toward a level, a skip count, or a learned estimate
 * changes made offline that the server has not yet confirmed

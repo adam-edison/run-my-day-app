@@ -5,7 +5,7 @@
 
 ## Context
 
-Run My Day reads the calendar and never changes it. It reads events from 24 hours back to 14 days ahead.
+Run My Day reads the calendar and never changes it. It reads events from 24 hours back to a set number of days ahead: 30 days by default, at most 90 days.
 
 Requirement: Run My Day reacts to a calendar change within 1 minute of the edit.
 
