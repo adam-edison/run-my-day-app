@@ -34,6 +34,10 @@ async function scheduleAlertInOneMinute() {
   alert(`Alert scheduled for ${fireDate.toLocaleTimeString()}`);
 }
 
+function onSchedulePress() {
+  scheduleAlertInOneMinute().catch((error) => alert(`Scheduling failed: ${error}`));
+}
+
 export default function App() {
   const [screen, setScreen] = useState('home');
   const lastResponse = Notifications.useLastNotificationResponse();
@@ -50,7 +54,7 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Spike: alerts and hidden-tab audio</Text>
-      {!isWeb && <Button title="Schedule alert in 1 minute" onPress={scheduleAlertInOneMinute} />}
+      {!isWeb && <Button title="Schedule alert in 1 minute" onPress={onSchedulePress} />}
       {isWeb && <Button title="Start looping tone" onPress={startLoopingTone} />}
       {isWeb && <Button title="Stop tone" onPress={stopLoopingTone} />}
     </View>

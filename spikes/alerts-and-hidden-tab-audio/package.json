@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
     "expo": "~58.1.0",
+    "expo-dev-client": "~58.0.22",
     "expo-notifications": "~58.1.10",
     "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
@@ -18,7 +19,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "expo run:android",
     "ios": "expo start --ios",
     "web": "expo start --web"
   },
