@@ -38,6 +38,7 @@ Pull request checks:
 * actionlint and zizmor check the workflow files.
 * commitlint checks every commit in the pull request.
 * Betterleaks scans for secrets, at a pinned version.
+* Every workflow caches downloaded npm packages between runs.
 
 Required status checks on `main`:
 
