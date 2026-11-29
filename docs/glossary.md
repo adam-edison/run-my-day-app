@@ -926,13 +926,13 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 A status is a task's state.
 
 - A task has one status.
-- There are six fixed statuses: Inbox, Backlog, Ready, In Progress, Done, and Canceled.
+- There are six fixed statuses: Inbox, Backlog, Ready, Started, Done, and Canceled.
 - Statuses cannot be added, renamed, or removed.
 - A task created in the task editor has the Ready status.
 - A task with the Inbox, Backlog, or Canceled status cannot run.
 - A task with the Backlog status is never checked for being unscheduled.
 
-Example: You set "Fix sink" to In Progress when you start on it.
+Example: You set "Fix sink" to Started when you start on it.
 
 ### Step
 

@@ -328,7 +328,7 @@ A repeat by due date has an "if missed" setting. **Jump to today**, the default,
 
 A repeat ends never, on a date, or after a number of repeats.
 
-A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, In Progress, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
 The Inbox status marks a new task that has not been reviewed yet. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
 
