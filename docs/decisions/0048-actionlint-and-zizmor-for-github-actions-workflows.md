@@ -1,4 +1,4 @@
-# DR-0048: actionlint for GitHub Actions Workflows
+# DR-0048: actionlint and zizmor for GitHub Actions Workflows
 
 **Status:** Draft  
 **Date:** 2026-11-28
@@ -15,7 +15,9 @@ Example: the Maestro workflow refers to `${{ matrix.devise }}` in place of `${{ 
 
 ## Decision
 
-* actionlint checks the GitHub Actions workflow files.
+* actionlint checks the GitHub Actions workflow files for expression and shell errors.
+* zizmor checks the same files for security problems.
+* Both run in the pull request workflow.
 
 ## Alternatives Considered
 
@@ -23,16 +25,17 @@ No workflow linter, rejected:
 
 * A broken workflow is found only when it runs on GitHub.
 
-zizmor, not chosen:
+actionlint alone, rejected:
 
-* zizmor is an MIT-licensed static analysis tool for GitHub Actions.
-* Its checks target security problems, such as template injection, credential exposure, and broad permissions.
-* Its README does not list expression type checks or shellcheck integration.
+* actionlint has no security checks such as template injection.
+* The repository is public, so anyone can open a pull request with text that reaches a workflow.
 
-jactionlint, not chosen:
+jactionlint, rejected:
 
 * jactionlint started as a fork of actionlint and covers actionlint's checks.
 * It adds security rules that follow the audits of zizmor.
+* Its repository was created on 2026-10-05, so its track record is 8 weeks long.
+* One person maintains it.
 * Packages called actionlint, such as the one in Homebrew core, install the original project, not this fork.
 
 GitHub Actions extension for VS Code, not chosen:
@@ -44,24 +47,40 @@ GitHub Actions extension for VS Code, not chosen:
 
 * The actionlint README documents expression type checks.
 * The actionlint README documents shellcheck integration.
+* actionlint has the longest track record: created in 2021, with 219,158 Homebrew installs in the past year.
+* zizmor is maintained by an organization with sponsors. It had 24 stable releases in the 12 months before 2026-11-29.
 
 ## Consequences
 
 * The latest actionlint release is v1.7.12, from 2026-03-30. No release came in the 8 months since.
 * The latest commit on the actionlint `main` branch is from 2026-04-19.
+* zizmor had one medium-severity security advisory, GHSA-f42p-wjw5-97qh, published 2026-07-21.
 
 ## Assumptions
 
 * actionlint is still maintained despite 8 months without a release. Not found in official sources as of 2026-11-28.
-* Without a workflow linter, a broken workflow is found only when it runs on GitHub. A source contradicts this.
 
 ## Open Questions
 
-* Should zizmor run beside actionlint? Example: a workflow step puts `${{ github.event.pull_request.title }}` straight into a `run:` script. zizmor reports the template injection.
-* Should jactionlint replace actionlint? Example: one jactionlint run reports both the `${{ matrix.devise }}` typo and a template injection.
 * Should the GitHub Actions extension for VS Code be recommended in the editor? Example: it marks an invalid workflow key while the file is being edited.
 
 ## Sources
+
+### [rhysd/actionlint, zizmorcore/zizmor, jdx/jactionlint | GitHub API](https://api.github.com/repos/zizmorcore/zizmor)
+
+Retrieved 2026-11-29.
+
+- Fact: Repository creation dates, from `created_at`.
+  > actionlint "2021-05-25", zizmor "2024-08-19", jactionlint "2026-10-05"
+- Fact: zizmor's published advisory.
+  > "Debug logging prints available GitHub credentials in cleartext"
+
+### [actionlint | Homebrew Formulae](https://formulae.brew.sh/formula/actionlint)
+
+Retrieved 2026-11-29.
+
+- Fact: actionlint Homebrew installs in the past 365 days.
+  > "219,158"
 
 ### [actionlint | GitHub](https://github.com/rhysd/actionlint)
 
