@@ -4,7 +4,10 @@ Question: in the Expo web build, is a task saved with expo-sqlite still listed a
 
 ## Setup
 
+Run these from the repository root. When you are done, run `git switch main` to go back.
+
 ```
+git switch spike/dr-0016-expo-sqlite-web
 cd spikes/expo-sqlite-web
 npm ci
 npm run spike
