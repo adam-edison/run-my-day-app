@@ -43,8 +43,8 @@ This setting applies only to repeats by due date. It decides where the due date 
 
 Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and on Friday the task is still due Monday.
 
-- **Jump to today** (default): the due date moves to the next pattern date after today, which is next Monday. Wednesday and Friday are not owed.
-- **Every date is owed:** the due date moves to the next pattern date after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
+- **Jump to today** (default): the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
+- **Every date is owed:** the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
 
 | Practices: jump to today | Obligations: every date is owed |
 | --- | --- |

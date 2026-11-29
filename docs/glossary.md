@@ -279,7 +279,7 @@ Example: The step "10 push-ups" has an estimate of 2 minutes and 3 loops, so it 
 
 Every date is owed is an if missed choice.
 
-- With it, a late completion moves the due date to the next pattern date after the old due date.
+- With it, a late completion moves the due date to the next occurrence after the old due date.
 
 Example: Rent is owed for March and April, so each missed month stays due.
 
@@ -461,7 +461,7 @@ Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on 
 
 Jump to today is the default if missed choice.
 
-- With it, a late completion moves the due date to the next pattern date after today.
+- With it, a late completion moves the due date to the next occurrence after today.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You complete it on Friday while it is due Monday, so the next due date is next Monday.
 
@@ -768,6 +768,7 @@ A repeat is the setting on a recurring task that sets its next due date.
 - A repeat has either a repeat rule or repeat dates:
   - A repeat rule is every N days, weeks, months, or years. It repeats by due date or by completion date.
   - Repeat dates are a list of dates. They repeat by due date.
+- An occurrence is one date that a repeat falls on.
 - A repeat ends never, on a date, or after a number of repeats.
 
 Example: "Rent on the 1st" repeats monthly by due date.
@@ -1063,7 +1064,7 @@ A time window is an unlock condition that is met while the current time is insid
 - A time window happens once, or repeats every year, month, week, or day.
 - A task with a time window condition is locked outside the window and unlocks when the window starts.
 - A due date that falls while the task is locked is never missed.
-- When the task unlocks, such a due date moves to the first pattern date inside the window.
+- When the task unlocks, such a due date moves to the first occurrence inside the window.
 - A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows.
 
 Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. You last complete it on March 31. It is hidden from April 1, unlocks on October 1, and is due October 1, not overdue.
