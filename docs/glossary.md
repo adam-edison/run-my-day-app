@@ -1071,12 +1071,17 @@ Unlock conditions are a list of conditions on a task.
 - A task without its unlock conditions met is locked.
 - A locked task stays hidden until it unlocks.
 - Each task has a setting for whether it unlocks when all of its conditions are met or when any one of them is met.
-- An unlock condition is either:
+- An unlock condition is one of these:
   - another task completed a set number of times
   - a metric condition
+  - a yearly date window
+- A task with a yearly date window is locked outside the window and unlocks each year when the window starts.
+- A task shows its unlock conditions.
 - No task's unlock conditions lead back to itself.
 
 Example: "Fix bike" has the unlock condition "Buy tube" complete.
+
+Example: "Wipe condensation off the windows" repeats daily and has the yearly date window October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
 
 ### Unscheduled task
 

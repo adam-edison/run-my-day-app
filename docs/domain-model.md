@@ -401,6 +401,16 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 
 - another task completed a set number of times, including once
 - a metric condition
+- a yearly date window, such as from October 1 through March 31 every year
+
+A task with a yearly date window is locked outside the window and unlocks each year when the window starts. The task shows its window.
+
+```text
+"Wipe condensation off the windows", repeats daily
+unlock condition: Oct 1 - Mar 31, every year
+Apr 1   window ends   -> locked, hidden
+Oct 1   window starts -> unlocks, due today
+```
 
 A task can have a start date. The task stays hidden until that date.
 
