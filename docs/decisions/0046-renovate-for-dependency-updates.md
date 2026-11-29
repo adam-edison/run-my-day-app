@@ -1,6 +1,6 @@
 # DR-0046: Renovate for Dependency Updates
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -27,9 +27,8 @@ Example: Expo releases a new SDK. Renovate opens one pull request that updates `
 
 Dependabot, rejected:
 
-* Dependabot groups only by groups the user writes.
-* Dependabot does not update the packages of one monorepo in one pull request.
-* Dependabot has no dashboard.
+* Dependabot opens one pull request per package unless a group rule is written for each package family, such as `expo*`.
+* Dependabot has no dashboard of pending updates.
 
 ## Rationale
 
