@@ -1,7 +1,8 @@
 # DR-0019: Alerts for Block Starts When the App Is Not Open
 
-**Status:** Proposed  
-**Date:** 2026-11-27
+**Status:** Accepted  
+**Date:** 2026-11-27  
+**Spike:** passed on 2026-11-29, tag `spike/dr-0019-tested`
 
 ## Context
 
@@ -63,6 +64,9 @@ A desktop app outside the browser, rejected:
 
 * With Chrome fully quit, or the tab closed while offline, no web alert appears.
 * Alerts after a calendar change depend on the server reading the calendar.
+* Expo Go 58 fails every Android notification channel call, so alerts are built and tested in a development build.
+* Expo has no module for Android exact alarms or iOS AlarmKit. Both need native code of our own in the development build. Neither was tested before acceptance.
+* Notification calls such as `useLastNotificationResponse()` are not available on web. The web build leaves them out.
 
 ## Sources
 

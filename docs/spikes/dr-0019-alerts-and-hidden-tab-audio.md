@@ -53,18 +53,26 @@ Pass condition: the notification appears about 60 seconds after step 1, and tapp
 
 Pass condition: the beeping keeps going without gaps while the tab is hidden.
 
+## Conclusion
+
+A block can be due while Run My Day is not open. A phone app in the background runs no code, so the app cannot start the block by itself. DR-0019 shows an alert at the block start instead, and tapping the alert opens the app into the block. In a web browser, a tab that stays open but hidden has to keep the block's audio going.
+
+Test A showed that an alert scheduled on the phone appears on time, 1 minute after scheduling, on Android 12 and Android 16. Tapping it opens the app straight to the block screen. Test B showed that audio keeps playing without gaps in a hidden browser tab. Both trials that DR-0019 names passed, and DR-0019 is accepted.
+
+Three parts of DR-0019 were not tested. The alert was a scheduled notification from `expo-notifications`, not an Android exact alarm. iOS and AlarmKit were not tested. The alert cannot be tested in Expo Go 58, because Expo Go fails every Android notification channel call. It was tested in a development build, which is the kind of app Run My Day ships.
+
 ## Result
 
-- Date:
-- Phone model and Android versions: 
-  - Samsung Galaxy S10+ on Android 12
-  - Samsung Galaxy S22 on Android 16
-
-- Browser and version: Brave v1.100.58
-
-- Test A, seconds from press to alert:
-- Test A, tapping opens "Block: Morning" (yes / no):
-- Test A, cold start tried (yes / no):
-- Test B, beeping continues while hidden (yes / no):
-- Pass or fail:
+- Date: 2026-11-29
+- Phone model and Android versions:
+  - Samsung Galaxy S10+ (SM-G975U) on Android 12
+  - Samsung Galaxy S22 (SM-S901U1) on Android 16
+- Browser and version: Brave 1.100.58
+- Test A, seconds from press to alert: about 60, on both phones
+- Test A, tapping opens "Block: Morning" (yes / no): yes, on both phones
+- Test A, cold start tried (yes / no): not reported
+- Test B, beeping continues while hidden (yes / no): yes
+- Pass or fail: pass
 - Notes:
+  - In Expo Go 58, the Android 16 phone failed with "NullPointerException: Attempt to invoke virtual method 'java.lang.Class java.lang.Object.getClass()' on a null object reference" on `setNotificationChannelAsync`. The Android 12 phone failed the same call silently, so no alert was scheduled. Test A passed in a development build, installed over wireless debugging.
+  - The first web run crashed, because `useLastNotificationResponse()` is not available on web. The web build now uses `App.web.tsx`, which has no notification calls.
