@@ -872,7 +872,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 #### Interruptions
 
-Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. Every fit check uses a step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
+Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
