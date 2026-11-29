@@ -1,6 +1,6 @@
 # DR-0048: actionlint and zizmor for GitHub Actions Workflows
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -38,7 +38,7 @@ jactionlint, rejected:
 * One person maintains it.
 * Packages called actionlint, such as the one in Homebrew core, install the original project, not this fork.
 
-GitHub Actions extension for VS Code, not chosen:
+Recommending the GitHub Actions extension for VS Code, rejected:
 
 * It validates workflow files and GitHub Actions expressions in the editor.
 * It runs in the editor only, not in a git hook or CI.
@@ -59,10 +59,6 @@ GitHub Actions extension for VS Code, not chosen:
 ## Assumptions
 
 * actionlint is still maintained despite 8 months without a release. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-* Should the GitHub Actions extension for VS Code be recommended in the editor? Example: it marks an invalid workflow key while the file is being edited.
 
 ## Sources
 
