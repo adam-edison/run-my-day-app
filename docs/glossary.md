@@ -31,7 +31,7 @@ An announcement is a spoken message that Run My Day plays.
   6. resuming
   7. step start
   8. block-end warning
-  9. time left
+  9. time-left warning
   10. halfway
   11. next up
   12. nag
@@ -1042,9 +1042,9 @@ A template is the editable text of an announcement.
 
 Example: The default overbooked template is "{block name} is overbooked by {minutes over}".
 
-### Time left
+### Time-left warning
 
-Time left is a step warning that plays a set time before the step's time runs out.
+The time-left warning is a step warning that plays a set time before the step's time runs out.
 
 - Its setting is stored on the step.
 - It is off for a new step.

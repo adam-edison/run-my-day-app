@@ -515,7 +515,7 @@ Pack gym bag, estimate 5 min, wait for done, nagging every 30 s
 A step has three warnings, each its own setting on that step:
 
 - **Halfway:** at the middle of the step's time.
-- **Time left:** a set time before the step's time runs out, any positive length.
+- **Time-left warning:** a set time before the step's time runs out, any positive length.
 - **Next up:** a set time before the step's time runs out, announcing the next step.
 
 A new step starts with all three warnings off.
@@ -525,7 +525,7 @@ Write report, step "Draft", 30 min, next step "Review"
 
 07:00  start
 07:15  halfway     "Halfway through Draft"
-07:25  time left   "5 minutes left"
+07:25  time-left warning   "5 minutes left"
 07:29  next up     "Next: Review"
 07:30  end
 ```
@@ -552,10 +552,10 @@ Each announcement's setting is stored on the item it announces:
 08:00  "Free time until 09:00"       set in app settings
 ```
 
-Announcements never overlap. One that falls due while another plays starts when the other ends. Announcements due at the same moment play in this order: block end, block start, overbooked, routine complete, routine start, resuming, step start, block-end warning, time left, halfway, next up, nag.
+Announcements never overlap. One that falls due while another plays starts when the other ends. Announcements due at the same moment play in this order: block end, block start, overbooked, routine complete, routine start, resuming, step start, block-end warning, time-left warning, halfway, next up, nag.
 
 ```text
-Stretch, 10 min, halfway on, time left 5 min; the block ends at 07:30
+Stretch, 10 min, halfway on, time-left warning 5 min; the block ends at 07:30
 
 07:25  three fall due at once -> 1. block-end warning
                                  2. "5 minutes left"
@@ -575,7 +575,7 @@ Every announcement's text is a template you can edit. A template is limited to 2
 | Resuming | task name | "Resuming {task name}" |
 | Step start | step name, estimate, task name, loop number, loop total | "{step name}, {estimate}" |
 | Halfway | step name | "Halfway through {step name}" |
-| Time left | step name, time left | "{time left} left" |
+| Time-left warning | step name, time left | "{time left} left" |
 | Next up | next step name | "Next: {next step name}" |
 | Nag | step name, overtime | "{step name} is over time" |
 | Free time | end time, next event | "Free time until {end time}, then {next event}", or "Free time for the rest of the day" when nothing follows |
