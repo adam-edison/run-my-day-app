@@ -36,7 +36,11 @@ Gitleaks, rejected:
 
 GitHub secret scanning and push protection alone, rejected:
 
-* It runs on GitHub, so it does not check a commit before it leaves the machine.
+* Push protection checks a push on GitHub, after the commit leaves the machine.
+
+Secret scanning through GitHub's remote MCP server for AI agents, rejected:
+
+* Betterleaks already scans staged files before each commit, for agents and for the developer.
 
 ## Rationale
 
@@ -53,7 +57,6 @@ GitHub secret scanning and push protection alone, rejected:
 ## Assumptions
 
 * Pinning Betterleaks to v1.10.1 protects the project from breaking changes in v2. Not found in official sources as of 2026-11-28.
-* GitHub secret scanning does not check a commit before it leaves the machine. A source contradicts this.
 * Running both Betterleaks and GitHub secret scanning catches more secrets than either alone. Not found in official sources as of 2026-11-28.
 
 ## Sources
