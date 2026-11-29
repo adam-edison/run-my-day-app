@@ -51,7 +51,7 @@ Example: A Dentist appointment from 09:30 to 09:45 inside the Workout block from
 
 ### Appointments calendar
 
-An appointments calendar is a connected calendar whose events are appointments.
+An appointments calendar is a connected calendar with events that are appointments.
 
 Example: The calendar with the Dentist event is an appointments calendar.
 
@@ -117,7 +117,7 @@ Example: At 07:18, "Morning ended" plays.
 
 A block event is an event on a blocks calendar.
 
-- A block event whose title matches a block's title starts that block.
+- A block event with the same title as a block starts that block.
 - The match ignores case and leading or trailing spaces.
 - A block event of any length starts its block.
 - An all-day event never starts a block.
@@ -150,7 +150,7 @@ Example: The Morning block ends at 07:30, and at 07:25 "Morning ends in 5 minute
 
 ### Blocks calendar
 
-A blocks calendar is a connected calendar whose events are block events.
+A blocks calendar is a connected calendar with events that are block events.
 
 - Run My Day works without a blocks calendar.
 
@@ -204,7 +204,7 @@ Example: [No comment example appears in the product docs.]
 A condition is a check against your history of completions, metric values, and dates.
 
 - Unlock conditions, habits, goals, and progression levels use conditions.
-- A condition is stored on the item whose state it changes.
+- A condition is stored on the item that it changes.
 - Conditions are never circular.
 - Deleting anything that an unmet condition points at is refused.
 
@@ -303,7 +303,7 @@ A filter is the set of conditions in a task view that selects tasks.
 - A filter nests at most 3 group levels deep.
 - A filter with no conditions matches every task.
 - A filter can include or exclude tasks that belong to a routine.
-- A filter condition can match tasks whose ID is in a list you choose.
+- A filter condition can match tasks with an ID in a list you choose.
 - A filter can match one or more statuses.
 - A filter on a parent tag also matches tasks tagged with any tag nested under it.
 
@@ -679,7 +679,7 @@ A progression is an ordered list of levels.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
 
-Example: Push-ups is a progression whose active level is L5.
+Example: Push-ups is a progression with L5 as its active level.
 
 ### Progression level
 
@@ -955,7 +955,7 @@ A step status is a step's state.
 - There are six fixed step statuses:
   - Ready: the step has not run in this pass of its task.
   - Current: the step runs in the foreground.
-  - Background: the step is a background step whose time is counting down.
+  - Background: the step is a background step, and its time is counting down.
   - Interrupted: the step stopped partway and resumes later with its elapsed time.
   - Done: the step ended when you confirmed it done or when its time ran out.
   - Skipped: the step ended when you skipped it or skipped its task.
@@ -996,7 +996,7 @@ Example: "Water plants" is tagged Home/Garden/Watering.
 
 A task is a unit of work with an ordered list of steps, with at least one step.
 
-- A new task gets one step whose title is the task's title.
+- A new task gets one step with the same title as the task.
 - A task has:
   - one status
   - one priority
@@ -1007,7 +1007,7 @@ A task is a unit of work with an ordered list of steps, with at least one step.
 - A task can have a due date and a repeat.
 - A task completes once every step is done or skipped and at least one step is done.
 - A completed task gets the Done status, and history records the change.
-- A task whose every step was skipped counts as skipped.
+- A task with every step skipped counts as skipped.
 - A task keeps its completed steps when a run stops partway.
 - A task cannot run when any of these is true:
   - Its status is Inbox, Backlog, or Canceled.
@@ -1027,7 +1027,7 @@ A task view is a saved filter and sort over tasks.
 - Each run of a task view continues from the point where its previous run ended.
 - A task view can have a limit.
 - A run of a task view without a limit ends when its filter matches no more tasks that can run.
-- A position whose task view's filter matches no task that can run is passed over.
+- A position is passed over when its task view's filter matches no task that can run.
 - A completed task is not picked again by any task view in that block run.
 
 Example: The Email view in the Admin block has a limit of 1 task.
@@ -1082,7 +1082,7 @@ Example: "Fix bike" has the unlock condition "Buy tube" complete.
 A task is unscheduled when no block event before its due date is calculated to reach it. A session is unscheduled when no block's routine contains its progression.
 
 - A session has no due date, so a session is checked only for that one case.
-- A progression whose rotation is on a rest day is never checked, because no session is due.
+- A progression with its rotation on a rest day is never checked, because no session is due.
 - A task is unscheduled in one of three ways:
   - No block: no block's task view filter matches it, and no block's routine contains it.
   - Not on the calendar: no block event for a block that could pick it comes before its due date.

@@ -58,7 +58,7 @@ Kinds:
 - [ ] **MISSING: changing "day starts at".** F1004–1009: applies at once to today's end. A day that has started keeps its start. Past days keep their boundaries. Each start is recorded as a "Day started" event.
 - [ ] **MISSING: travel and daylight saving.** F1022–1024: a date is never skipped or repeated. Daylight saving gives 23- and 25-hour days.
 - [ ] **MISSING: Sleep event.** F1037–1042: a "Sleep" event silences everything, and a built-in Sleep block exists. May have been dropped.
-- [ ] **MISSING: app downtime.** F810–823: while no device runs the day, nothing is announced and nothing goes into history. That time does not count toward the current task. A block that started meanwhile starts when a device runs again. A block whose time ended meanwhile ends when the app stopped. A clock jump over 2 minutes counts as a sleep.
+- [ ] **MISSING: app downtime.** F810–823: while no device runs the day, nothing is announced and nothing goes into history. That time does not count toward the current task. A block that started meanwhile starts when a device runs again. A block with its time ended meanwhile ends when the app stopped. A clock jump over 2 minutes counts as a sleep.
 - [ ] **MISSING: one active device.** F805–809: one device runs the day, and "Run here" moves it. May belong to architecture.
 - [ ] **MISSING: first day of the week.** KIV-314 #1, #3: weekly windows count from a chosen first day, Monday by default.
 

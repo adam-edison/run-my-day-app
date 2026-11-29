@@ -25,7 +25,7 @@ Remaining technology records:
 - [ ] **Open proofread questions:**
   - [ ] A repeating block list that contains a routine plays the routine on every pass. Confirm this. The recommendation is yes, as written.
   - [ ] Fixed numbers that might need to be settings: appointment warnings (10 and 5 minutes), an appointment pause lasting until you resume, the 7-day window for unscheduled tasks, and the 5 and 3 loop counts for learned estimates.
-- [ ] **Open question:** two blocks whose events overlap. Options: the later block takes over, the running block finishes first, or overlaps are refused.
+- [ ] **Open question:** two blocks with overlapping events. Options: the later block takes over, the running block finishes first, or overlaps are refused.
 - [ ] **`docs/domain-model-review.md`** has about 60 remaining items. Most are edge cases, and they should be decided inside each feature's OpenSpec change rather than all up front. The new features in it aren't needed for an MVP:
   - seasonal tasks, conditions on steps, and custom metric units
   - guidance channels (music cues, vibration, notifications)
@@ -52,7 +52,6 @@ Remaining technology records:
 ## 4. How the user wants to work
 
 - Write in plain, technical, passive-voice English. Items never act on their own: not "a view picks" but "the view's filter matches." No shorthand ("waits," "decides," "lives on"). Use existing terms and never invent labels.
-- Never write "holds". Write "has", "stores", or another plain verb.
 - Domain docs never specify voice commands or spoken phrases. Examples describe the action, such as "you set a reminder for 15:00", not what you say.
 - Every rule gets an example drawn from the real use case. Show a concrete example of every change made.
 - Prefer existing data structures over special cases. Keep every setting independent: no setting changes what another setting does.

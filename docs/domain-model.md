@@ -112,7 +112,7 @@ Workout block 09:00-10:00
 
 ### Block
 
-A calendar event starts the block whose title matches the event title. The match ignores case and leading or trailing spaces.
+A calendar event starts the block with the same title as the event. The match ignores case and leading or trailing spaces.
 
 ```text
 block "Morning"
@@ -176,7 +176,7 @@ Mon  Invoice Joe steps 1-2 done, then the block ends
 Tue  Email view: Invoice Joe (steps 3-4), Call bank   -> 2 tasks, limit reached
 ```
 
-The run of a view without a limit ends when the view's filter matches no more tasks that can run. A position whose view's filter matches no task that can run is passed over.
+The run of a view without a limit ends when the view's filter matches no more tasks that can run. A position is passed over when its view's filter matches no task that can run.
 
 Two views:
 
@@ -297,11 +297,11 @@ estimate:   step estimate x 2 x 3
 
 ### Task view
 
-A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks whose ID is in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
+A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
 ### Task
 
-A task has an ordered list of steps, with at least one step. A new task gets one step whose title is the task's title. A task's estimate is the sum of its steps' estimates.
+A task has an ordered list of steps, with at least one step. A new task gets one step with the same title as the task. A task's estimate is the sum of its steps' estimates.
 
 A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings.
 
@@ -313,7 +313,7 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
-A recurring task is one task whose due date moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
+A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
 A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
@@ -404,7 +404,7 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 
 A task has no start date.
 
-A condition is stored on the item whose state it changes.
+A condition is stored on the item that it changes.
 
 Conditions can never be circular: no task's unlock conditions can lead back to itself.
 
@@ -464,7 +464,7 @@ A step is a small unit of work inside a task or a session. Steps run in order. E
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
 
-Each step has a "wait for done" setting. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too, so a task whose last step does not wait for done completes when that step's time runs out.
+Each step has a "wait for done" setting. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
 ```text
 Pack gym bag, estimate 5 min, wait for done
@@ -560,7 +560,7 @@ Every announcement's text is a template you can edit. A template is limited to 2
 | Nag | step name, overtime | "{step name} is over time" |
 | Free time | end time, next event | "Free time until {end time}, then {next event}", or "Free time for the rest of the day" when nothing follows |
 
-A loop number has no announcement of its own. To say it, you add a step whose step start template uses the loop number and loop total variables, and you place that step wherever the number should be said. The variables refer to the nearest loop that contains the step.
+A loop number has no announcement of its own. To say it, you add a step with a step start template that uses the loop number and loop total variables, and you place that step wherever the number should be said. The variables refer to the nearest loop that contains the step.
 
 A count at the start of each round:
 
@@ -649,7 +649,7 @@ A step has one of six fixed statuses:
 | --- | --- |
 | Ready | The step has not run in this pass of its task. |
 | Current | The step runs in the foreground. |
-| Background | The step is a background step whose time is counting down. |
+| Background | The step is a background step, and its time is counting down. |
 | Interrupted | The step stopped partway and resumes later with its elapsed time. |
 | Done | The step ended when you confirmed it done or when its time ran out. |
 | Skipped | The step ended when you skipped it or skipped its task. |
@@ -663,7 +663,7 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task whose every step was skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
 ```text
 Clean kitchen
@@ -966,7 +966,7 @@ You can start any routine, task, or session on demand, outside the calendar. Run
 
 ### Unscheduled tasks
 
-A session is unscheduled when no block's routine contains its progression. This is the only check for a session, because a session has no due date. A progression whose rotation is on a rest day is never checked, because no session is due.
+A session is unscheduled when no block's routine contains its progression. This is the only check for a session, because a session has no due date. A progression with its rotation on a rest day is never checked, because no session is due.
 
 A task is unscheduled when no block event before its due date is calculated to reach it. It is unscheduled in any of three ways:
 

@@ -61,7 +61,7 @@ Copying the Docker volume's files, rejected:
 
 ## Assumptions
 
-* A dump whose table of contents `pg_restore` can read is usable for a restore. Not found in official sources as of 2026-11-28.
+* A dump is usable for a restore when `pg_restore` can read its table of contents. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
