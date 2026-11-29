@@ -802,6 +802,7 @@ A rotation is a progression level's schedule: an ordered list of slots.
 - A skip on a session keeps the rotation on the same slot, and every later slot shifts by a day.
 - An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot.
 - An on-demand run of any other session leaves the rotation on the same slot.
+- An on-demand run on a rest day leaves the rotation on the rest day. The rest day passes when the day passes.
 
 Example: In a 14-day rotation of standing postures, you are sick on day 3, so on day 4 the rotation is still on Triangle and Chair moves to day 5.
 
@@ -1059,6 +1060,7 @@ Example: "Fix bike" has the unlock condition "Buy tube" complete.
 A task is unscheduled when no block event before its due date is calculated to reach it. A session is unscheduled when no block's routine contains its progression.
 
 - A session has no due date, so a session is checked only for that one case.
+- A progression whose rotation is on a rest day is never checked, because no session is due.
 - A task is unscheduled in one of three ways:
   - No block: no block's task view filter matches it, and no block's routine contains it.
   - Not on the calendar: no block event for a block that could pick it comes before its due date.
