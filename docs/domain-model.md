@@ -47,7 +47,7 @@ Any step can loop a set number of times.
 ```mermaid
 flowchart LR
     Task -->|has one| Status
-    Status -->|belongs to one of five| StatusCategory["Status category"]
+    Status -->|belongs to one of five| StatusType["Status type"]
     Task -->|at most one| Category
     Task -->|any number| Tag
     Tag -->|nests, up to three levels| Tag
@@ -274,7 +274,7 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when it is in the backlog or canceled category, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when it is in the backlog or canceled status type, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins
@@ -329,11 +329,11 @@ A repeat by due date has an "if missed" setting. **Jump to today**, the default,
 
 A repeat ends never, on a date, or after a number of repeats.
 
-A task has one status. Each status belongs to one of five fixed categories: backlog, ready, started, complete, and canceled. You can add and rename statuses inside each category. Domain rules read only the category. Task view filters can pick a single status or a whole category.
+A task has one status. Each status belongs to one of five fixed status types: backlog, ready, started, complete, and canceled. You can add and rename statuses inside each status type. Domain rules read only the status type. Task view filters can pick a single status or a whole status type.
 
 Run My Day ships these statuses:
 
-| Category | Statuses |
+| Status type | Statuses |
 | --- | --- |
 | backlog | Ideas, Future |
 | ready | Ready |
@@ -950,7 +950,7 @@ A task or session is unscheduled when no block event before its due date is calc
 - **Not on the calendar:** a block could pick it, but no event for that block comes before its due date.
 - **Overbooked:** block events before its due date pick it, but the work ahead of it fills those events before it is reached.
 
-Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task in the backlog category.
+Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task in the backlog status type.
 
 ```text
 today: Nov 1                     Nov 8 (+7 days)

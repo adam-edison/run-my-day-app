@@ -154,7 +154,7 @@ Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you
 
 ### Filter
 
-A filter is the set of conditions in a task view that selects tasks. A filter is a group that matches all or any of its conditions. Each condition in a filter is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks whose ID is in a list you choose. A filter can match a single status or a whole status category. A filter on a parent tag also matches tasks tagged with any tag nested under it.
+A filter is the set of conditions in a task view that selects tasks. A filter is a group that matches all or any of its conditions. Each condition in a filter is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks whose ID is in a list you choose. A filter can match a single status or a whole status type. A filter on a parent tag also matches tasks tagged with any tag nested under it.
 
 Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows every task tagged "writing" and also "Prep slides".
 
@@ -472,15 +472,15 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 ### Status
 
-A status is a task's state. A task has one status. Each status belongs to one status category. You can add and rename statuses inside each status category. Run My Day ships these statuses: Ideas, Future, Ready, Started, Waiting, Complete, Canceled, and Duplicate. A new task has the Ready status. Waiting means waiting on someone else, and its due date is the follow-up date.
+A status is a task's state. A task has one status. Each status belongs to one status type. You can add and rename statuses inside each status type. Run My Day ships these statuses: Ideas, Future, Ready, Started, Waiting, Complete, Canceled, and Duplicate. A new task has the Ready status. Waiting means waiting on someone else, and its due date is the follow-up date.
 
 Example: [No status example with a product example task appears in the product docs.]
 
-### Status category
+### Status type
 
-A status category is one of five fixed groups of statuses: backlog, ready, started, complete, and canceled. Domain rules read only the status category. A task in the backlog or canceled status category cannot run. A task in the backlog status category is never checked for being unscheduled.
+A status type is one of five fixed groups of statuses: backlog, ready, started, complete, and canceled. Domain rules read only the status type. A task in the backlog or canceled status type cannot run. A task in the backlog status type is never checked for being unscheduled.
 
-Example: The statuses Started and Waiting belong to the started status category.
+Example: The statuses Started and Waiting belong to the started status type.
 
 ### Step
 
@@ -508,7 +508,7 @@ Example: "Water plants" is tagged Home/Garden/Watering.
 
 ### Task
 
-A task is a unit of work that holds an ordered list of steps, with at least one step. A task has one status, one priority, at most one category, any number of tags, notes, and comments. A task can have a due date and a repeat. A task completes once every step is done or skipped and at least one step is done. A task whose every step was skipped counts as skipped. A task keeps its completed steps when a run stops partway. A task cannot run when it is in the backlog or canceled status category, is complete, has an unlock condition that is not met, or has an earlier task in its project that is not complete. A task has no subtasks and no start date.
+A task is a unit of work that holds an ordered list of steps, with at least one step. A task has one status, one priority, at most one category, any number of tags, notes, and comments. A task can have a due date and a repeat. A task completes once every step is done or skipped and at least one step is done. A task whose every step was skipped counts as skipped. A task keeps its completed steps when a run stops partway. A task cannot run when it is in the backlog or canceled status type, is complete, has an unlock condition that is not met, or has an earlier task in its project that is not complete. A task has no subtasks and no start date.
 
 Example: "Clean kitchen" holds the steps Dishes, Counters, and Floor.
 
