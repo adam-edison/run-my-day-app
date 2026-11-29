@@ -674,8 +674,7 @@ A progression is an ordered list of levels.
 
 - Exactly one level is active at a time.
 - A progression changes levels automatically when its move-up conditions or move-down conditions pass.
-- In a block, a progression runs only as a routine entry.
-- You can also run a session on demand.
+- A progression runs as a routine entry or on demand.
 - A progression routine entry plays the active level's session due that day.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
@@ -812,6 +811,7 @@ A routine is an ordered list of routine entries that repeats.
 - A routine inside a routine works as a section.
 - A routine can belong to many blocks and many routines.
 - A routine never contains itself, directly or through other routines.
+- A routine runs from a block or on demand.
 - A routine takes no limit.
 - Each run of a routine runs from its start to its end.
 - History records each routine run as:
