@@ -15,7 +15,7 @@ flowchart LR
     Routine -->|entry, in order| Task
     Routine -->|entry, in order| Progression
     Routine -->|entry, in order| Routine
-    TaskView -->|picks| Task
+    TaskView -->|filter matches| Task
 ```
 
 Any routine entry can loop a set number of times.
@@ -149,7 +149,7 @@ Morning block 07:00-07:30
 A block that ended early starts again whenever its list has something to run before its event ends. A block can therefore run more than once in one event, and history records each run.
 
 ```text
-Morning block event 07:00-07:30, Tidy view picks tasks tagged "Home"
+Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
 07:18  nothing left -> "Morning ended" -> free time
 07:22  you capture "Wipe mirror" tagged Home -> "Morning" -> Wipe mirror runs
 ```
@@ -206,7 +206,7 @@ Errands view: limit 10 min
 7 min   next step C is 5 min, only 3 min left -> switch now, C runs in the view's next run
 ```
 
-When several views in a block would pick the same task, the task runs in whichever view run reaches it first. A completed task is not picked again by any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event.
+When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event.
 
 ```text
 Work block event 09:00-10:00, repeating: Email view (limit 1), Urgent view (limit 1)
@@ -991,8 +991,8 @@ A session is unscheduled when no block's routine contains its progression. This 
 A task is unscheduled when no block event before its due date is calculated to reach it. It is unscheduled in any of three ways:
 
 - **No block:** no block's task view filter matches it, and no block's routine contains it.
-- **Not on the calendar:** a block could pick it, but no event for that block comes before its due date.
-- **Overbooked:** block events before its due date pick it, but the work ahead of it fills those events before it is reached.
+- **Not on the calendar:** a block could reach it, but no event for that block comes before its due date.
+- **Overbooked:** block events before its due date could reach it, but the work ahead of it fills those events before it is reached.
 
 Run My Day checks all three for each task that is overdue or due within the next 7 days. It checks a task without a due date only for no block. It checks a task due later than 7 days once its due date comes within 7 days. For an overdue task, "before its due date" means within the next 7 days. For a task with a start date, or a task in a project with a start date, only block events between the start date and the due date count. Run My Day does not check a locked task until it unlocks. It never checks a task with the Backlog status.
 

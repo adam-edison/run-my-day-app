@@ -1030,7 +1030,7 @@ A task view is a saved filter and sort over tasks.
 - A task view can have a limit.
 - A run of a task view without a limit ends when its filter matches no more tasks that can run.
 - A position is passed over when its task view's filter matches no task that can run.
-- A completed task is not picked again by any task view in that block run.
+- A completed task does not run again in any task view in that block run.
 
 Example: The Email view in the Admin block has a limit of 1 task.
 
@@ -1103,7 +1103,7 @@ A task is unscheduled when no block event before its due date is calculated to r
 - A progression with its rotation on a rest day is never checked, because no session is due.
 - A task is unscheduled in one of three ways:
   - No block: no block's task view filter matches it, and no block's routine contains it.
-  - Not on the calendar: no block event for a block that could pick it comes before its due date.
+  - Not on the calendar: no block event for a block that could reach it comes before its due date.
   - Overbooked: the work ahead of it fills the block events before its due date.
 - The check covers each task that is overdue or due within the next 7 days.
 - A task without a due date is checked only for No block.
