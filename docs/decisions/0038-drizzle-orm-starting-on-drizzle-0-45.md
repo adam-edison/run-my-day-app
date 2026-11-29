@@ -1,6 +1,6 @@
-# DR-0038: Drizzle ORM, Starting on Drizzle 1.0
+# DR-0038: Drizzle ORM, Starting on Drizzle 0.45
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -30,7 +30,13 @@ Example: the user ticks off a routine step on the phone. The checklist on the ro
 ## Decision
 
 * The server and the devices use Drizzle ORM.
-* The project starts on Drizzle 1.0.
+* The project starts on Drizzle 0.45, the stable release.
+* The project moves to Drizzle 1.0 after 1.0 ships as a stable release.
+* The server runs Drizzle's `migrate()` at startup, before it accepts requests.
+* If the hosted version runs more than one server instance, migrations move to a separate command that runs before the new server starts.
+* The server is updated before the apps. Each server release keeps accepting sync from older app versions.
+* A breaking database change is split across two releases. The first adds the new column and keeps the old one. A later release removes the old column.
+* Devices run the bundled migrations at app launch. Local data and the outbox stay in place.
 * Migrations on devices use `babel-plugin-inline-import` and add `sql` to Metro's `sourceExts`.
 * The web build configures Metro for wasm files.
 * The static host sends the Cross-Origin-Embedder-Policy and Cross-Origin-Opener-Policy headers.
@@ -39,17 +45,17 @@ Example: the user ticks off a routine step on the phone. A `useLiveQuery` query 
 
 ## Alternatives Considered
 
-Starting on Drizzle 0.45, rejected:
+Starting on the Drizzle 1.0 release candidate, rejected:
 
-* Version 1.0 changes the migration folder format and relational queries. Starting on 0.45 would mean a migration soon after.
+* Version 1.0 is a release candidate, not a stable release.
 
-Prisma, not chosen:
+Prisma, rejected:
 
 * Prisma 7 uses a client without Rust. It needs a driver adapter for every database.
 * Prisma's React Native and Expo support is a preview feature in Early Access.
 * The npm `latest` tag of `prisma` is the release candidate 8.0.0-rc.36.
 
-Kysely, not chosen:
+Kysely, rejected:
 
 * Kysely is a typed SQL query builder, not an ORM.
 * Kysely's list of official dialects has no expo-sqlite dialect.
@@ -58,22 +64,16 @@ Kysely, not chosen:
 ## Rationale
 
 * Drizzle documents an expo-sqlite driver with bundled migrations and live queries.
-* Starting on 1.0 avoids an early migration of the migration folder and the relational queries.
+* 0.45 is the stable release on npm's `latest` tag.
 
 ## Consequences
 
-* Drizzle 1.0 is a release candidate now.
+* Some phones run an old app version for weeks. The server keeps old columns until those versions are gone.
+
+* The move to 1.0 changes the migration folder format and the relational queries.
 * Drizzle's expo-sqlite page does not mention the web.
 * The web build of SQLite has no full-text search.
 
-## Assumptions
-
-* Starting on the Drizzle 1.0 release candidate costs less than a migration from Drizzle 0.45 to 1.0 later. Not found in official sources as of 2026-11-28.
-
-## Open Questions
-
-1. Do you want to consider Prisma in place of Drizzle? Example: the server uses Prisma with PostgreSQL, and the phones use Prisma's React Native preview.
-2. Do you want to consider Kysely in place of Drizzle? Example: the server uses Kysely's PostgreSQL dialect, and the phones use a community expo-sqlite dialect.
 
 ## Sources
 
