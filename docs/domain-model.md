@@ -431,7 +431,7 @@ A rotation starts at its first slot on the day its level becomes active. A misse
 - The active level's sessions are due on the days its rotation sets.
 - Inactive levels' sessions are hidden everywhere except the progression editor and the level choice for one run. A move back down to a level makes that level's same sessions active again.
 
-On the calendar, a progression runs only as a routine entry. You can also run a session on demand. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
+In a block, a progression runs only as a routine entry. You can also run a session on demand. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
 Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
 
