@@ -800,6 +800,8 @@ A rotation is a progression level's schedule: an ordered list of slots.
 - A rotation starts at its first slot on the day its level becomes active.
 - A missed slot stays due until you do it, and every later slot shifts by a day.
 - A skip on a session keeps the rotation on the same slot, and every later slot shifts by a day.
+- An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot.
+- An on-demand run of any other session leaves the rotation on the same slot.
 
 Example: In a 14-day rotation of standing postures, you are sick on day 3, so on day 4 the rotation is still on Triangle and Chair moves to day 5.
 
