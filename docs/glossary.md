@@ -994,8 +994,10 @@ Example: "Water plants" is tagged Home/Garden/Watering.
 
 ### Task
 
-A task is a unit of work that holds an ordered list of steps, with at least one step.
+A task is a unit of work that holds an ordered list of steps.
 
+- A task does not need a step.
+- A task with no steps runs as one step whose title is the task's title.
 - A task has:
   - one status
   - one priority
