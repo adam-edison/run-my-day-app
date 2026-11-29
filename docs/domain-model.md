@@ -401,15 +401,25 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 
 - another task completed a set number of times, including once
 - a metric condition
-- a yearly date window, such as from October 1 through March 31 every year
+- a time window
 
-A task with a yearly date window is locked outside the window and unlocks each year when the window starts. The task shows its window.
+A time window is a stretch of time that is met while the current time is inside it. A time window either happens once or repeats every year, month, week, or day. A task with a time window condition is locked outside the window and unlocks when the window starts. A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows. The task shows its windows.
+
+| Time window | Example task |
+| --- | --- |
+| every year, Oct 1 - Mar 31 | Wipe condensation off the windows |
+| every month, day 1 - day 5 | Pay bills |
+| every week, Sat - Sun | Mow lawn |
+| every day, 06:00 - 10:00 | Take vitamins |
+| once, Dec 1 - Dec 24 2026 | Buy gifts |
 
 ```text
-"Wipe condensation off the windows", repeats daily
-unlock condition: Oct 1 - Mar 31, every year
-Apr 1   window ends   -> locked, hidden
-Oct 1   window starts -> unlocks, due today
+"Walk the dog", unlocks when any one condition is met
+time window: every week, Mon - Fri, 06:00 - 08:00
+time window: every week, Sat - Sun, 08:00 - 10:00
+Tue 07:00  -> unlocked
+Sat 07:00  -> locked, hidden
+Sat 08:00  -> unlocked
 ```
 
 A task can have a start date. The task stays hidden until that date.

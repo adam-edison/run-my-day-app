@@ -1052,6 +1052,18 @@ Time left is a step warning that plays a set time before the step's time runs ou
 
 Example: At 07:25, "5 minutes left" plays during the step "Draft".
 
+### Time window
+
+A time window is an unlock condition that is met while the current time is inside the window.
+
+- A time window happens once, or repeats every year, month, week, or day.
+- A task with a time window condition is locked outside the window and unlocks when the window starts.
+- A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows.
+
+Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
+
+Example: "Walk the dog" unlocks when any one condition is met. Its time windows are every week Mon–Fri 06:00–08:00, and every week Sat–Sun 08:00–10:00.
+
 ### Undo
 
 Undo reverses your latest done or skip of a step, with no time limit.
@@ -1074,14 +1086,11 @@ Unlock conditions are a list of conditions on a task.
 - An unlock condition is one of these:
   - another task completed a set number of times
   - a metric condition
-  - a yearly date window
-- A task with a yearly date window is locked outside the window and unlocks each year when the window starts.
+  - a time window
 - A task shows its unlock conditions.
 - No task's unlock conditions lead back to itself.
 
 Example: "Fix bike" has the unlock condition "Buy tube" complete.
-
-Example: "Wipe condensation off the windows" repeats daily and has the yearly date window October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
 
 ### Unscheduled task
 
