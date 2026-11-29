@@ -980,7 +980,7 @@ A habit's streak is the number of passing days in a row.
 - A level change never breaks a streak.
 - Any day the target is not met breaks the streak.
 
-Example: [No streak example appears in the product docs.]
+Example: The water habit met its 60 oz target on each of the last 12 days, so its streak is 12.
 
 ### Tag
 
