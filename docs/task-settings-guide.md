@@ -67,4 +67,4 @@ Example: a 14-day rotation of standing postures with 2 rest days.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Slot | Tree | Warrior | Triangle | Chair | rest | Eagle | Half moon | Mountain | Warrior II | Tree | Side angle | Dancer | Gate | rest |
 
-A rotation waits for you. When you miss a day or skip a session, the rotation stays on the same slot, and every later slot shifts by a day. Example: you are sick on day 3. On day 4, the rotation is still on Triangle, and Chair moves to day 5.
+When you miss a day or skip a session, the rotation stays on the same slot, and every later slot shifts by a day. Example: you are sick on day 3. On day 4, the rotation is still on Triangle, and Chair moves to day 5.
