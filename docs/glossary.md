@@ -32,6 +32,18 @@ Automatic is a recording mode for a metric on a step. With Automatic, the step r
 
 Example: The step "10 push-ups" with an Automatic metric records 10 push-ups each time the step ends.
 
+### Background
+
+Background is where a task sits while another task runs in the foreground. A task goes to the background when one of its background steps starts. You can also send the current task to the background for any length you choose. Run My Day then inserts a temporary background step of that length before the current step. When the temporary background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip.
+
+Example: The office says "call back in 30 minutes", so you say "background 30 minutes" on the "Call dentist" task. "Empty dishwasher" starts now, and the Call step returns at the next step boundary 30 minutes later.
+
+### Background step
+
+A background step is a step that sits between two normal steps of a task and runs in the background. A background step needs no input from you. A background step ends only when its time runs out. A background step's timer keeps running during a pause and an appointment. A background step always has a normal step after it in the same task. Background steps do not count toward a block's room. When a background step ends, its task returns at the next step boundary, even after its block has ended. Several returning tasks return in the order their background steps ended.
+
+Example: In the Laundry task, "Dry, 90 min" is a background step between Load dryer and Fold.
+
 ### Block
 
 A block is a named period of your day that starts when a block event with the block's title begins. A block holds an ordered list of routines and task views. A block never holds a task directly. A block's start and end times are the start and end times of its block event as last read. A block ends when its time is up, or when its list has nothing left to run in the foreground, whichever comes first. A block that ended early starts again whenever its list has something to run before its block event ends. A block can repeat its list until the block ends. History records each run of a block.
@@ -106,7 +118,7 @@ Example: "Fix bike" has the unlock condition "Buy tube" complete.
 
 ### Current step
 
-The current step is the one step that runs in the foreground. Exactly one step is current at a time. A step stays current until you confirm it done, its time runs out without wait for done, you skip it, you insert a wait before it, a task view's limit ends at its boundary, or an interruption stops it.
+The current step is the one step that runs in the foreground. Exactly one step is current at a time. A step stays current until you confirm it done, its time runs out without wait for done, you skip it, you send its task to the background, a task view's limit ends at its boundary, or an interruption stops it.
 
 Example: In the Laundry task, Load dryer becomes the current step after "Wipe counters" ends.
 
@@ -148,7 +160,7 @@ Example: Rent is owed for March and April, so each missed month stays due.
 
 ### Extend
 
-Extend adds time to the current step's countdown for this run only. The step's estimate does not change. The step's real time, including the extension, feeds learned estimates. An extension is any positive length in seconds, minutes, or hours. Extending a step in overtime gives it that much time from now. A wait step can be extended like any other step.
+Extend adds time to the current step's countdown for this run only. The step's estimate does not change. The step's real time, including the extension, feeds learned estimates. An extension is any positive length in seconds, minutes, or hours. Extending a step in overtime gives it that much time from now. A background step can be extended like any other step.
 
 Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you extend it by 5 minutes, so the countdown ends at 12 minutes.
 
@@ -166,7 +178,7 @@ Example: You log 24 oz each time you finish a water bottle.
 
 ### Free time
 
-Free time is time with no block running, no appointment, no block event that matches no block, and no on-demand run. No task starts in free time by schedule. The only work that runs in free time is a waiting task returning to run its next step, or something you start on demand. The free time announcement plays at the start of each stretch of free time.
+Free time is time with no block running, no appointment, no block event that matches no block, and no on-demand run. No task starts in free time by schedule. The only work that runs in free time is a task in the background returning to run its next step, or something you start on demand. The free time announcement plays at the start of each stretch of free time.
 
 Example: The Morning block ends at 07:18, and free time lasts until the Work block at 08:00.
 
@@ -220,13 +232,13 @@ Example: During the Morning routine you say "add task call the dentist". "Call t
 
 ### Interrupt when done
 
-Interrupt when done is a setting on a wait step, off by default. With it off, the task returns at the next step boundary when the wait step ends. With it on, the end of the wait step interrupts the current step at once. With it on, the task's next step starts at once even during a pause.
+Interrupt when done is a setting on a background step, off by default. With it off, the task returns at the next step boundary when the background step ends. With it on, the end of the background step interrupts the current step at once. With it on, the task's next step starts at once even during a pause.
 
-Example: The "Ride" wait step of 12 minutes ends at 09:12 and interrupts "Write email" with 7 minutes elapsed.
+Example: The "Ride" background step of 12 minutes ends at 09:12 and interrupts "Write email" with 7 minutes elapsed.
 
 ### Interruption
 
-An interruption stops a running step before it ends. A block end, an appointment, your own stop, or a wait step with interrupt when done can cause an interruption. A task view's limit never causes an interruption. An interrupted step is not ended. An interrupted step resumes later with its elapsed time. Its time left is its estimate minus its elapsed time. History records each interruption.
+An interruption stops a running step before it ends. A block end, an appointment, your own stop, or a background step with interrupt when done can cause an interruption. A task view's limit never causes an interruption. An interrupted step is not ended. An interrupted step resumes later with its elapsed time. Its time left is its estimate minus its elapsed time. History records each interruption.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
 
@@ -304,7 +316,7 @@ Example: At 07:29, "Next: Review" plays during the step "Draft".
 
 ### Normal step
 
-A normal step is a step that is not a wait step. A normal step runs in the foreground as the current step and needs you. Only normal steps count toward a block's room.
+A normal step is a step that is not a background step. A normal step runs in the foreground as the current step and needs you. Only normal steps count toward a block's room.
 
 Example: In the Laundry task, Load washer is a normal step.
 
@@ -346,7 +358,7 @@ Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15
 
 ### Pause
 
-A pause stops the run. While paused, all sound stops, except the end of a wait step with interrupt when done. Confirming done or skipping while paused ends the pause, and the next step starts at once. Paused time does not count toward elapsed time or toward a minutes limit. A pause can have a length, and a timed pause ends when its length runs out. A block that ends during a pause ends the pause and interrupts the step. A wait step's timer keeps running during a pause.
+A pause stops the run. While paused, all sound stops, except the end of a background step with interrupt when done. Confirming done or skipping while paused ends the pause, and the next step starts at once. Paused time does not count toward elapsed time or toward a minutes limit. A pause can have a length, and a timed pause ends when its length runs out. A block that ends during a pause ends the pause and interrupts the step. A background step's timer keeps running during a pause.
 
 Example: Dishes pauses at 4 minutes elapsed and resumes at 4 minutes elapsed with 6 minutes left.
 
@@ -468,7 +480,7 @@ Example: You skip "Water plants" on Monday, so it stays due Monday and plays aga
 
 ### Skip count
 
-A task's skip count is the number of times you skipped it since you last completed it. It is computed from history. Only skips you choose count. A block that ends before reaching a task does not raise its skip count. A wait does not change the skip count. Undoing a skip removes it from the skip count.
+A task's skip count is the number of times you skipped it since you last completed it. It is computed from history. Only skips you choose count. A block that ends before reaching a task does not raise its skip count. Sending a task to the background does not change the skip count. Undoing a skip removes it from the skip count.
 
 Example: You skip "Fix sink" on Monday, so its skip count is 1.
 
@@ -488,11 +500,11 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 A status is a task's state. A task has one status. There are six fixed statuses: Inbox, Backlog, Todo, In Progress, Done, and Canceled. Statuses cannot be added, renamed, or removed. A task created in the task editor has the Todo status. A task with the Inbox, Backlog, or Canceled status cannot run. A task with the Backlog status is never checked for being unscheduled.
 
-Example: You set "Fix sink" to In Progress while you wait for the glue to set.
+Example: You set "Fix sink" to In Progress when you start on it.
 
 ### Step
 
-A step is a small unit of work inside a task or a session. Steps run in order. Every step has an estimate. A step can record a metric value. A step ends as done or skipped. A step can loop a set number of times. A step is a normal step or a wait step.
+A step is a small unit of work inside a task or a session. Steps run in order. Every step has an estimate. A step can record a metric value. A step ends as done or skipped. A step can loop a set number of times. A step is a normal step or a background step.
 
 Example: "10 push-ups" is a step in the Push-up task.
 
@@ -556,11 +568,6 @@ A task or session is unscheduled when no block event before its due date is calc
 
 Example: "Renew tag" is due Nov 4, so on Nov 1 a block must reach it by Nov 4.
 
-### Wait
-
-A wait is a temporary wait step that you insert before the current step, for any length you choose. The task goes to the background. When the wait ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip.
-
-Example: You wait 30 minutes on the "Call dentist" task, and the Call step returns at the next step boundary 30 minutes later.
 
 ### Wait for done
 
@@ -568,8 +575,3 @@ Wait for done is a step setting. With it off, the next step starts when the step
 
 Example: Pack gym bag has an estimate of 5 minutes with wait for done, so it runs into overtime until you confirm it done.
 
-### Wait step
-
-A wait step is a step that sits between two normal steps of a task and runs in the background. A wait step needs no input from you. A wait step ends only when its time runs out. A wait step's timer keeps running during a pause and an appointment. A wait step always has a normal step after it in the same task. Wait steps do not count toward a block's room. When a wait step ends, its task returns at the next step boundary, even after its block has ended. Several returning tasks return in the order their wait steps ended.
-
-Example: In the Laundry task, "Dry, 90 min" is a wait step between Load dryer and Fold.

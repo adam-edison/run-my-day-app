@@ -139,7 +139,7 @@ Morning block 07:00-07:30 (30 min), 45 min of steps
 07:30  block ends -> the unreached steps stay due
 ```
 
-A block ends when its time is up or when its list has nothing left to run in the foreground, whichever comes first. A task with a running wait step does not keep a block open.
+A block ends when its time is up or when its list has nothing left to run in the foreground, whichever comes first. A task with a running background step does not keep a block open.
 
 ```text
 Morning block 07:00-07:30
@@ -462,7 +462,7 @@ A step is a small unit of work inside a task or a session. Steps run in order. E
 
 #### Running steps
 
-Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you insert a wait before it, a view limit ends at its boundary, or an interruption stops it.
+Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
 
 Each step has a "wait for done" setting. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too, so a task whose last step does not wait for done completes when that step's time runs out.
 
@@ -603,7 +603,7 @@ Step "In", 4 s, start sound "soft chime"
 
 A new block starts with block start, overbooked, and block end on, and with the block-end warning on, 5 minutes before the end. The free time announcement is on by default. A new routine starts with routine start and routine complete on. A new task starts with resuming on. A new step starts with its step start announcement on.
 
-When a task returns to the foreground partway through, its resuming announcement plays, then its next step's start announcement, each by its own setting. This happens when a view's next run continues the task, when a waiting task returns, and when an interrupted step resumes.
+When a task returns to the foreground partway through, its resuming announcement plays, then its next step's start announcement, each by its own setting. This happens when a view's next run continues the task, when a task in the background returns, and when an interrupted step resumes.
 
 ```text
 Work block list: 1. Deep work view (limit 3 steps)  2. Email view (limit 1 task)  3. Deep work view
@@ -669,7 +669,7 @@ Clean kitchen (estimate 25 min)
 
 #### Pause
 
-You can pause at any time. While paused, all sound from Run My Day stops, except the end of a wait step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
+You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
 
 ```text
 Dishes, estimate 10 min
@@ -724,11 +724,11 @@ Undo reverses your latest done or skip of a step, with no time limit. Only the l
                                         Counters back to not started, its start removed
 ```
 
-#### Waits
+#### Background steps
 
-A wait step is a kind of step that sits between two steps of a task, such as "Dry, 90 min" between "Load dryer" and "Fold". A wait step always has a normal step after it in the same task, so a task can never end with a wait step. It differs from a normal step in these ways:
+A background step is a kind of step that sits between two steps of a task, such as "Dry, 90 min" between "Load dryer" and "Fold". A background step always has a normal step after it in the same task, so a task can never end with a background step. It differs from a normal step in these ways:
 
-| | Normal step | Wait step |
+| | Normal step | Background step |
 | --- | --- | --- |
 | Runs in | the foreground, as the current step | the background, while the block runs other work |
 | Needs you | yes | no |
@@ -736,14 +736,14 @@ A wait step is a kind of step that sits between two steps of a task, such as "Dr
 | Pause and appointments | its timer stops | its timer keeps running |
 | After it ends | the next step starts at once | the next step returns at the next step boundary |
 
-When a wait step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the wait step's time runs out, the task returns at the next step boundary, so the returning task does not cut the current step. The task's resuming announcement plays, and its next step becomes the current step. A wait step that ends during a pause returns its task when you resume.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns at the next step boundary, so the returning task does not cut the current step. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
 
 ```text
 Laundry task
   Load washer   step, 5 min
-  Wash          wait step, 45 min
+  Wash          background step, 45 min
   Load dryer    step, 5 min
-  Dry           wait step, 90 min
+  Dry           background step, 90 min
   Fold          step, 10 min
 
 09:00  Load washer starts
@@ -758,27 +758,27 @@ Laundry task
 11:27  Dry ends on time -> Fold is ready
 ```
 
-A wait step has an "interrupt when done" setting, off by default. With it off, the task returns at the next step boundary. With it on, the wait step's end interrupts the current step at once. The interrupted step keeps its elapsed time and resumes later, as with any interruption.
+A background step has an "interrupt when done" setting, off by default. With it off, the task returns at the next step boundary. With it on, the background step's end interrupts the current step at once. The interrupted step keeps its elapsed time and resumes later, as with any interruption.
 
 ```text
-"Ride" wait step, 12 min, interrupt when done
-09:00  ride wait starts
+"Ride" background step, 12 min, interrupt when done
+09:00  ride background step starts
 09:05  "Write email" starts, 10 min
-09:12  ride wait ends -> "Write email" is interrupted with 7 min elapsed
+09:12  ride background step ends -> "Write email" is interrupted with 7 min elapsed
        the ride task's next step starts: "Go outside"
 ```
 
-When a wait step with "interrupt when done" ends during a pause, including an appointment's pause, its task's next step starts at once, during the pause.
+When a background step with "interrupt when done" ends during a pause, including an appointment's pause, its task's next step starts at once, during the pause.
 
 ```text
 09:00  "Ride in 45 minutes", interrupt when done
 09:30  Dentist starts -> paused, all sound stops
-09:45  ride wait ends -> "Ride is here" plays now, during the appointment
+09:45  ride background step ends -> "Ride is here" plays now, during the appointment
 ```
 
-You can extend a wait step like any other step, such as when the ride is running late. Extending a wait step adds time to it for this run only.
+You can extend a background step like any other step, such as when the ride is running late. Extending a background step adds time to it for this run only.
 
-A waiting task returns at the next step boundary of whatever is running, even after its block has ended: in free time, in another block, or in an on-demand run.
+A task in the background returns at the next step boundary of whatever is running, even after its block has ended: in free time, in another block, or in an on-demand run.
 
 ```text
 Housework block 09:00-10:00
@@ -788,22 +788,22 @@ Housework block 09:00-10:00
        "Resuming Laundry", and Fold runs
 ```
 
-Wait steps take no foreground time, so they do not count toward a block's room. Only normal steps count.
+Background steps take no foreground time, so they do not count toward a block's room. Only normal steps count.
 
 ```text
 Housework block, 60 min: Laundry task, Tidy view (40 min of tasks)
-Laundry: Load washer 5 + Wash (wait) 45 + Load dryer 5
+Laundry: Load washer 5 + Wash (background) 45 + Load dryer 5
 block room used: 5 + 5 + 40 = 50 min -> fits, 10 min spare
 ```
 
-When several waiting tasks are ready at the same step boundary, they return in the order their wait steps ended. Wait steps that ended at the same moment return in the order of the block's list.
+When several tasks in the background are ready at the same step boundary, they return in the order their background steps ended. Background steps that ended at the same moment return in the order of the block's list.
 
 ```text
 Laundry: Dry ends 10:30     Dinner: Roast ends 10:31
 10:33  "Wipe counters" ends -> Laundry's Fold first, then Dinner's next step
 ```
 
-When a task is waiting and the block has nothing else to run, the block ends and free time starts. The free time announcement gives the time the wait step ends. When the wait step ends, the task's next step starts at once, because no step is running.
+When a task is in the background and the block has nothing else to run, the block ends and free time starts. The free time announcement gives the time the background step ends. When the background step ends, the task's next step starts at once, because no step is running.
 
 ```text
 Housework block 09:00-11:00: Laundry task, Tidy view
@@ -822,17 +822,17 @@ A reminder is an announcement that you set for a length of time from now or for 
 15:00  "Call the pharmacy" plays and interrupts the current step
 ```
 
-You can also make the current step wait, for any length you choose. Run My Day inserts a temporary wait step of that length before the current step, and the task goes to the background. When the wait step ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip: the skip count does not change.
+You can also send the current task to the background for any length you choose. Run My Day inserts a temporary background step of that length before the current step, and the task goes to the background. When the background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip: the skip count does not change.
 
 ```text
 "Call dentist" task:  Call
-you wait 30 min    ->  [wait 30 min, temporary]  Call     background
-30 min later       ->  Call returns at the next step boundary; the temporary wait step is deleted
+you say "background 30 min"  ->  [background step 30 min, temporary]  Call
+30 min later                 ->  Call returns at the next step boundary; the temporary background step is deleted
 ```
 
 #### Interruptions
 
-Each step has an elapsed time. A block end, an appointment, your own stop, or a wait step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time, and its time left is its estimate minus its elapsed time. Every fit check uses a step's time left, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
+Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time, and its time left is its estimate minus its elapsed time. Every fit check uses a step's time left, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
@@ -965,7 +965,7 @@ today: Nov 1                     Nov 8 (+7 days)
 
 ### Free time
 
-Free time is time with no block running, no appointment, no unmatched block event, and no on-demand run. Run My Day announces each stretch of free time with its end and the next event, or as "for the rest of the day" when nothing else is on the calendar. No task starts in free time by schedule, not even a due or overdue task. The only work that runs in free time is a waiting task returning to run its next step, or something you start on demand.
+Free time is time with no block running, no appointment, no unmatched block event, and no on-demand run. Run My Day announces each stretch of free time with its end and the next event, or as "for the rest of the day" when nothing else is on the calendar. No task starts in free time by schedule, not even a due or overdue task. The only work that runs in free time is a task in the background returning to run its next step, or something you start on demand.
 
 ```text
 07:00-07:18  Morning block runs
