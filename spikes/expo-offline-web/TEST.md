@@ -4,7 +4,10 @@ Question: does one screen of the Expo web build, with a service worker, still lo
 
 ## Setup
 
+Run these from the repository root. When you are done, run `git switch main` to go back.
+
 ```
+git switch spike/dr-0004-expo-offline-web
 cd spikes/expo-offline-web
 npm ci
 npm run serve-web
