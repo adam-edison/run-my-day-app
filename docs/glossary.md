@@ -481,6 +481,9 @@ Example: With real times of 8, 10, 12, and 40 minutes, the kept times are 10 and
 A level is one stage in the ordered list of levels of a progression or a habit.
 
 - Exactly one level is active at a time.
+- The active level is the level in effect now.
+  - Progression: the active level's rotation sets which session is due.
+  - Habit: the active level's target is the target that each day must meet.
 - A level's number is its position in the order.
 - Goals and conditions point at a level itself, never at its number.
 - Each level can have move-up conditions and move-down conditions.
@@ -488,6 +491,8 @@ A level is one stage in the ordered list of levels of a progression or a habit.
 - The two kinds of level are progression level and habit level.
 
 Example: The water habit moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass.
+
+Example: The push-up progression's active level is L5, so L5's rotation sets today's session. The water habit's active level is 70 oz, so today passes at 70 oz.
 
 ### Limit
 
