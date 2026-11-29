@@ -55,4 +55,4 @@ Remaining technology records:
 - Every rule gets an example drawn from the real use case. Show a concrete example of every change made.
 - Prefer existing data structures over special cases. Keep every setting independent: no setting changes what another setting does.
 - Ask one focused question per message, with options and an example in a narrow ASCII block. Check earlier decisions, in past conversations, kivaro, and the archived prototype, before asking anything.
-- Confirm before writing files other than `docs/domain-model.md` and `docs/task-settings-guide.md`. Don't commit or push without approval.
+- Confirm before writing files other than `docs/domain-model.md` and `docs/task-settings-guide.md`. Commit and push each finished change without asking.
