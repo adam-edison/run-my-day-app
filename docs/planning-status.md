@@ -20,7 +20,7 @@ Remaining technology records:
 
 ## 2. Domain model wrap-up (step 2 of planning)
 
-- [ ] **Create `docs/glossary.md`:** every term, with a definition and an example. Definitions use only glossary terms.
+- [x] **Create `docs/glossary.md`:** every term, with a definition and an example. Definitions use only glossary terms.
 - [ ] **Shrink `docs/domain-model.md` to the overview:** the diagrams of how items relate. Behavior rules move into OpenSpec feature specs as requirements with scenarios, and most existing examples become scenarios.
 - [ ] **Open proofread questions:**
   - [ ] A repeating block list that contains a routine plays the routine on every pass. Confirm this. The recommendation is yes, as written.
