@@ -106,7 +106,7 @@ Example: "Fix bike" has the unlock condition "Buy tube" complete.
 
 ### Current step
 
-The current step is the one step that runs in the foreground. Exactly one step is current at a time. A step stays current until you confirm it done, its time runs out without wait for done, you skip it, you start a wait on it, a task view's limit ends at its boundary, or an interruption stops it.
+The current step is the one step that runs in the foreground. Exactly one step is current at a time. A step stays current until you confirm it done, its time runs out without wait for done, you skip it, you insert a wait before it, a task view's limit ends at its boundary, or an interruption stops it.
 
 Example: In the Laundry task, Load dryer becomes the current step after "Wipe counters" ends.
 
@@ -392,6 +392,12 @@ A recurring task is one task with a repeat. Its due date moves forward each time
 
 Example: "Water plants" repeats Monday, Wednesday, and Friday.
 
+### Reminder
+
+A reminder is an announcement that you set for a length of time from now. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
+
+Example: At 10:05 in free time you say "remind me in 12 minutes: ride is here". At 10:17, "Ride is here" plays and interrupts whatever is running.
+
 ### Repeat
 
 A repeat is the setting on a recurring task that sets its next due date. A repeat has one pattern kind: every N days, weeks, months, or years, or specific dates. The first pattern kind repeats by due date or by completion date. Specific dates repeat by due date. A repeat ends never, on a date, or after a number of repeats.
@@ -550,7 +556,7 @@ Example: "Renew tag" is due Nov 4, so on Nov 1 a block must reach it by Nov 4.
 
 ### Wait
 
-A wait is a temporary wait step that you insert before the current step, for any length you choose. The task goes to the background. When the wait ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip. You can also start a wait with no task running, which creates a one-time task that holds the wait step and one normal step after it.
+A wait is a temporary wait step that you insert before the current step, for any length you choose. The task goes to the background. When the wait ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip.
 
 Example: You wait 30 minutes on the "Call dentist" task, and the Call step returns at the next step boundary 30 minutes later.
 

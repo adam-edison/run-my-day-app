@@ -462,7 +462,7 @@ A step is a small unit of work inside a task or a session. Steps run in order. E
 
 #### Running steps
 
-Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you start a wait on it, a view limit ends at its boundary, or an interruption stops it.
+Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you insert a wait before it, a view limit ends at its boundary, or an interruption stops it.
 
 Each step has a "wait for done" setting. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too, so a task whose last step does not wait for done completes when that step's time runs out.
 
@@ -812,12 +812,11 @@ Housework block 09:00-11:00: Laundry task, Tidy view
 10:30  Dry ends -> Fold starts, outside the block
 ```
 
-You can start a wait at any time, even in free time with no task running. Run My Day then creates a one-time task, the same way quick capture does. The task holds the wait step and one normal step after it, named from what you said. The wait step's settings, such as "interrupt when done", are set the same way as on any wait step.
+A reminder is an announcement that you set for a length of time from now. A reminder has no task. You can set a reminder at any time, including in free time. When the reminder's time comes, its announcement interrupts whatever is running.
 
 ```text
-10:05  free time; you say "ride in 12 minutes", interrupt when done
-       -> one-time task "Ride": wait step 12 min -> step "Ride is here"
-10:17  the wait ends -> "Ride is here" interrupts whatever is running
+10:05  free time; you say "remind me in 12 minutes: ride is here"
+10:17  "Ride is here" plays and interrupts whatever is running
 ```
 
 You can also make the current step wait, for any length you choose. Run My Day inserts a temporary wait step of that length before the current step, and the task goes to the background. When the wait step ends, the current step returns with its elapsed time, and the temporary wait step is deleted. A wait is not a skip: the skip count does not change.
