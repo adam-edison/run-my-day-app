@@ -1056,9 +1056,10 @@ Example: "Fix bike" has the unlock condition "Buy tube" complete.
 
 ### Unscheduled task
 
-A task or session is unscheduled when no block event before its due date is calculated to reach it.
+A task is unscheduled when no block event before its due date is calculated to reach it. A session is unscheduled when no block's routine contains its progression.
 
-- It is unscheduled in one of three ways:
+- A session has no due date, so a session is checked only for that one case.
+- A task is unscheduled in one of three ways:
   - No block: no block's task view filter matches it, and no block's routine contains it.
   - Not on the calendar: no block event for a block that could pick it comes before its due date.
   - Overbooked: the work ahead of it fills the block events before its due date.
@@ -1066,6 +1067,8 @@ A task or session is unscheduled when no block event before its due date is calc
 - A task without a due date is checked only for No block.
 
 Example: "Renew tag" is due Nov 4, so on Nov 1 a block must reach it by Nov 4.
+
+Example: The Push-ups progression is in no routine that any block runs, so its session "Wide push-ups" is unscheduled.
 
 ### Wait for done
 

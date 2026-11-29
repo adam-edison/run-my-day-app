@@ -946,7 +946,9 @@ You can start any routine, task, or session on demand, outside the calendar. Run
 
 ### Unscheduled tasks
 
-A task or session is unscheduled when no block event before its due date is calculated to reach it. It is unscheduled in any of three ways:
+A session is unscheduled when no block's routine contains its progression. This is the only check for a session, because a session has no due date.
+
+A task is unscheduled when no block event before its due date is calculated to reach it. It is unscheduled in any of three ways:
 
 - **No block:** no block's task view filter matches it, and no block's routine contains it.
 - **Not on the calendar:** a block could pick it, but no event for that block comes before its due date.
