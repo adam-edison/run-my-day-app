@@ -1,6 +1,6 @@
 # DR-0041: fast-check for Property-Based Unit Tests
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -17,6 +17,9 @@ Example: a recurrence rule repeats a task every second Tuesday. A property test 
 
 * The unit tests use fast-check.
 * fast-check is used only in fast unit tests that run in Vitest.
+* Property tests are added next to example tests. They do not replace them.
+* Repeat rules and per-field conflict resolution get property tests.
+* Any other fast unit test that needs more verification can add property tests.
 
 ## Alternatives Considered
 
@@ -28,7 +31,7 @@ No property-based testing, rejected:
 ## Rationale
 
 * fast-check runs in Vitest with no extra setup.
-* Logic with many input cases, such as recurrence rules, per-field conflict resolution, and streak counts, suits property tests.
+* Logic with many input cases, such as repeat rules and per-field conflict resolution, suits property tests.
 
 ## Consequences
 
@@ -36,7 +39,7 @@ No property-based testing, rejected:
 
 ## Assumptions
 
-* Recurrence rules, conflict resolution, and streak counts are the Run My Day logic that benefits from property tests. Not found in official sources as of 2026-11-28.
+* Repeat rules and per-field conflict resolution benefit from property tests. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
