@@ -1,4 +1,4 @@
-# DR-0033: Email and Password Sign-In, with Google Calendar Connected Separately
+# DR-0033: Email, Password, and Google Sign-In, with Google Calendar Connected Separately
 
 **Status:** Accepted  
 **Date:** 2026-11-28

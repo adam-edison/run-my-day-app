@@ -42,6 +42,12 @@ Remaining technology records:
 - [ ] **Technology decisions:** the decision records above, plus the Expo web trial and service worker.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
+- [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work:
+  - [ ] DR-0004 Expo: one screen plus a service worker in the Expo web build works offline.
+  - [ ] DR-0016 expo-sqlite: in the web build, a task saved in expo-sqlite is still listed after a reload with the network off, and Drizzle queries on expo-sqlite run.
+  - [ ] DR-0019 alerts: on phones, tapping the alert opens the app into the block. In the Expo web build, audio keeps playing in a hidden tab.
+  - [ ] DR-0022 audio: in the Expo web build, scheduled sounds play within 100 milliseconds of their start mark in a hidden tab, and kokoro-js generates a 200-character announcement before it is due.
+  - [ ] DR-0025 Tailscale: SSE works through Tailscale Serve.
 
 ## 4. How the user wants to work
 
