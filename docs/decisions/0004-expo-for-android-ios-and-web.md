@@ -1,7 +1,8 @@
 # DR-0004: Expo for Android, iOS, and Web
 
-**Status:** Proposed  
-**Date:** 2026-11-27
+**Status:** Accepted  
+**Date:** 2026-11-27  
+**Spike:** passed on 2026-11-29, tag `spike/dr-0004-tested`
 
 ## Context
 

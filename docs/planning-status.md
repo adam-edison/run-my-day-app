@@ -25,7 +25,6 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 - [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work. The spikes run in parallel, each in its own worktree, and are merged in. Spike code gets no code review: only the results are tested by hand. Each spike stays on its own branch, `spike/dr-00NN-<name>`, pushed and never merged. Its test sheet, with the manual test steps and the results, is on main in `docs/spikes/dr-00NN-<name>.md`. After the results are recorded, the tested commit is tagged `spike/dr-00NN-tested`, and the decision record on main names that tag.
-  - [ ] DR-0004 Expo: one screen plus a service worker in the Expo web build works offline.
   - [ ] DR-0016 expo-sqlite: in the web build, a task saved in expo-sqlite is still listed after a reload with the network off, and Drizzle queries on expo-sqlite run.
   - [ ] DR-0019 alerts: on phones, tapping the alert opens the app into the block. In the Expo web build, audio keeps playing in a hidden tab.
   - [ ] DR-0022 audio: in the Expo web build, scheduled sounds play within 100 milliseconds of their start mark in a hidden tab, and kokoro-js generates a 200-character announcement before it is due.

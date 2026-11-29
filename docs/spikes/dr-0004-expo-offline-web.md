@@ -35,10 +35,10 @@ After step 5, the page still shows "Run My Day spike: offline OK" and a ticking 
 
 ## Result
 
-- Date:
-- Browser and version:
-- Step 3, service worker activated (yes / no):
-- Step 5, page loads offline (yes / no):
-- Step 6, page loads with the server stopped (yes / no / skipped):
-- Pass or fail:
-- Notes:
+- Date: 2026-11-29
+- Browser and version: Chrome
+- Step 3, service worker activated (yes / no): yes
+- Step 5, page loads offline (yes / no): yes
+- Step 6, page loads with the server stopped (yes / no / skipped): yes
+- Pass or fail: pass
+- Notes: A first run failed with "Failed to fetch" at `sw.js:17`, because the server stopped when the branch was switched in the same checkout. A clean run in its own worktree, with the old service worker unregistered, passed every step. The service worker only caches a file after it passes through the worker online, so the page is not available offline right after the very first visit.
