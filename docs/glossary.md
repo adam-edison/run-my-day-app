@@ -666,7 +666,7 @@ A priority is one value from a fixed set on a task.
 - The values are: no priority, low, medium, high, and urgent.
 - A new task has no priority.
 
-Example: [No priority example appears in the product docs.]
+Example: "Fix sink" has the priority urgent, and "Clean the stovetop" has the priority low.
 
 ### Progression
 
