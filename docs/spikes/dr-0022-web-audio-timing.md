@@ -7,8 +7,10 @@ Questions:
 
 ## Known limits
 
-- Metro cannot bundle kokoro-js. The web build failed with `Error: node_modules/onnxruntime-web/dist/ort.bundle.min.mjs:Invalid call at line 14: import(/*webpackIgnore:true*/e)`. The spike loads kokoro-js from `https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js` at run time instead. Test B needs internet and does not show that announcements work offline.
-- The app requests the model type `q8f16`, which DR-0022 picks. The kokoro-js README lists only fp32, fp16, q8, q4, and q4f16. If loading fails, change it to `"q8"` in `App.tsx`.
+- Metro cannot bundle kokoro-js. The web build failed with `Error: node_modules/onnxruntime-web/dist/ort.bundle.min.mjs:Invalid call at line 14: import(/*webpackIgnore:true*/e)`. The app serves kokoro-js itself instead: `npm run web` copies `kokoro.web.js` and the ONNX runtime files from `node_modules` into `public/kokoro/`, and the app loads them from its own address at run time.
+- kokoro-js loads the model and the voice from fixed Hugging Face addresses, and `kokoro.web.js` exposes no setting to change them. `npm run web` downloads the model files once into `public/hf/`. The service worker in `public/sw.js` answers each request to `huggingface.co` with the copy the app serves. No request leaves for an outside server.
+- kokoro-js has no `q8f16` model type, which DR-0022 picks. The spike uses `q8`, an 88 MB model file.
+- The service worker must control the page before the model loads. On the first visit, reload the page once.
 
 ## Setup
 
@@ -22,7 +24,7 @@ npm ci
 npm run web
 ```
 
-Open http://localhost:8091 in Chrome.
+`npm run web` copies kokoro-js and downloads the model files the first time, about 89 MB, then starts the dev server. Open http://localhost:8091 in the browser.
 
 ## Test A: clicks in a hidden tab
 
@@ -34,11 +36,14 @@ Pass condition: "Largest click difference" on screen is under 100 ms. The consol
 
 ## Test B: announcement generated before its start mark
 
-1. Press "B0. Load model". The first time, it downloads about 86 MB. The screen shows the load time.
-2. Press "B. Generate announcement, play in 10 s".
-3. Read the generation time, the time "to spare", and the audio length on screen.
+1. Reload the page once, so the service worker controls it.
+2. Open the DevTools Network tab, and clear it.
+3. Press "B0. Load model". The screen shows the load time. If it says the service worker is not active yet, reload and press it again.
+4. Press "B. Generate announcement, play in 10 s".
+5. Read the generation time, the time "to spare", and the audio length on screen.
+6. In the Network tab, check the address of every request.
 
-Pass condition: "to spare" is positive, and the speech starts about 10 seconds after the press.
+Pass condition: "to spare" is positive, and the speech starts about 10 seconds after the press. No request goes to `cdn.jsdelivr.net`. Requests to `huggingface.co` show as served by "(ServiceWorker)".
 
 ## Result
 
@@ -47,9 +52,10 @@ Pass condition: "to spare" is positive, and the speech starts about 10 seconds a
 - Test A, largest click difference (ms):
 - Test A, largest difference while hidden (ms):
 - Test A, even beat by ear (yes / no):
-- Test B, model type that loaded (q8f16 / q8 / other):
+- Test B, model type that loaded: q8
 - Test B, model load time (ms):
 - Test B, generation time (ms):
 - Test B, time to spare (ms):
+- Test B, any request to an outside server (yes / no):
 - Pass or fail:
 - Notes:
