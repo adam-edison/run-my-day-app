@@ -198,7 +198,7 @@ A comment is a dated log entry on a task.
 
 - Each comment can have images.
 
-Example: [No comment example appears in the product docs.]
+Example: On "Fix sink", the Nov 3 comment says "Plumber says the valve is worn" and has a photo of the valve.
 
 ### Condition
 
