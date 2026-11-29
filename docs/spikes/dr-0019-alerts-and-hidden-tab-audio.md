@@ -14,17 +14,20 @@ Questions:
 
 Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0019`.
 
-You need Node and npm, Expo Go from the Play Store on an Android phone on the same network as the computer, and Chrome.
+You need Node and npm, the Expo Go app from the Play Store on an Android phone, and a browser. The phone must be on the same Wi-Fi network as the computer.
 
 ```
 git worktree add ../spike-dr-0019 spike/dr-0019-alerts-and-hidden-tab-audio
 cd ../spike-dr-0019
 cd spikes/alerts-and-hidden-tab-audio
 npm ci
+npm start
 ```
 
-- Android: `npm start`, then scan the QR code with Expo Go. With the phone connected over adb, `npm run android` also works.
-- Web: `npm run web`, then open http://localhost:8081.
+`npm start` starts the Expo dev server and prints a QR code in the terminal. One server serves both tests:
+
+- Test A runs on the phone. Open Expo Go and scan the QR code. The app loads on the phone.
+- Test B runs in the browser. Press `w` in the same terminal. The web version opens at http://localhost:8081.
 
 If Expo Go shows an `expo-notifications` error, the fallback is a development build with `npx expo run:android`, which needs Android Studio.
 
@@ -48,8 +51,12 @@ Pass condition: the beeping keeps going without gaps while the tab is hidden.
 ## Result
 
 - Date:
-- Phone model and Android version:
-- Browser and version:
+- Phone model and Android versions: 
+  - Samsung Galaxy S10+ on Android 12
+  - Samsung Galaxy S22 on Android 16
+
+- Browser and version: Brave v1.100.58
+
 - Test A, seconds from press to alert:
 - Test A, tapping opens "Block: Morning" (yes / no):
 - Test A, cold start tried (yes / no):
