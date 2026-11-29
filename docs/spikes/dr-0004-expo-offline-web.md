@@ -4,10 +4,11 @@ Question: does one screen of the Expo web build, with a service worker, still lo
 
 ## Setup
 
-Run these from the repository root. When you are done, run `git switch main` to go back.
+Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0004`.
 
 ```
-git switch spike/dr-0004-expo-offline-web
+git worktree add ../spike-dr-0004 spike/dr-0004-expo-offline-web
+cd ../spike-dr-0004
 cd spikes/expo-offline-web
 npm ci
 npm run serve-web

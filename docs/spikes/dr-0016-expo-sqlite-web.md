@@ -4,10 +4,11 @@ Question: in the Expo web build, is a task saved with expo-sqlite still listed a
 
 ## Setup
 
-Run these from the repository root. When you are done, run `git switch main` to go back.
+Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0016`.
 
 ```
-git switch spike/dr-0016-expo-sqlite-web
+git worktree add ../spike-dr-0016 spike/dr-0016-expo-sqlite-web
+cd ../spike-dr-0016
 cd spikes/expo-sqlite-web
 npm ci
 npm run spike

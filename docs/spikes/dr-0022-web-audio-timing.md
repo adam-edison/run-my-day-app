@@ -12,10 +12,11 @@ Questions:
 
 ## Setup
 
-Run these from the repository root. When you are done, run `git switch main` to go back.
+Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0022`.
 
 ```
-git switch spike/dr-0022-web-audio-timing
+git worktree add ../spike-dr-0022 spike/dr-0022-web-audio-timing
+cd ../spike-dr-0022
 cd spikes/web-audio-timing
 npm ci
 npm run web

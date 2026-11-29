@@ -8,12 +8,13 @@ Question: do server-sent events reach a second device through Tailscale Serve on
 
 ## Setup
 
-Run these from the repository root. When you are done, run `git switch main` to go back.
+Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0025`.
 
 On the server machine:
 
 ```
-git switch spike/dr-0025-sse-tailscale
+git worktree add ../spike-dr-0025 spike/dr-0025-sse-tailscale
+cd ../spike-dr-0025
 cd spikes/sse-tailscale
 npm ci
 npm start

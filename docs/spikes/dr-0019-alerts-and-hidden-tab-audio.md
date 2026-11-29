@@ -12,12 +12,13 @@ Questions:
 
 ## Setup
 
-Run these from the repository root. When you are done, run `git switch main` to go back.
+Run these from the repository root. They open the spike branch in its own folder next to the repository, so this sheet on main stays open. When you are done, go back to the repository root and run `git worktree remove ../spike-dr-0019`.
 
 You need Node and npm, Expo Go from the Play Store on an Android phone on the same network as the computer, and Chrome.
 
 ```
-git switch spike/dr-0019-alerts-and-hidden-tab-audio
+git worktree add ../spike-dr-0019 spike/dr-0019-alerts-and-hidden-tab-audio
+cd ../spike-dr-0019
 cd spikes/alerts-and-hidden-tab-audio
 npm ci
 ```
