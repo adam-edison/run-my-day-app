@@ -1,7 +1,8 @@
 # DR-0016: expo-sqlite for Offline Storage
 
-**Status:** Proposed  
-**Date:** 2026-11-27
+**Status:** Accepted  
+**Date:** 2026-11-27  
+**Spike:** passed on 2026-11-29, tag `spike/dr-0016-tested`
 
 ## Context
 

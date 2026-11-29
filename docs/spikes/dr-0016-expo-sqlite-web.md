@@ -40,11 +40,11 @@ npm run spike
 
 ## Result
 
-- Date:
-- Browser and version:
-- Step 2, task listed (yes / no):
-- Step 3, task listed after reload (yes / no):
-- Step 6, page loads offline with the task listed (yes / no):
-- Step 7, both tasks listed (yes / no / skipped):
-- Pass or fail:
-- Notes:
+- Date: 2026-11-29
+- Browser and version: Brave 1.100.58
+- Step 2, task listed (yes / no): yes
+- Step 3, task listed after reload (yes / no): yes
+- Step 6, page loads offline with the task listed (yes / no): yes
+- Step 7, both tasks listed (yes / no / skipped): yes
+- Pass or fail: pass
+- Notes: The first build showed a blank screen, because `openDatabaseSync()` ran before the SQLite web worker had loaded. After the change to `openDatabaseAsync()`, every step passed.
