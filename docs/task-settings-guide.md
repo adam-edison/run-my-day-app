@@ -6,14 +6,14 @@ This guide explains each task setting with examples, and how settings combine. E
 
 A recurring task is one task. Each time you complete it, its due date moves forward. A skip means "not now" and leaves the due date where it is. A missed recurring task stays overdue until you complete it or move its due date.
 
-### Pattern kinds
+### Repeat rule or repeat dates
 
-| Pattern kind | Example | Good for |
+| Kind | Example | Good for |
 | --- | --- | --- |
-| Every N days, weeks, months, or years | weekly on Monday, Wednesday, and Friday; monthly on the 1st | most repeating work |
-| Specific dates | March 3, April 19, June 2 | dates with no pattern |
+| Repeat rule: every N days, weeks, months, or years | weekly on Monday, Wednesday, and Friday; monthly on the 1st | most repeating work |
+| Repeat dates: a list of dates | March 3, April 19, June 2 | dates that follow no rule |
 
-Presets such as daily, weekly, monthly, yearly, and every weekday are shortcuts for the first kind.
+Presets such as daily, weekly, monthly, yearly, and every weekday are shortcuts for a repeat rule.
 
 Rotations belong to progression levels, not to tasks.
 

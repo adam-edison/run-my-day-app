@@ -317,10 +317,10 @@ A recurring task is one task with a due date that moves forward each time you co
 
 A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
-A repeat has one pattern kind:
+A repeat has either a repeat rule or repeat dates:
 
-- **Every N days, weeks, months, or years**, repeating by due date or by completion date.
-- **Specific dates**, repeating by due date.
+- **Repeat rule:** every N days, weeks, months, or years, repeating by due date or by completion date.
+- **Repeat dates:** a list of dates, repeating by due date.
 
 A repeat by due date sets the next due date from the old due date. A repeat by completion date sets it from when you finished.
 

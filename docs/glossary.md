@@ -161,7 +161,7 @@ Example: The calendar with the "Morning" and "Workout" events is a blocks calend
 
 By completion date is a repeat setting under which the next due date is set from the moment you completed the task.
 
-- It applies only to the every N days, weeks, months, or years pattern kind.
+- It applies only to a repeat rule.
 
 Example: "Water plants" repeats every 7 days by completion date and is due Monday the 1st. You complete it on Thursday the 4th, so the next due date is Thursday the 11th.
 
@@ -765,9 +765,9 @@ Example: At 13:40 during the Work block you set a reminder "Call the pharmacy" f
 
 A repeat is the setting on a recurring task that sets its next due date.
 
-- A repeat has one pattern kind:
-  - every N days, weeks, months, or years, which repeats by due date or by completion date
-  - specific dates, which repeats by due date
+- A repeat has either a repeat rule or repeat dates:
+  - A repeat rule is every N days, weeks, months, or years. It repeats by due date or by completion date.
+  - Repeat dates are a list of dates. They repeat by due date.
 - A repeat ends never, on a date, or after a number of repeats.
 
 Example: "Rent on the 1st" repeats monthly by due date.
