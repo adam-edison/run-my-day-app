@@ -337,11 +337,11 @@ Run My Day ships these statuses:
 | --- | --- |
 | backlog | Ideas, Future |
 | ready | Ready |
-| started | Started, Waiting |
+| started | Started |
 | complete | Complete |
 | canceled | Canceled, Duplicate |
 
-Waiting means waiting on someone else. Its due date is the follow-up date. A Waiting task plays like any other task when it is due. A new task is ready. You move a task to backlog, or create it as backlog, when you don't plan to do it soon or it has no due date yet.
+A new task is ready. You move a task to backlog, or create it as backlog, when you don't plan to do it soon or it has no due date yet.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
 

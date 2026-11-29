@@ -118,7 +118,7 @@ Example: With the day starting at 4:00, a task due Thursday with no due time is 
 
 ### Due date
 
-A due date is the date by which a task is to be done. A due date is optional. A due date without a due time lasts until your day ends. A task with a due date plays as a routine entry when its due date is today or earlier. A skip leaves the due date unchanged. For a task with the Waiting status, the due date is the follow-up date.
+A due date is the date by which a task is to be done. A due date is optional. A due date without a due time lasts until your day ends. A task with a due date plays as a routine entry when its due date is today or earlier. A skip leaves the due date unchanged.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
@@ -472,7 +472,7 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 ### Status
 
-A status is a task's state. A task has one status. Each status belongs to one status type. You can add and rename statuses inside each status type. Run My Day ships these statuses: Ideas, Future, Ready, Started, Waiting, Complete, Canceled, and Duplicate. A new task has the Ready status. Waiting means waiting on someone else, and its due date is the follow-up date.
+A status is a task's state. A task has one status. Each status belongs to one status type. You can add and rename statuses inside each status type. Run My Day ships these statuses: Ideas, Future, Ready, Started, Complete, Canceled, and Duplicate. A new task has the Ready status.
 
 Example: [No status example with a product example task appears in the product docs.]
 
@@ -480,7 +480,7 @@ Example: [No status example with a product example task appears in the product d
 
 A status type is one of five fixed groups of statuses: backlog, ready, started, complete, and canceled. Domain rules read only the status type. A task in the backlog or canceled status type cannot run. A task in the backlog status type is never checked for being unscheduled.
 
-Example: The statuses Started and Waiting belong to the started status type.
+Example: The statuses Ideas and Future belong to the backlog status type.
 
 ### Step
 
