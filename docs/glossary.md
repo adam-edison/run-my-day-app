@@ -942,15 +942,6 @@ A status is a task's state.
 
 Example: You set "Fix sink" to Started when you start on it.
 
-### Still due
-
-Still due is the default if missed choice.
-
-- With it, a missed task stays due until you complete it once.
-- That completion moves the due date to the next occurrence after today.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
-
 ### Step
 
 A step is a small unit of work inside a task or a session.
@@ -989,6 +980,15 @@ Step start is the announcement that plays when a step starts.
 - Its variables are step name, estimate, task name, loop number, and loop total.
 
 Example: At 07:00, "Shower, 10 minutes" plays.
+
+### Still due
+
+Still due is the default if missed choice.
+
+- With it, a missed task stays due until you complete it once.
+- That completion moves the due date to the next occurrence after today.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
 
 ### Streak
 
