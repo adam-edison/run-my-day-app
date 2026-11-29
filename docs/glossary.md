@@ -736,7 +736,11 @@ A recurring task is one task with a repeat.
 
 - Its due date moves forward each time you complete it.
 - A missed recurring task stays overdue until you complete it or move its due date.
-- When a recurring task completes, its steps are reset to not done for the next due date.
+- When a recurring task completes:
+  1. It gets the Done status, and history records the change.
+  2. It gets the Todo status, and history records the change.
+  3. Its due date moves to the next due date.
+  4. Its steps are reset to not done.
 
 Example: "Water plants" repeats Monday, Wednesday, and Friday.
 
@@ -985,11 +989,12 @@ A task is a unit of work that holds an ordered list of steps, with at least one 
   - comments
 - A task can have a due date and a repeat.
 - A task completes once every step is done or skipped and at least one step is done.
+- A completed task gets the Done status, and history records the change.
 - A task whose every step was skipped counts as skipped.
 - A task keeps its completed steps when a run stops partway.
 - A task cannot run when any of these is true:
   - Its status is Inbox, Backlog, or Canceled.
-  - It is complete.
+  - Its status is Done.
   - It has an unlock condition that is not met.
   - It has an earlier task in its project that is not complete.
 - A task has no subtasks and no start date.

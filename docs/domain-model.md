@@ -643,7 +643,7 @@ Pack gym bag, estimate 5 min, wait for done
 
 #### How a task ends
 
-A step ends as done or skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A task whose every step was skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as done or skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task whose every step was skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
 ```text
 Clean kitchen
@@ -658,7 +658,7 @@ Clean kitchen
   [-] Floor      skipped  -> no step done -> task skipped
 ```
 
-A task keeps its completed steps when a run stops partway, and its next run starts at its first step that is not complete. A partly done task counts only its incomplete steps toward a block's room. When a recurring task completes, its steps are reset to not done for the next due date.
+A task keeps its completed steps when a run stops partway, and its next run starts at its first step that is not complete. A partly done task counts only its incomplete steps toward a block's room. When a recurring task completes, it first gets the Done status, and history records the change. Then it gets the Todo status, and history records that change too. Its due date moves to the next due date, and its steps are reset to not done.
 
 ```text
 Clean kitchen (estimate 25 min)
