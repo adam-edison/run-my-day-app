@@ -1,6 +1,6 @@
 # DR-0043: Knip for Unused Files, Exports, and Dependencies
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -13,11 +13,12 @@ Knip finds unused dependencies, exports, and files. Knip has over 200 plugins. T
 
 Knip's latest version, 6.49.0, was published on npm on 2026-11-27.
 
-Example: the core package exports a `formatStreak` helper that no file imports anymore. Knip reports the unused export.
+Example: the core package exports a `formatBlockDuration` helper that no file imports anymore. Knip reports the unused export.
 
 ## Decision
 
 * Knip finds unused files, exports, and dependencies in every package of the monorepo.
+* TypeScript's `noUnusedLocals` setting is turned on in every package. It reports unused variables and imports inside a file.
 
 ## Alternatives Considered
 
@@ -25,7 +26,7 @@ ts-prune and depcheck, rejected:
 
 * Each covers only part of the work.
 
-TypeScript's `noUnusedLocals`, rejected:
+TypeScript's `noUnusedLocals` in place of Knip, rejected:
 
 * It reports unused local variables.
 * It finds unused code inside one file only.
