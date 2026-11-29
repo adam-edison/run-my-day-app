@@ -12,7 +12,10 @@ Questions:
 
 ## Setup
 
+Run these from the repository root. When you are done, run `git switch main` to go back.
+
 ```
+git switch spike/dr-0022-web-audio-timing
 cd spikes/web-audio-timing
 npm ci
 npm run web
