@@ -1,34 +1,32 @@
-# DR-0040: @fastify/rate-limit with the In-Memory Store
+# DR-0040: express-rate-limit with the In-Memory Store
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
 
-The server runs on Fastify 5.
+The server runs on Express 5, as recorded in DR-0035.
 
-@fastify/rate-limit facts:
+express-rate-limit facts:
 
-* The npm latest version is 11.3.0.
-* It is the official Fastify plugin for route rate limits.
-* Plugin version 10 and later supports Fastify 5.
-* Clients over the limit get a 429 response.
-* The default store is in memory. Each server instance counts requests on its own.
-* More than one instance needs a shared Redis store through ioredis.
+* It is rate-limiting middleware for Express.
+* It limits repeated requests to public APIs and endpoints such as password reset.
+* It has a built-in memory store. Each server instance counts requests on its own.
+* It supports external data stores for more than one instance.
 
 Example: a script floods the sync endpoint with outbox uploads. The server must limit the flood.
 
 ## Decision
 
-* The server uses @fastify/rate-limit.
+* The server uses express-rate-limit.
 * The server uses the in-memory store while one server instance runs.
-* Redis is added when a second server instance is added.
+* An external store is added when a second server instance is added.
 
 Example: a script floods the sync endpoint with outbox uploads. After the limit, the server answers each request with a 429 response.
 
 ## Alternatives Considered
 
-Rate limits at a proxy or host, not chosen:
+Rate limits at a proxy or host, rejected:
 
 * Tailscale Funnel has bandwidth limits that cannot be configured. Its docs do not describe request rate limits.
 * nginx limits the request rate per key, such as the client IP address, with a built-in module.
@@ -37,18 +35,14 @@ Rate limits at a proxy or host, not chosen:
 
 ## Rationale
 
-* Plugin version 11 matches Fastify 5.
-* One server instance needs no shared store. The plugin's README states that an external store is needed when the app runs on multiple servers.
+* express-rate-limit is middleware for Express, the server's framework.
+* One server instance needs no shared store.
+* Limits in the app work the same in local hosting, self-hosting, and the hosted version. Tailscale Funnel's docs describe no request rate limits.
 
 ## Consequences
 
 * With the in-memory store, each server instance counts requests on its own.
-* A second server instance needs Redis through ioredis.
-
-## Open Questions
-
-1. Do you want to consider rate limits at a proxy or host as well as, or in place of, the plugin? Example: a self-hoster puts nginx in front of the server and limits each IP address to 10 requests per second.
-
+* A second server instance needs an external store.
 ## Sources
 
 ### [Tailscale Funnel](https://tailscale.com/kb/1223/funnel)
@@ -79,15 +73,13 @@ Retrieved 2026-11-28.
 - Fact: Cloudflare rate limiting rules match requests by an expression.
   > "Rate limiting rules allow you to define rate limits for requests matching an expression"
 
-### [fastify/fastify-rate-limit on GitHub](https://github.com/fastify/fastify-rate-limit)
+### [express-rate-limit on GitHub](https://github.com/express-rate-limit/express-rate-limit)
 
-Retrieved 2026-11-27.
+Retrieved 2026-11-28.
 
-- Fact: The plugin is a rate limiter for routes.
-  > "A low overhead rate limiter for your routes."
-- Fact: The default store is in memory.
-  > "by default, this plugin uses an in-memory store."
-- Fact: An app on multiple servers needs an external store.
-  > "if an application runs on multiple servers, an external store will be needed"
-- Fact: Plugin version 10 and later supports Fastify 5.
-  > "`>=10.x` | `^5.x`"
+- Fact: It is rate-limiting middleware for Express.
+  > "Basic rate-limiting middleware for Express."
+- Fact: It limits repeated requests to public APIs and endpoints such as password reset.
+  > "Use to limit repeated requests to public APIs and/or endpoints such as password reset."
+- Fact: It has a built-in memory store and supports external stores.
+  > "The rate limiter comes with a built-in memory store, and supports a variety of external data stores."
