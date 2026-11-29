@@ -445,7 +445,7 @@ L3  sets/reps   <- goal         L3  4x a week   <- still active
                                 L4  sets/reps   <- goal still points here
 ```
 
-A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room.
+A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to progressions. A habit move up happens as soon as its move-up conditions pass.
 
 When a progression's session is about to start, you can choose a lower level for that one run, such as level 2 instead of level 5. Only levels below the active level can be chosen. Run My Day then lists the chosen level's sessions, and you pick the one to run, such as "Wall push-ups". The choice changes only that run. A lower-level run records its metrics like any other run. Move-up and move-down conditions are metric conditions, so each condition counts the run only if the run's metrics meet it. The active level stays the same, and the next run uses the active level again. The active level's rotation stays on the same slot, so the session that was due plays at the next run.
 

@@ -551,6 +551,7 @@ Move-up conditions are conditions on a level that move a progression or habit up
 
 - The top level has no move-up conditions.
 - A progression move up does not happen while the new level does not fit in the blocks that run it.
+- A habit move up happens as soon as its move-up conditions pass.
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
