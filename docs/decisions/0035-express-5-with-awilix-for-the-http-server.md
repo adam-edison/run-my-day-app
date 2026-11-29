@@ -39,7 +39,7 @@ Example: a request to tick off the "Stretch" step arrives. Middleware creates a 
 * Body-parsing middleware is registered only on routes outside oRPC.
 * awilix builds every service.
 * Config, the connection pool, and the Google client are singletons.
-* Each request gets an awilix scope. The scope holds the signed-in user and the request's database transaction.
+* Each request gets an awilix scope. The scope has the signed-in user and the request's database transaction.
 * Repositories and services that use the transaction are scoped to the request.
 * Tests replace repositories with fakes by registering them on the same container.
 
@@ -100,7 +100,7 @@ Retrieved 2026-11-28.
   > "Extremely powerful, performant, & battle-tested **Dependency Injection** (DI) container for JavaScript/Node, written in TypeScript"
 - Fact: A scoped registration is reused within one scope.
   > "`Lifetime.SCOPED`: The registration is scoped to the container - that means that the resolved value will be reused when resolved from the same scope (or a child scope)."
-- Fact: The docs show one scope per request, holding the current user.
+- Fact: The docs show one scope per request, with the current user.
   > "req.scope = container.createScope()"
   > "currentUser: asValue(req.user),"
 - Fact: Singletons are always reused.

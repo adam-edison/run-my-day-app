@@ -23,7 +23,7 @@ Failed outbox entries:
 * When the server cannot apply an entry because of a bug, the device stops sending at that entry. The device keeps that entry and every later entry in its outbox, in order.
 * The device keeps working as it does offline.
 * When the device's app version is no longer supported, the server answers "update required." The device keeps its outbox and asks the user to update the app.
-* The server records each blocked device and the error. The record holds no outbox entries.
+* The server records each blocked device and the error. The record has no outbox entries.
 * The server emails the operator about each blocked device.
 * The app tells the user that the administrator has been emailed about a sync problem. It tells the user not to clear the app's data or the browser's storage.
 * When a new server version starts, the server tells each blocked device to retry: through SSE to an open app, and through a visible push notification to a closed app.
@@ -74,7 +74,7 @@ Whole-row last write wins, rejected:
 * When two devices edit the same field, only the edit the server receives last is kept.
 * While a device is blocked by a bug, its changes do not reach the server or the user's other devices.
 * Clearing the app's data on a blocked device loses its unsynced changes.
-* Replicache warns that errors that hold the queue "block synchronization and thus should be used carefully."
+* Replicache warns that errors that stop the queue "block synchronization and thus should be used carefully."
 
 ## Sources
 
@@ -84,7 +84,7 @@ Retrieved 2026-11-28.
 
 - Fact: Network and HTTP errors are retried with exponential backoff.
   > "Replicache will exponentially back off sending pushes in the case of both network level and HTTP level errors."
-- Fact: Errors that hold the queue block synchronization.
+- Fact: Errors that stop the queue block synchronization.
   > "Temporary errors block synchronization and thus should be used carefully."
 
 ### [Handling write validation errors | PowerSync](https://docs.powersync.com/handling-writes/handling-write-validation-errors)

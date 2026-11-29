@@ -27,8 +27,8 @@ OWASP facts:
 
 Main threats for Run My Day:
 
-* Stolen device with offline data. The expo-sqlite database holds the schedule. The session sits in expo-secure-store.
-* Stolen Google refresh token. The server holds a token that reads the user's calendar. A refresh token for a confidential client only works for the client it was issued to. A leaked token together with the Google client secret would still work.
+* Stolen device with offline data. The expo-sqlite database stores the schedule. The session sits in expo-secure-store.
+* Stolen Google refresh token. The server stores a token that reads the user's calendar. A refresh token for a confidential client only works for the client it was issued to. A leaked token together with the Google client secret would still work.
 * Sync endpoint abuse. Someone floods or replays outbox uploads. Rate limiting and per-user checks address this.
 * Webhook spoofing. Someone posts fake notifications to the Google push address. Google sends a channel token with each notification. The server can check the token. A fake notification only causes an extra incremental sync.
 * XSS (cross-site scripting) in the web build. An injected script could act as the signed-in user. A Content Security Policy and React's escaping reduce this.
@@ -57,7 +57,7 @@ Device data:
 
 * The SQLite database has no app-level encryption on phones or on web.
 * The device's built-in disk encryption protects the file.
-* App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app holds the key.
+* App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app has the key.
 
 Example: the change that adds the Google push address adds a "fake push notification" row to the threat model. The row records that the server checks the channel token.
 

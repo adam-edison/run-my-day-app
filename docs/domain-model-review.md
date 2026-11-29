@@ -18,7 +18,7 @@ Kinds:
 ## 1. How steps advance and when a task completes
 
 - [ ] **OPEN: seasonal tasks.** The user stated this case. "Wipe condensation off the windows" repeats daily, but only from October through March. From April through September the task should not appear at all. The task must show what its condition is, and you must be able to set it. DM's unlock conditions are only "another task completed" and "a metric condition". The task start date was removed, so DM has no date-based condition. To decide: how a task can be active only in part of each year, and how it moves between hidden and active, for example between a backlog status and Ready.
-- [ ] **OPEN: conditions on steps.** A step that runs only when a condition holds, so a task carries no unnecessary steps. DM has unlock conditions on tasks only.
+- [ ] **OPEN: conditions on steps.** A step that runs only when a condition is met, so a task carries no unnecessary steps. DM has unlock conditions on tasks only.
 
 
 
@@ -66,7 +66,7 @@ Kinds:
 
 - [ ] **MISSING: editing and deleting runs.** KIV-162.10 #2–4: editing a Time spent value changes the source run, and a run can be deleted.
 - [ ] **MISSING: automatic metrics.** KIV-162.7 #1–3: Time spent and Completions per task, step, or routine, computed from history.
-- [ ] **MISSING: what a step record holds.** KIV-164 #1: planned length, real length, and done or skipped.
+- [ ] **MISSING: what a step record has.** KIV-164 #1: planned length, real length, and done or skipped.
 - [ ] **MISSING: a task done by hand with no recorded start.** F1358: drawn with its estimate, ending at its done time.
 - [ ] **MISSING: spacing between steps.** KIV-167 #1–3: a routine can require a minimum and maximum time between two steps. Saving refuses a routine that breaks it. The run does not check it.
 

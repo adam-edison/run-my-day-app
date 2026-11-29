@@ -71,7 +71,7 @@ Hand-written patterns on Temporal plain dates only, rejected:
 ## Assumptions
 
 * `temporal-polyfill` works on Hermes when it receives only canonical identifiers. The device tests check this.
-* "Asia/Kolkata" failed in the bug report, although IANA treats it as canonical. Apple's list may hold "Asia/Calcutta" as the primary name. The device tests check this.
+* "Asia/Kolkata" failed in the bug report, although IANA treats it as canonical. Apple's list may have "Asia/Calcutta" as the primary name. The device tests check this.
 
 
 ## Sources

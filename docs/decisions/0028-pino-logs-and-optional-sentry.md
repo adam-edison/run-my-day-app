@@ -34,8 +34,8 @@ Sentry:
 Logging and redaction:
 
 * Pino redaction removes the authorization header, cookies, session tokens, Google access and refresh tokens, and passwords.
-* The log holds no task titles, step text, or calendar event titles.
-* Sentry reports follow the same rule. A report holds IDs, such as the task ID, and never titles or step text.
+* The log has no task titles, step text, or calendar event titles.
+* Sentry reports follow the same rule. A report has IDs, such as the task ID, and never titles or step text.
 
 Log levels:
 

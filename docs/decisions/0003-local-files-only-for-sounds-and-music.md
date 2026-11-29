@@ -23,7 +23,7 @@ Run My Day suggests sync and download apps for getting files to and from Google 
 
 ## Rationale
 
-- **Security and liability:** Run My Day never holds access to a user's cloud storage, and never hosts or streams content it does not own.
+- **Security and liability:** Run My Day never has access to a user's cloud storage, and never hosts or streams content it does not own.
 - **No CASA assessment:** No restricted Google scopes are needed.
 - **Timing accuracy:** Local playback does not wait on a network.
 

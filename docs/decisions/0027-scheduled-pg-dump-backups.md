@@ -7,13 +7,13 @@
 
 The self-hosted Postgres database must be backed up, and a restore must be tested.
 
-Postgres on the server holds all data, including history older than 90 days. Devices do not keep that history.
+Postgres on the server stores all data, including history older than 90 days. Devices do not keep that history.
 
 Postgres runs in a Docker Compose container.
 
 The PostgreSQL docs state that databases should be backed up regularly. The docs describe three approaches: SQL dump, file-level backup, and continuous archiving.
 
-Example: on a self-hosted Mac mini, a dump runs at 17:00. The disk fails at 17:40. The edits from those 40 minutes that no device still holds are lost.
+Example: on a self-hosted Mac mini, a dump runs at 17:00. The disk fails at 17:40. The edits from those 40 minutes that no device still has are lost.
 
 ## Decision
 

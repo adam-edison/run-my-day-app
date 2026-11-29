@@ -14,7 +14,7 @@ Challenges:
 Tools:
 
 * GitHub Issues and a GitHub Project board order the work.
-* OpenSpec holds the feature specs and the changes to them.
+* OpenSpec has the feature specs and the changes to them.
 
 ## Decision
 
@@ -26,9 +26,9 @@ Board:
 
 Requirements:
 
-* The parent issue holds a general description of the feature's requirements.
+* The parent issue has a general description of the feature's requirements.
 * The OpenSpec change's proposal fleshes out those requirements and lists the parent issue as its source.
-* After the proposal is reviewed, the parent issue's description is not edited. The OpenSpec change, and then the feature spec, hold the current requirements.
+* After the proposal is reviewed, the parent issue's description is not edited. The OpenSpec change, and then the feature spec, have the current requirements.
 
 OpenSpec changes:
 

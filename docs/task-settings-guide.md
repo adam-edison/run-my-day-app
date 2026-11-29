@@ -59,7 +59,7 @@ A repeat ends never, on a date, or after a number of repeats.
 
 ## Progression level schedules
 
-A progression level holds sessions, not tasks. A session has steps like a task, but no repeat of its own. A level's schedule is a rotation: an ordered list of slots, where each slot plays one of the level's sessions or is a rest day.
+A progression level has sessions, not tasks. A session has steps like a task, but no repeat of its own. A level's schedule is a rotation: an ordered list of slots, where each slot plays one of the level's sessions or is a rest day.
 
 Example: a 14-day rotation of standing postures with 2 rest days.
 

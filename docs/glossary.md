@@ -53,7 +53,7 @@ Example: A Dentist appointment from 09:30 to 09:45 inside the Workout block from
 
 An appointments calendar is a connected calendar whose events are appointments.
 
-Example: The calendar that holds the Dentist event is an appointments calendar.
+Example: The calendar with the Dentist event is an appointments calendar.
 
 ### Automatic
 
@@ -94,15 +94,15 @@ Example: In the Laundry task, "Dry, 90 min" is a background step between Load dr
 
 A block is a named period of your day that starts when a block event with the block's title begins.
 
-- A block holds an ordered list of routines and task views.
-- A block never holds a task directly.
+- A block has an ordered list of routines and task views.
+- A block never has a task directly in its list.
 - A block's start and end times are the start and end times of its block event as last read.
 - A block ends when its time is up, or when its list has nothing left to run in the foreground, whichever comes first.
 - A block that ended early starts again whenever its list has something to run before its block event ends.
 - A block can repeat its list until the block ends.
 - History records each run of a block.
 
-Example: The Morning block runs from 07:00 to 07:30 and holds the Morning routine.
+Example: The Morning block runs from 07:00 to 07:30 and has the Morning routine in its list.
 
 ### Block end
 
@@ -154,7 +154,7 @@ A blocks calendar is a connected calendar whose events are block events.
 
 - Run My Day works without a blocks calendar.
 
-Example: The calendar that holds the "Morning" and "Workout" events is a blocks calendar.
+Example: The calendar with the "Morning" and "Workout" events is a blocks calendar.
 
 ### By completion date
 
@@ -195,7 +195,7 @@ Example: [No category example appears in the product docs.]
 
 A comment is a dated log entry on a task.
 
-- Each comment can hold images.
+- Each comment can have images.
 
 Example: [No comment example appears in the product docs.]
 
@@ -596,9 +596,9 @@ Example: In the Laundry task, Load washer is a normal step.
 
 ### Notes
 
-Notes is one Markdown text on a task that holds the current facts.
+Notes is one Markdown text on a task with the current facts.
 
-- Notes can hold links, embedded images, and collapsible sections.
+- Notes can have links, embedded images, and collapsible sections.
 
 Example: [No notes example appears in the product docs.]
 
@@ -622,7 +622,7 @@ Example: [No on-demand run example appears in the product docs.]
 
 A one-time task is a task without a repeat.
 
-- A project holds only one-time tasks.
+- A project has only one-time tasks.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
@@ -769,7 +769,7 @@ Example: "Rent on the 1st" repeats monthly by due date.
 
 ### Rest day
 
-A rest day is a rotation slot that holds no session.
+A rest day is a rotation slot with no session.
 
 - A rest day passes when a day passes.
 - A progression routine entry is passed over on a rest day.
@@ -814,7 +814,7 @@ Example: In a 14-day rotation of standing postures, you are sick on day 3, so on
 
 A routine is an ordered list of routine entries that repeats.
 
-- A routine holds no steps of its own.
+- A routine has no steps of its own.
 - A routine inside a routine works as a section.
 - A routine can belong to many blocks and many routines.
 - A routine never contains itself, directly or through other routines.
@@ -825,7 +825,7 @@ A routine is an ordered list of routine entries that repeats.
   - complete, when its last entry ends
   - incomplete, when the run stops before then
 
-Example: The Morning routine holds Shower, Pack gym bag, and Vitamins.
+Example: The Morning routine has the entries Shower, Pack gym bag, and Vitamins.
 
 ### Routine complete
 
@@ -907,7 +907,7 @@ Example: You skip "Fix sink" on Monday, so its skip count is 1.
 
 A slot is one position in a rotation.
 
-- Each slot holds one of the level's sessions or is a rest day.
+- Each slot has one of the level's sessions or is a rest day.
 
 Example: Day 1 of the standing postures rotation is the Tree slot.
 
@@ -994,7 +994,7 @@ Example: "Water plants" is tagged Home/Garden/Watering.
 
 ### Task
 
-A task is a unit of work that holds an ordered list of steps, with at least one step.
+A task is a unit of work with an ordered list of steps, with at least one step.
 
 - A new task gets one step whose title is the task's title.
 - A task has:
@@ -1016,14 +1016,14 @@ A task is a unit of work that holds an ordered list of steps, with at least one 
   - It has an earlier task in its project that is not complete.
 - A task has no subtasks and no start date.
 
-Example: "Clean kitchen" holds the steps Dishes, Counters, and Floor.
+Example: "Clean kitchen" has the steps Dishes, Counters, and Floor.
 
 ### Task view
 
 A task view is a saved filter and sort over tasks.
 
 - A task view is the only way a task outside a routine reaches a block.
-- A block's list can hold the same task view in more than one position.
+- A block's list can have the same task view in more than one position.
 - Each run of a task view continues from the point where its previous run ended.
 - A task view can have a limit.
 - A run of a task view without a limit ends when its filter matches no more tasks that can run.

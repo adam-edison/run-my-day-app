@@ -23,7 +23,7 @@ Facts about how users receive this model:
 
 * Plausible, Home Assistant with Nabu Casa, and Immich offer open source, free self-hosting, and paid hosting together.
 * HashiCorp changed Terraform from an open-source license to the BSL in 2023, and the community forked it.
-* Users criticize projects that hold back features from the self-hosted version to push people to pay.
+* Users criticize projects that withhold features from the self-hosted version to push people to pay.
 * Immich promises no paywalled features and keeps its open-source license.
 
 Example: a user who wants no server runs Run My Day on its hosted version for a small monthly fee. A user with a Mac mini at home self-hosts it for free and gets every feature.
@@ -86,7 +86,7 @@ Retrieved 2026-11-28.
 
 - Fact: Plausible offers free self-hosting alongside paid hosting.
   > "Anyone can download our software, install it and run it independently."
-- Fact: Plausible holds back some features from self-hosting.
+- Fact: Plausible withholds some features from self-hosting.
   > "are not available to help support the project's long-term sustainability."
 
 ### [Actual Budget (Open Collective)](https://opencollective.com/actual)
@@ -129,5 +129,5 @@ Retrieved 2026-11-28.
 
 Retrieved 2026-11-28.
 
-- Fact: Users criticize projects that hold back features to push people to pay.
+- Fact: Users criticize projects that withhold features to push people to pay.
   > "removing features from Teams edition to incentivise people to go onto Enterprise edition"

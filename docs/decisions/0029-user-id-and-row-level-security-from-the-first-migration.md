@@ -18,7 +18,7 @@ Run My Day is offered as local hosting, self-hosting, and a paid hosted version.
 
 Row-level security (RLS) is a PostgreSQL feature. A policy on a table limits which rows a query can see or change.
 
-Example: the tasks table holds "Stretch hips" for one user. A query for another user's tasks must never return that row.
+Example: the tasks table has "Stretch hips" for one user. A query for another user's tasks must never return that row.
 
 ## Decision
 
@@ -36,7 +36,7 @@ Secrets and configuration:
 * The key is stored apart from the database and is never in a database dump.
 * When no encryption key exists at install, the install step generates a random key and writes it to the local environment file.
 * All configuration comes from environment variables, including the Google client ID, the Sentry DSN, and the backup check interval.
-* The public code holds no credentials.
+* The public code has no credentials.
 
 One code path:
 

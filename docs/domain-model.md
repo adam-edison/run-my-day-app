@@ -10,8 +10,8 @@ Each setting controls only its own behavior. No setting changes what another set
 flowchart LR
     Calendar["Blocks calendar<br/>(read-only)"] -->|title match| Block
     Appointments["Appointments calendar<br/>(read-only)"] -->|takes time out of| Block
-    Block -->|holds, in order| Routine
-    Block -->|holds, in order| TaskView["Task view"]
+    Block -->|has, in order| Routine
+    Block -->|has, in order| TaskView["Task view"]
     Routine -->|entry, in order| Task
     Routine -->|entry, in order| Progression
     Routine -->|entry, in order| Routine
@@ -129,7 +129,7 @@ An event on a blocks calendar that matches no block still reserves its time: not
 10:00  "Strech matches no block" -> nothing runs until 11:00
 ```
 
-A block holds an ordered list of routines and task views. A block never holds a task directly.
+A block has an ordered list of routines and task views. A block never has a task directly in its list.
 
 A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. Tasks not reached before the block ends stay due.
 
@@ -154,7 +154,7 @@ Morning block event 07:00-07:30, Tidy view picks tasks tagged "Home"
 07:22  you capture "Wipe mirror" tagged Home -> "Morning" -> Wipe mirror runs
 ```
 
-A block runs its list in order. The list can hold the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends.
+A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends.
 
 A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends at a step boundary, at whichever comes first: the time is up, or the next step's estimate does not fit in the time left. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
@@ -206,7 +206,7 @@ Errands view: limit 10 min
 7 min   next step C is 5 min, only 3 min left -> switch now, C runs in the view's next run
 ```
 
-When several views in a block would pick the same task, the task runs in whichever view run reaches it first. A completed task is not picked again by any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This holds across restarts of the block within the same event.
+When several views in a block would pick the same task, the task runs in whichever view run reaches it first. A completed task is not picked again by any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event.
 
 ```text
 Work block event 09:00-10:00, repeating: Email view (limit 1), Urgent view (limit 1)
@@ -238,7 +238,7 @@ run:  E1  P1  E2  E3   (Paperwork is passed over the second time)
 
 ### Routine
 
-A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine holds no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
+A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
 
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
@@ -301,7 +301,7 @@ A task view is a saved filter and sort over tasks. It is the only way a task out
 
 ### Task
 
-A task holds an ordered list of steps and always has at least one step. A new task gets one step whose title is the task's title. A task's estimate is the sum of its steps' estimates.
+A task has an ordered list of steps, with at least one step. A new task gets one step whose title is the task's title. A task's estimate is the sum of its steps' estimates.
 
 A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings.
 
@@ -357,7 +357,7 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
-A task has notes: one Markdown text that holds the current facts. Notes can hold links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can hold images.
+A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can have images.
 
 A task's skip count is the number of times you skipped it since you last completed it. Run My Day computes it from history. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
@@ -422,7 +422,7 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 ### Rotation
 
-A level's schedule is a rotation: an ordered list of slots, where each slot holds one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
+A level's schedule is a rotation: an ordered list of slots, where each slot has one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
 A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, every later slot shifts by a day, and history records the skip.
 

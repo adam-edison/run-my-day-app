@@ -17,7 +17,7 @@ A progression is a sequence of levels, such as "run 1 km, then 3 km, then 5 km".
 ## Principles
 
 - **You stay in control.** Run My Day is a deterministic system. It follows your rules and never makes decisions on its own.
-- **The calendar is the hub.** Your calendar holds your schedule. Run My Day reads it and never changes it.
+- **The calendar is the hub.** Your calendar has your schedule. Run My Day reads it and never changes it.
 - **AI works from the outside.** AI agents use Run My Day through an MCP server, with the same powers you have. No AI makes decisions inside the app.
 
 ## Audience
