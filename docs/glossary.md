@@ -699,7 +699,7 @@ A project is an ordered list of one-time tasks.
 - Every task in the project stays visible.
 - A project can have a start date. Its tasks stay hidden until that date.
 
-Example: [No project example appears in the product docs.]
+Example: The "Move house" project has the tasks Book movers, Pack kitchen, and Return keys, in that order. Pack kitchen runs only after Book movers is complete.
 
 ### Prompt
 
