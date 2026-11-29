@@ -4,9 +4,9 @@ Each entry defines one term used across the product docs. The first line is the 
 
 ### Achievement
 
-An achievement is a reached goal, or a level move up in a progression.
+An achievement is a reached goal, or a level move up in a progression or a habit.
 
-- A level move up is an achievement only the first time the progression reaches that level.
+- A level move up is an achievement only the first time the progression or habit reaches that level.
 - Each achievement has a trophy image.
 - An achievement shows:
   - the conditions that were met
@@ -212,7 +212,7 @@ Example: On "Fix sink", the Nov 3 comment says "Plumber says the valve is worn" 
 
 A condition is a check against your history of completions, metric values, and dates.
 
-- Unlock conditions, goals, and progression levels use conditions.
+- Unlock conditions, habits, goals, and progression levels use conditions.
 - A condition is stored on the item that it changes.
 - Conditions are never circular.
 - Deleting anything that an unmet condition points at is refused.
@@ -314,7 +314,7 @@ Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows
 
 A free entry is a metric value that you add directly, outside a step.
 
-- A free entry counts toward metric conditions the same as a value from a step.
+- A habit's metric values come from free entries and from steps.
 
 Example: You log 24 oz each time you finish a water bottle.
 
@@ -342,7 +342,7 @@ Example: At 07:18, "Free time until 08:00, then Work" plays.
 
 ### Goal
 
-A goal is something to reach once, and it is then done.
+A goal is a target that is reached once and is then done.
 
 - A goal completes the first time its conditions pass.
 - A deadline is optional.
@@ -350,7 +350,7 @@ A goal is something to reach once, and it is then done.
 - A reached goal becomes an achievement.
 - Run My Day ships built-in goals with fixed conditions.
 
-Example: A built-in goal is completing any task on each of 30 days in a row.
+Example: A built-in goal is a 30-day streak.
 
 ### Guidance
 
@@ -361,6 +361,31 @@ Guidance is how Run My Day guides you through your day.
 
 Example: At 07:00, "Shower, 10 minutes" plays as the Shower step starts.
 
+### Habit
+
+A habit tracks a metric for unplanned behavior, logged after the fact.
+
+- A habit's metric values come from free entries and from steps.
+- A habit creates no tasks.
+- A habit updates from metric values. You never tick off a habit directly.
+- A habit measures its target over a sliding window of N days, weeks, months, or years.
+- Each day passes or misses, based on the window that ends that day.
+- A habit shows:
+  - its current streak
+  - the percentage of passing days this week, this month, and this year
+- A habit can have levels and nudges.
+- A habit never finishes.
+- Archiving a habit stops tracking. Unarchiving it shows its full history again.
+
+Example: A water habit starts at 60 oz a day. A gym habit has the target "gym 3 times in any 7 days".
+
+### Habit level
+
+A habit level is a level of a habit.
+
+- Each habit level sets a higher target than the level below it.
+
+Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
 
 ### Halfway
 
@@ -433,16 +458,6 @@ An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
 
-### Keep condition
-
-A keep condition is a condition on the top level of a progression that shows what the top level asks of you.
-
-- A keep condition has the same form as a move-up condition.
-- A keep condition moves nothing when it passes.
-- Only the top level has a keep condition, in place of move-up conditions.
-
-Example: The water progression's top level, 100 oz, has the keep condition "100 oz or more each day".
-
 ### Learned estimate
 
 Learned estimate is a step setting.
@@ -465,21 +480,21 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and W
 
 ### Level
 
-A level is one stage in the ordered list of levels of a progression.
+A level is one stage in the ordered list of levels of a progression or a habit.
 
-- A level's conditions say what the level asks of you.
-- Every level has sessions and one rotation for them.
 - Exactly one level is active at a time.
-- The active level is the level in effect now. Its rotation sets which session is due.
+- The active level is the level in effect now.
+  - Progression: the active level's rotation sets which session is due.
+  - Habit: the active level's target is the target that each day must meet.
 - A level's number is its position in the order.
 - Goals and conditions point at a level itself, never at its number.
 - Each level can have move-up conditions and move-down conditions.
-- The top level can have a keep condition in place of move-up conditions.
 - Every level stays editable.
+- The two kinds of level are progression level and habit level.
 
-Example: The push-up progression's first level is 10 push-ups twice a week, with sessions on a rotation. A later level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
+Example: The water habit moves from its 60 oz level up to its 70 oz level when the 60 oz level's move-up conditions pass.
 
-Example: The water progression's 60 oz level has the session "Log Water Intake", with one step that logs the metric oz with a prompt. It moves to its 70 oz level when "60 oz or more on each of 7 days in a row" passes.
+Example: The push-up progression's active level is L5, so L5's rotation sets today's session. The water habit's active level is 70 oz, so today passes at 70 oz.
 
 ### Limit
 
@@ -530,7 +545,7 @@ Example: The step "Push-ups" records the metric "push-ups".
 
 ### Move-down conditions
 
-Move-down conditions are conditions on a level that move a progression down one level when they pass.
+Move-down conditions are conditions on a level that move a progression or habit down one level when they pass.
 
 - Move-down conditions are optional.
 - The bottom level has no move-down conditions.
@@ -539,12 +554,13 @@ Example: The push-up progression moves from L3 to L2 on Nov 10.
 
 ### Move-up conditions
 
-Move-up conditions are conditions on a level that move a progression up to the next level when they pass.
+Move-up conditions are conditions on a level that move a progression or habit up to the next level when they pass.
 
 - The top level has no move-up conditions.
-- A move up does not happen while the new level does not fit in the blocks that run it.
+- A progression move up does not happen while the new level does not fit in the blocks that run it.
+- A habit move up happens as soon as its move-up conditions pass.
 
-Example: After 7 days in a row at or above 60 oz, the water progression moves to 70 oz.
+Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
 ### Nag
 
@@ -595,9 +611,9 @@ Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's i
 
 ### Nudge
 
-A nudge is an announcement during the day that compares your progress with the active level's move-up or keep condition.
+A nudge is an announcement during the day that compares your progress on a habit with its target.
 
-- Each progression has a nudge frequency setting, which can be never.
+- Each habit has a nudge frequency setting, which can be never.
 
 Example: "30 of 60 oz, and it's 3 pm".
 
@@ -669,13 +685,16 @@ A progression is an ordered list of levels.
 - A progression routine entry plays the active level's session due that day.
 - A progression routine entry is passed over on a rest day.
 - Before a progression's session starts, you can choose a lower level for that one run.
-- A progression can have nudges.
-- A progression never finishes.
-- Archiving a progression stops it. Unarchiving it shows its full history again.
 
 Example: Push-ups is a progression with L5 as its active level.
 
-Example: Water is a progression with the session "Log Water Intake". Its active level is 70 oz.
+### Progression level
+
+A progression level is a level of a progression.
+
+- Each progression level is a whole training plan: a set of sessions and one rotation for them.
+
+Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
 ### Project
 
@@ -970,6 +989,15 @@ Still due is the default if missed choice.
 - That completion moves the due date to the next occurrence after today.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
+
+### Streak
+
+A habit's streak is the number of passing days in a row.
+
+- A level change never breaks a streak.
+- Any day the target is not met breaks the streak.
+
+Example: The water habit met its 60 oz target on each of the last 12 days, so its streak is 12.
 
 ### Tag
 

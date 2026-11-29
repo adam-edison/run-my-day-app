@@ -10,7 +10,7 @@ Run My Day is an audio-guided assistant that runs your whole day from your calen
 
 ## Scope
 
-Run My Day manages your tasks, projects, routines, progressions, goals, and achievements.
+Run My Day manages your tasks, projects, routines, habits, goals, achievements, and progressions.
 
 A progression is a sequence of levels, such as "run 1 km, then 3 km, then 5 km". The move-up and move-down conditions you define move you up or down a level automatically. The current level sets what the day asks of you.
 

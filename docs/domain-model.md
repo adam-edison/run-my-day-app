@@ -26,9 +26,9 @@ You can also run any routine, task, or session on demand, without the calendar.
 
 ```mermaid
 flowchart LR
-    Progression -->|one active at a time| Level
+    Progression -->|one active at a time| Level["Level<br/>(a full plan)"]
     Level -->|contains| Session
-    Level -->|schedules sessions by| Rotation
+    Level -->|schedules by| Rotation
     Session -->|ordered, at least one| Step
 ```
 
@@ -55,12 +55,13 @@ flowchart LR
     Task -->|dated log| Comment
 ```
 
-### Metrics
+### Metrics and habits
 
 ```mermaid
 flowchart LR
     Step -->|records| Metric
     FreeEntry["Free entry"] -->|records| Metric
+    Habit -->|measures| Metric
 ```
 
 ### What conditions drive
@@ -69,6 +70,7 @@ flowchart LR
 flowchart LR
     Condition["Condition<br/>(checks history)"] -->|unlocks| Task
     Condition -->|moves level up / down| Progression
+    Condition -->|moves level up / down| Habit
     Condition -->|completes| Goal
 ```
 
@@ -78,6 +80,7 @@ flowchart LR
 flowchart LR
     Goal -->|reached| Achievement
     Progression -->|first move up to a level| Achievement
+    Habit -->|first move up to a level| Achievement
 ```
 
 ## Settled
@@ -390,7 +393,7 @@ History also records every edit to a definition, such as a change to a level, a 
 
 ### Condition
 
-A condition is a check against your history of completions, metric values, and dates. Unlock conditions, goals, and progression levels all use the same condition concept.
+A condition is a check against your history of completions, metric values, and dates. Unlock conditions, habits, goals, and progression levels all use the same condition concept.
 
 ### Unlock conditions
 
@@ -429,18 +432,7 @@ Deleting anything that an unmet condition points at is refused, such as a level 
 
 ### Progression
 
-A progression is an ordered list of levels. Exactly one level is active at a time. Every level has sessions and one rotation for them, which put sessions into your day. A level's conditions say what the level asks of you.
-
-- A push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another.
-- A water progression starts at a 60 oz level. Its session "Log Water Intake" has one step that logs the metric oz with a prompt. Its move-up condition is "60 oz or more on each of 7 days in a row". It moves to 70 oz, then 80 oz, then 100 oz, which is the top level.
-
-The top level has no move-up condition. It can have a keep condition instead: a condition with the same form as a move-up condition, which moves nothing and shows what the top level asks of you. For example, the water progression's 100 oz level has the keep condition "100 oz or more each day".
-
-A metric condition can count over a sliding window of N days, weeks, months, or years, such as "3 gym visits in any 7 days".
-
-A progression can have nudges: announcements during the day that compare your progress with the active level's move-up or keep condition, such as "30 of 60 oz, and it's 3 pm". Each progression has a nudge frequency setting, which can be never.
-
-A progression never finishes. Archiving a progression stops it. Unarchiving it shows its full history again, because Run My Day computes that history from the metric values.
+A progression is an ordered list of levels. Each level is a whole training plan: a set of sessions and one rotation for them. For example, a push-up progression starts at 10 push-ups twice a week. It moves to four times a week, then to changing sets and reps, then to a two-week rotation of push-up types such as handstand push-ups one day and triangle push-ups another. Exactly one level is active at a time.
 
 ### Session
 
@@ -461,8 +453,6 @@ A rotation starts at its first slot on the day its level becomes active. A misse
 
 A progression runs as a routine entry or on demand. A routine runs from a block or on demand. An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot. An on-demand run of any other session leaves the rotation on the same slot. An on-demand run on a rest day leaves the rotation on the rest day, and the rest day passes when the day passes. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
-A slot can be set to run its session several times on its day. With this setting, every routine entry with the progression plays the session that day, and the slot passes when the day ends. For example, the Morning, Lunch, and Evening routines each have the water progression, and each one plays "Log Water Intake".
-
 Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
 
 A level's number is its position in the progression's order. Goals and conditions point at a level itself, never at its number. Adding or reordering levels renumbers them, and each goal and condition still points at the same level. The active level stays active when levels are added around it. A move up goes to the next level in the current order. Every level stays editable, including reached levels.
@@ -475,7 +465,7 @@ L3  sets/reps   <- goal         L3  4x a week   <- still active
                                 L4  sets/reps   <- goal still points here
 ```
 
-A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room.
+A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to progressions. A habit move up happens as soon as its move-up conditions pass.
 
 When a progression's session is about to start, you can choose a lower level for that one run, such as level 2 instead of level 5. Only levels below the active level can be chosen. Run My Day then lists the chosen level's sessions, and you pick the one to run, such as "Wall push-ups". The choice changes only that run. A lower-level run records its metrics like any other run. Move-up and move-down conditions are metric conditions, so each condition counts the run only if the run's metrics meet it. The active level stays the same, and the next run uses the active level again. The active level's rotation stays on the same slot, so the session that was due plays at the next run.
 
@@ -949,13 +939,34 @@ step ends (3rd) -> "How many push-ups?" 7    -> 3 entries
 
 A step records its metrics however it ends: when you confirm done, or when its time runs out without "wait for done". The next step starts only after every metric of the step is recorded. A prompt is answered with its value only.
 
+### Habit
+
+A habit tracks a metric for unplanned behavior, logged after the fact. You log it when it happens, such as logging 24 oz each time you finish a water bottle. A habit's metric values come from free entries and from steps. A habit creates no tasks. A habit updates automatically from metric values. You never tick off a habit directly.
+
+A habit can have nudges: announcements during the day that compare your progress with its target, such as "30 of 60 oz, and it's 3 pm". Each habit has a nudge frequency setting, which can be never.
+
+A habit can have levels. Each level sets a higher target, and conditions move the habit up or down automatically. For example, a water habit starts at 60 oz a day. After 7 days in a row at or above the target, it moves to 70 oz, then 80 oz, then 100 oz, which is the top level. Habit levels follow the same rules as progression levels: move-down conditions are optional, the top level has no move-up conditions, and the bottom level has no move-down conditions. A habit level's number is its position. Goals and conditions point at a habit level itself, never at its number.
+
+A habit measures its target over a sliding window of N days, weeks, months, or years. For example, "gym 3 times in any 7 days".
+
+Each day passes or misses, based on the window that ends that day. The streak is the number of passing days in a row. The percentages are the share of passing days.
+
+A habit shows:
+
+- its current streak
+- the percentage of successful days this week, this month, and this year
+
+A level change never breaks a streak. Any day the target is not met breaks the streak.
+
+A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows its full history again, because Run My Day computes that history from the metric values.
+
 ### Goal
 
 A goal is reached once and is then done. It completes the first time its conditions pass. A deadline is optional. A goal with a deadline shows its pace: ahead, on track, or behind.
 
 ### Achievement
 
-An achievement is a reached goal or a level move up in a progression. A goal becomes an achievement when its conditions pass. A move up becomes an achievement only the first time it reaches that level.
+An achievement is a reached goal or a level move up in a progression or a habit. A goal becomes an achievement when its conditions pass. A move up becomes an achievement only the first time it reaches that level.
 
 ```text
 Nov 1   L2 -> L3   achievement "Reached L3"
@@ -965,7 +976,7 @@ Nov 20  L2 -> L3   no new achievement; history records the move
 
 Each achievement has a trophy image. An achievement shows the conditions that were met, the history records that met them, and the level or goal as it was when reached.
 
-Run My Day ships built-in goals with fixed conditions, such as completing any task on each of 30 days in a row. A reached built-in goal becomes an achievement in the same way as your own goals.
+Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. A reached built-in goal becomes an achievement in the same way as your own goals.
 
 ### Guidance
 

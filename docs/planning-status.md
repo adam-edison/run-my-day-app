@@ -62,6 +62,6 @@ Remaining technology records:
 ## 5. After the MVP
 
 - [ ] **Sharing and browsing setups:** work out this feature in detail.
-  - People share their routines and progressions for other people to use.
-  - A browser lists shared routines and progressions.
-  - People copy a shared routine or progression into their own setup.
+  - People share their routines, progressions, and habits for other people to use.
+  - A browser lists shared routines, progressions, and habits.
+  - People copy a shared routine, progression, or habit into their own setup.
