@@ -964,18 +964,7 @@ A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows i
 
 ### Goal
 
-A goal has a condition. A goal completes the first time its condition passes, and it is then done. A deadline is optional. A deadline is the date by which the goal's condition should pass. A goal with a deadline shows its pace: ahead, on track, or behind.
-
-A goal's progress is measured by the kind of its condition:
-
-| Condition | Progress | Example |
-| --- | --- | --- |
-| a task completed N times | completions so far out of N | "Fix bike" done 1 of 3 times: 33% |
-| a metric amount | amount so far out of the amount needed | 40 of 100 km run: 40% |
-| N days in a row | the current run of days out of N | 4 of 7 days in a row at 60 oz: 57% |
-| a habit or progression at a level | levels moved up so far out of the levels needed | water habit 2 of 4 levels: 50% |
-
-Pace compares progress with the share of time used between the day the goal was created and its deadline. How the gap between the two sets ahead, on track, or behind is still open.
+A goal has a condition. A goal completes the first time its condition passes, and it is then done. A deadline is optional. A deadline is the date by which the goal's condition should pass. A goal with a deadline shows its deadline and the days left, such as "Push-ups at level 5: 29 days left".
 
 ### Achievement
 
