@@ -2,26 +2,12 @@
 
 Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is planning only: no code yet.
 
-## 1. Open decisions, in order
-
-Hosting and operations:
-
-
-CI/CD and release:
-
-
-Security:
-
-
-Remaining technology records:
-
+## 1. Open decisions
 
 - [ ] After every decision record is final, rewrite all records to one standard format, with the same sections in the same order and a predictable flow.
 
 ## 2. Domain model wrap-up (step 2 of planning)
 
-- [x] **Create `docs/glossary.md`:** every term, with a definition and an example. Definitions use only glossary terms.
-- **Shrinking `docs/domain-model.md` to the overview** happens as each OpenSpec change is archived: the passages its specs cover are deleted and replaced with links to the specs. Behavior rules become requirements with scenarios, and most existing examples become scenarios. No work is needed before the first OpenSpec change.
 - [ ] **Open proofread questions:**
   - [ ] A repeating block list that contains a routine plays the routine on every pass. Confirm this. The recommendation is yes, as written.
   - [ ] Fixed numbers that might need to be settings: appointment warnings (10 and 5 minutes), an appointment pause lasting until you resume, the 7-day window for unscheduled tasks, and the 5 and 3 loop counts for learned estimates.
@@ -40,7 +26,6 @@ Remaining technology records:
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [ ] **Architecture:** finish principles, constraints, security, and performance.
 - [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
-- [ ] **Technology decisions:** the decision records above, plus the Expo web trial and service worker.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 - [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work. The spikes run in parallel, each in its own worktree, and are merged in. Spike code gets no code review: only the results are tested by hand. Spike code that is not needed is deleted after the spikes.
