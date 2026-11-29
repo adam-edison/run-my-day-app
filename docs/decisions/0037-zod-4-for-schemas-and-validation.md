@@ -1,6 +1,6 @@
 # DR-0037: Zod 4 for Schemas and Validation
 
-**Status:** Draft  
+**Status:** Accepted  
 **Date:** 2026-11-28
 
 ## Context
@@ -27,34 +27,60 @@ Example: the server validates a sync upload that ticks off a routine step with a
 
 Valibot, rejected:
 
-* No stated need calls for Valibot in place of Zod 4.
+* Valibot's bundle for a login form is 3 to 5 times smaller than Zod Mini's.
+* Bundle size matters only for the web build.
+* Valibot had 33,017,032 npm downloads in the week of 21 to 27 November 2026. Zod had 438,523,831.
 
-ArkType, not chosen:
+ArkType, rejected:
 
-* ArkType supports Standard Schema. oRPC accepts any Standard Schema library.
-* ArkType converts schemas to and from JSON Schema.
 * ArkType's site states that ArkType validates 20 times faster than Zod 4.
-* ArkType needs TypeScript 5.1 or later.
+* ArkType had 2,979,995 npm downloads in the week of 21 to 27 November 2026.
+* No security advisories are listed for ArkType on Snyk or GitHub.
 
 ## Rationale
 
 * Zod 4 is stable.
+* Zod is the most downloaded of the three, by more than 13 times.
 * Zod 4 converts schemas to JSON Schema without another library.
 * Zod Mini covers the case where client bundle size matters.
+* The latest Zod version has no known vulnerabilities on Snyk.
 
 ## Consequences
 
 * The full Zod API does not tree-shake well.
-
-## Assumptions
-
-* Valibot brings no benefit over Zod for this app. A source contradicts this.
-
-## Open Questions
-
-1. Do you want to consider ArkType in place of Zod 4? Example: the sync upload schema is written in ArkType, and oRPC validates it through Standard Schema.
+* Zod has had two security advisories. A high-severity memory exhaustion bug was fixed in 4.6.6.
 
 ## Sources
+
+### [npm downloads API](https://api.npmjs.org/downloads/point/last-week/zod,valibot,arktype)
+
+Retrieved 2026-11-28.
+
+- Fact: Weekly downloads for 21 to 27 November 2026.
+  > "zod":{"downloads":438523831}
+  > "valibot":{"downloads":33017032}
+  > "arktype":{"downloads":2979995}
+
+### [zod | Snyk](https://security.snyk.io/package/npm/zod)
+
+Retrieved 2026-11-28.
+
+- Fact: The latest Zod version has no known vulnerabilities.
+  > "There are 1 total vulnerabilities, but none affect the latest version (4.6.7)."
+
+### [GHSA-mrhx-c7xc-m3w5 | GitHub Advisory Database](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
+
+Retrieved 2026-11-28.
+
+- Fact: A high-severity memory bug affected Zod before 4.6.6.
+  > "Zod can exhaust memory while validating oversized constrained collections"
+
+### [arktype | Snyk](https://security.snyk.io/package/npm/arktype)
+
+Retrieved 2026-11-28.
+
+- Fact: Snyk lists no direct vulnerabilities for ArkType.
+  > "No direct vulnerabilities have been found for this package in Snyk's vulnerability database."
 
 ### [Comparison with Zod and others | Valibot](https://valibot.dev/guides/comparison/)
 
