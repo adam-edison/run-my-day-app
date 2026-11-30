@@ -26,7 +26,7 @@ Example: a user reuses a password from another site, and that site leaks it. Wit
 - An email-and-password user turns it on in settings, after entering their password.
 - A user who signs in with Google relies on the Google account's own second factor. Run My Day adds no second factor for Google sign-in.
 - Codes by email or text message are not offered.
-- Passkeys are decided in a later record.
+- Run My Day does not offer passkeys.
 
 Example: a user turns on two-factor authentication, scans the QR code with an authenticator app, and saves the backup codes in a password manager. At the next sign-in, Run My Day asks for the 6-digit code from the app. After losing the phone, the user signs in with one backup code, and that code cannot be used again.
 
@@ -48,9 +48,11 @@ Two-factor authentication required only in the hosted version, rejected:
 
 - A setting would make sign-in differ between hosting options.
 
-Passkeys, deferred:
+Passkeys, rejected:
 
-- Passkeys are decided in their own record.
+- Each passkey is tied to one domain, and the phone app's config declares its domains when the app is built. A self-hosted server's Tailscale address is not known at build time.
+- Passkeys on phones need a community package. The official Better Auth Expo guide does not cover them.
+- Passwords with optional TOTP and Google sign-in cover sign-in.
 
 ## Rationale
 

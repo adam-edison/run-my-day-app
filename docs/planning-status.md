@@ -25,7 +25,6 @@ None.
 - [x] **Backup dump encryption:** DR-0027 encrypts each dump with age to a public key.
 - [x] **Guided scripts:** DR-0055 gives every operation a guided script and a document.
 - [x] **Two-factor authentication:** DR-0056 adds optional TOTP with backup codes.
-- [ ] **Passkeys:** decide whether users can sign in with passkeys.
 - [x] **Self-hosted deployment:** DR-0054 records the server image, updates, and migrations. DR-0022 delivers the phone speech model in asset packs. CI/CD is recorded in DR-0030.
 - [ ] **Hosted deployment:** decide where and how the hosted version runs.
 - [ ] **API access for AI tools:** decide whether AI tools reach the data through a REST API from oRPC's OpenAPI handler, an MCP server, or both.
