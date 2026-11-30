@@ -1066,6 +1066,21 @@ Mon  Meditate ran 12 min -> passed
 Tue  Meditate ran 6 min  -> missed
 ```
 
+Time spent and completions also add up by category and by tag. A run counts for the category and the tags its task had when it ran. A tag's total includes every tag nested under it.
+
+When you rename a tag or a category, you choose whether past runs take the new name or keep the old one. With "keep the old one", the old name stays on past runs, and the new name applies from the rename on.
+
+```text
+Mon  "Run 5k" ran 30 min, tagged Cardio
+Wed  you retag "Run 5k" as Exercise
+Fri  time spent this week: Cardio 30 min, Exercise 0 min
+
+Rename "Cardio" to "Endurance", past runs take the new name
+  -> Endurance 30 min
+Rename "Cardio" to "Endurance", past runs keep the old name
+  -> Cardio 30 min; later runs count for Endurance
+```
+
 A metric condition on a balance metric compares the current value, such as "iron pills left below 30". A balance metric is most useful for an amount that is hard to count by hand, such as pills in a bottle of 90.
 
 ```text
