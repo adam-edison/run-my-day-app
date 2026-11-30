@@ -49,7 +49,6 @@ Kinds:
 
 ## 17. Estimates and history
 
-- [ ] **MISSING: editing and deleting runs.** KIV-162.10 #2–4: editing a Time spent value changes the source run, and a run can be deleted.
 - [ ] **MISSING: automatic metrics.** KIV-162.7 #1–3: Time spent and Completions per task, step, or routine, computed from history.
 - [ ] **MISSING: what a step record has.** KIV-164 #1: planned length, real length, and done or skipped.
 - [ ] **MISSING: a task done by hand with no recorded start.** F1358: drawn with its estimate, ending at its done time.

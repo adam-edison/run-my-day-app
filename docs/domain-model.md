@@ -504,6 +504,16 @@ On Nov 13 you remove a 16 oz entry from Nov 3:
 | Level | 3 | 2 (the move up is undone) |
 | "Reached L3" | earned | removed |
 
+You can edit a past step's real time, and you can delete a past run. Deleting a run removes everything the run recorded: its step statuses, real times, and metric entries. The activity log records each edit and each deletion with the old values. Counts, learned estimates, reports, and daily results then use the changed data, the same as after an edit to a metric entry.
+
+```text
+Tue  "Stretch" recorded 25 min; it took 10 min
+Wed  you edit it to 10 min -> its learned estimate uses 10 min
+
+Tue  you started "Morning" by mistake; Stretch Interrupted, 2 min
+Wed  you delete that run -> its records are removed
+```
+
 ### Condition
 
 A condition is a check against your completions, metric values, and dates. Unlock conditions, habits, goals, and progression levels all use the same condition concept.
