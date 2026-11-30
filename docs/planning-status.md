@@ -21,7 +21,11 @@ None.
 
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [ ] **Principle gaps:** no record says how these principles in `docs/architecture/principles.md` are checked: single source of truth, zero-trust validation, database integrity, and fast development and testing. No record applies or checks generated documentation. No record makes a human approval required before a pull request is merged.
-- [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Include the option that the server stores no readable user data, with all data on the devices and only encrypted data passing through the server. DR-0052 computes values older than 90 days on the server, and that option would change it. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
+- [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
+- [ ] **Backup dump encryption:** decide whether the backup dumps that a sync app copies to cloud storage (DR-0027) are encrypted.
+- [ ] **Two-factor authentication:** decide how sign-in adds a second factor.
+- [ ] **Deployment:** decide how each hosting option is deployed, including how the speech models are downloaded. CI/CD is recorded in DR-0030.
+- [ ] **API access for AI tools:** decide whether AI tools reach the data through a REST API from oRPC's OpenAPI handler, an MCP server, or both.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 
