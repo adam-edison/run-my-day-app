@@ -548,6 +548,18 @@ Wed 07:00  "Diamond push-ups" (L5) runs
 
 A step is a small unit of work inside a task or a session. Steps run in order. Every step has an estimate. A step can record a metric value. Metrics attach to steps, not tasks.
 
+A step can have a list of unlock conditions, the same as a task, with the same setting for whether it unlocks when all of its conditions are met or when any one of them is met. A step with an unmet condition is passed over in the run, with no announcement. A task's or session's estimate for a run counts only the steps with met conditions when the run starts.
+
+```text
+"Morning meds"
+  Take vitamin D    no condition
+  Take iron         time window: every week, Mon, Wed, Fri
+  Refill pill box   metric: pills left below 3
+
+Tue, 10 pills left -> runs "Take vitamin D", estimate 1 min
+Mon, 2 pills left  -> runs all three steps
+```
+
 #### Running steps
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.

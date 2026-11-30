@@ -17,7 +17,6 @@ Kinds:
 
 ## 1. How steps advance and when a task completes
 
-- [ ] **OPEN: conditions on steps.** A step that runs only when a condition is met, so a task carries no unnecessary steps. DM has unlock conditions on tasks only.
 
 
 
