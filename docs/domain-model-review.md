@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING: when level checks run.** F1425: on finished days only, at the start of the day.
 - [ ] **CONFLICT: when a level change takes effect.** KIV-302.1 #12: at the end of the current pass, starting the new level at the first slot. DM: a rotation starts at its first slot on the day its level becomes active.
 - [ ] **CONFLICT: marking a slot missed.** KIV-302.1 #8–9: a missed slot advances to the next slot. DM: a skip keeps the rotation on the same slot.
 - [ ] **MISSING: wrap-around.** KIV-302.1 #11: after the last slot, the rotation starts again at the first slot.

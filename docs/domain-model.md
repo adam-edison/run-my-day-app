@@ -493,7 +493,7 @@ A device keeps the latest 90 days of the activity log and of metric entries. A v
 
 A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Adding, editing, or removing a metric entry changes the result of every day with a window that contains the entry.
 
-Level moves and achievements follow from the daily results. When a daily result changes, Run My Day judges the later level moves and achievements again. A level move that no longer happens is undone, and an achievement that is no longer earned is removed.
+Level moves and achievements follow from the daily results. Run My Day judges a day only once it is finished, at the start of the next day. A level move from a finished day happens then, never partway through the day. When a daily result changes, Run My Day judges the later level moves and achievements again. A level move that no longer happens is undone, and an achievement that is no longer earned is removed.
 
 Example: the water habit's level 2 has the condition "70 oz in any 1 day". The habit moves up to level 3 after 12 passing days in a row.
 
