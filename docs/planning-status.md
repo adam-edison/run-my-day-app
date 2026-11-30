@@ -27,7 +27,8 @@ None.
 - [x] **Two-factor authentication:** DR-0056 adds optional TOTP with backup codes.
 - [x] **Self-hosted deployment:** DR-0054 records the server image, updates, and migrations. DR-0022 delivers the phone speech model in asset packs. CI/CD is recorded in DR-0030.
 - [ ] **Hosted deployment:** decide where and how the hosted version runs.
-- [ ] **API access for AI tools:** decide whether AI tools reach the data through a REST API from oRPC's OpenAPI handler, an MCP server, or both.
+- [x] **API access for AI tools:** DR-0057 publishes a documented REST API with API keys. DR-0058 proposes a local MCP server over the REST API.
+- [ ] **MCP spike:** a one-tool stdio MCP server reads an API key from an environment variable and returns data in Claude Code and Claude Desktop. DR-0058 stays Proposed until it passes.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 
