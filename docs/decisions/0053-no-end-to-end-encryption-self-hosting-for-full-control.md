@@ -84,11 +84,11 @@ Retrieved 2026-11-30.
 
 - Todoist sends data over TLS.
 
-  > All user data is sent using industry best practices, specifically TLS 1.2 and 1.3 secure channels.
+  > Specifically, we use TLS 1.2 and 1.3 secure channels …
 
 - Todoist stores data on AWS.
 
-  > Todoist uses Amazon Web Services (AWS) servers to host all user data.
+  > We use Amazon Web Services (AWS) servers to host all user data.
 
 ### [Privacy Policy: TickTick](https://ticktick.com/privacy)
 
@@ -104,7 +104,11 @@ Retrieved 2026-11-30.
 
 - Obsidian Sync's end-to-end encryption keeps notes from everyone, including Obsidian.
 
-  > no one, not even the Obsidian team, can access your notes
+  > This guarantees that no one — not even the Obsidian team — can access your notes.
+
+- A lost encryption password cannot be recovered.
+
+  > We're not able to recover your password, or any encrypted data for you.
 
 ### [Advanced Data Protection for iCloud: Apple Platform Security](https://support.apple.com/guide/security/sec973254c5f)
 
@@ -112,7 +116,7 @@ Retrieved 2026-11-30.
 
 - iCloud Mail, Contacts, and Calendar are not end-to-end encrypted, so they work with global systems.
 
-  > need to interoperate with the global email, contacts, and calendar systems
+  > Because of the need to interoperate with the global email, contacts, and calendar systems, iCloud Calendar, Contacts, and …
 
 ### [Security: Better Auth](https://better-auth.com/docs/reference/security)
 
