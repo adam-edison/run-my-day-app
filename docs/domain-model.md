@@ -402,7 +402,7 @@ An occurrence is one date that a repeat falls on.
 
 A repeat by due date sets the next due date from the old due date. A repeat by completion date sets it from when you finished.
 
-A repeat by due date has an "if missed" setting. **Still due**, the default, moves the due date to the next occurrence after today. **Catch up** moves it to the next occurrence after the old due date. **Let go** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
+A repeat by due date has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A repeat ends never, on a date, or after a number of repeats.
 
