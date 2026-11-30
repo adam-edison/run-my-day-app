@@ -68,7 +68,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Condition["Condition<br/>(checks history)"] -->|unlocks| Task
+    Condition["Condition<br/>(checks the activity log)"] -->|unlocks| Task
     Condition -->|moves level up / down| Progression
     Condition -->|moves level up / down| Habit
     Condition -->|completes| Goal
@@ -380,7 +380,7 @@ filter on "Garden" -> matches "Water plants"
 
 A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can have images.
 
-A task's skip count is the number of times you skipped it since you last completed it. Run My Day stores it on the task and resets it to 0 when the task completes. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
+A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
 Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you move its due date yourself.
 
@@ -406,42 +406,41 @@ A project's tasks run in their set order. A task can run only when every earlier
 
 A project can have a start date. Its tasks stay hidden until that date.
 
-### History
-
-History has three parts: the activity log, the metric entries, and the stored totals.
+### Activity log
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
 - Steps: every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Tasks: every task status change, each add and delete, each skip, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
-- Progressions and habits: each session skip, each level move up or down, and each day judged, with the condition that applied.
+- Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
+- Metric entries: each add, edit, and remove of a metric entry, with the old and new values.
 - Undo: each undo, with the event it reverses.
 
-The metric entries are every metric entry, with its value and time. Adding, editing, or removing an entry is also an event in the activity log.
+Some values are fields on their item, updated by the item's own events:
 
-The stored totals are kept up to date with each event, so that reads do not scan the activity log:
+| Item | Field | Updated when |
+| --- | --- | --- |
+| Task | skip count | goes up by 1 on a skip, goes down by 1 when a skip is undone, and resets to 0 on a completion |
+| Task | completion count | goes up by 1 on a completion, and goes down by 1 when a completion is undone |
+| Task | last completed at | each completion, and each undo of the latest completion |
+| Step | latest 5 loop real times | each loop end, and each undo of a done |
+| Step | learned estimate | each change to its latest 5 loop real times |
+| Progression, habit | highest level reached | each level move, including a move that is undone when a daily result changes |
 
-- one result per habit per day: the day's total, the habit level and condition that applied that day, and whether the day passed
-- per task: the skip count since the last completion, and the number of completions
-- per step: the real times of its latest 5 completed loops
-- per progression level: the count of runs toward its move-up and move-down conditions
-- per progression and habit: the highest level reached
-- per achievement: the conditions that were met, the metric entries and daily results that met them, and the level or goal as it was when reached
+Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
-Every stored total follows from the activity log and the metric entries, so a stored total can be traced to its events and computed again.
+A device keeps the latest 90 days of the activity log and of metric entries. A value that needs older data is computed on the server and sent to the device. A device can cache a computed value together with the inputs it was computed from. A cached value is computed again only when one of its inputs changes.
 
-A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Each stored daily result keeps the definition version and the window it was judged with.
-
-A stored daily result is judged again only when one of its inputs changes. Adding, editing, or removing a metric entry judges again every day with a window that contains the entry. A stored daily result with unchanged inputs is not judged again.
+A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Adding, editing, or removing a metric entry changes the result of every day with a window that contains the entry.
 
 Level moves and achievements follow from the daily results. When a daily result changes, Run My Day judges the later level moves and achievements again. A level move that no longer happens is undone, and an achievement that is no longer earned is removed.
 
 Example: the water habit's level 2 has the condition "70 oz in any 1 day". The habit moves up to level 3 after 12 passing days in a row.
 
-On Nov 11 you edit level 2 to 80 oz. By Nov 12 the stored daily results are:
+On Nov 11 you edit level 2 to 80 oz. On Nov 12 the daily results are:
 
 | Days | You drink | Judged with | Result |
 | --- | --- | --- | --- |
@@ -454,15 +453,15 @@ On Nov 13 you remove a 16 oz entry from Nov 3:
 
 | Day | Before | After |
 | --- | --- | --- |
-| Nov 3 total | 72 oz, passed | 56 oz, missed (judged again with version 1: 70 oz) |
-| Nov 1-2, Nov 4-12 | passed | passed (not judged again) |
+| Nov 3 total | 72 oz, passed | 56 oz, missed (judged with version 1: 70 oz) |
+| Nov 1-2, Nov 4-12 | passed | passed (inputs unchanged) |
 | Streak on Nov 12 | 12 days | 9 days |
 | Level | 3 | 2 (the move up is undone) |
 | "Reached L3" | earned | removed |
 
 ### Condition
 
-A condition is a check against your history of completions, metric values, and dates. Unlock conditions, habits, goals, and progression levels all use the same condition concept.
+A condition is a check against your completions, metric values, and dates. Unlock conditions, habits, goals, and progression levels all use the same condition concept.
 
 ### Unlock conditions
 
@@ -507,7 +506,7 @@ A progression is an ordered list of levels. Each level is a whole training plan:
 
 A session is a planned bout of practice inside a progression level, such as "Tree pose" or "Wide push-ups". A session has a title, steps, and an estimate, and its steps record metrics, the same as a task. A session is not a task: it has no repeat, no due date, no unlock conditions, and no place in a project or a task view. The level's rotation sets when a session is due. You can also run a session on demand.
 
-A session belongs to exactly one level of one progression. When two levels or two progressions use the same exercise, each has its own session with its own history. Progress across them is tracked through a shared metric, such as "Tree hold, seconds".
+A session belongs to exactly one level of one progression. When two levels or two progressions use the same exercise, each has its own session with its own events in the activity log. Progress across them is tracked through a shared metric, such as "Tree hold, seconds".
 
 ### Rotation
 
@@ -752,7 +751,7 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and its number of completions goes up by 1. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
 ```text
 Clean kitchen
@@ -1027,7 +1026,7 @@ A habit shows:
 
 A level change never breaks a streak. Any day the active level's condition is not met breaks the streak.
 
-A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows its full history again, because Run My Day keeps its metric entries and daily results.
+A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows all its past results again, because Run My Day keeps its metric entries.
 
 ### Goal
 

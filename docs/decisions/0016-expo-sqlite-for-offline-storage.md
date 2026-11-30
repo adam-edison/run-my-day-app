@@ -12,13 +12,14 @@ Data kept on each device:
 
 - every definition, such as tasks, routines, task views, and progressions
 - the last good calendar read, covering 24 hours back to the set number of days ahead, from 2 to 90 days
-- 90 days of history
-- a snapshot of each value read from history, such as a streak, a run count toward a level, a skip count, or a learned estimate
+- 90 days of the activity log
+- 90 days of metric entries
+- a cache of each computed value, such as a streak or a run count toward a level, with the inputs it was computed from
 - changes made offline that the server has not yet confirmed
 
 Data kept only on the server:
 
-- history older than 90 days
+- the activity log and metric entries older than 90 days
 
 Challenges:
 
@@ -31,7 +32,7 @@ Browser storage facts:
 - Chrome grants the request without a prompt, and only to a site it considers important. Otherwise, Chrome denies the request silently.
 - Chrome counts an installed site as one sign of importance.
 
-Example: the "Run 5k" level moves up after 5 runs in a row that meet its metric conditions. The phone keeps the snapshot "4 of 5 runs in a row." On a hike with no signal, the 5th run is completed. The snapshot becomes 5 of 5, and the level moves up offline.
+Example: the "Run 5k" level moves up after 5 runs in a row that meet its metric conditions. The phone caches the computed value "4 of 5 runs in a row." On a hike with no signal, the 5th run is completed. The phone computes the value again as 5 of 5, and the level moves up offline.
 
 ## Decision
 
@@ -49,7 +50,7 @@ Example: in the web build with the network off, the task "Stretch" is created an
 
 ## Alternatives Considered
 
-Full history on every device, rejected:
+The full activity log on every device, rejected:
 
 - Storage grows without limit: by about 26 MB a year at typical use, and by about 465 MB a year at 1,000 tasks a day.
 - Partial sync is the established pattern for keeping device storage small.
@@ -66,7 +67,7 @@ A sync tool that includes its own storage, such as PowerSync, TinyBase, or LiveS
 
 - One schema serves every platform.
 - SQL handles the nested filter groups of task views.
-- Device storage stays at about 6 MB of history at typical use, and about 115 MB at 1,000 tasks a day.
+- Device storage stays at about 6 MB of the activity log at typical use, and about 115 MB at 1,000 tasks a day.
 - Chrome counts an installed site as a sign of importance when it decides on a persistent storage request. Asking the user to install the app raises the chance that Chrome keeps the stored data.
 
 ## Consequences
@@ -80,8 +81,8 @@ A sync tool that includes its own storage, such as PowerSync, TinyBase, or LiveS
 
 ## Assumptions
 
-- Typical use is 40 tasks a day with 4 steps each, which records about 357 history rows a day. Heavy use is 1,000 tasks a day with 3 steps each, which records about 6,390 rows a day. Not found in official sources as of 2026-11-29.
-- A history row in SQLite takes about 200 bytes, including its indexes. Not found in official sources as of 2026-11-29.
+- Typical use is 40 tasks a day with 4 steps each, which records about 357 activity log rows a day. Heavy use is 1,000 tasks a day with 3 steps each, which records about 6,390 rows a day. Not found in official sources as of 2026-11-29.
+- An activity log row in SQLite takes about 200 bytes, including its indexes. Not found in official sources as of 2026-11-29.
 
 ## Sources
 

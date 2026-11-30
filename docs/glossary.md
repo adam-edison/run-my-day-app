@@ -8,6 +8,12 @@ An achievement is a reached goal, or a level move up in a progression or a habit
 
 Example: The push-up progression moves from L2 to L3 on Nov 1, which records the achievement "Reached L3". A later move from L2 back to L3 records no new achievement.
 
+### Activity log
+
+The activity log is the record of each event in Run My Day, with its time, its item, and the old and new values of each field that changed.
+
+Example: The activity log records "Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached" and the Morning routine run as incomplete.
+
 ### Announcement
 
 An announcement is a spoken message that Run My Day plays. The kinds of announcement are:
@@ -114,7 +120,7 @@ Example: On "Fix sink", the Nov 3 comment says "Plumber says the valve is worn" 
 
 ### Condition
 
-A condition is a check against your history of completions, metric values, and dates.
+A condition is a check against your completions, metric values, and dates.
 
 Example: "Fix bike" has the unlock condition "Buy tube" complete.
 
@@ -201,12 +207,6 @@ Example: A water habit starts with the condition "60 oz or more in any 1 day". A
 A habit level is a level of a habit, with its own condition over its own window.
 
 Example: The water habit's first habit level is 60 oz a day. After 7 days in a row at or above 60 oz, the habit moves up to the 70 oz habit level.
-
-### History
-
-History is the activity log of events, every metric entry, and the stored totals that follow from them, such as a habit's daily results and a task's skip count.
-
-Example: The activity log records "Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached" and the Morning routine run as incomplete.
 
 ### If missed
 

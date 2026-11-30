@@ -20,7 +20,6 @@ None.
 ## 3. Remaining planning steps
 
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
-- [ ] **Architecture:** design how server history stays fast as it grows. No record covers the history volume requirement in `docs/architecture/non-functional-requirements.md`.
 - [ ] **Principle gaps:** no record says how these principles in `docs/architecture/principles.md` are checked: single source of truth, zero-trust validation, database integrity, and fast development and testing. No record applies or checks generated documentation. No record makes a human approval required before a pull request is merged.
 - [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
