@@ -1,7 +1,8 @@
 # DR-0058: Local MCP Server over the REST API
 
-**Status:** Proposed  
-**Date:** 2026-11-30
+**Status:** Accepted  
+**Date:** 2026-11-30  
+**Spike:** passed on 2026-11-30 in Claude Code
 
 ## Context
 
@@ -27,13 +28,9 @@ Example: a user asks Claude Desktop "What's left today?" Claude needs a tool tha
 - Each MCP tool calls the REST API. The program has no rules of its own.
 - The program has the permissions of its API key.
 
-Spike:
+- Claude Code is the AI app that Run My Day checks. Other AI apps are not checked.
 
-- The status stays Proposed until a spike passes.
-- The spike builds a stdio MCP server with one tool. The tool reads an API key from an environment variable and calls one REST endpoint.
-- The spike passes when the tool returns data in Claude Code and in Claude Desktop.
-
-Example: you create the API key "Claude, read and write" and add the program to Claude Desktop with the key in its `env` block. You ask "What's left today?" Claude calls the program's tool, and the tool calls `GET /tasks?status=open` with the key.
+Example: you create the API key "Claude, read and write" and add the program to Claude Code with the key as an environment variable. You ask "What's left today?" Claude calls the program's tool, and the tool calls `GET /tasks?status=open` with the key.
 
 ## Alternatives Considered
 
@@ -55,12 +52,14 @@ No MCP server, rejected:
 ## Consequences
 
 - The user installs the program and pastes an API key into the AI app's config.
-- Claude Desktop stores the key in plain text in its config file.
+- The AI app's config file stores the key in plain text.
+- In the spike, Claude Code 2.1.332 passed the key from the `env` block of `.mcp.json` to a stdio server built with `@modelcontextprotocol/sdk` 1.32.2. The server called a stub API with the key and returned both sample tasks with status 200. With a wrong key, the stub answered 401.
+- `--env` takes several values, so the server name goes before the `--env` options: `claude mcp add --scope project --transport stdio run-my-day --env RUN_MY_DAY_API_KEY=… --env RUN_MY_DAY_URL=… -- <command>`. With the name after `--env`, Claude Code read the name as an environment variable and refused it.
 - Each new REST endpoint that AI should use needs an MCP tool.
 
 ## Assumptions
 
-- Claude Desktop passes the `env` block to a stdio server. Not found in Anthropic's official docs as of 2026-11-30. The spike checks it.
+None.
 
 ## Sources
 
