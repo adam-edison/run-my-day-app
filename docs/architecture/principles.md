@@ -67,7 +67,9 @@ Development and testing are both fast.
 - Applied by:
   - Vitest and Jest tests run on every commit (DR-0006, DR-0007).
   - Slow device tests run nightly (DR-0030).
-- Checked by: No record covers this.
+- Checked by:
+  - A unit test that runs longer than 1,000 ms fails (DR-0063).
+  - A pull request job that runs longer than 10 minutes is cancelled (DR-0063).
 
 ## Minimal tooling
 
