@@ -359,6 +359,14 @@ Tue 14:00  you change "day starts at" from 4:00 to 6:00
            -> Monday still ended at 04:00 Tuesday
 ```
 
+When the time zone in your settings changes, today keeps its date and ends at "day starts at" in the new time zone. A date is never skipped or repeated. A day with a daylight saving change is 23 or 25 hours long.
+
+```text
+Day starts at 4:00. Tuesday 22:00 Eastern, you land in Los Angeles.
+Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
+-> Tuesday ends at 04:00 Wednesday Pacific, 3 hours longer
+```
+
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
 A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
