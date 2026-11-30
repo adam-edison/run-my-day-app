@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **CONFLICT: streaks.** KIV-162.4 #5: habits do not show or store streaks. DM: a habit shows its current streak. F1451 also has a miss allowance.
 - [ ] **MISSING: unfinished periods.** KIV-162.4 #4, F1445: only finished spans count. The current span never counts as a miss.
 - [ ] **MISSING: empty periods.** F1446: a finished period with no entries is missed, for any habit condition.
 - [ ] **MISSING and CONFLICT between sources: goal pace.** KIV-162.5 #4–6: on track within 2% of the plan line, plus a 30-day projection within 7 days. F1402: no tolerance band. DM says ahead, on track, or behind without a definition.

@@ -1201,7 +1201,15 @@ A habit shows:
 - its current streak
 - the percentage of successful days this week, this month, and this year
 
-A level change never breaks a streak. Any day the active level's condition is not met breaks the streak.
+A level change never breaks a streak. Each habit has a miss allowance: a number of missed days allowed in a window, such as 1 per 7 days, without breaking the streak. The allowance is 0 by default. A missed day beyond the allowance breaks the streak. A missed day within the allowance keeps the streak but does not add to it.
+
+```text
+Water habit, miss allowance 1 per 7 days
+Day 1-20  passed        -> streak 20
+Day 21    missed        -> streak 20 (1 miss in 7 days)
+Day 22    passed        -> streak 21
+Day 24    missed        -> 2 misses in 7 days -> streak 0
+```
 
 A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows all its past results again, because Run My Day keeps its metric entries.
 
