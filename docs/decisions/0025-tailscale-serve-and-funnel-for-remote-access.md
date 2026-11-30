@@ -1,7 +1,8 @@
 # DR-0025: Tailscale Serve and Funnel for Remote Access
 
-**Status:** Proposed  
-**Date:** 2026-11-28
+**Status:** Accepted  
+**Date:** 2026-11-28  
+**Spike:** passed on 2026-11-29, tag `spike/dr-0025-tested`
 
 ## Context
 
@@ -23,7 +24,6 @@ Example: at 10:05 the Workout event moves while the phone is on mobile data. Goo
 * Tailscale Funnel publishes only the Google webhook path to the internet.
 * The app and the API stay private to the user's devices, in local hosting and self-hosting.
 * Every phone and laptop that uses a local or self-hosted server has the Tailscale app installed and signed in.
-* The status stays Proposed until a test shows that SSE works through Tailscale Serve.
 
 Example: the laptop opens the app at its tailnet address. Google posts a push notification to the Funnel address of the webhook path. No other path is public.
 
@@ -57,10 +57,7 @@ A VPS with a public IP address and a normal certificate, rejected:
 * Funnel traffic has bandwidth limits that cannot be changed.
 * Funnel addresses must be under `ts.net`.
 * Every phone and laptop needs the Tailscale app installed and signed in.
-
-## Assumptions
-
-* SSE works through Tailscale Serve. Not found in official sources as of 2026-11-28. A trial checks this.
+* SSE works through Tailscale Serve. Events sent every 2 seconds for 2.5 minutes arrived every 2 seconds, with no batching and no reconnects.
 
 ## Sources
 

@@ -42,14 +42,20 @@ A new line appears every 2 seconds, with no bursts and no long gaps. On each lin
 
 Fail: lines arrive in batches, the received time drifts behind the server time, or "error, reconnecting" appears.
 
+## Conclusion
+
+When a self-hosted Run My Day server learns of a change, such as a moved calendar event, it pushes a notice to each open phone and laptop over one long-lived connection, called server-sent events. Away from home, those devices reach the server through Tailscale Serve. Tailscale's docs do not say whether Serve passes such a stream through right away or holds it back.
+
+This test showed that Serve passes each event through at once. Over 2.5 minutes, an event sent every 2 seconds arrived every 2 seconds, with no batching and no reconnects. Run My Day can rely on Tailscale Serve for its push to open devices. DR-0025 is accepted.
+
 ## Result
 
-- Date:
-- Server machine:
-- Second device and browser:
-- Lines arrive every 2 seconds (yes / no):
-- Largest gap between server time and received time:
-- Any batching or reconnecting (yes / no):
-- Step 4, curl streams every 2 seconds (yes / no / skipped):
-- Pass or fail:
-- Notes:
+- Date: 2026-11-29
+- Server machine: not reported
+- Second device and browser: not reported
+- Lines arrive every 2 seconds (yes / no): yes, for 73 lines over about 2.5 minutes
+- Largest gap between server time and received time: 0.75 s
+- Any batching or reconnecting (yes / no): no
+- Step 4, curl streams every 2 seconds (yes / no / skipped): yes
+- Pass or fail: pass
+- Notes: Every received time is 0.55 to 0.75 s earlier than its server time. An event cannot arrive before it is sent, so the second device's clock runs about 0.68 s behind the server machine's clock. The gap stays steady across the whole run, which shows that Serve does not hold events back.

@@ -24,8 +24,6 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 - [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
-- [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work. The spikes run in parallel, each in its own worktree. Spike code gets no code review: only the results are tested by hand. Each spike stays on its own branch, `spike/dr-00NN-<name>`, pushed and never merged. Its test sheet, with the manual test steps and the results, is on main in `docs/spikes/dr-00NN-<name>.md`. After the results are recorded, the test sheet gets a Conclusion section that explains in plain words what the test proved and why it matters, and the decision record's Consequences get the findings that change how the real app is built. The tested commit is tagged `spike/dr-00NN-tested`, and the decision record on main names that tag.
-  - [ ] DR-0025 Tailscale: SSE works through Tailscale Serve.
 
 ## 4. How the user wants to work
 
