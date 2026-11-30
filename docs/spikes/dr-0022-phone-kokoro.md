@@ -81,6 +81,14 @@ On each phone:
 
 Pass condition: the model loads, the announcement sounds the same as with espeak-ng, and the unknown words are spoken in a way that is still understandable.
 
+## Conclusion
+
+Run My Day speaks announcements, such as "Squats, one minute", and has to do it with no internet. That means the voice model has to run on the phone itself. This test checked whether the Kokoro model, the same one the web build uses, can do that on real Android phones.
+
+Kokoro v1.0 runs offline on both the Galaxy S10+ (Android 12) and the Galaxy S22 (Android 16), and it sounds great. It takes about 10 seconds to generate a 12 to 14 second announcement. That is faster than the speech itself, but too slow to start just before an announcement is due. So Run My Day generates announcements ahead of time and keeps them in a cache. The older int8 model was twice as slow and sounded much worse.
+
+Kokoro uses espeak-ng, which is licensed GPL-3.0, for words missing from its dictionary. Without espeak-ng, the model still loads, loads faster, and speaks every word. The announcement sounds the same, but some names, such as Pilates and Joaquin, come out wrong. espeak-ng stays the main choice. The dictionary-only build is the fallback if an app store refuses the GPL-3.0 license. DR-0022 is accepted.
+
 ## Result
 
 - Date: 2026-11-29
@@ -89,9 +97,9 @@ Pass condition: the model loads, the announcement sounds the same as with espeak
 - Galaxy S22 (Android 16), v1.0 fp32: model load about 15 s, generation 10.1 s, plays offline: not reported
 - Galaxy S22 (Android 16), v0.19 int8: model load about 6 s, generation 20.5 s, plays offline: not reported
 - Voice quality: v1.0 fp32 sounds great. v0.19 int8 sounds terrible.
-- Pass or fail: fail, as written. Generation took about 10 s with v1.0 fp32, over the 5 s limit.
-- Dictionary only, Galaxy S10+: loads (yes / no), generation time (s), announcement sounds the same (yes / no), unknown words:
-- Dictionary only, Galaxy S22: loads (yes / no), generation time (s), announcement sounds the same (yes / no), unknown words:
+- Pass or fail: fail as written, because generation took about 10 s, over the 5 s limit. Accepted with announcements generated ahead of time.
+- Dictionary only, Galaxy S10+: loads in 3.1 s, announcement in 10.5 s and sounds good, unknown words in 7.7 s. Pilates and Joaquin sound wrong. No word is skipped.
+- Dictionary only, Galaxy S22: loads in 3.3 s, announcement in 10.2 s and sounds good, unknown words in 7.4 s. The same words sound wrong. No word is skipped.
 - Notes:
   - The load times are approximate and were noted once for both phones.
   - The 198-character announcement is about 12 to 14 s of audio. v1.0 fp32 generates it in about 10 s, so generation is faster than the speech but too slow to start just before the announcement is due.

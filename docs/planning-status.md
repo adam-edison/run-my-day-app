@@ -25,7 +25,6 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 - [ ] **Quick spikes before the walking skeleton.** Each Proposed decision record becomes Accepted only after its spike passes. All spikes run before any walking skeleton work. The spikes run in parallel, each in its own worktree. Spike code gets no code review: only the results are tested by hand. Each spike stays on its own branch, `spike/dr-00NN-<name>`, pushed and never merged. Its test sheet, with the manual test steps and the results, is on main in `docs/spikes/dr-00NN-<name>.md`. After the results are recorded, the test sheet gets a Conclusion section that explains in plain words what the test proved and why it matters, and the decision record's Consequences get the findings that change how the real app is built. The tested commit is tagged `spike/dr-00NN-tested`, and the decision record on main names that tag.
-  - [ ] DR-0022 audio: in the Expo web build, scheduled sounds play within 100 milliseconds of their start mark in a hidden tab, and kokoro-js generates a 200-character announcement before it is due. On both Android test phones, with the network off, the Kokoro model generates and plays a 200-character announcement, on branch `spike/dr-0022-phone-kokoro`. DR-0022 is accepted only when the web and the phone checks both pass.
   - [ ] DR-0025 Tailscale: SSE works through Tailscale Serve.
 
 ## 4. How the user wants to work

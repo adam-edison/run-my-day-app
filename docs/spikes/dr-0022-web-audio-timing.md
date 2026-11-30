@@ -45,6 +45,12 @@ Pass condition: "Largest click difference" on screen is under 100 ms. The consol
 
 Pass condition: "to spare" is positive, and the speech starts about 10 seconds after the press. No request goes to `cdn.jsdelivr.net`. Requests to `huggingface.co` show as served by "(ServiceWorker)".
 
+## Conclusion
+
+Run My Day guides a run with sounds and spoken announcements, and each one has to start on its exact mark. In a web browser, a tab you are not looking at gets its timers slowed down. Test A showed that sounds scheduled on the browser's audio clock still play on time in a hidden tab. Every click landed 58 ms after its mark, the same 58 ms every time, with no drift over 2 minutes. That fixed delay is the audio output's own lag, so the timing holds.
+
+Test B checked whether the browser can make the spoken announcements itself, with the Kokoro voice model. On the computer's processor through WebAssembly, it took 19 seconds to make 12 seconds of speech, which is too slow. On the graphics chip through WebGPU, it took under 3 seconds, which is well in time. The app serves the Kokoro code and the model from its own build, so it does not depend on an outside server. DR-0022 is accepted, with the web build using WebGPU.
+
 ## Result
 
 - Date: 2026-11-29
