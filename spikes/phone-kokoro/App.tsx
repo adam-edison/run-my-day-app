@@ -8,6 +8,10 @@ import { createTTS, saveAudioToFile } from 'react-native-sherpa-onnx/tts';
 const ANNOUNCEMENT =
   'Next up, squats, one minute. Keep your feet shoulder width apart, chest up, and push through your heels. After that, a thirty second rest, then lunges for one minute. You are doing great, keep going.';
 
+// Names and made-up words that are likely missing from the US English dictionary.
+const UNKNOWN_WORDS =
+  'Renew tag with Siobhan. Call Grzegorz about the Zylofex invoice. Then the Kettlebell Tabata block, and Pilates with Joaquin.';
+
 type Engine = Awaited<ReturnType<typeof createTTS>>;
 
 let engine: Engine | null = null;
@@ -38,7 +42,7 @@ export default function App() {
     }
   }
 
-  async function speak() {
+  async function speak(text: string) {
     setError('');
     if (!engine) {
       setError('Load the model first.');
@@ -47,7 +51,7 @@ export default function App() {
     setStatus('Generating...');
     try {
       const start = Date.now();
-      const audio = await engine.generateSpeech(ANNOUNCEMENT, { sid: speakerId, speed: 1.0 });
+      const audio = await engine.generateSpeech(text, { sid: speakerId, speed: 1.0 });
       const generateMs = Date.now() - start;
       const audioSeconds = audio.samples.length / audio.sampleRate;
       const filePath = `${Paths.cache.uri.replace('file://', '')}/announcement.wav`;
@@ -55,7 +59,7 @@ export default function App() {
       const player = createAudioPlayer({ uri: `file://${filePath}` });
       player.play();
       setStatus(
-        `Generated ${ANNOUNCEMENT.length} characters in ${generateMs} ms. Audio length ${audioSeconds.toFixed(1)} s.`,
+        `Generated ${text.length} characters in ${generateMs} ms. Audio length ${audioSeconds.toFixed(1)} s.`,
       );
     } catch (error) {
       setError(String(error));
@@ -66,12 +70,13 @@ export default function App() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Kokoro on Android spike</Text>
-      <Button title="Load model: Kokoro v0.19 int8" onPress={() => loadModel('kokoro-v0_19', 0)} />
-      <Button title="Load model: Kokoro v1.0 fp32" onPress={() => loadModel('kokoro-v1_0', 3)} />
-      <Button title="Speak announcement" onPress={speak} />
+      <Button title="Load model: Kokoro v1.0 fp32, dictionary only" onPress={() => loadModel('kokoro-v1_0', 3)} />
+      <Button title="Speak announcement" onPress={() => speak(ANNOUNCEMENT)} />
+      <Button title="Speak unknown words" onPress={() => speak(UNKNOWN_WORDS)} />
       <Text>{status}</Text>
       <Text style={styles.error}>{error}</Text>
       <Text>{ANNOUNCEMENT}</Text>
+      <Text>{UNKNOWN_WORDS}</Text>
     </ScrollView>
   );
 }

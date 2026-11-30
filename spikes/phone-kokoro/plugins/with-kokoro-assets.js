@@ -1,15 +1,23 @@
-// Copies the Kokoro models from model/ into the Android app assets at prebuild time.
-// For v1.0, only the US English lexicon is copied, so the library picks it as the only lexicon.
+// Copies the Kokoro v1.0 model from model/ into the Android app assets at prebuild time.
+// Only the US English lexicon is copied, so the library picks it as the only lexicon.
+// espeak-ng-data is left out, to test a dictionary-only phonemizer with no GPL code.
 const fs = require('fs');
 const path = require('path');
 const { withDangerousMod } = require('expo/config-plugins');
 
 const MODELS = [
-  { source: 'kokoro-int8-en-v0_19', target: 'kokoro-v0_19', skip: [] },
   {
     source: 'kokoro-multi-lang-v1_0',
     target: 'kokoro-v1_0',
-    skip: ['lexicon-gb-en.txt', 'lexicon-zh.txt', 'date-zh.fst', 'number-zh.fst', 'phone-zh.fst', 'dict'],
+    skip: [
+      'lexicon-gb-en.txt',
+      'lexicon-zh.txt',
+      'date-zh.fst',
+      'number-zh.fst',
+      'phone-zh.fst',
+      'dict',
+      'espeak-ng-data',
+    ],
   },
 ];
 
