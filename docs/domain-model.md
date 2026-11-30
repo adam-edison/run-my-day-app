@@ -1112,6 +1112,24 @@ Run My Day always guides you through your day. It guides you by playing voice an
 
 You can start any routine, task, or session on demand, outside the calendar. Run My Day works without a blocks calendar.
 
+### Blocks started by hand
+
+You can start a block by hand, with a length, without a calendar event. An on-demand run of a routine, task, or session is also a block, with its estimate as its length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.
+
+A block started by hand may overlap an event on either calendar. The calendar problem rules apply to it, the same as to a block event.
+
+```text
+09:00  you start "Housework" for 60 minutes; 75 min of work
+       -> "Housework is overbooked by 15 minutes."
+09:55  block-end warning
+10:00  Housework ends; unreached tasks stay due
+
+14:00  you run the "Laundry" routine on demand, estimate 40 min
+       -> a block from 14:00 to 14:40
+```
+
+A routine cannot be edited while it runs. An edit is refused until the run ends.
+
 ### Unscheduled tasks
 
 A session is unscheduled when no block's routine contains its progression. This is the only check for a session, because a session has no due date. A progression with its rotation on a rest day is never checked, because no session is due.

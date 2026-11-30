@@ -43,10 +43,6 @@ Kinds:
 
 ## 15. Manual mode and on-demand runs
 
-- [ ] **MISSING: starting a block by hand.** F927–929: "Start Housework Block for 60 minutes". Refused if it overlaps any event.
-- [ ] **MISSING: an on-demand run creates a block.** F935–938: its length is the total estimate plus the transition buffer, and every block rule applies.
-- [ ] **MISSING: a running routine cannot be edited.** F1182–1183.
-- [ ] **OPEN: can an on-demand run overlap a block or an appointment?**
 
 ## 16. Day boundary and downtime
 
