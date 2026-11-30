@@ -55,8 +55,10 @@ Architecture patterns are enforced by static code analysis.
 
 Documentation is generated from code where possible.
 
-- Applied by: No record covers this.
-- Checked by: No record covers this.
+- Applied by:
+  - The server builds the OpenAPI document and the API reference from the oRPC contract when it runs (DR-0057).
+- Checked by:
+  - A test builds the OpenAPI document on every pull request and fails when an operation has no schema (DR-0061).
 
 ## Fast development and testing
 
