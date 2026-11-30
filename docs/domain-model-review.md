@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING: editing a condition.** KIV-162.3 #9: an edit applies from the edit time. Each past span shows the result of the version in force then.
 
 ## 19. Recurring tasks and projects
 
