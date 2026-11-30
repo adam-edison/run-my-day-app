@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING: re-checking a waiting move up.** KIV-302.2 #4, F1428: each day, and on a "Check again" button.
 - [ ] **CONFLICT between sources: changing a level by hand.** KIV-162.8 #5: no button to change the level. F34: every field the app changes by itself can also be changed by hand.
 - [ ] **MISSING: when celebrations play.** KIV-162.6 #1, KIV-162.8 #4: at the next block start or free time, never during a routine. F1404, F1434: at the next block start.
 - [ ] **CONFLICT: streaks.** KIV-162.4 #5: habits do not show or store streaks. DM: a habit shows its current streak. F1451 also has a miss allowance.
