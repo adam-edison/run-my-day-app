@@ -38,6 +38,7 @@ Migrations:
 
 - The Compose setup has a one-off migration service.
 - The migration service writes a `pg_dump` to the backup folder, then runs `drizzle-kit migrate`.
+- The migration service encrypts its dump with age, as DR-0027 states for every dump.
 - When the dump fails, the migration does not run.
 - The server starts only after the migration service completes successfully, through `depends_on` with the `service_completed_successfully` condition.
 - When the dump or the migration fails, the server does not start.
