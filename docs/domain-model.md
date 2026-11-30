@@ -606,7 +606,17 @@ today: C (level 2 finishes its pass)   next: X (level 3 starts)
 
 A progression runs as a routine entry or on demand. A routine runs from a block or on demand. An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot. An on-demand run of any other session leaves the rotation on the same slot. An on-demand run on a rest day leaves the rotation on the rest day, and the rest day passes when the day passes. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
-Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
+Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. After a move down, the new level's move-down conditions count only days from the move on.
+
+```text
+Levels 3 and 2 each move down after no session in any 14 days
+Oct 18  last session
+Nov 1   L3 -> L2
+Nov 2   L2 stays: only Nov 1-2 count
+Nov 15  still no session -> L2 -> L1
+```
+
+The top level has no move-up conditions, because no level is above it. The bottom level has no move-down conditions, because no level is below it.
 
 A level's number is its position in the progression's order. Goals and conditions point at a level itself, never at its number. Adding or reordering levels renumbers them, and each goal and condition still points at the same level. The active level stays active when levels are added around it. A move up goes to the next level in the current order. Every level stays editable, including reached levels.
 
