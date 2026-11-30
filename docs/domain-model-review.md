@@ -55,7 +55,6 @@ Kinds:
 
 ## 19. Recurring tasks and projects
 
-- [ ] **MISSING: "make up each" as an if missed option.** KIV-161 #4–7: each missed date becomes a separate task. DM has Still due, Catch up, and Let go.
 - [ ] **MISSING: history records every missed repeat.** KIV-161 #8.
 - [ ] **MISSING: N times per span.** KIV-161 #10: "repeat N times per span… 1 of 3 this week".
 - [ ] **CONFLICT: recurring tasks and unlock conditions.** KIV-50.5 #3: a repeating task cannot block or be blocked. DM: any task, one-time or recurring, can have unlock conditions.
