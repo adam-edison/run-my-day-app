@@ -22,7 +22,11 @@ Data is validated at every boundary with a zero-trust policy.
 - Applied by:
   - Zod 4 schemas validate data (DR-0037).
   - The device validates each change with the server's validation (DR-0017).
-- Checked by: No record covers this.
+  - Every server procedure is defined in an oRPC contract with input and output schemas (DR-0061).
+  - Google responses are parsed with Zod schemas in one module (DR-0061).
+- Checked by:
+  - A test fails when any operation in the OpenAPI document has no request or response schema (DR-0061).
+  - A test checks that malformed Google responses are rejected (DR-0061).
 
 ## Database integrity
 
