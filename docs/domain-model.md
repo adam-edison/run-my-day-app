@@ -579,7 +579,7 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 A level's schedule is a rotation: an ordered list of slots, where each slot has one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
-A level move takes effect at the end of the current level's pass through its rotation. The new level's rotation then starts at its first slot.
+After its last slot, a rotation starts again at its first slot. A level move takes effect at the end of the current level's pass through its rotation. The new level's rotation then starts at its first slot.
 
 ```text
 Level 2 rotation A, B, C; yesterday was B
