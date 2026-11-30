@@ -1,14 +1,19 @@
 # Spike test: DR-0022, Kokoro text-to-speech on Android phones
 
-Question: on an Android phone, with the network off, does the Kokoro model generate and play a spoken announcement of about 200 characters fast enough to finish well before the announcement is due?
+Question: on an Android phone, with the network off, does the Kokoro model generate and play a spoken announcement of about 200 characters fast enough to finish well before the announcement is due? Does Kokoro v1.0, the model the web build uses, run fast enough on the phones?
 
 ## Known limits
 
-- The phones use react-native-sherpa-onnx 0.4.4 with the sherpa-onnx Kokoro int8 English model, `kokoro-int8-en-v0_19`. The web build uses kokoro-js with the Kokoro-82M v1.0 ONNX model. The two builds use different model files, so the voices may sound different.
+- The phones use react-native-sherpa-onnx 0.4.4. The app bundles two sherpa-onnx Kokoro models, with one load button each:
+  - Kokoro v0.19 int8 (`kokoro-int8-en-v0_19`), 134 MB, English voice af_heart (speaker id 0).
+  - Kokoro v1.0 fp32 (`kokoro-multi-lang-v1_0`), 310 MB model file, English voice af_heart (speaker id 3). This is the same model version as the web build. sherpa-onnx publishes no int8 build of v1.0.
+- Loading one model frees the other.
+- The app bundles only the US English lexicon for v1.0. The library uses the first lexicon file it finds, so the British English and Chinese files are left out.
 - react-native-sherpa-onnx links its native libraries for 16 KB memory pages. The built APK was checked: every native library has 16 KB alignment.
-- The model is bundled inside the app. The debug APK is 211 MB. Nothing is downloaded on the phone.
-- On the first "Load model" tap, the app copies the model from the app package into its own files folder, so the first load takes longer than later loads.
+- Both models are bundled inside the app. The arm64 debug APK is 551 MB, so the install over wireless debugging is slow. Nothing is downloaded on the phone.
+- On the first load of each model, the app copies the model from the app package into its own files folder, so the first load takes longer than later loads.
 - A debug build loads its JavaScript from the Mac's dev server, so the app must open while the network is on. The network is turned off after the app is open.
+- The phonemizer is espeak-ng, which is licensed GPL-3.0. Its data files are bundled inside the app.
 - iOS is not tested.
 
 ## Setup
@@ -28,16 +33,19 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 npm run android
 ```
 
-- `npm run fetch-model` downloads the 103 MB model archive to the Mac, into `model/`, which git ignores.
+- `npm run fetch-model` downloads both model archives to the Mac, about 436 MB, into `model/`, which git ignores. It skips a model that is already there.
 - `npm run android` builds the app, asks which phone to install on, installs it, and starts the dev server. Run it again and pick the other phone for the second test.
 
 ## Steps, on each phone
 
+Run these steps once for each model: first with "Load model: Kokoro v1.0 fp32", then with "Load model: Kokoro v0.19 int8".
+
 1. Open the app with the network on, and leave the dev server running.
-2. Tap "Load model". Note "Model loaded in N ms".
+2. Tap the load button. Note "Model loaded in N ms".
 3. Turn the network off: turn on airplane mode, and check that Wi-Fi is off. Wireless debugging and the dev server disconnect. The screen keeps working.
 4. Tap "Speak announcement". The 198-character sentence plays. Note "Generated 198 characters in N ms. Audio length X s."
 5. Tap "Speak announcement" two more times, and note each generation time.
+6. Turn the network back on before loading the other model.
 
 Any failure shows in red text on the screen.
 
@@ -45,17 +53,17 @@ Any failure shows in red text on the screen.
 
 - The announcement plays with the network off.
 - After the first run, each generation takes 3,000 ms or less. Over 5,000 ms is a fail. The audio itself is about 12 to 14 seconds long.
-- The first "Load model" takes about 10 seconds or less.
+- The first load of each model takes about 10 seconds or less.
+
+DR-0022 needs Kokoro v1.0 to pass on both phones, so the phones and the web use the same model.
 
 ## Result
 
 - Date:
-- Galaxy S10+ (Android 12), model load (ms):
-- Galaxy S10+ (Android 12), generation times (ms):
-- Galaxy S10+ (Android 12), plays offline (yes / no):
-- Galaxy S22 (Android 16), model load (ms):
-- Galaxy S22 (Android 16), generation times (ms):
-- Galaxy S22 (Android 16), plays offline (yes / no):
-- Voice quality, compared with the web build:
+- Galaxy S10+ (Android 12), v1.0 fp32: model load (ms), generation times (ms), plays offline (yes / no):
+- Galaxy S10+ (Android 12), v0.19 int8: model load (ms), generation times (ms), plays offline (yes / no):
+- Galaxy S22 (Android 16), v1.0 fp32: model load (ms), generation times (ms), plays offline (yes / no):
+- Galaxy S22 (Android 16), v0.19 int8: model load (ms), generation times (ms), plays offline (yes / no):
+- Voice quality of v1.0, compared with the web build:
 - Pass or fail:
 - Notes:
