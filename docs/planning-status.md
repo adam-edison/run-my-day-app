@@ -26,7 +26,7 @@ None.
 - [x] **Guided scripts:** DR-0055 gives every operation a guided script and a document.
 - [x] **Two-factor authentication:** DR-0056 adds optional TOTP with backup codes.
 - [x] **Self-hosted deployment:** DR-0054 records the server image, updates, and migrations. DR-0022 delivers the phone speech model in asset packs. CI/CD is recorded in DR-0030.
-- [ ] **Hosted deployment:** decide where and how the hosted version runs.
+- [x] **Hosted deployment:** DR-0059 runs the same Docker Compose setup on a DigitalOcean Droplet, with Caddy for HTTPS and dumps in Spaces.
 - [x] **API access for AI tools:** DR-0057 publishes a documented REST API with API keys. DR-0058 adds a local MCP server over the REST API. Its spike passed in Claude Code.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
