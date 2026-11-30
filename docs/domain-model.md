@@ -554,10 +554,10 @@ A step can have a list of unlock conditions, the same as a task, with the same s
 "Morning meds"
   Take vitamin D    no condition
   Take iron         time window: every week, Mon, Wed, Fri
-  Refill pill box   metric: pills left below 3
+  Order more iron   metric: iron pills left below 30
 
-Tue, 10 pills left -> runs "Take vitamin D", estimate 1 min
-Mon, 2 pills left  -> runs all three steps
+Tue, 60 pills left -> runs "Take vitamin D", estimate 1 min
+Mon, 29 pills left -> runs all three steps
 ```
 
 #### Running steps
@@ -989,15 +989,15 @@ A metric has one of two kinds:
 - A **count** metric adds up its entries over a window, such as water drunk or push-ups done.
 - A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
 
-A metric condition on a balance metric compares the current value, such as "pills left below 3".
+A metric condition on a balance metric compares the current value, such as "iron pills left below 30". A balance metric is most useful for an amount that is hard to count by hand, such as pills in a bottle of 90.
 
 ```text
-"pills left", balance
-Nov 1   set 30              -> 30
-Nov 2   Take iron: -1       -> 29
+"iron pills left", balance
+Jan 1    set 90                       -> 90
+Jan 2    Take iron: -1                -> 89
 ...
-Nov 29  Take iron: -1       -> 2   "Refill pill box" unlocks
-Nov 29  Refill pill box: set 30 -> 30
+Mar 2    Take iron: -1                -> 29   "Order more iron" unlocks
+Mar 9    new bottle arrives: +90      -> 117
 ```
 
 Each metric on a step has one recording mode:
