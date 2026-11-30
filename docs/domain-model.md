@@ -579,7 +579,14 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 A level's schedule is a rotation: an ordered list of slots, where each slot has one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
-A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
+A level move takes effect at the end of the current level's pass through its rotation. The new level's rotation then starts at its first slot.
+
+```text
+Level 2 rotation A, B, C; yesterday was B
+overnight: move up to level 3, rotation X, Y, Z
+today: C (level 2 finishes its pass)   next: X (level 3 starts)
+```
+ A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
 
 ### Levels in your day
 
