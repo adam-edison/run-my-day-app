@@ -129,23 +129,42 @@ An event on a blocks calendar that matches no block still reserves its time: not
 10:00  "Strech matches no block" -> nothing runs until 11:00
 ```
 
-Two block events that overlap are refused. The block that started first keeps running. The later block does not start while the overlap exists, and Run My Day warns you that the two events overlap. The later block starts once you fix the calendar, if its event has not ended.
-
-Each time Run My Day reads the calendar, it checks the blocks calendar and the appointments calendar across the whole read window. It warns you as soon as it finds either problem, so you can fix the calendar before the events begin:
+Each time Run My Day reads the calendar, it checks the next 48 hours for calendar problems:
 
 - a block event that overlaps another block event
 - a block event that overlaps an appointment
 
-Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment gets no warning. An appointment always pauses a running block. Nothing in the block runs during the appointment, and the appointment takes its time out of the block's room.
+Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment is not a calendar problem.
+
+Calendar problems are announced at the start of each block, for as long as they exist. A problem found by a read is first announced at the next block start. The problems found at one time are announced as one warning: the earliest problem, with a count of the others. This warning never stops, pauses, or delays anything.
+
+A calendar problem that involves the running block pauses it. When a read during a run finds such a problem, the current step finishes, then the block pauses, and Run My Day warns you to fix the calendar. A running block that reaches an overlapping block event pauses the same way. The block resumes once a read finds the problem fixed.
+
+An appointment always pauses a running block during the appointment. Nothing in the block runs during the appointment, and the appointment takes its time out of the block's room.
 
 ```text
 Monday 18:00 calendar read
   Tue 07:00-08:00 "Morning", Tue 07:30-08:30 "Workout"
-  -> warning now: Morning and Workout overlap on Tuesday
-  Wed 09:00-10:00 "Housework", Wed 09:30-09:45 Dentist
-  -> warning now: Housework overlaps Dentist on Wednesday
-Tue 07:30, not fixed
-  -> warning again; Morning keeps running, Workout does not start
+  Tue 09:00-10:00 "Housework", Tue 09:30-09:45 Dentist
+Monday 19:00 "Evening" block starts
+  -> "Morning and Workout overlap on Tuesday,
+      and 1 more event has a calendar problem."
+Tue 07:00 "Morning" block starts, not fixed
+  -> the same warning again
+Tue 07:30 Morning reaches Workout
+  -> Morning pauses: "Morning overlaps Workout. Fix the calendar."
+Tue 07:34 you shorten Morning to end at 07:30
+  -> the next read finds it fixed; Workout starts
+```
+
+```text
+"Morning" 07:00-08:00 running
+07:20  you add the appointment "Call with Sam" 07:40-07:50
+07:20  read finds Morning overlaps "Call with Sam"
+07:25  "Stretch" ends -> Morning pauses
+       "Morning overlaps Call with Sam. Fix the calendar."
+07:28  you move "Call with Sam" to 08:00-08:10
+       the next read finds it fixed -> Morning resumes
 ```
 
 A block has an ordered list of routines and task views. A block never has a task directly in its list.
