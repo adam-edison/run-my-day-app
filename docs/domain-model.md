@@ -359,6 +359,8 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
+A "first day of the week" setting, Monday by default, sets where each week starts for every weekly rule, such as a weekly window or a week-over-week report.
+
 A change to "day starts at" takes effect at once: today ends at the new time. Past days keep the boundaries they had.
 
 ```text

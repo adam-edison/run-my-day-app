@@ -46,7 +46,6 @@ Kinds:
 
 ## 16. Day boundary and downtime
 
-- [ ] **MISSING: first day of the week.** KIV-314 #1, #3: weekly windows count from a chosen first day, Monday by default.
 
 ## 17. Estimates and history
 
