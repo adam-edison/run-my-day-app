@@ -39,7 +39,7 @@ Example: "Water plants" repeats every 3 days by completion date. It is completed
 - Device tests on iOS and Android cover every supported time zone, including "Asia/Kolkata."
 - Repeats are not imported from or exported to calendars as RRULE text. The repeat format is not limited to what calendars can express.
 
-Example: "Team report" repeats on the 2nd Tuesday of each month, by due date, with "if missed" set to "still due." rrule-temporal lists the 2nd Tuesdays. The report due on Tuesday is missed, and on Thursday the core package picks the next 2nd Tuesday after today.
+Example: "Team report" repeats on the 2nd Tuesday of each month, by due date, with "if missed" set to "stay overdue." rrule-temporal lists the 2nd Tuesdays. The report due on Tuesday is missed, and on Thursday the core package picks the next 2nd Tuesday after today.
 
 ## Alternatives Considered
 

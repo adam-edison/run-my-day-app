@@ -100,12 +100,6 @@ A calendar is an external calendar that Run My Day reads and never changes.
 
 Example: You move the Workout event's end to 10:30 in your calendar, and the next read gives the Workout block the new end time.
 
-### Catch up
-
-Catch up is an if missed choice under which every missed date of a repeat is still owed.
-
-Example: Rent is owed for March and April, so each missed month stays due.
-
 ### Category
 
 A category is a label that groups tasks.
@@ -238,12 +232,6 @@ Learned estimate is a step setting under which the step's estimate comes from th
 
 Example: With real times of 8, 10, 12, and 40 minutes, the kept times are 10 and 12, and the estimate is 11 minutes.
 
-### Let go
-
-Let go is an if missed choice under which a missed date passes and the task is never overdue.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
-
 ### Level
 
 A level is one stage in the ordered list of levels of a progression or a habit.
@@ -285,6 +273,12 @@ Example: The push-up progression moves from L3 to L2 on Nov 10.
 Move-up conditions are conditions on a level that move a progression or habit up to the next level when they pass.
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
+
+### Move on
+
+Move on is an if missed choice under which a missed date passes and the task is never overdue.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
 
 ### Nagging
 
@@ -333,6 +327,12 @@ Example: "Pay rent" is a one-time task due Dec 1.
 Overtime is the time a step with wait for done runs past its estimate until you confirm it done.
 
 Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15, so overtime is 2:15.
+
+### Owe all
+
+Owe all is an if missed choice under which every missed date of a repeat is owed.
+
+Example: Rent is owed for March and April, so each missed month stays overdue until it is paid.
 
 ### Pause
 
@@ -480,6 +480,12 @@ A status is a task's state: Inbox, Backlog, Ready, Started, Done, or Canceled.
 
 Example: You set "Fix sink" to Started when you start on it.
 
+### Stay overdue
+
+Stay overdue is the default if missed choice under which a missed task stays overdue until you complete it once.
+
+Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
+
 ### Step
 
 A step is a small unit of work inside a task or a session.
@@ -491,12 +497,6 @@ Example: "10 push-ups" is a step in the Push-up task.
 A step status is a step's state: Ready, Current, Background, Interrupted, Done, or Skipped.
 
 Example: Partway through the Laundry task, Load washer is Done, Wash is Background, and Load dryer, Dry, and Fold are Ready.
-
-### Still due
-
-Still due is the default if missed choice under which a missed task stays due until you complete it once.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is still due, you complete it once, and it is due Friday.
 
 ### Streak
 

@@ -55,7 +55,6 @@ Kinds:
 
 ## 19. Recurring tasks and projects
 
-- [ ] **MISSING: history records every missed repeat.** KIV-161 #8.
 - [ ] **MISSING: N times per span.** KIV-161 #10: "repeat N times per span… 1 of 3 this week".
 - [ ] **CONFLICT: recurring tasks and unlock conditions.** KIV-50.5 #3: a repeating task cannot block or be blocked. DM: any task, one-time or recurring, can have unlock conditions.
 - [ ] **OPEN: unlock condition on whether another task is due.** A new kind of unlock condition is met while another task is due. By default, "due" includes overdue. A setting on the condition can leave overdue out. This replaces a fixed schedule for tasks that follow another task, where one missed day would shift every later date. Example: "Fertilize plants" has the unlock condition "Water plants" is due. "Water plants" repeats every 3 days by completion date. "Fertilize plants" unlocks only on days when "Water plants" is due or overdue, so a missed watering day moves both tasks together. DM lists three kinds of unlock condition: another task completed a set number of times, a metric condition, and a time window.
