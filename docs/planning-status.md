@@ -19,6 +19,7 @@ None.
 
 ## 3. Remaining planning steps
 
+- [ ] **Domain model review:** decide every item in `docs/domain-model-review.md` before MVP scope.
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [ ] **Principle gaps:** no record says how these principles in `docs/architecture/principles.md` are checked: single source of truth, zero-trust validation, database integrity, and fast development and testing. No record applies or checks generated documentation. No record makes a human approval required before a pull request is merged.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
