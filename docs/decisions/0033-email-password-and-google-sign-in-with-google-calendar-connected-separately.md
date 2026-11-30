@@ -11,14 +11,14 @@ SSE (server-sent events) is the one-way push stream from the server to a device.
 
 Better Auth facts:
 
-* On phones, the Expo plugin stores the session data and cookies in expo-secure-store.
-* The Expo client adds the cookie to auth requests itself.
-* Custom requests must read the session cookie from SecureStore and add it to the request headers. This applies to oRPC calls and the SSE stream on phones.
-* On phones, the session is cached in SecureStore. The app can read the cached session without a network request.
-* Sessions expire after 7 days by default.
-* Use of the session moves the expiry 7 days forward.
-* With the cookie cache turned on, a revoked session may keep working until the cache expires.
-* The docs do not describe offline behavior.
+- On phones, the Expo plugin stores the session data and cookies in expo-secure-store.
+- The Expo client adds the cookie to auth requests itself.
+- Custom requests must read the session cookie from SecureStore and add it to the request headers. This applies to oRPC calls and the SSE stream on phones.
+- On phones, the session is cached in SecureStore. The app can read the cached session without a network request.
+- Sessions expire after 7 days by default.
+- Use of the session moves the expiry 7 days forward.
+- With the cookie cache turned on, a revoked session may keep working until the cache expires.
+- The docs do not describe offline behavior.
 
 Passkeys resist phishing. Browsers and operating systems use a passkey only for the service that created it.
 
@@ -32,31 +32,31 @@ Example: the phone is offline while the user ticks off routine steps. Back onlin
 
 Sign-in:
 
-* The alpha offers email and password sign-in and Google sign-in.
-* Google sign-in uses the same Google Cloud project as the Google Calendar connection.
-* The MVP adds passkeys.
-* Email and password sign-in stays available, so a self-hoster can sign in before setting up a Google Cloud project.
+- The alpha offers email and password sign-in and Google sign-in.
+- Google sign-in uses the same Google Cloud project as the Google Calendar connection.
+- The MVP adds passkeys.
+- Email and password sign-in stays available, so a self-hoster can sign in before setting up a Google Cloud project.
 
 Google Calendar:
 
-* Connecting Google Calendar is a separate step after sign-in.
-* The step asks Google for the Calendar read scope.
+- Connecting Google Calendar is a separate step after sign-in.
+- The step asks Google for the Calendar read scope.
 
 Sessions:
 
-* Phones use Better Auth's Expo plugin with expo-secure-store.
-* oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
-* The web build uses same-site cookies.
-* Sessions do not end on a timer. The session lifetime is set to 10 years. A session ends when the user signs out.
-* In the alpha, signing out ends only the session on that device.
-* The MVP adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
+- Phones use Better Auth's Expo plugin with expo-secure-store.
+- oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
+- The web build uses same-site cookies.
+- Sessions do not end on a timer. The session lifetime is set to 10 years. A session ends when the user signs out.
+- In the alpha, signing out ends only the session on that device.
+- The MVP adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
 
 Offline expiry:
 
-* While offline, the app keeps working on local data.
-* The outbox keeps queued changes.
-* When the device is back online and the server rejects the session, the app shows the sign-in screen.
-* After sign-in, the outbox sends its queued changes.
+- While offline, the app keeps working on local data.
+- The outbox keeps queued changes.
+- When the device is back online and the server rejects the session, the app shows the sign-in screen.
+- After sign-in, the outbox sends its queued changes.
 
 Example: in the alpha, the user opens Run My Day on a new laptop and types an email and password. In settings, the user taps "Connect Google Calendar", and the Workout event appears.
 
@@ -64,35 +64,35 @@ Example: in the alpha, the user opens Run My Day on a new laptop and types an em
 
 Google sign-in only, with the Calendar scope added at sign-in or later, rejected:
 
-* A self-hoster cannot sign in until their Google Cloud project works.
-* A Google project in Testing status issues refresh tokens that expire after 7 days.
-* Outlook and iCloud calendars come later. Sign-in would stay tied to Google after those arrive.
+- A self-hoster cannot sign in until their Google Cloud project works.
+- A Google project in Testing status issues refresh tokens that expire after 7 days.
+- Outlook and iCloud calendars come later. Sign-in would stay tied to Google after those arrive.
 
 Passkeys in the alpha, rejected:
 
-* Passkeys on Expo native apps need extra setup.
+- Passkeys on Expo native apps need extra setup.
 
 Magic links, rejected:
 
-* Magic links need an email sender. Self-hosters would have to configure one.
+- Magic links need an email sender. Self-hosters would have to configure one.
 
 ## Rationale
 
-* Sign-in does not depend on a Google Cloud project. A self-hoster can sign in before setting up Google.
-* Better Auth stores sessions on phones in expo-secure-store and sends them on each request.
-* A device stays signed in however rarely it is used, such as an iPad opened once a month.
-* A separate calendar step leaves room for Outlook and iCloud.
+- Sign-in does not depend on a Google Cloud project. A self-hoster can sign in before setting up Google.
+- Better Auth stores sessions on phones in expo-secure-store and sends them on each request.
+- A device stays signed in however rarely it is used, such as an iPad opened once a month.
+- A separate calendar step leaves room for Outlook and iCloud.
 
 ## Consequences
 
-* Passwords can be reused or phished.
-* A lost device stays signed in until the session is revoked.
-* If the cookie cache is turned on, a revoked session may keep working until the cache expires.
+- Passwords can be reused or phished.
+- A lost device stays signed in until the session is revoked.
+- If the cookie cache is turned on, a revoked session may keep working until the cache expires.
 
 ## Assumptions
 
-* A separate calendar step after sign-in leaves room to add Outlook and iCloud calendars later. Not found in official sources as of 2026-11-28.
-* Better Auth supports passkey setup on Expo native apps. Not found in official sources as of 2026-11-28.
+- A separate calendar step after sign-in leaves room to add Outlook and iCloud calendars later. Not found in official sources as of 2026-11-28.
+- Better Auth supports passkey setup on Expo native apps. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
@@ -100,50 +100,66 @@ Magic links, rejected:
 
 Retrieved 2026-11-28.
 
-- Fact: Browsers and operating systems use a passkey only for the service that created it.
-  > "browsers and operating systems enforce that passkeys are only ever used for the appropriate service."
+- Browsers and operating systems use a passkey only for the service that created it.
+
+  > browsers and operating systems enforce that passkeys are only ever used for the appropriate service.
 
 ### [HTML Standard: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
 
 Retrieved 2026-11-28.
 
-- Fact: An `EventSource` without `withCredentials` uses the Anonymous CORS state.
-  > "Let corsAttributeState be Anonymous."
+- An `EventSource` without `withCredentials` uses the Anonymous CORS state.
+
+  > Let corsAttributeState be Anonymous.
 
 ### [HTML Standard: URLs and fetching](https://html.spec.whatwg.org/multipage/urls-and-fetching.html)
 
 Retrieved 2026-11-28.
 
-- Fact: The Anonymous CORS state sends credentials, such as cookies, on same-origin requests.
-  > "If corsAttributeState is Anonymous, set credentialsMode to \"`same-origin`\"."
+- The Anonymous CORS state sends credentials, such as cookies, on same-origin requests.
+
+  > If corsAttributeState is Anonymous, set credentialsMode to "`same-origin`".
 
 ### [Expo Integration | Better Auth](https://www.better-auth.com/docs/integrations/expo)
 
 Retrieved 2026-11-27.
 
-- Fact: expo-secure-store stores the session data and cookies.
-  > "This is used to store the session data and cookies securely."
-- Fact: The Expo client adds cookies to auth requests itself.
-  > "stores cookies securely and automatically adds them to the headers of your auth requests."
-- Fact: Custom requests must add the cookie by hand.
-  > "retrieve the session cookie from `SecureStore` and manually add it to your request headers."
-- Fact: The session is cached on the device.
-  > "On native, the session data will be cached in SecureStore."
+- expo-secure-store stores the session data and cookies.
+
+  > This is used to store the session data and cookies securely.
+
+- The Expo client adds cookies to auth requests itself.
+
+  > stores cookies securely and automatically adds them to the headers of your auth requests.
+
+- Custom requests must add the cookie by hand.
+
+  > retrieve the session cookie from `SecureStore` and manually add it to your request headers.
+
+- The session is cached on the device.
+
+  > On native, the session data will be cached in SecureStore.
 
 ### [Session Management | Better Auth](https://www.better-auth.com/docs/concepts/session-management)
 
 Retrieved 2026-11-27.
 
-- Fact: Sessions expire after 7 days by default.
-  > "The session expires after 7 days by default."
-- Fact: Use of the session extends it.
-  > "the session expiration is updated to the current time plus the `expiresIn` value."
-- Fact: With the cookie cache, a revoked session can keep working for a while.
-  > "revoked sessions may remain active on other devices until the cookie cache expires."
+- Sessions expire after 7 days by default.
+
+  > The session expires after 7 days by default.
+
+- Use of the session extends it.
+
+  > the session expiration is updated to the current time plus the `expiresIn` value.
+
+- With the cookie cache, a revoked session can keep working for a while.
+
+  > revoked sessions may remain active on other devices until the cookie cache expires.
 
 ### [Using OAuth 2.0 to Access Google APIs](https://developers.google.com/identity/protocols/oauth2)
 
 Retrieved 2026-11-27.
 
-- Fact: A Testing project gets refresh tokens that expire in 7 days.
-  > "A Google Cloud Platform project with an OAuth consent screen configured for an external user type and a publishing status of \"Testing\" is issued a refresh token expiring in 7 days"
+- A Testing project gets refresh tokens that expire in 7 days.
+
+  > A Google Cloud Platform project with an OAuth consent screen configured for an external user type and a publishing status of "Testing" is issued a refresh token expiring in 7 days …

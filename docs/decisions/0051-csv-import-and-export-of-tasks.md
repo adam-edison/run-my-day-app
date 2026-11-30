@@ -13,21 +13,31 @@ Example: a user exports a list of tasks from another task app as a CSV file. The
 
 ## Decision
 
-* The MVP imports tasks from a CSV file.
-* The MVP exports tasks to a CSV file.
-* AI tools can also import tasks for the user.
+- The MVP imports tasks from a CSV file.
+- The MVP exports tasks to a CSV file.
+- AI tools can also import tasks for the user.
+
+Example: a user exports all tasks from Run My Day to a CSV file. The user opens the file in another tool.
 
 ## Alternatives Considered
 
 Import through AI tools only, rejected:
 
-* Users who avoid AI tools for privacy reasons would have no way to import tasks.
+- Users who avoid AI tools for privacy reasons would have no way to import tasks.
 
 ## Rationale
 
-* A CSV file works without AI tools.
-* Export lets users take their tasks out of Run My Day.
+- A CSV file works without AI tools.
+- Export lets users take their tasks out of Run My Day.
 
 ## Consequences
 
-* The CSV columns must be defined, including how a repeat is written in a column.
+- The CSV columns must be defined, including how a repeat is written in a column.
+
+## Assumptions
+
+None.
+
+## Sources
+
+None.

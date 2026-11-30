@@ -9,30 +9,30 @@ The repository is public under the MIT license. Secrets come from Doppler and ar
 
 OWASP's threat modeling method answers four questions: what is being built, what can go wrong, what is done about it, and whether that was good enough. STRIDE is a list of six threat types used as prompts:
 
-* Spoofing: pretending to be someone.
-* Tampering: changing data.
-* Repudiation: denying an action.
-* Information disclosure: leaking data.
-* Denial of service: making the system unavailable.
-* Elevation of privilege: gaining extra rights.
+- Spoofing: pretending to be someone.
+- Tampering: changing data.
+- Repudiation: denying an action.
+- Information disclosure: leaking data.
+- Denial of service: making the system unavailable.
+- Elevation of privilege: gaining extra rights.
 
 OWASP facts:
 
-* STRIDE is a mature and popular technique.
-* Threat modeling is ideally done early, in the design phase.
-* Threat modeling is repeated as the system changes.
-* ASVS (Application Security Verification Standard) lists security requirements for web apps and APIs.
-* MASVS (Mobile Application Security Verification Standard) evaluates the security of mobile apps.
-* MASVS lists sensitive data stored unencrypted in private storage as weakness MASWE-0001.
+- STRIDE is a mature and popular technique.
+- Threat modeling is ideally done early, in the design phase.
+- Threat modeling is repeated as the system changes.
+- ASVS (Application Security Verification Standard) lists security requirements for web apps and APIs.
+- MASVS (Mobile Application Security Verification Standard) evaluates the security of mobile apps.
+- MASVS lists sensitive data stored unencrypted in private storage as weakness MASWE-0001.
 
 Main threats for Run My Day:
 
-* Stolen device with offline data. The expo-sqlite database stores the schedule. The session sits in expo-secure-store.
-* Stolen Google refresh token. The server stores a token that reads the user's calendar. A refresh token for a confidential client only works for the client it was issued to. A leaked token together with the Google client secret would still work.
-* Sync endpoint abuse. Someone floods or replays outbox uploads. Rate limiting and per-user checks address this.
-* Webhook spoofing. Someone posts fake notifications to the Google push address. Google sends a channel token with each notification. The server can check the token. A fake notification only causes an extra incremental sync.
-* XSS (cross-site scripting) in the web build. An injected script could act as the signed-in user. A Content Security Policy and React's escaping reduce this.
-* Secrets in the public repository. Doppler, Varlock, and Betterleaks address this.
+- Stolen device with offline data. The expo-sqlite database stores the schedule. The session sits in expo-secure-store.
+- Stolen Google refresh token. The server stores a token that reads the user's calendar. A refresh token for a confidential client only works for the client it was issued to. A leaked token together with the Google client secret would still work.
+- Sync endpoint abuse. Someone floods or replays outbox uploads. Rate limiting and per-user checks address this.
+- Webhook spoofing. Someone posts fake notifications to the Google push address. Google sends a channel token with each notification. The server can check the token. A fake notification only causes an extra incremental sync.
+- XSS (cross-site scripting) in the web build. An injected script could act as the signed-in user. A Content Security Policy and React's escaping reduce this.
+- Secrets in the public repository. Doppler, Varlock, and Betterleaks address this.
 
 Example: an unlocked phone is stolen. The thief opens Run My Day and sees tomorrow's appointments from the offline database.
 
@@ -40,24 +40,24 @@ Example: an unlocked phone is stolen. The thief opens Run My Day and sees tomorr
 
 Threat model:
 
-* The threat model is one document that answers OWASP's four questions.
-* STRIDE types serve as prompts for the question "what can go wrong".
-* The document is written now, in the design phase.
-* The document is updated as the system changes.
+- The threat model is one document that answers OWASP's four questions.
+- STRIDE types serve as prompts for the question "what can go wrong".
+- The document is written now, in the design phase.
+- The document is updated as the system changes.
 
 Security review:
 
-* A security review runs before the paid hosted version takes other people's data.
-* The developer runs the review with Claude Code's security-review skill and the ASVS and MASVS checklists.
-* ASVS Level 2 serves as the checklist for the Express server and the web build.
-* MASVS serves as the checklist for the Android and iOS apps.
-* Each OpenSpec change that touches authentication, sync, or Google tokens includes a short security review.
+- A security review runs before the paid hosted version takes other people's data.
+- The developer runs the review with Claude Code's security-review skill and the ASVS and MASVS checklists.
+- ASVS Level 2 serves as the checklist for the Express server and the web build.
+- MASVS serves as the checklist for the Android and iOS apps.
+- Each OpenSpec change that touches authentication, sync, or Google tokens includes a short security review.
 
 Device data:
 
-* The SQLite database has no app-level encryption on phones or on web.
-* The device's built-in disk encryption protects the file.
-* App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app has the key.
+- The SQLite database has no app-level encryption on phones or on web.
+- The device's built-in disk encryption protects the file.
+- App-level encryption protects only a copied file, such as one read on a rooted phone or taken from a backup. It does not protect an unlocked device, because the app has the key.
 
 Example: the change that adds the Google push address adds a "fake push notification" row to the threat model. The row records that the server checks the channel token.
 
@@ -65,29 +65,29 @@ Example: the change that adds the Google push address adds a "fake push notifica
 
 ASVS as the only method, rejected:
 
-* ASVS is a checklist of requirements, not a method for finding threats in the design phase.
+- ASVS is a checklist of requirements, not a method for finding threats in the design phase.
 
 MASVS as the only method, rejected:
 
-* MASVS covers only the phone apps. OWASP points to ASVS for the server.
+- MASVS covers only the phone apps. OWASP points to ASVS for the server.
 
 ## Rationale
 
-* OWASP advises threat modeling early, in the design phase, and updating it as the system changes.
-* STRIDE is mature and widely used.
-* ASVS and MASVS give stable, published checklists for a later review.
+- OWASP advises threat modeling early, in the design phase, and updating it as the system changes.
+- STRIDE is mature and widely used.
+- ASVS and MASVS give stable, published checklists for a later review.
 
 ## Consequences
 
-* STRIDE produces a list of threats, not a list of tests to pass.
-* A MASVS review flags the unencrypted SQLite file as sensitive data stored unencrypted in private storage.
-* A copied database file, such as one read on a rooted phone, shows the schedule.
+- STRIDE produces a list of threats, not a list of tests to pass.
+- A MASVS review flags the unencrypted SQLite file as sensitive data stored unencrypted in private storage.
+- A copied database file, such as one read on a rooted phone, shows the schedule.
 
 ## Assumptions
 
-* A security review before the paid hosted version takes other people's data catches security problems early enough. Not found in official sources as of 2026-11-28.
-* A short security review in each OpenSpec change that touches authentication, sync, or Google tokens catches security problems in those changes. Not found in official sources as of 2026-11-28.
-* The threats listed for Run My Day without a source are real threats to the app. Not found in official sources as of 2026-11-28.
+- A security review before the paid hosted version takes other people's data catches security problems early enough. Not found in official sources as of 2026-11-28.
+- A short security review in each OpenSpec change that touches authentication, sync, or Google tokens catches security problems in those changes. Not found in official sources as of 2026-11-28.
+- The threats listed for Run My Day without a source are real threats to the app. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
@@ -95,50 +95,66 @@ MASVS as the only method, rejected:
 
 Retrieved 2026-11-28.
 
-- Fact: MASVS evaluates mobile apps.
-  > "The MASVS is designed to evaluate the security of mobile apps that can be analyzed statically"
-- Fact: OWASP points to ASVS for the server.
-  > "should be used to ensure that the server is secure."
+- MASVS evaluates mobile apps.
+
+  > The MASVS is designed to evaluate the security of mobile apps that can be analyzed statically …
+
+- OWASP points to ASVS for the server.
+
+  > should be used to ensure that the server is secure.
 
 ### [Threat Modeling Cheat Sheet | OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html)
 
 Retrieved 2026-11-27.
 
-- Fact: STRIDE is a mature method.
-  > "a mature and popular threat modeling technique and mnemonic originally developed by Microsoft employees."
-- Fact: Threat modeling is best done in the design phase.
-  > "is ideally performed early in the SDLC, such as during the design phase."
-- Fact: It is repeated as the system changes.
-  > "it is not something that is performed once and never again."
-- Fact: The first two of the four questions.
-  > "What are we working on?"
-  > "What can go wrong?"
+- STRIDE is a mature method.
+
+  > a mature and popular threat modeling technique and mnemonic originally developed by Microsoft employees.
+
+- Threat modeling is best done in the design phase.
+
+  > is ideally performed early in the SDLC, such as during the design phase.
+
+- It is repeated as the system changes.
+
+  > it is not something that is performed once and never again.
+
+- The first two of the four questions.
+
+  > What are we working on?
+  >
+  > What can go wrong?
 
 ### [MASVS-STORAGE | OWASP](https://mas.owasp.org/MASVS/05-MASVS-STORAGE/)
 
 Retrieved 2026-11-27.
 
-- Fact: Unencrypted on-device data is a listed weakness.
-  > "MASWE-0001: Sensitive Data Stored Unencrypted in Private Storage"
+- Unencrypted on-device data is a listed weakness.
+
+  > MASWE-0001: Sensitive Data Stored Unencrypted in Private Storage
 
 ### [Push notifications | Google Calendar](https://developers.google.com/workspace/calendar/api/guides/push)
 
 Retrieved 2026-11-27.
 
-- Fact: A channel token lets the server check that a notification is genuine.
-  > "You can use the token to verify that each incoming message is for a channel that your application created"
-  > "The token is included in the `X-Goog-Channel-Token` HTTP header in every notification message that your application receives for this channel."
+- A channel token lets the server check that a notification is genuine.
+
+  > You can use the token to verify that each incoming message is for a channel that your application created …
+  >
+  > The token is included in the `X-Goog-Channel-Token` HTTP header in every notification message that your application receives for this channel.
 
 ### [RFC 9700: Best Current Practice for OAuth 2.0 Security](https://datatracker.ietf.org/doc/html/rfc9700)
 
 Retrieved 2026-11-27.
 
-- Fact: A confidential client's refresh token works only for that client.
-  > "refresh tokens for confidential clients can only be used by the client for which they were issued."
+- A confidential client's refresh token works only for that client.
+
+  > refresh tokens for confidential clients can only be used by the client for which they were issued.
 
 ### [Expo Integration | Better Auth](https://www.better-auth.com/docs/integrations/expo)
 
 Retrieved 2026-11-27.
 
-- Fact: Sessions on phones are stored in SecureStore.
-  > "On native, the session data will be cached in SecureStore."
+- Sessions on phones are stored in SecureStore.
+
+  > On native, the session data will be cached in SecureStore.

@@ -19,22 +19,32 @@ Example: one Prettier run formats both a decision record and a TypeScript file i
 
 ## Decision
 
-* The code formatter is Prettier 3.
-* eslint-config-prettier turns off ESLint rules that conflict with Prettier.
+- The code formatter is Prettier 3.
+- eslint-config-prettier turns off ESLint rules that conflict with Prettier.
+
+Example: Prettier formats a TypeScript file in the core package. eslint-config-prettier keeps ESLint from reporting rules that conflict with that formatting.
 
 ## Alternatives Considered
 
 Biome formatter, rejected:
 
-* With ESLint as the linter, Biome would add only formatting. Prettier does that.
-* Biome follows the same approach as Prettier. A switch would bring no new formatting style.
-* The package that turns off conflicting ESLint rules for Biome, eslint-config-biome, is a community package. It bundles eslint-config-prettier.
-* Biome's speed matters little, because the full type-aware lint runs before each commit.
+- With ESLint as the linter, Biome would add only formatting. Prettier does that.
+- Biome follows the same approach as Prettier. A switch would bring no new formatting style.
+- The package that turns off conflicting ESLint rules for Biome, eslint-config-biome, is a community package. It bundles eslint-config-prettier.
+- Biome's speed matters little, because the full type-aware lint runs before each commit.
 
 ## Rationale
 
-* Prettier formats TypeScript, Markdown, and YAML.
-* eslint-config-prettier is the standard way to run Prettier with ESLint.
+- Prettier formats TypeScript, Markdown, and YAML.
+- eslint-config-prettier is the standard way to run Prettier with ESLint.
+
+## Consequences
+
+None.
+
+## Assumptions
+
+None.
 
 ## Sources
 
@@ -42,43 +52,52 @@ Biome formatter, rejected:
 
 Retrieved 2026-11-27.
 
-- Fact: Prettier's main purpose is to end style debates.
-  > "By far the biggest reason for adopting Prettier is to stop all the on-going debates over styles."
+- Prettier's main purpose is to end style debates.
+
+  > By far the biggest reason for adopting Prettier is to stop all the on-going debates over styles.
 
 ### [npm registry: prettier, @biomejs/biome](https://www.npmjs.com/package/prettier)
 
 Retrieved 2026-11-27.
 
-- Fact: Prettier's latest version is 3.10.1.
-  > "version = '3.10.1'"
+- Prettier's latest version is 3.10.1.
+
+  > version = '3.10.1'
 
 ### [Formatter | Biome](https://biomejs.dev/formatter/)
 
 Retrieved 2026-11-27.
 
-- Fact: Biome's formatter follows Prettier's approach.
-  > "It follows a similar philosophy to Prettier"
+- Biome's formatter follows Prettier's approach.
+
+  > It follows a similar philosophy to Prettier …
 
 ### [What is Prettier? | Prettier](https://prettier.io/docs/)
 
 Retrieved 2026-11-28.
 
-- Fact: Prettier formats Markdown and YAML.
-  > "Prettier is an opinionated code formatter with support for:"
-  > "Markdown, including GFM and MDX v1"
-  > "YAML"
+- Prettier formats Markdown and YAML.
+
+  > Prettier is an opinionated code formatter with support for: …
+  >
+  > Markdown, including GFM and MDX v1
+  >
+  > YAML
 
 ### [Biome](https://biomejs.dev/)
 
 Retrieved 2026-11-28.
 
-- Fact: Biome reports about 35 times the speed of Prettier on one benchmark.
-  > "~35x"
-  > "Faster than Prettier when formatting 171,127 lines of code in 2,104 files with an Intel Core i7 1270P."
+- Biome reports about 35 times the speed of Prettier on one benchmark.
+
+  > ~35x
+  >
+  > Faster than Prettier when formatting 171,127 lines of code in 2,104 files with an Intel Core i7 1270P.
 
 ### [eslint-config-biome README](https://app.unpkg.com/eslint-config-biome@1.9.4/files/README.md)
 
 Retrieved 2026-11-28.
 
-- Fact: eslint-config-biome turns off ESLint rules that Biome covers.
-  > "Disables ESLint rules that have an equivalent and recommended Biome rule"
+- eslint-config-biome turns off ESLint rules that Biome covers.
+
+  > Disables ESLint rules that have an equivalent and recommended Biome rule

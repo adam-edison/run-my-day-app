@@ -17,34 +17,36 @@ Example: the core package exports a helper that no file imports anymore. Knip re
 
 ## Decision
 
-* Knip finds unused files, exports, and dependencies in every package of the monorepo.
-* TypeScript's `noUnusedLocals` setting is turned on in every package. It reports unused variables and imports inside a file.
+- Knip finds unused files, exports, and dependencies in every package of the monorepo.
+- TypeScript's `noUnusedLocals` setting is turned on in every package. It reports unused variables and imports inside a file.
+
+Example: a package in the monorepo lists a dependency that no file imports. Knip reports the unused dependency. TypeScript reports an unused import inside a file in the core package.
 
 ## Alternatives Considered
 
 ts-prune and depcheck, rejected:
 
-* Each covers only part of the work.
+- Each covers only part of the work.
 
 TypeScript's `noUnusedLocals` in place of Knip, rejected:
 
-* It reports unused local variables.
-* It finds unused code inside one file only.
-* It does not find unused exports or dependencies.
+- It reports unused local variables.
+- It finds unused code inside one file only.
+- It does not find unused exports or dependencies.
 
 ## Rationale
 
-* Knip documents checks for unused files, exports, and dependencies.
-* Knip documents plugins for Expo, Vitest, Jest, and ESLint.
-* Knip is actively released.
+- Knip documents checks for unused files, exports, and dependencies.
+- Knip documents plugins for Expo, Vitest, Jest, and ESLint.
+- Knip is actively released.
 
 ## Consequences
 
-* Knip reports a file as unused when no entry file reaches it. A plugin that misses an entry file pattern causes false reports of unused files.
+- Knip reports a file as unused when no entry file reaches it. A plugin that misses an entry file pattern causes false reports of unused files.
 
 ## Assumptions
 
-* TypeScript's `noUnusedLocals` finds unused code inside one file only and does not find unused exports or dependencies. Not found in official sources as of 2026-11-28.
+- TypeScript's `noUnusedLocals` finds unused code inside one file only and does not find unused exports or dependencies. Not found in official sources as of 2026-11-28.
 
 ## Sources
 
@@ -52,42 +54,50 @@ TypeScript's `noUnusedLocals` in place of Knip, rejected:
 
 Retrieved 2026-11-27.
 
-- Fact: Knip finds unused dependencies, exports, and files.
-  > "Knip finds and fixes unused dependencies, exports and files."
-- Fact: Knip has plugins for ESLint, Jest, and Vitest.
-  > "comes with over 200 plugins for tools and frameworks like Astro, Cypress, ESLint, Jest, GitHub Actions, Next.js, Nx, Remix, Storybook, Svelte, Vite, Vitest and Webpack."
+- Knip finds unused dependencies, exports, and files.
+
+  > Knip finds and fixes unused dependencies, exports and files.
+
+- Knip has plugins for ESLint, Jest, and Vitest.
+
+  > comes with over 200 plugins for tools and frameworks like Astro, Cypress, ESLint, Jest, GitHub Actions, Next.js, Nx, Remix, Storybook, Svelte, Vite, Vitest and Webpack.
 
 ### [Expo | Knip](https://knip.dev/reference/plugins/expo)
 
 Retrieved 2026-11-27.
 
-- Fact: Knip has an Expo plugin.
-  > "This plugin is enabled if `\"expo\"` is listed in `\"dependencies\"` or `\"devDependencies\"` in `package.json`."
+- Knip has an Expo plugin.
+
+  > This plugin is enabled if `"expo"` is listed in `"dependencies"` or `"devDependencies"` in `package.json`.
 
 ### [Configuring Project Files | Knip](https://knip.dev/guides/configuring-project-files)
 
 Retrieved 2026-11-28.
 
-- Fact: Knip reports a file as unused when no entry file reaches it.
-  > "Files are reported as unused if they are in the set of `project` files, but are not resolved from the `entry` files:"
+- Knip reports a file as unused when no entry file reaches it.
+
+  > Files are reported as unused if they are in the set of `project` files, but are not resolved from the `entry` files: …
 
 ### [Handling Issues | Knip](https://knip.dev/guides/handling-issues)
 
 Retrieved 2026-11-28.
 
-- Fact: A plugin that misses an entry file pattern causes false reports of unused files.
-  > "Files may be reported as unused if existing plugins do not include that entry file pattern yet."
+- A plugin that misses an entry file pattern causes false reports of unused files.
+
+  > Files may be reported as unused if existing plugins do not include that entry file pattern yet.
 
 ### [noUnusedLocals | TSConfig Reference](https://www.typescriptlang.org/tsconfig/#noUnusedLocals)
 
 Retrieved 2026-11-28.
 
-- Fact: `noUnusedLocals` reports unused local variables.
-  > "Report errors on unused local variables."
+- `noUnusedLocals` reports unused local variables.
+
+  > Report errors on unused local variables.
 
 ### [npm registry: knip](https://www.npmjs.com/package/knip)
 
 Retrieved 2026-11-27.
 
-- Fact: Knip's latest version was published on 2026-11-27.
-  > "time.modified = '2026-11-27T20:21:35.201Z'"
+- Knip's latest version was published on 2026-11-27.
+
+  > time.modified = '2026-11-27T20:21:35.201Z'

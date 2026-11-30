@@ -13,32 +13,38 @@ Example: the task "Stretch" is created on the phone. The phone saves "Stretch" a
 
 ## Decision
 
-* TanStack Query is not used.
-* Screens read data only from the device's own database.
-* Only the Sync actor calls the server.
-* History older than 90 days is fetched from the server by the Sync actor.
+- TanStack Query is not used.
+- Screens read data only from the device's own database.
+- Only the Sync actor calls the server.
+- History older than 90 days is fetched from the server by the Sync actor.
+
+Example: the task list shows "Stretch" from the device's own database. No screen calls the server. When history older than 90 days is viewed online, the Sync actor fetches it from the server.
 
 ## Alternatives Considered
 
 TanStack Query for every screen, rejected:
 
-* TanStack Query would keep a second copy on top of the device's database, and the two copies could disagree.
-* Reads from the device's database are local. Loading states, refetches, and retries for reads are not needed.
+- TanStack Query would keep a second copy on top of the device's database, and the two copies could disagree.
+- Reads from the device's database are local. Loading states, refetches, and retries for reads are not needed.
 
 TanStack Query for history older than 90 days only, rejected:
 
-* A second way to call the server would be added beside the Sync actor.
+- A second way to call the server would be added beside the Sync actor.
 
 ## Rationale
 
-* Each device has one copy of the data.
-* Every call to the server goes through the Sync actor.
-* One library fewer is maintained.
+- Each device has one copy of the data.
+- Every call to the server goes through the Sync actor.
+- One library fewer is maintained.
 
 ## Consequences
 
-* The Sync actor retries failed calls, through the outbox.
-* History older than 90 days can be viewed only online.
+- The Sync actor retries failed calls, through the outbox.
+- History older than 90 days can be viewed only online.
+
+## Assumptions
+
+None.
 
 ## Sources
 
@@ -46,7 +52,10 @@ TanStack Query for history older than 90 days only, rejected:
 
 Retrieved 2026-11-27.
 
-- Fact: TanStack Query fetches server data for screens and keeps a cached copy of it.
-  > "makes fetching, caching, synchronizing and updating server state in your web applications a breeze"
-- Fact: TanStack Query is built for data held on a server.
-  > "Is persisted remotely in a location you may not control or own"
+- TanStack Query fetches server data for screens and keeps a cached copy of it.
+
+  > makes fetching, caching, synchronizing and updating server state in your web applications a breeze …
+
+- TanStack Query is built for data held on a server.
+
+  > Is persisted remotely in a location you may not control or own …

@@ -4,7 +4,7 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 
 ## 1. Open decisions
 
-- [ ] After every decision record is final, rewrite all records to one standard format, with the same sections in the same order and a predictable flow.
+None.
 
 ## 2. Domain model wrap-up (step 2 of planning)
 
@@ -20,7 +20,7 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 ## 3. Remaining planning steps
 
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
-- [ ] **Architecture:** finish principles, constraints, security, and performance.
+- [ ] **Architecture:** finish principles, constraints, and performance.
 - [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**

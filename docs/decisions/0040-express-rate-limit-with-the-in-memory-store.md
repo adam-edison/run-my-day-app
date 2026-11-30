@@ -9,18 +9,18 @@ The server runs on Express 5.
 
 express-rate-limit facts:
 
-* It is rate-limiting middleware for Express.
-* It limits repeated requests to public APIs and endpoints such as password reset.
-* It has a built-in memory store. Each server instance counts requests on its own.
-* It supports external data stores for more than one instance.
+- It is rate-limiting middleware for Express.
+- It limits repeated requests to public APIs and endpoints such as password reset.
+- It has a built-in memory store. Each server instance counts requests on its own.
+- It supports external data stores for more than one instance.
 
 Example: a script floods the sync endpoint with outbox uploads. The server must limit the flood.
 
 ## Decision
 
-* The server uses express-rate-limit.
-* The server uses the in-memory store while one server instance runs.
-* An external store is added when a second server instance is added.
+- The server uses express-rate-limit.
+- The server uses the in-memory store while one server instance runs.
+- An external store is added when a second server instance is added.
 
 Example: a script floods the sync endpoint with outbox uploads. After the limit, the server answers each request with a 429 response.
 
@@ -28,21 +28,25 @@ Example: a script floods the sync endpoint with outbox uploads. After the limit,
 
 Rate limits at a proxy or host, rejected:
 
-* Tailscale Funnel has bandwidth limits that cannot be configured. Its docs do not describe request rate limits.
-* nginx limits the request rate per key, such as the client IP address, with a built-in module.
-* Caddy needs a plugin built into a custom binary for rate limits.
-* Cloudflare offers rate limiting rules that match requests by an expression.
+- Tailscale Funnel has bandwidth limits that cannot be configured. Its docs do not describe request rate limits.
+- nginx limits the request rate per key, such as the client IP address, with a built-in module.
+- Caddy needs a plugin built into a custom binary for rate limits.
+- Cloudflare offers rate limiting rules that match requests by an expression.
 
 ## Rationale
 
-* express-rate-limit is middleware for Express, the server's framework.
-* One server instance needs no shared store.
-* Limits in the app work the same in local hosting, self-hosting, and the hosted version. Tailscale Funnel's docs describe no request rate limits.
+- express-rate-limit is middleware for Express, the server's framework.
+- One server instance needs no shared store.
+- Limits in the app work the same in local hosting, self-hosting, and the hosted version. Tailscale Funnel's docs describe no request rate limits.
 
 ## Consequences
 
-* With the in-memory store, each server instance counts requests on its own.
-* A second server instance needs an external store.
+- With the in-memory store, each server instance counts requests on its own.
+- A second server instance needs an external store.
+
+## Assumptions
+
+None.
 
 ## Sources
 
@@ -50,37 +54,46 @@ Rate limits at a proxy or host, rejected:
 
 Retrieved 2026-11-28.
 
-- Fact: Tailscale Funnel has bandwidth limits that cannot be configured.
-  > "Traffic sent over a Funnel is subject to non-configurable bandwidth limits."
+- Tailscale Funnel has bandwidth limits that cannot be configured.
+
+  > Traffic sent over a Funnel is subject to non-configurable bandwidth limits.
 
 ### [Module ngx_http_limit_req_module](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
 
 Retrieved 2026-11-28.
 
-- Fact: nginx limits the request rate per key, such as the client IP address.
-  > "The `ngx_http_limit_req_module` module (0.7.21) is used to limit the request processing rate per a defined key, in particular, the processing rate of requests coming from a single IP address."
+- nginx limits the request rate per key, such as the client IP address.
+
+  > The `ngx_http_limit_req_module` module (0.7.21) is used to limit the request processing rate per a defined key, in particular, the processing rate of requests coming from a single IP address.
 
 ### [mholt/caddy-ratelimit on GitHub](https://github.com/mholt/caddy-ratelimit)
 
 Retrieved 2026-11-28.
 
-- Fact: Caddy rate limits come from a plugin module.
-  > "This module implements both internal and distributed HTTP rate limiting."
+- Caddy rate limits come from a plugin module.
+
+  > This module implements both internal and distributed HTTP rate limiting.
 
 ### [Rate limiting rules | Cloudflare](https://developers.cloudflare.com/waf/rate-limiting-rules/)
 
 Retrieved 2026-11-28.
 
-- Fact: Cloudflare rate limiting rules match requests by an expression.
-  > "Rate limiting rules allow you to define rate limits for requests matching an expression"
+- Cloudflare rate limiting rules match requests by an expression.
+
+  > Rate limiting rules allow you to define rate limits for requests matching an expression …
 
 ### [express-rate-limit on GitHub](https://github.com/express-rate-limit/express-rate-limit)
 
 Retrieved 2026-11-28.
 
-- Fact: It is rate-limiting middleware for Express.
-  > "Basic rate-limiting middleware for Express."
-- Fact: It limits repeated requests to public APIs and endpoints such as password reset.
-  > "Use to limit repeated requests to public APIs and/or endpoints such as password reset."
-- Fact: It has a built-in memory store and supports external stores.
-  > "The rate limiter comes with a built-in memory store, and supports a variety of external data stores."
+- It is rate-limiting middleware for Express.
+
+  > Basic rate-limiting middleware for Express.
+
+- It limits repeated requests to public APIs and endpoints such as password reset.
+
+  > Use to limit repeated requests to public APIs and/or endpoints such as password reset.
+
+- It has a built-in memory store and supports external stores.
+
+  > The rate limiter comes with a built-in memory store, and supports a variety of external data stores.
