@@ -996,7 +996,7 @@ A metric condition on a balance metric compares the current value, such as "iron
 Jan 1    set 90                       -> 90
 Jan 2    Take iron: -1                -> 89
 ...
-Mar 2    Take iron: -1                -> 29   "Order more iron" unlocks
+Mar 3    Take iron: -1                -> 29   "Order more iron" unlocks
 Mar 9    new bottle arrives: +90      -> 117
 ```
 
