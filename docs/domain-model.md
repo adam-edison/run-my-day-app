@@ -606,7 +606,9 @@ today: C (level 2 finishes its pass)   next: X (level 3 starts)
 
 A progression runs as a routine entry or on demand. A routine runs from a block or on demand. An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot. An on-demand run of any other session leaves the rotation on the same slot. An on-demand run on a rest day leaves the rotation on the rest day, and the rest day passes when the day passes. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
-Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. Move-down conditions are optional. After any level move, up or down, the new level's move-up and move-down conditions count only days from the move on.
+Each level can have move-up conditions and move-down conditions, and the progression changes levels automatically when they pass. You can also set a progression's or habit's level by hand. A level set by hand takes effect at once: a progression's new rotation starts at its first slot that day. The activity log records the change.
+
+Move-down conditions are optional. After any level move, up or down, by condition or by hand, the new level's move-up and move-down conditions count only days from the move on.
 
 ```text
 Levels 3 and 2 each move down after no session in any 14 days
