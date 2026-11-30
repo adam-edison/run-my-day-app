@@ -820,7 +820,14 @@ Laundry, partway through
 
 A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
-You can mark a step done by hand, outside a run. Run My Day then asks for the time spent. The step's estimate is the suggested answer. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
+You can start a step by hand, outside a run. It runs on demand, as a block with the step's estimate as its length. When you confirm it done, its real time is recorded, the same as in any run.
+
+```text
+14:00  you start the step "Buy stamps", estimate 20 min
+14:35  you confirm done -> the step is Done with 35 min real time
+```
+
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's estimate is the suggested answer. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min
