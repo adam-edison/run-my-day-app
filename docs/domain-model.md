@@ -165,7 +165,7 @@ Morning block 07:00-07:30
 07:18  the list has nothing left -> "Morning ended" -> free time starts
 ```
 
-A block that ended early starts again whenever its list has something to run before its event ends. A block can therefore run more than once in one event, and history records each run.
+A block that ended early starts again whenever its list has something to run before its event ends. A block can therefore run more than once in one event.
 
 ```text
 Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
@@ -261,13 +261,13 @@ A routine is an ordered list of entries that repeats. Each entry is a task, a pr
 
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
-History records the outcome of each routine run: complete when its last entry ends, incomplete when the run stops before then, such as at a block end.
+A routine run is complete when its last entry ends, and incomplete when the run stops before then, such as at a block end.
 
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins
 07:30  block ends during Pack gym bag
-history: Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached
-         Morning routine run: incomplete
+       Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached
+       Morning routine run: incomplete
 ```
 
 A task not reached before a routine run stopped stays due. It plays at the routine's next run.
@@ -380,9 +380,9 @@ filter on "Garden" -> matches "Water plants"
 
 A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can have images.
 
-A task's skip count is the number of times you skipped it since you last completed it. Run My Day computes it from history. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
+A task's skip count is the number of times you skipped it since you last completed it. Run My Day stores it on the task and resets it to 0 when the task completes. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
-Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. History records the skip. To pass an occurrence of a recurring task, you move its due date yourself.
+Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you move its due date yourself.
 
 ```text
 "Fix sink" (one-time, no due date), in the morning routine
@@ -408,9 +408,57 @@ A project can have a start date. Its tasks stay hidden until that date.
 
 ### History
 
-History is the record of every action taken in Run My Day, such as completing a task, skipping a task, moving a due date, or logging a metric value.
+History has three parts: the activity log, the metric entries, and the stored totals.
 
-History also records every edit to a definition, such as a change to a level, a session, or a step. Any definition as it was at any past moment therefore follows from history. Editing a definition never changes what history says about the past.
+The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
+
+- Steps: every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Tasks: every task status change, each add and delete, each skip, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
+- Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
+- Progressions and habits: each session skip, each level move up or down, and each day judged, with the condition that applied.
+- Goals and achievements: each goal reached and each achievement earned.
+- Definitions: each edit to a condition, a level, a habit, or a goal.
+- Undo: each undo, with the event it reverses.
+
+The metric entries are every metric entry, with its value and time. Adding, editing, or removing an entry is also an event in the activity log.
+
+The stored totals are kept up to date with each event, so that reads do not scan the activity log:
+
+- one result per habit per day: the day's total, the habit level and condition that applied that day, and whether the day passed
+- per task: the skip count since the last completion, and the number of completions
+- per step: the real times of its latest 5 completed loops
+- per progression level: the count of runs toward its move-up and move-down conditions
+- per progression and habit: the highest level reached
+- per achievement: the conditions that were met, the metric entries and daily results that met them, and the level or goal as it was when reached
+
+Every stored total follows from the activity log and the metric entries, so a stored total can be traced to its events and computed again.
+
+A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Each stored daily result keeps the definition version and the window it was judged with.
+
+A stored daily result is judged again only when one of its inputs changes. Adding, editing, or removing a metric entry judges again every day with a window that contains the entry. A stored daily result with unchanged inputs is not judged again.
+
+Level moves and achievements follow from the daily results. When a daily result changes, Run My Day judges the later level moves and achievements again. A level move that no longer happens is undone, and an achievement that is no longer earned is removed.
+
+Example: the water habit's level 2 has the condition "70 oz in any 1 day". The habit moves up to level 3 after 12 passing days in a row.
+
+On Nov 11 you edit level 2 to 80 oz. By Nov 12 the stored daily results are:
+
+| Days | You drink | Judged with | Result |
+| --- | --- | --- | --- |
+| Nov 1-10 | 72 oz a day | level 2 version 1: 70 oz | passed |
+| Nov 11-12 | 82 oz a day | level 2 version 2: 80 oz | passed |
+
+On Nov 12 the streak reaches 12 days. The habit moves up to level 3, and you earn the achievement "Reached L3".
+
+On Nov 13 you remove a 16 oz entry from Nov 3:
+
+| Day | Before | After |
+| --- | --- | --- |
+| Nov 3 total | 72 oz, passed | 56 oz, missed (judged again with version 1: 70 oz) |
+| Nov 1-2, Nov 4-12 | passed | passed (not judged again) |
+| Streak on Nov 12 | 12 days | 9 days |
+| Level | 3 | 2 (the move up is undone) |
+| "Reached L3" | earned | removed |
 
 ### Condition
 
@@ -465,7 +513,7 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 A level's schedule is a rotation: an ordered list of slots, where each slot has one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
-A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, every later slot shifts by a day, and history records the skip.
+A rotation starts at its first slot on the day its level becomes active. A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
 
 ### Levels in your day
 
@@ -704,7 +752,7 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and history records the change. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status, and its number of completions goes up by 1. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
 ```text
 Clean kitchen
@@ -719,7 +767,7 @@ Clean kitchen
   [-] Floor      skipped  -> no step done -> task skipped
 ```
 
-A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status, and history records the change. Then it gets the Ready status, and history records that change too. Its due date moves to the next due date, and its steps are reset to the Ready status.
+A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
 
 ```text
 Clean kitchen (estimate 25 min)
@@ -776,7 +824,7 @@ Workout block ends 10:00
 
 #### Undo
 
-Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the undone step gets the Interrupted status. History records the undo itself as an action.
+Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the undone step gets the Interrupted status.
 
 ```text
 09:00  Dishes starts
@@ -893,7 +941,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 #### Interruptions
 
-Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time. History records each interruption.
+Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
@@ -979,7 +1027,7 @@ A habit shows:
 
 A level change never breaks a streak. Any day the active level's condition is not met breaks the streak.
 
-A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows its full history again, because Run My Day computes that history from the metric values.
+A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows its full history again, because Run My Day keeps its metric entries and daily results.
 
 ### Goal
 
@@ -992,10 +1040,10 @@ An achievement is a reached goal or a level move up in a progression or a habit.
 ```text
 Nov 1   L2 -> L3   achievement "Reached L3"
 Nov 10  L3 -> L2   (move down)
-Nov 20  L2 -> L3   no new achievement; history records the move
+Nov 20  L2 -> L3   no new achievement; L3 is already the highest level reached
 ```
 
-Each achievement has a trophy image. An achievement shows the conditions that were met, the history records that met them, and the level or goal as it was when reached.
+Each achievement has a trophy image. An achievement shows the conditions that were met, the metric entries and daily results that met them, and the level or goal as it was when reached.
 
 Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. A reached built-in goal becomes an achievement in the same way as your own goals.
 

@@ -204,9 +204,9 @@ Example: The water habit's first habit level is 60 oz a day. After 7 days in a r
 
 ### History
 
-History is the record of every action taken in Run My Day, and of every edit to a definition.
+History is the activity log of events, every metric entry, and the stored totals that follow from them, such as a habit's daily results and a task's skip count.
 
-Example: History records "Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached" and the Morning routine run as incomplete.
+Example: The activity log records "Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached" and the Morning routine run as incomplete.
 
 ### If missed
 
