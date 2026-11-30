@@ -579,6 +579,15 @@ A session belongs to exactly one level of one progression. When two levels or tw
 
 A level's schedule is a rotation: an ordered list of slots, where each slot has one of the level's sessions or is a rest day. For example, a 14-day rotation of standing postures with 2 rest days. Rotations exist only on progression levels.
 
+You can pause a progression and resume it later. While a progression is paused, no session is due, and no day counts toward moving up or down. It resumes on the same slot.
+
+```text
+Push-ups, level 3, next slot B
+Nov 3   you pause it (wrist injury)
+Nov 3-16  no session due; these days are not judged
+Nov 17  you resume it -> slot B is due
+```
+
 After its last slot, a rotation starts again at its first slot. A level move takes effect at the end of the current level's pass through its rotation. The new level's rotation then starts at its first slot.
 
 ```text

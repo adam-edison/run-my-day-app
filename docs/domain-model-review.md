@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING: pausing a progression.** KIV-302.1 #13: stops new sessions and the move-down conditions.
 - [ ] **MISSING: draft and start date.** KIV-302.1 #5–6: a new progression is a draft. Start asks for a start date.
 - [ ] **MISSING: lapse clock.** F1418: after a drop by lapse, the lapse clock restarts at the drop.
 - [ ] **MISSING: re-checking a waiting move up.** KIV-302.2 #4, F1428: each day, and on a "Check again" button.
