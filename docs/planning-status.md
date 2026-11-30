@@ -21,7 +21,7 @@ None.
 
 - [ ] **Domain model review:** decide every item in `docs/domain-model-review.md` before MVP scope.
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
-- [ ] **Principle gaps:** no record says how these principles in `docs/architecture/principles.md` are checked: single source of truth, zero-trust validation, database integrity, and fast development and testing. No record applies or checks generated documentation. No record makes a human approval required before a pull request is merged.
+- [x] **Principle gaps:** DR-0060 to DR-0064 check single source of truth, zero-trust validation, database integrity, fast development and testing, and human review. The OpenAPI reference applies generated documentation.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
 - [x] **Backup dump encryption:** DR-0027 encrypts each dump with age to a public key.
 - [x] **Guided scripts:** DR-0055 gives every operation a guided script and a document.

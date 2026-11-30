@@ -101,6 +101,8 @@ Every line of code and documentation is reviewed by a human, with no exceptions.
   - Each pull request covers one layer (DR-0013).
 - Checked by:
   - CodeRabbit reviews every pull request first (DR-0050).
+  - A ruleset on `main` requires a pull request, the required checks, and an approval or the developer's bypass (DR-0064).
+  - Claude Code denies `gh pr merge` and `--admin` for agents (DR-0064).
 
 ## One codebase
 
