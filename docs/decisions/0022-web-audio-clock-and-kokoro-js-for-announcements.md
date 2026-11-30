@@ -39,8 +39,12 @@ Web:
 Phones:
 
 - react-native-sherpa-onnx runs the sherpa-onnx build of the Kokoro v1.0 model.
-- The model, its US English dictionary, and the espeak-ng data are bundled inside the app.
+- The model, its US English dictionary, and the espeak-ng data are delivered in an asset pack: a Google Play asset pack on Android, and an Apple-hosted asset pack on iOS.
+- The app stores deliver the asset packs. The Run My Day server sends no model files to phones.
+- The Expo setup for the asset packs is decided when phone work starts.
 - If an app store refuses espeak-ng's GPL-3.0 license, the phones drop the espeak-ng data and use only the US English dictionary.
+
+Example: a user installs Run My Day from Google Play. Google Play downloads the model's asset pack. After the download, the first announcement is generated with the network off.
 
 Example: a posture held for 4 seconds is looped. When the block starts, the step start announcement is generated and cached. A few seconds before each loop, the cached announcement is scheduled on the Web Audio clock. Each loop's first sound plays on its 4-second mark, with the tab hidden.
 
@@ -69,7 +73,9 @@ Starting sounds directly from a timer, rejected:
 - On the web, WebGPU generates a 197-character announcement with 11.9 s of audio in 2.7 s. WebAssembly took 19.2 s, longer than the speech.
 - On both test phones, generating a 198-character announcement takes about 10 s for about 12 to 14 s of speech. Announcements cannot be generated just before they are due.
 - On the web, the fp32 model is a 326 MB download on first use.
-- On phones, the model makes the app about 310 MB larger. The first model load takes about 15 s with espeak-ng data, and about 3 s without it.
+- On phones, the model file is 310 MB. In the spike, the arm64 debug APK with two bundled models was 551 MB. An asset pack keeps the model out of the base download.
+- Google Play allows 500 MB for the base module and 1.5 GB for each asset pack.
+- No Expo plugin for Apple-hosted asset packs was found. The iOS setup needs a custom config plugin and a downloader extension. The first model load takes about 15 s with espeak-ng data, and about 3 s without it.
 - kokoro-js has no q8f16 model type. The int8 build of Kokoro v0.19 was twice as slow as v1.0 fp32 on the phones and sounded worse.
 - Metro cannot bundle kokoro-js, because onnxruntime-web loads one of its parts with a dynamic import. The app serves the ready-made `kokoro.web.js` file from its own build.
 - kokoro-js loads the model and the voices from fixed Hugging Face addresses. The service worker answers those requests with the app's own copies.
@@ -78,7 +84,7 @@ Starting sounds directly from a timer, rejected:
 
 ## Assumptions
 
-None.
+- Apple hosts Apple-hosted asset packs and delivers them to apps from TestFlight and the App Store. Not confirmed word for word in official sources as of 2026-11-30.
 
 ## Sources
 
@@ -153,3 +159,15 @@ Retrieved 2026-11-27.
   > model_q8f16.onnx
   >
   > 86 MB
+
+### [Optimize your app's size and stay within Google Play app size limits](https://support.google.com/googleplay/android-developer/answer/9859372)
+
+Retrieved 2026-11-30.
+
+- Google Play allows 500 MB for the base module.
+
+  > | Base module | 500MB |
+
+- Google Play allows 1.5 GB for each asset pack.
+
+  > | Individual asset packs | 1.5GB |

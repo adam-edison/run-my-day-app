@@ -24,7 +24,8 @@ None.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
 - [ ] **Backup dump encryption:** decide whether the backup dumps that a sync app copies to cloud storage (DR-0027) are encrypted.
 - [ ] **Two-factor authentication:** decide how sign-in adds a second factor.
-- [ ] **Deployment:** decide how each hosting option is deployed, including how the speech models are downloaded. CI/CD is recorded in DR-0030.
+- [x] **Self-hosted deployment:** DR-0054 records the server image, updates, and migrations. DR-0022 delivers the phone speech model in asset packs. CI/CD is recorded in DR-0030.
+- [ ] **Hosted deployment:** decide where and how the hosted version runs.
 - [ ] **API access for AI tools:** decide whether AI tools reach the data through a REST API from oRPC's OpenAPI handler, an MCP server, or both.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
