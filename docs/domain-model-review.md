@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **CONFLICT: marking a slot missed.** KIV-302.1 #8–9: a missed slot advances to the next slot. DM: a skip keeps the rotation on the same slot.
 - [ ] **MISSING: wrap-around.** KIV-302.1 #11: after the last slot, the rotation starts again at the first slot.
 - [ ] **MISSING: pausing a progression.** KIV-302.1 #13: stops new sessions and the move-down conditions.
 - [ ] **MISSING: draft and start date.** KIV-302.1 #5–6: a new progression is a draft. Start asks for a start date.
