@@ -34,7 +34,10 @@ The database enforces data integrity.
 
 - Applied by:
   - Every user-owned table has a user ID and row-level security from the first migration (DR-0029).
-- Checked by: No record covers this.
+  - The server connects as an app role that does not own the tables (DR-0062).
+- Checked by:
+  - Boundary tests check row security on every user-owned table, the app role's privileges, and cross-user access (DR-0062).
+  - The server refuses to start unless it is connected as the app role (DR-0062).
 
 ## Static enforcement
 
