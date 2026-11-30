@@ -1154,6 +1154,18 @@ A block started by hand may overlap an event on either calendar. The calendar pr
 
 A routine cannot be edited while it runs. An edit is refused until the run ends.
 
+### Running device
+
+One device runs your day at a time. The running device plays every announcement and runs every step. Every other open device shows the run and plays nothing. "Run here" on another device makes it the running device. The running device stays the same from day to day until you press "Run here" elsewhere. When the running device goes down, no other device takes over until you press "Run here" on it.
+
+```text
+Phone is the running device; the laptop is open
+07:00  Morning starts on the phone; the laptop shows it, silent
+07:10  the phone's battery dies -> downtime
+07:12  you press "Run here" on the laptop -> the laptop runs Morning
+next day 07:00  Morning starts on the laptop
+```
+
 ### App downtime
 
 The app is down while no device runs your day, such as when the phone's battery dies or the app is closed. A device that is offline still runs your day, so a lost network connection is not downtime.

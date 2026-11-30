@@ -46,7 +46,6 @@ Kinds:
 
 ## 16. Day boundary and downtime
 
-- [ ] **MISSING: one active device.** F805–809: one device runs the day, and "Run here" moves it. May belong to architecture.
 - [ ] **MISSING: first day of the week.** KIV-314 #1, #3: weekly windows count from a chosen first day, Monday by default.
 
 ## 17. Estimates and history
