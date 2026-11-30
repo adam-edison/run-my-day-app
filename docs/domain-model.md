@@ -1057,6 +1057,15 @@ A metric has one of two kinds:
 - A **count** metric adds up its entries over a window, such as water drunk or push-ups done.
 - A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
 
+Every task, step, and routine also has two automatic metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, and completions. Conditions, habits, and goals can use them like any other metric.
+
+```text
+Habit "meditate at least 10 min a day"
+  uses the automatic metric: time spent on the task "Meditate"
+Mon  Meditate ran 12 min -> passed
+Tue  Meditate ran 6 min  -> missed
+```
+
 A metric condition on a balance metric compares the current value, such as "iron pills left below 30". A balance metric is most useful for an amount that is hard to count by hand, such as pills in a bottle of 90.
 
 ```text

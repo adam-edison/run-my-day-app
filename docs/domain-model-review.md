@@ -49,7 +49,6 @@ Kinds:
 
 ## 17. Estimates and history
 
-- [ ] **MISSING: automatic metrics.** KIV-162.7 #1–3: Time spent and Completions per task, step, or routine, computed from history.
 - [ ] **MISSING: what a step record has.** KIV-164 #1: planned length, real length, and done or skipped.
 - [ ] **MISSING: a task done by hand with no recorded start.** F1358: drawn with its estimate, ending at its done time.
 - [ ] **MISSING: spacing between steps.** KIV-167 #1–3: a routine can require a minimum and maximum time between two steps. Saving refuses a routine that breaks it. The run does not check it.
