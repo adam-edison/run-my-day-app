@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING and CONFLICT between sources: goal pace.** KIV-162.5 #4–6: on track within 2% of the plan line, plus a 30-day projection within 7 days. F1402: no tolerance band. DM says ahead, on track, or behind without a definition.
 - [ ] **MISSING: editing a condition.** KIV-162.3 #9: an edit applies from the edit time. Each past span shows the result of the version in force then.
 
 ## 19. Recurring tasks and projects
