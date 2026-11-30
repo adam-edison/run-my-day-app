@@ -984,6 +984,22 @@ A step has a learned estimate setting. With it on, a step's estimate is a trimme
 
 A metric is a measured value. A step can record a metric value. You can also add, edit, or remove metric entries directly.
 
+A metric has one of two kinds:
+
+- A **count** metric adds up its entries over a window, such as water drunk or push-ups done.
+- A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
+
+A metric condition on a balance metric compares the current value, such as "pills left below 3".
+
+```text
+"pills left", balance
+Nov 1   set 30              -> 30
+Nov 2   Take iron: -1       -> 29
+...
+Nov 29  Take iron: -1       -> 2   "Refill pill box" unlocks
+Nov 29  Refill pill box: set 30 -> 30
+```
+
 Each metric on a step has one recording mode:
 
 | Mode | When the step is done |
