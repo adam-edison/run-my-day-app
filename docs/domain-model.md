@@ -826,6 +826,19 @@ Dishes running, 4 min elapsed
 09:45  Dentist ends    -> still paused until you resume
 ```
 
+When an appointment starts, spoken announcements switch to vibrate, because spoken text can contain private information. Vibrate mode stays on until you resume, even when the appointment ends early.
+
+When an appointment ends and you have not resumed, a return reminder notification repeats on an interval until you resume. The interval is a setting in your app settings, 10 minutes by default. How the notification alerts you follows your device's notification settings. The notification shows the appointment and its end time.
+
+```text
+Dentist 10:00-10:15, Housework block paused
+10:00  vibrate mode on; no spoken announcements
+10:15  Dentist ends
+10:25  notification: "Dentist Appointment ended at 10:15 am. Report back when you're ready."
+10:35  the same notification again
+10:38  you resume -> spoken announcements return, Housework resumes
+```
+
 A block-end warning that falls due during a pause plays when you resume, with the time actually left. If the block ends before you resume, the block end announcement plays instead.
 
 ```text

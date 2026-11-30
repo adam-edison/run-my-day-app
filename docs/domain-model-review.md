@@ -40,7 +40,6 @@ Kinds:
 
 ## 14. Calendar changes during a run
 
-- [ ] **MISSING: return reminder.** F1146–1148: a vibration every 10 minutes after an appointment ends, until you report that you are back.
 
 ## 15. Manual mode and on-demand runs
 
