@@ -455,7 +455,7 @@ A project can have a start date. Its tasks stay hidden until that date.
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Tasks: every task status change, each add and delete, each skip, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
