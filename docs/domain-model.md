@@ -351,6 +351,14 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
+A change to "day starts at" takes effect at once: today ends at the new time. Past days keep the boundaries they had.
+
+```text
+Tue 14:00  you change "day starts at" from 4:00 to 6:00
+           -> today, Tuesday, ends at 06:00 Wednesday
+           -> Monday still ended at 04:00 Tuesday
+```
+
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
 A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
