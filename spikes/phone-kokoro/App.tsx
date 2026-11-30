@@ -11,23 +11,27 @@ const ANNOUNCEMENT =
 type Engine = Awaited<ReturnType<typeof createTTS>>;
 
 let engine: Engine | null = null;
+let speakerId = 0;
 
 export default function App() {
   const [status, setStatus] = useState('Model not loaded.');
   const [error, setError] = useState('');
 
-  async function loadModel() {
+  async function loadModel(folder: string, sid: number) {
     setError('');
-    setStatus('Loading model...');
+    setStatus(`Loading ${folder}...`);
     try {
+      await engine?.destroy();
+      engine = null;
       const start = Date.now();
       engine = await createTTS({
-        modelPath: assetModelPath('models/kokoro'),
+        modelPath: assetModelPath(`models/${folder}`),
         modelType: 'kokoro',
         numThreads: 4,
       });
       const loadMs = Date.now() - start;
-      setStatus(`Model loaded in ${loadMs} ms.`);
+      speakerId = sid;
+      setStatus(`${folder} loaded in ${loadMs} ms. Speaker id ${sid}.`);
     } catch (error) {
       setError(String(error));
       setStatus('Load failed.');
@@ -43,7 +47,7 @@ export default function App() {
     setStatus('Generating...');
     try {
       const start = Date.now();
-      const audio = await engine.generateSpeech(ANNOUNCEMENT, { sid: 0, speed: 1.0 });
+      const audio = await engine.generateSpeech(ANNOUNCEMENT, { sid: speakerId, speed: 1.0 });
       const generateMs = Date.now() - start;
       const audioSeconds = audio.samples.length / audio.sampleRate;
       const filePath = `${Paths.cache.uri.replace('file://', '')}/announcement.wav`;
@@ -62,7 +66,8 @@ export default function App() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Kokoro on Android spike</Text>
-      <Button title="Load model" onPress={loadModel} />
+      <Button title="Load model: Kokoro v0.19 int8" onPress={() => loadModel('kokoro-v0_19', 0)} />
+      <Button title="Load model: Kokoro v1.0 fp32" onPress={() => loadModel('kokoro-v1_0', 3)} />
       <Button title="Speak announcement" onPress={speak} />
       <Text>{status}</Text>
       <Text style={styles.error}>{error}</Text>

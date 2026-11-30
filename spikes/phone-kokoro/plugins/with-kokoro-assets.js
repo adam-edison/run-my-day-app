@@ -1,20 +1,36 @@
-// Copies model/kokoro-int8-en-v0_19 into the Android app assets at prebuild time.
+// Copies the Kokoro models from model/ into the Android app assets at prebuild time.
+// For v1.0, only the US English lexicon is copied, so the library picks it as the only lexicon.
 const fs = require('fs');
 const path = require('path');
 const { withDangerousMod } = require('expo/config-plugins');
+
+const MODELS = [
+  { source: 'kokoro-int8-en-v0_19', target: 'kokoro-v0_19', skip: [] },
+  {
+    source: 'kokoro-multi-lang-v1_0',
+    target: 'kokoro-v1_0',
+    skip: ['lexicon-gb-en.txt', 'lexicon-zh.txt', 'date-zh.fst', 'number-zh.fst', 'phone-zh.fst', 'dict'],
+  },
+];
 
 module.exports = function withKokoroAssets(config) {
   return withDangerousMod(config, [
     'android',
     async (modConfig) => {
       const projectRoot = modConfig.modRequest.projectRoot;
-      const source = path.join(projectRoot, 'model', 'kokoro-int8-en-v0_19');
-      const target = path.join(modConfig.modRequest.platformProjectRoot, 'app', 'src', 'main', 'assets', 'models', 'kokoro');
-      if (!fs.existsSync(source)) {
-        throw new Error('Model missing. Run: npm run fetch-model');
+      const assets = path.join(modConfig.modRequest.platformProjectRoot, 'app', 'src', 'main', 'assets', 'models');
+      for (const model of MODELS) {
+        const source = path.join(projectRoot, 'model', model.source);
+        if (!fs.existsSync(source)) {
+          throw new Error('Model missing. Run: npm run fetch-model');
+        }
+        const target = path.join(assets, model.target);
+        fs.mkdirSync(target, { recursive: true });
+        fs.cpSync(source, target, {
+          recursive: true,
+          filter: (file) => !model.skip.includes(path.relative(source, file)),
+        });
       }
-      fs.mkdirSync(target, { recursive: true });
-      fs.cpSync(source, target, { recursive: true });
       return modConfig;
     },
   ]);
