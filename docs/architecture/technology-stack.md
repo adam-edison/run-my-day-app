@@ -97,5 +97,5 @@
 
 ## Text-to-Speech
 
-- [kokoro-js](https://www.npmjs.com/package/kokoro-js) - Client-side neural text-to-speech synthesis using Kokoro-82M with WebGPU or WASM inference, enabling on-demand audio generation in the browser without server-side processing or centralized audio storage.
-- [ONNX Runtime](https://onnxruntime.ai/docs/get-started/with-javascript/react-native.html) - On-device model inference for native iOS and Android applications, enabling local text-to-speech synthesis, offline operation, and ephemeral audio playback without centralized audio storage.
+- [kokoro-js](https://www.npmjs.com/package/kokoro-js) - Kokoro-82M v1.0 text-to-speech in the browser on WebGPU, with the model served by the app itself.
+- [react-native-sherpa-onnx](https://github.com/XDcobra/react-native-sherpa-onnx) - Kokoro-82M v1.0 text-to-speech on Android and iOS, with the model bundled in the app and espeak-ng for words missing from the dictionary.
