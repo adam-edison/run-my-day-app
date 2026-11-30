@@ -1194,7 +1194,7 @@ A habit can have levels. Each level has its own condition, and move-up and move-
 
 A habit level's condition is a metric condition over a sliding window of N days, weeks, months, or years, such as "gym 3 times in any 7 days". Each habit level sets its own condition, including its own window. For example, a gym habit's level 1 is "gym 3 times in any 7 days", and its level 2 is "gym 12 times in any 30 days".
 
-Each day passes or misses, based on the window that ends that day. A day or another period counts as passed or missed only once it is finished. The current period is shown as in progress and never counts as a miss. The streak is the number of passing days in a row. The percentages are the share of passing days.
+Each day passes or misses, based on the window that ends that day. A day or another period counts as passed or missed only once it is finished. The current period is shown as in progress and never counts as a miss. A finished period with no entries is missed, and the miss allowance applies to it like any other miss. The streak is the number of passing days in a row. The percentages are the share of passing days.
 
 A habit shows:
 
