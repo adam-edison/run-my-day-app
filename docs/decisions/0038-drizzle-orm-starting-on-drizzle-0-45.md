@@ -31,8 +31,7 @@ Example: the user ticks off a routine step on the phone. The checklist on the ro
 - The server and the devices use Drizzle ORM.
 - The project starts on Drizzle 0.45, the stable release.
 - The project moves to Drizzle 1.0 after 1.0 ships as a stable release.
-- The server runs Drizzle migrations at startup, before it accepts requests.
-- If the hosted version runs more than one server instance, migrations move to a separate command that runs before the new server starts.
+- A one-off migration service runs the Drizzle migrations before the server starts, as DR-0054 states.
 - The server is updated before the apps. Each server release keeps accepting sync from older app versions.
 - A breaking database change is split across two releases. The first adds the new column and keeps the old one. A later release removes the old column.
 - Devices run the bundled migrations at app launch. Local data and the outbox stay in place.
