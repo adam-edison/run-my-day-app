@@ -468,7 +468,7 @@ A project can have a start date. Its tasks stay hidden until that date.
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
 - Steps: each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
-- Tasks: every task status change, each add and delete, each skip, each missed occurrence of a repeat, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
+- Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
@@ -1114,12 +1114,15 @@ A metric has one of two kinds:
 - A **count** metric adds up its entries over a window, such as water drunk or push-ups done.
 - A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
 
-Every task, step, and routine also has automatic metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, and completions. A recurring task also has misses: each occurrence of its repeat that passed without a completion, whatever its "if missed" setting. Conditions, habits, and goals can use them like any other metric.
+Every task, step, and routine also has automatic metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, completions, and misses. Conditions, habits, and goals can use them like any other metric.
+
+A step is missed for a day when its task was due that day, the step's unlock conditions were met, and the day ended with the step neither done nor skipped. A task's misses and a routine's misses count the misses of their steps. A miss is recorded for one-time and recurring tasks alike, whatever a repeat's "if missed" setting.
 
 ```text
-"Water plants", every 2 days, Stay overdue
-Mon missed, Wed missed, Thu watered -> next due Sat
-misses this week: 2, completions this week: 1
+"Morning meds", due daily; Tuesday you do nothing
+  Take vitamin D   no condition                 -> missed
+  Take iron        Mon, Wed, Fri only           -> not missed: condition unmet
+  Order more iron  iron pills left below 30     -> not missed: 60 pills left
 ```
 
 ```text
