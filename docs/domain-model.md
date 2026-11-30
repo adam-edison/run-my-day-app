@@ -129,6 +129,14 @@ An event on a blocks calendar that matches no block still reserves its time: not
 10:00  "Strech matches no block" -> nothing runs until 11:00
 ```
 
+Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks calendar starts it. While the Sleep block runs, nothing runs and Run My Day is silent: no announcements, warnings, or notifications. A task in the background that would return during the Sleep block returns when the Sleep block ends.
+
+```text
+"Sleep" 23:00-07:00
+02:00  a background step of "Laundry" ends -> silent, nothing runs
+07:00  Sleep ends -> Laundry returns
+```
+
 Each time Run My Day reads the calendar, it checks the next 48 hours for calendar problems:
 
 - a block event that overlaps another block event
