@@ -21,7 +21,7 @@ None.
 
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [ ] **Principle gaps:** no record says how these principles in `docs/architecture/principles.md` are checked: single source of truth, zero-trust validation, database integrity, and fast development and testing. No record applies or checks generated documentation. No record makes a human approval required before a pull request is merged.
-- [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
+- [ ] **Sensitive personal information:** decide whether end-to-end encryption is possible with server sync, calendar reads, and AI access through the MCP server. Include the option that the server stores no readable user data, with all data on the devices and only encrypted data passing through the server. DR-0052 computes values older than 90 days on the server, and that option would change it. Until data can be stored securely, Run My Day does not encourage storing sensitive personal information, such as a license plate number, and no example in the docs shows it.
 - [ ] **Feature roadmap:** an ordered list of GitHub issues.
 - [ ] **First OpenSpec change.**
 

@@ -25,7 +25,7 @@ Example: the tasks table has "Stretch hips" for one user. A query for another us
 Data separation:
 
 - Every user-owned table gets a user ID column from the first migration.
-- Push channels, outbox entries, and history rows also carry the user ID.
+- Push channels, outbox entries, activity log rows, and metric entries also carry the user ID.
 - RLS is turned on from the first migration. RLS policies filter each table by the request's user ID.
 - The server connects as a role that does not own the tables, or RLS is forced on the tables.
 
@@ -63,7 +63,7 @@ Single-user shortcuts now, migration later, rejected:
 
 ## Rationale
 
-- Putting the tenant ID in every table is the advised design for multi-tenancy. Push channels, outbox entries, and history rows are tables too.
+- Putting the tenant ID in every table is the advised design for multi-tenancy. Push channels, outbox entries, activity log rows, and metric entries are tables too.
 - OWASP advises limiting how often a single client or user can run an operation. A per-user rate limit follows this advice.
 - Policies restrict rows per user for normal queries and for changes.
 - With the current user ID set for the request, every query in the request is filtered to that user.

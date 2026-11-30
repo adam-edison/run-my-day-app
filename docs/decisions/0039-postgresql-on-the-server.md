@@ -5,7 +5,7 @@
 
 ## Context
 
-The server keeps history older than 90 days. Devices keep data in SQLite. The server receives every outbox entry and resolves conflicts per field.
+The server keeps the activity log and metric entries older than 90 days. Devices keep data in SQLite. The server receives every outbox entry and resolves conflicts per field.
 
 PostgreSQL facts:
 

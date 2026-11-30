@@ -7,7 +7,7 @@
 
 The self-hosted Postgres database must be backed up, and a restore must be tested.
 
-Postgres on the server stores all data, including history older than 90 days. Devices do not keep that history.
+Postgres on the server stores all data, including the activity log and metric entries older than 90 days. Devices do not keep that older data.
 
 Postgres runs in a Docker Compose container.
 
@@ -53,7 +53,7 @@ Copying the Docker volume's files, rejected:
 
 ## Consequences
 
-- Changes since the last dump are lost. Devices keep 90 days of history and the outbox. Some recent changes could sync again from the devices.
+- Changes since the last dump are lost. Devices keep 90 days of the activity log and metric entries, and the outbox. Some recent changes could sync again from the devices.
 - `pg_dump` does not include roles. `pg_dumpall` covers roles.
 - Roles must exist before a restore.
 - A dump folder on the same disk as the database is lost with that disk. The user must choose a folder elsewhere.

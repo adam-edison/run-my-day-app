@@ -24,7 +24,7 @@ Problems with building in layers:
 - A finished lower layer has no use until the layers above it exist.
 - A requirement found while building a screen can change the layers below it.
 
-Example: the task view screen is built last, after every table, endpoint, and actor is done. While building it, each task's skip count turns out to be needed on screen. A history query, a new endpoint field, and new actor state must then be added to layers that were already reviewed.
+Example: the task view screen is built last, after every table, endpoint, and actor is done. While building it, each task's skip count turns out to be needed on screen. A new task field, a new endpoint field, and new actor state must then be added to layers that were already reviewed.
 
 ## Decision
 

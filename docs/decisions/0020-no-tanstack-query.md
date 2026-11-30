@@ -16,9 +16,9 @@ Example: the task "Stretch" is created on the phone. The phone saves "Stretch" a
 - TanStack Query is not used.
 - Screens read data only from the device's own database.
 - Only the Sync actor calls the server.
-- History older than 90 days is fetched from the server by the Sync actor.
+- Activity log events, metric entries, and computed values older than 90 days are fetched from the server by the Sync actor.
 
-Example: the task list shows "Stretch" from the device's own database. No screen calls the server. When history older than 90 days is viewed online, the Sync actor fetches it from the server.
+Example: the task list shows "Stretch" from the device's own database. No screen calls the server. When the activity log older than 90 days is viewed online, the Sync actor fetches it from the server.
 
 ## Alternatives Considered
 
@@ -27,7 +27,7 @@ TanStack Query for every screen, rejected:
 - TanStack Query would keep a second copy on top of the device's database, and the two copies could disagree.
 - Reads from the device's database are local. Loading states, refetches, and retries for reads are not needed.
 
-TanStack Query for history older than 90 days only, rejected:
+TanStack Query for data older than 90 days only, rejected:
 
 - A second way to call the server would be added beside the Sync actor.
 
@@ -40,7 +40,7 @@ TanStack Query for history older than 90 days only, rejected:
 ## Consequences
 
 - The Sync actor retries failed calls, through the outbox.
-- History older than 90 days can be viewed only online.
+- The activity log and metric entries older than 90 days can be viewed only online.
 
 ## Assumptions
 

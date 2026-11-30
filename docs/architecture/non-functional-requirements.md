@@ -10,7 +10,7 @@ These constraints shape the architecture. Each one gets worked through when the 
 
 - **Push latency.** A notice from the server must reach an open client within 2 seconds. Example: at 10:20 the laptop takes over "Morning," and the phone must stop running it by 10:20:02.
 
-- **History volume.** History records every action, including every edit to a definition, for every user every day. Its growth must not slow down Run My Day. Reads such as streaks, conditions, skip counts, and learned estimates scan history, so storage and queries need a design that keeps them fast as history grows.
+- **Activity log volume.** The activity log records every event, including every edit to a definition, for every user every day. Its growth must not slow down Run My Day. Reads such as streaks, conditions, and reports read the activity log and the metric entries, so storage and queries need a design that keeps them fast as the activity log grows. DR-0052 covers this design.
 
 ## Offline
 

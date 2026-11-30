@@ -33,7 +33,7 @@
 
 - [Drizzle ORM](https://orm.drizzle.team/) - Type-safe SQL queries, declarative database schemas, relational modeling, and migration management, on the server and on each device.
 - [PostgreSQL 18](https://www.postgresql.org/) - Relational data storage, database-level constraints, transactions, indexing, and data integrity enforcement on the server.
-- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) - Offline client storage on Android, iOS, and web, with one SQLite schema and one set of queries for every platform. Stores definitions, the last calendar read, 90 days of history, history snapshots, and the outbox.
+- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) - Offline client storage on Android, iOS, and web, with one SQLite schema and one set of queries for every platform. Stores definitions, the last calendar read, 90 days of the activity log and metric entries, cached computed values, and the outbox.
 
 ## Testing & Verification
 
