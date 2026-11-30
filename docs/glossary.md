@@ -34,6 +34,12 @@ An announcement is a spoken message that Run My Day plays. The kinds of announce
 
 Example: At 07:00, "Morning block" plays, then "Morning routine", then "Shower, 10 minutes".
 
+### App downtime
+
+App downtime is time while no device runs your day, such as when the phone's battery dies. A lost network connection is not app downtime.
+
+Example: The phone dies at 07:10 during "Stretch" and runs again at 07:40. Stretch resumes with the elapsed time it had at 07:10.
+
 ### Appointment
 
 An appointment is an event on an appointments calendar.
@@ -52,6 +58,12 @@ Automatic is a recording mode under which a step records a fixed metric value, w
 
 Example: The step "10 push-ups" with an Automatic metric records 10 push-ups each time the step ends.
 
+### Automatic metric
+
+An automatic metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
+
+Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
+
 ### Background
 
 Background is where a task sits while another task runs in the foreground.
@@ -63,6 +75,12 @@ Example: The office says "call back in 30 minutes", so you send the "Call dentis
 A background step is a step that sits between two steps of a task and runs in the background.
 
 Example: In the Laundry task, "Dry, 90 min" is a background step between Load dryer and Fold.
+
+### Balance metric
+
+A balance metric is a metric that tracks a running amount. Each entry is a change or a set entry with an absolute value.
+
+Example: "Iron pills left" is set to 90, and each "Take iron" step records -1.
 
 ### Block
 
@@ -100,6 +118,12 @@ A calendar is an external calendar that Run My Day reads and never changes.
 
 Example: You move the Workout event's end to 10:30 in your calendar, and the next read gives the Workout block the new end time.
 
+### Calendar problem
+
+A calendar problem is a block event that overlaps another block event or an appointment, within the next 48 hours.
+
+Example: "Morning" 07:00-08:00 and "Workout" 07:30-08:30 on Tuesday are a calendar problem.
+
 ### Category
 
 A category is a label that groups tasks.
@@ -117,6 +141,12 @@ Example: On "Fix sink", the Nov 3 comment says "Plumber says the valve is worn" 
 A condition is a check against your completions, metric values, and dates.
 
 Example: "Fix bike" has the unlock condition "Buy tube" complete.
+
+### Count metric
+
+A count metric is a metric that adds up its entries over a window.
+
+Example: "Water" adds up 16 oz and 24 oz to 40 oz for the day.
 
 ### Current step
 
@@ -261,6 +291,18 @@ Example: A 2-second step "Round" with the template "Round {loop number} of {loop
 A metric is a measured value.
 
 Example: The step "Push-ups" records the metric "push-ups".
+
+### Miss
+
+A miss is a step that was due and not done or skipped by the end of its day. A step with an unmet unlock condition is not missed.
+
+Example: On a day you do nothing, "Take vitamin D" is missed, and "Take iron", limited to Monday, Wednesday, and Friday, is not missed on Tuesday.
+
+### Miss allowance
+
+A miss allowance is a number of missed days that a habit allows in a window without breaking its streak, 0 by default.
+
+Example: With 1 miss per 7 days allowed, one sick day keeps a 20-day streak at 20.
 
 ### Move-down conditions
 
@@ -444,6 +486,12 @@ A routine entry is one item in a routine: a task, a progression, or another rout
 
 Example: The Circuit routine is a routine entry in the Workout routine with 3 loops.
 
+### Running device
+
+The running device is the one device that runs your day and plays its announcements. "Run here" on another device makes that device the running device.
+
+Example: The phone runs Morning, and the open laptop shows it silently.
+
 ### Session
 
 A session is a planned bout of practice inside a progression level.
@@ -462,11 +510,23 @@ A task's skip count is the number of times you skipped it since you last complet
 
 Example: You skip "Fix sink" on Monday, so its skip count is 1.
 
+### Sleep block
+
+The Sleep block is a built-in block. While it runs, nothing runs and Run My Day is silent.
+
+Example: "Sleep" 23:00-07:00 keeps a background step that ends at 02:00 silent until 07:00.
+
 ### Slot
 
 A slot is one position in a rotation.
 
 Example: Day 1 of the standing postures rotation is the Tree slot.
+
+### Spacing
+
+Spacing is a minimum time, a maximum time, or both, that a routine requires between two of its steps, counted from the estimates of the steps between them.
+
+Example: "Take thyroid pill" comes at least 30 minutes before "Eat breakfast".
 
 ### Start sound
 
