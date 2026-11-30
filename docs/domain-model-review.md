@@ -52,7 +52,6 @@ Kinds:
 
 ## 18. Progressions, habits, and goals
 
-- [ ] **MISSING: draft and start date.** KIV-302.1 #5–6: a new progression is a draft. Start asks for a start date.
 - [ ] **MISSING: lapse clock.** F1418: after a drop by lapse, the lapse clock restarts at the drop.
 - [ ] **MISSING: re-checking a waiting move up.** KIV-302.2 #4, F1428: each day, and on a "Check again" button.
 - [ ] **CONFLICT between sources: changing a level by hand.** KIV-162.8 #5: no button to change the level. F34: every field the app changes by itself can also be changed by hand.
