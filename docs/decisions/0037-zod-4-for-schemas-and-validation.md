@@ -21,6 +21,11 @@ Example: the server validates a sync upload that ticks off a routine step with a
 
 - The app uses Zod 4 for schemas and validation.
 - When client bundle size matters, the clients use Zod Mini.
+- The Zod schemas for table shapes are generated from the Drizzle tables with `createSelectSchema` and `createInsertSchema` from `drizzle-zod`.
+- Rules that a table does not define, such as a title's maximum length, are added to the generated schema.
+- At the move to Drizzle 1.0 (DR-0038), the import changes from `drizzle-zod` to `drizzle-orm/zod`.
+
+Example: the tasks table defines its columns once in Drizzle. `createInsertSchema` builds the Zod schema that checks a new task, and the 200-character title limit is added to it.
 
 Example: the server checks a sync upload that ticks off a routine step with a Zod 4 schema. The web build uses Zod Mini when its bundle size matters.
 
@@ -50,6 +55,7 @@ ArkType, rejected:
 
 - The full Zod API does not tree-shake well.
 - Zod has had two security advisories. A high-severity memory exhaustion bug was fixed in 4.6.6.
+- `drizzle-zod` 0.8.3 declares support for Zod 4 and for Drizzle 0.36 and later. It was not tested with Drizzle 0.45.
 
 ## Assumptions
 
@@ -128,3 +134,23 @@ Retrieved 2026-11-27.
 - Zod Mini has the same features with a tree-shakable API.
 
   > It's a Zod variant with a functional, tree-shakable API that corresponds one-to-one with `zod`.
+
+### [drizzle-zod latest | npm registry](https://registry.npmjs.org/drizzle-zod/latest)
+
+Retrieved 2026-11-30.
+
+- drizzle-zod 0.8.3 supports Zod 4 and Drizzle 0.36 and later.
+
+  > "peerDependencies":{"zod":"^3.25.0 || ^4.0.0","drizzle-orm":">=0.36.0"}
+
+### [Drizzle ORM - zod](https://orm.drizzle.team/docs/zod)
+
+Retrieved 2026-11-30.
+
+- Drizzle 1.0 provides the same functions from `drizzle-orm/zod`.
+
+  > import { createSelectSchema } from 'drizzle-orm/zod';
+
+- The insert schema checks data written to the database.
+
+  > Defines the shape of data to be inserted into the database - can be used to validate API requests.

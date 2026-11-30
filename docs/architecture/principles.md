@@ -10,6 +10,7 @@ Each piece of information is defined once. Every other place refers to that defi
   - One SQLite schema and one set of queries serve every platform (DR-0016).
   - The device and the server share one validation from the core package (DR-0017).
   - The repository has one version for the app and the server (DR-0031).
+  - The Zod schemas for table shapes are generated from the Drizzle tables (DR-0037).
 - Checked by:
   - jscpd fails any copied block in code, documentation, or specs (DR-0060).
   - Code review checks for the same rule written in different words (DR-0050, DR-0060).
