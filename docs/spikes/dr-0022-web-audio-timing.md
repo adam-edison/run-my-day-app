@@ -66,3 +66,4 @@ Test B checked whether the browser can make the spoken announcements itself, wit
   - Every click in test A was 58.1 to 58.4 ms from its start mark, hidden or not. The difference stayed constant across 2 minutes, so it is the audio output's fixed delay, not drift.
   - Test B generated a 197-character announcement with 11.9 s of audio. WebAssembly q8 took longer than the audio itself. WebGPU fp32 was about 7 times faster.
   - The model was served from the app's own dev server, so the load times do not include a download over the internet.
+  - Each WebGPU model load logs the ONNX runtime warning "Some nodes were not assigned to the preferred execution providers". The runtime runs a few shape-related steps on the processor on purpose, for speed. The warning does not affect the result.
