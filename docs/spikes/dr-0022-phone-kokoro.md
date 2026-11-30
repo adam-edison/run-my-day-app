@@ -57,6 +57,30 @@ Any failure shows in red text on the screen.
 
 DR-0022 needs Kokoro v1.0 to pass on both phones, so the phones and the web use the same model.
 
+## Dictionary-only run, without espeak-ng
+
+espeak-ng is licensed GPL-3.0. This run checks whether Kokoro v1.0 speaks with only its US English dictionary, `lexicon-us-en.txt`, and no espeak-ng data in the app. The app now bundles only Kokoro v1.0, without `espeak-ng-data`.
+
+In `../spike-dr-0022-phone/spikes/phone-kokoro`, with `JAVA_HOME` and `ANDROID_HOME` set as in the setup:
+
+```
+git pull
+npx expo prebuild --platform android --clean
+npm run android
+```
+
+`--clean` deletes the old build folder, so the models and espeak-ng data from the earlier build are removed from the app.
+
+On each phone:
+
+1. Open the app with the network on.
+2. Tap "Load model: Kokoro v1.0 fp32, dictionary only". Note whether it loads, and any red error text.
+3. Turn on airplane mode.
+4. Tap "Speak announcement". Note the generation time, and whether it sounds the same as with espeak-ng.
+5. Tap "Speak unknown words". It has names and made-up words likely missing from the dictionary: "Renew tag with Siobhan. Call Grzegorz about the Zylofex invoice. Then the Kettlebell Tabata block, and Pilates with Joaquin." Note which words are spoken badly or skipped.
+
+Pass condition: the model loads, the announcement sounds the same as with espeak-ng, and the unknown words are spoken in a way that is still understandable.
+
 ## Result
 
 - Date: 2026-11-29
@@ -66,6 +90,8 @@ DR-0022 needs Kokoro v1.0 to pass on both phones, so the phones and the web use 
 - Galaxy S22 (Android 16), v0.19 int8: model load about 6 s, generation 20.5 s, plays offline: not reported
 - Voice quality: v1.0 fp32 sounds great. v0.19 int8 sounds terrible.
 - Pass or fail: fail, as written. Generation took about 10 s with v1.0 fp32, over the 5 s limit.
+- Dictionary only, Galaxy S10+: loads (yes / no), generation time (s), announcement sounds the same (yes / no), unknown words:
+- Dictionary only, Galaxy S22: loads (yes / no), generation time (s), announcement sounds the same (yes / no), unknown words:
 - Notes:
   - The load times are approximate and were noted once for both phones.
   - The 198-character announcement is about 12 to 14 s of audio. v1.0 fp32 generates it in about 10 s, so generation is faster than the speech but too slow to start just before the announcement is due.
