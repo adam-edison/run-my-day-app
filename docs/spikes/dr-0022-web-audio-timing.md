@@ -47,13 +47,16 @@ Pass condition: "to spare" is positive, and the speech starts about 10 seconds a
 
 ## Result
 
-- Date:
-- Browser and version:
-- Test A, largest click difference (ms):
-- Test A, largest difference while hidden (ms):
-- Test A, even beat by ear (yes / no):
-- Test B, WebAssembly q8: load time (ms), generation time (ms), time to spare (ms):
-- Test B, WebGPU fp32: load time (ms), generation time (ms), time to spare (ms):
-- Test B, any request to an outside server (yes / no):
-- Pass or fail:
+- Date: 2026-11-29
+- Browser and version: Brave 1.100.58
+- Test A, largest click difference (ms): 58.4
+- Test A, largest difference while hidden (ms): 58.4
+- Test A, even beat by ear (yes / no): yes
+- Test B, WebAssembly q8: load time (ms), generation time (ms), time to spare (ms): 828, 19,232, -9,232
+- Test B, WebGPU fp32: load time (ms), generation time (ms), time to spare (ms): 1,230, 2,695, 7,333
+- Test B, any request to an outside server (yes / no): not reported
+- Pass or fail: test A pass; test B pass with WebGPU fp32, fail with WebAssembly q8
 - Notes:
+  - Every click in test A was 58.1 to 58.4 ms from its start mark, hidden or not. The difference stayed constant across 2 minutes, so it is the audio output's fixed delay, not drift.
+  - Test B generated a 197-character announcement with 11.9 s of audio. WebAssembly q8 took longer than the audio itself. WebGPU fp32 was about 7 times faster.
+  - The model was served from the app's own dev server, so the load times do not include a download over the internet.
