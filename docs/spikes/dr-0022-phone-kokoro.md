@@ -59,11 +59,14 @@ DR-0022 needs Kokoro v1.0 to pass on both phones, so the phones and the web use 
 
 ## Result
 
-- Date:
-- Galaxy S10+ (Android 12), v1.0 fp32: model load (ms), generation times (ms), plays offline (yes / no):
-- Galaxy S10+ (Android 12), v0.19 int8: model load (ms), generation times (ms), plays offline (yes / no):
-- Galaxy S22 (Android 16), v1.0 fp32: model load (ms), generation times (ms), plays offline (yes / no):
-- Galaxy S22 (Android 16), v0.19 int8: model load (ms), generation times (ms), plays offline (yes / no):
-- Voice quality of v1.0, compared with the web build:
-- Pass or fail:
+- Date: 2026-11-29
+- Galaxy S10+ (Android 12), v1.0 fp32: model load about 15 s, generation 10.9 s, plays offline: not reported
+- Galaxy S10+ (Android 12), v0.19 int8: model load about 6 s, generation 25.5 s, plays offline: not reported
+- Galaxy S22 (Android 16), v1.0 fp32: model load about 15 s, generation 10.1 s, plays offline: not reported
+- Galaxy S22 (Android 16), v0.19 int8: model load about 6 s, generation 20.5 s, plays offline: not reported
+- Voice quality: v1.0 fp32 sounds great. v0.19 int8 sounds terrible.
+- Pass or fail: fail, as written. Generation took about 10 s with v1.0 fp32, over the 5 s limit.
 - Notes:
+  - The load times are approximate and were noted once for both phones.
+  - The 198-character announcement is about 12 to 14 s of audio. v1.0 fp32 generates it in about 10 s, so generation is faster than the speech but too slow to start just before the announcement is due.
+  - v0.19 int8 was about twice as slow as v1.0 fp32 on both phones.
