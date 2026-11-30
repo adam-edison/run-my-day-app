@@ -341,6 +341,18 @@ run order:  round 1: push-ups, push-ups
 estimate:   step estimate x 2 x 3
 ```
 
+A routine can set a minimum time, a maximum time, or both, between two of its steps. The time between them is the sum of the estimates of the steps between them. Saving a routine that breaks a spacing rule is refused. A run does not check spacing.
+
+```text
+"Morning": spacing "Take thyroid pill" -> "Eat breakfast", at least 30 min
+  Take thyroid pill
+  Shower           15 min
+  Get dressed      10 min
+  Eat breakfast
+-> 25 min between them: saving is refused
+-> add "Stretch" 10 min before breakfast: 35 min, saved
+```
+
 ### Task view
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".

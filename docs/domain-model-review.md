@@ -49,7 +49,6 @@ Kinds:
 
 ## 17. Estimates and history
 
-- [ ] **MISSING: spacing between steps.** KIV-167 #1–3: a routine can require a minimum and maximum time between two steps. Saving refuses a routine that breaks it. The run does not check it.
 
 ## 18. Progressions, habits, and goals
 
