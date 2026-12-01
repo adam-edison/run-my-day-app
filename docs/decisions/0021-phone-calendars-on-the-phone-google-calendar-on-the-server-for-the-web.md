@@ -73,6 +73,12 @@ Each device calls the Google Calendar API, rejected:
 - A closed tab runs no code, so a moved event would be missed.
 - Requests from devices most likely count against the same project limit.
 
+The web app reads Google Calendar in the browser, rejected:
+
+- Google's browser-only sign-in issues no refresh token.
+- A new access token needs a user gesture, such as a button press, each time the short-lived token expires.
+- The web app would lose calendar access during the day until the user presses a button.
+
 Phones read Google Calendar from the server, rejected:
 
 - A phone would need a server to run the user's day.
@@ -106,6 +112,28 @@ Push for the hosted version and checking every minute for the self-hosted versio
 - expo-calendar reports no calendar changes to the app, so the app reads again on a timer. The Expo calendar docs describe no change listener as of 2026-12-01.
 
 ## Sources
+
+### [Choose a user authorization model (Google Identity)](https://developers.google.com/identity/oauth2/web/guides/choose-authorization-model)
+
+Retrieved 2026-12-01.
+
+- The browser-only model issues no refresh token, and a new access token needs a user gesture.
+
+  > Refresh token issued: No
+
+  > A user gesture such as button press or clicking on a link is required to request and obtain a new, valid access token.
+
+- The authorization code model issues a refresh token and needs a backend.
+
+  > Refresh token issued: Yes
+
+### [Use the token model (Google Identity)](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
+
+Retrieved 2026-12-01.
+
+- Access tokens are short-lived.
+
+  > By design, access tokens have a short lifetime.
 
 ### [Manage quotas | Google Calendar](https://developers.google.com/workspace/calendar/api/guides/quota)
 
