@@ -60,6 +60,7 @@ Kysely, rejected:
 
 - Drizzle documents an expo-sqlite driver with bundled migrations and live queries.
 - 0.45 is the stable release on npm's `latest` tag.
+- The expo-sqlite web spike (DR-0016) ran on Drizzle 0.45.4. The 1.0 release candidate has not been tested on devices.
 
 ## Consequences
 
