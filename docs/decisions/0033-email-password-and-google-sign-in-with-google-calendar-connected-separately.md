@@ -5,7 +5,7 @@
 
 ## Context
 
-Better Auth is the authentication library. The server API uses oRPC. Clients work offline. They store data locally and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token. Run My Day is offered as local hosting, self-hosting, and a paid hosted version. The alpha is for the developer's own use. The MVP adds public store listings.
+Better Auth is the authentication library. The server API uses oRPC. Clients work offline. They store data locally and queue changes in an outbox. The server reads Google Calendar and stores each user's refresh token. Run My Day is offered as local hosting, self-hosting, and a paid hosted version. Alpha 1 is for the developer's own use. Release 1 adds public store listings.
 
 SSE (server-sent events) is the one-way push stream from the server to a device.
 
@@ -32,9 +32,8 @@ Example: the phone is offline while the user ticks off routine steps. Back onlin
 
 Sign-in:
 
-- The alpha offers email and password sign-in and Google sign-in.
+- Alpha 1 offers email and password sign-in and Google sign-in.
 - Google sign-in uses the same Google Cloud project as the Google Calendar connection.
-- The MVP adds passkeys.
 - Email and password sign-in stays available, so a self-hoster can sign in before setting up a Google Cloud project.
 
 Google Calendar:
@@ -48,8 +47,8 @@ Sessions:
 - oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
 - The web build uses same-site cookies.
 - Sessions do not end on a timer. The session lifetime is set to 10 years. A session ends when the user signs out.
-- In the alpha, signing out ends only the session on that device.
-- The MVP adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
+- In Alpha 1, signing out ends only the session on that device.
+- Release 1 adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
 
 Offline expiry:
 
@@ -58,7 +57,7 @@ Offline expiry:
 - When the device is back online and the server rejects the session, the app shows the sign-in screen.
 - After sign-in, the outbox sends its queued changes.
 
-Example: in the alpha, the user opens Run My Day on a new laptop and types an email and password. In settings, the user taps "Connect Google Calendar", and the Workout event appears.
+Example: in Alpha 1, the user opens Run My Day on a new laptop and types an email and password. In settings, the user taps "Connect Google Calendar", and the Workout event appears.
 
 ## Alternatives Considered
 
@@ -68,7 +67,7 @@ Google sign-in only, with the Calendar scope added at sign-in or later, rejected
 - A Google project in Testing status issues refresh tokens that expire after 7 days.
 - Outlook and iCloud calendars come later. Sign-in would stay tied to Google after those arrive.
 
-Passkeys in the alpha, rejected:
+Passkeys, rejected (DR-0056):
 
 - Passkeys on Expo native apps need extra setup.
 

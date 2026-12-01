@@ -8,7 +8,7 @@
 A new version of Run My Day must be cut and numbered. The app stores need build numbers.
 
 - commitlint enforces Conventional Commits on every commit.
-- A GitHub milestone groups the work for a release, such as the MVP.
+- A GitHub milestone groups the work for a release, such as Alpha 1.
 - Hand checks run before a phone app release.
 - Expo Build builds the Android and iOS apps.
 - The client, the core package, and the server live in one repository.
@@ -26,8 +26,8 @@ Example: the "Routines" milestone closes. Its `feat` commits must become a new v
 - The release pull request is merged by hand when a milestone closes. The developer decides when.
 - No release is cut until Run My Day is ready for the developer's own daily use.
 - The repository has one SemVer version for the app and the server.
-- The alpha releases are `0.x`, starting at `0.1.0`, tagged `v0.1.0`. The alpha is the first version ready for the developer's daily use, installed through TestFlight and Play internal testing.
-- The MVP is `1.0.0`, tagged `v1.0.0`. The MVP adds public store listings.
+- Alpha 1, Alpha 2, and Beta releases are `0.x`, starting at `0.1.0`, tagged `v0.1.0`. Alpha 1 is the first version ready for the developer's daily use.
+- Release 1 is `1.0.0`, tagged `v1.0.0`. Release 1 adds public store listings.
 - The Expo app version is set from the release version.
 - An over-the-air JavaScript fix goes through the release pull request as a PATCH release, such as `1.2.0` to `1.2.1`, before it is published through Expo Update.
 - Expo stores the build numbers remotely and raises them on each production build.

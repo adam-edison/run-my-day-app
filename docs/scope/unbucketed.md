@@ -85,3 +85,4 @@ Each feature below is not in a bucket yet. Move each feature to the file of its 
 51. Free time, with its announcement
 52. Running device (Run here)
 53. Unscheduled tasks
+54. CSV import and export of tasks

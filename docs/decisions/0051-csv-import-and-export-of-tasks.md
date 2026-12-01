@@ -13,8 +13,8 @@ Example: a user exports a list of tasks from another task app as a CSV file. The
 
 ## Decision
 
-- The MVP imports tasks from a CSV file.
-- The MVP exports tasks to a CSV file.
+- Run My Day imports tasks from a CSV file.
+- Run My Day exports tasks to a CSV file.
 - AI tools can also import tasks for the user.
 
 Example: a user exports all tasks from Run My Day to a CSV file. The user opens the file in another tool.

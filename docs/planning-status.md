@@ -37,7 +37,7 @@ None.
 - Ask one focused question per message, with options and an example in a narrow ASCII block. Check earlier decisions, in past conversations, kivaro, and the archived prototype, before asking anything.
 - Confirm before writing files other than the files in `docs/domain-model/` and `docs/task-settings-guide.md`. Commit and push each finished change without asking.
 
-## 5. After the MVP
+## 5. Not yet in a bucket
 
 - [ ] **Sharing and browsing setups:** work out this feature in detail.
   - People share their routines, progressions, and habits for other people to use.

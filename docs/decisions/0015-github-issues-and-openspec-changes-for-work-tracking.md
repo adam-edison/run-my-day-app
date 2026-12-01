@@ -20,7 +20,7 @@ Tools:
 
 Board:
 
-- A milestone groups the parent issues for a release, such as the MVP.
+- A milestone groups the parent issues for a release, such as Alpha 1.
 - One parent issue covers one feature, or the walking skeleton.
 - The order of parent issues is set by hand on the GitHub Project board.
 
