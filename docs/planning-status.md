@@ -20,11 +20,13 @@ None.
 - [x] **Self-hosted deployment:** DR-0054 records the server image, updates, and migrations. DR-0022 delivers the phone speech model in asset packs. CI/CD is recorded in DR-0030.
 - [x] **Hosted deployment:** DR-0059 runs the same Docker Compose setup on a DigitalOcean Droplet, with Caddy for HTTPS and dumps in Spaces.
 - [x] **API access for AI tools:** DR-0057 publishes a documented REST API with API keys. DR-0058 adds a local MCP server over the REST API. Its spike passed in Claude Code.
-- [ ] **Remove the kivaro files:** check that `docs/kivaro-architecture.md` and `docs/kivaro-rules.md` hold nothing still needed, then delete them.
+- [x] **Remove the kivaro files:** the kivaro summaries are deleted.
 - [x] **Remove the domain model review:** delete `docs/domain-model-review.md` once every item is decided.
 - [ ] **Clean up the planning status:** work through this file from top to bottom, so every fact is in its correct place and easy to find.
 - [ ] **Payments:** DR-0049 decides a small monthly fee with a free trial for the hosted version, and donations through a sponsor button. The price and the payment processor are not decided.
-- [ ] **Repository setup:** set up the repository on `main` with the technology stack, with no tickets yet.
+- [ ] **Repository setup:** set up the repository on `main` with the technology stack, with no tickets yet. Copy from the kivaro repository at `~/repositories/kivaro`:
+  - the ESLint config and its 25 custom rules, from `packages/static-checks/`, including the `no-comments` rule
+  - the server patterns: one folder per feature with fixed file suffixes (controller, request, service, domain, repository), the `AsyncLocalStorage` request context with the signed-in user, domain error classes mapped to HTTP status codes, Zod parsing of every environment variable at start, standard and sync columns, and test types split by file suffix (unit, api, boundary)
 - [ ] **Feature roadmap:** order the parent issues on the GitHub Project board, so the features needed first are built first.
 - [ ] **First OpenSpec change.**
 
