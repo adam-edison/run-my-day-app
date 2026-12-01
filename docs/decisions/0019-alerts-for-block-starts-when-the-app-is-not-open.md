@@ -25,8 +25,7 @@ Phones:
 - On Android, setup asks the user to grant the exact alarm permission. The app opens the system "Alarms & reminders" settings screen for this.
 - On Android, the app checks the permission each time it opens. Without the permission, the app shows only the request to grant it, and the rest of the app cannot be used.
 - Alerts are scheduled on the phone from the last calendar read.
-- With a server connected that reads the user's Google Calendar, the server sends a visible push when the calendar changes. The phone reads its calendar again and reschedules the alert.
-- With no server connected, an alert keeps the time from the last calendar read until the app runs again.
+- When the calendar changes, the server sends a visible push, and the alert is rescheduled.
 
 Web:
 
@@ -65,14 +64,13 @@ A desktop app outside the browser, rejected:
 
 - With Chrome fully quit, or the tab closed while offline, no web alert appears.
 - Alerts after a calendar change depend on the server reading the calendar.
-- On a phone with no server, a calendar change between blocks is missed until the app runs again. Example: the Morning block ends at 08:00, and the Work alarm is set for 10:00. At 09:00 Work moves to 09:30. The alarm rings at 10:00.
 - Expo Go 58 fails every Android notification channel call, so alerts are built and tested in a development build.
 - Expo has no module for Android exact alarms or iOS AlarmKit. Both need native code of our own in the development build. Neither was tested before acceptance.
 - Notification calls such as `useLastNotificationResponse()` are not available on web. The web build leaves them out.
 
 ## Assumptions
 
-- Android offers no way for a suspended app to be woken by a calendar change. Not checked in official sources as of 2026-12-01. The Android calendar spike checks it.
+None.
 
 ## Sources
 

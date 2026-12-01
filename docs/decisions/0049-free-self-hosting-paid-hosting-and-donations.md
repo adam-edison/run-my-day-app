@@ -1,4 +1,4 @@
-# DR-0049: Paid App Subscription with Hosting, Free Self-Hosting, and Donations
+# DR-0049: Free Self-Hosting, Paid Hosting, and Donations
 
 **Status:** Accepted  
 **Date:** 2026-11-28
@@ -35,27 +35,22 @@ Facts about how users receive this model:
 - Users criticize projects that withhold features from the self-hosted version to push people to pay.
 - Immich promises no paywalled features and keeps its open-source license.
 
-Facts about paying for open-source apps:
-
-- Obsidian's app is free. Obsidian Sync is an optional paid add-on, from $4 a month.
-- Timer Machine sold a yearly subscription in the stores, and its source code was open, so anyone could build the app themselves. (Stated by the user, not checked in a source.)
-
-Example: a user installs the Android app, tries it free, and then subscribes. The subscription unlocks the app and the hosted server. A user with a Mac mini at home self-hosts the server for free.
+Example: a user who wants no server runs Run My Day on its hosted version for a small monthly fee. A user with a Mac mini at home self-hosts it for free and gets every feature.
 
 ## Decision
 
-- The Android and iOS apps are paid in the App Store and Google Play, as one auto-renewing subscription after a free trial.
-- The subscription unlocks the phone app and the hosted server, with sync, the web app, calendar reading for the web app, alerts, the REST API, and the MCP server.
-- The same account uses the subscription in the web app.
-- Self-hosting and local hosting are free. A self-hoster uses the free web app, and either subscribes in a store for the phone app or builds the phone app from source.
+- Local hosting and self-hosting are free.
+- The hosted version costs a small monthly fee, with a free trial.
+- The Android and iOS apps are free in the App Store and Google Play, for every kind of hosting.
+- The hosted subscription is sold only as an auto-renewing in-app purchase in the Android and iOS apps. The same account uses the subscription in the web app.
 - Payments start at Release 1. The hosted version in Beta is free.
 - A sponsor button accepts donations, such as through GitHub Sponsors.
 - Every feature is available in local hosting and self-hosting. No feature is held back for the hosted version.
 - Run My Day stays under the MIT license. The license is never changed to one that is not open source.
-- The store apps and the hosted version are sold as a convenience: they save the work of building the app and running a server.
-- These promises are stated publicly, in the README and on the pricing page.
+- The hosted version is sold as a convenience: it saves the work of running a server.
+- These promises are stated publicly, in the README and on the hosted version's pricing page.
 
-Example: a friend tries the Android app for free, then subscribes. Their phone runs their day, their laptop's browser uses the hosted web app, and both stay in sync. A self-hosting friend subscribes to the same Android app, or builds it from source, and points it at their own server.
+Example: a user who self-hosts on a home server installs the free Android app, enters the server's address, and gets every feature for free. A hosted user installs the same app, starts the free trial, and then subscribes in the app. The user's laptop browser then uses the same subscription.
 
 ## Alternatives Considered
 
@@ -67,14 +62,6 @@ A web payment processor, such as Stripe or a merchant of record, rejected:
 
 - The project would register for and file sales tax and VAT, or pay a merchant of record about 5% per payment.
 - Each store already handles the sale through its own billing.
-
-A free app with paid hosting only, as Obsidian does, rejected:
-
-- Store fees and hosting costs would be paid only by hosted users.
-
-Separate subscriptions for the app and for hosting, rejected:
-
-- Two purchases are harder to understand than one.
 
 Freemium hosted version with a free tier, rejected:
 
@@ -88,10 +75,8 @@ Freemium hosted version with a free tier, rejected:
 
 ## Consequences
 
-- The apps need billing and a free trial.
-- The price and the billing period are not decided.
-- The price covers the 15% store fee and the hosting cost of every subscriber.
-- A self-hoster who subscribes for the phone app pays for hosting they do not use.
+- The hosted version needs billing and a free trial.
+- The monthly price is not decided.
 - The server checks each store purchase with Apple's and Google's server APIs before it gives an account hosted access.
 - A user who uses only the web app cannot subscribe until they install a phone app.
 - Each store takes 15% of each payment.
@@ -100,8 +85,7 @@ Freemium hosted version with a free tier, rejected:
 
 - Paid hosting and donations can bring revenue large enough to pay a salary. Not found in official sources as of 2026-11-28.
 - Plausible's paid-hosting success with businesses also applies to a consumer app. Not found in official sources as of 2026-11-28.
-- App Review accepts a paid iOS app that also works with the user's own server. Not found in official sources as of 2026-12-01. App Review is asked before the iOS work in Beta.
-- Both stores allow a free trial before an auto-renewing subscription. Not checked in official sources as of 2026-12-01.
+- App Review accepts a free iOS app that works with the user's own server and sells only the hosted subscription. Not found in official sources as of 2026-12-01. App Review is asked before the iOS work in Beta.
 - Apple's and Google's server APIs report each purchase and renewal to the server. Not checked in official sources as of 2026-12-01.
 - Each store collects and pays the sales tax and VAT on its sales. Not checked in official sources as of 2026-12-01.
 
