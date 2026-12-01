@@ -1115,7 +1115,7 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 #### Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is at least 1, where 1 means no loop, with no maximum. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
