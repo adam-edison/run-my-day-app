@@ -49,7 +49,8 @@ Distribution:
 - Expo Submit sends iOS builds to TestFlight.
 - Expo Submit sends Android builds to the Google Play internal testing track.
 - Before Release 1, the phone apps stay in TestFlight and Play internal testing.
-- The Apple Developer Program fee and the Google Play registration fee are paid when phone work starts.
+- The Google Play registration fee is paid at the start of Alpha 2, for the Android app.
+- The Apple Developer Program fee is paid at the start of Beta, for the iOS app in TestFlight.
 - Release 1 adds public listings on the App Store and Google Play. Users of local hosting and self-hosting get the phone app from the stores.
 
 Over-the-air updates:
