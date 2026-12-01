@@ -64,12 +64,12 @@ Kinds:
 
 ## 22. Remaining list items not yet reviewed
 
-- [ ] **OPEN: guidance channels.** The Guidance section says guidance comes through your choice of voice, sound cues, music cues, vibration, notifications, or silence. Only voice announcements and start sounds are defined. To decide: what music cues, vibration, and notifications do, and how you choose among the channels.
+- [ ] **OPEN: guidance channels.** The Guidance section says guidance comes through your choice of voice, sound cues, music cues, vibration, notifications, or silence. Only voice announcements and start sounds are defined. To decide: what vibration and notifications do, and how you choose among the channels. Music cues are kept and are decided together with background music.
 - [ ] **OPEN: interval metrics.** A third kind of metric, next to count and balance. Each entry has a start and an end, and its duration is computed from them. Conditions, habits, and goals can use the average start time, the average end time, or the average duration over a window, day to day or week over week. Examples: sleep, from bedtime to waking; fasting, from the last meal to the first meal; naps; deep work sessions.
 - [ ] **OPEN: custom units for metrics.** The user stated this feature: you can define your own units, such as "bottle of water" = 16 fl oz and "large bottle of water" = 20 fl oz. A value entered in a custom unit converts to the metric's unit, here fluid ounces, when it is recorded. To decide: where custom units live, which metrics can use them, and what history keeps.
 - [ ] **OPEN: step groups and tempo in sessions.** Building a session from a few inputs, such as reps, a tempo, and an optional time limit. Three forms: (1) "10 push-ups within 30 seconds", one step with a 30 s estimate and an Automatic metric of 10; (2) one push-up per loop, a 4 s step looped 10 times; (3) a tempo of 2 s down, 2 s hold, 2 s up, ten times. Forms 1 and 2 work today. Form 3 needs a group of steps that loops together inside a session or task. Today only a single step or a routine entry can loop.
 - [ ] Timers (KIV-49)
-- [ ] Background music and playlists in routines (KIV-169, KIV-36)
+- [ ] Background music and playlists in routines (KIV-169, KIV-36), together with music cues: music used as a signal, such as background music that fades out when a step's time is up
 - [ ] Routine run history (KIV-164)
 - [ ] Summary or plan for any span (KIV-162.9)
 - [ ] Metric target conditions: window, aggregation, and condition (KIV-162.3)
