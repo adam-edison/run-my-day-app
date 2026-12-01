@@ -61,7 +61,6 @@ Kinds:
 
 ## 21. Loops
 
-- [ ] **OPEN: one history record per loop or per step?** KIV-51.5.
 - [ ] **OPEN: lowest and highest loop count.** KIV-51.5.
 - [ ] **OPEN: warnings in loops.** KIV-436: whether a looped step's warnings play in each loop.
 
