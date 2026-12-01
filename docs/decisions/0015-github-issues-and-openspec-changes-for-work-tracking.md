@@ -26,9 +26,9 @@ Board:
 
 Requirements:
 
-- The parent issue has a general description of the feature's requirements.
-- The OpenSpec change's proposal fleshes out those requirements and lists the parent issue as its source.
-- After the proposal is reviewed, the parent issue's description is not edited. The OpenSpec change, and then the feature spec, have the current requirements.
+- The parent issue has a title and the path of the feature's domain model file. It copies no requirements.
+- The OpenSpec change's proposal turns the domain model file into requirements and lists the parent issue as its source.
+- The OpenSpec change, and then the feature spec, have the current requirements.
 
 OpenSpec changes:
 
@@ -50,7 +50,7 @@ Small tasks:
 - A small task needs no OpenSpec change.
 - A small task gets its own issue only when it needs to be tracked, such as a bug.
 
-Example: issue #12, "Routines," says "A routine is a list of steps that are played in order, with timed announcements." The proposal for the OpenSpec change `add-routines` starts with "Source: #12" and turns that description into requirements with scenarios. Its `tasks.md` has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, `add-routines` is archived, and the routines feature spec describes routines.
+Example: issue #25, "Routines," has the body "Domain model: docs/domain-model/routines.md". The proposal for the OpenSpec change `add-routines` starts with "Source: #25" and turns that file into requirements with scenarios. Its `tasks.md` has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, `add-routines` is archived, and the routines feature spec describes routines.
 
 ## Alternatives Considered
 
