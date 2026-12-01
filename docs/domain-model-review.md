@@ -64,4 +64,3 @@ Kinds:
 
 ## 22. Remaining list items not yet reviewed
 
-- [ ] Comments: can a comment be edited or deleted? (KIV-50.14)
