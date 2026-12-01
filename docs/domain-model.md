@@ -359,6 +359,32 @@ Workout routine, music "Rock", during-announcement setting: pause
 1:22.5  the announcement ends    -> Rock resumes at 1:18.0 and fades in
 ```
 
+Each routine has these music settings:
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Volume | a percentage | 60% |
+| Start | from the beginning, or resume | from the beginning |
+| Resume back-up | a length | 10 s |
+| Music before announcements | a length | 0 s |
+| Fade-in | off, or a length | off |
+| At the playlist's end | repeat, or go silent | repeat |
+| Shuffle | on or off | off |
+| During your own pause | keep playing, or pause | pause |
+| Stop task | none, or a task in the routine | none |
+
+- **Start:** the music starts when the routine's opening announcement ends. With "music before announcements" set, the music starts that long before the opening announcement. With a fade-in, the music rises evenly from silence to its volume over the fade length, and the first step's announcement plays when the fade ends. With both set, the opening announcement plays at the later of the two ends.
+- **Resume:** the stopped position is kept per playlist, so every routine that resumes a playlist continues from the same place. Every stop of a resuming routine saves the position: a block end, the routine's completion, its stop task, a pause, and a sound mode that turns music off. Resuming starts the back-up length before the saved position. A routine set to start from the beginning neither reads nor saves the position. Music never rewinds except by the resume back-up and the 2-second rewind after a pause during an announcement.
+- **Playlist end:** with repeat, the playlist starts again at its volume, with no fade-in. With go silent on a resuming routine, a playlist that played to its end asks "Playlist finished. Start over, or change?", and the block waits. Start over plays it from the beginning. Change plays the playlist you pick from the beginning and saves it as the routine's music.
+- **Shuffle:** a shuffled playlist plays in a random order, with a new order each time it repeats. With resume, it continues the same shuffled order from the saved track, and no track repeats until every track has played.
+- **Stop task:** with a stop task set, the music plays until that task is done. Otherwise it plays until the outermost routine ends.
+
+```text
+Workout and Run both play "Rock", both set to resume, back-up 10 s
+Mon  Workout stops Rock at track 4, 2:10 -> saved for Rock
+Tue  Run starts -> Rock plays from track 4, 2:00
+```
+
 ```text
 Morning routine (playlists: "Calm")
   Workout routine (playlists: "Rock")
