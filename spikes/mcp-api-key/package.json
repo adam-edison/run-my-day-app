@@ -1,0 +1,18 @@
+{
+  "name": "spike-dr-0058-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stub": "tsx stub-api.ts",
+    "mcp": "tsx mcp-server.ts",
+    "mcp:add-good": "claude mcp add --scope project --transport stdio run-my-day-spike --env RUN_MY_DAY_API_KEY=spike-key-123 --env RUN_MY_DAY_URL=http://127.0.0.1:4599 -- npx tsx /Users/aedison/repositories/spike-dr-0058-mcp/mcp-server.ts",
+    "mcp:add-bad": "claude mcp add --scope project --transport stdio run-my-day-spike --env RUN_MY_DAY_API_KEY=wrong-key --env RUN_MY_DAY_URL=http://127.0.0.1:4599 -- npx tsx /Users/aedison/repositories/spike-dr-0058-mcp/mcp-server.ts",
+    "mcp:remove": "claude mcp remove --scope project run-my-day-spike",
+    "check": "claude -p \"Call the list_tasks tool and print its raw result.\" --allowedTools mcp__run-my-day-spike__list_tasks"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  }
+}
