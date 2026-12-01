@@ -349,6 +349,18 @@ A routine has zero or more playlists as its background music. With two or more p
 
 Random and Rotation play the picked playlist in its own order.
 
+A step can set its own music: a playlist, or silence. The nearest setting wins: a step's own music, then the music of the nearest routine around it. When a step or an inner routine with its own music ends, the music that played before it resumes at the same track and position. The music stops when the outermost routine ends.
+
+```text
+Morning routine (playlists: "Calm")
+  Workout routine (playlists: "Rock")
+    Push-up task
+      Step "10 push-ups"          -> Rock
+      Step "Rest", music: silence -> silence
+  Shower task
+    Step "Shower"                 -> Calm, resumed where it stopped
+```
+
 ```text
 Workout routine, playlists "Rock" and "Electronic", mode Rotation
 Mon  Rock played 0 times, Electronic 0 -> random pick: Rock
