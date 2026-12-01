@@ -1,4 +1,4 @@
-# DR-0021: Google Calendar, Read by the Server with Push
+# DR-0021: Phone Calendars Read on the Phone, Google Calendar Read by the Server for the Web
 
 **Status:** Accepted  
 **Date:** 2026-11-27
@@ -33,11 +33,17 @@ Calendars:
 - The first version supports Google Calendar only.
 - Outlook and iCloud are added later.
 
-Reading:
+Reading on phones:
 
-- The server reads the calendar. Devices do not call Google.
+- The Android and iOS apps read the phone's own calendars through expo-calendar, with the calendar read permission. A phone needs no server to read the calendar.
+- Any account synced to the phone, such as Google, iCloud, or Outlook, is read the same way.
+- The phone app reads the calendar again every minute while it runs, and each time it is opened.
+
+Reading for the web app:
+
+- The server reads Google Calendar for the web app. The web app does not call Google.
 - Each user connects Google Calendar once, on Google's consent screen. The server stores that user's refresh token.
-- Calendar events reach each device through sync, like any other change.
+- Calendar events reach the web app through sync, like any other change.
 
 Changes:
 
@@ -53,7 +59,7 @@ Self-hosted version:
 - The self-hoster creates their own Google Cloud project.
 - The self-hosted server gets a public HTTPS address for Google's push notifications.
 
-Example: at 10:05 the Workout event is moved. Google sends a push notification to the server. The server reads the change, and sync brings it to the laptop and the phone by 10:06. If the push notification is lost, the 5-minute check finds the change by 10:10.
+Example: at 10:05 the Workout event is moved in Google Calendar. The phone's calendar receives the change from Google, and the phone app reads it by 10:06. For the web app, Google sends a push notification to the server. The server reads the change, and sync brings it to the laptop and the phone by 10:06. If the push notification is lost, the 5-minute check finds the change by 10:10.
 
 ## Alternatives Considered
 
@@ -62,10 +68,14 @@ Checking every calendar every minute, rejected:
 - 5,000 users with 2 calendars each would use all 10,000 requests per minute.
 - Google advises against it.
 
-Each device reads the calendar, rejected:
+Each device calls the Google Calendar API, rejected:
 
-- A locked phone or a closed tab runs no code, so a moved event would be missed.
+- A closed tab runs no code, so a moved event would be missed.
 - Requests from devices most likely count against the same project limit.
+
+Phones read Google Calendar from the server, rejected:
+
+- A phone would need a server to run the user's day.
 
 Push for the hosted version and checking every minute for the self-hosted version, rejected:
 
@@ -90,6 +100,10 @@ Push for the hosted version and checking every minute for the self-hosted versio
 ## Assumptions
 
 - Refresh tokens of a self-hoster's project in Personal mode last longer than 7 days. Not found in official sources as of 2026-11-28.
+- Google Calendar events synced to an Android phone or an iPhone appear in the calendars that expo-calendar reads. Not found in official sources as of 2026-12-01. A spike tests it on Android before Alpha 2.
+- A moved event reaches the phone's calendar within 1 minute. Not found in official sources as of 2026-12-01. The spike measures it.
+- The phone app can read the calendar every minute with the screen locked. Not found in official sources as of 2026-12-01. The spike tests it.
+- expo-calendar reports no calendar changes to the app, so the app reads again on a timer. The Expo calendar docs describe no change listener as of 2026-12-01.
 
 ## Sources
 
