@@ -55,7 +55,6 @@ Kinds:
 
 ## 19. Recurring tasks and projects
 
-- [ ] **MISSING: project in any order.** KIV-50.4 #7.
 - [ ] **MISSING: a project blocked by a project.** KIV-50.5 #1.
 
 ## 20. Other
