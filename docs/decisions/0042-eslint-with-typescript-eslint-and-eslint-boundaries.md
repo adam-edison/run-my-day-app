@@ -32,8 +32,8 @@ Example: a display component in the Expo app imports XState. ESLint Boundaries r
 ## Decision
 
 - The linter is ESLint 10 with typescript-eslint 8 and ESLint Boundaries 7.
-- The full type-aware lint runs before each commit.
-- The full type-aware lint also runs in CI.
+- The type-aware lint runs on the staged files before each commit (DR-0045).
+- The full type-aware lint runs before each push and in CI.
 - ESLint Boundaries enforces every import rule: XState only in the core package, and the server layers (controller, service, repository, domain).
 
 Example: a server file imports XState. ESLint Boundaries reports an error in the lint that runs before the commit and again in CI.
@@ -67,12 +67,11 @@ dependency-cruiser for the boundary check, rejected:
 
 ## Consequences
 
-- Type-aware linting is slower, because TypeScript builds the whole project first. Each commit waits for it.
-- The typescript-eslint docs suggest running type-aware linting in CI and before push, not before each commit.
+- Type-aware linting is slower, because TypeScript builds the whole project first. Each commit waits for it on the staged files only.
 
 ## Assumptions
 
-- Type-aware linting is fast enough in a pre-commit hook for this repository. Not found in official sources as of 2026-11-28.
+- Type-aware linting of the staged files is fast enough in a pre-commit hook for this repository. Not found in official sources as of 2026-11-28.
 
 ## Sources
 

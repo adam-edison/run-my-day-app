@@ -28,13 +28,18 @@ Example: a new worktree is created for a feature branch. Dependencies are instal
 ## Decision
 
 - Husky 9 runs the git hooks.
-- lint-staged 17 runs Prettier and the full type-aware ESLint on staged files before each commit.
+- lint-staged 17 runs Prettier, the type-aware ESLint, and the related unit tests on staged files before each commit. The related unit tests run through `vitest related --run` and Jest's related-tests option.
+- The full type check, the full ESLint run, and every test run before each push and in CI.
 - commitlint 21 checks each commit message.
 - Every worktree installs packages, including a worktree with only docs changes. The hooks run in every worktree.
 
-Example: a developer commits a change in a worktree. lint-staged runs Prettier and ESLint on the staged files. commitlint then checks the commit message.
+Example: a developer changes one line in the routine service and commits. lint-staged runs Prettier and ESLint on that file and the unit tests that import it. commitlint then checks the commit message. Before the push, the full type check and every test run.
 
 ## Alternatives Considered
+
+The full type check and every unit test before each commit, as kivaro does, rejected:
+
+- Kivaro's pre-commit hook runs 7 type-check passes and all 203 unit test files on every commit, whatever changed. The unit tests alone take 10.5 to 12.4 seconds.
 
 lefthook, rejected:
 
@@ -72,6 +77,12 @@ Cocogitto in place of commitlint, rejected:
 - Two worktrees that commit at the same moment can touch the same lint-staged stash list. Not found in official sources as of 2026-11-28.
 
 ## Sources
+
+### [Command Line Interface (Vitest)](https://vitest.dev/guide/cli)
+
+Retrieved 2026-12-01.
+
+- `vitest related` runs only the tests that cover the given source files, and the docs show it in a lint-staged config with `--run`. Read from a search summary, not word for word.
 
 ### [git-config Documentation](https://git-scm.com/docs/git-config)
 
