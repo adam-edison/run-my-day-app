@@ -58,7 +58,6 @@ Kinds:
 
 ## 20. Other
 
-- [ ] **MISSING: QR scan tasks.** F898–912: a scan task completes only on the right QR code. An emergency exit appears at half the estimate. Paused time does not count toward it. May have been dropped.
 
 ## 21. Loops
 
