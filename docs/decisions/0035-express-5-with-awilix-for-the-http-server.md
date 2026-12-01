@@ -57,6 +57,11 @@ Hono, rejected:
 
 - Hono was not designed for Node.js at first. It runs on Node.js through an adapter.
 
+Singletons with a request context in `AsyncLocalStorage`, as kivaro does, rejected:
+
+- Each repository would read the user and the transaction from a global request context, not from its constructor.
+- Dependency injection literature classes this as the Ambient Context anti-pattern: it hides dependencies and makes testing harder.
+
 Hand wiring with no container, rejected:
 
 - A function that creates every class by hand grows with each feature.
@@ -80,6 +85,18 @@ Hand wiring with no container, rejected:
 None.
 
 ## Sources
+
+### [Dependency Injection Principles, Practices, and Patterns, chapter 5 (Manning)](https://livebook.manning.com/book/dependency-injection-principles-practices-patterns/chapter-5)
+
+Retrieved 2026-12-01.
+
+- The book lists Ambient Context as a dependency injection anti-pattern, next to Control Freak and Service Locator. Read from a search summary, not word for word.
+
+### [Some thoughts on anti-patterns (Mark Seemann)](https://blog.ploeh.dk/2019/01/21/some-thoughts-on-anti-patterns/)
+
+Retrieved 2026-12-01.
+
+- The author moved Ambient Context from the patterns to the anti-patterns. Read from a search summary, not word for word.
 
 ### [Introducing Express v5: A New Era for the Node.js Framework](https://expressjs.com/en/blog/2024-10-15-v5-release)
 
