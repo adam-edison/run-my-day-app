@@ -64,7 +64,6 @@ Kinds:
 
 ## 22. Remaining list items not yet reviewed
 
-- [ ] Timers (KIV-49)
 - [ ] **OPEN: music library.** Run My Day has a music library with static and dynamic playlists and play history, as kivaro designed it (KIV-36 and its subtasks, KIV-171, KIV-293, KIV-294, KIV-299). To decide, one at a time: where the catalog is stored when each device has its own music folders (DR-0003); which file types are read; which tags are read, and that tags are never written; missing and moved files; static playlists; dynamic playlists with filters, sort, and a limit in tracks or minutes; the play queue; what counts as a play; offline copies; and playlist file export.
 - [ ] Routine run history (KIV-164)
 - [ ] Summary or plan for any span (KIV-162.9)

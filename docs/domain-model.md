@@ -960,6 +960,15 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:35  you confirm done -> the step is Done with 35 min real time
 ```
 
+"Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. It runs on demand, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
+
+```text
+14:00  you start a timer: "Laundry", 45 min
+       -> task "Laundry", background step 45 min, started at once
+14:00  "Write report" keeps running
+14:45  "Laundry is done" -> Laundry is Done
+```
+
 When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's estimate is the suggested answer. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
 
 ```text
