@@ -4,7 +4,6 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 
 ## 1. Open decisions
 
-- **Walking skeleton (#1):** what the walking skeleton contains. The issue's description is not the user's.
 - **Quick capture:** whether #72 "Capture a task from anywhere" merges into #19 "Inbox, quick capture, and review".
 
 ## 2. Remaining planning steps
