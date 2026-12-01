@@ -820,13 +820,13 @@ Breathing routine entry, x 10 loops
 13 s  "In"
 ```
 
-A step has a start sound setting: none, or a sound you pick. A new step has none. When a step has a start sound, it plays at the step's start, and the step start announcement follows it. The first sound of a step, whichever it is, plays on the step's start mark. Run My Day ships a set of sounds to choose from.
+Each of a step's announcements plays an ordered list that you build on that step: any number of sounds, the announcement's speech, and vibrations, in any order. Each item starts when the one before it ends. The first item plays on the announcement's mark. A sound is a sound file. Run My Day ships a set of sounds to choose from. These lists are separate from background music.
 
 ```text
-Step "In", 4 s, start sound "soft chime"
-
-0.000 s  soft chime         <- first sound, on the mark
-0.150 s  "In"
+Step "Plank", step start announcement
+0.0 s  sound "whistle"         <- first item, on the start mark
+0.8 s  "Plank, 1 minute"
+2.1 s  sound "ticking clock"
 ```
 
 A new block starts with block start, overbooked, and block end on, and with the block-end warning on, 5 minutes before the end. The free time announcement is on by default. A new routine starts with routine start and routine complete on. A new task starts with resuming on. A new step starts with its step start announcement on.
