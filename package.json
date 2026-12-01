@@ -24,7 +24,11 @@
     "test:unit": "vitest run --project unit",
     "typecheck": "tsc -p tsconfig.json",
     "test:boundary": "vitest run --project boundary",
-    "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load"
+    "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load",
+    "db:compose": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- docker compose --file compose.dev.yaml",
+    "db:start": "npm run db:compose -- up --detach --wait",
+    "db:stop": "npm run db:compose -- stop",
+    "db:reset": "npm run db:compose -- down --volumes && npm run db:start"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
