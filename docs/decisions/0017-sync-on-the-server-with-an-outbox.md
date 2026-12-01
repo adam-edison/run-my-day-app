@@ -9,6 +9,8 @@ A change made offline has to reach the server and every other device. Two device
 
 ## Decision
 
+- A phone app with no server connected keeps all its data on the phone and keeps no outbox.
+- When a phone connects to a server with an empty account, the phone uploads all its data, and then syncs through the outbox.
 - Sync is built on the existing Express server, through oRPC.
 - Each change is saved on the device with an outbox entry. Each outbox entry is sent to the server in order.
 - Conflicts are resolved per field. The change the server receives last wins.
@@ -29,6 +31,8 @@ Failed outbox entries:
 - When the retry fails again, the device stays blocked.
 
 Example: on a train, the phone makes 40 changes offline. Change 12, a rename of "Notes" to "Ideas," hits a bug. Changes 13 and 14 move "Ideas" into "Work" and delete "Work." The phone stops at change 12, shows the sync problem message, and the operator gets an email. After the fix is deployed, the phone gets a push notification, retries change 12, and changes 13 to 40 follow in order.
+
+Example: a user runs the Android app alone for 3 months, with 12 routines and 200 tasks. The user subscribes and turns on hosting. The phone uploads the 12 routines and 200 tasks to the empty account, and the laptop's web app then shows them.
 
 Example: offline, the phone moves the "Stretch" task's due date to Friday, and the laptop changes its title to "Stretch hips." After both reconnect, the task is "Stretch hips," due Friday.
 
