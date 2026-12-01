@@ -55,7 +55,7 @@ A repeat ends never, on a date, or after a number of repeats.
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-The Inbox status marks a new task that has not been reviewed yet. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
+The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
 
 A task created in the task editor gets the Ready status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
 

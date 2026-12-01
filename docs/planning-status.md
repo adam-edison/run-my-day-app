@@ -4,7 +4,7 @@ Repository: `/Users/aedison/repositories/run-my-day-app`, branch `main`. This is
 
 ## 1. Open decisions
 
-- **Quick capture:** whether #72 "Capture a task from anywhere" merges into #19 "Inbox, quick capture, and review".
+None.
 
 ## 2. Remaining planning steps
 
