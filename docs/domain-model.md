@@ -341,6 +341,20 @@ run order:  round 1: push-ups, push-ups
 estimate:   step estimate x 2 x 3
 ```
 
+A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:
+
+- **Random:** one of the playlists, picked at random.
+- **Rotation:** one picked at random among the playlists this routine has played the fewest times.
+- **Mixed:** every track of every playlist, shuffled in a new order.
+
+Random and Rotation play the picked playlist in its own order.
+
+```text
+Workout routine, playlists "Rock" and "Electronic", mode Rotation
+Mon  Rock played 0 times, Electronic 0 -> random pick: Rock
+Tue  Rock 1, Electronic 0             -> Electronic
+```
+
 A routine can set a minimum time, a maximum time, or both, between two of its steps. The time between them is the sum of the estimates of the steps between them. Saving a routine that breaks a spacing rule is refused. A run does not check spacing.
 
 ```text
