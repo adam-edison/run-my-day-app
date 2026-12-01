@@ -1121,6 +1121,25 @@ A step can loop a set number of times, such as 3 sets of 10 push-ups. A step's e
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
 ```
 
+Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.
+
+```text
+Workout routine
+  Circuit routine            x 3 loops
+    Push-up task
+      Step "10 push-ups"     x 2 loops
+    Squat task
+      Step "20 squats"
+
+round 2, first "10 push-ups":  Skip -> the second "10 push-ups" starts
+round 2, second "10 push-ups": Done -> "20 squats" starts
+
+Core routine
+  Plank task
+    Step "Plank", 1 min      x 3 loops
+loop 1: Extend 30 s -> loop 1 is 1 min 30 s; loops 2 and 3 stay 1 min
+```
+
 #### Learned estimates
 
 A step has a learned estimate setting. With it on, a step's estimate is a trimmed average of the real times of its latest 5 completed loops: Run My Day drops the highest and the lowest time and averages the rest. Learning starts once a step has at least 3 completed loops. A task's or session's estimate stays the sum of its steps' estimates.
