@@ -563,6 +563,16 @@ Some values are fields on their item, updated by the item's own events:
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
+The History view shows a table with one row per step run, newest first. Each row shows the routine or task, the step, the start time, the estimate at the time, the real time, and Done or Skipped. A search box filters the rows by step title and by routine or task title. Filters narrow the rows by routine, task, step, status, and date range. A click on a column header sorts the table. A Group by run switch groups the rows under each run, with the run's total real time.
+
+```text
+Search "stretch", Group by run on
+Morning routine, Mar 3, 07:00, total 24 min
+  Stretch    est 10 min   real 12 min   Done
+Morning routine, Mar 2, 07:05, total 20 min
+  Stretch    est 10 min   real 0 min    Skipped
+```
+
 A device keeps the latest 90 days of the activity log and of metric entries. A value that needs older data is computed on the server and sent to the device. A device can cache a computed value together with the inputs it was computed from. A cached value is computed again only when one of its inputs changes.
 
 A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Adding, editing, or removing a metric entry changes the result of every day with a window that contains the entry.
