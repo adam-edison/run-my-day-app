@@ -1,6 +1,6 @@
 # Glossary
 
-Each entry defines one term used across the product docs, with an example. The rules for each term are in the domain model.
+Each entry defines one term used across the product docs, with an example. The rules for each term are in the feature files in `docs/domain-model/`.
 
 ### Achievement
 
@@ -399,6 +399,12 @@ Example: Rent is owed for March and April, so each missed month stays overdue un
 A pause stops the run.
 
 Example: Dishes pauses at 4 minutes elapsed and resumes at 4 minutes elapsed with 6 minutes left.
+
+### Plan view
+
+The plan view shows the blocks ahead for a day or a week, with the routines and tasks expected in each block and their estimates.
+
+Example: On Monday, the plan view shows Thursday's Morning block with 60 min planned, overbooked by 15 min. "Call bank" is listed in Thursday's Evening block.
 
 ### Priority
 
