@@ -8,18 +8,12 @@ Nov 10  L3 -> L2   (move down)
 Nov 20  L2 -> L3   no new achievement; L3 is already the highest level reached
 ```
 
-Level moves, reached goals, and new achievements are announced:
-
-- when the step that met the condition ends, for a condition judged when a step ends
-- at the first block start after a set time, for a condition judged at the start of the next day. The time is a setting in your app settings, 12:00 by default.
-
-Every level move, reached goal, and achievement is also shown in the app.
+Level moves, reached goals, and new achievements are announced when the condition is met: when the step that meets it ends, or when the metric entry that meets it is recorded. Every level move, reached goal, and achievement is also shown in the app.
 
 ```text
 07:40  you finish "Run 5k"; your total reaches 100 km
        -> "Goal reached: run 100 km"
-Tue    the water habit passes its 12th day
-Wed 12:30  "Lunch" starts, the first block after 12:00
+Tue 15:10  you log 16 oz of water; the day reaches 72 oz, the 12th day in a row at 70 oz
        -> "Water reached level 3."
 ```
 
