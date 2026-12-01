@@ -351,6 +351,14 @@ Random and Rotation play the picked playlist in its own order.
 
 A step can set its own music: a playlist, or silence. The nearest setting wins: a step's own music, then the music of the nearest routine around it. When a step or an inner routine with its own music ends, the music that played before it resumes at the same track and position. The music stops when the outermost routine ends.
 
+While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
+
+```text
+Workout routine, music "Rock", during-announcement setting: pause
+1:20.0  "10 seconds left" starts -> Rock fades out, pauses at 1:20.0
+1:22.5  the announcement ends    -> Rock resumes at 1:18.0 and fades in
+```
+
 ```text
 Morning routine (playlists: "Calm")
   Workout routine (playlists: "Rock")
@@ -1354,6 +1362,8 @@ Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. 
 ### Guidance
 
 Run My Day always guides you through your day. It guides you by playing voice announcements, sound cues, and music cues, by vibrating, and by showing notifications. You choose which of these it uses.
+
+Audio feedback is central to Run My Day, so you design its sound: which sounds play, in what order around each announcement, what music plays where, and how the music behaves during announcements.
 
 You can start any routine, task, or session on demand, outside the calendar. Run My Day works without a blocks calendar.
 
