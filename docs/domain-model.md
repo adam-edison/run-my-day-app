@@ -1010,7 +1010,17 @@ Dishes running, 4 min elapsed
 09:45  Dentist ends    -> still paused until you resume
 ```
 
-When an appointment starts, spoken announcements switch to vibrate, because spoken text can contain private information. Vibrate mode stays on until you resume, even when the appointment ends early.
+Run My Day has a sound mode: normal, vibrate, or silent. The sound mode applies last and always wins over every other sound setting.
+
+| Sound mode | What plays |
+| --- | --- |
+| Normal | everything, with music ducking or pausing during announcements |
+| Vibrate | no sounds, speech, or music; one vibration and a silent notification for each announcement |
+| Silent | nothing |
+
+A change of sound mode takes effect at once. Switching to vibrate stops the music. Switching to normal announces the current step at once and restarts the music: from the beginning, or from its saved position for a routine set to resume.
+
+When an appointment starts, the sound mode switches to vibrate, because spoken text can contain private information. Vibrate mode stays on until you resume, even when the appointment ends early. Resuming switches the sound mode back to normal.
 
 When an appointment ends and you have not resumed, a return reminder notification repeats on an interval until you resume. The interval is a setting in your app settings, 10 minutes by default. How the notification alerts you follows your device's notification settings. The notification shows the appointment and its end time.
 
