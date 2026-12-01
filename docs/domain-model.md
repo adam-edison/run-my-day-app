@@ -721,7 +721,12 @@ A step has three warnings, each its own setting on that step:
 - **Time-left warning:** a set time before the step's time runs out, any positive length.
 - **Next up:** a set time before the step's time runs out, announcing the next step.
 
-A new step starts with all three warnings off.
+A new step starts with all three warnings off. A looped step's warnings play in every loop, each timed from that loop's start. In every loop but the last, next up announces the step's next loop.
+
+```text
+Step "Plank", 1 min, x 3 loops, halfway on, time-left warning 10 s
+each loop: 0:30 "Halfway through Plank", 0:50 "10 seconds left"
+```
 
 ```text
 Write report, step "Draft", 30 min, next step "Review"

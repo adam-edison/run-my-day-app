@@ -61,7 +61,6 @@ Kinds:
 
 ## 21. Loops
 
-- [ ] **OPEN: warnings in loops.** KIV-436: whether a looped step's warnings play in each loop.
 
 ## 22. Remaining list items not yet reviewed
 
