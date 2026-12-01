@@ -1344,6 +1344,22 @@ Mar 3    Take iron: -1                -> 29   "Order more iron" unlocks
 Mar 9    new bottle arrives: +90      -> 117
 ```
 
+A metric condition has four parts:
+
+- **Metric:** any metric. An automatic metric can be filtered by category, tag, task, routine, or step.
+- **Window:** one day, any N days, or a calendar week or month.
+- **Combination:** how the entries in the window combine: total, count, average, latest, highest, lowest, or spread. Spread is the highest value minus the lowest value, and it works on every value type, including a time of day.
+- **Range:** a minimum, a maximum, or both.
+
+A habit level, a goal, or a move-up or move-down condition can have several metric conditions, and it passes only when every one passes. Each metric condition shows its current value in the metric's display unit.
+
+```text
+Habit "steady sleep", both must pass:
+  Sleep start time, any 7 days, spread, at most 30 min
+  Sleep duration,   any 7 days, average, at least 7 h
+Weight, one day, latest, at most 175 lb
+```
+
 Each metric on a step has one recording mode:
 
 | Mode | When the step is done |

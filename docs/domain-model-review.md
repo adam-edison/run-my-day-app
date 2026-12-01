@@ -64,5 +64,4 @@ Kinds:
 
 ## 22. Remaining list items not yet reviewed
 
-- [ ] Metric target conditions: window, aggregation, and condition (KIV-162.3)
 - [ ] Comments: can a comment be edited or deleted? (KIV-50.14)
