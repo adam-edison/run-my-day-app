@@ -25,12 +25,12 @@ Nov 3-16  no session due; these days are not judged
 Nov 17  you resume it -> slot B is due
 ```
 
-After its last slot, a rotation starts again at its first slot. A level move takes effect at the end of the current level's pass through its rotation. The new level's rotation then starts at its first slot.
+After its last slot, a rotation starts again at its first slot. A level move by condition takes effect the next day. The new level's rotation starts at its first slot that day.
 
 ```text
-Level 2 rotation A, B, C; yesterday was B
-overnight: move up to level 3, rotation X, Y, Z
-today: C (level 2 finishes its pass)   next: X (level 3 starts)
+Level 2 rotation A, B, C; today you did B
+18:00  B meets the move-up condition -> move up to level 3, rotation X, Y, Z
+tomorrow: X (level 3 starts; C is not played)
 ```
  A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
 
