@@ -8,14 +8,6 @@ Nov 10  L3 -> L2   (move down)
 Nov 20  L2 -> L3   no new achievement; L3 is already the highest level reached
 ```
 
-Level moves, reached goals, and new achievements are announced at the start of a block. A setting in your app settings chooses which block: the first block of the day or the last block of the day, the last by default.
-
-```text
-overnight: water habit L2 -> L3, achievement "Reached L3"
-Morning 07:00, Evening 19:00, setting: last block of the day
-19:00  "Starting Evening Block." then "Water reached level 3."
-```
-
 Level moves, reached goals, and new achievements are announced:
 
 - when the step that met the condition ends, for a condition judged when a step ends
