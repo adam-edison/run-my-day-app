@@ -10,7 +10,7 @@ A change made offline has to reach the server and every other device. Two device
 ## Decision
 
 - A phone app with no server connected keeps all its data on the phone and keeps no outbox.
-- When a phone connects to a server account, the phone uploads all its data, and then syncs through the outbox. An account that already has data keeps it, and the phone's data is added to it. Items with the same title on both are kept as separate items.
+- When a phone connects to a server account, the phone uploads all its data, and then syncs through the outbox. An account that already has data keeps it, and the phone's data is added to it. Items with the same title on both are kept as separate items. Items that exist once per account, such as the app settings and the built-in Sleep block, keep the account's values, and the phone takes them on.
 - Sync is built on the existing Express server, through oRPC.
 - Each change is saved on the device with an outbox entry. Each outbox entry is sent to the server in order.
 - Conflicts are resolved per field. The change the server receives last wins.
@@ -34,7 +34,7 @@ Example: on a train, the phone makes 40 changes offline. Change 12, a rename of 
 
 Example: a user runs the Android app alone for 3 months, with 12 routines and 200 tasks. The user subscribes and turns on hosting. The phone uploads the 12 routines and 200 tasks to the empty account, and the laptop's web app then shows them.
 
-Example: the account has 50 tasks from the web app, including "Stretch". A new phone used alone has 10 tasks, also including "Stretch". After the phone connects, the account has 60 tasks, with two "Stretch" tasks. The user deletes one.
+Example: the account has 50 tasks from the web app, including "Stretch". A new phone used alone has 10 tasks, also including "Stretch". After the phone connects, the account has 60 tasks, with two "Stretch" tasks. The user deletes one. The account's "day starts at" is 4:00, and the phone's was 5:00. After the phone connects, the phone's day starts at 4:00.
 
 Example: offline, the phone moves the "Stretch" task's due date to Friday, and the laptop changes its title to "Stretch hips." After both reconnect, the task is "Stretch hips," due Friday.
 
