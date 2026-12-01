@@ -10,8 +10,8 @@ None.
 
 - [x] **Domain model review:** every item in the domain model review is decided.
 - [x] **Split the domain model:** `docs/domain-model/` has one file per feature, such as `docs/domain-model/music-library.md`.
-- [ ] **Alpha 1 scope:** bucket the features for Alpha 1 in `docs/scope/`. The other buckets are Alpha 2, Beta, and Release 1. Each feature not yet bucketed is in `docs/scope/unbucketed.md`.
-- [ ] **Remaining scope:** bucket every feature in `docs/scope/unbucketed.md` into Alpha 2, Beta, or Release 1.
+- [ ] **Alpha 1 scope:** each feature is a parent GitHub issue. Set the Alpha 1 milestone on each feature for Alpha 1. The milestones ship in this order: Alpha 1 (the developer's daily use, web app only, self-hosted locally only), Alpha 2 (the developer and friends), Beta (limited signups, free marketing starts), and Release 1.
+- [ ] **Remaining scope:** set a milestone on every issue that has none.
 - [x] **Principle gaps:** DR-0060 to DR-0064 check single source of truth, zero-trust validation, database integrity, fast development and testing, and human review. The OpenAPI reference applies generated documentation.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
 - [x] **Backup dump encryption:** DR-0027 encrypts each dump with age to a public key.
@@ -25,7 +25,7 @@ None.
 - [ ] **Clean up the planning status:** work through this file from top to bottom, so every fact is in its correct place and easy to find.
 - [ ] **Payments:** DR-0049 decides a small monthly fee with a free trial for the hosted version, and donations through a sponsor button. The price and the payment processor are not decided.
 - [ ] **Repository setup:** set up the repository on `main` with the technology stack, with no tickets yet.
-- [ ] **Feature roadmap:** open tickets as GitHub issues, grouped in milestones and ordered so the features needed first are built first.
+- [ ] **Feature roadmap:** order the parent issues on the GitHub Project board, so the features needed first are built first.
 - [ ] **First OpenSpec change.**
 
 ## 4. How the user wants to work
