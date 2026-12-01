@@ -34,14 +34,6 @@ Morning routine, Mar 2, 07:05, total 20 min
   Stretch    est 10 min   real 0 min    Skipped
 ```
 
-The Span view shows any span of time: a day, or a number of days, weeks, months, or years, with back and forward buttons. Weeks start on the first day of the week setting. A past span shows a summary: the steps done, the time spent per category and per tag, the habits met, the goals reached, the achievements earned, the level moves, and the misses. A future span shows the plan: each day's blocks, the estimated work against each block's length, and each block that is overbooked. The current span shows the summary up to now and the plan after now.
-
-```text
-Span: this week, Mon Mar 2 to Sun Mar 8, today is Wed Mar 4 at 12:00
-Mon to Wed 12:00: 31 steps done, Health 4 h 10 min, Work 9 h, 2 misses, "Run 3 km" moved up to "Run 5 km"
-Wed 12:00 to Sun: Thu Morning block, 60 min, 75 min of work, overbooked by 15 min
-```
-
 A device keeps the latest 90 days of the activity log and of metric entries. A value that needs older data is computed on the server and sent to the device. A device can cache a computed value together with the inputs it was computed from. A cached value is computed again only when one of its inputs changes.
 
 A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Adding, editing, or removing a metric entry changes the result of every day with a window that contains the entry.
