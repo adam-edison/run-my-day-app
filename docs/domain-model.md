@@ -1441,13 +1441,13 @@ Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. 
 
 ### Music library
 
-Each device scans its own music folders into its own catalog. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A file with a missing tag is still added, with that tag blank.
+Each device scans its own music folders into its own catalog. A device scans only when you press Scan. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A file with a missing tag is still added, with that tag blank.
 
 Playlists and play history sync between your devices. Each device matches a playlist track to its own file by tags and file name. A device that has no matching file skips the track.
 
 A static playlist is an ordered list of tracks. A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
 
-A track counts as played once half of it, or 4 minutes, has played, whichever comes first. A track of 30 seconds or less never counts. Dynamic playlists can filter and sort by play count and last played time.
+A track counts as played once at least half of it has played, whatever its length. Dynamic playlists can filter and sort by play count and last played time.
 
 ```text
 Phone: Music/Eye of the Tiger.mp3      Laptop: Rock/Survivor - Eye of the Tiger.flac
