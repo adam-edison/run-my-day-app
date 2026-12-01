@@ -244,6 +244,12 @@ Inbox is the status of a new task that has not been reviewed yet.
 
 Example: During the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" has the Inbox status until you accept it that evening.
 
+### Interval metric
+
+An interval metric is a metric that records stretches of time. Each entry has a start and an end, and its duration is computed from them.
+
+Example: "Sleep" records 23:10 to 06:50, a duration of 7 h 40 min.
+
 ### Interrupt when done
 
 Interrupt when done is a background step setting under which the end of the background step interrupts the current step at once.
