@@ -8,7 +8,7 @@
 ## API & Communication
 
 - [Express](https://expressjs.com/) - HTTP server framework, middleware, routing, and static file serving for the web build.
-- [awilix](https://github.com/jeffijoe/awilix) - Dependency injection with singletons. A request context in `AsyncLocalStorage` has the signed-in user and the request's database transaction.
+- [awilix](https://github.com/jeffijoe/awilix) - Dependency injection with per-request scopes.
 - [oRPC](https://orpc.dev/) - Contract-first, end-to-end type-safe APIs, request/response validation, and OpenAPI generation. Requests use oRPC's RPC protocol over HTTP. Push to open clients uses server-sent events through oRPC streaming, with expo/fetch on Android and iOS. Sync of the outbox runs through oRPC on the Express server.
 ## Architecture & Code Quality
 

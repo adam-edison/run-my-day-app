@@ -30,21 +30,17 @@ awilix facts:
 - A singleton registration is always reused.
 - awilix's docs show one scope per request.
 
-Kivaro facts:
-
-- Kivaro builds every service once, as an awilix singleton.
-- Kivaro keeps the signed-in user in a request context in Node's `AsyncLocalStorage`. Services read the user from the request context.
-
-Example: a request to tick off the "Stretch" step arrives. Middleware puts the user and the transaction in the request context. The task service writes through that transaction, and row-level security limits the write to that user's rows.
+Example: a request to tick off the "Stretch" step arrives. Middleware creates a scope and registers the user and the transaction in it. The task service resolved from that scope writes through the transaction, and row-level security limits the write to that user's rows.
 
 ## Decision
 
 - The server uses Express 5 as its HTTP framework.
 - The oRPC handler mounts as Express middleware.
 - Body-parsing middleware is registered only on routes outside oRPC.
-- awilix builds every service, controller, and repository once, as a singleton.
-- A request context in `AsyncLocalStorage` has the signed-in user and the request's database transaction, as in kivaro.
-- Repositories read the transaction from the request context.
+- awilix builds every service.
+- Config, the connection pool, and the Google client are singletons.
+- Each request gets an awilix scope. The scope has the signed-in user and the request's database transaction.
+- Repositories and services that use the transaction are scoped to the request.
 - Tests replace repositories with fakes by registering them on the same container.
 
 Example: a test for ticking off the "Stretch" step registers a fake task repository on the same container. The task service in the test writes to the fake repository.
@@ -61,11 +57,6 @@ Hono, rejected:
 
 - Hono was not designed for Node.js at first. It runs on Node.js through an adapter.
 
-An awilix scope for each request, with the user and the transaction, rejected:
-
-- Kivaro's request context can be copied and extended with the transaction.
-- Services that use the transaction would be built again for each request.
-
 Hand wiring with no container, rejected:
 
 - A function that creates every class by hand grows with each feature.
@@ -73,20 +64,20 @@ Hand wiring with no container, rejected:
 
 ## Rationale
 
-- Kivaro's request context already carries the signed-in user through a request.
+- The request's user and transaction fit awilix's per-request scope.
 - Express 5 forwards rejected promises to the error handler.
 - oRPC documents an Express adapter.
 
 ## Consequences
 
-- A repository called outside a request has no transaction in the request context.
+- Services that use the transaction are built again for each request.
 - Rate limiting needs an Express middleware.
 - Express serves the web build.
 - Pino logging uses an Express middleware.
 
 ## Assumptions
 
-- `AsyncLocalStorage` keeps the request context through every awaited call in one request. Not checked in official sources as of 2026-12-01.
+None.
 
 ## Sources
 
