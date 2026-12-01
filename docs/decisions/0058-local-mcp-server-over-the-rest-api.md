@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-30  
-**Spike:** passed on 2026-11-30 in Claude Code
+**Spike:** passed on 2026-11-30, tag `spike/dr-0058-tested`
 
 ## Context
 
