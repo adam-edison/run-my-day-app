@@ -1362,9 +1362,6 @@ Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. 
 ### Guidance
 
 Run My Day always guides you through your day. It guides you by playing voice announcements, sound cues, and music cues, by vibrating, and by showing notifications. You choose which of these it uses.
-
-Audio feedback is central to Run My Day, so you design its sound: which sounds play, in what order around each announcement, what music plays where, and how the music behaves during announcements.
-
 You can start any routine, task, or session on demand, outside the calendar. Run My Day works without a blocks calendar.
 
 ### Blocks started by hand
