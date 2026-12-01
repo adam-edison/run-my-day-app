@@ -11,7 +11,7 @@ None.
 - [x] **Domain model review:** every item in the domain model review is decided.
 - [x] **Split the domain model:** `docs/domain-model/` has one file per feature, such as `docs/domain-model/music-library.md`.
 - [x] **Alpha 1 scope:** each feature is a parent GitHub issue, and each feature for Alpha 1 has the Alpha 1 milestone. The milestones ship in this order: Alpha 1 (the developer's daily use, web app only, self-hosted locally only), Alpha 2 (the developer and friends), Beta (limited signups, free marketing starts), and Release 1.
-- [ ] **Remaining scope:** set a milestone on every issue that has none.
+- [x] **Remaining scope:** every open issue has a milestone.
 - [x] **Principle gaps:** DR-0060 to DR-0064 check single source of truth, zero-trust validation, database integrity, fast development and testing, and human review. The OpenAPI reference applies generated documentation.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
 - [x] **Backup dump encryption:** DR-0027 encrypts each dump with age to a public key.
