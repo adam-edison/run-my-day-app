@@ -1271,7 +1271,7 @@ Rename "Cardio" to "Endurance", past runs keep the old name
   -> Cardio 30 min; later runs count for Endurance
 ```
 
-A metric has a measurement dimension, such as volume or mass. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. An entry in a custom unit is converted to its standard unit when it is recorded, so a later change to the custom unit does not change past entries.
+A metric has a measurement dimension, such as volume or mass. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. You define a custom unit once in your settings, and every metric with the same dimension can use it. An entry in a custom unit is converted to its standard unit when it is recorded, so a later change to the custom unit does not change past entries.
 
 ```text
 "bottle of water" = 16 fl oz

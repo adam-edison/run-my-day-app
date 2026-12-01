@@ -154,6 +154,12 @@ The current step is the one step that runs in the foreground.
 
 Example: In the Laundry task, Load dryer becomes the current step after "Wipe counters" ends.
 
+### Custom unit
+
+A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension.
+
+Example: "bottle of water" = 16 fl oz, so 2 bottles are recorded as 32 fl oz.
+
 ### Day starts at
 
 Day starts at is a setting that sets which date counts as today for every day rule, such as due today and repeats.
