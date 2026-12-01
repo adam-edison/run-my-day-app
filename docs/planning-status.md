@@ -19,8 +19,8 @@ None.
 
 ## 3. Remaining planning steps
 
-- [ ] **Domain model review:** decide every item in `docs/domain-model-review.md` before MVP scope.
-- [ ] **Split the domain model:** split `docs/domain-model.md` into one file per feature in `docs/domain-model/`, such as `docs/domain-model/music-library.md`.
+- [x] **Domain model review:** decide every item in `docs/domain-model-review.md` before MVP scope.
+- [x] **Split the domain model:** `docs/domain-model/` has one file per feature, such as `docs/domain-model/music-library.md`.
 - [ ] **MVP scope:** pick the features for the first version. CSV import and export of tasks are in the MVP, as recorded in DR-0051.
 - [x] **Principle gaps:** DR-0060 to DR-0064 check single source of truth, zero-trust validation, database integrity, fast development and testing, and human review. The OpenAPI reference applies generated documentation.
 - [x] **Sensitive personal information:** DR-0053 records no end-to-end encryption. Users who want full control of their data self-host.
@@ -31,7 +31,7 @@ None.
 - [x] **Hosted deployment:** DR-0059 runs the same Docker Compose setup on a DigitalOcean Droplet, with Caddy for HTTPS and dumps in Spaces.
 - [x] **API access for AI tools:** DR-0057 publishes a documented REST API with API keys. DR-0058 adds a local MCP server over the REST API. Its spike passed in Claude Code.
 - [ ] **Remove the kivaro files:** check that `docs/kivaro-architecture.md` and `docs/kivaro-rules.md` hold nothing still needed, then delete them.
-- [ ] **Remove the domain model review:** delete `docs/domain-model-review.md` once every item is decided.
+- [x] **Remove the domain model review:** delete `docs/domain-model-review.md` once every item is decided.
 - [ ] **Clean up the planning status:** work through this file from top to bottom, so every fact is in its correct place and easy to find.
 - [ ] **Payments:** DR-0049 decides a small monthly fee with a free trial for the hosted version, and donations through a sponsor button. The price and the payment processor are not decided.
 - [ ] **Repository setup:** set up the repository on `main` with the technology stack, with no tickets yet.
@@ -45,7 +45,7 @@ None.
 - Every rule gets an example drawn from the real use case. Show a concrete example of every change made.
 - Prefer existing data structures over special cases. Keep every setting independent: no setting changes what another setting does.
 - Ask one focused question per message, with options and an example in a narrow ASCII block. Check earlier decisions, in past conversations, kivaro, and the archived prototype, before asking anything.
-- Confirm before writing files other than `docs/domain-model.md` and `docs/task-settings-guide.md`. Commit and push each finished change without asking.
+- Confirm before writing files other than the files in `docs/domain-model/` and `docs/task-settings-guide.md`. Commit and push each finished change without asking.
 
 ## 5. After the MVP
 

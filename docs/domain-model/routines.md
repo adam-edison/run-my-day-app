@@ -1,0 +1,131 @@
+# Routine
+
+A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
+
+A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
+
+A routine run is complete when its last entry ends, and incomplete when the run stops before then, such as at a block end.
+
+```text
+Morning routine: Shower, Pack gym bag, Vitamins
+07:30  block ends during Pack gym bag
+       Shower done, Pack gym bag interrupted (3 of 5 min), Vitamins not reached
+       Morning routine run: incomplete
+```
+
+A task not reached before a routine run stopped stays due. It plays at the routine's next run.
+
+An entry plays only under these conditions:
+
+| Entry | Plays when |
+| --- | --- |
+| Task with a due date, one-time or recurring | its due date is today or earlier |
+| Task without a due date | every time, until you complete it |
+| Progression | the active level's rotation has a session due |
+| Routine | every time. Each of its own entries follows this table |
+
+```text
+Morning routine, runs daily
+  Water plants   repeats Mon, Wed, Fri
+  Pay rent       one-time, due Dec 1
+
+Mon  Water plants plays; you complete it -> next due Wed
+Tue  Water plants does not play
+Wed  Water plants plays
+Dec 1  Pay rent plays, and keeps playing until you complete it
+```
+
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+
+```text
+Morning routine: Shower, Fix bike, Vitamins
+Fix bike has the unlock condition "Buy tube" complete, which is not met
+run: Shower, then Vitamins, with nothing said about Fix bike
+```
+
+Loops nest. Each loop of a routine entry runs every one of its entries in order, with their own loops, all the way down to the steps. Estimates multiply the same way.
+
+```text
+Workout routine
+  Circuit routine            x 3 loops
+    Push-up task
+      Step "10 push-ups"     x 2 loops
+
+run order:  round 1: push-ups, push-ups
+            round 2: push-ups, push-ups
+            round 3: push-ups, push-ups   -> step runs 6 times
+estimate:   step estimate x 2 x 3
+```
+
+A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:
+
+- **Random:** one of the playlists, picked at random.
+- **Rotation:** one picked at random among the playlists this routine has played the fewest times.
+- **Mixed:** every track of every playlist, shuffled in a new order.
+
+Random and Rotation play the picked playlist in its own order.
+
+A step can set its own music: a playlist, or silence. The nearest setting wins: a step's own music, then the music of the nearest routine around it. When a step or an inner routine with its own music ends, the music that played before it resumes at the same track and position. The music stops when the outermost routine ends.
+
+While an announcement plays, the background music ducks or pauses, by a setting on each routine, duck by default. Ducking fades the music down to a set level, 40% of its volume by default, and fades it back up when the announcement ends. Pausing fades the music out, and when the announcement ends, the music rewinds 2 seconds and fades back in.
+
+```text
+Workout routine, music "Rock", during-announcement setting: pause
+1:20.0  "10 seconds left" starts -> Rock fades out, pauses at 1:20.0
+1:22.5  the announcement ends    -> Rock resumes at 1:18.0 and fades in
+```
+
+Each routine has these music settings:
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Volume | a percentage | 60% |
+| Start | from the beginning, or resume | from the beginning |
+| Resume back-up | a length | 10 s |
+| Music before announcements | a length | 0 s |
+| Fade-in | off, or a length | off |
+| At the playlist's end | repeat, or go silent | repeat |
+| Shuffle | on or off | off |
+| During your own pause | keep playing, or pause | pause |
+| Stop task | none, or a task in the routine | none |
+
+- **Start:** the music starts when the routine's opening announcement ends. With "music before announcements" set, the music starts that long before the opening announcement. With a fade-in, the music rises evenly from silence to its volume over the fade length, and the first step's announcement plays when the fade ends. With both set, the opening announcement plays at the later of the two ends.
+- **Resume:** the stopped position is kept per playlist, so every routine that resumes a playlist continues from the same place. Every stop of a resuming routine saves the position: a block end, the routine's completion, its stop task, a pause, and a sound mode that turns music off. Resuming starts the back-up length before the saved position. A routine set to start from the beginning neither reads nor saves the position. Music never rewinds except by the resume back-up and the 2-second rewind after a pause during an announcement.
+- **Playlist end:** with repeat, the playlist starts again at its volume, with no fade-in. With go silent on a resuming routine, a playlist that played to its end asks "Playlist finished. Start over, or change?", and the block waits. Start over plays it from the beginning. Change plays the playlist you pick from the beginning and saves it as the routine's music.
+- **Shuffle:** a shuffled playlist plays in a random order, with a new order each time it repeats. With resume, it continues the same shuffled order from the saved track, and no track repeats until every track has played.
+- **Stop task:** with a stop task set, the music plays until that task is done. Otherwise it plays until the outermost routine ends.
+
+```text
+Workout and Run both play "Rock", both set to resume, back-up 10 s
+Mon  Workout stops Rock at track 4, 2:10 -> saved for Rock
+Tue  Run starts -> Rock plays from track 4, 2:00
+```
+
+```text
+Morning routine (playlists: "Calm")
+  Workout routine (playlists: "Rock")
+    Push-up task
+      Step "10 push-ups"          -> Rock
+      Step "Rest", music: silence -> silence
+  Shower task
+    Step "Shower"                 -> Calm, resumed where it stopped
+```
+
+```text
+Workout routine, playlists "Rock" and "Electronic", mode Rotation
+Mon  Rock played 0 times, Electronic 0 -> random pick: Rock
+Tue  Rock 1, Electronic 0             -> Electronic
+```
+
+A routine can set a minimum time, a maximum time, or both, between two of its steps. The time between them is the sum of the estimates of the steps between them. Saving a routine that breaks a spacing rule is refused. A run does not check spacing.
+
+```text
+"Morning": spacing "Take thyroid pill" -> "Eat breakfast", at least 30 min
+  Take thyroid pill
+  Shower           15 min
+  Get dressed      10 min
+  Eat breakfast
+-> 25 min between them: saving is refused
+-> add "Stretch" 10 min before breakfast: 35 min, saved
+```
+

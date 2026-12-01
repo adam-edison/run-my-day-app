@@ -1,0 +1,83 @@
+# Overview
+
+Each setting controls only its own behavior. No setting changes what another setting does.
+
+## How work reaches your day
+
+```mermaid
+flowchart LR
+    Calendar["Blocks calendar<br/>(read-only)"] -->|title match| Block
+    Appointments["Appointments calendar<br/>(read-only)"] -->|takes time out of| Block
+    Block -->|has, in order| Routine
+    Block -->|has, in order| TaskView["Task view"]
+    Routine -->|entry, in order| Task
+    Routine -->|entry, in order| Progression
+    Routine -->|entry, in order| Routine
+    TaskView -->|filter matches| Task
+```
+
+Any routine entry can loop a set number of times.
+
+You can also run any routine, task, or session on demand, without the calendar.
+
+## Inside a progression
+
+```mermaid
+flowchart LR
+    Progression -->|one active at a time| Level["Level<br/>(a full plan)"]
+    Level -->|contains| Session
+    Level -->|schedules by| Rotation
+    Session -->|ordered, at least one| Step
+```
+
+## Inside a project and a task
+
+```mermaid
+flowchart LR
+    Project -->|ordered, one-time only| Task
+    Task -->|ordered, at least one| Step
+```
+
+Any step can loop a set number of times.
+
+## Task fields
+
+```mermaid
+flowchart LR
+    Task -->|has one| Status
+    Task -->|at most one| Category
+    Task -->|any number| Tag
+    Tag -->|nests, up to three levels| Tag
+    Task -->|has one| Priority
+    Task -->|has| Notes
+    Task -->|dated log| Comment
+```
+
+## Metrics and habits
+
+```mermaid
+flowchart LR
+    Step -->|records| Metric
+    FreeEntry["Free entry"] -->|records| Metric
+    Habit -->|measures| Metric
+```
+
+## What conditions drive
+
+```mermaid
+flowchart LR
+    Condition["Condition<br/>(checks the activity log)"] -->|unlocks| Task
+    Condition -->|moves level up / down| Progression
+    Condition -->|moves level up / down| Habit
+    Condition -->|completes| Goal
+```
+
+## Achievements
+
+```mermaid
+flowchart LR
+    Goal -->|reached| Achievement
+    Progression -->|first move up to a level| Achievement
+    Habit -->|first move up to a level| Achievement
+```
+

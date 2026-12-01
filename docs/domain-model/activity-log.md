@@ -1,0 +1,81 @@
+# Activity log
+
+The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
+
+- Steps: each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
+- Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
+- Progressions and habits: each session skip, and each level move up or down.
+- Goals and achievements: each goal reached and each achievement earned.
+- Definitions: each edit to a condition, a level, a habit, or a goal.
+- Metric entries: each add, edit, and remove of a metric entry, with the old and new values.
+- Undo: each undo, with the event it reverses.
+
+Some values are fields on their item, updated by the item's own events:
+
+| Item | Field | Updated when |
+| --- | --- | --- |
+| Task | skip count | goes up by 1 on a skip, goes down by 1 when a skip is undone, and resets to 0 on a completion |
+| Task | completion count | goes up by 1 on a completion, and goes down by 1 when a completion is undone |
+| Task | last completed at | each completion, and each undo of the latest completion |
+| Step | latest 5 loop real times | each loop end, and each undo of a done |
+| Step | learned estimate | each change to its latest 5 loop real times |
+| Progression, habit | highest level reached | each level move, including a move that is undone when a daily result changes |
+
+Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
+
+The History view shows a table with one row per step run, newest first. Each row shows the routine or task, the step, the start time, the estimate at the time, the real time, and Done or Skipped. A search box filters the rows by step title and by routine or task title. Filters narrow the rows by routine, task, step, status, and date range. A click on a column header sorts the table. A Group by run switch groups the rows under each run, with the run's total real time.
+
+```text
+Search "stretch", Group by run on
+Morning routine, Mar 3, 07:00, total 24 min
+  Stretch    est 10 min   real 12 min   Done
+Morning routine, Mar 2, 07:05, total 20 min
+  Stretch    est 10 min   real 0 min    Skipped
+```
+
+The Span view shows any span of time: a day, or a number of days, weeks, months, or years, with back and forward buttons. Weeks start on the first day of the week setting. A past span shows a summary: the steps done, the time spent per category and per tag, the habits met, the goals reached, the achievements earned, the level moves, and the misses. A future span shows the plan: each day's blocks, the estimated work against each block's length, and each block that is overbooked. The current span shows the summary up to now and the plan after now.
+
+```text
+Span: this week, Mon Mar 2 to Sun Mar 8, today is Wed Mar 4 at 12:00
+Mon to Wed 12:00: 31 steps done, Health 4 h 10 min, Work 9 h, 2 misses, "Run 3 km" moved up to "Run 5 km"
+Wed 12:00 to Sun: Thu Morning block, 60 min, 75 min of work, overbooked by 15 min
+```
+
+A device keeps the latest 90 days of the activity log and of metric entries. A value that needs older data is computed on the server and sent to the device. A device can cache a computed value together with the inputs it was computed from. A cached value is computed again only when one of its inputs changes.
+
+A day's result follows from two inputs: the version of the definition that applied that day, and the metric entries inside that day's window. Editing a definition creates a new version from the moment of the edit, so days before the edit keep the earlier version. Adding, editing, or removing a metric entry changes the result of every day with a window that contains the entry.
+
+Level moves and achievements follow from the daily results. A condition that a step's value can meet, such as "run 100 km total", is judged when that step ends. A condition that depends on a whole day, such as "70 oz every day for 12 days", is judged once the day is finished, at the start of the next day. When a daily result changes, Run My Day judges the later level moves and achievements again. A level move that no longer happens is undone, and an achievement that is no longer earned is removed.
+
+Example: the water habit's level 2 has the condition "70 oz in any 1 day". The habit moves up to level 3 after 12 passing days in a row.
+
+On Nov 11 you edit level 2 to 80 oz. On Nov 12 the daily results are:
+
+| Days | You drink | Judged with | Result |
+| --- | --- | --- | --- |
+| Nov 1-10 | 72 oz a day | level 2 version 1: 70 oz | passed |
+| Nov 11-12 | 82 oz a day | level 2 version 2: 80 oz | passed |
+
+On Nov 12 the streak reaches 12 days. The habit moves up to level 3, and you earn the achievement "Reached L3".
+
+On Nov 13 you remove a 16 oz entry from Nov 3:
+
+| Day | Before | After |
+| --- | --- | --- |
+| Nov 3 total | 72 oz, passed | 56 oz, missed (judged with version 1: 70 oz) |
+| Nov 1-2, Nov 4-12 | passed | passed (inputs unchanged) |
+| Streak on Nov 12 | 12 days | 9 days |
+| Level | 3 | 2 (the move up is undone) |
+| "Reached L3" | earned | removed |
+
+You can edit a past step's real time, and you can delete a past run. Deleting a run removes everything the run recorded: its step statuses, real times, and metric entries. The activity log records each edit and each deletion with the old values. Counts, learned estimates, reports, and daily results then use the changed data, the same as after an edit to a metric entry.
+
+```text
+Tue  "Stretch" recorded 25 min; it took 10 min
+Wed  you edit it to 10 min -> its learned estimate uses 10 min
+
+Tue  you started "Morning" by mistake; Stretch Interrupted, 2 min
+Wed  you delete that run -> its records are removed
+```
+

@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Before writing a proposal or design, or outlining any approach, read docs/domain-model.md, docs/glossary.md, docs/architecture/, and docs/decisions/.
+  Before writing a proposal or design, or outlining any approach, read the feature files in docs/domain-model/ that the change touches, docs/domain-model/overview.md, docs/glossary.md, docs/architecture/, and docs/decisions/.
   Follow every accepted decision record.
 
 rules:
@@ -16,6 +16,6 @@ operations:
       - Build one group per apply run, then stop and open one pull request.
   archive:
     guidance:
-      - After the change is archived, delete each passage in docs/domain-model.md that the change's specs now cover.
-      - In place of each deleted passage, add a link to each OpenSpec spec that covers it, so docs/domain-model.md stays a table of contents.
+      - After the change is archived, delete each passage in docs/domain-model/ that the change's specs now cover.
+      - In place of each deleted passage, add a link to each OpenSpec spec that covers it, so each file in docs/domain-model/ becomes a table of contents.
       - Leave each fact in one place only.
