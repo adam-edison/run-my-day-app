@@ -23,7 +23,8 @@
     "lint:check": "eslint . --max-warnings 0",
     "test:unit": "vitest run --project unit",
     "typecheck": "tsc -p tsconfig.json",
-    "test:boundary": "vitest run --project boundary"
+    "test:boundary": "vitest run --project boundary",
+    "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
