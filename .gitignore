@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.schema
+dist/
+coverage/
+.DS_Store
+test-results/
+playwright-report/
+logs/
+.expo/
+/apps/app/android
+/apps/app/ios

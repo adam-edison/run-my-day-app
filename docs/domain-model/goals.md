@@ -4,9 +4,8 @@ A goal has a condition. A goal completes the first time its condition passes, an
 
 A goal shows its progress as a percentage. How the percentage is computed depends on the goal's condition.
 
-| Goal | Now | Progress |
-| --- | --- | --- |
-| run 100 km total | 40 km | 40% |
-| a 30-day water streak | 18 days | 60% |
-| push-ups at level 5 | level 3 | 60% (level 3 of 5) |
-
+| Goal                  | Now     | Progress           |
+| --------------------- | ------- | ------------------ |
+| run 100 km total      | 40 km   | 40%                |
+| a 30-day water streak | 18 days | 60%                |
+| push-ups at level 5   | level 3 | 60% (level 3 of 5) |

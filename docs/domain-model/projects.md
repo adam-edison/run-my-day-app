@@ -12,7 +12,7 @@ any order: Move furniture can run first
 
 A project can have unlock conditions, the same as a task, including the condition "another project complete". While a project is locked, none of its tasks can run.
 
-```text
+````text
 "Paint the bedroom" unlocks when "Fix the drywall" is complete
 "Fix the drywall" has 2 of 3 tasks complete -> Paint the bedroom locked
 the last drywall task is done -> Paint the bedroom unlocks
@@ -20,3 +20,4 @@ the last drywall task is done -> Paint the bedroom unlocks
 
 A project can have a start date. Its tasks stay hidden until that date.
 
+````

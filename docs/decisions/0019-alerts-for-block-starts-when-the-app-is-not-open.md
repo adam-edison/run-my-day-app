@@ -112,7 +112,7 @@ Retrieved 2026-11-27.
 
 - In Chrome, a hidden tab's single timer fires at most 1 second late.
 
-  > The *chain count* is less than 5.
+  > The _chain count_ is less than 5.
   >
   > The browser will check timers in this group once per **second**.
 
@@ -176,7 +176,7 @@ Retrieved 2026-11-27.
 
   > They operate outside of your application, so you can use them to trigger events or actions even when your app is not running, and even if the device itself is asleep.
   >
-  > The system invokes an *exact alarm* at a precise moment in the future.
+  > The system invokes an _exact alarm_ at a precise moment in the future.
 
 - An app that targets Android 13 or higher does not get the exact alarm permission at install.
 

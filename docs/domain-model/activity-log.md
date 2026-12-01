@@ -13,14 +13,14 @@ The activity log records each event with its time, the item it is about, and the
 
 Some values are fields on their item, updated by the item's own events:
 
-| Item | Field | Updated when |
-| --- | --- | --- |
-| Task | skip count | goes up by 1 on a skip, goes down by 1 when a skip is undone, and resets to 0 on a completion |
-| Task | completion count | goes up by 1 on a completion, and goes down by 1 when a completion is undone |
-| Task | last completed at | each completion, and each undo of the latest completion |
-| Step | latest 5 loop real times | each loop end, and each undo of a done |
-| Step | learned estimate | each change to its latest 5 loop real times |
-| Progression, habit | highest level reached | each level move, including a move that is undone when a daily result changes |
+| Item               | Field                    | Updated when                                                                                  |
+| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------- |
+| Task               | skip count               | goes up by 1 on a skip, goes down by 1 when a skip is undone, and resets to 0 on a completion |
+| Task               | completion count         | goes up by 1 on a completion, and goes down by 1 when a completion is undone                  |
+| Task               | last completed at        | each completion, and each undo of the latest completion                                       |
+| Step               | latest 5 loop real times | each loop end, and each undo of a done                                                        |
+| Step               | learned estimate         | each change to its latest 5 loop real times                                                   |
+| Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes                  |
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
@@ -44,22 +44,22 @@ Example: the water habit's level 2 has the condition "70 oz in any 1 day". The h
 
 On Nov 11 you edit level 2 to 80 oz. On Nov 12 the daily results are:
 
-| Days | You drink | Judged with | Result |
-| --- | --- | --- | --- |
-| Nov 1-10 | 72 oz a day | level 2 version 1: 70 oz | passed |
+| Days      | You drink   | Judged with              | Result |
+| --------- | ----------- | ------------------------ | ------ |
+| Nov 1-10  | 72 oz a day | level 2 version 1: 70 oz | passed |
 | Nov 11-12 | 82 oz a day | level 2 version 2: 80 oz | passed |
 
 On Nov 12 the streak reaches 12 days. The habit moves up to level 3, and you earn the achievement "Reached L3".
 
 On Nov 13 you remove a 16 oz entry from Nov 3:
 
-| Day | Before | After |
-| --- | --- | --- |
-| Nov 3 total | 72 oz, passed | 56 oz, missed (judged with version 1: 70 oz) |
-| Nov 1-2, Nov 4-12 | passed | passed (inputs unchanged) |
-| Streak on Nov 12 | 12 days | 9 days |
-| Level | 3 | 2 (the move up is undone) |
-| "Reached L3" | earned | removed |
+| Day               | Before        | After                                        |
+| ----------------- | ------------- | -------------------------------------------- |
+| Nov 3 total       | 72 oz, passed | 56 oz, missed (judged with version 1: 70 oz) |
+| Nov 1-2, Nov 4-12 | passed        | passed (inputs unchanged)                    |
+| Streak on Nov 12  | 12 days       | 9 days                                       |
+| Level             | 3             | 2 (the move up is undone)                    |
+| "Reached L3"      | earned        | removed                                      |
 
 You can edit a past step's real time, and you can delete a past run. Deleting a run removes everything the run recorded: its step statuses, real times, and metric entries. The activity log records each edit and each deletion with the old values. Counts, learned estimates, reports, and daily results then use the changed data, the same as after an edit to a metric entry.
 
@@ -70,4 +70,3 @@ Wed  you edit it to 10 min -> its learned estimate uses 10 min
 Tue  you started "Morning" by mistake; Stretch Interrupted, 2 min
 Wed  you delete that run -> its records are removed
 ```
-

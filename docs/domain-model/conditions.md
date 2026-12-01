@@ -26,13 +26,13 @@ Tue  you water -> Water plants due Fri; Fertilize plants locked until Fri
 
 A time window is a stretch of time that is met while the current time is inside it. A time window either happens once or repeats every year, month, week, or day. A task with a time window condition is locked outside the window and unlocks when the window starts. A due date that falls while the task is locked is never missed. When the task unlocks, such a due date moves to the first occurrence inside the window. A task can have several time window conditions. With the "any one" setting, the task is unlocked inside any of its windows. The task shows its windows.
 
-| Time window | Example task |
-| --- | --- |
+| Time window                | Example task                      |
+| -------------------------- | --------------------------------- |
 | every year, Oct 1 - Mar 31 | Wipe condensation off the windows |
-| every month, day 1 - day 5 | Pay bills |
-| every week, Sat - Sun | Mow lawn |
-| every day, 06:00 - 10:00 | Take vitamins |
-| once, Dec 1 - Dec 24 2026 | Buy gifts |
+| every month, day 1 - day 5 | Pay bills                         |
+| every week, Sat - Sun      | Mow lawn                          |
+| every day, 06:00 - 10:00   | Take vitamins                     |
+| once, Dec 1 - Dec 24 2026  | Buy gifts                         |
 
 ```text
 "Walk the dog", unlocks when any one condition is met
@@ -50,4 +50,3 @@ A condition is stored on the item that it changes.
 Conditions can never be circular: no task's unlock conditions can lead back to itself.
 
 Deleting anything that an unmet condition points at is refused, such as a level that an unreached goal points at, or a task that another task's unlock condition points at.
-

@@ -17,12 +17,12 @@ A task not reached before a routine run stopped stays due. It plays at the routi
 
 An entry plays only under these conditions:
 
-| Entry | Plays when |
-| --- | --- |
-| Task with a due date, one-time or recurring | its due date is today or earlier |
-| Task without a due date | every time, until you complete it |
-| Progression | the active level's rotation has a session due |
-| Routine | every time. Each of its own entries follows this table |
+| Entry                                       | Plays when                                             |
+| ------------------------------------------- | ------------------------------------------------------ |
+| Task with a due date, one-time or recurring | its due date is today or earlier                       |
+| Task without a due date                     | every time, until you complete it                      |
+| Progression                                 | the active level's rotation has a session due          |
+| Routine                                     | every time. Each of its own entries follows this table |
 
 ```text
 Morning routine, runs daily
@@ -77,17 +77,17 @@ Workout routine, music "Rock", during-announcement setting: pause
 
 Each routine has these music settings:
 
-| Setting | Choices | Default |
-| --- | --- | --- |
-| Volume | a percentage | 60% |
-| Start | from the beginning, or resume | from the beginning |
-| Resume back-up | a length | 10 s |
-| Music before announcements | a length | 0 s |
-| Fade-in | off, or a length | off |
-| At the playlist's end | repeat, or go silent | repeat |
-| Shuffle | on or off | off |
-| During your own pause | keep playing, or pause | pause |
-| Stop task | none, or a task in the routine | none |
+| Setting                    | Choices                        | Default            |
+| -------------------------- | ------------------------------ | ------------------ |
+| Volume                     | a percentage                   | 60%                |
+| Start                      | from the beginning, or resume  | from the beginning |
+| Resume back-up             | a length                       | 10 s               |
+| Music before announcements | a length                       | 0 s                |
+| Fade-in                    | off, or a length               | off                |
+| At the playlist's end      | repeat, or go silent           | repeat             |
+| Shuffle                    | on or off                      | off                |
+| During your own pause      | keep playing, or pause         | pause              |
+| Stop task                  | none, or a task in the routine | none               |
 
 - **Start:** the music starts when the routine's opening announcement ends. With "music before announcements" set, the music starts that long before the opening announcement. With a fade-in, the music rises evenly from silence to its volume over the fade length, and the first step's announcement plays when the fade ends. With both set, the opening announcement plays at the later of the two ends.
 - **Resume:** the stopped position is kept per playlist, so every routine that resumes a playlist continues from the same place. Every stop of a resuming routine saves the position: a block end, the routine's completion, its stop task, a pause, and a sound mode that turns music off. Resuming starts the back-up length before the saved position. A routine set to start from the beginning neither reads nor saves the position. Music never rewinds except by the resume back-up and the 2-second rewind after a pause during an announcement.
@@ -128,4 +128,3 @@ A routine can set a minimum time, a maximum time, or both, between two of its st
 -> 25 min between them: saving is refused
 -> add "Stretch" 10 min before breakfast: 35 min, saved
 ```
-

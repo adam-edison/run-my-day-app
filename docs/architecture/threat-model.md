@@ -14,28 +14,28 @@ This document answers OWASP's four threat modeling questions for Run My Day. It 
 
 ## 2. What can go wrong
 
-| STRIDE type | Threat | Example |
-| --- | --- | --- |
-| Spoofing | Webhook spoofing: someone posts fake notifications to the Google push address. | A script posts a fake calendar change notice to the server. |
-| Tampering | Sync endpoint abuse: someone replays outbox uploads. | An old "task completed" upload is sent again. |
-| Information disclosure | Stolen device with offline data. | A thief opens Run My Day on an unlocked phone and sees tomorrow's appointments. |
-| Information disclosure | Stolen Google refresh token. | A database leak exposes stored tokens. |
-| Information disclosure | Secrets in the public repository. | The Google client secret is committed by mistake. |
-| Denial of service | Sync endpoint abuse: someone floods outbox uploads. | A script sends thousands of uploads per minute. |
-| Elevation of privilege | XSS in the web build: an injected script acts as the signed-in user. | Script text in a task title runs in the browser. |
+| STRIDE type            | Threat                                                                         | Example                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Spoofing               | Webhook spoofing: someone posts fake notifications to the Google push address. | A script posts a fake calendar change notice to the server.                     |
+| Tampering              | Sync endpoint abuse: someone replays outbox uploads.                           | An old "task completed" upload is sent again.                                   |
+| Information disclosure | Stolen device with offline data.                                               | A thief opens Run My Day on an unlocked phone and sees tomorrow's appointments. |
+| Information disclosure | Stolen Google refresh token.                                                   | A database leak exposes stored tokens.                                          |
+| Information disclosure | Secrets in the public repository.                                              | The Google client secret is committed by mistake.                               |
+| Denial of service      | Sync endpoint abuse: someone floods outbox uploads.                            | A script sends thousands of uploads per minute.                                 |
+| Elevation of privilege | XSS in the web build: an injected script acts as the signed-in user.           | Script text in a task title runs in the browser.                                |
 
 No repudiation threat is recorded yet.
 
 ## 3. What is done about it
 
-| Threat | Response |
-| --- | --- |
-| Webhook spoofing | The server checks the channel token that Google sends in the `X-Goog-Channel-Token` header. A fake notification only causes an extra incremental sync. |
-| Sync endpoint abuse | express-rate-limit limits requests (DR-0040). The server checks that each upload belongs to the signed-in user. |
-| Stolen device with offline data | The device's built-in disk encryption protects the SQLite file. The app adds no encryption of its own, because the app has the key on an unlocked device. |
-| Stolen Google refresh token | The tokens are encrypted. A refresh token for a confidential client works only for the client it was issued to. A leaked token together with the Google client secret would still work. |
-| Secrets in the public repository | Doppler stores the secrets, Varlock checks them, and Betterleaks and GitHub secret scanning look for leaks (DR-0047). |
-| XSS in the web build | React escapes rendered text. A Content Security Policy limits which scripts run. |
+| Threat                           | Response                                                                                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook spoofing                 | The server checks the channel token that Google sends in the `X-Goog-Channel-Token` header. A fake notification only causes an extra incremental sync.                                  |
+| Sync endpoint abuse              | express-rate-limit limits requests (DR-0040). The server checks that each upload belongs to the signed-in user.                                                                         |
+| Stolen device with offline data  | The device's built-in disk encryption protects the SQLite file. The app adds no encryption of its own, because the app has the key on an unlocked device.                               |
+| Stolen Google refresh token      | The tokens are encrypted. A refresh token for a confidential client works only for the client it was issued to. A leaked token together with the Google client secret would still work. |
+| Secrets in the public repository | Doppler stores the secrets, Varlock checks them, and Betterleaks and GitHub secret scanning look for leaks (DR-0047).                                                                   |
+| XSS in the web build             | React escapes rendered text. A Content Security Policy limits which scripts run.                                                                                                        |
 
 ## 4. Was it good enough
 

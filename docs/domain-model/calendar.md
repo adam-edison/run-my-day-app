@@ -22,4 +22,3 @@ Workout block 09:00-10:00
 10:05  you move the event's end to 10:30
        Workout block runs again, Squats resumes at 3 min elapsed
 ```
-

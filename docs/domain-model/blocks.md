@@ -187,4 +187,3 @@ A block started by hand may overlap an event on either calendar. The calendar pr
 ```
 
 A routine cannot be edited while it runs. An edit is refused until the run ends.
-

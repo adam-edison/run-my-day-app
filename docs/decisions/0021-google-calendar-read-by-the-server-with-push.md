@@ -183,7 +183,7 @@ Retrieved 2026-11-27.
 
   > A properly authorized web server application can access an API while the user interacts with the application or after the user has left the application.
   >
-  > This value instructs the Google authorization server to return a refresh token *and* an access token …
+  > This value instructs the Google authorization server to return a refresh token _and_ an access token …
 
 ### [Using OAuth 2.0 to Access Google APIs](https://developers.google.com/identity/protocols/oauth2)
 

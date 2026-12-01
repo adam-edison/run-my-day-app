@@ -22,4 +22,3 @@ While a run is going, the device saves the current time every 30 seconds. When t
 08:15  the app runs again -> Morning ended at 08:00;
        Shower is Interrupted with its elapsed time at 07:40
 ```
-

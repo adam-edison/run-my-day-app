@@ -9,4 +9,3 @@ Phone is the running device; the laptop is open
 07:12  you press "Run here" on the laptop -> the laptop runs Morning
 next day 07:00  Morning starts on the laptop
 ```
-

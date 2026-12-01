@@ -92,10 +92,10 @@ Weight, one day, latest, at most 175 lb
 
 Each metric on a step has one recording mode:
 
-| Mode | When the step is done |
-| --- | --- |
+| Mode      | When the step is done                                       |
+| --------- | ----------------------------------------------------------- |
 | Automatic | records a fixed value with no question, such as 10 push-ups |
-| Prompt | asks for the value; the next step starts after you answer |
+| Prompt    | asks for the value; the next step starts after you answer   |
 
 ```text
 Step "Push-ups", metric "push-ups", mode Prompt
@@ -124,4 +124,3 @@ step ends (3rd) -> "How many push-ups?" 7    -> 3 entries
 ```
 
 A step records its metrics however it ends: when you confirm done, or when its time runs out without "wait for done". The next step starts only after every metric of the step is recorded. A prompt is answered with its value only.
-

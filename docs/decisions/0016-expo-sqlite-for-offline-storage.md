@@ -152,7 +152,7 @@ Retrieved 2026-11-27.
 
 - Partial sync is the established pattern for keeping device storage small.
 
-  > This enables *partial sync*: each client syncs only the relevant subset of data, instead of the entire database.
+  > This enables _partial sync_: each client syncs only the relevant subset of data, instead of the entire database.
 
 ### [Shapes - Guide (Electric)](https://electric-sql.com/docs/guides/shapes)
 

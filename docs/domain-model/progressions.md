@@ -32,7 +32,8 @@ Level 2 rotation A, B, C; today you did B
 18:00  B meets the move-up condition -> move up to level 3, rotation X, Y, Z
 tomorrow: X (level 3 starts; C is not played)
 ```
- A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
+
+A missed slot stays due until you do it, and every later slot shifts by a day. A rest day passes when a day passes. A skip on a session means "not today": the rotation stays on the same slot, and every later slot shifts by a day.
 
 ## Levels in your day
 
@@ -75,4 +76,3 @@ Tue 07:00  "Diamond push-ups" (L5) is due
            you choose L2, then "Wall push-ups"
 Wed 07:00  "Diamond push-ups" (L5) runs
 ```
-

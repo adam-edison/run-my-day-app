@@ -71,17 +71,17 @@ Write report, step "Draft", 30 min, next step "Review"
 
 Each announcement's setting is stored on the item it announces:
 
-| Announcement | Setting is stored on |
-| --- | --- |
-| Block start | the block |
-| Overbooked | the block |
-| Block-end warning | the block, with a lead time of any positive length |
-| Block end | the block |
-| Resuming | the task |
-| Step start | the step |
-| Routine start | the routine |
-| Routine complete | the routine |
-| Free time | your app settings, because free time belongs to no block |
+| Announcement      | Setting is stored on                                     |
+| ----------------- | -------------------------------------------------------- |
+| Block start       | the block                                                |
+| Overbooked        | the block                                                |
+| Block-end warning | the block, with a lead time of any positive length       |
+| Block end         | the block                                                |
+| Resuming          | the task                                                 |
+| Step start        | the step                                                 |
+| Routine start     | the routine                                              |
+| Routine complete  | the routine                                              |
+| Free time         | your app settings, because free time belongs to no block |
 
 ```text
 07:00  "Morning block"               block start, set on the block
@@ -103,21 +103,21 @@ Stretch, 10 min, halfway on, time-left warning 5 min; the block ends at 07:30
 
 Every announcement's text is a template you can edit. A template is limited to 200 characters, so an announcement lasts under about 15 seconds of speech. Each announcement has its own variables:
 
-| Announcement | Variables | Default template |
-| --- | --- | --- |
-| Block start | block name, end time | "{block name}" |
-| Overbooked | block name, minutes over | "{block name} is overbooked by {minutes over}" |
-| Block-end warning | block name, time left | "{block name} ends in {time left}" |
-| Block end | block name | "{block name} ended" |
-| Routine start | routine name, estimate | "{routine name}" |
-| Routine complete | routine name | "{routine name} complete" |
-| Resuming | task name | "Resuming {task name}" |
-| Step start | step name, estimate, task name, loop number, loop total | "{step name}, {estimate}" |
-| Halfway | step name | "Halfway through {step name}" |
-| Time-left warning | step name, time left | "{time left} left" |
-| Next up | next step name | "Next: {next step name}" |
-| Nag | step name, overtime | "{step name} is over time" |
-| Free time | end time, next event | "Free time until {end time}, then {next event}", or "Free time for the rest of the day" when nothing follows |
+| Announcement      | Variables                                               | Default template                                                                                             |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Block start       | block name, end time                                    | "{block name}"                                                                                               |
+| Overbooked        | block name, minutes over                                | "{block name} is overbooked by {minutes over}"                                                               |
+| Block-end warning | block name, time left                                   | "{block name} ends in {time left}"                                                                           |
+| Block end         | block name                                              | "{block name} ended"                                                                                         |
+| Routine start     | routine name, estimate                                  | "{routine name}"                                                                                             |
+| Routine complete  | routine name                                            | "{routine name} complete"                                                                                    |
+| Resuming          | task name                                               | "Resuming {task name}"                                                                                       |
+| Step start        | step name, estimate, task name, loop number, loop total | "{step name}, {estimate}"                                                                                    |
+| Halfway           | step name                                               | "Halfway through {step name}"                                                                                |
+| Time-left warning | step name, time left                                    | "{time left} left"                                                                                           |
+| Next up           | next step name                                          | "Next: {next step name}"                                                                                     |
+| Nag               | step name, overtime                                     | "{step name} is over time"                                                                                   |
+| Free time         | end time, next event                                    | "Free time until {end time}, then {next event}", or "Free time for the rest of the day" when nothing follows |
 
 A loop number has no announcement of its own. To say it, you add a step with a step start template that uses the loop number and loop total variables, and you place that step wherever the number should be said. The variables refer to the nearest loop that contains the step.
 
@@ -204,14 +204,14 @@ Pack gym bag, estimate 5 min, wait for done
 
 A step has one of six fixed statuses:
 
-| Step status | Meaning |
-| --- | --- |
-| Ready | The step has not run in this pass of its task. |
-| Current | The step runs in the foreground. |
-| Background | The step is a background step, and its time is counting down. |
-| Interrupted | The step stopped partway and resumes later with its elapsed time. |
-| Done | The step ended when you confirmed it done or when its time ran out. |
-| Skipped | The step ended when you skipped it or skipped its task. |
+| Step status | Meaning                                                             |
+| ----------- | ------------------------------------------------------------------- |
+| Ready       | The step has not run in this pass of its task.                      |
+| Current     | The step runs in the foreground.                                    |
+| Background  | The step is a background step, and its time is counting down.       |
+| Interrupted | The step stopped partway and resumes later with its elapsed time.   |
+| Done        | The step ended when you confirmed it done or when its time ran out. |
+| Skipped     | The step ended when you skipped it or skipped its task.             |
 
 ```text
 Laundry, partway through
@@ -292,11 +292,11 @@ Dishes running, 4 min elapsed
 
 Run My Day has a sound mode: normal, vibrate, or silent. The sound mode applies last and always wins over every other sound setting.
 
-| Sound mode | What plays |
-| --- | --- |
-| Normal | everything, with music ducking or pausing during announcements |
-| Vibrate | no sounds, speech, or music; one vibration and a silent notification for each announcement |
-| Silent | nothing |
+| Sound mode | What plays                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Normal     | everything, with music ducking or pausing during announcements                             |
+| Vibrate    | no sounds, speech, or music; one vibration and a silent notification for each announcement |
+| Silent     | nothing                                                                                    |
 
 A change of sound mode takes effect at once. Switching to vibrate stops the music. Switching to normal announces the current step at once and restarts the music: from the beginning, or from its saved position for a routine set to resume.
 
@@ -354,13 +354,13 @@ Undo reverses your latest done or skip of a step, with no time limit. Only the l
 
 A background step is a kind of step that sits between two steps of a task, such as "Dry, 90 min" between "Load dryer" and "Fold". A background step always has a normal step after it in the same task, so a task can never end with a background step. It differs from a normal step in these ways:
 
-| | Normal step | Background step |
-| --- | --- | --- |
-| Runs in | the foreground, as the current step | the background, while the block runs other work |
-| Needs you | yes | no |
-| Ends | done, time runs out, or skip | only when its time runs out |
-| Pause and appointments | its timer stops | its timer keeps running |
-| After it ends | the next step starts at once | the next step returns when the current step ends |
+|                        | Normal step                         | Background step                                  |
+| ---------------------- | ----------------------------------- | ------------------------------------------------ |
+| Runs in                | the foreground, as the current step | the background, while the block runs other work  |
+| Needs you              | yes                                 | no                                               |
+| Ends                   | done, time runs out, or skip        | only when its time runs out                      |
+| Pause and appointments | its timer stops                     | its timer keeps running                          |
+| After it ends          | the next step starts at once        | the next step returns when the current step ends |
 
 When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns when the current step ends, so the returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
 
@@ -515,9 +515,8 @@ loop 1: Extend 30 s -> loop 1 is 1 min 30 s; loops 2 and 3 stay 1 min
 
 A step has a learned estimate setting. With it on, a step's estimate is a trimmed average of the real times of its latest 5 completed loops: Run My Day drops the highest and the lowest time and averages the rest. Learning starts once a step has at least 3 completed loops. A task's or session's estimate stays the sum of its steps' estimates.
 
-| Completed loops | Real times (min) | Kept | Estimate |
-| --- | --- | --- | --- |
-| 3 | 8, 10, 40 | 10 | 10 |
-| 4 | 8, 10, 12, 40 | 10, 12 | 11 |
-| 5 | 8, 9, 10, 12, 40 | 9, 10, 12 | 10.3 |
-
+| Completed loops | Real times (min) | Kept      | Estimate |
+| --------------- | ---------------- | --------- | -------- |
+| 3               | 8, 10, 40        | 10        | 10       |
+| 4               | 8, 10, 12, 40    | 10, 12    | 11       |
+| 5               | 8, 9, 10, 12, 40 | 9, 10, 12 | 10.3     |

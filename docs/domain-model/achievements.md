@@ -20,4 +20,3 @@ Tue 15:10  you log 16 oz of water; the day reaches 72 oz, the 12th day in a row 
 Each achievement has a trophy image. An achievement shows the conditions that were met, the metric entries and daily results that met them, and the level or goal as it was when reached.
 
 Run My Day ships built-in goals with fixed conditions, such as a 30-day streak. A reached built-in goal becomes an achievement in the same way as your own goals.
-

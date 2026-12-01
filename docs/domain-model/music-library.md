@@ -23,4 +23,3 @@ You rename the phone file to "Music/Gym/01 - Eye of the Tiger.mp3". The tags are
 
 Dynamic playlist "Fresh rock": genre is Rock AND not played yet, sorted by date added, limit 60 min
 ```
-

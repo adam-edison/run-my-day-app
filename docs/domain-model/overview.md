@@ -80,4 +80,3 @@ flowchart LR
     Progression -->|first move up to a level| Achievement
     Habit -->|first move up to a level| Achievement
 ```
-

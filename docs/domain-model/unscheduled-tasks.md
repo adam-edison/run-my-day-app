@@ -18,4 +18,3 @@ unscheduled window 7 days; today: Nov 1      Nov 8 (+7 days)
   Overdue: Call Joe       -> checked: a block must reach it by Nov 8
   Fix sink, no due date   -> checked for "No block" only
 ```
-

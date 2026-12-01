@@ -22,12 +22,12 @@ Reverse proxy facts:
 
 Provider facts, from the providers' pricing pages on 2026-11-30:
 
-| Provider | Plan with 2 vCPU and 4 GB | Price per month | Included traffic | Object storage |
-| --- | --- | --- | --- | --- |
-| DigitalOcean | Basic Droplet | $24.00 | 4,000 GiB | Spaces, $5 for 250 GiB |
-| AWS Lightsail | General Purpose bundle | $24 | 4 TB | $1 for 5 GB |
-| Akamai (Linode) | Linode 4 GB | $24.00 | 4 TB | $5 for 250 GB |
-| Hetzner, US | CPX21, 3 vCPU | €32.49 | 1 TB | EU locations only |
+| Provider        | Plan with 2 vCPU and 4 GB | Price per month | Included traffic | Object storage         |
+| --------------- | ------------------------- | --------------- | ---------------- | ---------------------- |
+| DigitalOcean    | Basic Droplet             | $24.00          | 4,000 GiB        | Spaces, $5 for 250 GiB |
+| AWS Lightsail   | General Purpose bundle    | $24             | 4 TB             | $1 for 5 GB            |
+| Akamai (Linode) | Linode 4 GB               | $24.00          | 4 TB             | $5 for 250 GB          |
+| Hetzner, US     | CPX21, 3 vCPU             | €32.49          | 1 TB             | EU locations only      |
 
 DigitalOcean's managed PostgreSQL starts at $15.15 per month, supports PostgreSQL 18, keeps point-in-time recovery for 7 days, and does not give users the `superuser` role.
 

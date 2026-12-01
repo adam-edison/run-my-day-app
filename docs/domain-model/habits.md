@@ -26,4 +26,3 @@ Day 24    missed        -> 2 misses in 7 days -> streak 0
 ```
 
 A habit never finishes. Archiving a habit stops tracking. Unarchiving it shows all its past results again, because Run My Day keeps its metric entries.
-
