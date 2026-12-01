@@ -86,3 +86,4 @@ Each feature below is not in a bucket yet. Move each feature to the file of its 
 52. Running device (Run here)
 53. Unscheduled tasks
 54. CSV import and export of tasks
+55. Sharing and browsing setups: people share their routines, progressions, and habits, a browser lists them, and people copy one into their own setup. Not yet in the domain model.
