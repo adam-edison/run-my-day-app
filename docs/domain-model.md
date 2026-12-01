@@ -1469,6 +1469,8 @@ A track counts as played once at least half of it has played, whatever its lengt
 
 You can export a playlist as an M3U file on a device. The file is UTF-8, starts with an `#EXTM3U` line, and lists the device's file path for each track. A device leaves out each track with no matching file.
 
+You can import an M3U file on a device as a new static playlist. Each path in the file adds the catalog track for that file, in the file's order. The import lists each path with no file in the device's catalog and leaves it out.
+
 ```text
 Phone: Music/Eye of the Tiger.mp3      Laptop: Rock/Survivor - Eye of the Tiger.flac
 Playlist "Workout" includes "Eye of the Tiger" by Survivor
