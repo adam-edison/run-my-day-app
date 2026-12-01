@@ -11,6 +11,12 @@ Run My Day runs on Android, iOS, and web from one Expo codebase. Development and
 
 Every feature is built and tested first in the Expo web build, in Chromium. Mobile work waits until the features are built, except for trials of phone capabilities.
 
+The platforms ship in this order:
+
+- Alpha 1: the web app only.
+- Alpha 2: the Android app.
+- Beta: the iOS app.
+
 The code stays ready for phones:
 
 - Every component is a React Native component, and all logic is in the shared core package. No web-only shortcuts are taken.
