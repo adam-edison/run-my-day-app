@@ -64,7 +64,6 @@ Kinds:
 
 ## 22. Remaining list items not yet reviewed
 
-- [ ] **OPEN: step groups and tempo in sessions.** Building a session from a few inputs, such as reps, a tempo, and an optional time limit. Three forms: (1) "10 push-ups within 30 seconds", one step with a 30 s estimate and an Automatic metric of 10; (2) one push-up per loop, a 4 s step looped 10 times; (3) a tempo of 2 s down, 2 s hold, 2 s up, ten times. Forms 1 and 2 work today. Form 3 needs a group of steps that loops together inside a session or task. Today only a single step or a routine entry can loop.
 - [ ] Timers (KIV-49)
 - [ ] **OPEN: music library.** Run My Day has a music library with static and dynamic playlists and play history, as kivaro designed it (KIV-36 and its subtasks, KIV-171, KIV-293, KIV-294, KIV-299). To decide, one at a time: where the catalog is stored when each device has its own music folders (DR-0003); which file types are read; which tags are read, and that tags are never written; missing and moved files; static playlists; dynamic playlists with filters, sort, and a limit in tracks or minutes; the play queue; what counts as a play; offline copies; and playlist file export.
 - [ ] Routine run history (KIV-164)
