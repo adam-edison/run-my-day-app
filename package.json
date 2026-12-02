@@ -41,13 +41,15 @@
     "test:e2e": "npm run web:build && playwright test",
     "test:android": "tsx e2e/android/run-android-tests.ts",
     "android:dev": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- npm run android --workspace @run-my-day/app",
+    "ios:dev": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- npm run ios --workspace @run-my-day/app",
     "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load",
     "db:compose": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- docker compose --file compose.dev.yaml",
     "db:start": "npm run db:compose -- up --detach --wait",
     "db:stop": "npm run db:compose -- stop",
     "db:reset": "npm run db:compose -- down --volumes && npm run db:start",
     "db:migrate": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- npm run db:migrate --workspace @run-my-day/server",
-    "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- env _VARLOCK_USE_INJECTED_ENV=1 npm run start --workspace @run-my-day/server"
+    "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- env _VARLOCK_USE_INJECTED_ENV=1 npm run start --workspace @run-my-day/server",
+    "test:ios": "tsx e2e/ios/run-ios-tests.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
