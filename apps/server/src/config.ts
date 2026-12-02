@@ -13,7 +13,7 @@ import { parseSettings, portSchema, requiredTextSchema } from './settings';
 const SERVER_DIRECTORY = resolve(import.meta.dirname, '..');
 const MIN_SECRET_LENGTH = 32;
 const RATE_LIMIT_WINDOW_MILLISECONDS = 60_000;
-const RATE_LIMIT_REQUESTS_PER_WINDOW = 300;
+const RATE_LIMIT_REQUESTS_PER_WINDOW = 120;
 
 const serverSettingsSchema = databaseServerSettingsSchema.extend({
   PORT: portSchema,

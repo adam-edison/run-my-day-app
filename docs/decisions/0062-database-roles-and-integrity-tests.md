@@ -32,6 +32,7 @@ Roles:
 - Every table, Better Auth's tables included, has row-level security.
 - The environment file has three connection strings: one for the server, one for Better Auth, and one for the migration service and the dump job.
 - At startup, the server checks that its database user is the app role. When it is not, the server refuses to start.
+- At startup, the server also refuses to start when its database user is a superuser or has `BYPASSRLS`.
 
 Tests, in the server's boundary test job:
 

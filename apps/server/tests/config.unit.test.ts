@@ -20,7 +20,7 @@ const expectedConfig: ServerConfig = {
   },
   authentication: { secret: 'test-secret-with-at-least-32-characters' },
   sentry: { dsn: '', release: `run-my-day@${rootPackage.version}` },
-  rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 300 },
+  rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 120 },
 };
 
 describe('with only the required settings', () => {

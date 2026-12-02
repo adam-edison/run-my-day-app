@@ -19,10 +19,11 @@ Example: a script floods the sync endpoint with outbox uploads. The server must 
 ## Decision
 
 - The server uses express-rate-limit.
+- The limit is 120 requests per minute for each signed-in user.
 - The server uses the in-memory store while one server instance runs.
 - An external store is added when a second server instance is added.
 
-Example: a script floods the sync endpoint with outbox uploads. After the limit, the server answers each request with a 429 response.
+Example: a bug in the app loops on a sync call. After 120 calls in one minute, the server answers each request with a 429 response until the minute ends.
 
 ## Alternatives Considered
 
