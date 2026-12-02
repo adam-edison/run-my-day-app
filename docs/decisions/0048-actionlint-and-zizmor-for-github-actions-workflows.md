@@ -15,7 +15,7 @@ Example: a workflow refers to a misspelled matrix field. actionlint reports the 
 
 - actionlint checks the GitHub Actions workflow files for expression and shell errors.
 - zizmor checks the same files for security problems.
-- Both run in the pull request workflow.
+- Both run in the pull request workflow, only when a workflow file changes.
 
 Example: a pull request changes the workflow that runs the device tests. actionlint checks the expressions and shell steps of that workflow in the pull request workflow. zizmor checks the same workflow for security problems.
 

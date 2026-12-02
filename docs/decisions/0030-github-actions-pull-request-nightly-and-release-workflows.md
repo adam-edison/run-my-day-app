@@ -27,20 +27,18 @@ Workflows:
 - The same workflow can also be started by hand at any time.
 - When a scheduled run fails, the workflow opens a GitHub issue with a link to the run. GitHub also emails the failure.
 - A release workflow runs the same slow checks before a release. It starts when the release pull request is opened or updated. Merging the release pull request creates the release.
-- The pull request workflow skips the code jobs at the job level when only documentation or spec files change. The workflow itself always starts.
 
 Pull request checks:
 
-- ESLint, TypeScript type check, Prettier check, Knip, Vitest, and Jest.
-- The server's boundary tests run in their own job, against PostgreSQL.
-- The boundary test job runs only when the pull request changes database code or the boundary tests themselves. Otherwise the job is skipped at the job level, and the required check passes.
-- The other Vitest unit tests run on every pull request that changes code.
-- actionlint and zizmor check the workflow files.
-- Betterleaks scans for secrets, at a pinned version.
+- Each pull request runs two jobs at the same time: basic checks and code checks.
+- The basic checks always run. They are the Prettier check, the jscpd check, and the Betterleaks secret scan.
+- The basic checks include actionlint and zizmor only when a workflow file changes.
+- The code checks run only when a file other than a document or a spec changes. They are ESLint, the type check, Knip, and every unit, component, API, and boundary test.
+- Commit messages are not checked on GitHub. The commit hook checks them (DR-0045).
 
 Required status checks on `main`:
 
-- lint, type check, Prettier, Knip, Vitest, Jest, actionlint, zizmor, and Betterleaks.
+- Basic checks and code checks.
 - Each job has a unique name across all workflows.
 
 Scheduled and release checks:
@@ -49,7 +47,7 @@ Scheduled and release checks:
 - Maestro Android runs on Linux.
 - Maestro iOS runs on a macOS runner.
 
-Example: a typo fix in the domain model document starts the pull request workflow. The code jobs report "skipped", and the required checks pass.
+Example: a pull request fixes a typo in the domain model document. The basic checks run. The code job skips its checks and passes.
 
 ## Alternatives Considered
 
@@ -59,11 +57,21 @@ Everything on each pull request, rejected:
 - macOS jobs are the slowest and most limited runners.
 - GitHub states that macOS costs more than Linux on paid plans.
 
+One job for each check, rejected:
+
+- Each job sets up its own machine, and up to 11 jobs would run for one pull request.
+- A Free account runs at most 20 jobs at once.
+
+Only new or changed boundary tests on each pull request, rejected:
+
+- A code change can break an older boundary test. The mistake would reach `main` before a test found it.
+
 ## Rationale
 
-- The slow tests stay off the pull request path.
+- The slow tests stay off the pull request path, so they do not slow down merges.
 - Public repositories use standard runners for free. The nightly runs cost nothing.
-- A skipped required check counts as passing.
+- All checks together are fast, so a job for each check would spend most of its time on setup.
+- A change to sign-in code can break an older boundary test, so every boundary test runs when code changes.
 - A workflow skipped by path or branch filters leaves its required checks pending and blocks the merge.
 - Maestro iOS tests need a macOS runner because the iOS Simulator runs only on macOS with Xcode.
 - GitHub advises unique job names for required checks.
