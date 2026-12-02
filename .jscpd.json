@@ -1,0 +1,15 @@
+{
+  "path": ["apps", "packages", "e2e", "tools", "docs", "openspec"],
+  "threshold": 0,
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/drizzle/meta/**",
+    "apps/app/android/**",
+    "apps/app/ios/**"
+  ],
+  "ignorePattern": ["(?m)^(\\s*>.*|### \\[.*|Retrieved .*)$"]
+}

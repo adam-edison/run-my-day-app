@@ -3,7 +3,7 @@ import { asValue } from 'awilix';
 
 import { api } from './api-implementer';
 
-export const userTransactionMiddleware = api.middleware(async ({ context, next }) => {
+const userTransactionMiddleware = api.middleware(async ({ context, next }) => {
   const { scope } = context;
 
   if (!scope.hasRegistration('signedInUser')) {

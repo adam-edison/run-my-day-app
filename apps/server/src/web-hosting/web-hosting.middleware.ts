@@ -2,7 +2,7 @@ import express, { type Express, type Request, type Response } from 'express';
 
 import type { ServerConfig } from '../config';
 
-export const CROSS_ORIGIN_ISOLATION_HEADERS = {
+const CROSS_ORIGIN_ISOLATION_HEADERS = {
   'Cross-Origin-Embedder-Policy': 'credentialless',
   'Cross-Origin-Opener-Policy': 'same-origin',
 };

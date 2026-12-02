@@ -1,9 +1,9 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-export const healthInputSchema = z.strictObject({});
+const healthInputSchema = z.strictObject({});
 
-export const healthOutputSchema = z.strictObject({
+const healthOutputSchema = z.strictObject({
   status: z.literal('ok'),
   version: z.string(),
 });

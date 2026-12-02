@@ -13,6 +13,12 @@ export async function addNewWebBuild(webFolder: string): Promise<void> {
   await appendFile(serviceWorkerPath, '\n// new build');
 }
 
+export async function updateFromBar(page: Page): Promise<void> {
+  const pageReloaded = page.waitForEvent('load');
+  await page.getByRole('button', { name: 'Update' }).click();
+  await pageReloaded;
+}
+
 export async function sendWindowFocus(page: Page): Promise<void> {
   await page.evaluate("window.dispatchEvent(new Event('focus'))");
 }

@@ -45,7 +45,7 @@ export function removeErrorEventDetails(event: ErrorEvent, hint: EventHint): Err
   return event;
 }
 
-export function removeBreadcrumbDetails(breadcrumb: Breadcrumb): Breadcrumb {
+function removeBreadcrumbDetails(breadcrumb: Breadcrumb): Breadcrumb {
   const { category, type, level, timestamp } = breadcrumb;
   return { category, type, level, timestamp };
 }

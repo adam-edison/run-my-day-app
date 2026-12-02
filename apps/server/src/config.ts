@@ -32,12 +32,12 @@ type ServerSettings = z.infer<typeof serverSettingsSchema>;
 
 export type LogFormat = ServerSettings['LOG_FORMAT'];
 
-export interface LogConfig {
+interface LogConfig {
   level: ServerSettings['LOG_LEVEL'];
   format: LogFormat;
 }
 
-export interface DatabaseConfig {
+interface DatabaseConfig {
   appUser: string;
   appUrl: string;
   authUrl: string;
@@ -53,7 +53,7 @@ export interface RateLimitConfig {
   requestsPerWindow: number;
 }
 
-export interface AuthenticationConfig {
+interface AuthenticationConfig {
   secret: string;
   baseUrl: string;
   signUpsPerHour: number;

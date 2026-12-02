@@ -2,6 +2,7 @@ import {
   addNewWebBuild,
   openAppWithServiceWorker,
   sendWindowFocus,
+  updateFromBar,
 } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -33,9 +34,7 @@ test('loads the new build on a first visit', async ({ page, webFolder }) => {
   await openAppWithServiceWorker(page);
   await addNewWebBuild(webFolder);
   await sendWindowFocus(page);
-  const pageReloaded = page.waitForEvent('load');
-  await page.getByRole('button', { name: 'Update' }).click();
-  await pageReloaded;
+  await updateFromBar(page);
   const updateBar = page.getByRole('status');
   await expect(updateBar).toBeHidden();
 });
@@ -45,9 +44,7 @@ test('loads the new build on a later visit', async ({ page, webFolder }) => {
   await page.reload();
   await addNewWebBuild(webFolder);
   await sendWindowFocus(page);
-  const pageReloaded = page.waitForEvent('load');
-  await page.getByRole('button', { name: 'Update' }).click();
-  await pageReloaded;
+  await updateFromBar(page);
   const updateBar = page.getByRole('status');
   await expect(updateBar).toBeHidden();
 });

@@ -1,4 +1,4 @@
-export const FUNCTION_NAME_FIRST_WORDS = [
+const FUNCTION_NAME_FIRST_WORDS = [
   'abort',
   'add',
   'archive',

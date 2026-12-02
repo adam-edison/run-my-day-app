@@ -1,17 +1,11 @@
 import dedent from 'dedent';
-import { RuleTester } from 'eslint';
-import tseslint from 'typescript-eslint';
 
 import privateFunctionsBelowExports from '../../src/eslint-rules/private-functions-below-exports';
-
-const ruleName = 'private-functions-below-exports';
-
-const ruleTester = new RuleTester({ languageOptions: { parser: tseslint.parser } });
-
-const createPrivateFunctionError = (name: string) => ({
-  messageId: 'privateFunctionAboveExport',
-  data: { name },
-});
+import {
+  createPrivateFunctionError,
+  ruleName,
+  ruleTester,
+} from '../_fixtures/private-functions-rule';
 
 ruleTester.run(ruleName, privateFunctionsBelowExports, {
   valid: [],

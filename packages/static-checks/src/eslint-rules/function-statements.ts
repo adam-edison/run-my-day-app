@@ -3,16 +3,16 @@ import type * as ESTree from 'estree';
 
 import type { TopLevelStatement } from './exported-names';
 
-export interface NamedFunctionDeclaration extends ESTree.FunctionDeclaration {
+interface NamedFunctionDeclaration extends ESTree.FunctionDeclaration {
   id: ESTree.Identifier;
 }
 
-export interface ArrowFunctionDeclarator extends ESTree.VariableDeclarator {
+interface ArrowFunctionDeclarator extends ESTree.VariableDeclarator {
   id: ESTree.Identifier;
   init: ESTree.ArrowFunctionExpression;
 }
 
-export interface ArrowFunctionConst extends ESTree.VariableDeclaration {
+interface ArrowFunctionConst extends ESTree.VariableDeclaration {
   declarations: [ArrowFunctionDeclarator];
 }
 

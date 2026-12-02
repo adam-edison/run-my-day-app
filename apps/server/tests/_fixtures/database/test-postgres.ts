@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
-export const POSTGRES_IMAGE = 'postgres:18-alpine';
+const POSTGRES_IMAGE = 'postgres:18-alpine';
 
 const ROLE_INIT_FOLDER = resolve(import.meta.dirname, '../../../../../docker/database/init');
 

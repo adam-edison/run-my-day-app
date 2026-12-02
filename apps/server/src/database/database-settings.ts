@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { parseSettings, portSchema, requiredTextSchema } from '../settings';
 
-export const MIGRATION_APP_ROLE_SETTING = 'migration.app_role';
+const MIGRATION_APP_ROLE_SETTING = 'migration.app_role';
 
-export const MIGRATION_AUTH_ROLE_SETTING = 'migration.auth_role';
+const MIGRATION_AUTH_ROLE_SETTING = 'migration.auth_role';
 
 export interface DatabaseConnection {
   host: string;
@@ -58,7 +58,7 @@ export function createDatabaseUrl(connection: DatabaseConnection): string {
   return url.toString();
 }
 
-export function createMigrationDatabaseUrl(
+function createMigrationDatabaseUrl(
   connection: DatabaseConnection,
   settings: DatabaseServerSettings
 ): string {
