@@ -46,7 +46,9 @@ Sessions:
 - Phones use Better Auth's Expo plugin with expo-secure-store.
 - oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
 - The web build uses same-site cookies.
-- Sessions do not end on a timer. The session lifetime is set to 10 years. A session ends when the user signs out.
+- The session lifetime is 365 days. Each use of a session after Better Auth's update age, 1 day by default, moves its expiry to 365 days from that use.
+- A session ends when the user signs out, or after 365 days without use.
+- Browsers cap a cookie's lifetime at 400 days. Better Auth sets the session cookie's lifetime equal to the session lifetime and refuses a cookie lifetime over 400 days.
 - In Alpha 1, signing out ends only the session on that device.
 - Release 1 adds a settings screen that lists each signed-in device. The user can sign out one device or all other devices.
 

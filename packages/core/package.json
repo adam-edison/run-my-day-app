@@ -1,0 +1,19 @@
+{
+  "name": "@run-my-day/core",
+  "version": "0.0.0",
+  "description": "Shared contract and domain code for Run My Day",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract/contract.ts"
+  },
+  "dependencies": {
+    "@orpc/contract": "^1.17.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@orpc/openapi": "^1.17.3",
+    "@orpc/zod": "^1.17.3"
+  }
+}
