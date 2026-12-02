@@ -1,0 +1,2 @@
+npm run secrets:check:staged
+npm run staged:check

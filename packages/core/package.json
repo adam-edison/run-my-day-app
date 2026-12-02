@@ -15,5 +15,8 @@
   "devDependencies": {
     "@orpc/openapi": "^1.17.3",
     "@orpc/zod": "^1.17.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
   }
 }

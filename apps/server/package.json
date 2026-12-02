@@ -12,7 +12,8 @@
   "scripts": {
     "start": "tsx --import ./src/instrument.ts src/main.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",
