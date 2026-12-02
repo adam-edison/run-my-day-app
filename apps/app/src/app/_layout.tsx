@@ -1,9 +1,19 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, View } from 'react-native';
 
-import { installServiceWorker } from '../service-worker/install-service-worker';
-
-installServiceWorker();
+import { UpdateBar } from '../app-update/UpdateBar';
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <View style={styles.layout}>
+      <StatusBar style="dark" />
+      <UpdateBar />
+      <Stack screenOptions={{ headerShown: false }} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  layout: { flex: 1 },
+});

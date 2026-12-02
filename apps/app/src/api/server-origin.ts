@@ -1,3 +1,9 @@
 export function readServerOrigin(): string {
-  throw new Error('The server address is not set up on phones yet');
+  const serverUrl = process.env.EXPO_PUBLIC_SERVER_URL;
+
+  if (serverUrl === undefined) {
+    throw new Error('EXPO_PUBLIC_SERVER_URL is not set');
+  }
+
+  return serverUrl;
 }

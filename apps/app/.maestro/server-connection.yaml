@@ -1,0 +1,7 @@
+appId: com.adamedison.runmyday
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'The server is running version .*'
+    timeout: 60000
