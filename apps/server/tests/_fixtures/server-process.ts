@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 
 import type { DatabaseTestSettings } from './database/test-postgres';
 
@@ -20,23 +20,61 @@ export interface ServerProcess {
   baseUrl: string;
 }
 
+export interface ServerExit {
+  exitCode: number | null;
+  output: string;
+}
+
 export async function startServerProcess(
   databaseSettings: DatabaseTestSettings
 ): Promise<ServerProcess> {
   const port = await findFreePort();
   const baseUrl = `http://localhost:${port}`;
   const env = createServerEnv({ databaseSettings, port, baseUrl });
-  const serverArgs = ['--import', './src/instrument.ts', 'src/main.ts'];
-  const stdio: StdioOptions = ['ignore', 'ignore', 'inherit'];
-  const child = spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
+  const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
   await waitForHealth(baseUrl);
   return { child, baseUrl };
+}
+
+export async function runServerProcessWithoutSetting(
+  databaseSettings: DatabaseTestSettings,
+  settingName: string
+): Promise<ServerExit> {
+  const port = await findFreePort();
+  const baseUrl = `http://localhost:${port}`;
+  const env = createServerEnv({ databaseSettings, port, baseUrl });
+  const envEntries = Object.entries(env).filter(([name]) => name !== settingName);
+  const envWithoutSetting = Object.fromEntries(envEntries);
+  const child = startServerChild(envWithoutSetting, ['ignore', 'pipe', 'pipe']);
+  const stopChild = (): void => {
+    child.kill('SIGTERM');
+  };
+  onTestFinished(stopChild);
+  return readServerExit(child);
 }
 
 export async function stopServerProcess({ child }: ServerProcess): Promise<void> {
   const exit = once(child, 'exit');
   child.kill('SIGTERM');
   await exit;
+}
+
+function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): ChildProcess {
+  const serverArgs = ['--import', './src/instrument.ts', 'src/main.ts'];
+  return spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
+}
+
+async function readServerExit(child: ChildProcess): Promise<ServerExit> {
+  const outputChunks: string[] = [];
+  const addOutputChunk = (chunk: Buffer): void => {
+    const text = chunk.toString();
+    outputChunks.push(text);
+  };
+  child.stdout?.on('data', addOutputChunk);
+  child.stderr?.on('data', addOutputChunk);
+  const [exitCode] = await once(child, 'exit');
+  const output = outputChunks.join('');
+  return { exitCode, output };
 }
 
 interface ServerEnvInput {

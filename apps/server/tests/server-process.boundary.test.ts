@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import rootPackage from '../../../package.json' with { type: 'json' };
 import {
+  runServerProcessWithoutSetting,
   type ServerProcess,
   startServerProcess,
   stopServerProcess,
@@ -39,5 +40,14 @@ describe('when the server process starts with settings only from environment var
     const cookie = response.headers.get('set-cookie');
     const maxAge = SECONDS_PER_DAY * SESSION_LIFETIME_DAYS;
     expect(cookie).toContain(`Max-Age=${maxAge};`);
+  });
+});
+
+describe('when the server process starts without BETTER_AUTH_SECRET', () => {
+  it('stops with a Varlock report', async () => {
+    const databaseSettings = inject('databaseSettings');
+    const serverExit = await runServerProcessWithoutSetting(databaseSettings, 'BETTER_AUTH_SECRET');
+    const varlockReport = /Configuration is currently invalid[\s\S]*BETTER_AUTH_SECRET/;
+    expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(varlockReport) });
   });
 });

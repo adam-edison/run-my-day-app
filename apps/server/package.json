@@ -5,6 +5,10 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#server"
+  },
   "scripts": {
     "start": "tsx --import ./src/instrument.ts src/main.ts",
     "db:generate": "drizzle-kit generate",
