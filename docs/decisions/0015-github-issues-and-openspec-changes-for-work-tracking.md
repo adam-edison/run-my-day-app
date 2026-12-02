@@ -45,10 +45,10 @@ Walking skeleton:
 - The walking skeleton is one small OpenSpec change.
 - The walking skeleton's task list has many small groups.
 
-Small tasks:
+Changes without an OpenSpec change:
 
-- A small task needs no OpenSpec change.
-- A small task gets its own issue only when it needs to be tracked, such as a bug.
+- The developer decides whether a change is large enough to need an OpenSpec change.
+- A change without an OpenSpec change gets its own issue only when it needs to be tracked, such as a bug.
 
 Example: issue #25, "Routines," gives the path of the routines domain model file. The proposal of the OpenSpec change for routines lists issue #25 as its source. The proposal turns the routines domain model file into requirements with scenarios. The change's task list has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, the change is archived, and the routines feature spec describes routines.
 

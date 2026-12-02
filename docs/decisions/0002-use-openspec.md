@@ -21,7 +21,7 @@ An independent benchmark ran 50 production Python tickets through each tool. Per
 
 Adopt OpenSpec as the framework for specification-driven development, using incremental change proposals rather than comprehensive upfront specifications.
 
-Small changes skip OpenSpec. A small change touches one or two files, has few acceptance criteria, and has one owner.
+The developer decides whether a change is large enough to need an OpenSpec change.
 
 Example: a new Routines feature gets an OpenSpec change folder with a proposal, specs, design, and tasks. A typo fix in one file skips OpenSpec.
 
