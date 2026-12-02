@@ -20,6 +20,7 @@ Example: a script floods the sync endpoint with outbox uploads. The server must 
 
 - The server uses express-rate-limit.
 - The limit is 120 requests per minute for each signed-in user.
+- A request with no signed-in user counts against its IP address, through express-rate-limit's `ipKeyGenerator`. The same limit applies.
 - The server uses the in-memory store while one server instance runs.
 - An external store is added when a second server instance is added.
 
@@ -44,6 +45,7 @@ Rate limits at a proxy or host, rejected:
 
 - With the in-memory store, each server instance counts requests on its own.
 - A second server instance needs an external store.
+- Behind a reverse proxy, Express's `trust proxy` setting must match the number of proxies. Without the setting, every signed-out request has the proxy's IP address and shares one count.
 
 ## Assumptions
 
@@ -98,3 +100,21 @@ Retrieved 2026-11-28.
 - It has a built-in memory store and supports external stores.
 
   > The rate limiter comes with a built-in memory store, and supports a variety of external data stores.
+
+### [Helpers | express-rate-limit](https://express-rate-limit.mintlify.app/reference/helpers)
+
+Retrieved 2026-12-01.
+
+- The documented key uses the user id for signed-in users and falls back to the IP address.
+
+  > use userID for authenticated users
+
+  > fall back to IP address for unauthenticated users
+
+### [Troubleshooting proxy issues | express-rate-limit](https://express-rate-limit.mintlify.app/guides/troubleshooting-proxy-issues)
+
+Retrieved 2026-12-01.
+
+- Behind a proxy, the request's IP address can be the proxy's address.
+
+  > the IP address of the request might be the IP of the load balancer/reverse proxy (making the rate limiter effectively a global one and blocking all requests once the limit is reached)
