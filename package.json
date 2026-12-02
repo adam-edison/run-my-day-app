@@ -24,6 +24,7 @@
     "lint": "eslint . --fix",
     "lint:check": "eslint . --max-warnings 0",
     "test:unit": "vitest run --project unit",
+    "test:display": "npm run test:display --workspace @run-my-day/app",
     "test:api": "vitest run --project api",
     "typecheck": "tsc -p tsconfig.json",
     "test:boundary": "vitest run --project boundary",
