@@ -1,0 +1,68 @@
+name: Pull request
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  basic-checks:
+    name: Basic checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check for copied text
+        run: npm run duplicates:check
+      - name: Check for secrets
+        run: npm run secrets:check
+      - name: Find changed workflow files
+        id: workflows
+        run: echo "changed=$(git diff --name-only HEAD^1 HEAD -- .github/workflows | wc -l)" >> "$GITHUB_OUTPUT"
+      - name: Check workflow files
+        if: steps.workflows.outputs.changed != '0'
+        run: npm run workflows:check
+
+  code-checks:
+    name: Code checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Find changed code files
+        id: code
+        run: echo "changed=$(git diff --name-only HEAD^1 HEAD -- . ':!docs' ':!openspec' ':!*.md' | wc -l)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.code.outputs.changed != '0'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install packages
+        if: steps.code.outputs.changed != '0'
+        run: npm ci
+      - name: Check code rules
+        if: steps.code.outputs.changed != '0'
+        run: npm run lint:check
+      - name: Check types
+        if: steps.code.outputs.changed != '0'
+        run: npm run typecheck
+      - name: Check for unused code
+        if: steps.code.outputs.changed != '0'
+        run: npm run unused:check
+      - name: Run unit, component, API, and boundary tests
+        if: steps.code.outputs.changed != '0'
+        run: npm run check:tests
