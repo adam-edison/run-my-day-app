@@ -69,16 +69,18 @@ function createRateLimitOptions(signUpsPerHour: number) {
 
 function createAdvancedOptions() {
   return {
+    disableOriginCheck: false,
     ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
     database: { generateId: 'uuid' as const },
   };
 }
 
 function createBetterAuth({ config, authDatabaseClient }: BetterAuthInput) {
-  const { secret, signUpsPerHour } = config.authentication;
+  const { secret, baseUrl, signUpsPerHour } = config.authentication;
 
   return betterAuth({
     secret,
+    baseURL: baseUrl,
     database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
     emailAndPassword: { enabled: true },
     session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },

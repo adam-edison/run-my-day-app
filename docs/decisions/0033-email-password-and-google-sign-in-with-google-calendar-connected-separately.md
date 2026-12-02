@@ -41,6 +41,16 @@ Google Calendar:
 - Connecting Google Calendar is a separate step after sign-in.
 - The step asks Google for the Calendar read scope.
 
+Server address:
+
+- The `BETTER_AUTH_URL` setting is the address where users reach the server. Better Auth builds the Google sign-in return address from this setting.
+- Better Auth accepts sign-in and sign-up requests only from this origin.
+- In dev, the setting is built from the worktree port, such as `http://localhost:3200` in worktree 2.
+- In the daily copy and the hosted version, the setting is stored in Doppler, such as `https://<machine>.<tailnet>.ts.net`.
+- Better Auth's origin check is on in every environment, including tests.
+
+Example: a page on `https://attacker.example` sends a sign-up request to the server. Better Auth answers 403, because the origin is not the `BETTER_AUTH_URL` origin.
+
 Sessions:
 
 - Phones use Better Auth's Expo plugin with expo-secure-store.
@@ -94,6 +104,7 @@ Magic links, rejected:
 
 - A separate calendar step after sign-in leaves room to add Outlook and iCloud calendars later. Not found in official sources as of 2026-11-28.
 - Better Auth supports passkey setup on Expo native apps. Not found in official sources as of 2026-11-28.
+- When `BETTER_AUTH_URL` is the Tailscale address, sign-in from `http://localhost` on the server's own computer is refused. Not checked as of 2026-12-02.
 
 ## Sources
 
@@ -156,6 +167,26 @@ Retrieved 2026-11-27.
 - With the cookie cache, a revoked session can keep working for a while.
 
   > revoked sessions may remain active on other devices until the cookie cache expires.
+
+### [Options | Better Auth](https://www.better-auth.com/docs/reference/options)
+
+Retrieved 2026-12-01.
+
+- Better Auth advises setting the base URL explicitly.
+
+  > Relying on request inference is not recommended. For security and stability, always set `baseURL` explicitly
+
+- Better Auth trusts the base URL's origin by default.
+
+  > By default, Better Auth trusts the base URL of your app
+
+### [Google | Better Auth](https://www.better-auth.com/docs/authentication/google)
+
+Retrieved 2026-12-01.
+
+- Google sign-in needs the base URL for its return address.
+
+  > You must configure the `baseURL` to avoid `redirect_uri_mismatch` errors.
 
 ### [Using OAuth 2.0 to Access Google APIs](https://developers.google.com/identity/protocols/oauth2)
 

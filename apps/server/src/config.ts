@@ -20,6 +20,7 @@ const serverSettingsSchema = databaseServerSettingsSchema.extend({
   DATABASE_APP_PASSWORD: requiredTextSchema,
   DATABASE_AUTH_PASSWORD: requiredTextSchema,
   BETTER_AUTH_SECRET: z.string().min(MIN_SECRET_LENGTH),
+  BETTER_AUTH_URL: z.url(),
   AUTHENTICATION_SIGN_UPS_PER_HOUR: z.coerce.number().int().min(1),
   LOG_FORMAT: z.enum(['json', 'pretty']),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']),
@@ -54,6 +55,7 @@ export interface RateLimitConfig {
 
 export interface AuthenticationConfig {
   secret: string;
+  baseUrl: string;
   signUpsPerHour: number;
 }
 
@@ -82,6 +84,7 @@ function toServerConfig(settings: ServerSettings): ServerConfig {
     database: toDatabaseConfig(settings),
     authentication: {
       secret: settings.BETTER_AUTH_SECRET,
+      baseUrl: settings.BETTER_AUTH_URL,
       signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
     },
     sentry: { dsn: settings.SENTRY_DSN, release: `run-my-day@${rootPackage.version}` },
