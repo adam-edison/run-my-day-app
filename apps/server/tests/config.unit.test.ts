@@ -12,6 +12,7 @@ const expectedConfig: ServerConfig = {
   version: rootPackage.version,
   port: 3100,
   webDirectory: undefined,
+  backupDirectory: undefined,
   log: { level: 'info', format: 'json' },
   database: {
     appUser: 'run_my_day_app',
@@ -46,6 +47,20 @@ describe('with a blank web build folder', () => {
   it('does not set a web build folder', () => {
     const config = parseConfig({ ...REQUIRED_ENV, WEB_DIRECTORY: '' });
     expect(config.webDirectory).toBeUndefined();
+  });
+});
+
+describe('with a backup folder', () => {
+  it('reads the backup folder', () => {
+    const config = parseConfig({ ...REQUIRED_ENV, BACKUP_DIRECTORY: '/backups' });
+    expect(config.backupDirectory).toBe('/backups');
+  });
+});
+
+describe('with a blank backup folder', () => {
+  it('does not set a backup folder', () => {
+    const config = parseConfig({ ...REQUIRED_ENV, BACKUP_DIRECTORY: '' });
+    expect(config.backupDirectory).toBeUndefined();
   });
 });
 

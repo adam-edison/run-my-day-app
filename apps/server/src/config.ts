@@ -26,6 +26,7 @@ const serverSettingsSchema = databaseServerSettingsSchema.extend({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']),
   SENTRY_DSN: z.union([z.url(), z.literal('')]).default(''),
   WEB_DIRECTORY: z.string().default(''),
+  BACKUP_DIRECTORY: z.string().default(''),
 });
 
 type ServerSettings = z.infer<typeof serverSettingsSchema>;
@@ -63,6 +64,7 @@ export interface ServerConfig {
   version: string;
   port: number;
   webDirectory: string | undefined;
+  backupDirectory: string | undefined;
   log: LogConfig;
   database: DatabaseConfig;
   authentication: AuthenticationConfig;
@@ -80,6 +82,7 @@ function toServerConfig(settings: ServerSettings): ServerConfig {
     version: rootPackage.version,
     port: settings.PORT,
     webDirectory: toWebDirectory(settings.WEB_DIRECTORY),
+    backupDirectory: toBackupDirectory(settings.BACKUP_DIRECTORY),
     log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
     database: toDatabaseConfig(settings),
     authentication: {
@@ -118,5 +121,13 @@ function toWebDirectory(webDirectory: string): string | undefined {
   }
 
   return resolve(SERVER_DIRECTORY, webDirectory);
+}
+
+function toBackupDirectory(backupDirectory: string): string | undefined {
+  if (backupDirectory === '') {
+    return undefined;
+  }
+
+  return backupDirectory;
 }
 /* eslint-enable local/no-empty-returns */

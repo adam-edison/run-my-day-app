@@ -34,6 +34,16 @@ export default defineConfig({
           testTimeout: 5000,
         },
       },
+      {
+        test: {
+          name: 'self-hosting',
+          globals: true,
+          environment: 'node',
+          include: ['self-hosting/tests/**/*.manual.test.ts'],
+          testTimeout: 180_000,
+          hookTimeout: 600_000,
+        },
+      },
     ],
   },
 });

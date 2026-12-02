@@ -1,12 +1,12 @@
 # Settings
 
-A self-hosted Run My Day server reads its settings from a file called `.env` in the repository folder. Create the `.env` file by copying the example file:
+A self-hosted Run My Day server reads its settings from a file called `.env` in the repository folder. The install script creates the `.env` file and fills in every value. [self-hosting.md](self-hosting.md) explains the install script.
+
+To fill in the values yourself, copy the example file and open `.env` in a text editor:
 
 ```sh
 cp .env.example .env
 ```
-
-Then open `.env` in a text editor and fill in each value as described below.
 
 The server checks every value when it starts. When a value is missing or has the wrong form, the server does not start. Instead, the server prints the name of each setting that has a problem.
 
@@ -50,11 +50,47 @@ Symbols can break a setting. For example, Docker Compose treats `$` as the start
 
 Save a copy of each password and the secret in a password manager. If the `.env` file is deleted or damaged, create a new `.env` file from the example file. Then paste the saved values back in.
 
+## Version
+
+### RUN_MY_DAY_IMAGE
+
+The name of the server image that Docker runs.
+
+- Example: `run-my-day-server`, when you built the image on your computer.
+
+### RUN_MY_DAY_VERSION
+
+The version of the server image that Docker runs.
+
+- Example: `0.1.0`.
+- The update script changes this value.
+
+### RUN_MY_DAY_USER_ID and RUN_MY_DAY_GROUP_ID
+
+The numbers of the computer user and group that own the backup files.
+
+- Find your user number with `id -u` and your group number with `id -g`.
+
+## Backups
+
+### BACKUP_FOLDER
+
+The full path of the folder on your computer that stores the backups.
+
+- Example: `/Volumes/Backups/run-my-day`.
+
+### BACKUP_PUBLIC_KEY
+
+The public key that encrypts each backup. Only the matching private key can open a backup.
+
+- The install script creates both keys.
+- Never put the private key in the `.env` file.
+
 ## Server
 
 ### PORT
 
-The port number that the server listens on.
+The port number on your computer where you open Run My Day.
 
 - Example: `3000`.
 - On macOS, do not use port 5000 or port 7000. The AirPlay Receiver in macOS already listens on both ports.
@@ -76,17 +112,9 @@ The server stores its data in a PostgreSQL database. The database has three role
 - The app role is the role that the server signs in as. When the server reads or changes data, the database returns only the rows that belong to the signed-in Run My Day user.
 - The auth role is the role that the sign-in code signs in as. The auth role can read and change only the tables that store accounts and sign-in sessions.
 
-### DATABASE_HOST
+PostgreSQL runs in Docker, next to the server. Other devices and other programs on your computer cannot reach the database.
 
-The name or address of the computer that runs PostgreSQL.
-
-- Example: `localhost`, when PostgreSQL runs on the same computer as the server.
-
-### DATABASE_PORT
-
-The port number that PostgreSQL listens on.
-
-- Example: `5432`. PostgreSQL listens on port 5432 unless someone changes it.
+PostgreSQL saves the database name, the user names, and the passwords when the server starts for the first time. Changing these settings in `.env` later does not change them in the database.
 
 ### DATABASE_NAME
 
@@ -175,10 +203,3 @@ The address of a Sentry project. Sentry is a service that collects errors from t
 
 - Example: `https://abc123@o123456.ingest.sentry.io/1234567`.
 - When the value is empty, the server sends nothing to Sentry.
-
-### WEB_DIRECTORY
-
-The folder that has the exported web app. The path starts from the `apps/server` folder.
-
-- Example: `../app/dist`.
-- When the value is empty, the server answers only API requests and serves no web pages.

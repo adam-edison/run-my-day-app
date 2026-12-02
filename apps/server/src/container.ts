@@ -19,6 +19,7 @@ import type {
 } from './authentication/authentication.domain';
 import { BetterAuthClient } from './authentication/better-auth.client';
 import { SignedInUserMiddleware } from './authentication/signed-in-user.middleware';
+import { BackupMonitor } from './backup/backup-monitor';
 import type { ServerConfig } from './config';
 import { AuthDatabaseClient } from './database/auth-database.client';
 import type { DatabaseClientInterface, DatabaseTransaction } from './database/database';
@@ -35,6 +36,7 @@ export interface AppServices {
   logDestination: DestinationStream | undefined;
   logger: Logger;
   loggerClient: LoggerClient;
+  backupMonitor: BackupMonitor;
   databaseClient: DatabaseClientInterface;
   authDatabaseClient: AuthDatabaseClient;
   authenticationClient: AuthenticationClientInterface;
@@ -74,6 +76,7 @@ function addAppServices(container: AppContainer, config: ServerConfig): void {
     logDestination: asValue(undefined),
     logger: asFunction(createLogger).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
+    backupMonitor: asClass(BackupMonitor).singleton(),
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),

@@ -6,9 +6,10 @@ import { createAppContainer } from './container';
 
 const config = parseConfig(process.env);
 const container = createAppContainer(config);
-const { databaseClient, loggerClient } = container.cradle;
+const { backupMonitor, databaseClient, loggerClient } = container.cradle;
 
 await databaseClient.checkAppRole();
+backupMonitor.start();
 
 const app = createApp(container);
 

@@ -40,12 +40,12 @@ Run the iPhone tests on a simulator. Docker must be running, and Maestro and Xco
 npm run test:ios
 ```
 
-## Self-hosting settings
-
-Copy the example settings file to `.env` in the repository folder:
+Run the self-hosting tests. Docker must be running. The tests build the server image, then install, update, and restore a server in a separate folder:
 
 ```sh
-cp .env.example .env
+npm run test:self-hosting
 ```
 
-Then fill in each value. [docs/settings.md](docs/settings.md) explains each setting and how to create each password and secret.
+## Self-hosting
+
+[docs/self-hosting.md](docs/self-hosting.md) explains how to install, update, back up, and restore your own server. [docs/settings.md](docs/settings.md) explains each setting.

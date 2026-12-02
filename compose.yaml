@@ -1,0 +1,87 @@
+name: ${COMPOSE_PROJECT_NAME:-run-my-day}
+
+x-server-image: &server-image
+  image: ${RUN_MY_DAY_IMAGE:-ghcr.io/adam-edison/run-my-day-server}:${RUN_MY_DAY_VERSION:?RUN_MY_DAY_VERSION is not set}
+  user: '${RUN_MY_DAY_USER_ID:-1000}:${RUN_MY_DAY_GROUP_ID:-1000}'
+  env_file: .env
+  environment: &server-environment
+    DATABASE_HOST: postgres
+    DATABASE_PORT: '5432'
+    BACKUP_DIRECTORY: /backups
+    WEB_DIRECTORY: ../app/dist
+  volumes:
+    - ${BACKUP_FOLDER:?BACKUP_FOLDER is not set}:/backups
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DATABASE_OWNER_USER:?DATABASE_OWNER_USER is not set}
+      POSTGRES_PASSWORD: ${DATABASE_OWNER_PASSWORD:?DATABASE_OWNER_PASSWORD is not set}
+      POSTGRES_DB: ${DATABASE_NAME:?DATABASE_NAME is not set}
+      DATABASE_APP_USER: ${DATABASE_APP_USER:?DATABASE_APP_USER is not set}
+      DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?DATABASE_APP_PASSWORD is not set}
+      DATABASE_AUTH_USER: ${DATABASE_AUTH_USER:?DATABASE_AUTH_USER is not set}
+      DATABASE_AUTH_PASSWORD: ${DATABASE_AUTH_PASSWORD:?DATABASE_AUTH_PASSWORD is not set}
+    volumes:
+      - data:/var/lib/postgresql
+      - ./docker/database/init:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-h',
+          'localhost',
+          '-U',
+          '${DATABASE_OWNER_USER}',
+          '-d',
+          '${DATABASE_NAME}',
+        ]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *server-image
+    command: ['tsx', 'bin/migrate.ts']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    <<: *server-image
+    environment:
+      <<: *server-environment
+      PORT: '3000'
+    ports:
+      - '127.0.0.1:${PORT:?PORT is not set}:3000'
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://localhost:3000/api/health']
+      interval: 3s
+      retries: 20
+
+  backup:
+    <<: *server-image
+    command: ['tsx', 'bin/back-up-hourly.ts']
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  restore:
+    <<: *server-image
+    command: ['tsx', 'bin/restore.ts']
+    profiles: ['restore']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  data:
