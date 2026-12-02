@@ -124,4 +124,4 @@ Client state changes only in response to events. Components only display state.
   - XState actors change state only on events, and components only display state (DR-0005).
 - Checked by:
   - ESLint Boundaries rejects XState imports outside the core package (DR-0042).
-  - Display tests check the events each component sends (DR-0007).
+  - Component tests check the events each component sends (DR-0007).

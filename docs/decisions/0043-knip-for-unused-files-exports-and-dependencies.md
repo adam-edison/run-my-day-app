@@ -7,7 +7,7 @@
 
 The repository is a monorepo with an Expo client, a shared core package, and an Express server.
 
-Vitest tests the core package and the server. Jest tests the display.
+Vitest tests the core package and the server. Jest tests the components.
 
 Knip finds unused dependencies, exports, and files. Knip has over 200 plugins. The list includes ESLint, Jest, and Vitest. Knip also has an Expo plugin.
 

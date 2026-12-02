@@ -1,19 +1,19 @@
-# DR-0007: Jest and React Native Testing Library for Display Tests
+# DR-0007: Jest and React Native Testing Library for Component Tests
 
 **Status:** Accepted  
 **Date:** 2026-11-27
 
 ## Context
 
-Components only display state. Display tests check that each component shows the right content for a given state and sends the right event when it is used. The components are React Native components, which Expo renders on Android, iOS, and web. Expo documents only Jest with jest-expo for testing them.
+Components only display state. Component tests check that each component shows the right content for a given state and sends the right event when it is used. The components are React Native components, which Expo renders on Android, iOS, and web. Expo documents only Jest with jest-expo for testing them.
 
 ## Decision
 
-Display tests run in Jest with the default jest-expo preset. Components are rendered and queried with React Native Testing Library. Each shared component is tested once. Each test renders a component from a fixed state and checks what a user sees or does: text, roles, and the events sent on a press.
+Component tests run in Jest with the default jest-expo preset. Components are rendered and queried with React Native Testing Library. Each shared component is tested once. Each test renders a component from a fixed state and checks what a user sees or does: text, roles, and the events sent on a press.
 
-Display tests run on every commit, with the unit tests.
+Component tests run on every commit, with the unit tests.
 
-Example: a display test renders a task component from a fixed state and checks that the task's title text shows. The test then presses the component and checks the event it sends.
+Example: a component test renders a task component from a fixed state and checks that the task's title text shows. The test then presses the component and checks the event it sends.
 
 ## Alternatives Considered
 
@@ -30,13 +30,13 @@ React Testing Library, rejected:
 
 - jest-expo mocks the native part of the Expo SDK and handles most of the setup, and Expo officially supports it.
 - Components are queried the way a user finds them, by text and role.
-- Components only display state, so display tests need no client state actors.
+- Components only display state, so component tests need no client state actors.
 - A shared component's code is the same on every platform, so one test per shared component is enough.
 
 ## Consequences
 
 - Two test runners are maintained: Vitest and Jest.
-- Code for one platform is not covered by display tests. Maestro covers it on Android and iOS, and Playwright covers it on the web.
+- Code for one platform is not covered by component tests. Maestro covers it on Android and iOS, and Playwright covers it on the web.
 
 ## Assumptions
 

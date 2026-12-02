@@ -8,13 +8,13 @@
   "scripts": {
     "build:web": "expo export --platform web && tsx bin/build-service-worker.ts",
     "android": "adb reverse tcp:$PORT tcp:$PORT && expo run:android --port $METRO_PORT",
-    "test:display": "jest",
+    "test:component": "jest",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "<rootDir>/tests/**/*.display.test.tsx"
+      "<rootDir>/tests/**/*.component.test.tsx"
     ],
     "testTimeout": 1000
   },
