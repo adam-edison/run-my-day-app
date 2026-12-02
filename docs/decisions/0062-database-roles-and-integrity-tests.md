@@ -28,13 +28,16 @@ Roles:
 - The owner role owns every table. The migration service and the dump job connect as the owner role.
 - Row-level security is not forced, so the owner role reads every row.
 - The app role does not own any table and has no `BYPASSRLS` attribute. The server connects as the app role.
-- The environment file has two connection strings: one for the server, and one for the migration service and the dump job.
+- The auth role has the `BYPASSRLS` attribute and owns no table. Better Auth connects as the auth role. The auth role has privileges only on Better Auth's tables: `user`, `session`, `account`, and `verification`.
+- Every table, Better Auth's tables included, has row-level security.
+- The environment file has three connection strings: one for the server, one for Better Auth, and one for the migration service and the dump job.
 - At startup, the server checks that its database user is the app role. When it is not, the server refuses to start.
 
 Tests, in the server's boundary test job:
 
 - A test reads `pg_class` and fails when a table with a user ID column does not have `relrowsecurity` on.
 - A test fails when the app role owns a table or has `BYPASSRLS`.
+- A test fails when the auth role has a privilege on any table other than Better Auth's tables.
 - A test for each user-owned table signs in as user A and checks that user B's rows cannot be read, changed, or deleted.
 
 Example: the pull request that adds `habits` without row security fails the `pg_class` test, which names `habits`. In another case, the server's environment file has the owner's connection string. The server stops at startup with an error that names the expected role.
@@ -45,6 +48,11 @@ Forcing row-level security, with `BYPASSRLS` roles for migrations and dumps, rej
 
 - Migrations and dumps would need a role with `BYPASSRLS`, because a forced owner sees only the rows its policies allow.
 - The startup check covers the same mistake: a server connected as the owner.
+
+No row-level security on Better Auth's tables, read by the app role, rejected:
+
+- Every other table has row-level security. Four tables would be exceptions in the integrity test.
+- Better Auth reads its tables before a user is signed in, so a policy filtered by the request's user returns no rows. A separate role keeps row-level security on every table.
 
 pgTAP tests, rejected:
 
@@ -60,15 +68,23 @@ pgTAP tests, rejected:
 
 ## Consequences
 
-- The environment file has two database connection strings.
+- The environment file has three database connection strings.
+- Anyone with the auth role's connection string can read every user's sign-in data.
 - Each new user-owned table needs a cross-user test.
 - Anyone with the owner's connection string can read every row.
 
 ## Assumptions
 
-None.
+- Better Auth's Drizzle adapter accepts its own database connection, separate from the server's connection. Not checked in official sources as of 2026-12-01.
+- Supabase keeps its auth tables in a separate schema, read by a privileged role of its auth server. Not checked in official sources as of 2026-12-01.
 
 ## Sources
+
+### [Supabase Realtime + RLS support (better-auth issue #1839)](https://github.com/better-auth/better-auth/issues/1839)
+
+Retrieved 2026-12-01.
+
+- Better Auth has no documented support for row-level security on its tables. The issue was closed as not planned. Read from a search summary, not word for word.
 
 ### [Row Security Policies | PostgreSQL](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
 
