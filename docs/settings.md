@@ -1,81 +1,94 @@
 # Settings
 
-A self-hosted Run My Day server reads its settings from the `.env` file in the repository folder. Create the file from the example:
+A self-hosted Run My Day server reads its settings from a file called `.env` in the repository folder. Create the `.env` file by copying the example file:
 
 ```sh
 cp .env.example .env
 ```
 
-Then fill in each value as described below. The server checks every value when it starts. When a value is missing or wrong, the server stops and lists the setting.
+Then open `.env` in a text editor and fill in each value as described below.
 
-Keep `.env` private. The file has the database passwords and the secret that signs sign-in cookies. Git ignores the file, so the file is never committed.
+The server checks every value when it starts. When a value is missing or has the wrong form, the server does not start. Instead, the server prints the name of each setting that has a problem.
+
+Keep the `.env` file private. The file has the database passwords and the secret that protects sign-in. The repository's `.gitignore` file lists `.env`, so Git never adds the `.env` file to a commit.
 
 ## Create the passwords and the secret
 
-Each password and the secret is a long random value. Create each value with `openssl`, which comes with macOS and most Linux systems.
+Each password and the secret is a long random value. Create each value with the `openssl` command. The `openssl` command comes with macOS and with most Linux systems.
 
-Create a password:
+To create a password, run this command:
 
 ```sh
 openssl rand -hex 32
 ```
 
-Create the secret:
+To create the secret, run this command:
 
 ```sh
 openssl rand -base64 32
 ```
 
-Run the command once for each value, and paste each output after the `=` sign of its setting. Never reuse a value for two settings.
+Each command prints a new random value every time it runs. Run the command once for each password and once for the secret. Paste each printed value after the `=` sign of its setting. Do not paste the same value into two settings.
 
-Never reuse a password or the secret on a second server, such as a test copy next to the main copy. Create new values for each server. With separate values, a leaked password from one server does not open the other.
+### Use new values on every server
 
-Use different database user names on each server too, such as `run_my_day_test_app` on the test copy and `run_my_day_app` on the main copy. With separate user names, a test copy pointed at the main copy's database by mistake fails to sign in.
+You might run a second Run My Day server, such as a test copy next to your main copy. Create new passwords and a new secret for the second server. Do not copy the values from the first server.
 
-A password manager such as 1Password can create the values too. Turn symbols off, and set the length to 32 characters or more. A symbol can break a setting. For example, Docker Compose reads `$` as the start of a variable name, so a password with `$` reaches the server changed.
+When each server has its own passwords, someone who learns a password from one server cannot use that password to sign in to the other server's database.
 
-Save a copy of each password and the secret in a password manager. With the copies, a lost or damaged `.env` file can be rebuilt.
+Give each server its own database user names too. For example, use `run_my_day_test_app` on the test copy and `run_my_day_app` on the main copy. Suppose the test copy's settings point at the main copy's database by mistake. The test copy then fails to sign in, because the main copy's database has no user called `run_my_day_test_app`.
+
+### Create the values with a password manager
+
+A password manager such as 1Password can also create the passwords and the secret. In the password manager's generator, turn symbols off, and set the length to 32 characters or more.
+
+Symbols can break a setting. For example, Docker Compose treats `$` as the start of a variable name. Docker Compose replaces `$` and the letters after it with the value of that variable. The server then receives a different password from the one in the file, and the server cannot sign in to the database.
+
+### Save a copy of each value
+
+Save a copy of each password and the secret in a password manager. If the `.env` file is deleted or damaged, create a new `.env` file from the example file. Then paste the saved values back in.
 
 ## Server
 
 ### PORT
 
-The port that the server listens on.
+The port number that the server listens on.
 
 - Example: `3000`.
-- On macOS, do not use port 5000 or 7000. AirPlay Receiver listens on both ports.
+- On macOS, do not use port 5000 or port 7000. The AirPlay Receiver in macOS already listens on both ports.
 
 ### BETTER_AUTH_URL
 
-The address where you open Run My Day in the browser.
+The web address where you open Run My Day in the browser.
 
-- Example on the server's own computer: `http://localhost:3000`. The port must match `PORT`.
-- Example with Tailscale: `https://my-mac.my-tailnet.ts.net`.
-- The server accepts sign-in only from this address. Google sign-in also returns to this address.
+- Example when the browser runs on the server's own computer: `http://localhost:3000`. The port number in the address must be the same as `PORT`.
+- Example when you reach the server through Tailscale: `https://my-mac.my-tailnet.ts.net`.
+- The server accepts sign-in requests only from pages at this address.
+- After a Google sign-in, Google sends the browser back to this address.
 
 ## Database
 
-The server stores its data in PostgreSQL. The database uses three roles. Each role has its own user name and password:
+The server stores its data in a PostgreSQL database. The database has three roles. A role is a database user with its own user name, its own password, and its own permissions.
 
-- The owner role owns every table. Database migrations and backups sign in as the owner.
-- The app role is the role that the server signs in as. The app role sees only the signed-in user's rows.
-- The auth role is the role that sign-in uses. The auth role can read and write only the sign-in tables.
+- The owner role owns every table in the database. Database migrations and backups sign in to the database as the owner role.
+- The app role is the role that the server signs in as. When the server reads or changes data, the database returns only the rows that belong to the signed-in Run My Day user.
+- The auth role is the role that the sign-in code signs in as. The auth role can read and change only the tables that store accounts and sign-in sessions.
 
 ### DATABASE_HOST
 
-The computer that runs PostgreSQL.
+The name or address of the computer that runs PostgreSQL.
 
 - Example: `localhost`, when PostgreSQL runs on the same computer as the server.
 
 ### DATABASE_PORT
 
-The port that PostgreSQL listens on.
+The port number that PostgreSQL listens on.
 
-- Example: `5432`, PostgreSQL's standard port.
+- Example: `5432`. PostgreSQL listens on port 5432 unless someone changes it.
 
 ### DATABASE_NAME
 
-The name of the database.
+The name of the database that stores Run My Day's data.
 
 - Example: `run_my_day`.
 
@@ -96,8 +109,8 @@ The password of the owner role.
 The user name of the app role.
 
 - Example: `run_my_day_app`.
-- Use a different user name from the owner and the auth role.
-- The server refuses to start when the app role is a superuser or can bypass row-level security.
+- Use a user name that is different from the owner role's user name and the auth role's user name.
+- The server refuses to start when the app role is a PostgreSQL superuser. The server also refuses to start when the app role has permission to read every user's rows.
 
 ### DATABASE_APP_PASSWORD
 
@@ -121,48 +134,49 @@ The password of the auth role.
 
 ### BETTER_AUTH_SECRET
 
-The secret that signs the sign-in cookies.
+The secret that the server uses to sign the sign-in cookies. A browser stores a sign-in cookie after the user signs in. The signature lets the server detect a cookie that someone has changed or made up.
 
 - Create the secret with `openssl rand -base64 32`.
-- The secret has at least 32 characters.
+- The secret must have at least 32 characters.
 
 ### AUTHENTICATION_SIGN_UPS_PER_HOUR
 
-The number of new accounts that one address can create in an hour.
+The highest number of new accounts that one network address can create in one hour.
 
 - Example: `10`.
-- After the limit, a new sign-up gets a "too many requests" response until the hour ends.
+- Suppose one network address has already created that many accounts within the hour. The server then refuses each further sign-up from that address with a "too many requests" response until the hour has passed.
 
 ## Logs
 
 ### LOG_FORMAT
 
-The format of the server's log lines.
+The format of the lines that the server writes to its log.
 
-- `json`: one JSON object per line, for log tools.
-- `pretty`: formatted lines, for reading in a terminal.
+- `json`: the server writes each log line as one JSON object. Log tools read this format.
+- `pretty`: the server writes each log line as readable text. People read this format in a terminal.
 
 ### LOG_LEVEL
 
-The lowest level of log line that the server writes.
+The least serious level of log line that the server writes.
 
-- Example: `info`.
-- From most to least detail: `trace`, `debug`, `info`, `warn`, `error`, `fatal`. `silent` writes nothing.
+- Example: `info`. With `info`, the server writes `info`, `warn`, `error`, and `fatal` lines, and it leaves out `debug` and `trace` lines.
+- The levels, from least serious to most serious: `trace`, `debug`, `info`, `warn`, `error`, `fatal`.
+- With `silent`, the server writes no log lines.
 
 ## Optional settings
 
-Leave an optional setting empty to turn its feature off.
+The server starts without these settings. You may leave each value empty.
 
 ### SENTRY_DSN
 
-The address of a Sentry project that receives the server's errors.
+The address of a Sentry project. Sentry is a service that collects errors from the server.
 
 - Example: `https://abc123@o123456.ingest.sentry.io/1234567`.
-- When the setting is empty, the server sends nothing to Sentry.
+- When the value is empty, the server sends nothing to Sentry.
 
 ### WEB_DIRECTORY
 
-The folder with the exported web app, relative to `apps/server`.
+The folder that has the exported web app. The path starts from the `apps/server` folder.
 
 - Example: `../app/dist`.
-- When the setting is empty, the server serves only the API.
+- When the value is empty, the server answers only API requests and serves no web pages.
