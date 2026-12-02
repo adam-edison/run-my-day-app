@@ -42,7 +42,7 @@ OpenSpec changes:
 
 Walking skeleton:
 
-- The walking skeleton is one small OpenSpec change.
+- The walking skeleton is one OpenSpec change.
 - The walking skeleton's task list has many small groups.
 
 Changes without an OpenSpec change:
