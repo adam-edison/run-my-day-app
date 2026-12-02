@@ -29,17 +29,18 @@ Example: a new worktree is created for a feature branch. Dependencies are instal
 
 - Husky 9 runs the git hooks.
 - lint-staged 17 runs Prettier, the type-aware ESLint, and the related unit and component tests on staged files before each commit.
-- The full type check, the full ESLint run, and every unit, component, API, and boundary test run before each push and in CI.
+- The full type check runs before each commit that changes code files, and in CI. It takes about 4 seconds on the developer's Mac.
+- The full ESLint run and every unit, component, API, and boundary test run before each push and in CI.
 - commitlint 21 checks each commit message.
 - Every worktree installs packages, including a worktree with only docs changes. The hooks run in every worktree.
 
-Example: a developer changes one line in the routine service and commits. lint-staged runs Prettier and ESLint on that file and the unit tests that import it. commitlint then checks the commit message. Before the push, the full type check and every unit, component, API, and boundary test run.
+Example: a developer changes one line in the routine service and commits. lint-staged runs Prettier and ESLint on that file, the full type check, and the unit tests that import it. commitlint then checks the commit message. Before the push, every unit, component, API, and boundary test run.
 
 ## Alternatives Considered
 
-The full type check and every unit test before each commit, as kivaro does, rejected:
+Every unit test before each commit, as kivaro does, rejected:
 
-- Kivaro's pre-commit hook runs 7 type-check passes and all 203 unit test files on every commit, whatever changed. The unit tests alone take 10.5 to 12.4 seconds.
+- Kivaro's pre-commit hook runs all 203 unit test files on every commit, whatever changed. The unit tests alone take 10.5 to 12.4 seconds.
 
 lefthook, rejected:
 

@@ -36,12 +36,11 @@ Pull request checks:
 - The boundary test job runs only when the pull request changes database code or the boundary tests themselves. Otherwise the job is skipped at the job level, and the required check passes.
 - The other Vitest unit tests run on every pull request that changes code.
 - actionlint and zizmor check the workflow files.
-- commitlint checks every commit in the pull request.
 - Betterleaks scans for secrets, at a pinned version.
 
 Required status checks on `main`:
 
-- lint, type check, Prettier, Knip, Vitest, Jest, actionlint, zizmor, commitlint, and Betterleaks.
+- lint, type check, Prettier, Knip, Vitest, Jest, actionlint, zizmor, and Betterleaks.
 - Each job has a unique name across all workflows.
 
 Scheduled and release checks:
@@ -67,7 +66,6 @@ Everything on each pull request, rejected:
 - A skipped required check counts as passing.
 - A workflow skipped by path or branch filters leaves its required checks pending and blocks the merge.
 - Maestro iOS tests need a macOS runner because the iOS Simulator runs only on macOS with Xcode.
-- commitlint documents a GitHub Actions job that checks all commits in a pull request.
 - GitHub advises unique job names for required checks.
 
 ## Consequences
@@ -165,14 +163,6 @@ Retrieved 2026-11-27.
 - actionlint checks workflow files statically.
 
   > is a static checker for GitHub Actions workflow files.
-
-### [Guide: CI Setup (commitlint)](https://commitlint.js.org/guides/ci-setup.html)
-
-Retrieved 2026-11-27.
-
-- commitlint documents a GitHub Actions job for all commits in a pull request.
-
-  > An example of how a GitHub Actions workflow could validate the last commit message or all commit messages inside a Pull Request: …
 
 ### [Betterleaks](https://github.com/betterleaks/betterleaks)
 
