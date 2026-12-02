@@ -13,7 +13,6 @@ Better Auth facts:
 
 - On phones, the Expo plugin stores the session data and cookies in expo-secure-store.
 - The Expo client adds the cookie to auth requests itself.
-- Custom requests must read the session cookie from SecureStore and add it to the request headers. This applies to oRPC calls and the SSE stream on phones.
 - On phones, the session is cached in SecureStore. The app can read the cached session without a network request.
 - Sessions expire after 7 days by default.
 - Use of the session moves the expiry 7 days forward.
@@ -43,18 +42,15 @@ Google Calendar:
 
 Server address:
 
-- The `BETTER_AUTH_URL` setting is the address where users reach the server. Better Auth builds the Google sign-in return address from this setting.
-- Better Auth accepts sign-in and sign-up requests only from this origin.
-- In dev, the setting is built from the worktree port, such as `http://localhost:3200` in worktree 2.
-- In the daily copy and the hosted version, the setting is stored in Doppler, such as `https://<machine>.<tailnet>.ts.net`.
-- Better Auth's origin check is on in every environment, including tests.
+- One explicit setting stores the address where users reach the server.
+- Better Auth builds the Google sign-in return address from the server address.
+- Better Auth accepts sign-in and sign-up requests only from the origin of the server address.
 
-Example: a page on `https://attacker.example` sends a sign-up request to the server. Better Auth answers 403, because the origin is not the `BETTER_AUTH_URL` origin.
+Example: a page on `https://attacker.example` sends a sign-up request to the server. The server refuses the request, because the page's origin is not the server address.
 
 Sessions:
 
 - Phones use Better Auth's Expo plugin with expo-secure-store.
-- oRPC calls and the SSE stream on phones add the session cookie from SecureStore to the request headers.
 - The web build uses same-site cookies.
 - The session lifetime is 365 days. Each use of a session after Better Auth's update age, 1 day by default, moves its expiry to 365 days from that use.
 - A session ends when the user signs out, or after 365 days without use.
@@ -104,7 +100,7 @@ Magic links, rejected:
 
 - A separate calendar step after sign-in leaves room to add Outlook and iCloud calendars later. Not found in official sources as of 2026-11-28.
 - Better Auth supports passkey setup on Expo native apps. Not found in official sources as of 2026-11-28.
-- When `BETTER_AUTH_URL` is the Tailscale address, sign-in from `http://localhost` on the server's own computer is refused. Not checked as of 2026-12-02.
+- When the server address is the Tailscale address, sign-in from `http://localhost` on the server's own computer is refused. Not checked as of 2026-12-02.
 
 ## Sources
 
@@ -143,10 +139,6 @@ Retrieved 2026-11-27.
 - The Expo client adds cookies to auth requests itself.
 
   > stores cookies securely and automatically adds them to the headers of your auth requests.
-
-- Custom requests must add the cookie by hand.
-
-  > retrieve the session cookie from `SecureStore` and manually add it to your request headers.
 
 - The session is cached on the device.
 

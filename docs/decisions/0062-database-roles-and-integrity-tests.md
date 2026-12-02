@@ -9,13 +9,12 @@ The database integrity principle states that the database enforces data integrit
 
 PostgreSQL facts:
 
-- Table owners normally bypass row security. An owner becomes subject to row security with `ALTER TABLE ... FORCE ROW LEVEL SECURITY`.
-- Superusers and roles with the `BYPASSRLS` attribute always bypass row security.
+- Table owners normally bypass row security. An owner becomes subject to row security when row security is forced on the table.
+- Superusers and roles with the attribute to bypass row security always bypass row security.
 - Enabling row security and adding policies is the privilege of the table owner only.
-- The `pg_class` catalog has `relrowsecurity`, true when a table has row security enabled, and `relforcerowsecurity`, true when row security also applies to the owner.
-- By default, `pg_dump` sets `row_security` to off so that every row is dumped. If its user cannot bypass row security, `pg_dump` throws an error.
+- By default, pg_dump turns row security off so that every row is dumped. When the pg_dump user cannot bypass row security, pg_dump fails.
 
-Migrations (DR-0054) change table structure and fill data for every user. Dumps (DR-0027) read every user's rows. The server's boundary tests run in Vitest against a PostgreSQL service container (DR-0030).
+Migrations (DR-0054) change table structure and fill data for every user. Dumps (DR-0027) read every user's rows. The server's boundary tests run in Vitest against PostgreSQL in CI (DR-0030).
 
 Supabase's docs encourage automated database tests, written with pgTAP.
 
@@ -27,32 +26,31 @@ Roles:
 
 - The owner role owns every table. The migration service and the dump job connect as the owner role.
 - Row-level security is not forced, so the owner role reads every row.
-- The app role does not own any table and has no `BYPASSRLS` attribute. The server connects as the app role.
-- The auth role has the `BYPASSRLS` attribute and owns no table. Better Auth connects as the auth role. The auth role has privileges only on Better Auth's tables: `user`, `session`, `account`, and `verification`.
+- The app role does not own any table and cannot bypass row-level security. The server connects as the app role.
+- The auth role bypasses row-level security and owns no table. Better Auth connects as the auth role. The auth role has privileges only on Better Auth's four tables.
 - Every table, Better Auth's tables included, has row-level security.
-- The environment file has three connection strings: one for the server, one for Better Auth, and one for the migration service and the dump job.
-- At startup, the server checks that its database user is the app role. When it is not, the server refuses to start.
-- At startup, the server also refuses to start when its database user is a superuser or has `BYPASSRLS`.
+- At startup, the server checks that its database user is the app role. When the database user is a different role, the server refuses to start.
+- At startup, the server also refuses to start when its database user is a superuser or can bypass row-level security.
 
 Tests, in the server's boundary test job:
 
-- A test reads `pg_class` and fails when a table with a user ID column does not have `relrowsecurity` on.
-- A test fails when the app role owns a table or has `BYPASSRLS`.
+- A test fails when a table with a user ID column does not have row-level security enabled.
+- A test fails when the app role owns a table or can bypass row-level security.
 - A test fails when the auth role has a privilege on any table other than Better Auth's tables.
 - A test for each user-owned table signs in as user A and checks that user B's rows cannot be read, changed, or deleted.
 
-Example: the pull request that adds `habits` without row security fails the `pg_class` test, which names `habits`. In another case, the server's environment file has the owner's connection string. The server stops at startup with an error that names the expected role.
+Example: the pull request that adds `habits` without row security fails the row-level security test, and the failure shows `habits`. In another case, the server is set up to connect as the owner role. The server stops at startup with an error that shows the expected role.
 
 ## Alternatives Considered
 
-Forcing row-level security, with `BYPASSRLS` roles for migrations and dumps, rejected:
+Forcing row-level security, with roles that bypass row-level security for migrations and dumps, rejected:
 
-- Migrations and dumps would need a role with `BYPASSRLS`, because a forced owner sees only the rows its policies allow.
+- Migrations and dumps would need a role that bypasses row-level security, because a forced owner sees only the rows that the policies allow.
 - The startup check covers the same mistake: a server connected as the owner.
 
 No row-level security on Better Auth's tables, read by the app role, rejected:
 
-- Every other table has row-level security. Four tables would be exceptions in the integrity test.
+- Every other table has row-level security. Better Auth's four tables would be exceptions in the integrity test.
 - Better Auth reads its tables before a user is signed in, so a policy filtered by the request's user returns no rows. A separate role keeps row-level security on every table.
 
 pgTAP tests, rejected:
@@ -65,7 +63,7 @@ pgTAP tests, rejected:
 - PostgreSQL applies the policies to the app role on every query.
 - The owner role changes table structure, creates policies, and dumps every row.
 - The tests catch a table without row security, an app role that skips the policies, and a policy that lets one user reach another user's rows.
-- The startup check catches a server connected with the wrong connection string.
+- The startup check catches a server connected as the wrong role.
 
 ## Consequences
 
@@ -99,21 +97,13 @@ Retrieved 2026-11-30.
 
   > a table owner can choose to be subject to row security with ALTER TABLE ... FORCE ROW LEVEL SECURITY.
 
-- `BYPASSRLS` roles always bypass row security.
+- Superusers and roles with the attribute to bypass row security always bypass row security.
 
   > Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.
 
 - Only the owner enables row security and adds policies.
 
   > Enabling and disabling row security, as well as adding policies to a table, is always the privilege of the table owner only.
-
-### [pg_class | PostgreSQL](https://www.postgresql.org/docs/current/catalog-pg-class.html)
-
-Retrieved 2026-11-30.
-
-- `relrowsecurity` shows whether row security is enabled.
-
-  > True if table has row-level security enabled; see pg_policy catalog
 
 ### [pg_dump | PostgreSQL](https://www.postgresql.org/docs/current/app-pgdump.html)
 

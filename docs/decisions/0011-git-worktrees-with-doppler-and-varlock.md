@@ -21,9 +21,9 @@ Each worktree that runs the app locally at the same time as another has a worktr
 
 Example: two worktrees run the app at the same time. The second worktree sets its worktree number to 2 in its local overrides file. The schema then gives it its own ports and database.
 
-The schema is in the repository root. The server starts from `apps/server` and loads Varlock itself when it starts. The `varlock` section of `apps/server/package.json` points Varlock at the repository root and keeps only the settings tagged `server`. Without Doppler, as in self-hosting, the server's own Varlock load is the only Varlock check, and it still runs.
+The schema is in the repository root. The server runs its own Varlock check against that schema when the server starts. The server reads only the settings that the schema marks for the server. Without Doppler, as in self-hosting, the server's own Varlock check is the only Varlock check. The server's own check runs with or without Doppler.
 
-Example: a self-hoster starts the server with no `BETTER_AUTH_SECRET` in the settings. Varlock reads the root schema, reports the missing setting, and the server does not start.
+Example: a self-hoster starts the server without a required secret in the settings. Varlock reports the missing setting, and the server does not start.
 
 ## Alternatives Considered
 
@@ -147,22 +147,6 @@ Retrieved 2026-11-27.
   > The files are applied with a specific precedence (increasing): …
   >
   > `.env.local` - local overrides (gitignored)
-
-### [Monorepos | varlock](https://varlock.dev/guides/monorepos/)
-
-Retrieved 2026-12-02.
-
-- Varlock does not search parent folders for the schema.
-
-  > It does not walk up to a parent directory automatically.
-
-### [CLI commands | varlock](https://varlock.dev/reference/cli-commands/)
-
-Retrieved 2026-12-02.
-
-- The `varlock.loadPath` setting in a package's `package.json` names where Varlock loads from.
-
-  > Path (or array of paths) to a directory or specific env file to use as the default entry point. Defaults to the current working directory if not set.
 
 ### [Doppler Plugin | varlock](https://varlock.dev/plugins/doppler/)
 

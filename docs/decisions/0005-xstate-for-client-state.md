@@ -51,7 +51,7 @@ A later migration to XState v6 changes only the core package. The protections fo
 - Each parallel actor has tests that check that an event in one region leaves the other regions unchanged. Model-based tests generate a path through every state.
 - Stately's baseline tool records each machine's behavior under v5 as traces. Its verify tool replays the traces under v6 and reports any difference.
 - XState has no supported way to install v5 and v6 together. The core package moves from v5 to v6 in one step, and only v6 is installed afterward.
-- v6 cannot read state saved by v5. Before the migration, real v5 snapshots are saved to test fixture files. After the migration, a test converts each fixture, restores it, and checks that the day continues from where it stopped.
+- v6 cannot read state saved by v5. Tests check that real state saved under v5 converts to v6. The same tests check that the day then continues from where it stopped.
 
 ## Assumptions
 

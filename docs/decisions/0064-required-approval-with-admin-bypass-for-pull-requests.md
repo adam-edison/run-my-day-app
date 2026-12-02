@@ -28,10 +28,10 @@ Example: an agent finishes a ticket and opens a pull request from the developer'
 - The developer, the only admin, is on the ruleset's bypass list, for pull requests only.
 - Every change reaches `main` through a pull request. The developer reviews the pull request and merges it with the bypass.
 - Agents open pull requests from the developer's account, through the DR-0050 script.
-- The project's Claude Code settings deny `gh pr merge` and the `--admin` option for agents.
+- The project's Claude Code settings deny agents the command that merges a pull request and the option that uses the admin bypass.
 - The developer approves an outside contributor's pull request and merges it without the bypass.
 
-Example: an agent opens a pull request, and the required checks pass. The developer reviews it and merges it with the admin bypass. Another agent tries `gh pr merge`, and Claude Code denies the command. An outside contributor opens a pull request from a fork. The developer approves it and merges it.
+Example: an agent opens a pull request, and the required checks pass. The developer reviews it and merges it with the admin bypass. Another agent tries to merge a pull request, and Claude Code denies the command. An outside contributor opens a pull request from a fork. The developer approves it and merges it.
 
 ## Alternatives Considered
 

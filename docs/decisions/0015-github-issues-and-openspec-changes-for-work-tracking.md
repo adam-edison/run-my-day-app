@@ -34,8 +34,8 @@ OpenSpec changes:
 
 - Each feature is built through one OpenSpec change.
 - The change's proposal, design, and spec changes are reviewed before any code is written.
-- The change's `tasks.md` is the only list of work items for that feature.
-- `tasks.md` is grouped by pull request. Each group is one pull request.
+- The change's task list is the only list of work items for that feature.
+- The task list is grouped by pull request. Each group is one pull request.
 - Each apply run builds one group, then opens one pull request.
 - Each pull request links the parent issue and the group it completes.
 - The change is archived after its last pull request merges. Archiving adds its spec changes to the feature specs.
@@ -43,20 +43,20 @@ OpenSpec changes:
 Walking skeleton:
 
 - The walking skeleton is one small OpenSpec change.
-- Its `tasks.md` has many small groups.
+- The walking skeleton's task list has many small groups.
 
 Small tasks:
 
 - A small task needs no OpenSpec change.
 - A small task gets its own issue only when it needs to be tracked, such as a bug.
 
-Example: issue #25, "Routines," has the body "Domain model: docs/domain-model/routines.md". The proposal for the OpenSpec change `add-routines` starts with "Source: #25" and turns that file into requirements with scenarios. Its `tasks.md` has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, `add-routines` is archived, and the routines feature spec describes routines.
+Example: issue #25, "Routines," gives the path of the routines domain model file. The proposal of the OpenSpec change for routines lists issue #25 as its source. The proposal turns the routines domain model file into requirements with scenarios. The change's task list has 4 groups: the routines table, the routine endpoints, the routine steps in the Task run actor, and the routine screens. The pull request "Routines: 2. Routine endpoints" completes group 2. After group 4 merges, the change is archived, and the routines feature spec describes routines.
 
 ## Alternatives Considered
 
 Sub-issues for each pull request, rejected:
 
-- Each work item would be listed both in `tasks.md` and in a sub-issue.
+- Each work item would be listed both in the change's task list and in a sub-issue.
 
 OpenSpec specs without changes, rejected:
 
@@ -65,7 +65,7 @@ OpenSpec specs without changes, rejected:
 
 ## Rationale
 
-- Each work item is listed once, in `tasks.md`.
+- Each work item is listed once, in the change's task list.
 - Behavior is reviewed before code, when a wrong assumption costs least.
 - The feature specs are updated when a change is archived.
 - The walking skeleton's setup runs to thousands of lines. Many small groups keep each of its pull requests small.
@@ -109,7 +109,7 @@ Retrieved 2026-11-27.
 
 Retrieved 2026-11-27.
 
-- An OpenSpec change has a proposal, spec changes, a design, and `tasks.md`.
+- An OpenSpec change has a proposal, spec changes, a design, and a task list.
 
   > each change gets its own folder with proposal, specs, design, and tasks …
 

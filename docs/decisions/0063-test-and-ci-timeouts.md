@@ -10,10 +10,10 @@ The fast development and testing principle states that development and testing a
 Tool facts:
 
 - Vitest's default test timeout is 5,000 ms.
-- Vitest's `slowTestThreshold`, 300 ms by default, reports a test as slow. It does not fail the run.
+- Vitest reports a test as slow after 300 ms by default. The slow test report does not fail the run.
 - Vitest has no option that fails a run because a test is slow.
 - Jest's default test timeout is 5,000 ms. Jest reports a test as slow after 5 seconds.
-- GitHub Actions cancels a job that runs longer than its `timeout-minutes`. The default is 360 minutes.
+- GitHub Actions cancels a job that runs longer than its job timeout. The default job timeout is 360 minutes.
 
 Example: a unit test for the routine state machine waits on a real 3-second timer. Each run of the test suite becomes 3 seconds slower, and no check fails.
 
@@ -22,7 +22,7 @@ Example: a unit test for the routine state machine waits on a real 3-second time
 - Unit tests in Vitest and Jest have a timeout of 1,000 ms.
 - A Vitest unit test that times out is retried once. A test that fails for any other reason is not retried.
 - The server's boundary tests against PostgreSQL keep the 5,000 ms default.
-- Each job in the pull request workflow has `timeout-minutes: 10`.
+- Each job in the pull request workflow has a timeout of 10 minutes.
 - A test or job that goes over its limit fails, and the cause is fixed.
 - The limits may be tuned at implementation.
 
@@ -54,7 +54,7 @@ Reports only, rejected:
 ## Assumptions
 
 - 1,000 ms per unit test and 10 minutes per pull request job keep development fast. Not found in official sources as of 2026-11-30.
-- Jest's 5,000 ms default timeout, Jest's 5-second slow test report, and the 360-minute default of `timeout-minutes` were read from page summaries, not word for word, as of 2026-11-30.
+- Jest's 5,000 ms default timeout, Jest's 5-second slow test report, and the 360-minute default job timeout in GitHub Actions were read from page summaries, not word for word, as of 2026-11-30.
 
 ## Sources
 
@@ -78,7 +78,7 @@ Retrieved 2026-11-30.
 
 Read 2026-12-02.
 
-- The retry option can retry only failures with a matching error message.
+- Vitest can retry only the failures with a matching error message.
 
   > Condition to determine if a test should be retried based on the error. Must be a RegExp tested against the error message.
 
@@ -92,7 +92,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- `timeout-minutes` cancels a job that runs too long. The default is listed under Assumptions.
+- A job timeout cancels a job that runs too long. The default is listed under Assumptions.
 
 ### [lint-staged | GitHub](https://github.com/lint-staged/lint-staged)
 

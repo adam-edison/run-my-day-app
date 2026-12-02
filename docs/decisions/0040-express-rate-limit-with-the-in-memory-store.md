@@ -20,25 +20,25 @@ Example: a script floods the sync endpoint with outbox uploads. The server must 
 
 - The server uses express-rate-limit.
 - The limit is 120 requests per minute for each signed-in user.
-- A request with no signed-in user counts against its IP address, through express-rate-limit's `ipKeyGenerator`. The same limit applies.
+- A request with no signed-in user counts against its client address. The same limit applies.
 - The server uses the in-memory store while one server instance runs.
 - An external store is added when a second server instance is added.
 
 Client address:
 
-- The server trusts the `X-Forwarded-For` header only on a request from the same machine, such as a request from Tailscale Serve. Express's `trust proxy` setting is `loopback`.
+- The server takes the client address from a forwarded header only on a request from the same machine, such as a request from Tailscale Serve.
 - Every other request counts against the address of its own connection.
+- A client cannot fake its address to get around the limits.
 
 Better Auth limits:
 
 - Better Auth's own rate limit is on in every environment, with the in-memory store.
 - Better Auth limits sign-in to 3 tries in 10 seconds from one client address.
-- The `AUTHENTICATION_SIGN_UPS_PER_HOUR` setting limits sign-ups from one client address in an hour. The setting is required in each environment. Dev uses 1000 for device tests. Prd uses 10.
-- Before each Better Auth request, the server writes the client address into its own header, `x-run-my-day-client-address`. The new value replaces any value that the client sent. Better Auth reads only that header.
+- Sign-ups from one client address are limited per hour. Dev allows 1000 sign-ups an hour for device tests. Prd allows 10.
 
 Example: a bug in the app loops on a sync call. After 120 calls in one minute, the server answers each request with a 429 response until the minute ends.
 
-Example: a script on the internet sends sign-up requests with a new faked `X-Forwarded-For` address on each try. The server ignores the header, because the request does not come from the same machine. The 11th sign-up in the hour gets a 429 response.
+Example: a script on the internet sends sign-up requests with a new faked forwarded address on each try. The server ignores the faked address, because the request does not come from the same machine. In prd, the 11th sign-up in the hour gets a 429 response.
 
 ## Alternatives Considered
 
@@ -59,7 +59,7 @@ Rate limits at a proxy or host, rejected:
 
 - With the in-memory store, each server instance counts requests on its own.
 - A second server instance needs an external store.
-- A proxy on another machine, such as nginx in its own container, sends requests from an address outside loopback. Signed-out requests through that proxy share one count until the trusted proxy setting changes.
+- A proxy on another machine, such as nginx in its own container, sends requests from an address outside loopback. Signed-out requests through that proxy share one count until the server is set to trust that proxy.
 
 ## Assumptions
 
@@ -137,8 +137,7 @@ Retrieved 2026-12-01.
 
 Retrieved 2026-12-01.
 
-- The `loopback` preset covers `127.0.0.1/8` and `::1/128`.
-- With `trust proxy` off, the client's address is the connection's address.
+- When Express trusts no proxy, the client's address is the connection's address.
 
   > If `false`, the app is understood as directly facing the client and the client's IP address is derived from `req.socket.remoteAddress`.
 
@@ -153,7 +152,3 @@ Retrieved 2026-12-01.
 - Better Auth limits sign-in with email to 3 requests in 10 seconds.
 
   > Is limited to 3 requests within 10 seconds
-
-- Better Auth reads the client address from `X-Forwarded-For` by default.
-
-  > By default, it reads the address from the `X-Forwarded-For` header

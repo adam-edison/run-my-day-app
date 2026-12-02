@@ -25,13 +25,13 @@ Example: on a self-hosted Mac mini, a dump runs at 17:00. The disk fails at 17:4
 - Restores use `pg_restore`.
 - After each dump, the job checks that the file exists, is not empty, and that `pg_restore` can read its table of contents.
 - After the check, the job encrypts the dump with age to a public key, then deletes the unencrypted file. This applies in every hosting option.
-- Install generates the age key pair. The server stores only the public key, in the environment file.
+- Install generates the age key pair. The server stores only the public key.
 - In local hosting and self-hosting, the user saves the private key in a password manager. In the hosted version, the operator keeps the private key.
 - A restore decrypts the dump with the private key, then runs `pg_restore`.
 - The server reports an error when a dump check fails, or when no new dump exists for 2 hours in local hosting and self-hosting.
 - The restore steps, including creating the database roles first, are documented.
 
-Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore` reads its table of contents. The job encrypts it to `2026-11-30-1400.dump.age` and deletes the unencrypted file, and Dropbox copies the encrypted file to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The server reports an error.
+Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore` reads the dump's table of contents. The job encrypts the dump and deletes the unencrypted file. Dropbox copies the encrypted file to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The server reports an error.
 
 ## Alternatives Considered
 

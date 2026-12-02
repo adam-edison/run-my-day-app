@@ -11,8 +11,8 @@ The product vision states that AI agents use Run My Day from the outside, with t
 
 oRPC facts:
 
-- `OpenAPIHandler` exposes oRPC procedures as HTTP endpoints for OpenAPI clients.
-- `OpenAPIGenerator` turns a router into an OpenAPI document.
+- oRPC can expose its procedures as HTTP endpoints for OpenAPI clients.
+- oRPC can generate an OpenAPI document from a router.
 
 Better Auth's API key plugin:
 
@@ -25,9 +25,9 @@ Example: a user wants a script that lists open tasks each morning. The script ca
 
 ## Decision
 
-- The server publishes a REST API from the same oRPC procedures that the app calls, through `OpenAPIHandler`.
+- The server publishes a REST API from the same oRPC procedures that the app calls.
 - Each procedure in the REST API has a REST path and method, such as `GET /tasks`.
-- `OpenAPIGenerator` builds the OpenAPI document from the Zod schemas.
+- oRPC generates the OpenAPI document from the Zod schemas.
 - The server serves the API documentation pages from the OpenAPI document.
 - REST API clients sign in with API keys from Better Auth's API key plugin.
 - In settings, a user creates a key with a name, a permission of read or read and write, and an optional expiration time.
@@ -74,7 +74,7 @@ None.
 
 Retrieved 2026-11-30.
 
-- `OpenAPIHandler` exposes oRPC procedures as HTTP endpoints.
+- oRPC can expose its procedures as HTTP endpoints.
 
   > Use OpenAPIHandler to expose oRPC procedures as HTTP endpoints for OpenAPI Link and other OpenAPI-compliant clients.
 
@@ -82,7 +82,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- `OpenAPIGenerator` builds an OpenAPI document from a router.
+- oRPC can generate an OpenAPI document from a router.
 
   > OpenAPIGenerator turns a contract or a router into an OpenAPI document.
 

@@ -20,8 +20,6 @@ Express facts:
 
 - Express 5 passes a rejected promise in a route handler to the error handler.
 - oRPC mounts on Express as middleware through its Node HTTP adapter.
-- Express body-parsing middleware can parse a body before oRPC reads it.
-- oRPC's docs advise registering body-parsing middleware after the oRPC middleware, or only on routes that don't use oRPC.
 
 awilix facts:
 
@@ -30,13 +28,12 @@ awilix facts:
 - A singleton registration is always reused.
 - awilix's docs show one scope per request.
 
-Example: a request to tick off the "Stretch" step arrives. Middleware creates a scope and registers the user and the transaction in it. The task service resolved from that scope writes through the transaction, and row-level security limits the write to that user's rows.
+Example: a request to tick off the "Stretch" step arrives. The task service writes through that request's transaction. Row-level security limits the write to the signed-in user's rows.
 
 ## Decision
 
 - The server uses Express 5 as its HTTP framework.
 - The oRPC handler mounts as Express middleware.
-- Body-parsing middleware is registered only on routes outside oRPC.
 - awilix builds every service.
 - Config, the connection pool, and the Google client are singletons.
 - Each request gets an awilix scope. The scope has the signed-in user and the request's database transaction.
@@ -113,12 +110,6 @@ Retrieved 2026-11-28.
 - oRPC runs on Express through its Node HTTP adapter.
 
   > oRPC integrates with it through the Node HTTP Adapter.
-
-- Body parsing goes after oRPC or on other routes.
-
-  > To avoid these issues, register any body-parsing middleware **after** your oRPC middleware …
-  >
-  > or only on routes that don't use oRPC.
 
 ### [awilix | GitHub](https://github.com/jeffijoe/awilix)
 

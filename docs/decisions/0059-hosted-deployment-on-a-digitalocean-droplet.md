@@ -16,7 +16,7 @@ The hosted version is offered later, after local hosting and self-hosting (DR-00
 Reverse proxy facts:
 
 - Caddy obtains and renews certificates itself and redirects HTTP to HTTPS. Its domain's DNS records must point at the server, with ports 80 and 443 open.
-- Caddy flushes a `text/event-stream` response immediately. Caddy has no read timeout by default.
+- Caddy sends each part of an SSE response to the client immediately. Caddy has no read timeout by default.
 - Nginx buffers responses by default and closes a connection after 60 seconds without data. Certbot renews certificates as a separate scheduled task.
 - Traefik reads its routing from container labels through the Docker socket. Traefik's docs warn that an attacker who takes over Traefik might reach the host.
 

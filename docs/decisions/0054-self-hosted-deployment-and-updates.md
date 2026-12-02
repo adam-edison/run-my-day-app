@@ -13,9 +13,9 @@ The repository has one SemVer version for the app and the server (DR-0031). In l
 
 Facts about updates and migrations:
 
-- Immich updates with `docker compose pull && docker compose up -d`. Immich limits breaking changes to major versions and asks users to read the release notes first.
+- Immich updates with Docker Compose pull and up. Immich limits breaking changes to major versions and asks users to read the release notes first.
 - Watchtower, a tool for automatic container updates, was archived on December 17, 2025, and is no longer maintained.
-- Drizzle applies migrations with `drizzle-kit migrate`, or with `migrate()` from application code at runtime.
+- Drizzle applies migrations with the Drizzle Kit command-line tool, or from application code at runtime.
 - Guides advise taking a backup first, and running migrations as a separate step, once per deploy.
 - Docker Compose can start a service only after another service runs to successful completion.
 
@@ -30,20 +30,20 @@ Server image:
 
 Updates:
 
-- The environment file pins the image version, such as `v1.4.0`.
-- Self-hosters update by hand. They read the release notes, change the pinned version, and run `docker compose pull && docker compose up -d`.
+- Each self-hosted install pins the server image to one version, such as v1.4.0.
+- Self-hosters update by hand. They read the release notes, change the pinned version, and pull and start the new image with Docker Compose.
 - Breaking changes are limited to major versions.
 
 Migrations:
 
 - The Compose setup has a one-off migration service.
-- The migration service writes a `pg_dump` to the backup folder, then runs `drizzle-kit migrate`.
+- The migration service first writes a dump to the backup folder. The migration service then applies the migrations with Drizzle Kit.
 - The migration service encrypts its dump with age, as DR-0027 states for every dump.
 - When the dump fails, the migration does not run.
-- The server starts only after the migration service completes successfully, through `depends_on` with the `service_completed_successfully` condition.
+- The server starts only after the migration service completes successfully.
 - When the dump or the migration fails, the server does not start.
 
-Example: at 14:40 the self-hoster changes the pinned version to `v1.5.0` and runs `docker compose pull && docker compose up -d`. The migration service writes a dump at 14:40, adds the column, and exits. The server then starts on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
+Example: at 14:40 the self-hoster changes the pinned version to v1.5.0 and starts the update. The migration service writes a dump at 14:40, adds the column, and exits. The server then starts on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
 
 ## Alternatives Considered
 
@@ -58,7 +58,7 @@ Automatic updates with Watchtower, rejected:
 - Watchtower is archived and no longer maintained.
 - An update with breaking changes could arrive before the self-hoster reads its release notes.
 
-Running `migrate()` when the server starts, rejected:
+Running migrations from the server's code when the server starts, rejected:
 
 - Several server copies that start at once could apply the same migration at the same time.
 - Guides advise a separate step, once per deploy.
@@ -124,7 +124,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- Drizzle applies migrations with `drizzle-kit migrate`.
+- Drizzle applies migrations with the Drizzle Kit command-line tool.
 
   > and then apply them to the database with `drizzle-kit migrate` commands.
 

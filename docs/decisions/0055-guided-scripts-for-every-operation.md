@@ -17,7 +17,7 @@ Each operation has several steps, and a missed step can lose data or stop the se
 
 Google's SRE book calls this kind of work toil: manual, repetitive, and automatable. It advises working continually to reduce toil.
 
-Example: a self-hoster restores the 14:00 dump after a disk failure. Done by hand, the restore needs the roles created first, the dump decrypted with the age private key, and `pg_restore` run with the right options.
+Example: a self-hoster restores the 14:00 dump after a disk failure. Done by hand, the restore needs the roles created first, the dump decrypted with the age private key, and the restore run with the right options.
 
 ## Decision
 
@@ -28,7 +28,7 @@ Example: a self-hoster restores the 14:00 dump after a disk failure. Done by han
 - This applies to self-hosting, local hosting, the hosted version, and development.
 - A step that a script cannot do, such as creating a Google Cloud project on Google's site, is shown by the script as a numbered instruction. The script waits for the user and then checks the result.
 
-Example: the self-hoster runs the restore script after a disk failure. The script lists the dumps in the backup folder and asks which one to restore. It asks for the age private key, creates the database roles, decrypts the dump, runs `pg_restore`, and reports the number of tasks restored.
+Example: the self-hoster runs the restore script after a disk failure. The script lists the dumps in the backup folder and asks which one to restore. It asks for the age private key, creates the database roles, decrypts the dump, restores the dump, and reports the number of tasks restored.
 
 ## Alternatives Considered
 

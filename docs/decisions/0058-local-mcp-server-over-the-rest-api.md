@@ -14,15 +14,15 @@ MCP facts:
 
 - In the stdio transport, the AI app launches the MCP server as a subprocess on the user's computer.
 - The MCP authorization spec is based on OAuth and applies to HTTP transports. Implementations that use stdio retrieve credentials from the environment.
-- Claude Code adds a stdio server with an environment variable, such as an API key, through `claude mcp add --env`.
-- Guides from Make, Files.com, Appwrite, and PagerDuty set an API key for Claude Desktop through an `env` block in `claude_desktop_config.json`.
+- Claude Code can pass an environment variable, such as an API key, to a stdio server.
+- Guides from Make, Files.com, Appwrite, and PagerDuty set an API key for Claude Desktop as an environment variable in Claude Desktop's config file.
 - A GitHub issue reports a case where environment variables were not passed to an MCP server.
 
 Example: a user asks Claude Desktop "What's left today?" Claude needs a tool that returns today's open tasks.
 
 ## Decision
 
-- Run My Day publishes a local MCP server as a program, such as `npx run-my-day-mcp`.
+- Run My Day publishes a local MCP server as a program.
 - The AI app starts the program with the stdio transport.
 - The program reads the server address and an API key from environment variables.
 - Each MCP tool calls the REST API. The program has no rules of its own.
@@ -53,8 +53,7 @@ No MCP server, rejected:
 
 - The user installs the program and pastes an API key into the AI app's config.
 - The AI app's config file stores the key in plain text.
-- In the spike, Claude Code 2.1.332 passed the key from the `env` block of `.mcp.json` to a stdio server built with `@modelcontextprotocol/sdk` 1.32.2. The server called a stub API with the key and returned both sample tasks with status 200. With a wrong key, the stub answered 401.
-- `--env` takes several values, so the server name goes before the `--env` options: `claude mcp add --scope project --transport stdio run-my-day --env RUN_MY_DAY_API_KEY=… --env RUN_MY_DAY_URL=… -- <command>`. With the name after `--env`, Claude Code read the name as an environment variable and refused it.
+- In the spike, Claude Code 2.1.332 passed the key to a stdio server as an environment variable. The server called a stub API with the key and returned both sample tasks. With a wrong key, the stub API refused the request.
 - Each new REST endpoint that AI should use needs an MCP tool.
 
 ## Assumptions
@@ -93,7 +92,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- A vendor guide sets an API key for Claude Desktop in the server's `env` block. The quote is not checked word for word.
+- A vendor guide sets an API key for Claude Desktop as an environment variable of the MCP server. The quote is not checked word for word.
 
 ### [Environment variables not passed to MCP servers | GitHub issue](https://github.com/anthropics/claude-code/issues/1254)
 

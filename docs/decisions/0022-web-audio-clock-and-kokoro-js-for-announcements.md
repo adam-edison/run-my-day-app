@@ -75,10 +75,8 @@ Starting sounds directly from a timer, rejected:
 - On the web, the fp32 model is a 326 MB download on first use.
 - On phones, the model file is 310 MB. In the spike, the arm64 debug APK with two bundled models was 551 MB. An asset pack keeps the model out of the base download.
 - Google Play allows 500 MB for the base module and 1.5 GB for each asset pack.
-- No Expo plugin for Apple-hosted asset packs was found. The iOS setup needs a custom config plugin and a downloader extension. The first model load takes about 15 s with espeak-ng data, and about 3 s without it.
+- No Expo plugin for Apple-hosted asset packs was found. The iOS setup needs native code of our own. The first model load takes about 15 s with espeak-ng data, and about 3 s without it.
 - kokoro-js has no q8f16 model type. The int8 build of Kokoro v0.19 was twice as slow as v1.0 fp32 on the phones and sounded worse.
-- Metro cannot bundle kokoro-js, because onnxruntime-web loads one of its parts with a dynamic import. The app serves the ready-made `kokoro.web.js` file from its own build.
-- kokoro-js loads the model and the voices from fixed Hugging Face addresses. The service worker answers those requests with the app's own copies.
 - espeak-ng is licensed GPL-3.0. The built apps are distributed under GPL-3.0 terms, while the source stays MIT. The iOS App Store needs a legal check before the first submission.
 - Without espeak-ng, words missing from the dictionary are still spoken, but some names, such as Pilates and Joaquin, sound wrong.
 

@@ -14,10 +14,10 @@ The zero-trust validation principle states that data is validated at every bound
 
 oRPC facts:
 
-- A procedure validates its input with `.input(schema)` and its output with `.output(schema)`.
-- Only `.handler` is required, so a procedure without an input schema is allowed.
-- In contract-first development, a contract lists each procedure with its `.input` and `.output` schemas. The server implements the contract, and oRPC enforces it at runtime.
-- `OpenAPIGenerator` turns a contract into an OpenAPI document.
+- A procedure can validate its input with an input schema and its output with an output schema.
+- Only the handler is required, so a procedure without an input schema is allowed.
+- In contract-first development, a contract lists each procedure with its input and output schemas. The server implements the contract, and oRPC enforces the contract at runtime.
+- oRPC can generate an OpenAPI document from a contract.
 
 OWASP advises validating on the server even when the client checks the same fields, and accepting only values that the rules allow.
 
@@ -25,7 +25,7 @@ Example: a new procedure `tasks.archive` is added with a handler and no input sc
 
 ## Decision
 
-- Every server procedure is defined in an oRPC contract with an `.input` schema and an `.output` schema.
+- Every server procedure is defined in an oRPC contract with an input schema and an output schema.
 - The server implements the contract.
 - A test generates the OpenAPI document from the contract. The test fails when any operation has no request schema or no response schema.
 - Google Calendar responses and push notification headers are parsed with Zod schemas in the one module that calls Google.
@@ -35,7 +35,7 @@ Example: the pull request that adds `tasks.archive` without an input schema fail
 
 ## Alternatives Considered
 
-A custom ESLint rule that requires `.input()`, rejected:
+A custom ESLint rule that requires an input schema, rejected:
 
 - The rule would be custom code to maintain.
 - The rule cannot see a schema built in another file.
@@ -85,7 +85,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- `OpenAPIGenerator` builds an OpenAPI document from a contract.
+- oRPC can generate an OpenAPI document from a contract.
 
   > OpenAPIGenerator turns a contract or a router into an OpenAPI document.
 

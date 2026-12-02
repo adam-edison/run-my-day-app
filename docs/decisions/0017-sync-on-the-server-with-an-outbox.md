@@ -15,7 +15,7 @@ A change made offline has to reach the server and every other device. Two device
 
 Failed outbox entries:
 
-- The device checks each change with the same validation as the server, from the shared core package, before the change is saved.
+- The device checks each change with the same validation as the server before the change is saved.
 - When the server cannot be reached, or answers with a server error, the entry stays at the head of the outbox. The device retries it with exponential backoff.
 - The server never drops an outbox entry and never sets one aside. Entries are applied only in order.
 - When the server cannot apply an entry because of a bug, the device stops sending at that entry. The device keeps that entry and every later entry in its outbox, in order.

@@ -54,7 +54,6 @@ Plain Node.js process with Postgres installed on the machine, rejected:
 
 - A home machine has no public address. A tunnel is needed for Google push.
 - Alerts and calendar reads stop when the machine sleeps or loses power.
-- Postgres 18 images store data in a versioned folder. The volume path must match the major version.
 - An environment file stores secret values on disk on the user's machine.
 - GitHub Container Registry storage and bandwidth are currently free. GitHub promises at least one month's notice before any change.
 - GitHub's Container registry page states that public images can be accessed anonymously. The same page also states that an access token is needed to install public packages.
@@ -106,7 +105,3 @@ Retrieved 2026-11-27.
 - The image requires a password variable.
 
   > This environment variable is required for you to use the PostgreSQL image.
-
-- Postgres 18 images use a versioned data folder.
-
-  > For 18 it is `/var/lib/postgresql/18/docker`.

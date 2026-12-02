@@ -9,7 +9,7 @@ The single source of truth principle states that each piece of information is de
 
 Duplication tools:
 
-- jscpd is a copy/paste detector for source code. It recognizes 224 formats, including TypeScript, TSX, Markdown, YAML, JSON, SQL, and CSS. It runs as a local command-line tool. It exits with an error when duplication goes over its `--threshold`. By default, a clone is at least 50 tokens and 5 lines.
+- jscpd is a copy/paste detector for source code. It recognizes 224 formats, including TypeScript, TSX, Markdown, YAML, JSON, SQL, and CSS. It runs as a local command-line tool. It exits with an error when duplication goes over its threshold. By default, a clone is at least 50 tokens and 5 lines.
 - SonarQube Community Build is free and self-managed. It runs as a server and needs 4 GB of RAM to start.
 - SonarQube Cloud is free for public, open-source repositories. It is an outside service.
 - PMD CPD runs as a local command-line tool and covers TypeScript. It does not read Markdown.
@@ -21,7 +21,7 @@ Example: the rule "a title has at most 200 characters" is copied from the task s
 - jscpd runs as a required check in the pull request workflow (DR-0030).
 - jscpd scans code, documentation, and specs.
 - The threshold is 0, so any clone fails the check. A clone is at least 50 tokens and 5 lines, as jscpd's defaults set.
-- A file or a block that must repeat, such as generated code, is listed in jscpd's ignore config. Each ignore entry is reviewed in its pull request.
+- A file or a block that must repeat, such as generated code, gets an ignore entry and is not checked. Each ignore entry is reviewed in its pull request.
 - Code review (DR-0050) checks for the same rule written in different words, which jscpd does not catch.
 
 Example: a pull request copies a 12-line validation block from the task service into the routine service. The jscpd check fails and shows both places. The block moves into the core package, and both services import it.

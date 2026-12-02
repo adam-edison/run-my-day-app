@@ -74,9 +74,7 @@ A sync tool that includes its own storage, such as PowerSync, TinyBase, or LiveS
 
 - Expo marked web support in expo-sqlite as alpha up to SDK 57.
 - The SDK 58 docs no longer mark web support in expo-sqlite as alpha.
-- The web build needs Metro set up for WASM files and COOP/COEP HTTP headers.
-- On web, expo-sqlite runs SQLite in a web worker. The database is opened once with `openDatabaseAsync()` before any query, because `openDatabaseSync()` at page load fails while the worker is loading.
-- Workbox skips files under a `node_modules` path by default. The web build exports the SQLite wasm file under such a path, so the service worker config includes it on purpose.
+- On web, expo-sqlite needs extra bundler setup and extra HTTP headers from the web server.
 - A condition is evaluated on the device and on the server, and both must give the same answer.
 
 ## Assumptions
@@ -94,7 +92,7 @@ Retrieved 2026-11-27.
 
   > platforms: ['android', 'ios', 'macos', 'tvos', 'web', 'expo-go']
 
-- The web build needs Metro set up for WASM files and COOP/COEP HTTP headers.
+- On web, expo-sqlite needs extra bundler setup and extra HTTP headers from the web server.
 
   > To use `expo-sqlite` on web, you need to configure Metro bundler to support **wasm** files and add HTTP headers to allow [`SharedArrayBuffer`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer) usage.
   >

@@ -32,13 +32,12 @@ Workflows:
 Pull request checks:
 
 - ESLint, TypeScript type check, Prettier check, Knip, Vitest, and Jest.
-- The server's boundary tests run in their own job, against a PostgreSQL service container.
+- The server's boundary tests run in their own job, against PostgreSQL.
 - The boundary test job runs only when the pull request changes database code or the boundary tests themselves. Otherwise the job is skipped at the job level, and the required check passes.
 - The other Vitest unit tests run on every pull request that changes code.
 - actionlint and zizmor check the workflow files.
 - commitlint checks every commit in the pull request.
 - Betterleaks scans for secrets, at a pinned version.
-- Every workflow caches downloaded npm packages between runs.
 
 Required status checks on `main`:
 

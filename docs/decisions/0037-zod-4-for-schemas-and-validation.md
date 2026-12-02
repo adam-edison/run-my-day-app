@@ -21,11 +21,11 @@ Example: the server validates a sync upload that ticks off a routine step with a
 
 - The app uses Zod 4 for schemas and validation.
 - When client bundle size matters, the clients use Zod Mini.
-- The Zod schemas for table shapes are generated from the Drizzle tables with `createSelectSchema` and `createInsertSchema` from `drizzle-zod`.
+- drizzle-zod generates the Zod schemas for table shapes from the Drizzle tables.
 - Rules that a table does not define, such as a title's maximum length, are added to the generated schema.
-- At the move to Drizzle 1.0 (DR-0038), the import changes from `drizzle-zod` to `drizzle-orm/zod`.
+- At the move to Drizzle 1.0 (DR-0038), the schemas come from Drizzle's built-in Zod support in place of drizzle-zod.
 
-Example: the tasks table defines its columns once in Drizzle. `createInsertSchema` builds the Zod schema that checks a new task, and the 200-character title limit is added to it.
+Example: the tasks table defines its columns once in Drizzle. drizzle-zod builds the Zod schema that checks a new task. The 200-character title limit is added to that schema.
 
 Example: the server checks a sync upload that ticks off a routine step with a Zod 4 schema. The web build uses Zod Mini when its bundle size matters.
 
@@ -147,7 +147,7 @@ Retrieved 2026-11-30.
 
 Retrieved 2026-11-30.
 
-- Drizzle 1.0 provides the same functions from `drizzle-orm/zod`.
+- Drizzle 1.0 provides the same functions itself.
 
   > import { createSelectSchema } from 'drizzle-orm/zod';
 

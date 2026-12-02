@@ -49,7 +49,7 @@ Google Cloud project:
 
 - The hosted version uses one Google Cloud project for all its users.
 
-Example: a request for user A sets A's user ID in its transaction. A query on the tasks table returns only A's "Stretch hips", even without a user ID filter in the query.
+Example: user A opens the task list. A query on the tasks table returns only A's "Stretch hips", even without a user ID filter in the query.
 
 ## Alternatives Considered
 
@@ -78,7 +78,7 @@ Single-user shortcuts now, migration later, rejected:
 - Table owners bypass RLS unless RLS is forced on the table.
 - When the encryption key is lost, the stored Google tokens cannot be read. Each user must connect Google Calendar again.
 - The user must back up the environment file apart from the database dumps.
-- Each request must set the user ID in its transaction. This adds work to every query.
+- Each request must set the current user ID for its queries. This adds work to every query.
 
 ## Assumptions
 
