@@ -19,6 +19,8 @@ import {
 const APP_FOLDER = resolve(import.meta.dirname, '../../apps/app');
 const HEALTH_POLL_MILLISECONDS = 200;
 const HEALTH_POLL_LIMIT = 100;
+const PHONE_POLL_MILLISECONDS = 1000;
+const PHONE_POLL_LIMIT = 180;
 
 interface Step {
   command: string;
@@ -26,7 +28,15 @@ interface Step {
   env: NodeJS.ProcessEnv;
 }
 
+interface Poll {
+  check: () => Promise<boolean>;
+  pollMilliseconds: number;
+  pollsLeft: number;
+  failureMessage: string;
+}
+
 async function runAndroidTests(): Promise<void> {
+  await waitForPhone();
   const testPostgres = await startTestPostgres();
 
   try {
@@ -42,7 +52,7 @@ async function runWithServer({ settings }: TestPostgres): Promise<void> {
   const server = startServerChild(serverEnv, ['ignore', 'ignore', 'inherit']);
 
   try {
-    await waitForHealth(serverAddress.baseUrl, HEALTH_POLL_LIMIT);
+    await waitForHealth(serverAddress.baseUrl);
     await runWithMetro(serverAddress);
   } finally {
     await stopServerChild(server);
@@ -94,19 +104,43 @@ function runStep({ command, commandArgs, env }: Step): void {
   }
 }
 
-async function waitForHealth(baseUrl: string, pollsLeft: number): Promise<void> {
-  const isHealthy = await isServerHealthy(baseUrl);
+async function waitForPhone(): Promise<void> {
+  await waitUntil({
+    check: isPhoneReady,
+    pollMilliseconds: PHONE_POLL_MILLISECONDS,
+    pollsLeft: PHONE_POLL_LIMIT,
+    failureMessage: 'No Android phone or emulator was ready',
+  });
+}
 
-  if (isHealthy) {
+async function waitForHealth(baseUrl: string): Promise<void> {
+  await waitUntil({
+    check: () => isServerHealthy(baseUrl),
+    pollMilliseconds: HEALTH_POLL_MILLISECONDS,
+    pollsLeft: HEALTH_POLL_LIMIT,
+    failureMessage: `The server at ${baseUrl} did not answer`,
+  });
+}
+
+async function waitUntil(poll: Poll): Promise<void> {
+  const isDone = await poll.check();
+
+  if (isDone) {
     return;
   }
 
-  if (pollsLeft === 0) {
-    throw new Error(`The server at ${baseUrl} did not answer`);
+  if (poll.pollsLeft === 0) {
+    throw new Error(poll.failureMessage);
   }
 
-  await wait(HEALTH_POLL_MILLISECONDS);
-  await waitForHealth(baseUrl, pollsLeft - 1);
+  await wait(poll.pollMilliseconds);
+  await waitUntil({ ...poll, pollsLeft: poll.pollsLeft - 1 });
+}
+
+async function isPhoneReady(): Promise<boolean> {
+  const bootArgs = ['shell', 'getprop', 'sys.boot_completed'];
+  const { stdout } = spawnSync('adb', bootArgs, { encoding: 'utf8' });
+  return stdout.trim() === '1';
 }
 
 async function isServerHealthy(baseUrl: string): Promise<boolean> {
