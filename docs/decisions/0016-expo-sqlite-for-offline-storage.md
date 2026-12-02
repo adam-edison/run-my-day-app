@@ -42,9 +42,6 @@ Example: the "Run 5k" level moves up after 5 runs in a row that meet its metric 
 - The web build asks the user to install the app.
 - The web build requests persistent storage again after installation.
 - The web build checks whether persistent storage was granted.
-- The status stays Proposed until the Expo web trial passes two checks:
-  - A task saved in expo-sqlite is still listed after a reload with the network off.
-  - Drizzle queries on expo-sqlite run in the web build.
 
 Example: in the web build with the network off, the task "Stretch" is created and the page is reloaded. "Stretch" is still listed, read by a Drizzle query from expo-sqlite.
 

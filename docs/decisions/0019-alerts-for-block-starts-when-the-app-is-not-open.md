@@ -32,12 +32,6 @@ Web:
 - With the tab open, even hidden, the block starts by itself.
 - With the tab closed, the server sends a web push at each block start.
 
-Trials:
-
-- The status stays Proposed until two trials pass:
-  - Phones: tapping the alert opens the app into the block.
-  - Expo web: audio keeps playing in a hidden tab.
-
 Example: at 09:40 a push shows "Workout starts 09:45" on the phone. At 09:45 the phone's alarm rings, and the laptop shows a notification. The alarm is tapped, and the Workout block runs on the phone.
 
 ## Alternatives Considered

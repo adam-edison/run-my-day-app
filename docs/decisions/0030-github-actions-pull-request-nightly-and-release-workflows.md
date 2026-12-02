@@ -23,7 +23,7 @@ Example: a pull request changes the "Morning" routine screen. The fast checks ru
 Workflows:
 
 - A pull request workflow runs the fast checks on each pull request.
-- A scheduled workflow runs Playwright and Maestro each night at 08:00 UTC, 03:00 US Eastern time.
+- A scheduled workflow runs Playwright and Maestro each night at 08:00 UTC. 08:00 UTC is 03:00 US Eastern time in winter and 04:00 in summer.
 - The same workflow can also be started by hand at any time.
 - When a scheduled run fails, the workflow opens a GitHub issue with a link to the run. GitHub also emails the failure.
 - A release workflow runs the same slow checks before a release. It starts when the release pull request is opened or updated. Merging the release pull request creates the release.

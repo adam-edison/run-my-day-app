@@ -10,7 +10,7 @@ The Expo web export produces static files: the web app's HTML, JavaScript, and i
 - Expo API routes are not used.
 - A service worker is generated after the export, for offline use.
 - expo-sqlite on web needs the Cross-Origin-Embedder-Policy (COEP) and Cross-Origin-Opener-Policy (COOP) headers.
-- The server is reached over Tailscale or a tunnel.
+- The user's devices reach the server over Tailscale (DR-0025).
 
 A service worker must be on the same origin as the page. A cross-origin API call must be permitted by CORS.
 

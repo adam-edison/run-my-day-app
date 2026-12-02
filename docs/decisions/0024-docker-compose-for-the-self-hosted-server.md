@@ -52,7 +52,7 @@ Plain Node.js process with Postgres installed on the machine, rejected:
 
 ## Consequences
 
-- A home machine has no public address. A tunnel is needed for Google push.
+- A home machine has no public address. Google push reaches the server through Tailscale Funnel (DR-0025).
 - Alerts and calendar reads stop when the machine sleeps or loses power.
 - An environment file stores secret values on disk on the user's machine.
 - GitHub Container Registry storage and bandwidth are currently free. GitHub promises at least one month's notice before any change.

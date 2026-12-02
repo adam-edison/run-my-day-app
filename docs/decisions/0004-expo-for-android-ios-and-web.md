@@ -18,8 +18,6 @@ Code is shared by default. Code for one platform is added only where that platfo
 
 Expo's web build is exported as static files. Offline use on the web is provided by a service worker. Expo API routes are not used. The server is a separate Express server.
 
-The status stays Proposed until a trial passes: one screen plus a service worker in Expo web, working offline.
-
 Example: the screen for running a block is written once and runs on Android, iOS, and web. The background audio for that block is set up in a platform-specific file for iOS and another for Android.
 
 ## Alternatives Considered

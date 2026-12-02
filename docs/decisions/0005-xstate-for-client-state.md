@@ -9,7 +9,7 @@ Client state changes only in response to events. Inputs arrive from many sources
 
 ## Decision
 
-Client state is held in XState v5 actors, the current stable version. Each actor is a statechart with nested and parallel states. Actors communicate only through events. An event that is not allowed in the current state is ignored.
+XState v5 actors store the client state. XState v5 is the current stable version. Each actor is a statechart with nested and parallel states. Actors communicate only through events. An event that is not allowed in the current state is ignored.
 
 The actors are Day, Block run, Task run, Waits, Announcer, and Sync. The actors are kept in a shared core package used by every platform. Components only display state.
 

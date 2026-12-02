@@ -148,14 +148,6 @@ Retrieved 2026-11-29.
 
   > The exact point at which a table will benefit from partitioning depends on the application, although a rule of thumb is that the size of the table should exceed the physical memory of the database server.
 
-### [Multicolumn Indexes | PostgreSQL](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
-
-Retrieved 2026-11-29.
-
-- An index that starts with the user ID serves reads for one user.
-
-  > A multicolumn B-tree index can be used with query conditions that involve any subset of the index's columns, but the index is most efficient when there are constraints on the leading (leftmost) columns.
-
 ### [Feature Request: Postgres Table Partition Support (drizzle-orm#2854)](https://github.com/drizzle-team/drizzle-orm/issues/2854)
 
 Retrieved 2026-11-29.

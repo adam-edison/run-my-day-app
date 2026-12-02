@@ -31,7 +31,7 @@ Example: a new procedure `tasks.archive` is added with a handler and no input sc
 - Google Calendar responses and push notification headers are parsed with Zod schemas in the one module that calls Google.
 - A test gives that module malformed Google responses and checks that each one is rejected.
 
-Example: the pull request that adds `tasks.archive` without an input schema fails the OpenAPI schema test, which names the operation. A Google response with a missing event ID is rejected by the Google module, and its test shows the rejection.
+Example: the pull request that adds `tasks.archive` without an input schema fails the OpenAPI schema test. The failure shows the operation. A Google response with a missing event ID is rejected by the Google module, and its test shows the rejection.
 
 ## Alternatives Considered
 

@@ -23,7 +23,7 @@ Example: a self-hoster restores the 14:00 dump after a disk failure. Done by han
 
 - Every operation has a guided script, as far as the operation allows.
 - A guided script explains each step, asks for each input it needs, checks the result of each step, and states what to do when a step fails.
-- Every operation is documented, and the document names its script.
+- Every operation is documented, and the document gives the script that runs the operation.
 - Operations are kept as simple to manage as possible.
 - This applies to self-hosting, local hosting, the hosted version, and development.
 - A step that a script cannot do, such as creating a Google Cloud project on Google's site, is shown by the script as a numbered instruction. The script waits for the user and then checks the result.
