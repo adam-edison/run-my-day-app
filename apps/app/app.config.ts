@@ -8,8 +8,8 @@ const config: ExpoConfig = {
   scheme: 'runmyday',
   version: rootPackage.version,
   userInterfaceStyle: 'light',
-  android: { package: 'com.adamedison.runmyday' },
-  ios: { bundleIdentifier: 'com.adamedison.runmyday' },
+  android: { package: 'app.runmyday' },
+  ios: { bundleIdentifier: 'app.runmyday' },
   web: { output: 'single' },
   plugins: ['expo-router', 'expo-status-bar'],
 };

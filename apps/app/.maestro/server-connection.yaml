@@ -1,4 +1,4 @@
-appId: com.adamedison.runmyday
+appId: app.runmyday
 ---
 - launchApp:
     clearState: true
