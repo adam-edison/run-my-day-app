@@ -34,7 +34,7 @@ Phone browsers as well, rejected:
 
 ## Rationale
 
-- Every supported browser runs the same automated offline tests.
+- Every supported browser is built on Chromium, the browser engine that the automated offline tests run in.
 - One browser engine is tested on desktop, so the test matrix is smaller.
 - The four supported browsers have the largest desktop market share among Chromium-based browsers.
 

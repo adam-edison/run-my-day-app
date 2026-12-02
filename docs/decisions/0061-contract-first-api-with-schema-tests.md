@@ -69,7 +69,7 @@ Retrieved 2026-11-30.
 
   > The `.handler` method is the only required step.
 
-- Fields without a schema are dropped before the handler runs.
+- When a procedure has input schemas, fields that no schema defines are dropped before the handler runs.
 
   > Fields no schema defines are dropped before the handler runs.
 
