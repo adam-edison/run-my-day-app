@@ -36,7 +36,9 @@ You might run a second Run My Day server, such as a test copy next to your main 
 
 When each server has its own passwords, someone who learns a password from one server cannot use that password to sign in to the other server's database.
 
-Give each server its own database user names too. For example, use `run_my_day_test_app` on the test copy and `run_my_day_app` on the main copy. Suppose the test copy's settings point at the main copy's database by mistake. The test copy then fails to sign in, because the main copy's database has no user called `run_my_day_test_app`.
+Give each server its own database name and its own database user names too. For example, use the database name `run_my_day_test` on the test copy and `run_my_day` on the main copy. Use the user name `run_my_day_test_app` on the test copy and `run_my_day_app` on the main copy.
+
+Suppose the test copy's settings point at the main copy's PostgreSQL server by mistake. The test copy then fails to connect, because the main copy's PostgreSQL server has no database called `run_my_day_test` and no user called `run_my_day_test_app`.
 
 ### Create the values with a password manager
 
