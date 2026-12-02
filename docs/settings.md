@@ -28,6 +28,8 @@ openssl rand -base64 32
 
 Run the command once for each value, and paste each output after the `=` sign of its setting. Never reuse a value for two settings.
 
+Never reuse a password or the secret on a second server, such as a test copy next to the main copy. Create new values for each server. With separate values, a leaked password from one server does not open the other. The user names may stay the same, because a user name is not secret.
+
 A password manager such as 1Password can create the values too. Turn symbols off, and set the length to 32 characters or more. A symbol can break a setting. For example, Docker Compose reads `$` as the start of a variable name, so a password with `$` reaches the server changed.
 
 Save a copy of each password and the secret in a password manager. With the copies, a lost or damaged `.env` file can be rebuilt.
