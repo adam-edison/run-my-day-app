@@ -59,7 +59,8 @@ A desktop app outside the browser, rejected:
 - With Chrome fully quit, or the tab closed while offline, no web alert appears.
 - Alerts after a calendar change depend on the server reading the calendar.
 - Android notifications do not work in Expo Go 58. Alerts are built and tested in a development build.
-- Expo has no module for Android exact alarms or iOS AlarmKit. Both need native code of our own in the development build. Neither was tested before acceptance.
+- Expo has no module for Android exact alarms or iOS AlarmKit. Both need native code of our own in the development build.
+- The spike tested a standard scheduled notification. Tapping the notification opened the app into the block. The spike did not test an Android exact alarm or AlarmKit.
 
 ## Assumptions
 
