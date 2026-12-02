@@ -9,8 +9,8 @@ GitHub Actions runs the checks for Run My Day. Some checks run on each pull requ
 
 - The repository is public.
 - Standard GitHub-hosted runners are free for public repositories.
-- Vitest runs the core and server unit tests and the server boundary tests on every commit.
-- Jest runs the component tests on every commit.
+- Vitest runs the related unit tests before each commit. It runs every unit, API, and boundary test before each push.
+- Jest runs the related component tests before each commit, and every component test before each push.
 - Playwright tests the exported web build on a schedule and before a release. These tests are kept off the pull request path.
 - Maestro runs device tests on an Android emulator and an iOS simulator in GitHub Actions on a schedule and before a release. These tests are kept off the pull request path.
 - A worktree with only non-code changes, such as docs, runs its checks in GitHub Actions on the pull request.

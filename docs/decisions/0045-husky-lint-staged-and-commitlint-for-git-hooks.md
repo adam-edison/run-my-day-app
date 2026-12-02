@@ -28,12 +28,12 @@ Example: a new worktree is created for a feature branch. Dependencies are instal
 ## Decision
 
 - Husky 9 runs the git hooks.
-- lint-staged 17 runs Prettier, the type-aware ESLint, and the related unit tests on staged files before each commit.
-- The full type check, the full ESLint run, and every test run before each push and in CI.
+- lint-staged 17 runs Prettier, the type-aware ESLint, and the related unit and component tests on staged files before each commit.
+- The full type check, the full ESLint run, and every unit, component, API, and boundary test run before each push and in CI.
 - commitlint 21 checks each commit message.
 - Every worktree installs packages, including a worktree with only docs changes. The hooks run in every worktree.
 
-Example: a developer changes one line in the routine service and commits. lint-staged runs Prettier and ESLint on that file and the unit tests that import it. commitlint then checks the commit message. Before the push, the full type check and every test run.
+Example: a developer changes one line in the routine service and commits. lint-staged runs Prettier and ESLint on that file and the unit tests that import it. commitlint then checks the commit message. Before the push, the full type check and every unit, component, API, and boundary test run.
 
 ## Alternatives Considered
 

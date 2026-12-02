@@ -5,7 +5,7 @@
 
 ## Context
 
-Most logic is plain TypeScript: the client state actors in the core package, the schemas, and the server. Most tests cover this logic, and they run on every commit. React Native and Expo document only Jest for testing.
+Most logic is plain TypeScript: the client state actors in the core package, the schemas, and the server. Most tests cover this logic. The related unit tests run before each commit, and every test runs before each push. React Native and Expo document only Jest for testing.
 
 ## Decision
 
@@ -28,7 +28,7 @@ Vitest everywhere, with vitest-native, rejected:
 
 ## Rationale
 
-- Tests run on every commit, so fast feedback matters most here.
+- Tests run before each commit and each push, so fast feedback matters most here.
 - TypeScript and ESM both work without extra setup.
 - Vitest officially supports plain TypeScript code.
 
