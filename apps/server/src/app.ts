@@ -3,10 +3,12 @@ import express, { type Express } from 'express';
 
 import { addApiNotFound } from './api/not-found.middleware';
 import type { AppContainer } from './container';
+import { TRUSTED_PROXY } from './request-scope/client-address';
 import { addRequestScope } from './request-scope/request-scope.middleware';
 
 export function createApp(container: AppContainer): Express {
   const app = express();
+  app.set('trust proxy', TRUSTED_PROXY);
 
   addRequestMiddlewares(app, container);
   addRoutes(app, container);

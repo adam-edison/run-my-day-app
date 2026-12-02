@@ -1,18 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import request from 'supertest';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { createApp } from '../../src/app';
-import { type AppContainer, createAppContainer } from '../../src/container';
-import { readDatabaseConfig } from '../_fixtures/database/test-database';
-
-function createDatabaseAppContainer(): AppContainer {
-  const config = readDatabaseConfig();
-  const appContainer = createAppContainer(config);
-  onTestFinished(() => appContainer.dispose());
-  return appContainer;
-}
+import { createDatabaseAppContainer } from '../_fixtures/database-app-container';
 
 describe('when a user signs up with email and password', () => {
   it('signs the user in with the cookie', async () => {

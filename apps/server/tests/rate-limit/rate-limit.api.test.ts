@@ -19,3 +19,14 @@ describe('when a client goes over the request limit', () => {
     expect(statuses).toEqual([200, 200, 429]);
   });
 });
+
+describe('when a local proxy forwards two client addresses', () => {
+  it('counts each client address on its own', async () => {
+    const app = createTestApp(twoRequestConfig);
+    const first = await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.1');
+    const second = await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.1');
+    const other = await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.2');
+    const statuses = [first.status, second.status, other.status];
+    expect(statuses).toEqual([200, 200, 200]);
+  });
+});

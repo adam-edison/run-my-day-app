@@ -18,7 +18,7 @@ const expectedConfig: ServerConfig = {
     appUrl: 'postgres://run_my_day_app:app-password@localhost:5512/run_my_day',
     authUrl: 'postgres://run_my_day_auth:auth-password@localhost:5512/run_my_day',
   },
-  authentication: { secret: 'test-secret-with-at-least-32-characters' },
+  authentication: { secret: 'test-secret-with-at-least-32-characters', signUpsPerHour: 10 },
   sentry: { dsn: '', release: `run-my-day@${rootPackage.version}` },
   rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 120 },
 };

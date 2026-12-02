@@ -24,7 +24,21 @@ Example: a script floods the sync endpoint with outbox uploads. The server must 
 - The server uses the in-memory store while one server instance runs.
 - An external store is added when a second server instance is added.
 
+Client address:
+
+- The server trusts the `X-Forwarded-For` header only on a request from the same machine, such as a request from Tailscale Serve. Express's `trust proxy` setting is `loopback`.
+- Every other request counts against the address of its own connection.
+
+Better Auth limits:
+
+- Better Auth's own rate limit is on in every environment, with the in-memory store.
+- Better Auth limits sign-in to 3 tries in 10 seconds from one client address.
+- The `AUTHENTICATION_SIGN_UPS_PER_HOUR` setting limits sign-ups from one client address in an hour. The setting is required in each environment. Dev uses 1000 for device tests. Prd uses 10.
+- Before each Better Auth request, the server writes the client address into its own header, `x-run-my-day-client-address`. The new value replaces any value that the client sent. Better Auth reads only that header.
+
 Example: a bug in the app loops on a sync call. After 120 calls in one minute, the server answers each request with a 429 response until the minute ends.
+
+Example: a script on the internet sends sign-up requests with a new faked `X-Forwarded-For` address on each try. The server ignores the header, because the request does not come from the same machine. The 11th sign-up in the hour gets a 429 response.
 
 ## Alternatives Considered
 
@@ -45,11 +59,11 @@ Rate limits at a proxy or host, rejected:
 
 - With the in-memory store, each server instance counts requests on its own.
 - A second server instance needs an external store.
-- Behind a reverse proxy, Express's `trust proxy` setting must match the number of proxies. Without the setting, every signed-out request has the proxy's IP address and shares one count.
+- A proxy on another machine, such as nginx in its own container, sends requests from an address outside loopback. Signed-out requests through that proxy share one count until the trusted proxy setting changes.
 
 ## Assumptions
 
-None.
+- Tailscale Serve and Funnel send the client's address in `X-Forwarded-For`. Not found in official sources as of 2026-12-01.
 
 ## Sources
 
@@ -118,3 +132,28 @@ Retrieved 2026-12-01.
 - Behind a proxy, the request's IP address can be the proxy's address.
 
   > the IP address of the request might be the IP of the load balancer/reverse proxy (making the rate limiter effectively a global one and blocking all requests once the limit is reached)
+
+### [Express behind proxies](https://expressjs.com/en/guide/behind-proxies.html)
+
+Retrieved 2026-12-01.
+
+- The `loopback` preset covers `127.0.0.1/8` and `::1/128`.
+- With `trust proxy` off, the client's address is the connection's address.
+
+  > If `false`, the app is understood as directly facing the client and the client's IP address is derived from `req.socket.remoteAddress`.
+
+### [Rate Limit | Better Auth](https://www.better-auth.com/docs/concepts/rate-limit)
+
+Retrieved 2026-12-01.
+
+- Better Auth's limit is off in development by default.
+
+  > Rate limiting is disabled in development mode by default.
+
+- Better Auth limits sign-in with email to 3 requests in 10 seconds.
+
+  > Is limited to 3 requests within 10 seconds
+
+- Better Auth reads the client address from `X-Forwarded-For` by default.
+
+  > By default, it reads the address from the `X-Forwarded-For` header

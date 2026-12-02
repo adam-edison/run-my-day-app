@@ -20,6 +20,7 @@ const serverSettingsSchema = databaseServerSettingsSchema.extend({
   DATABASE_APP_PASSWORD: requiredTextSchema,
   DATABASE_AUTH_PASSWORD: requiredTextSchema,
   BETTER_AUTH_SECRET: z.string().min(MIN_SECRET_LENGTH),
+  AUTHENTICATION_SIGN_UPS_PER_HOUR: z.coerce.number().int().min(1),
   LOG_FORMAT: z.enum(['json', 'pretty']),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']),
   SENTRY_DSN: z.union([z.url(), z.literal('')]).default(''),
@@ -51,13 +52,18 @@ export interface RateLimitConfig {
   requestsPerWindow: number;
 }
 
+export interface AuthenticationConfig {
+  secret: string;
+  signUpsPerHour: number;
+}
+
 export interface ServerConfig {
   version: string;
   port: number;
   webDirectory: string | undefined;
   log: LogConfig;
   database: DatabaseConfig;
-  authentication: { secret: string };
+  authentication: AuthenticationConfig;
   sentry: SentryConfig;
   rateLimit: RateLimitConfig;
 }
@@ -74,7 +80,10 @@ function toServerConfig(settings: ServerSettings): ServerConfig {
     webDirectory: toWebDirectory(settings.WEB_DIRECTORY),
     log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
     database: toDatabaseConfig(settings),
-    authentication: { secret: settings.BETTER_AUTH_SECRET },
+    authentication: {
+      secret: settings.BETTER_AUTH_SECRET,
+      signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
+    },
     sentry: { dsn: settings.SENTRY_DSN, release: `run-my-day@${rootPackage.version}` },
     rateLimit: {
       windowMilliseconds: RATE_LIMIT_WINDOW_MILLISECONDS,

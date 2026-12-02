@@ -10,6 +10,7 @@ export const REQUIRED_ENV = {
   DATABASE_AUTH_USER: 'run_my_day_auth',
   DATABASE_AUTH_PASSWORD: 'auth-password',
   BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+  AUTHENTICATION_SIGN_UPS_PER_HOUR: '10',
   LOG_FORMAT: 'json',
   LOG_LEVEL: 'info',
 };
