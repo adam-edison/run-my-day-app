@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
+const RETRY_ONCE_AFTER_TIMEOUT = { count: 1, condition: /Test timed out/ };
+
 export default defineConfig({
   test: {
     projects: [
@@ -10,6 +12,7 @@ export default defineConfig({
           environment: 'node',
           include: ['**/*.unit.test.ts'],
           testTimeout: 1000,
+          retry: RETRY_ONCE_AFTER_TIMEOUT,
         },
       },
       {

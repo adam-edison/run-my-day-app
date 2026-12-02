@@ -20,12 +20,15 @@ Example: a unit test for the routine state machine waits on a real 3-second time
 ## Decision
 
 - Unit tests in Vitest and Jest have a timeout of 1,000 ms.
+- A Vitest unit test that times out is retried once. A test that fails for any other reason is not retried.
 - The server's boundary tests against PostgreSQL keep the 5,000 ms default.
 - Each job in the pull request workflow has `timeout-minutes: 10`.
 - A test or job that goes over its limit fails, and the cause is fixed.
 - The limits may be tuned at implementation.
 
 Example: the routine state machine test with the 3-second timer fails at 1,000 ms. The test is changed to use fake timers and runs in a few milliseconds.
+
+Example: a game runs on the developer's computer during a test run. The first ESLint check in a test file loads ESLint's parser and takes 3 seconds. The test times out, and the retry passes in a few milliseconds. The test with the 3-second timer still fails on both tries.
 
 ## Alternatives Considered
 
@@ -46,6 +49,7 @@ Reports only, rejected:
 
 - A unit test that needs real time or real input and output fails the 1,000 ms limit, and moves to the boundary tests or uses fakes.
 - A pull request job that runs longer than 10 minutes is cancelled.
+- A test that is slow only on its first try, such as a test that loads a large package, passes on its retry.
 
 ## Assumptions
 
@@ -69,6 +73,14 @@ Retrieved 2026-11-30.
 - Vitest reports slow tests.
 
   > The number of milliseconds after which a test or suite is considered slow and reported as such in the results.
+
+### Vitest 5.1.2 config types, `node_modules/vitest`
+
+Read 2026-12-02.
+
+- The retry option can retry only failures with a matching error message.
+
+  > Condition to determine if a test should be retried based on the error. Must be a RegExp tested against the error message.
 
 ### [Configuring Jest | Jest](https://jestjs.io/docs/configuration)
 
