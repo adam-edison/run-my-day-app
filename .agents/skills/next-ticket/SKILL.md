@@ -24,7 +24,7 @@ When either command lists anything, tell the user what it lists, and stop.
 Switch to `main` and pull the latest commits. Then look for a ticket with an OpenSpec change:
 
 ```bash
-npx openspec list --json
+openspec list --json
 ```
 
 When a change has unfinished tasks, go to Step 5 for the change. When every task of a change is complete, go to Step 7 for the change. Otherwise, go to Step 2.
@@ -55,7 +55,7 @@ Wait for the user to choose.
 
 Ask about each decision that is the user's, one question at a time.
 
-- With OpenSpec, follow the openspec-propose skill. After the user approves the plan, open a pull request with only the plan. Wait for the user to merge the pull request.
+- With OpenSpec, start from the latest `main` on a new branch. Follow the openspec-propose skill. After the user approves the plan, open a pull request with only the plan. Wait for the user to merge the pull request.
 - With a short plan, send the plan in chat. List what changes, how it is tested, and the pull requests. Wait for the user's approval.
 
 ## Step 5: Build one pull request
@@ -80,7 +80,7 @@ When the plan has another pull request, go to Step 5.
 
 When every planned pull request is merged:
 
-- With OpenSpec, follow the openspec-archive-change skill, and open a pull request with the result. Wait for the user to merge the pull request.
+- With OpenSpec, start from the latest `main` on a new branch. Follow the openspec-archive-change skill, and open a pull request with the result. Wait for the user to merge the pull request.
 - Ask the user for approval to close the ticket. Close the ticket after the approval.
 
 Then go to Step 2.
