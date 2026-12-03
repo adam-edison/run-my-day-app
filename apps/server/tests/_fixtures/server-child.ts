@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 
-import type { DatabaseTestSettings } from './database/test-postgres';
+import type { DatabaseTestSettings } from './database/database-test-settings';
 
 const SERVER_FOLDER = resolve(import.meta.dirname, '../..');
 const TSX_PATH = resolve(SERVER_FOLDER, '../../node_modules/.bin/tsx');

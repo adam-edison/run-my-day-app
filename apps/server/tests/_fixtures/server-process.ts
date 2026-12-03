@@ -3,7 +3,7 @@ import { once } from 'node:events';
 
 import { onTestFinished, vi } from 'vitest';
 
-import type { DatabaseTestSettings } from './database/test-postgres';
+import type { DatabaseTestSettings } from './database/database-test-settings';
 import {
   checkServerHealth,
   createServerEnv,

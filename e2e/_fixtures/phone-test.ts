@@ -2,10 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
-import {
-  startTestPostgres,
-  stopTestPostgres,
-} from '../../apps/server/tests/_fixtures/database/test-postgres';
+import type { TestPostgres } from '../../apps/server/tests/_fixtures/database/database-test-settings';
+import { startLocalPostgres } from '../../apps/server/tests/_fixtures/database/local-postgres';
+import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
 import {
   checkServerHealth,
   createServerEnv,
@@ -41,7 +40,7 @@ interface Poll {
 export async function runPhoneTest(
   runTest: (phoneTest: PhoneTest) => Promise<void>
 ): Promise<void> {
-  const testPostgres = await startTestPostgres();
+  const testPostgres = await startPhoneTestPostgres();
   const serverAddress = await findFreeServerAddress();
   const serverEnv = createServerEnv(testPostgres.settings, serverAddress);
   const server = startServerChild(serverEnv, ['ignore', 'ignore', 'inherit']);
@@ -52,7 +51,7 @@ export async function runPhoneTest(
     await runTest({ serverAddress, env });
   } finally {
     await stopServerChild(server);
-    await stopTestPostgres(testPostgres);
+    await testPostgres.stop();
   }
 }
 
@@ -82,6 +81,16 @@ export async function waitUntil(poll: Poll): Promise<void> {
 
   await wait(poll.pollMilliseconds);
   await waitUntil({ ...poll, pollsLeft: poll.pollsLeft - 1 });
+}
+
+async function startPhoneTestPostgres(): Promise<TestPostgres> {
+  const programFolder = process.env.TEST_POSTGRES_PROGRAM_FOLDER;
+
+  if (programFolder === undefined) {
+    return startTestPostgres();
+  }
+
+  return startLocalPostgres(programFolder);
 }
 
 async function waitForHealth(baseUrl: string): Promise<void> {

@@ -3,7 +3,8 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { TestProject } from 'vitest/node';
 
 import { parseMigrationDatabaseUrl } from '../../../src/database/database-settings';
-import { type DatabaseTestSettings, startTestPostgres, stopTestPostgres } from './test-postgres';
+import type { DatabaseTestSettings } from './database-test-settings';
+import { startTestPostgres } from './test-postgres';
 
 const MIGRATIONS_FOLDER = new URL('../../../drizzle', import.meta.url).pathname;
 
@@ -19,7 +20,7 @@ export default async function startSharedPostgres(
   const testPostgres = await startTestPostgres();
   await runMigrations(testPostgres.settings);
   project.provide('databaseSettings', testPostgres.settings);
-  return () => stopTestPostgres(testPostgres);
+  return testPostgres.stop;
 }
 
 async function runMigrations(settings: DatabaseTestSettings): Promise<void> {

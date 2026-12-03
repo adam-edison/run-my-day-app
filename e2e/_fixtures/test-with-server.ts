@@ -5,11 +5,8 @@ import { join, resolve } from 'node:path';
 
 import { expect, test as base } from '@playwright/test';
 
-import {
-  startTestPostgres,
-  stopTestPostgres,
-  type TestPostgres,
-} from '../../apps/server/tests/_fixtures/database/test-postgres';
+import type { TestPostgres } from '../../apps/server/tests/_fixtures/database/database-test-settings';
+import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
 import {
   checkServerHealth,
   createServerEnv,
@@ -35,7 +32,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     async ({}, use) => {
       const testPostgres = await startTestPostgres();
       await use(testPostgres);
-      await stopTestPostgres(testPostgres);
+      await testPostgres.stop();
     },
     { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
   ],
