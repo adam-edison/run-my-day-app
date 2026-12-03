@@ -27,8 +27,27 @@ gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F number=<number>
             isResolved
             path
             line
-            comments(first: 50) { nodes { databaseId author { login } body } }
+            comments(first: 50) {
+              pageInfo { hasNextPage }
+              nodes { databaseId author { login } body }
+            }
           }
+        }
+      }
+    }
+  }'
+```
+
+When a thread's comments show `hasNextPage: true`, read every comment in that thread before Step 2:
+
+```bash
+gh api graphql --paginate -F threadId=<thread id> -f query='
+  query($threadId: ID!, $endCursor: String) {
+    node(id: $threadId) {
+      ... on PullRequestReviewThread {
+        comments(first: 50, after: $endCursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes { databaseId author { login } body }
         }
       }
     }
