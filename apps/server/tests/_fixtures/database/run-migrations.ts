@@ -9,6 +9,6 @@ const MIGRATIONS_FOLDER = new URL('../../../drizzle', import.meta.url).pathname;
 export async function runMigrations(settings: DatabaseTestSettings): Promise<void> {
   const migrationUrl = parseMigrationDatabaseUrl({ ...settings });
   const ownerDatabase = drizzle(migrationUrl);
-  await migrate(ownerDatabase, { migrationsFolder: MIGRATIONS_FOLDER });
-  await ownerDatabase.$client.end();
+  const migration = migrate(ownerDatabase, { migrationsFolder: MIGRATIONS_FOLDER });
+  await migration.finally(() => ownerDatabase.$client.end());
 }
