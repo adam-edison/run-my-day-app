@@ -24,8 +24,8 @@ Example: an agent finishes a ticket and opens a pull request from the developer'
 
 ## Decision
 
-- A ruleset on `main` requires a pull request, the required status checks (DR-0030), and one approving review.
-- The developer, the only admin, is on the ruleset's bypass list, for pull requests only.
+- The approval ruleset on `main` requires one approving review. The developer, the only admin, is on its bypass list, for pull requests only.
+- The checks ruleset on `main` requires a pull request, the required status checks (DR-0030), and a branch that has the latest `main`. Nobody is on its bypass list.
 - Every change reaches `main` through a pull request. The developer reviews the pull request and merges it with the bypass.
 - Agents open pull requests from the developer's account, through the DR-0050 script.
 - The project's Claude Code settings deny agents the command that merges a pull request and the option that uses the admin bypass.
@@ -44,13 +44,17 @@ The Claude Code sandbox on the developer's Mac, rejected:
 
 - It covers shell commands only, and its docs do not state that it blocks the macOS keychain where `gh` stores its login.
 
+One ruleset for the approval and the checks, rejected:
+
+- The developer's bypass would skip the checks and the latest `main` too.
+
 No ruleset, rejected:
 
 - A direct push to `main` would skip the pull request and its checks.
 
 ## Rationale
 
-- The ruleset makes every change go through a pull request with passing checks.
+- The checks ruleset makes every change go through a pull request with passing checks and the latest `main`.
 - A merge needs an approval or the developer's deliberate bypass, so no merge happens by accident.
 - Outside contributors have no write access, so GitHub stops them from pushing to `main` or merging.
 
