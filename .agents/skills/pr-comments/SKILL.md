@@ -93,6 +93,8 @@ Make only the approved changes. Open only the approved tickets. Run `npm run che
 
 ## Step 5: Reply
 
+Read every comment in each thread again just before the reply. When the thread has a comment that the approved plan does not cover, leave the thread open and handle the comment from Step 2.
+
 Reply to each inline thread with the first comment's `databaseId`. Give the change and the commit, the answer, or the reason for declining:
 
 ```bash
@@ -107,7 +109,9 @@ gh pr comment <number> --body-file <file>
 
 ## Step 6: Resolve
 
-Resolve each inline thread after its reply:
+Read every comment in each thread again just before resolving the thread. When a comment follows the reply, leave the thread open and handle the comment from Step 2.
+
+Resolve each other inline thread after its reply:
 
 ```bash
 gh api graphql -F threadId=<thread id> -f query='
@@ -116,7 +120,16 @@ gh api graphql -F threadId=<thread id> -f query='
   }'
 ```
 
-Run the Step 1 commands again. Handle each new comment from Step 2. Confirm that no thread is open and that each other finding has an answer.
+Run the Step 1 commands again, and include the threads that you resolved. When a comment follows the reply in a resolved thread, reopen the thread and handle the comment from Step 2:
+
+```bash
+gh api graphql -F threadId=<thread id> -f query='
+  mutation($threadId: ID!) {
+    unresolveReviewThread(input: { threadId: $threadId }) { thread { isResolved } }
+  }'
+```
+
+Handle each new comment from Step 2. Confirm that no thread is open and that each other finding has an answer.
 
 ## Step 7: Report
 
