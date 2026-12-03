@@ -83,6 +83,14 @@ With the server running, start the app on an iPhone simulator:
 npm run ios:dev
 ```
 
+### Pull requests
+
+Every change reaches `main` through a pull request. Push your branch, then open the pull request and ask CodeRabbit for a review:
+
+```sh
+npm run pull-request:open -- --fill
+```
+
 ### Tests
 
 Run every code check, unit test, component test, API test, and boundary test. Docker must be running:
