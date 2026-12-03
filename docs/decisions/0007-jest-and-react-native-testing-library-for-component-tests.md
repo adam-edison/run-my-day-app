@@ -11,7 +11,7 @@ Components only display state. Component tests check that each component shows t
 
 Component tests run in Jest with the default jest-expo preset. Components are rendered and queried with React Native Testing Library. Each shared component is tested once. Each test renders a component from a fixed state and checks what a user sees or does: text, roles, and the events sent on a press.
 
-The related component tests run before each commit. Every component test runs before each push.
+The related component tests run before each commit. Every component test runs on each pull request.
 
 Example: a component test renders a task component from a fixed state and checks that the task's title text shows. The test then presses the component and checks the event it sends.
 

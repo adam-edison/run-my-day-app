@@ -31,7 +31,7 @@ Biome formatter, rejected:
 - With ESLint as the linter, Biome would add only formatting. Prettier does that.
 - Biome follows the same approach as Prettier. A switch would bring no new formatting style.
 - The package that turns off conflicting ESLint rules for Biome, eslint-config-biome, is a community package. It bundles eslint-config-prettier.
-- Biome's speed matters little, because the type-aware lint runs only on staged files before each commit. The full lint runs before each push and in CI.
+- Biome's speed matters little, because the type-aware lint runs only on staged files before each commit. The full lint runs on each pull request.
 
 ## Rationale
 

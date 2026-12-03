@@ -33,7 +33,7 @@ Example: a display component in the Expo app imports XState. ESLint Boundaries r
 
 - The linter is ESLint 10 with typescript-eslint 8 and ESLint Boundaries 7.
 - The type-aware lint runs on the staged files before each commit (DR-0045).
-- The full type-aware lint runs before each push and in CI.
+- The full type-aware lint runs on each pull request.
 - ESLint Boundaries enforces every import rule: XState only in the core package, and the server layers (controller, service, repository, domain).
 
 Example: a server file imports XState. ESLint Boundaries reports an error in the lint that runs before the commit and again in CI.

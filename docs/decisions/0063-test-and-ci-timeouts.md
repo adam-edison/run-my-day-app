@@ -5,7 +5,7 @@
 
 ## Context
 
-The fast development and testing principle states that development and testing are both fast. Related Vitest and Jest tests run before each commit, and all of them run before each push (DR-0006, DR-0007, DR-0045). Slow device tests run nightly (DR-0030). lint-staged runs the pre-commit checks only on staged files (DR-0045).
+The fast development and testing principle states that development and testing are both fast. Related Vitest and Jest tests run before each commit, and all of them run on each pull request (DR-0006, DR-0007, DR-0045). Slow device tests run nightly (DR-0030). lint-staged runs the pre-commit checks only on staged files (DR-0045).
 
 Tool facts:
 
