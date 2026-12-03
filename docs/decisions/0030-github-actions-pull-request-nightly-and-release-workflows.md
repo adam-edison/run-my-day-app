@@ -31,7 +31,7 @@ Workflows:
 Pull request checks:
 
 - Each pull request runs two jobs at the same time: basic checks and code checks.
-- The basic checks always run. They are the Prettier check, the jscpd check, and the Betterleaks secret scan.
+- The basic checks always run. They are the Prettier check, the jscpd check, and the Betterleaks secret scan, at a pinned version.
 - The basic checks include actionlint and zizmor only when a workflow file changes.
 - The code checks run only when a file other than a document or a spec changes. They are ESLint, the type check, Knip, and every unit, component, API, and boundary test.
 - Commit messages are not checked on GitHub. The commit hook checks them (DR-0045).
@@ -57,11 +57,6 @@ Everything on each pull request, rejected:
 - macOS jobs are the slowest and most limited runners.
 - GitHub states that macOS costs more than Linux on paid plans.
 
-One job for each check, rejected:
-
-- Each job sets up its own machine, and up to 11 jobs would run for one pull request.
-- A Free account runs at most 20 jobs at once.
-
 Only new or changed boundary tests on each pull request, rejected:
 
 - A code change can break an older boundary test. The mistake would reach `main` before a test found it.
@@ -70,8 +65,7 @@ Only new or changed boundary tests on each pull request, rejected:
 
 - The slow tests stay off the pull request path, so they do not slow down merges.
 - Public repositories use standard runners for free. The nightly runs cost nothing.
-- All checks together are fast, so a job for each check would spend most of its time on setup.
-- A change to sign-in code can break an older boundary test, so every boundary test runs when code changes.
+- A skipped required check counts as passing.
 - A workflow skipped by path or branch filters leaves its required checks pending and blocks the merge.
 - Maestro iOS tests need a macOS runner because the iOS Simulator runs only on macOS with Xcode.
 - GitHub advises unique job names for required checks.

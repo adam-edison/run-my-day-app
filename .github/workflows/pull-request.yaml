@@ -29,7 +29,9 @@ jobs:
         run: npm run secrets:check
       - name: Find changed workflow files
         id: workflows
-        run: echo "changed=$(git diff --name-only HEAD^1 HEAD -- .github/workflows | wc -l)" >> "$GITHUB_OUTPUT"
+        run: |
+          git diff --name-only HEAD^1 HEAD -- .github/workflows > "$RUNNER_TEMP/changed-files"
+          echo "changed=$(wc -l < "$RUNNER_TEMP/changed-files")" >> "$GITHUB_OUTPUT"
       - name: Check workflow files
         if: steps.workflows.outputs.changed != '0'
         run: npm run workflows:check
@@ -45,7 +47,9 @@ jobs:
           persist-credentials: false
       - name: Find changed code files
         id: code
-        run: echo "changed=$(git diff --name-only HEAD^1 HEAD -- . ':!docs' ':!openspec' ':!*.md' | wc -l)" >> "$GITHUB_OUTPUT"
+        run: |
+          git diff --name-only HEAD^1 HEAD -- . ':!docs' ':!openspec' ':!*.md' > "$RUNNER_TEMP/changed-files"
+          echo "changed=$(wc -l < "$RUNNER_TEMP/changed-files")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.code.outputs.changed != '0'
         with:
