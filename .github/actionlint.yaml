@@ -1,0 +1,4 @@
+paths:
+  .github/workflows/*.yaml:
+    ignore:
+      - 'reusable workflow call "\$/\.github/workflows/slow-tests\.yaml"'

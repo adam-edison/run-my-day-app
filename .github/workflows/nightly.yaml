@@ -1,0 +1,28 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slow-tests:
+    name: Slow tests
+    uses: $/.github/workflows/slow-tests.yaml
+
+  report-failure:
+    name: Report failure
+    needs: slow-tests
+    if: ${{ !cancelled() && github.event_name == 'schedule' && needs.slow-tests.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open a GitHub issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "The nightly tests failed" --body "$RUN_URL"
