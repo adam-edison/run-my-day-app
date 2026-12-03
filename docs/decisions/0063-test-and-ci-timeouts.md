@@ -19,7 +19,8 @@ Example: a unit test for the routine state machine waits on a real 3-second time
 
 ## Decision
 
-- Unit tests in Vitest and Jest have a timeout of 1,000 ms.
+- Unit tests in Vitest have a timeout of 1,000 ms.
+- Component tests in Jest have a timeout of 1,000 ms on the developer's computer and 5,000 ms in CI.
 - A Vitest unit test that times out is retried once. A test that fails for any other reason is not retried.
 - The server's boundary tests against PostgreSQL keep the 5,000 ms default.
 - Each job in the pull request workflow has a timeout of 10 minutes.
@@ -44,6 +45,7 @@ Reports only, rejected:
 
 - Timeouts are the only hard limits that Vitest, Jest, and GitHub Actions offer.
 - A failing slow test is fixed when it is added.
+- The GitHub computer is slower than the developer's computer. Component tests that take 0.3 seconds on the developer's computer went over 1 second in CI.
 
 ## Consequences
 
