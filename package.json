@@ -51,7 +51,8 @@
     "db:migrate": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- npm run db:migrate --workspace @run-my-day/server",
     "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- env _VARLOCK_USE_INJECTED_ENV=1 npm run start --workspace @run-my-day/server",
     "test:ios": "tsx e2e/ios/run-ios-tests.ts",
-    "test:self-hosting": "vitest run --project self-hosting"
+    "test:self-hosting": "vitest run --project self-hosting",
+    "ios-app:key": "tsx tools/print-ios-app-key.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

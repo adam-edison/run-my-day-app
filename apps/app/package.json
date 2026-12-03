@@ -10,7 +10,8 @@
     "android": "adb reverse tcp:$PORT tcp:$PORT && expo run:android --port $METRO_PORT",
     "ios": "expo run:ios --port $METRO_PORT",
     "test:component": "jest",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "update:ios": "repack-app --platform ios"
   },
   "jest": {
     "preset": "jest-expo",
@@ -38,6 +39,7 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@expo/repack-app": "^0.10.4",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
