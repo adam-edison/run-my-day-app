@@ -66,7 +66,7 @@ Development and testing are both fast.
 
 - Applied by:
   - Related Vitest and Jest tests run before each commit, and all of them run before each push (DR-0006, DR-0007, DR-0045).
-  - Slow tests run nightly. The phone tests are turned off until the first mobile ticket starts (DR-0030).
+  - Slow device tests run nightly (DR-0030).
 - Checked by:
   - A unit test that runs longer than 1,000 ms fails (DR-0063).
   - A pull request job that runs longer than 10 minutes is cancelled (DR-0063).
@@ -114,7 +114,7 @@ One codebase serves Android, iOS, and web, with as close to feature parity as po
 - Checked by:
   - Playwright tests the web build (DR-0009).
   - Maestro tests Android and iOS (DR-0010).
-  - Playwright runs nightly and before each release. Maestro is turned off there until the first mobile ticket starts (DR-0030).
+  - Both run nightly and before each release (DR-0030).
 
 ## Event-driven client state
 

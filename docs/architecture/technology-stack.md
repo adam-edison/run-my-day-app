@@ -43,7 +43,7 @@
 - [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/) - Rendering and querying components in component tests, by text and role.
 - [fast-check](https://fast-check.dev/) - Property-based unit testing with generated inputs, edge case discovery, reproducible failures, and automatic shrinking. Restricted to fast, isolated unit tests, excluding integration and end-to-end testing.
 - [Playwright](https://playwright.dev/) - Boundary tests of the exported Expo web build in Chromium, against the real server: the service worker, offline use, sync after reconnecting, and code written only for the web. Runs on a schedule and before a release.
-- [Maestro](https://docs.maestro.dev/) - Device tests on an Android emulator and an iOS simulator in GitHub Actions. Turned off there until the first mobile ticket starts, then runs on a schedule and before a release.
+- [Maestro](https://docs.maestro.dev/) - Device tests on an Android emulator and an iOS simulator in GitHub Actions. Runs on a schedule and before a release.
 
 ## Presentation & Client Applications
 
