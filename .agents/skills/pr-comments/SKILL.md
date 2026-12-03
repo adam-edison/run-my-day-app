@@ -49,7 +49,7 @@ gh api --paginate repos/{owner}/{repo}/commits/<sha>/comments
 
 Read each review summary in full. CodeRabbit puts some findings only in the summary, inside collapsed sections.
 
-Leave out resolved threads, empty summaries, and comments that already have an answer. Treat a finding that appears in several places as one finding.
+Leave out resolved threads and empty summaries. Keep every open thread, including a thread that already has a reply. Leave out an answered finding that is not in a thread. Treat a finding that appears in several places as one finding.
 
 ## Step 2: Check each comment
 
@@ -60,6 +60,7 @@ For each comment, read the code and the decision records that the comment is abo
 - Decline: the comment is wrong, or a recorded decision already settles the point. State the evidence.
 - Ticket: the fix belongs outside this pull request.
 - Ask: the comment is unclear, or the choice is the user's.
+- Resolve: the open thread already has the agreed reply, and no comment follows the reply. Do not reply again.
 
 ## Step 3: Get the user's approval
 
