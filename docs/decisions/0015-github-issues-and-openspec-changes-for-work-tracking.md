@@ -21,7 +21,7 @@ Tools:
 Board:
 
 - A milestone groups the parent issues for a release, such as Alpha 1.
-- One parent issue covers one feature, or the walking skeleton.
+- One parent issue covers one feature.
 - The order of parent issues is set by hand on the GitHub Project board.
 
 Requirements:
@@ -39,11 +39,6 @@ OpenSpec changes:
 - Each apply run builds one group, then opens one pull request.
 - Each pull request links the parent issue and the group it completes.
 - The change is archived after its last pull request merges. Archiving adds its spec changes to the feature specs.
-
-Walking skeleton:
-
-- The walking skeleton is one OpenSpec change.
-- The walking skeleton's task list has many small groups.
 
 Changes without an OpenSpec change:
 
@@ -68,7 +63,6 @@ OpenSpec specs without changes, rejected:
 - Each work item is listed once, in the change's task list.
 - Behavior is reviewed before code, when a wrong assumption costs least.
 - The feature specs are updated when a change is archived.
-- The walking skeleton's setup runs to thousands of lines. Many small groups keep each of its pull requests small.
 
 ## Consequences
 

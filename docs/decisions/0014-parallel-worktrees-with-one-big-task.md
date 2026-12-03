@@ -19,7 +19,7 @@ Work runs in parallel git worktrees, with these limits:
 - Up to 3 small tasks at the same time as the big one.
 - At most 4 worktrees have work in progress at once.
 
-A big task is one pull request in the walking skeleton, or one pull request that covers one layer of one feature.
+A big task is one pull request that covers one layer of one feature.
 
 A small task is any other change that adds no feature behavior, such as a docs fix, a bug fix, or a dependency update.
 
