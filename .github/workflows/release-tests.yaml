@@ -1,0 +1,14 @@
+name: Release tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  slow-tests:
+    name: Release slow tests
+    if: startsWith(github.head_ref, 'release-please--')
+    uses: $/.github/workflows/slow-tests.yaml
