@@ -1,0 +1,100 @@
+# Spec Delta
+
+## Purpose
+
+Lets a user create an account, sign in, stay signed in, and sign out with email and password in the web app.
+
+## ADDED Requirements
+
+### Requirement: Create an account
+
+The app SHALL create an account from a name, an email, and a password, and SHALL sign the new user in.
+
+#### Scenario: New account
+
+- **WHEN** a signed-out user enters a name, an unused email, and a password of 8 to 128 characters, and submits the form
+- **THEN** the app shows the home screen
+
+#### Scenario: Email already used
+
+- **WHEN** a user submits the form with an email that already has an account
+- **THEN** the app shows the server's error message and stays on the create account screen
+
+### Requirement: Sign in
+
+The app SHALL sign a user in with the email and password of an existing account.
+
+#### Scenario: Correct password
+
+- **WHEN** a signed-out user submits the correct email and password
+- **THEN** the app shows the home screen
+
+#### Scenario: Wrong password
+
+- **WHEN** a user submits a wrong password
+- **THEN** the app shows the server's error message and stays on the sign-in screen
+
+### Requirement: Report an unreachable server
+
+`[new]` The app SHALL tell the user when a sign-up, sign-in, or sign-out request cannot reach the server.
+
+#### Scenario: Sign-in while offline
+
+- **WHEN** a signed-out user submits the sign-in form with no connection
+- **THEN** the app shows "The server cannot be reached" and stays on the sign-in screen
+
+### Requirement: Show sign-in to signed-out users
+
+The app SHALL show the sign-in screen to a signed-out user, and SHALL let the user move between the sign-in and create account screens.
+
+#### Scenario: Signed-out user opens the home address
+
+- **WHEN** a signed-out user opens the home address
+- **THEN** the app shows the sign-in screen
+
+#### Scenario: Signed-in user opens the sign-in address
+
+- **WHEN** a signed-in user opens the sign-in address
+- **THEN** the app shows the home screen
+
+### Requirement: Stay signed in
+
+The app SHALL keep a user signed in after a reload and while offline.
+
+#### Scenario: Reload
+
+- **WHEN** a signed-in user reloads the page
+- **THEN** the app shows the home screen
+
+#### Scenario: Reload while offline
+
+- **WHEN** a signed-in user loses the connection and reloads the page
+- **THEN** the app shows the home screen
+
+### Requirement: Return to sign-in when the session ends
+
+The app SHALL show the sign-in screen when the server reports that the session has ended.
+
+#### Scenario: Session ended while the app was offline
+
+- **WHEN** the server ends a session while the app is offline, and the connection returns
+- **THEN** the app shows the sign-in screen
+
+### Requirement: Sign out on this device
+
+The app SHALL let a signed-in user sign out, and SHALL end only the session on that device.
+
+#### Scenario: Sign out
+
+- **WHEN** a signed-in user presses "Sign out"
+- **THEN** the app shows the sign-in screen, and a reload still shows the sign-in screen
+
+#### Scenario: Other device
+
+- **WHEN** a user is signed in on two devices and signs out on one
+- **THEN** the other device stays signed in
+
+#### Scenario: Sign out while offline
+
+- **WHEN** a signed-in user presses "Sign out" with no connection
+- **THEN** the app shows "The server cannot be reached" and the user stays signed in
