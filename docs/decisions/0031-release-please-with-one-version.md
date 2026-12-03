@@ -26,6 +26,7 @@ Example: the "Routines" milestone closes. Its `feat` commits must become a new v
 - The release pull request is merged by hand when a milestone closes. The developer decides when.
 - A GitHub App that the developer owns opens and updates the release pull request. The checks on the release pull request start without a click.
 - No release is cut until Run My Day is ready for the developer's own daily use.
+- The release bot is turned off until Alpha 1 is nearly done. No release pull request is open until then.
 - The repository has one SemVer version for the app and the server.
 - Alpha 1, Alpha 2, and Beta releases are `0.x`, starting at `0.1.0`, tagged `v0.1.0`. Alpha 1 is the first version ready for the developer's daily use.
 - Release 1 is `1.0.0`, tagged `v1.0.0`. Release 1 adds public store listings.
@@ -62,6 +63,7 @@ A personal access token for the release pull request, rejected:
 
 ## Rationale
 
+- A release pull request that stays open until Alpha 1 is clutter. The release bot is turned off for that reason.
 - The developer wants as much of the release as possible to be automatic.
 - The release pull request comes from the GitHub App. The developer can approve it.
 - Each token that the GitHub App makes expires after one hour.
