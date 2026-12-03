@@ -1,4 +1,4 @@
-import type { Request } from '@playwright/test';
+import type { Request, Route } from '@playwright/test';
 
 import {
   createAccount,
@@ -8,7 +8,7 @@ import {
   fillSignIn,
   submitNewAccount,
 } from './_fixtures/account';
-import { expect, test } from './_fixtures/test-with-server';
+import { expect, test } from './_fixtures/test-with-accounts';
 
 test('creates an account and signs the user in', async ({ page }) => {
   const account = createTestAccount();
@@ -97,6 +97,23 @@ test('sends one request for two presses at once', async ({ page }) => {
   const requestUrls = requests.map(request => request.url());
   const signUpUrls = requestUrls.filter(url => url.endsWith('/sign-up/email'));
   expect(signUpUrls).toHaveLength(1);
+});
+
+test('ignores a second form during a request', async ({ page }) => {
+  const account = createTestAccount();
+  const signUpRoutes: Route[] = [];
+  await page.route('**/api/auth/sign-up/email', route => {
+    signUpRoutes.push(route);
+  });
+  await page.goto('/create-account');
+  await submitNewAccount(page, account);
+  await expect.poll(() => signUpRoutes.length).toBe(1);
+  await page.getByRole('link', { name: 'Sign in to an existing account' }).click();
+  await page.waitForURL('/sign-in');
+  const signInButton = page.getByRole('button', { name: 'Sign in', exact: true });
+  await expect(signInButton).toBeDisabled();
+  await signUpRoutes[0]?.continue();
+  await expect(page).toHaveURL('/');
 });
 
 test('shows that the server is unreachable while offline', async ({ page, context }) => {
