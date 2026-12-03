@@ -23,6 +23,7 @@ Example: a Google OAuth client secret is pasted into a test file by mistake. Bet
 
 - Betterleaks scans for secrets, pinned to v1.10.1 until v2 is stable.
 - Betterleaks scans the staged files before each commit.
+- Betterleaks scans the Git history before each push, because a pull request check runs after the push is public.
 - Betterleaks runs again on each pull request as a required check.
 - GitHub secret scanning is turned on for the repository.
 - GitHub push protection is turned on for the repository.
