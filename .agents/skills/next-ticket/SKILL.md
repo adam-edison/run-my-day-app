@@ -5,25 +5,29 @@ description: Work through this repository's tickets one at a time, from choosing
 
 # Next ticket
 
-Work on one ticket at a time. Start at the step that the current ticket has reached.
+Work on one ticket at a time.
 
-## Step 1: Continue unfinished work
+## Step 1: Check for a clean state
 
-Look for a ticket that is already started:
+Check for uncommitted changes and open pull requests:
 
 ```bash
-npx openspec list --json
+git status --short
 ```
 
 ```bash
 gh pr list --state open
 ```
 
+When either command lists anything, tell the user what it lists, and stop.
+
+Switch to `main` and pull the latest commits. Then look for a ticket with an OpenSpec change:
+
 ```bash
-git branch --list
+npx openspec list --json
 ```
 
-When a started ticket exists, tell the user which step it has reached, and continue from that step. When several exist, ask the user which one to continue.
+When a change has unfinished tasks, go to Step 5 for the change. When every task of a change is complete, go to Step 7 for the change. Otherwise, go to Step 2.
 
 ## Step 2: Pick the ticket
 
