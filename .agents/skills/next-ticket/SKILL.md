@@ -83,4 +83,4 @@ When every planned pull request is merged:
 - With OpenSpec, start from the latest `main` on a new branch. Follow the openspec-archive-change skill, and open a pull request with the result. Wait for the user to merge the pull request.
 - Ask the user for approval to close the ticket. Close the ticket after the approval.
 
-Then go to Step 2.
+Then go to Step 1.
