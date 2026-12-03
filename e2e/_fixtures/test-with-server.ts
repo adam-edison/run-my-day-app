@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { expect, test as base } from '@playwright/test';
 
 import type { TestPostgres } from '../../apps/server/tests/_fixtures/database/database-test-settings';
+import { runMigrations } from '../../apps/server/tests/_fixtures/database/run-migrations';
 import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
 import {
   checkServerHealth,
@@ -31,6 +32,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   testPostgres: [
     async ({}, use) => {
       const testPostgres = await startTestPostgres();
+      await runMigrations(testPostgres.settings);
       await use(testPostgres);
       await testPostgres.stop();
     },

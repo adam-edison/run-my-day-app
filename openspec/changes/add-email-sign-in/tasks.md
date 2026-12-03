@@ -2,11 +2,11 @@
 
 ## 1. Screens pull request: create account and sign in
 
-- [ ] 1.1 Add `better-auth` to `apps/app` at the server's version, add the client, and verify that the web build succeeds
-- [ ] 1.2 Add the create account screen, and verify with component tests for success, a server error, and an unreachable server
-- [ ] 1.3 Add the sign-in screen with a link to and from the create account screen, and verify with component tests for success, a server error, and an unreachable server
-- [ ] 1.4 Add end-to-end tests that create an account, sign in, use a wrong password, and use an email twice, and verify that they pass in Chromium
-- [ ] 1.5 Add password guessing and the server's existing sign-in and sign-up limits to `docs/architecture/threat-model.md`, and verify against the server's settings
+- [x] 1.1 Add `better-auth` to `apps/app` at the server's version, add the client, and verify that the web build succeeds
+- [x] 1.2 Add the create account screen, and verify with component tests for success, a server error, and an unreachable server
+- [x] 1.3 Add the sign-in screen with a link to and from the create account screen, and verify with component tests for success, a server error, and an unreachable server
+- [x] 1.4 Add end-to-end tests that create an account, sign in, use a wrong password, and use an email twice, and verify that they pass in Chromium
+- [x] 1.5 Add password guessing and the server's existing sign-in and sign-up limits to `docs/architecture/threat-model.md`, and verify against the server's settings
 
 ## 2. Screens pull request: stay signed in
 

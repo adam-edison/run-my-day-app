@@ -1,0 +1,79 @@
+import {
+  createAccount,
+  createAccountAndSignOut,
+  createTestAccount,
+  fillSignIn,
+  submitNewAccount,
+} from './_fixtures/account';
+import { expect, test } from './_fixtures/test-with-server';
+
+test('creates an account and signs the user in', async ({ page }) => {
+  const account = createTestAccount();
+  await createAccount(page, account);
+  const response = await page.request.get('/api/auth/get-session');
+  const session = await response.json();
+  expect(session.user.email).toBe(account.email);
+});
+
+test('refuses an email that already has an account', async ({ page }) => {
+  const account = createTestAccount();
+  await createAccountAndSignOut(page, account);
+  await page.goto('/create-account');
+  await submitNewAccount(page, account);
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('User already exists');
+});
+
+test('signs in with the correct password', async ({ page }) => {
+  const account = createTestAccount();
+  await createAccountAndSignOut(page, account);
+  await page.goto('/sign-in');
+  await fillSignIn(page, account);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL('/');
+  const response = await page.request.get('/api/auth/get-session');
+  const session = await response.json();
+  expect(session.user.email).toBe(account.email);
+});
+
+test('signs in on Enter in the password field', async ({ page }) => {
+  const account = createTestAccount();
+  await createAccountAndSignOut(page, account);
+  await page.goto('/sign-in');
+  await fillSignIn(page, account);
+  await page.getByLabel('Password').press('Enter');
+  await page.waitForURL('/');
+  const homeMessage = page.getByText('The server is running version');
+  await expect(homeMessage).toBeVisible();
+});
+
+test('refuses a wrong password', async ({ page }) => {
+  const account = createTestAccount();
+  const wrongPassword = `wrong ${account.password}`;
+  await createAccountAndSignOut(page, account);
+  await page.goto('/sign-in');
+  await fillSignIn(page, { ...account, password: wrongPassword });
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('Invalid email or password');
+});
+
+test('moves between the sign-in and create account screens', async ({ page }) => {
+  await page.goto('/sign-in');
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.waitForURL('/create-account');
+  await page.getByRole('link', { name: 'Sign in to an existing account' }).click();
+  await page.waitForURL('/sign-in');
+  const signInHeading = page.getByRole('heading', { name: 'Sign in' });
+  await expect(signInHeading).toBeVisible();
+});
+
+test('shows that the server is unreachable while offline', async ({ page, context }) => {
+  const account = createTestAccount();
+  await page.goto('/sign-in');
+  await fillSignIn(page, account);
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('The server cannot be reached');
+});

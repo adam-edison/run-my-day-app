@@ -17,6 +17,8 @@ This document answers OWASP's four threat modeling questions for Run My Day. It 
 | STRIDE type            | Threat                                                                         | Example                                                                         |
 | ---------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | Spoofing               | Webhook spoofing: someone posts fake notifications to the Google push address. | A script posts a fake calendar change notice to the server.                     |
+| Spoofing               | Password guessing: someone tries many passwords for an account.                | A script tries a list of common passwords with one email.                       |
+| Denial of service      | Account flooding: someone creates many accounts.                               | A script sends thousands of sign-ups per hour.                                  |
 | Tampering              | Sync endpoint abuse: someone replays outbox uploads.                           | An old "task completed" upload is sent again.                                   |
 | Information disclosure | Stolen device with offline data.                                               | A thief opens Run My Day on an unlocked phone and sees tomorrow's appointments. |
 | Information disclosure | Stolen Google refresh token.                                                   | A database leak exposes stored tokens.                                          |
@@ -31,6 +33,8 @@ No repudiation threat is recorded yet.
 | Threat                           | Response                                                                                                                                                                                |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Webhook spoofing                 | The server checks the channel token that Google sends in the `X-Goog-Channel-Token` header. A fake notification only causes an extra incremental sync.                                  |
+| Password guessing                | The server allows 3 sign-in tries in 10 seconds from one client address. Guesses from many addresses are not limited together.                                                          |
+| Account flooding                 | A setting limits the sign-ups per hour from one client address.                                                                                                                         |
 | Sync endpoint abuse              | express-rate-limit limits requests (DR-0040). The server checks that each upload belongs to the signed-in user.                                                                         |
 | Stolen device with offline data  | The device's built-in disk encryption protects the SQLite file. The app adds no encryption of its own, because the app has the key on an unlocked device.                               |
 | Stolen Google refresh token      | The tokens are encrypted. A refresh token for a confidential client works only for the client it was issued to. A leaked token together with the Google client secret would still work. |
