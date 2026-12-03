@@ -46,6 +46,7 @@ Scheduled and release checks:
 - Playwright runs on Linux.
 - Maestro Android runs on Linux.
 - Maestro iOS runs on a macOS runner.
+- Maestro Android and Maestro iOS are turned off until the first mobile ticket starts.
 
 Example: a pull request fixes a typo in the domain model document. The basic checks run. The code job skips its checks and passes.
 
@@ -69,6 +70,7 @@ Only new or changed boundary tests on each pull request, rejected:
 - A workflow skipped by path or branch filters leaves its required checks pending and blocks the merge.
 - Maestro iOS tests need a macOS runner because the iOS Simulator runs only on macOS with Xcode.
 - GitHub advises unique job names for required checks.
+- The mobile apps are built later (DR-0012), so the phone tests are not needed yet.
 
 ## Consequences
 
