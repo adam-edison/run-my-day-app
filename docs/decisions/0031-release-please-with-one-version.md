@@ -24,6 +24,7 @@ Example: the "Routines" milestone closes. Its `feat` commits must become a new v
 - release-please keeps an open release pull request that collects changes from Conventional Commits.
 - Merging the release pull request updates the changelog, bumps the version, and tags the commit.
 - The release pull request is merged by hand when a milestone closes. The developer decides when.
+- A GitHub App that the developer owns opens and updates the release pull request. The checks on the release pull request start without a click.
 - No release is cut until Run My Day is ready for the developer's own daily use.
 - The repository has one SemVer version for the app and the server.
 - Alpha 1, Alpha 2, and Beta releases are `0.x`, starting at `0.1.0`, tagged `v0.1.0`. Alpha 1 is the first version ready for the developer's daily use.
@@ -50,8 +51,20 @@ Changesets, rejected:
 
 - Each pull request adds a file that states the version bump and a changelog line. This is a second record of each change next to the Conventional Commit.
 
+GitHub's built-in workflow token for the release pull request, rejected:
+
+- The developer must approve the workflow runs on the release pull request before the checks start.
+
+A personal access token for the release pull request, rejected:
+
+- The release pull request comes from the developer's account. The developer cannot approve their own pull request.
+- The stored token works until its end date. A token can have no end date.
+
 ## Rationale
 
+- The developer wants as much of the release as possible to be automatic.
+- The release pull request comes from the GitHub App. The developer can approve it.
+- Each token that the GitHub App makes expires after one hour.
 - The human decides when to release by merging one pull request. This fits human review of every change.
 - release-please writes the changelog and the Git tag.
 - release-please reads the same Conventional Commits that commitlint already enforces.
@@ -60,6 +73,7 @@ Changesets, rejected:
 ## Consequences
 
 - release-please does not publish anything. The app build and the server deploy are separate steps.
+- The GitHub App's private key must be kept secret. Anyone with the key can make new tokens.
 - A server-only change raises the app's version too.
 - SemVer requires a declared public API.
 - Raising the build number does not change the user-facing version.
@@ -118,6 +132,42 @@ Retrieved 2026-11-27.
 - it does not publish.
 
   > It does not handle publication to package managers or handle complex branch management.
+
+### [GITHUB_TOKEN (GitHub)](https://docs.github.com/en/actions/concepts/security/github_token)
+
+Retrieved 2026-12-02.
+
+- checks on a pull request opened with the built-in token wait for approval.
+
+  > when a workflow using `GITHUB_TOKEN` creates or updates a pull request, the resulting `pull_request` event creates workflow runs in an **approval-required** state.
+
+- a GitHub App token or a personal access token avoids the wait.
+
+  > If you need workflow runs from workflow-created pull requests to execute without requiring approval, use a GitHub App installation access token or a personal access token instead of `GITHUB_TOKEN` when creating or updating the pull request.
+
+### [Generating an installation access token for a GitHub App (GitHub)](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app)
+
+Retrieved 2026-12-02.
+
+- a GitHub App's token expires after one hour.
+
+  > The installation access token will expire after 1 hour.
+
+### [Managing your personal access tokens (GitHub)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
+Retrieved 2026-12-02.
+
+- a personal access token can have no end date.
+
+  > Infinite lifetimes are allowed but may be blocked by a maximum lifetime policy set by your organization or enterprise owner.
+
+### [Approving a pull request with required reviews (GitHub)](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
+
+Retrieved 2026-12-02.
+
+- an author cannot approve their own pull request.
+
+  > Pull request authors cannot approve their own pull requests.
 
 ### [semantic-release](https://semantic-release.gitbook.io/semantic-release/)
 
