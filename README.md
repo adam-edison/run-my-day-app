@@ -85,7 +85,13 @@ npm run ios:dev
 
 ### Pull requests
 
-Every change reaches `main` through a pull request. Push your branch, then open the pull request and ask CodeRabbit for a review:
+Every change reaches `main` through a pull request. Install the [GitHub CLI](https://cli.github.com/) and sign in once:
+
+```sh
+gh auth login
+```
+
+Push your branch, then open the pull request and ask CodeRabbit for a review:
 
 ```sh
 npm run pull-request:open -- --fill

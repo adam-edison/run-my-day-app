@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -20,6 +21,28 @@ async function createFolderWithFile(text: string): Promise<string> {
   onTestFinished(() => rm(folder, { recursive: true }));
   const filePath = join(folder, 'settings.ts');
   await writeFile(filePath, text);
+  return folder;
+}
+
+function runGit(folder: string, commandArgs: string[]): void {
+  execFileSync('git', commandArgs, { cwd: folder, stdio: ['ignore', 'ignore', 'inherit'] });
+}
+
+function commitAllFiles(folder: string): void {
+  const authorArgs = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'];
+  const signingArgs = ['-c', 'commit.gpgSign=false'];
+  const commitArgs = ['commit', '--quiet', '--message', 'Change the settings'];
+  runGit(folder, ['add', '--all']);
+  runGit(folder, [...authorArgs, ...signingArgs, ...commitArgs]);
+}
+
+async function createRepositoryWithDeletedText(deletedText: string): Promise<string> {
+  const folder = await createFolderWithFile(deletedText);
+  const filePath = join(folder, 'settings.ts');
+  runGit(folder, ['init', '--quiet']);
+  commitAllFiles(folder);
+  await writeFile(filePath, "export const title = 'Evening';\n");
+  commitAllFiles(folder);
   return folder;
 }
 
@@ -56,6 +79,26 @@ describe('when a file contains a known test password', () => {
       "export const login = { password: 'app-password' };\n"
     );
     const { status } = runBetterleaks(['dir', folder, ...SCAN_OPTIONS]);
+    expect(status).toBe(0);
+  });
+});
+
+describe('when a later commit deletes a password', () => {
+  it('reports a leak in the Git history', async () => {
+    const passwordBytes = randomBytes(18);
+    const password = passwordBytes.toString('hex');
+    const folder = await createRepositoryWithDeletedText(
+      `export const login = { password: '${password}' };\n`
+    );
+    const { status } = runBetterleaks(['git', folder, ...SCAN_OPTIONS]);
+    expect(status).toBe(1);
+  });
+});
+
+describe('when the Git history contains no secret', () => {
+  it('reports no leak', async () => {
+    const folder = await createRepositoryWithDeletedText("export const title = 'Morning';\n");
+    const { status } = runBetterleaks(['git', folder, ...SCAN_OPTIONS]);
     expect(status).toBe(0);
   });
 });

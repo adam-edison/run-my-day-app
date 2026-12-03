@@ -38,8 +38,8 @@
 
 ## Testing & Verification
 
-- [Vitest](https://vitest.dev/) - Unit tests for the core package and the server, and the server's boundary tests against the API and the database. The related unit tests run before each commit, and every test runs before each push.
-- [Jest](https://jestjs.io/) with [jest-expo](https://docs.expo.dev/develop/unit-testing/) - Component tests of React Native components, with the default jest-expo preset. The related tests run before each commit, and every test runs before each push.
+- [Vitest](https://vitest.dev/) - Unit tests for the core package and the server, and the server's boundary tests against the API and the database. The related unit tests run before each commit, and every test runs on each pull request.
+- [Jest](https://jestjs.io/) with [jest-expo](https://docs.expo.dev/develop/unit-testing/) - Component tests of React Native components, with the default jest-expo preset. The related tests run before each commit, and every test runs on each pull request.
 - [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/) - Rendering and querying components in component tests, by text and role.
 - [fast-check](https://fast-check.dev/) - Property-based unit testing with generated inputs, edge case discovery, reproducible failures, and automatic shrinking. Restricted to fast, isolated unit tests, excluding integration and end-to-end testing.
 - [Playwright](https://playwright.dev/) - Boundary tests of the exported Expo web build in Chromium, against the real server: the service worker, offline use, sync after reconnecting, and code written only for the web. Runs on a schedule and before a release.
