@@ -14,7 +14,7 @@ x-server-image: &server-image
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: ${DATABASE_OWNER_USER:?DATABASE_OWNER_USER is not set}
       POSTGRES_PASSWORD: ${DATABASE_OWNER_PASSWORD:?DATABASE_OWNER_PASSWORD is not set}
