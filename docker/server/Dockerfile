@@ -1,4 +1,4 @@
-FROM node:24-alpine AS packages
+FROM node:26-alpine AS packages
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/app/package.json apps/app/
@@ -16,7 +16,7 @@ RUN npm run web:build
 FROM packages AS server-packages
 RUN npm ci --ignore-scripts --omit=dev --workspace @run-my-day/server --workspace @run-my-day/core
 
-FROM node:24-alpine
+FROM node:26-alpine
 RUN apk add --no-cache age postgresql18-client tini
 ENV NODE_ENV=production
 ENV WEB_DIRECTORY=../app/dist
