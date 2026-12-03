@@ -6,9 +6,10 @@ import { useAuthenticationForm } from './use-authentication-form';
 export function useSignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const requiredFields = { Email: email, Password: password };
   const sendSignIn = () => authenticationClient.signIn.email({ email, password });
-  const { errorMessage, submitForm } = useAuthenticationForm(sendSignIn);
+  const { submitForm, ...formState } = useAuthenticationForm(requiredFields, sendSignIn);
   const submitSignIn = () => void submitForm();
 
-  return { email, setEmail, password, setPassword, errorMessage, submitSignIn };
+  return { email, setEmail, password, setPassword, ...formState, submitSignIn };
 }

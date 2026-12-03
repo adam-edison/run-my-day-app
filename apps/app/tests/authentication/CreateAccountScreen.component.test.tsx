@@ -22,15 +22,29 @@ beforeEach(() => {
 async function submitNewAccount(): Promise<void> {
   const user = userEvent.setup();
   await render(<CreateAccountScreen />);
-  const nameField = screen.getByLabelText('Name');
+  const nameField = screen.getByLabelText('Name (required)');
   await user.type(nameField, newAccount.name);
-  const emailField = screen.getByLabelText('Email');
+  const emailField = screen.getByLabelText('Email (required)');
   await user.type(emailField, newAccount.email);
-  const passwordField = screen.getByLabelText('Password');
+  const passwordField = screen.getByLabelText('Password (required)');
   await user.type(passwordField, newAccount.password);
+  await tapCreateAccount();
+}
+
+async function tapCreateAccount(): Promise<void> {
+  const user = userEvent.setup();
   const createButton = screen.getByRole('button', { name: 'Create account' });
   await user.press(createButton);
 }
+
+describe('with empty fields', () => {
+  it('shows the fields to fill in', async () => {
+    await render(<CreateAccountScreen />);
+    await tapCreateAccount();
+    const message = screen.getByText('Fill in: Name, Email, Password');
+    expect(message).toBeOnTheScreen();
+  });
+});
 
 describe('when the server creates the account', () => {
   it('sends the name, email, and password', async () => {

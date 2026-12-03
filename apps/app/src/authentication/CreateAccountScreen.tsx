@@ -2,10 +2,10 @@ import { Link } from 'expo-router';
 
 import { AuthenticationLayout } from './AuthenticationLayout';
 import { EmailField } from './EmailField';
-import { FormErrorMessage } from './FormErrorMessage';
-import { FormField } from './FormField';
+import { FormErrorMessage } from '../form/FormErrorMessage';
+import { FormField } from '../form/FormField';
 import { PasswordField } from './PasswordField';
-import { SubmitButton } from './SubmitButton';
+import { SubmitButton } from '../form/SubmitButton';
 import { useCreateAccountForm } from './use-create-account-form';
 
 export function CreateAccountScreen() {
@@ -22,7 +22,7 @@ export function CreateAccountScreen() {
         onSubmit={form.submitSignUp}
       />
       <FormErrorMessage message={form.errorMessage} />
-      <SubmitButton title="Create account" onPress={form.submitSignUp} />
+      <SubmitButton title="Create account" isBusy={form.isSending} onPress={form.submitSignUp} />
       <Link href="/sign-in">Sign in to an existing account</Link>
     </AuthenticationLayout>
   );

@@ -43,6 +43,30 @@ The app SHALL sign a user in with the email and password of an existing account.
 - **WHEN** a signed-out user submits the sign-in form with no connection
 - **THEN** the app shows "The server cannot be reached" and stays on the sign-in screen
 
+### Requirement: Check and send a form
+
+The app SHALL send a form only when every field has a value, and SHALL send one request at a time.
+
+#### Scenario: Empty fields
+
+- **WHEN** a user submits a form with empty fields
+- **THEN** the app shows the labels of the empty fields and sends no request
+
+#### Scenario: Second press
+
+- **WHEN** a user submits a form while its first request is running
+- **THEN** the app sends no second request
+
+#### Scenario: Retry
+
+- **WHEN** a user submits a form again after an error
+- **THEN** the app removes the old error while the new request is running
+
+#### Scenario: Short window
+
+- **WHEN** the form is taller than the window
+- **THEN** the user can scroll to every field and button
+
 ### Requirement: Show sign-in to signed-out users
 
 The app SHALL show the sign-in screen to a signed-out user, and SHALL let the user move between the sign-in and create account screens.

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 interface AuthenticationLayoutProps {
   title: string;
@@ -8,16 +8,19 @@ interface AuthenticationLayoutProps {
 
 export function AuthenticationLayout({ title, children }: AuthenticationLayoutProps) {
   return (
-    <View style={styles.screen}>
-      <View style={styles.form}>
-        <Text role="heading">{title}</Text>
-        {children}
-      </View>
-    </View>
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.form}>
+          <Text role="heading">{title}</Text>
+          {children}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  screen: { flex: 1 },
+  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
   form: { width: '100%', maxWidth: 400, gap: 16 },
 });

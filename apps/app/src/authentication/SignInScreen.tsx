@@ -2,9 +2,9 @@ import { Link } from 'expo-router';
 
 import { AuthenticationLayout } from './AuthenticationLayout';
 import { EmailField } from './EmailField';
-import { FormErrorMessage } from './FormErrorMessage';
+import { FormErrorMessage } from '../form/FormErrorMessage';
 import { PasswordField } from './PasswordField';
-import { SubmitButton } from './SubmitButton';
+import { SubmitButton } from '../form/SubmitButton';
 import { useSignInForm } from './use-sign-in-form';
 
 export function SignInScreen() {
@@ -20,7 +20,7 @@ export function SignInScreen() {
         onSubmit={form.submitSignIn}
       />
       <FormErrorMessage message={form.errorMessage} />
-      <SubmitButton title="Sign in" onPress={form.submitSignIn} />
+      <SubmitButton title="Sign in" isBusy={form.isSending} onPress={form.submitSignIn} />
       <Link href="/create-account">Create an account</Link>
     </AuthenticationLayout>
   );

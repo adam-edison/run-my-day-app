@@ -1,7 +1,10 @@
+import type { Request } from '@playwright/test';
+
 import {
   createAccount,
   createAccountAndSignOut,
   createTestAccount,
+  fillNewAccount,
   fillSignIn,
   submitNewAccount,
 } from './_fixtures/account';
@@ -66,6 +69,34 @@ test('moves between the sign-in and create account screens', async ({ page }) =>
   await page.waitForURL('/sign-in');
   const signInHeading = page.getByRole('heading', { name: 'Sign in' });
   await expect(signInHeading).toBeVisible();
+});
+
+test('scrolls to the last control in a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 250 });
+  await page.goto('/create-account');
+  const heading = page.getByRole('heading', { name: 'Create an account' });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(200, 100);
+  await page.mouse.wheel(0, 1000);
+  const signInLink = page.getByRole('link', { name: 'Sign in to an existing account' });
+  await expect(signInLink).toBeInViewport({ ratio: 1 });
+});
+
+test('sends one request for two presses at once', async ({ page }) => {
+  const account = createTestAccount();
+  const requests: Request[] = [];
+  page.on('request', request => requests.push(request));
+  await page.goto('/create-account');
+  await fillNewAccount(page, account);
+  const createButton = page.getByRole('button', { name: 'Create account' });
+  await createButton.evaluate((button: HTMLElement) => {
+    button.click();
+    button.click();
+  });
+  await page.waitForURL('/');
+  const requestUrls = requests.map(request => request.url());
+  const signUpUrls = requestUrls.filter(url => url.endsWith('/sign-up/email'));
+  expect(signUpUrls).toHaveLength(1);
 });
 
 test('shows that the server is unreachable while offline', async ({ page, context }) => {

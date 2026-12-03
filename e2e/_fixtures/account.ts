@@ -13,10 +13,14 @@ export function createTestAccount(): Account {
   return { name: 'Ada', email, password: 'a-long-test-password' };
 }
 
-export async function submitNewAccount(page: Page, account: Account): Promise<void> {
+export async function fillNewAccount(page: Page, account: Account): Promise<void> {
   await page.getByLabel('Name').fill(account.name);
   await page.getByLabel('Email').fill(account.email);
   await page.getByLabel('Password').fill(account.password);
+}
+
+export async function submitNewAccount(page: Page, account: Account): Promise<void> {
+  await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
 }
 

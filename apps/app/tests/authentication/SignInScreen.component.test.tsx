@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 
 import { authenticationClient } from '../../src/authentication/authentication-client';
@@ -13,19 +13,34 @@ const signIn = jest.mocked(authenticationClient.signIn.email);
 const replaceRoute = jest.fn();
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   jest.mocked(useRouter, { shallow: true }).mockReturnValue({ replace: replaceRoute } as never);
 });
+
+async function tapSignIn(): Promise<void> {
+  const user = userEvent.setup();
+  const signInButton = screen.getByRole('button', { name: 'Sign in' });
+  await user.press(signInButton);
+}
 
 async function submitSignIn(): Promise<void> {
   const user = userEvent.setup();
   await render(<SignInScreen />);
-  const emailField = screen.getByLabelText('Email');
+  const emailField = screen.getByLabelText('Email (required)');
   await user.type(emailField, 'ada@example.com');
-  const passwordField = screen.getByLabelText('Password');
+  const passwordField = screen.getByLabelText('Password (required)');
   await user.type(passwordField, 'a-long-test-password');
-  const signInButton = screen.getByRole('button', { name: 'Sign in' });
-  await user.press(signInButton);
+  await tapSignIn();
+}
+
+function waitForAnswer(): { answerRequest: () => Promise<void> } {
+  const answer = { data: null, error: null };
+  const answers: (() => void)[] = [];
+  const request = new Promise(resolve => {
+    answers.push(() => resolve(answer));
+  });
+  signIn.mockReturnValueOnce(request as never);
+  return { answerRequest: async () => act(async () => answers.forEach(send => send())) };
 }
 
 describe('when the server accepts the sign-in', () => {
@@ -66,5 +81,51 @@ describe('when the server does not answer', () => {
     await submitSignIn();
     const message = await screen.findByText('The server cannot be reached');
     expect(message).toBeOnTheScreen();
+  });
+
+  it('clears the message on a retry', async () => {
+    signIn.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await submitSignIn();
+    await screen.findByText('The server cannot be reached');
+    const { answerRequest } = waitForAnswer();
+    await tapSignIn();
+    const message = screen.queryByText('The server cannot be reached');
+    expect(message).toBeNull();
+    await answerRequest();
+  });
+});
+
+describe('when the first request is still running', () => {
+  it('ignores Enter in the password field', async () => {
+    const { answerRequest } = waitForAnswer();
+    await submitSignIn();
+    const user = userEvent.setup();
+    const passwordField = screen.getByLabelText('Password (required)');
+    await user.type(passwordField, '', { submitEditing: true });
+    expect(signIn).toHaveBeenCalledTimes(1);
+    await answerRequest();
+  });
+
+  it('shows a busy and disabled button', async () => {
+    const { answerRequest } = waitForAnswer();
+    await submitSignIn();
+    const busyButton = screen.getByRole('button', { name: 'Sign in', busy: true, disabled: true });
+    expect(busyButton).toBeOnTheScreen();
+    await answerRequest();
+  });
+});
+
+describe('with empty fields', () => {
+  it('shows the fields to fill in', async () => {
+    await render(<SignInScreen />);
+    await tapSignIn();
+    const message = screen.getByText('Fill in: Email, Password');
+    expect(message).toBeOnTheScreen();
+  });
+
+  it('sends no request', async () => {
+    await render(<SignInScreen />);
+    await tapSignIn();
+    expect(signIn).not.toHaveBeenCalled();
   });
 });

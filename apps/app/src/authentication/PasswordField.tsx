@@ -1,4 +1,4 @@
-import { FormField } from './FormField';
+import { FormField } from '../form/FormField';
 
 interface PasswordFieldProps {
   value: string;

@@ -7,10 +7,12 @@ interface FormFieldProps extends TextInputProps {
 }
 
 export function FormField({ label, ...inputProps }: FormFieldProps) {
+  const requiredLabel = `${label} (required)`;
+
   return (
     <View style={styles.field}>
-      <Text>{label}</Text>
-      <TextInput {...inputProps} aria-label={label} style={styles.input} />
+      <Text>{requiredLabel}</Text>
+      <TextInput {...inputProps} aria-label={requiredLabel} style={styles.input} />
     </View>
   );
 }

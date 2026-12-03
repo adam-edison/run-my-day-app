@@ -1,30 +1,24 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-
-import { type AuthenticationResult, findRequestErrorMessage } from './authentication-request';
-
-interface AuthenticationForm {
-  errorMessage: string | null;
-  submitForm: () => Promise<void>;
-}
+import { findEmptyFieldMessage, type RequiredFields } from '../form/empty-field-message';
+import type { AuthenticationResult } from './authentication-request';
+import { useAuthenticationRequest } from './use-authentication-request';
 
 export function useAuthenticationForm(
+  fields: RequiredFields,
   sendRequest: () => Promise<AuthenticationResult>
-): AuthenticationForm {
-  const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+) {
+  const request = useAuthenticationRequest(sendRequest);
+  const { errorMessage, setErrorMessage, isSending, sendFormOnce } = request;
 
   async function submitForm(): Promise<void> {
-    const request = sendRequest();
-    const requestErrorMessage = await findRequestErrorMessage(request);
-    setErrorMessage(requestErrorMessage);
+    const emptyFieldMessage = findEmptyFieldMessage(fields);
 
-    if (requestErrorMessage !== null) {
+    if (emptyFieldMessage !== null) {
+      setErrorMessage(emptyFieldMessage);
       return;
     }
 
-    router.replace('/');
+    await sendFormOnce();
   }
 
-  return { errorMessage, submitForm };
+  return { errorMessage, isSending, submitForm };
 }
