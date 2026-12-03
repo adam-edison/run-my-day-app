@@ -33,6 +33,7 @@
     "commit-message:check": "commitlint --edit",
     "secrets:check": "tsx tools/run-betterleaks.ts git . --config .betterleaks.toml --redact --no-banner --verbose",
     "secrets:check:staged": "npm run secrets:check -- --pre-commit --staged",
+    "pull-request:open": "tsx tools/run-open-pull-request.ts",
     "workflows:check": "docker run --rm --volume ./:/repo:ro --workdir /repo rhysd/actionlint:1.7.12 && docker run --rm --volume ./:/repo:ro --workdir /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github/workflows",
     "test:unit": "vitest run --project unit",
     "test:component": "npm run test:component --workspace @run-my-day/app --",
