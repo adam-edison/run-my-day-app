@@ -2,6 +2,7 @@ import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 
 import { authenticationClient } from '../../src/authentication/authentication-client';
+import { AuthenticationSendingProvider } from '../../src/authentication/AuthenticationSendingProvider';
 import { SignInScreen } from '../../src/authentication/SignInScreen';
 
 jest.mock('expo-router', () => ({ Link: () => null, useRouter: jest.fn() }));
@@ -25,7 +26,7 @@ async function tapSignIn(): Promise<void> {
 
 async function submitSignIn(): Promise<void> {
   const user = userEvent.setup();
-  await render(<SignInScreen />);
+  await render(<SignInScreen />, { wrapper: AuthenticationSendingProvider });
   const emailField = screen.getByLabelText('Email (required)');
   await user.type(emailField, 'ada@example.com');
   const passwordField = screen.getByLabelText('Password (required)');
@@ -117,14 +118,14 @@ describe('when the first request is still running', () => {
 
 describe('with empty fields', () => {
   it('shows the fields to fill in', async () => {
-    await render(<SignInScreen />);
+    await render(<SignInScreen />, { wrapper: AuthenticationSendingProvider });
     await tapSignIn();
     const message = screen.getByText('Fill in: Email, Password');
     expect(message).toBeOnTheScreen();
   });
 
   it('sends no request', async () => {
-    await render(<SignInScreen />);
+    await render(<SignInScreen />, { wrapper: AuthenticationSendingProvider });
     await tapSignIn();
     expect(signIn).not.toHaveBeenCalled();
   });

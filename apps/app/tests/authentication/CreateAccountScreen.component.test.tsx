@@ -2,6 +2,7 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 
 import { authenticationClient } from '../../src/authentication/authentication-client';
+import { AuthenticationSendingProvider } from '../../src/authentication/AuthenticationSendingProvider';
 import { CreateAccountScreen } from '../../src/authentication/CreateAccountScreen';
 
 jest.mock('expo-router', () => ({ Link: () => null, useRouter: jest.fn() }));
@@ -21,7 +22,7 @@ beforeEach(() => {
 
 async function submitNewAccount(): Promise<void> {
   const user = userEvent.setup();
-  await render(<CreateAccountScreen />);
+  await render(<CreateAccountScreen />, { wrapper: AuthenticationSendingProvider });
   const nameField = screen.getByLabelText('Name (required)');
   await user.type(nameField, newAccount.name);
   const emailField = screen.getByLabelText('Email (required)');
@@ -39,7 +40,7 @@ async function tapCreateAccount(): Promise<void> {
 
 describe('with empty fields', () => {
   it('shows the fields to fill in', async () => {
-    await render(<CreateAccountScreen />);
+    await render(<CreateAccountScreen />, { wrapper: AuthenticationSendingProvider });
     await tapCreateAccount();
     const message = screen.getByText('Fill in: Name, Email, Password');
     expect(message).toBeOnTheScreen();

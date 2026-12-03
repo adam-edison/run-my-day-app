@@ -3,13 +3,16 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
 import { UpdateBar } from '../app-update/UpdateBar';
+import { AuthenticationSendingProvider } from '../authentication/AuthenticationSendingProvider';
 
 export default function RootLayout() {
   return (
     <View style={styles.layout}>
       <StatusBar style="dark" />
       <UpdateBar />
-      <Stack screenOptions={{ headerShown: false }} />
+      <AuthenticationSendingProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </AuthenticationSendingProvider>
     </View>
   );
 }

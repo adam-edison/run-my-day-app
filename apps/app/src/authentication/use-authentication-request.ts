@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { useSendingState } from '../form/use-sending-state';
 import { type AuthenticationResult, findRequestErrorMessage } from './authentication-request';
+import { useAuthenticationSending } from './authentication-sending-context';
 
 export function useAuthenticationRequest(sendRequest: () => Promise<AuthenticationResult>) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const { isSending, sendOnce } = useSendingState();
+  const { isSending, sendOnce } = useAuthenticationSending();
 
   async function sendForm(): Promise<void> {
     setErrorMessage(null);

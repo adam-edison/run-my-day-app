@@ -57,6 +57,11 @@ The app SHALL send a form only when every field has a value, and SHALL send one 
 - **WHEN** a user submits a form while its first request is running
 - **THEN** the app sends no second request
 
+#### Scenario: Other form
+
+- **WHEN** a user moves to the other form while a request is running
+- **THEN** the app sends no request from the other form until the first request ends
+
 #### Scenario: Retry
 
 - **WHEN** a user submits a form again after an error

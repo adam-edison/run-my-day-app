@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-interface SendingState {
+export interface SendingState {
   isSending: boolean;
   sendOnce: (send: () => Promise<void>) => Promise<void>;
 }
