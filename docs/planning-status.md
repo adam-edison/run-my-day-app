@@ -6,4 +6,4 @@ None.
 
 ## 2. Remaining planning steps
 
-- [ ] **First OpenSpec change:** ticket #1, Walking skeleton.
+- [ ] **First OpenSpec change:** ticket #111, Email sign-in.

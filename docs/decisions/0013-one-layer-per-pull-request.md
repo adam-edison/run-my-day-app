@@ -20,7 +20,7 @@ Challenges:
 
 ## Decision
 
-- Each pull request covers one layer of one feature.
+- Each pull request that adds feature behavior covers one layer of one feature.
 
 Example: the Routines pull requests add the routines table, the routine endpoints, the routine steps in the client state, and the routine screens. Each of the four is its own pull request.
 
