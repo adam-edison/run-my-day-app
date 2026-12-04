@@ -29,6 +29,7 @@ const SIGNED_OUT: SessionCheck = { data: null, isPending: false, error: null };
 const SESSION_ENDED: SessionCheck = { data: null, isPending: false, error: { status: 401 } };
 const CHECKING: SessionCheck = { data: null, isPending: true, error: null };
 const UNREACHABLE: SessionCheck = { data: null, isPending: false, error: {} };
+const UNREACHABLE_AFTER_SESSION: SessionCheck = { data: { user: {} }, isPending: false, error: {} };
 
 const routes = {
   _layout: RootLayout,
@@ -128,5 +129,19 @@ describe('when the server cannot be reached', () => {
   it('keeps the signed-in mark', async () => {
     await openApp(UNREACHABLE, true);
     expect(removeSignedInMark).not.toHaveBeenCalled();
+  });
+});
+
+describe('when a check fails after an earlier session', () => {
+  it('shows home with the signed-in mark', async () => {
+    await openApp(UNREACHABLE_AFTER_SESSION, true);
+    const homeScreen = screen.getByText('Home screen');
+    expect(homeScreen).toBeOnTheScreen();
+  });
+
+  it('shows sign-in without the mark', async () => {
+    await openApp(UNREACHABLE_AFTER_SESSION, false);
+    const signInScreen = screen.getByText('Sign-in screen');
+    expect(signInScreen).toBeOnTheScreen();
   });
 });

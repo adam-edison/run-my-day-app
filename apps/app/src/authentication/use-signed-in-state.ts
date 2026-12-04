@@ -31,6 +31,10 @@ export function useSignedInState(): SignedInState {
 }
 
 function findSessionState({ data, isPending, error }: SessionCheck): SessionState {
+  if (error !== null) {
+    return findFailedCheckState(error);
+  }
+
   if (data !== null) {
     return 'signed-in';
   }
@@ -39,7 +43,11 @@ function findSessionState({ data, isPending, error }: SessionCheck): SessionStat
     return 'unknown';
   }
 
-  if (error === null || error.status === UNAUTHORIZED_STATUS) {
+  return 'signed-out';
+}
+
+function findFailedCheckState(error: { status?: number }): SessionState {
+  if (error.status === UNAUTHORIZED_STATUS) {
     return 'signed-out';
   }
 

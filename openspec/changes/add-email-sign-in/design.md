@@ -33,7 +33,7 @@ On the web, the app saves one mark in `localStorage`. The mark says that this de
 
 | Session hook reports                           | App does                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------- |
-| A session                                      | Shows the home screen and saves the mark                    |
+| A session, with no error                       | Shows the home screen and saves the mark                    |
 | No session, with no error or with a 401        | Shows the sign-in screen and removes the mark               |
 | Still checking, or the server is not reachable | Shows the home screen when the mark exists, or else sign-in |
 
