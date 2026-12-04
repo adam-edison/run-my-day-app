@@ -43,6 +43,11 @@ The app SHALL sign a user in with the email and password of an existing account.
 - **WHEN** a signed-out user submits the sign-in form with no connection
 - **THEN** the app shows "The server cannot be reached" and stays on the sign-in screen
 
+#### Scenario: New account with no answer
+
+- **WHEN** the server does not answer a sign-up request
+- **THEN** the app shows "The server cannot be reached. Your account may already exist. Try again. If the email is already used, sign in instead."
+
 ### Requirement: Check and send a form
 
 The app SHALL send a form only when every field has a value, and SHALL send one request at a time.

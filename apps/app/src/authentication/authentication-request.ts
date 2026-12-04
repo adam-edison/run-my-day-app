@@ -1,18 +1,23 @@
-const UNREACHABLE_MESSAGE = 'The server cannot be reached';
+export const UNREACHABLE_MESSAGE = 'The server cannot be reached';
 
 interface AuthenticationError {
   message?: string;
   statusText: string;
 }
 
-export interface AuthenticationResult {
+interface AuthenticationResult {
   error: AuthenticationError | null;
 }
 
+export interface AuthenticationRequest {
+  send: () => Promise<AuthenticationResult>;
+  unreachableMessage: string;
+}
+
 export async function findRequestErrorMessage(
-  request: Promise<AuthenticationResult>
+  request: AuthenticationRequest
 ): Promise<string | null> {
-  const { error } = await request.catch(toUnreachableServerResult);
+  const { error } = await sendRequest(request);
 
   if (error === null) {
     return null;
@@ -21,10 +26,18 @@ export async function findRequestErrorMessage(
   return error.message ?? error.statusText;
 }
 
-function toUnreachableServerResult(error: unknown): AuthenticationResult {
+async function sendRequest(request: AuthenticationRequest): Promise<AuthenticationResult> {
+  try {
+    return await request.send();
+  } catch (error) {
+    return toUnreachableServerResult(error, request.unreachableMessage);
+  }
+}
+
+function toUnreachableServerResult(error: unknown, message: string): AuthenticationResult {
   if (!(error instanceof TypeError)) {
     throw error;
   }
 
-  return { error: { message: UNREACHABLE_MESSAGE, statusText: 'Network error' } };
+  return { error: { message, statusText: 'Network error' } };
 }

@@ -116,6 +116,22 @@ test('ignores a second form during a request', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
+test('explains a lost answer to a new account', async ({ page }) => {
+  const account = createTestAccount();
+  const signUpPath = '**/api/auth/sign-up/email';
+  await page.route(signUpPath, async route => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await page.goto('/create-account');
+  await submitNewAccount(page, account);
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('Your account may already exist');
+  await page.unroute(signUpPath);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(message).toContainText('User already exists');
+});
+
 test('shows that the server is unreachable while offline', async ({ page, context }) => {
   const account = createTestAccount();
   await page.goto('/sign-in');

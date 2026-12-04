@@ -72,10 +72,12 @@ describe('when the server refuses the account', () => {
 });
 
 describe('when the server does not answer', () => {
-  it('shows that the server is unreachable', async () => {
+  it('explains that the account may exist', async () => {
     signUp.mockRejectedValue(new TypeError('Failed to fetch'));
     await submitNewAccount();
-    const message = await screen.findByText('The server cannot be reached');
+    const message = await screen.findByText(
+      'The server cannot be reached. Your account may already exist. Try again. If the email is already used, sign in instead.'
+    );
     expect(message).toBeOnTheScreen();
   });
 });
