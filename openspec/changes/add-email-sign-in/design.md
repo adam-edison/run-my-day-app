@@ -31,7 +31,7 @@ Alternative: kivaro's own client and TanStack Query. DR-0020 rejects TanStack Qu
 
 A session validity check is the app's request that asks the server whether this browser's session is still valid.
 
-On the web, the app saves a remembered sign-in in `localStorage`. The remembered sign-in says that this device was signed in at the last session validity check. The remembered sign-in contains no password, token, or user data. The remembered sign-in decides only which screen opens. The server still checks the session on each request.
+On the web, the app saves a remembered sign-in in `localStorage`. The remembered sign-in says that this device signed in, or that the last session validity check found a session. The remembered sign-in contains no password, token, or user data. The remembered sign-in decides only which screen opens. The server still checks the session on each request.
 
 | The session validity check finds               | App does                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ |
