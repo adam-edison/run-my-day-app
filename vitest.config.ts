@@ -4,6 +4,7 @@ const RETRY_ONCE_AFTER_TIMEOUT = { count: 1, condition: /Test timed out/ };
 
 export default defineConfig({
   test: {
+    fileParallelism: !process.env.CI,
     projects: [
       {
         test: {

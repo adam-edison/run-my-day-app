@@ -24,6 +24,7 @@ Example: a unit test for the routine state machine waits on a real 3-second time
 - A Vitest unit test that times out is retried once. A test that fails for any other reason is not retried.
 - The server's boundary tests against PostgreSQL keep the 5,000 ms default.
 - Each job in the pull request workflow has a timeout of 10 minutes.
+- In CI, Vitest and Jest run one test file at a time.
 - A test or job that goes over its limit fails, and the cause is fixed.
 - The limits may be tuned at implementation.
 
@@ -46,11 +47,14 @@ Reports only, rejected:
 - Timeouts are the only hard limits that Vitest, Jest, and GitHub Actions offer.
 - A failing slow test is fixed when it is added.
 - The GitHub computer is slower than the developer's computer. Component tests that take 0.3 seconds on the developer's computer went over 1 second in CI.
+- In CI, test files that ran at the same time competed for the processors. The first component test in two files went over 5 seconds after a new test file that loads Expo Router was added.
+- GitHub Actions is free on public repositories, so a slower test step costs only time.
 
 ## Consequences
 
 - A unit test that needs real time or real input and output fails the 1,000 ms limit, and moves to the boundary tests or uses fakes.
 - A pull request job that runs longer than 10 minutes is cancelled.
+- The test step in CI takes longer, because test files do not run at the same time.
 - A test that is slow only on its first try, such as a test that loads a large package, passes on its retry.
 
 ## Assumptions
