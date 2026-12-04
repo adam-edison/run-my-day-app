@@ -21,27 +21,29 @@
 
 ## Decisions
 
-### Use Better Auth's React client and its session hook
+### Use Better Auth's React client and its `useSession` hook
 
-The client uses the server origin that the API client already uses. The session hook checks the session when the app starts, when the window gets focus, and when the connection returns. A request that returns an error does not throw. A request that cannot reach the server throws, so each form catches that failure and shows "The server cannot be reached". The create account form adds that the account may already exist, because the server can create the account before its answer is lost.
+The client uses the server origin that the API client already uses. The `useSession` hook runs a session validity check when the app starts, when the window gets focus, and when the connection returns. A request that returns an error does not throw. A request that cannot reach the server throws, so each form catches that failure and shows "The server cannot be reached". The create account form adds that the account may already exist, because the server can create the account before its answer is lost.
 
 Alternative: kivaro's own client and TanStack Query. DR-0020 rejects TanStack Query.
 
-### Save that this device is signed in
+### Remember that this device is signed in
 
-On the web, the app saves one mark in `localStorage`. The mark says that this device is signed in. The mark contains no password, token, or user data. The mark decides only which screen opens. The server still checks the session on each request.
+A session validity check is the app's request that asks the server whether this browser's session is still valid.
 
-| Session hook reports                           | App does                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| A session, with no error                       | Shows the home screen and remembers the sign-in             |
-| No session, with no error or with a 401        | Shows the sign-in screen and removes the mark               |
-| Still checking, or the server is not reachable | Shows the home screen when the mark exists, or else sign-in |
+On the web, the app saves a remembered sign-in in `localStorage`. The remembered sign-in says that this device was signed in at the last session validity check. The remembered sign-in contains no password, token, or user data. The remembered sign-in decides only which screen opens. The server still checks the session on each request.
+
+| The session validity check finds               | App does                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| A session, with no error                       | Shows the home screen and remembers the sign-in                                |
+| No session, with no error or with a 401        | Shows the sign-in screen and removes the remembered sign-in                    |
+| Still checking, or the server is not reachable | Shows the home screen when a sign-in is remembered, or else the sign-in screen |
 
 A successful sign-in or new account also remembers the sign-in. The home screen then opens even when the session validity check after the sign-in fails.
 
-A signed-out form stays on screen during a repeat check, so the user's typed text is kept.
+A signed-out form stays on screen during a later session validity check, so the user's typed text is kept.
 
-The mark is read and written in a web file and a phone file with the same functions. The phone file keeps no mark until #82 and #83.
+The remembered sign-in is read and written in a web file and a phone file with the same functions. The phone file remembers no sign-in until #82 and #83.
 
 Alternative: expo-sqlite, which DR-0016 sets for client storage. Tasks offline (#127) adds expo-sqlite and moves the remembered sign-in there. Adding it here would delay sign-in for one saved value.
 
@@ -55,11 +57,11 @@ The forms use React Native `TextInput` with autofill hints. Pressing Enter in th
 
 ### Sign out through the server first
 
-The app removes the mark only after the server confirms. The app's code cannot delete the session cookie, so an offline sign-out would not end the session.
+The app removes the remembered sign-in only after the server confirms. The app's code cannot delete the session cookie, so an offline sign-out would not end the session.
 
 ## Risks / Trade-offs
 
-- [A user with a session but no mark sees the sign-in screen for a moment at startup] → The check then shows the home screen.
-- [After sign-out, the repeat session check may fail and leave the old session in the hook] → The sign-out code reloads the app after the server confirms and the mark is removed.
-- [Better Auth's session hook may change in an update] → End-to-end tests cover reload, offline, and session end.
+- [A user with a session but no remembered sign-in sees the sign-in screen for a moment at startup] → The session validity check then shows the home screen.
+- [After sign-out, a later session validity check may fail and leave the old session in the `useSession` hook] → The sign-out code reloads the app after the server confirms and the remembered sign-in is removed.
+- [Better Auth's `useSession` hook may change in an update] → End-to-end tests cover reload, offline, and session end.
 - [The Better Auth client has not been tried in the Expo web build] → Task 1.1 builds the web app before any other work.
