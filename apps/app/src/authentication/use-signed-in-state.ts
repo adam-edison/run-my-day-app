@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
 import { authenticationClient } from './authentication-client';
-import { hasSignedInMark, removeSignedInMark, saveSignedInMark } from './signed-in-mark';
+import * as rememberedSignIn from './remembered-sign-in';
 
-type SessionState = 'signed-in' | 'signed-out' | 'unknown';
+type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
 
-interface SessionCheck {
+interface SessionValidityCheck {
   data: unknown;
   isPending: boolean;
   error: { status?: number } | null;
@@ -21,16 +21,16 @@ export function useSignedInState(): SignedInState {
   const session = authenticationClient.useSession();
   const sessionState = findSessionState(session);
 
-  useEffect(() => updateSignedInMark(sessionState), [sessionState]);
+  useEffect(() => updateRememberedSignIn(sessionState), [sessionState]);
 
-  if (sessionState === 'unknown') {
-    return { isSignedIn: hasSignedInMark() };
+  if (sessionState === 'unconfirmed') {
+    return { isSignedIn: rememberedSignIn.isSaved() };
   }
 
   return { isSignedIn: sessionState === 'signed-in' };
 }
 
-function findSessionState({ data, isPending, error }: SessionCheck): SessionState {
+function findSessionState({ data, isPending, error }: SessionValidityCheck): SessionState {
   if (error !== null) {
     return findFailedCheckState(error);
   }
@@ -40,7 +40,7 @@ function findSessionState({ data, isPending, error }: SessionCheck): SessionStat
   }
 
   if (isPending) {
-    return 'unknown';
+    return 'unconfirmed';
   }
 
   return 'signed-out';
@@ -51,15 +51,15 @@ function findFailedCheckState(error: { status?: number }): SessionState {
     return 'signed-out';
   }
 
-  return 'unknown';
+  return 'unconfirmed';
 }
 
-function updateSignedInMark(sessionState: SessionState): void {
+function updateRememberedSignIn(sessionState: SessionState): void {
   if (sessionState === 'signed-in') {
-    saveSignedInMark();
+    rememberedSignIn.save();
   }
 
   if (sessionState === 'signed-out') {
-    removeSignedInMark();
+    rememberedSignIn.remove();
   }
 }

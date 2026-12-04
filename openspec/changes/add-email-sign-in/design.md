@@ -33,17 +33,17 @@ On the web, the app saves one mark in `localStorage`. The mark says that this de
 
 | Session hook reports                           | App does                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------- |
-| A session, with no error                       | Shows the home screen and saves the mark                    |
+| A session, with no error                       | Shows the home screen and remembers the sign-in             |
 | No session, with no error or with a 401        | Shows the sign-in screen and removes the mark               |
 | Still checking, or the server is not reachable | Shows the home screen when the mark exists, or else sign-in |
 
-A successful sign-in or new account also saves the mark. The home screen then opens even when the session check after the sign-in fails.
+A successful sign-in or new account also remembers the sign-in. The home screen then opens even when the session validity check after the sign-in fails.
 
 A signed-out form stays on screen during a repeat check, so the user's typed text is kept.
 
 The mark is read and written in a web file and a phone file with the same functions. The phone file keeps no mark until #82 and #83.
 
-Alternative: expo-sqlite, which DR-0016 sets for client storage. Tasks offline (#127) adds expo-sqlite and moves the mark there. Adding it here would delay sign-in for one saved mark.
+Alternative: expo-sqlite, which DR-0016 sets for client storage. Tasks offline (#127) adds expo-sqlite and moves the remembered sign-in there. Adding it here would delay sign-in for one saved value.
 
 ### Choose screens with Expo Router's protected routes
 

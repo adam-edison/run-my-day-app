@@ -3,33 +3,29 @@ import { Text } from 'react-native';
 
 import RootLayout from '../../src/app/_layout';
 import { authenticationClient } from '../../src/authentication/authentication-client';
-import {
-  hasSignedInMark,
-  removeSignedInMark,
-  saveSignedInMark,
-} from '../../src/authentication/signed-in-mark';
+import * as rememberedSignIn from '../../src/authentication/remembered-sign-in';
 
 jest.mock('../../src/authentication/authentication-client', () => ({
   authenticationClient: { useSession: jest.fn() },
 }));
-jest.mock('../../src/authentication/signed-in-mark', () => ({
-  hasSignedInMark: jest.fn(),
-  saveSignedInMark: jest.fn(),
-  removeSignedInMark: jest.fn(),
+jest.mock('../../src/authentication/remembered-sign-in', () => ({
+  isSaved: jest.fn(),
+  save: jest.fn(),
+  remove: jest.fn(),
 }));
 
-interface SessionCheck {
+interface SessionValidityCheck {
   data: object | null;
   isPending: boolean;
   error: { status?: number } | null;
 }
 
-const SIGNED_IN: SessionCheck = { data: { user: {} }, isPending: false, error: null };
-const SIGNED_OUT: SessionCheck = { data: null, isPending: false, error: null };
-const SESSION_ENDED: SessionCheck = { data: null, isPending: false, error: { status: 401 } };
-const CHECKING: SessionCheck = { data: null, isPending: true, error: null };
-const UNREACHABLE: SessionCheck = { data: null, isPending: false, error: {} };
-const UNREACHABLE_AFTER_SESSION: SessionCheck = { data: { user: {} }, isPending: false, error: {} };
+const SIGNED_IN = { data: { user: {} }, isPending: false, error: null };
+const SIGNED_OUT = { data: null, isPending: false, error: null };
+const SESSION_ENDED = { data: null, isPending: false, error: { status: 401 } };
+const CHECKING = { data: null, isPending: true, error: null };
+const UNREACHABLE = { data: null, isPending: false, error: {} };
+const UNREACHABLE_AFTER_SESSION = { data: { user: {} }, isPending: false, error: {} };
 
 const routes = {
   _layout: RootLayout,
@@ -42,9 +38,9 @@ beforeEach(() => {
   jest.resetAllMocks();
 });
 
-async function openApp(sessionCheck: SessionCheck, hasMark: boolean): Promise<void> {
-  jest.mocked(authenticationClient.useSession).mockReturnValue(sessionCheck as never);
-  jest.mocked(hasSignedInMark).mockReturnValue(hasMark);
+async function openApp(validityCheck: SessionValidityCheck, isRemembered: boolean): Promise<void> {
+  jest.mocked(authenticationClient.useSession).mockReturnValue(validityCheck as never);
+  jest.mocked(rememberedSignIn.isSaved).mockReturnValue(isRemembered);
   await renderRouter(routes, { initialUrl: '/' });
 }
 
@@ -55,12 +51,12 @@ describe('with a session', () => {
     expect(homeScreen).toBeOnTheScreen();
   });
 
-  it('saves the signed-in mark', async () => {
+  it('remembers the sign-in', async () => {
     await openApp(SIGNED_IN, false);
-    expect(saveSignedInMark).toHaveBeenCalled();
+    expect(rememberedSignIn.save).toHaveBeenCalled();
   });
 
-  it('shows home at the sign-in address', async () => {
+  it('shows home at /sign-in', async () => {
     jest.mocked(authenticationClient.useSession).mockReturnValue(SIGNED_IN as never);
     await renderRouter(routes, { initialUrl: '/sign-in' });
     const homeScreen = screen.getByText('Home screen');
@@ -75,9 +71,9 @@ describe('with no session', () => {
     expect(signInScreen).toBeOnTheScreen();
   });
 
-  it('removes the signed-in mark', async () => {
+  it('forgets the sign-in', async () => {
     await openApp(SIGNED_OUT, true);
-    expect(removeSignedInMark).toHaveBeenCalled();
+    expect(rememberedSignIn.remove).toHaveBeenCalled();
   });
 });
 
@@ -88,58 +84,58 @@ describe('when the server ended the session', () => {
     expect(signInScreen).toBeOnTheScreen();
   });
 
-  it('removes the signed-in mark', async () => {
+  it('forgets the sign-in', async () => {
     await openApp(SESSION_ENDED, true);
-    expect(removeSignedInMark).toHaveBeenCalled();
+    expect(rememberedSignIn.remove).toHaveBeenCalled();
   });
 });
 
-describe('when the session check is running', () => {
-  it('shows home with the signed-in mark', async () => {
+describe('when the session validity check is running', () => {
+  it('shows home with a remembered sign-in', async () => {
     await openApp(CHECKING, true);
     const homeScreen = screen.getByText('Home screen');
     expect(homeScreen).toBeOnTheScreen();
   });
 
-  it('shows sign-in without the mark', async () => {
+  it('shows sign-in without remembered sign-in', async () => {
     await openApp(CHECKING, false);
     const signInScreen = screen.getByText('Sign-in screen');
     expect(signInScreen).toBeOnTheScreen();
   });
 
-  it('keeps the signed-in mark', async () => {
+  it('keeps the remembered sign-in', async () => {
     await openApp(CHECKING, true);
-    expect(removeSignedInMark).not.toHaveBeenCalled();
+    expect(rememberedSignIn.remove).not.toHaveBeenCalled();
   });
 });
 
 describe('when the server cannot be reached', () => {
-  it('shows home with the signed-in mark', async () => {
+  it('shows home with a remembered sign-in', async () => {
     await openApp(UNREACHABLE, true);
     const homeScreen = screen.getByText('Home screen');
     expect(homeScreen).toBeOnTheScreen();
   });
 
-  it('shows sign-in without the mark', async () => {
+  it('shows sign-in without remembered sign-in', async () => {
     await openApp(UNREACHABLE, false);
     const signInScreen = screen.getByText('Sign-in screen');
     expect(signInScreen).toBeOnTheScreen();
   });
 
-  it('keeps the signed-in mark', async () => {
+  it('keeps the remembered sign-in', async () => {
     await openApp(UNREACHABLE, true);
-    expect(removeSignedInMark).not.toHaveBeenCalled();
+    expect(rememberedSignIn.remove).not.toHaveBeenCalled();
   });
 });
 
-describe('when a check fails after an earlier session', () => {
-  it('shows home with the signed-in mark', async () => {
+describe('when a session validity check fails after an earlier session', () => {
+  it('shows home with a remembered sign-in', async () => {
     await openApp(UNREACHABLE_AFTER_SESSION, true);
     const homeScreen = screen.getByText('Home screen');
     expect(homeScreen).toBeOnTheScreen();
   });
 
-  it('shows sign-in without the mark', async () => {
+  it('shows sign-in without remembered sign-in', async () => {
     await openApp(UNREACHABLE_AFTER_SESSION, false);
     const signInScreen = screen.getByText('Sign-in screen');
     expect(signInScreen).toBeOnTheScreen();

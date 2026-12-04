@@ -8,14 +8,14 @@ import {
 } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-accounts';
 
-test('shows sign-in at the home address', async ({ page }) => {
+test('shows sign-in at the home address (/)', async ({ page }) => {
   await page.goto('/');
   await page.waitForURL('/sign-in');
   const signInHeading = page.getByRole('heading', { name: 'Sign in' });
   await expect(signInHeading).toBeVisible();
 });
 
-test('shows home at the sign-in address', async ({ page }) => {
+test('shows home at the sign-in address (/sign-in)', async ({ page }) => {
   await createSignedInAccount(page);
   await page.goto('/sign-in');
   await page.waitForURL('/');
@@ -23,7 +23,7 @@ test('shows home at the sign-in address', async ({ page }) => {
   await expect(homeMessage).toBeVisible();
 });
 
-test('shows home at the new account address', async ({ page }) => {
+test('shows home at the new account address (/create-account)', async ({ page }) => {
   await createSignedInAccount(page);
   await page.goto('/create-account');
   await page.waitForURL('/');
@@ -38,7 +38,7 @@ test('stays signed in after a reload', async ({ page }) => {
   await expect(homeMessage).toBeVisible();
 });
 
-test('shows home when the session check fails after a new account', async ({ page }) => {
+test('shows home when the session validity check fails after a new account', async ({ page }) => {
   await page.route('**/api/auth/get-session**', route => route.abort('internetdisconnected'));
   await page.goto('/create-account');
   const account = createTestAccount();
