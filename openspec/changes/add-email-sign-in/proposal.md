@@ -31,4 +31,4 @@ None.
 - `apps/app`: new sign-in screens, and a new dependency on `better-auth`.
 - `e2e`: the existing web tests sign in first. The phone tests expect the sign-in screen.
 - `docs/architecture/threat-model.md`: new rows for sign-in.
-- `apps/server`: no change. The server already accepts email sign-up, sign-in, and sign-out.
+- `apps/server`: a password needs at least 16 characters. The server already accepts email sign-up, sign-in, and sign-out.

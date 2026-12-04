@@ -37,6 +37,24 @@ describe('when a user signs up with email and password', () => {
   });
 });
 
+describe('when a password has 15 characters', () => {
+  it('refuses the sign-up', async () => {
+    const app = createDatabaseApp();
+    const signUp = { ...createSignUp(), password: 'x'.repeat(15) };
+    const response = await request(app).post(SIGN_UP_PATH).send(signUp);
+    expect(response.body).toMatchObject({ message: 'Password too short' });
+  });
+});
+
+describe('when a password has 16 characters', () => {
+  it('accepts the sign-up', async () => {
+    const app = createDatabaseApp();
+    const signUp = { ...createSignUp(), password: 'x'.repeat(16) };
+    const response = await request(app).post(SIGN_UP_PATH).send(signUp);
+    expect(response.status).toBe(200);
+  });
+});
+
 describe('when a sign-up comes from the BETTER_AUTH_URL origin', () => {
   it('accepts the sign-up', async () => {
     const app = createDatabaseApp();

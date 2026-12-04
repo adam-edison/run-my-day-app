@@ -27,6 +27,14 @@ test('refuses an email that already has an account', async ({ page }) => {
   await expect(message).toContainText('User already exists');
 });
 
+test('refuses a password with fewer than 16 characters', async ({ page }) => {
+  const account = { ...createTestAccount(), password: 'x'.repeat(15) };
+  await page.goto('/create-account');
+  await submitNewAccount(page, account);
+  const message = page.getByRole('alert');
+  await expect(message).toContainText('Password too short');
+});
+
 test('signs in with the correct password', async ({ page }) => {
   const account = createTestAccount();
   await createAccountAndSignOut(page, account);

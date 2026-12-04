@@ -12,8 +12,13 @@ The app SHALL create an account from a name, an email, and a password, and SHALL
 
 #### Scenario: New account
 
-- **WHEN** a signed-out user enters a name, an unused email, and a password of 8 to 128 characters, and submits the form
+- **WHEN** a signed-out user enters a name, an unused email, and a password of 16 to 128 characters, and submits the form
 - **THEN** the app shows the home screen
+
+#### Scenario: Short password
+
+- **WHEN** a user submits the form with a password of fewer than 16 characters
+- **THEN** the app shows the server's error message and stays on the create account screen
 
 #### Scenario: Email already used
 
