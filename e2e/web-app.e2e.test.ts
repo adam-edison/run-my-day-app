@@ -1,15 +1,18 @@
 import rootPackage from '../package.json' with { type: 'json' };
+import { createSignedInAccount, waitForHomeScreen } from './_fixtures/account';
 import { openAppWithServiceWorker } from './_fixtures/service-worker';
-import { expect, test } from './_fixtures/test-with-server';
+import { expect, test } from './_fixtures/test-with-accounts';
 
 test('shows the version of the server', async ({ page }) => {
-  await page.goto('/');
+  await createSignedInAccount(page);
   const message = page.getByText(`The server is running version ${rootPackage.version}`);
   await expect(message).toBeVisible();
 });
 
-test('opens with no network connection', async ({ page, context }) => {
+test('stays signed in with no connection', async ({ page, context }) => {
+  await createSignedInAccount(page);
   await openAppWithServiceWorker(page);
+  await waitForHomeScreen(page);
   await context.setOffline(true);
   await page.reload();
   const message = page.getByText('The server cannot be reached');
