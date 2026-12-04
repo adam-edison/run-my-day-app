@@ -23,7 +23,7 @@
 
 ### Use Better Auth's React client and its session hook
 
-The client uses the server origin that the API client already uses. The session hook checks the session when the app starts, when the window gets focus, and when the connection returns. A request that returns an error does not throw. A request that cannot reach the server throws, so each form catches that failure and shows "The server cannot be reached".
+The client uses the server origin that the API client already uses. The session hook checks the session when the app starts, when the window gets focus, and when the connection returns. A request that returns an error does not throw. A request that cannot reach the server throws, so each form catches that failure and shows "The server cannot be reached". The create account form adds that the account may already exist, because the server can create the account before its answer is lost.
 
 Alternative: kivaro's own client and TanStack Query. DR-0020 rejects TanStack Query.
 

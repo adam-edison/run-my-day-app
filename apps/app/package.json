@@ -13,18 +13,12 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "update:ios": "repack-app --platform ios"
   },
-  "jest": {
-    "preset": "jest-expo",
-    "testMatch": [
-      "<rootDir>/tests/**/*.component.test.tsx"
-    ],
-    "testTimeout": 1000
-  },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
     "@orpc/client": "^1.17.3",
     "@orpc/contract": "^1.17.3",
     "@run-my-day/core": "*",
+    "better-auth": "^1.7.29",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-linking": "~58.0.17",
