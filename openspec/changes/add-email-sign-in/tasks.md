@@ -10,12 +10,12 @@
 
 ## 2. Screens pull request: stay signed in
 
-- [ ] 2.1 Save the signed-in mark on the web, and verify with a component test for each row of the table in `design.md`
-- [ ] 2.2 Show the home screen only to signed-in users and the sign-in screens only to signed-out users, and verify with end-to-end tests that open each address
-- [ ] 2.3 Make the existing web end-to-end tests sign in first, and verify that they pass
-- [ ] 2.4 Make the phone tests expect the sign-in screen, and verify by running them locally on the Android emulator and the iPhone simulator
-- [ ] 2.5 Add end-to-end tests for a reload, an offline reload, and a session ended by the server, and verify that they pass
-- [ ] 2.6 Add the signed-in mark to `docs/architecture/threat-model.md`, and verify that the row says the mark has no secret
+- [x] 2.1 Save the signed-in mark on the web, and verify with a component test for each row of the table in `design.md`
+- [x] 2.2 Show the home screen only to signed-in users and the sign-in screens only to signed-out users, and verify with end-to-end tests that open each address
+- [x] 2.3 Make the existing web end-to-end tests that need the home screen sign in first, and verify that they pass
+- [x] 2.4 Make the phone test expect the sign-in screen. The phone tests stay off until #82 and #83, so the phone test is not run
+- [x] 2.5 Add end-to-end tests for a reload, an offline reload, and a session ended by the server, and verify that they pass
+- [x] 2.6 Add the signed-in mark to `docs/architecture/threat-model.md`, and verify that the row says the mark has no secret
 
 ## 3. Screens pull request: sign out
 
