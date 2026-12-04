@@ -3,6 +3,7 @@ import {
   createSignedInAccount,
   createTestAccount,
   deleteAllSessions,
+  submitNewAccount,
   waitForHomeScreen,
 } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-accounts';
@@ -33,6 +34,16 @@ test('shows home at the new account address', async ({ page }) => {
 test('stays signed in after a reload', async ({ page }) => {
   await createSignedInAccount(page);
   await page.reload();
+  const homeMessage = page.getByText('The server is running version');
+  await expect(homeMessage).toBeVisible();
+});
+
+test('shows home when the session check fails after a new account', async ({ page }) => {
+  await page.route('**/api/auth/get-session**', route => route.abort('internetdisconnected'));
+  await page.goto('/create-account');
+  const account = createTestAccount();
+  await submitNewAccount(page, account);
+  await page.waitForURL('/');
   const homeMessage = page.getByText('The server is running version');
   await expect(homeMessage).toBeVisible();
 });
