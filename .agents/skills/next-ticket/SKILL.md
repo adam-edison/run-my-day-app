@@ -9,14 +9,14 @@ Work on one ticket at a time.
 
 ## Step 1: Check for a clean state
 
-Check for uncommitted changes and open pull requests:
+Check for uncommitted changes and open pull requests. The second command leaves out Renovate's pull requests, because they wait for the user and do not block a ticket:
 
 ```bash
 git status --short
 ```
 
 ```bash
-gh pr list --state open
+gh pr list --state open --search "-author:app/renovate"
 ```
 
 When either command lists anything, tell the user what it lists, and stop.
