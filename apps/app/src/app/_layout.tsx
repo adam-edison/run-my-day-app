@@ -1,9 +1,9 @@
-import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
 import { UpdateBar } from '../app-update/UpdateBar';
 import { AuthenticationSendingProvider } from '../authentication/AuthenticationSendingProvider';
+import { ProtectedStack } from '../authentication/ProtectedStack';
 
 export default function RootLayout() {
   return (
@@ -11,7 +11,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <UpdateBar />
       <AuthenticationSendingProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <ProtectedStack />
       </AuthenticationSendingProvider>
     </View>
   );

@@ -17,6 +17,7 @@ import {
 const SECONDS_PER_DAY = 86_400;
 const SECONDS_PER_HOUR = 3600;
 const SESSION_LIFETIME_DAYS = 365;
+const MIN_PASSWORD_LENGTH = 16;
 const CLIENT_ADDRESS_HEADER = 'x-run-my-day-client-address';
 
 interface BetterAuthInput {
@@ -82,7 +83,7 @@ function createBetterAuth({ config, authDatabaseClient }: BetterAuthInput) {
     secret,
     baseURL: baseUrl,
     database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
     session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
     rateLimit: createRateLimitOptions(signUpsPerHour),
     advanced: createAdvancedOptions(),

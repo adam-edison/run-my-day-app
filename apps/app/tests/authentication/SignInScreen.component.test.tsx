@@ -3,12 +3,14 @@ import { useRouter } from 'expo-router';
 
 import { authenticationClient } from '../../src/authentication/authentication-client';
 import { AuthenticationSendingProvider } from '../../src/authentication/AuthenticationSendingProvider';
+import * as rememberedSignIn from '../../src/authentication/remembered-sign-in';
 import { SignInScreen } from '../../src/authentication/SignInScreen';
 
 jest.mock('expo-router', () => ({ Link: () => null, useRouter: jest.fn() }));
 jest.mock('../../src/authentication/authentication-client', () => ({
   authenticationClient: { signIn: { email: jest.fn() } },
 }));
+jest.mock('../../src/authentication/remembered-sign-in', () => ({ save: jest.fn() }));
 
 const signIn = jest.mocked(authenticationClient.signIn.email);
 const replaceRoute = jest.fn();
@@ -57,6 +59,12 @@ describe('when the server accepts the sign-in', () => {
     await submitSignIn();
     expect(replaceRoute).toHaveBeenCalledWith('/');
   });
+
+  it('remembers the sign-in', async () => {
+    signIn.mockResolvedValue({ data: null, error: null } as never);
+    await submitSignIn();
+    expect(rememberedSignIn.save).toHaveBeenCalled();
+  });
 });
 
 describe('when the server refuses the sign-in', () => {
@@ -73,6 +81,13 @@ describe('when the server refuses the sign-in', () => {
     signIn.mockResolvedValue({ data: null, error } as never);
     await submitSignIn();
     expect(replaceRoute).not.toHaveBeenCalled();
+  });
+
+  it('does not remember the sign-in', async () => {
+    const error = { message: 'Invalid email or password', status: 401, statusText: '' };
+    signIn.mockResolvedValue({ data: null, error } as never);
+    await submitSignIn();
+    expect(rememberedSignIn.save).not.toHaveBeenCalled();
   });
 });
 

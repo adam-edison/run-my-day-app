@@ -3,5 +3,5 @@ appId: app.runmyday
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'The server is running version .*'
+    visible: 'Create an account'
     timeout: 60000

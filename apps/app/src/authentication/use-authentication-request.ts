@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { type AuthenticationRequest, findRequestErrorMessage } from './authentication-request';
 import { useAuthenticationSending } from './authentication-sending-context';
+import * as rememberedSignIn from './remembered-sign-in';
 
 export function useAuthenticationRequest(request: AuthenticationRequest) {
   const router = useRouter();
@@ -18,6 +19,7 @@ export function useAuthenticationRequest(request: AuthenticationRequest) {
       return;
     }
 
+    rememberedSignIn.save();
     router.replace('/');
   }
 
