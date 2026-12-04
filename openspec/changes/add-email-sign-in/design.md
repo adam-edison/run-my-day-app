@@ -41,7 +41,7 @@ A signed-out form stays on screen during a repeat check, so the user's typed tex
 
 The mark is read and written in a web file and a phone file with the same functions. The phone file keeps no mark until #82 and #83.
 
-Alternative: expo-sqlite, which DR-0016 sets for client storage. The walking skeleton (#1) adds expo-sqlite and moves the mark there. Adding it here would delay sign-in for one saved mark.
+Alternative: expo-sqlite, which DR-0016 sets for client storage. Tasks offline (#127) adds expo-sqlite and moves the mark there. Adding it here would delay sign-in for one saved mark.
 
 ### Choose screens with Expo Router's protected routes
 
