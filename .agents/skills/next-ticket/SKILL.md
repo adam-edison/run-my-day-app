@@ -58,6 +58,14 @@ Ask about each decision that is the user's, one question at a time.
 - With OpenSpec, start from the latest `main` on a new branch. Follow the openspec-propose skill. After the user approves the plan, open a pull request with only the plan. Wait for the user to merge the pull request.
 - With a short plan, send the plan in chat. List what changes, how it is tested, and the pull requests. Wait for the user's approval.
 
+Before showing a plan that touches sign-in, sessions, limits, or another security control, check the plan against each of these cases, and fix the plan where a case breaks it:
+
+- Two or more requests arrive at the same time.
+- Requests arrive at the edge of a time window, such as the end of one window and the start of the next.
+- A request has no session, or a session that has ended.
+- An outside service fails, answers slowly, or never answers.
+- Each scenario in the specs matches the design, and no two scenarios contradict each other.
+
 ## Step 5: Build one pull request
 
 Start from the latest `main` on a new branch. Build only the next pull request in the plan. With OpenSpec, follow the openspec-apply-change skill for one task group.
