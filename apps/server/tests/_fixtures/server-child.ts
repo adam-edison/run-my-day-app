@@ -37,6 +37,7 @@ export function createServerEnv(
     PATH: process.env.PATH,
     ...databaseSettings,
     PORT: String(port),
+    SERVER_SETUP: 'one-user',
     BETTER_AUTH_URL: baseUrl,
     BETTER_AUTH_SECRET: secret,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '10',

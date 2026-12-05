@@ -2,6 +2,7 @@ import { parseConfig, type ServerConfig } from '../../src/config';
 
 export const REQUIRED_ENV = {
   PORT: '3100',
+  SERVER_SETUP: 'one-user',
   DATABASE_HOST: 'localhost',
   DATABASE_PORT: '5512',
   DATABASE_NAME: 'run_my_day',

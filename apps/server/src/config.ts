@@ -17,6 +17,7 @@ const RATE_LIMIT_REQUESTS_PER_WINDOW = 120;
 
 const serverSettingsSchema = databaseServerSettingsSchema.extend({
   PORT: portSchema,
+  SERVER_SETUP: z.enum(['one-user', 'many-user']),
   DATABASE_APP_PASSWORD: requiredTextSchema,
   DATABASE_AUTH_PASSWORD: requiredTextSchema,
   BETTER_AUTH_SECRET: z.string().min(MIN_SECRET_LENGTH),
@@ -32,6 +33,8 @@ const serverSettingsSchema = databaseServerSettingsSchema.extend({
 type ServerSettings = z.infer<typeof serverSettingsSchema>;
 
 export type LogFormat = ServerSettings['LOG_FORMAT'];
+
+type ServerSetup = ServerSettings['SERVER_SETUP'];
 
 interface LogConfig {
   level: ServerSettings['LOG_LEVEL'];
@@ -63,6 +66,7 @@ interface AuthenticationConfig {
 export interface ServerConfig {
   version: string;
   port: number;
+  serverSetup: ServerSetup;
   webDirectory: string | undefined;
   backupDirectory: string | undefined;
   log: LogConfig;
@@ -81,20 +85,25 @@ function toServerConfig(settings: ServerSettings): ServerConfig {
   return {
     version: rootPackage.version,
     port: settings.PORT,
+    serverSetup: settings.SERVER_SETUP,
     webDirectory: toWebDirectory(settings.WEB_DIRECTORY),
     backupDirectory: toBackupDirectory(settings.BACKUP_DIRECTORY),
     log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
     database: toDatabaseConfig(settings),
-    authentication: {
-      secret: settings.BETTER_AUTH_SECRET,
-      baseUrl: settings.BETTER_AUTH_URL,
-      signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
-    },
+    authentication: toAuthenticationConfig(settings),
     sentry: { dsn: settings.SENTRY_DSN, release: `run-my-day@${rootPackage.version}` },
     rateLimit: {
       windowMilliseconds: RATE_LIMIT_WINDOW_MILLISECONDS,
       requestsPerWindow: RATE_LIMIT_REQUESTS_PER_WINDOW,
     },
+  };
+}
+
+function toAuthenticationConfig(settings: ServerSettings): AuthenticationConfig {
+  return {
+    secret: settings.BETTER_AUTH_SECRET,
+    baseUrl: settings.BETTER_AUTH_URL,
+    signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
   };
 }
 

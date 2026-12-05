@@ -11,6 +11,7 @@ const serverDirectory = resolve(import.meta.dirname, '..');
 const expectedConfig: ServerConfig = {
   version: rootPackage.version,
   port: 3100,
+  serverSetup: 'one-user',
   webDirectory: undefined,
   backupDirectory: undefined,
   log: { level: 'info', format: 'json' },
@@ -32,6 +33,28 @@ describe('with only the required settings', () => {
   it('builds the server config', () => {
     const config = parseConfig(REQUIRED_ENV);
     expect(config).toEqual(expectedConfig);
+  });
+});
+
+describe('with the many-user server setup', () => {
+  it('reads the many-user setup', () => {
+    const config = parseConfig({ ...REQUIRED_ENV, SERVER_SETUP: 'many-user' });
+    expect(config.serverSetup).toBe('many-user');
+  });
+});
+
+describe('without the server setup', () => {
+  it('reports the missing server setup', () => {
+    const { SERVER_SETUP: _serverSetup, ...settingsWithoutSetup } = REQUIRED_ENV;
+    const parseWithoutSetup = () => parseConfig(settingsWithoutSetup);
+    expect(parseWithoutSetup).toThrow(/Invalid server settings:[\s\S]*SERVER_SETUP/);
+  });
+});
+
+describe('with an unknown server setup', () => {
+  it('reports the unknown server setup', () => {
+    const parseUnknownSetup = () => parseConfig({ ...REQUIRED_ENV, SERVER_SETUP: 'two-user' });
+    expect(parseUnknownSetup).toThrow(/Invalid server settings:[\s\S]*SERVER_SETUP/);
   });
 });
 
