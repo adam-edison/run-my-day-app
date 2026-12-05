@@ -71,7 +71,7 @@ The server SHALL refuse sign-ins for an email when 5 sign-in tries for that emai
 
 #### Scenario: Tries spread across 15 minutes
 
-- **WHEN** a client submits 1 failed sign-in for an email at minute 0, 4 failed sign-ins at minute 14, and another sign-in at minute 15
+- **WHEN** a client submits 1 failed sign-in for an email at minute 0, 4 failed sign-ins at minute 14, and a sign-in with a wrong password at minute 15
 - **THEN** the server checks the password of the sign-in at minute 15, and refuses each further sign-in for that email until minute 29
 
 #### Scenario: Window ends
