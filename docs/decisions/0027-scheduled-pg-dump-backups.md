@@ -1,7 +1,8 @@
 # DR-0027: Scheduled pg_dump Backups
 
 **Status:** Accepted  
-**Date:** 2026-11-28
+**Date:** 2026-11-28  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -13,25 +14,28 @@ Postgres runs in a Docker Compose container.
 
 The PostgreSQL docs state that databases should be backed up regularly. The docs describe three approaches: SQL dump, file-level backup, and continuous archiving.
 
+A dump reads every user's rows, so the dump job connects with the owner login (DR-0062). The server's requests use a login that row-level security limits.
+
 Example: on a self-hosted Mac mini, a dump runs at 17:00. The disk fails at 17:40. The edits from those 40 minutes that no device still has are lost.
 
 ## Decision
 
 - A scheduled job writes a custom-format `pg_dump` every hour in local hosting and self-hosting.
 - A scheduled job writes a custom-format `pg_dump` every day in the hosted version.
+- In local hosting and self-hosting, the database maintenance service runs the job (DR-0054). The server has no access to the backup folder.
 - Local hosting and self-hosting keep the last 24 hourly, 7 daily, and 4 weekly dumps. Older dumps are deleted.
 - In local hosting and self-hosting, each dump is written to a folder the user chooses, such as a second disk or a folder that a sync app copies to cloud storage.
 - In the hosted version, each dump is kept in the hosting provider's storage, off the server machine.
 - Restores use `pg_restore`.
 - After each dump, the job checks that the file exists, is not empty, and that `pg_restore` can read its table of contents.
 - After the check, the job encrypts the dump with age to a public key, then deletes the unencrypted file. This applies in every hosting option.
-- Install generates the age key pair. The server stores only the public key.
+- The person who runs the server creates the age key pair with a documented command before the first start. The job stores only the public key.
 - In local hosting and self-hosting, the user saves the private key in a password manager. In the hosted version, the operator keeps the private key.
 - A restore decrypts the dump with the private key, then runs `pg_restore`.
-- The server reports an error when a dump check fails, or when no new dump exists for 2 hours in local hosting and self-hosting.
+- The job reports an error when a dump check fails, or when no new dump exists for 2 hours in local hosting and self-hosting.
 - The restore steps, including creating the database roles first, are documented.
 
-Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore` reads the dump's table of contents. The job encrypts the dump and deletes the unencrypted file. Dropbox copies the encrypted file to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The server reports an error.
+Example: at 14:00 the job on a Mac mini writes a custom-format dump to a Dropbox folder. `pg_restore` reads the dump's table of contents. The job encrypts the dump and deletes the unencrypted file. Dropbox copies the encrypted file to the cloud. At 16:00 the disk is full and no dump has been written since 14:00. The job reports an error.
 
 ## Alternatives Considered
 
@@ -43,6 +47,11 @@ Continuous archiving (WAL archiving) with point-in-time recovery, rejected:
 Built-in upload to S3-compatible storage in local hosting and self-hosting, rejected:
 
 - Each user would need a storage account and keys.
+
+The server writes the dumps, rejected:
+
+- The server would need the owner password and write access to the backup folder.
+- An attacker who took over the server could delete the backups.
 
 Copying the Docker volume's files, rejected:
 

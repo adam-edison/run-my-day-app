@@ -1,7 +1,8 @@
 # DR-0054: Self-Hosted Deployment and Updates
 
 **Status:** Accepted  
-**Date:** 2026-11-30
+**Date:** 2026-11-30  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -9,15 +10,18 @@ Local hosting and self-hosting run the server and PostgreSQL with Docker Compose
 
 A self-hosted server runs on a Mac mini, which is arm64, or on a rented server, which is usually amd64 (DR-0024).
 
-The repository has one SemVer version for the app and the server (DR-0031). In local hosting and self-hosting, a scheduled job writes a `pg_dump` every hour (DR-0027).
+The repository has one SemVer version for the app and the server (DR-0031). In local hosting and self-hosting, the database maintenance service writes a `pg_dump` every hour (DR-0027).
+
+The server's requests use a database login that row-level security limits. Migrations need the owner login, which can change table structure and read every row (DR-0062).
 
 Facts about updates and migrations:
 
 - Immich updates with Docker Compose pull and up. Immich limits breaking changes to major versions and asks users to read the release notes first.
 - Watchtower, a tool for automatic container updates, was archived on December 17, 2025, and is no longer maintained.
 - Drizzle applies migrations with the Drizzle Kit command-line tool, or from application code at runtime.
+- Drizzle's tutorial applies the migrations when the application starts, and skips migrations that already ran.
 - Guides advise taking a backup first, and running migrations as a separate step, once per deploy.
-- Docker Compose can start a service only after another service runs to successful completion.
+- Docker Compose can start a service only after another service reports itself healthy.
 
 Example: a self-hoster on a Mac mini runs v1.4.0 and reads the release notes for v1.5.0. The release adds a column to the tasks table.
 
@@ -36,14 +40,14 @@ Updates:
 
 Migrations:
 
-- The Compose setup has a one-off migration service.
-- The migration service first writes a dump to the backup folder. The migration service then applies the migrations with Drizzle Kit.
-- The migration service encrypts its dump with age, as DR-0027 states for every dump.
-- When the dump fails, the migration does not run.
-- The server starts only after the migration service completes successfully.
-- When the dump or the migration fails, the server does not start.
+- Self-hosting runs three containers: PostgreSQL, the database maintenance service, and the server.
+- The database maintenance service is the only service that has the owner login.
+- When the database maintenance service starts, it first writes a dump to the backup folder. It then applies the migrations, and then reports itself ready.
+- The dump is encrypted with age, as DR-0027 states for every dump.
+- The server starts only after the database maintenance service reports itself ready.
+- When the dump or a migration fails, the database maintenance service stops, and the server does not start.
 
-Example: at 14:40 the self-hoster changes the pinned version to v1.5.0 and starts the update. The migration service writes a dump at 14:40, adds the column, and exits. The server then starts on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
+Example: at 14:40 the self-hoster changes the pinned version to v1.5.0 and starts the update. The database maintenance service writes a dump at 14:40, adds the column, and reports itself ready. The server then starts on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
 
 ## Alternatives Considered
 
@@ -58,10 +62,14 @@ Automatic updates with Watchtower, rejected:
 - Watchtower is archived and no longer maintained.
 - An update with breaking changes could arrive before the self-hoster reads its release notes.
 
-Running migrations from the server's code when the server starts, rejected:
+The server applies the migrations when the server starts, rejected:
 
-- Several server copies that start at once could apply the same migration at the same time.
-- Guides advise a separate step, once per deploy.
+- The server process would need the owner password.
+- An attacker who took over the server could change table structure and turn off row-level security.
+
+A one-off migration service and a separate backup service, rejected:
+
+- Four services would run the work that three services can do.
 
 Relying on the hourly dumps before a migration, rejected:
 
@@ -74,6 +82,7 @@ Relying on the hourly dumps before a migration, rejected:
 - A pinned version changes only when the self-hoster changes it.
 - A dump right before the migration keeps every change up to the update.
 - A failed migration leaves the server stopped, not running against a half-migrated database.
+- The server never receives the owner login, so a takeover of the server cannot change table structure.
 
 ## Consequences
 
@@ -112,14 +121,6 @@ Retrieved 2026-11-30.
 
   > This repository was archived by the owner on Dec 17, 2025. It is now read-only.
 
-### [Control startup and shutdown order in Compose | Docker](https://docs.docker.com/compose/how-tos/startup-order)
-
-Retrieved 2026-11-30.
-
-- A service can start only after another service completes successfully.
-
-  > This specifies that a dependency is expected to run to successful completion before starting a dependent service.
-
 ### [Drizzle ORM - Migrations](https://orm.drizzle.team/docs/migrations)
 
 Retrieved 2026-11-30.
@@ -131,6 +132,26 @@ Retrieved 2026-11-30.
 - Drizzle can apply migrations from application code at runtime.
 
   > you can apply them to the database during runtime of your application
+
+### [Drizzle with Bun and PostgreSQL on Railway | Drizzle ORM](https://orm.drizzle.team/docs/tutorials/bun-railway-pg)
+
+Retrieved 2026-12-05.
+
+- Drizzle's tutorial applies the migrations when the application starts.
+
+  > In this tutorial, migrations are applied automatically on application startup using `migrate()`
+
+- Migrations that already ran are skipped.
+
+  > It is safe to run on every startup — already applied migrations are skipped.
+
+### [Control startup and shutdown order in Compose | Docker](https://docs.docker.com/compose/how-tos/startup-order/)
+
+Retrieved 2026-12-05.
+
+- A service can start only after another service reports itself healthy.
+
+  > `service_healthy`. This specifies that a dependency is expected to be “healthy”, which is defined with `healthcheck` before starting a dependent service.
 
 ### [How to run database migrations safely in production | Prisma](https://www.prisma.io/postgres/production-database-migrations)
 

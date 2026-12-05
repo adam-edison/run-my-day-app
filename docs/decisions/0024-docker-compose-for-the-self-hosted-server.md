@@ -1,7 +1,8 @@
 # DR-0024: Docker Compose for the Self-Hosted Server
 
 **Status:** Accepted  
-**Date:** 2026-11-28
+**Date:** 2026-11-28  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -21,7 +22,7 @@ Example: a Mac mini at home runs the server. The server sends the phone's 7:00 "
 
 - Local hosting and self-hosting both run with Docker Compose.
 - One Compose setup runs on the user's own computer, an always-on home machine, or a rented server (a VPS).
-- The Compose setup starts two containers: the server and the official PostgreSQL 18 image.
+- The Compose setup starts three containers: the official PostgreSQL 18 image, the database maintenance service, and the server (DR-0054).
 - The database files live in a Docker volume.
 - Compose starts the server only after Postgres reports ready.
 - Secrets come from a plain environment file by default.
