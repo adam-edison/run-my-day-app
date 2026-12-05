@@ -37,7 +37,7 @@ When the leaked-password check cannot run, the server SHALL refuse the sign-up o
 
 ### Requirement: Limit failed sign-ins for each account
 
-The server SHALL refuse sign-ins for an email after 5 failed sign-ins for that email within 15 minutes, in both server setups.
+The server SHALL refuse sign-ins for an email after 5 failed sign-ins for that email within 15 minutes, in both server setups. The server SHALL keep the counts in memory, so a server restart starts each count over.
 
 #### Scenario: Sixth try
 
@@ -63,6 +63,11 @@ The server SHALL refuse sign-ins for an email after 5 failed sign-ins for that e
 
 - **WHEN** 10 client addresses each send a sign-in with a wrong password for one email at the same time
 - **THEN** at most 5 sign-ins get the wrong-password answer, and the rest get "Too many sign-in tries. Try again later."
+
+#### Scenario: Server restart
+
+- **WHEN** the server restarts after 5 failed sign-ins for an email
+- **THEN** the server accepts a sign-in with the correct password for that email
 
 #### Scenario: Window ends
 
