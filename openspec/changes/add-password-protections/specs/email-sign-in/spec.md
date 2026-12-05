@@ -35,9 +35,9 @@ When the leaked-password check cannot run, the server SHALL refuse the sign-up o
 - **WHEN** the leaked-password check cannot run during a sign-up on a server with the one-user setup
 - **THEN** the server creates the account
 
-### Requirement: Limit failed sign-ins for each account
+### Requirement: Limit sign-in tries for each account
 
-The server SHALL refuse sign-ins for an email after 5 failed sign-ins for that email within 15 minutes, in both server setups. The server SHALL keep the counts in memory, so a server restart starts each count over.
+The server SHALL refuse sign-ins for an email after 5 sign-in tries for that email within 15 minutes with no successful sign-in, in both server setups. A try counts when it arrives, before the server checks the password. The server SHALL keep the counts in memory, so a server restart starts each count over.
 
 #### Scenario: Sixth try
 
