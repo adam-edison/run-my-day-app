@@ -19,5 +19,5 @@
 
 ## 3. Screens pull request: sign out
 
-- [ ] 3.1 Add the sign-out button to the home screen, and verify with component tests for success and an unreachable server
-- [ ] 3.2 Add end-to-end tests for sign-out, a second signed-in device, and an offline sign-out, and verify that they pass
+- [x] 3.1 Add the sign-out button to the home screen, and verify with component tests for success and an unreachable server
+- [x] 3.2 Add end-to-end tests for sign-out, a second signed-in device, and an offline sign-out, and verify that they pass
