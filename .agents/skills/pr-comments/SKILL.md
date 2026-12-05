@@ -91,11 +91,11 @@ On a pull request that changes only documentation, skip this step for each CodeR
 
 ## Step 4: Make the changes
 
-Make only the approved changes, or the Step 2 fixes on a pull request that changes only documentation. Open only the approved tickets. Run `npm run check`. Commit each change separately, with the reason in the commit message body. Push the branch.
+Make only the approved changes. On a pull request that changes only documentation, also make the CodeRabbit Fix changes that skipped Step 3. Open only the approved tickets. Run `npm run check`. Commit each change separately, with the reason in the commit message body. Push the branch.
 
 ## Step 5: Reply
 
-Read every comment in each thread again just before the reply. When the thread has a comment that the approved plan does not cover, leave the thread open and handle the comment from Step 2.
+Read every comment in each thread again just before the reply. When the thread has a comment that neither the approved plan nor a Step 2 action that skipped Step 3 covers, leave the thread open and handle the comment from Step 2.
 
 Reply to each inline thread with the first comment's `databaseId`. Give the change and the commit, the answer, or the reason for declining:
 
