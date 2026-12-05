@@ -87,7 +87,7 @@ Show the user each comment in plain English, whether the comment is right, the p
 
 Wait for the user's approval. Make no change, reply, ticket, or resolved thread before the approval. Feedback that the user gives in chat counts as a review comment.
 
-Skip this step for CodeRabbit comments on a pull request that changes only documentation. Make the fixes and replies from Step 2 without asking, and report them in Step 7.
+On a pull request that changes only documentation, skip this step for each CodeRabbit comment with a Fix, Answer, Decline, or Resolve action. Make those fixes and replies without asking, and report them in Step 7. Keep this step for each Ask or Ticket action.
 
 ## Step 4: Make the changes
 
