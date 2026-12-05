@@ -3,7 +3,7 @@
 ## 1. Server visibility setting
 
 - [ ] 1.1 Add the required `SERVER_VISIBILITY` setting (`private` or `public`) with no default to the server config, and verify with unit tests that the server reads each value and refuses a missing or unknown value
-- [ ] 1.2 Add the line that says where to fix the settings after every settings error, and verify with a unit test that the error for a missing `SERVER_VISIBILITY` ends with the line
+- [ ] 1.2 Add the line that says where to fix the settings after the shared parser's errors and after Varlock's report. Verify with a unit test that the error for a missing `SERVER_VISIBILITY` ends with the line, and with a process test that a server started without `BETTER_AUTH_SECRET` prints Varlock's report followed by the line
 - [ ] 1.3 Set `private` in the server test config, the server process fixture, and the `.env` file that the self-hosting tests write, and verify that `npm run check` and `npm run test:self-hosting` pass
 - [ ] 1.4 Document `SERVER_VISIBILITY` in `.env.schema` and `.env.example` with an empty value, and in `docs/settings.md` and `README.md`. In the install and update steps of `docs/self-hosting.md`, tell the self-hoster to choose `private` or `public` before starting the server. Verify that `npm run check` passes
 - [ ] 1.5 Give the user the Doppler commands that delete `SERVER_SETUP` and set `SERVER_VISIBILITY=private` in `dev` and `prd`, and verify that `npm run settings:check` and `npm run test:e2e` pass after the user runs them

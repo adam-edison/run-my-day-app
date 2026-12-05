@@ -7,7 +7,10 @@
 - Better Auth's Have I Been Pwned plugin wraps password hashing on sign-up, password change, and password reset. When the check cannot run, the plugin always refuses the request. The plugin has no option to allow the request. The plugin module also exports `isPasswordCompromised`, which runs the same check and throws when the check cannot run.
 - The check sends the first 5 characters of the password's SHA-1 hash to `api.pwnedpasswords.com`. The full password and the full hash never leave the server.
 - Server settings are environment variables, checked with zod in `apps/server/src/config.ts`. Varlock reads `.env.schema`, and Doppler stores the values.
-- Every settings check in the server image goes through one shared parser in `apps/server/src/settings.ts`. On a problem, the parser throws "Invalid server settings:" followed by zod's message for each setting.
+- Two checks report settings errors in the server image. Varlock checks the settings in `.env.schema` first, when `varlock/auto-load` is imported in `apps/server/src/instrument.ts` and `apps/server/src/main.ts`. Then the shared parser in `apps/server/src/settings.ts` checks each zod schema.
+- On a problem, Varlock writes its report to stderr and exits the process. Varlock documents no way to add text to the report.
+- Varlock documents an opt-in setting, `_VARLOCK_THROW_ON_LOAD_ERROR=1`, that makes `varlock/auto-load` throw the error instead of exiting.
+- On a problem, the shared parser throws "Invalid server settings:" followed by zod's message for each setting.
 - DR-0065 chooses the protections by the server visibility: private or public. The setting has no default value.
 - Issue #141 is built before this change. #141 removes the install and update scripts. After #141, a self-hoster fills in `.env` and starts the containers with Docker Compose commands from `docs/self-hosting.md` (DR-0055).
 - Boundary tests build the app in the test process with an Awilix container. A test can replace one service in the container with a fake.
@@ -32,9 +35,15 @@
 
 ### One line after every settings error says where to fix the settings
 
-The shared settings parser adds one line after zod's message: fix each setting above in the server's settings, which are the `.env` file on a self-hosted server or Doppler in development, and `docs/settings.md` explains each setting. Zod's message stays, because it shows each setting with a problem and its allowed values. Every settings check in the image uses the parser, so every settings error gets the line.
+One line follows every settings error: fix each setting above in the server's settings, which are the `.env` file on a self-hosted server or Doppler in development, and `docs/settings.md` explains each setting.
+
+- The shared settings parser adds the line after zod's message. Zod's message stays, because it shows each setting with a problem and its allowed values.
+- The server sets Varlock's throw setting. A module that loads before `varlock/auto-load` catches Varlock's thrown error, writes Varlock's report and then the line to stderr, and exits with a non-zero code.
+- A process test starts the server without `BETTER_AUTH_SECRET` and checks that the output ends with the line. A unit test checks that the parser's error for a missing `SERVER_VISIBILITY` ends with the line.
 
 Alternative: a custom message for each setting, rejected. Each setting would need its own message, and a message would drift when the allowed values change.
+
+Alternative: the line only on the parser's errors, rejected. A setting that Varlock checks, such as `BETTER_AUTH_SECRET`, would fail with no line that says where to fix it.
 
 ### One leaked-password check for both setups, built on the plugin's exported check
 

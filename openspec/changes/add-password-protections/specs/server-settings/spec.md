@@ -38,3 +38,8 @@ When a setting is missing or invalid, the server SHALL report each setting with 
 
 - **WHEN** the server starts without `SERVER_VISIBILITY`
 - **THEN** the error names `SERVER_VISIBILITY` and its allowed values, and ends with the line that says where to fix the settings
+
+#### Scenario: Missing setting that Varlock checks
+
+- **WHEN** the server starts without `BETTER_AUTH_SECRET`
+- **THEN** the server prints Varlock's report, which names `BETTER_AUTH_SECRET`, followed by the line that says where to fix the settings, and does not start
