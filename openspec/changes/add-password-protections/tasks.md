@@ -5,7 +5,7 @@
 - [x] 1.1 Add the required `SERVER_SETUP` setting (`one-user` or `many-user`) to the server config, and verify with unit tests that the server reads each value and refuses a missing or unknown value
 - [x] 1.2 Set `one-user` in the server test config and the server process fixture, and verify that `npm run check` passes
 - [x] 1.3 Document `SERVER_SETUP` in `.env.schema`, `.env.example`, `docs/settings.md`, and `README.md`, and verify that `npm run check` passes
-- [ ] 1.4 Give the user the Doppler commands that add `SERVER_SETUP` to each environment, and verify that `npm run test:e2e` passes after the user runs them
+- [x] 1.4 Give the user the Doppler commands that add `SERVER_SETUP` to each environment, and verify that `npm run test:e2e` passes after the user runs them
 
 ## 2. Leaked passwords
 
