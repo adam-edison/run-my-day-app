@@ -31,6 +31,7 @@
 
 A new `LeakedPasswordClient` wraps `isPasswordCompromised` from Better Auth's plugin module. A Better Auth before hook on `/sign-up/email` and `/change-password` calls the client:
 
+- A password change with no valid session: the hook skips the check, and Better Auth refuses the request. No request without a session reaches Have I Been Pwned.
 - A leaked password: the hook refuses the request with a 400 response and the message "This password appears in a data leak. Choose a different password."
 - A check that cannot run: the hook refuses the request in the many-user setup, and lets the request through in the one-user setup. The server logs the failure as a warning in both setups.
 
