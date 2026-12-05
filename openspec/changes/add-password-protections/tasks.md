@@ -17,7 +17,7 @@
 
 ## 3. Failed sign-ins for each account
 
-- [ ] 3.1 Add `FailedSignInCounter` with a clock that tests can set, and verify with unit tests the 6th try, the reset after a success, the trimmed and lowercased email, and the end of the 15-minute window
+- [ ] 3.1 Add `FailedSignInCounter` with a clock that tests can set, and verify with unit tests the 6th try, the reset after a success, the trimmed and lowercased email, tries spread across 15 minutes, and each try that stops counting 15 minutes after it arrives
 - [ ] 3.2 Add the before and after hooks on email sign-in, and verify with boundary tests that the 6th sign-in is refused even with the correct password, that failures from different client addresses share one count, that 10 overlapping sign-ins from different client addresses get at most 5 wrong-password answers, and that an email with no account gets the same refusal
 - [ ] 3.3 Mark the "Password guessing" row in `docs/architecture/threat-model.md` as done, keep the server restart gap under "What remains", and verify that `npm run check` passes
 

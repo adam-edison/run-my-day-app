@@ -42,11 +42,13 @@ The container registers `LeakedPasswordClient`. Boundary tests replace the clien
 
 ### A failed sign-in count for each email, in server memory
 
-A new `FailedSignInCounter` stores each email's failed sign-in count and the time of the first failure. The email is trimmed and lowercased before counting.
+A new `FailedSignInCounter` stores the arrival time of each counted sign-in try for each email. The email is trimmed and lowercased before counting.
 
-- A before hook on `/sign-in/email` refuses the request with a 429 response and the message "Too many sign-in tries. Try again later." when the email already has 5 counted tries within 15 minutes of the first. Otherwise, the hook counts the try before Better Auth checks the password.
-- An after hook on `/sign-in/email` clears the count when the sign-in succeeds. A failed sign-in keeps its counted try.
-- A count older than 15 minutes starts over at the next try.
+- Each try stops counting 15 minutes after it arrives. The counter keeps at most 5 arrival times for each email.
+- A before hook on `/sign-in/email` refuses the request with a 429 response and the message "Too many sign-in tries. Try again later." when 5 counted tries for the email arrived in the last 15 minutes. Otherwise, the hook counts the try before Better Auth checks the password.
+- An after hook on `/sign-in/email` clears the email's tries when the sign-in succeeds. A failed sign-in keeps its counted try.
+
+Alternative: one count that starts over 15 minutes after the first try, rejected. Tries at the end of one window and the start of the next would let 9 tries through within 15 minutes.
 
 The before hook checks and counts in one synchronous step. Node runs one step at a time, so overlapping sign-ins for one email cannot all pass the same count. A request that ends without reaching the after hook keeps its counted try, so an error never frees a try. Only a successful sign-in clears the count, and a failure that finishes later adds nothing.
 
@@ -62,9 +64,9 @@ Alternative: express-rate-limit with a key from the email, rejected. express-rat
 
 ## Risks / Trade-offs
 
-- [An attacker can lock an account by failing sign-ins with its email] → The lock lasts at most 15 minutes from the first failure.
+- [An attacker can lock an account by failing sign-ins with its email] → Refused tries do not count, so the lock ends 15 minutes after the oldest counted try.
 - [A server restart clears the failed sign-in counts] → Issue #121 moves counts to Redis. The threat model row keeps this gap under "What remains".
-- [The counter grows with each email that fails a sign-in] → The counter removes counts older than 15 minutes each time the counter changes.
+- [The counter grows with each email that fails a sign-in] → The counter removes arrival times older than 15 minutes each time the counter changes, and removes an email with no arrival times left.
 - [Browser tests and development call the real Have I Been Pwned service] → The one-user setup lets a sign-up through when the service cannot be reached, so an outage does not fail the tests.
 
 ## Migration Plan
