@@ -67,19 +67,19 @@ The app SHALL send a form only when every field has a value, and SHALL send one 
 - **WHEN** a user submits a form while its first request is running
 - **THEN** the app sends no second request
 
-#### Scenario: Other form
+#### Scenario: Switch screens during a request
 
-- **WHEN** a user moves to the other form while a request is running
-- **THEN** the app sends no request from the other form until the first request ends
+- **WHEN** a user switches between the sign-in and create account screens while a request is running
+- **THEN** the app sends no request from the second screen until the first request ends
 
 #### Scenario: Retry
 
 - **WHEN** a user submits a form again after an error
 - **THEN** the app removes the old error while the new request is running
 
-#### Scenario: Short window
+#### Scenario: Browser window shorter than the form
 
-- **WHEN** the form is taller than the window
+- **WHEN** the form is taller than the browser window
 - **THEN** the user can scroll to every field and button
 
 ### Requirement: Show sign-in to signed-out users
@@ -88,12 +88,12 @@ The app SHALL show the sign-in screen to a signed-out user, and SHALL let the us
 
 #### Scenario: Signed-out user opens the home address
 
-- **WHEN** a signed-out user opens the home address
+- **WHEN** a signed-out user opens the home address (`/`)
 - **THEN** the app shows the sign-in screen
 
 #### Scenario: Signed-in user opens the sign-in address
 
-- **WHEN** a signed-in user opens the sign-in address
+- **WHEN** a signed-in user opens the sign-in address (`/sign-in`)
 - **THEN** the app shows the home screen
 
 ### Requirement: Stay signed in

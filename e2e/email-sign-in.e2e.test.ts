@@ -79,7 +79,7 @@ test('moves between the sign-in and create account screens', async ({ page }) =>
   await expect(signInHeading).toBeVisible();
 });
 
-test('scrolls to the last control in a short window', async ({ page }) => {
+test('scrolls to the last control in a browser window shorter than the form', async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 250 });
   await page.goto('/create-account');
   const heading = page.getByRole('heading', { name: 'Create an account' });
