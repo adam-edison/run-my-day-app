@@ -1,18 +1,19 @@
 # Tasks
 
-## 1. Server setup setting
+## 1. Server visibility setting
 
-- [ ] 1.1 Add the required `SERVER_SETUP` setting (`one-user` or `many-user`) to the server config, and verify with unit tests that the server reads each value and refuses a missing or unknown value
-- [ ] 1.2 Set `one-user` in the server test config and the server process fixture, and verify that `npm run check` passes
-- [ ] 1.3 Document `SERVER_SETUP` in `.env.schema`, `.env.example`, `docs/settings.md`, and `README.md`, and verify that `npm run check` passes
-- [ ] 1.4 Give the user the Doppler commands that add `SERVER_SETUP` to each environment, and verify that `npm run test:e2e` passes after the user runs them
+- [ ] 1.1 Add the required `SERVER_VISIBILITY` setting (`private` or `public`) with no default to the server config, and verify with unit tests that the server reads each value and refuses a missing or unknown value
+- [ ] 1.2 Add the line that says where to fix the settings after every settings error, and verify with a unit test that the error for a missing `SERVER_VISIBILITY` ends with the line
+- [ ] 1.3 Set `private` in the server test config, the server process fixture, and the `.env` file that the self-hosting tests write, and verify that `npm run check` and `npm run test:self-hosting` pass
+- [ ] 1.4 Document `SERVER_VISIBILITY` in `.env.schema` and `.env.example` with an empty value, and in `docs/settings.md` and `README.md`, and verify that `npm run check` passes
+- [ ] 1.5 Give the user the Doppler commands that delete `SERVER_SETUP` and set `SERVER_VISIBILITY=private` in `dev` and `prd`, and verify that `npm run settings:check` and `npm run test:e2e` pass after the user runs them
 
 ## 2. Leaked passwords
 
 - [ ] 2.1 Build each browser test account's password from a random UUID in `e2e/_fixtures/account.ts`, and verify that `npm run test:e2e` passes
 - [ ] 2.2 Add `LeakedPasswordClient` around Better Auth's `isPasswordCompromised` with a 5-second time limit, register the client in the container, and add a fake for tests. Verify with a unit test that a check slower than 5 seconds reports a check that cannot run
 - [ ] 2.3 Add the before hook on sign-up and password change, and verify with boundary tests that a leaked password is refused at sign-up and at a password change, that a safe password creates the account, and that a password change with no session never calls the leaked-password client
-- [ ] 2.4 Verify with boundary tests that a failed check refuses the sign-up in the many-user setup and creates the account in the one-user setup
+- [ ] 2.4 Verify with boundary tests that a failed check refuses the sign-up on a public server and creates the account on a private server
 - [ ] 2.5 Mark the "Short password" row in `docs/architecture/threat-model.md` as done, and verify that `npm run check` passes
 
 ## 3. Failed sign-ins for each account

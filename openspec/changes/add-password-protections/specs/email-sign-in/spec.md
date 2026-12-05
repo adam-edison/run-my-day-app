@@ -23,21 +23,21 @@ The server SHALL refuse a password that appears in Have I Been Pwned's list of l
 
 ### Requirement: Handle a leaked-password check that cannot run
 
-When the leaked-password check cannot run, the server SHALL refuse the sign-up or password change in the many-user setup, and SHALL allow the sign-up or password change in the one-user setup.
+When the leaked-password check cannot run, a public server SHALL refuse the sign-up or password change, and a private server SHALL allow the sign-up or password change.
 
-#### Scenario: Many-user setup
+#### Scenario: Public server
 
-- **WHEN** the leaked-password check cannot run during a sign-up on a server with the many-user setup
+- **WHEN** the leaked-password check cannot run during a sign-up on a public server
 - **THEN** the server refuses the sign-up
 
-#### Scenario: One-user setup
+#### Scenario: Private server
 
-- **WHEN** the leaked-password check cannot run during a sign-up on a server with the one-user setup
+- **WHEN** the leaked-password check cannot run during a sign-up on a private server
 - **THEN** the server creates the account
 
 ### Requirement: Limit sign-in tries for each account
 
-The server SHALL refuse sign-ins for an email when 5 sign-in tries for that email arrived in the last 15 minutes with no successful sign-in, in both server setups. A try counts when it arrives, before the server checks the password, and stops counting 15 minutes after it arrives. The server SHALL keep the counts in memory, so a server restart starts each count over.
+The server SHALL refuse sign-ins for an email when 5 sign-in tries for that email arrived in the last 15 minutes with no successful sign-in, on private and public servers. A try counts when it arrives, before the server checks the password, and stops counting 15 minutes after it arrives. The server SHALL keep the counts in memory, so a server restart starts each count over.
 
 #### Scenario: Sixth try
 
