@@ -31,7 +31,7 @@
 
 ### The server visibility is part of the server config
 
-`SERVER_VISIBILITY` becomes a required enum setting in the zod schema, with no `.default`. The config gets a `serverVisibility` field with the value `private` or `public`. The test config, the server process fixture, and the `.env` file that the self-hosting tests write set `private`. `.env.example` and `.env.schema` leave the value empty, so a new install does not start until a person chooses.
+`SERVER_VISIBILITY` becomes a required enum setting in the zod schema, with no `.default`. The config gets a `serverVisibility` field with the value `private` or `public`. The test config, the server process fixture, and the `.env` file that the self-hosting tests write set `private`. `.env.example` and `.env.schema` leave the value empty, so a new install does not start until a person chooses. The `.env.schema` entry declares `@type=enum(private, public)`, as the `LOG_FORMAT` entry does, so Varlock's report names an unknown visibility together with any other setting that Varlock checks.
 
 ### One line after every settings error says where to fix the settings
 
