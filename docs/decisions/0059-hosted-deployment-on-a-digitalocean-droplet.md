@@ -1,7 +1,8 @@
 # DR-0059: Hosted Deployment on a DigitalOcean Droplet
 
 **Status:** Accepted  
-**Date:** 2026-11-30
+**Date:** 2026-11-30  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -36,7 +37,7 @@ Example: a hosted user opens the app at the hosted domain. Google sends a push n
 ## Decision
 
 - The hosted version runs on a DigitalOcean Droplet.
-- The Droplet runs the same Docker Compose setup as self-hosting: the server, PostgreSQL 18, and the migration service.
+- The Droplet runs the same Docker Compose setup as self-hosting: the server, PostgreSQL 18, and the database maintenance service.
 - The hosted Compose setup adds a Caddy container for public HTTPS.
 - Caddy proxies every request to the server container.
 - PostgreSQL runs in the same container image as in self-hosting. No managed database is used.
