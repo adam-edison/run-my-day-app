@@ -9,6 +9,7 @@
 - Server settings are environment variables, checked with zod in `apps/server/src/config.ts`. Varlock reads `.env.schema`, and Doppler stores the values.
 - Every settings check in the server image goes through one shared parser in `apps/server/src/settings.ts`. On a problem, the parser throws "Invalid server settings:" followed by zod's message for each setting.
 - DR-0065 chooses the protections by the server visibility: private or public. The setting has no default value.
+- Issue #141 is built before this change. #141 removes the install and update scripts. After #141, a self-hoster fills in `.env` and starts the containers with Docker Compose commands from `docs/self-hosting.md` (DR-0055).
 - Boundary tests build the app in the test process with an Awilix container. A test can replace one service in the container with a fake.
 
 ## Goals / Non-Goals
