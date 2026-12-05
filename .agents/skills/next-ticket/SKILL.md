@@ -76,7 +76,7 @@ Before writing code for each task, quote in chat each part of the plan that appl
 - With a short plan, quote each item of the approved plan that applies.
 - When no part of the plan applies to the task, state that fact.
 
-Before proposing work outside the plan, check the proposal against the quoted decisions. When the proposal conflicts with a decision, do not propose it.
+Before proposing work outside the plan, read the plan again in the same way, and quote in chat each part of the plan that applies to the proposal. When the proposal conflicts with a part of the plan, do not propose it.
 
 Run `npm run check` and each test that the plan lists. Run the finished feature and check that it works.
 
