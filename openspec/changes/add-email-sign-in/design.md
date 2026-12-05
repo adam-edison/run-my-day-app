@@ -62,6 +62,6 @@ The app removes the remembered sign-in only after the server confirms. The app's
 ## Risks / Trade-offs
 
 - [A user with a session but no remembered sign-in sees the sign-in screen for a moment at startup] → The session validity check then shows the home screen.
-- [After sign-out, a later session validity check may fail and leave the old session in the `useSession` hook] → A failed session validity check decides by the remembered sign-in, which sign-out removes after the server confirms.
+- [After sign-out, a later session validity check may fail and leave the old session in the `useSession` hook] → The sign-out code reloads the app at the sign-in screen after the server confirms and the remembered sign-in is removed. The reload also clears everything the app keeps in memory.
 - [Better Auth's `useSession` hook may change in an update] → End-to-end tests cover reload, offline, and session end.
 - [The Better Auth client has not been tried in the Expo web build] → Task 1.1 builds the web app before any other work.

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { authenticationClient } from './authentication-client';
 import { findRequestErrorMessage, UNREACHABLE_MESSAGE } from './authentication-request';
 import { useAuthenticationSending } from './authentication-sending-context';
+import { reloadAtSignIn } from './reload-at-sign-in';
 import * as rememberedSignIn from './remembered-sign-in';
 
 const signOutRequest = {
@@ -24,6 +25,7 @@ export function useSignOut() {
     }
 
     rememberedSignIn.remove();
+    reloadAtSignIn();
   }
 
   const submitSignOut = () => void sendOnce(sendSignOut);

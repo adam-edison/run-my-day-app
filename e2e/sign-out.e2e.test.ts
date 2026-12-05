@@ -16,7 +16,9 @@ async function tapSignOut(page: Page): Promise<void> {
 
 test('shows sign-in after a sign-out and a reload', async ({ page }) => {
   await createSignedInAccount(page);
+  const pageLoad = page.waitForEvent('load');
   await tapSignOut(page);
+  await pageLoad;
   await page.waitForURL('/sign-in');
   await page.reload();
   const signInHeading = page.getByRole('heading', { name: 'Sign in' });
