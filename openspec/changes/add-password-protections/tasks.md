@@ -10,7 +10,7 @@
 ## 2. Leaked passwords
 
 - [ ] 2.1 Build each browser test account's password from a random UUID in `e2e/_fixtures/account.ts`, and verify that `npm run test:e2e` passes
-- [ ] 2.2 Add `LeakedPasswordClient` around Better Auth's `isPasswordCompromised`, register the client in the container, and add a fake for tests
+- [ ] 2.2 Add `LeakedPasswordClient` around Better Auth's `isPasswordCompromised` with a 5-second time limit, register the client in the container, and add a fake for tests. Verify with a unit test that a check slower than 5 seconds reports a check that cannot run
 - [ ] 2.3 Add the before hook on sign-up and password change, and verify with boundary tests that a leaked password is refused at sign-up and at a password change, that a safe password creates the account, and that a password change with no session never calls the leaked-password client
 - [ ] 2.4 Verify with boundary tests that a failed check refuses the sign-up in the many-user setup and creates the account in the one-user setup
 - [ ] 2.5 Mark the "Short password" row in `docs/architecture/threat-model.md` as done, and verify that `npm run check` passes

@@ -34,6 +34,7 @@ A new `LeakedPasswordClient` wraps `isPasswordCompromised` from Better Auth's pl
 - A password change with no valid session: the hook skips the check, and Better Auth refuses the request. No request without a session reaches Have I Been Pwned.
 - A leaked password: the hook refuses the request with a 400 response and the message "This password appears in a data leak. Choose a different password."
 - A check that cannot run: the hook refuses the request in the many-user setup, and lets the request through in the one-user setup. The server logs the failure as a warning in both setups.
+- A check that takes longer than 5 seconds counts as a check that cannot run. `LeakedPasswordClient` stops waiting after 5 seconds, so a slow service cannot hold a sign-up open.
 
 Alternative: the plugin itself in the many-user setup and a custom hook in the one-user setup, rejected. Two code paths would check the same thing. The plugin cannot allow a request when the check fails.
 
