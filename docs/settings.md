@@ -104,6 +104,13 @@ The web address where you open Run My Day in the browser.
 - The server accepts sign-in requests only from pages at this address.
 - After a Google sign-in, Google sends the browser back to this address.
 
+### SERVER_SETUP
+
+Who uses the server: only you, or other people too.
+
+- `one-user`: only you use the server, such as Run My Day on your own computer. The install script writes this value.
+- `many-user`: other people sign up on the server too.
+
 ## Database
 
 The server stores its data in a PostgreSQL database. The database has three roles. A role is a database user with its own user name, its own password, and its own permissions.

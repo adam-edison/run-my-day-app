@@ -37,6 +37,7 @@ Choose the section for what you want to do:
    ```
 
    The `dev` config must have these settings. [docs/settings.md](docs/settings.md) explains most of them:
+   - `SERVER_SETUP`: `one-user`
    - `DATABASE_HOST`: `localhost`
    - `DATABASE_NAME`
    - `DATABASE_OWNER_USER` and `DATABASE_OWNER_PASSWORD`
