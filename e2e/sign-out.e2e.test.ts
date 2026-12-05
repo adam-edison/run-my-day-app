@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 import {
   createAccount,
@@ -8,6 +8,11 @@ import {
   waitForHomeScreen,
 } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-accounts';
+
+async function abortAfterServerAnswers(route: Route): Promise<void> {
+  await route.fetch();
+  await route.abort('internetdisconnected');
+}
 
 async function tapSignOut(page: Page): Promise<void> {
   await waitForHomeScreen(page);
@@ -21,6 +26,23 @@ test('shows sign-in after a sign-out and a reload', async ({ page }) => {
   await pageLoad;
   await page.waitForURL('/sign-in');
   await page.reload();
+  const signInHeading = page.getByRole('heading', { name: 'Sign in' });
+  await expect(signInHeading).toBeVisible();
+});
+
+test('signs out on a retry after a lost answer', async ({ page }) => {
+  await createSignedInAccount(page);
+  await page.route('**/api/auth/sign-out', abortAfterServerAnswers, { times: 1 });
+  await tapSignOut(page);
+  const message = page.getByRole('alert');
+  await expect(message).toHaveText('The server cannot be reached');
+  const sessionResponse = await page.request.get('/api/auth/get-session');
+  const session = await sessionResponse.json();
+  expect(session).toBeNull();
+  const pageLoad = page.waitForEvent('load');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await pageLoad;
+  await page.waitForURL('/sign-in');
   const signInHeading = page.getByRole('heading', { name: 'Sign in' });
   await expect(signInHeading).toBeVisible();
 });
