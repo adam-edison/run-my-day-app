@@ -1,7 +1,8 @@
 # DR-0062: Database Roles and Integrity Tests
 
 **Status:** Accepted  
-**Date:** 2026-11-30
+**Date:** 2026-11-30  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -24,7 +25,8 @@ Example: a pull request adds a `habits` table and forgets to enable row security
 
 Roles:
 
-- The owner role owns every table. The migration service and the dump job connect as the owner role.
+- The owner role owns every table. The database maintenance service connects as the owner role for the dumps and the migrations (DR-0054).
+- The server never receives the owner login.
 - Row-level security is not forced, so the owner role reads every row.
 - The app role does not own any table and cannot bypass row-level security. The server connects as the app role.
 - The auth role bypasses row-level security and owns no table. Better Auth connects as the auth role. The auth role has privileges only on Better Auth's four tables.
@@ -47,6 +49,10 @@ Forcing row-level security, with roles that bypass row-level security for migrat
 
 - Migrations and dumps would need a role that bypasses row-level security, because a forced owner sees only the rows that the policies allow.
 - The startup check covers the same mistake: a server connected as the owner.
+
+The server connects as the owner role for the migrations and the dumps, and as the app role for requests, rejected:
+
+- An attacker who took over the server could change table structure, turn off row-level security, and delete the backups.
 
 No row-level security on Better Auth's tables, read by the app role, rejected:
 
