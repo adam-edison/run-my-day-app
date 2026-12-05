@@ -70,9 +70,13 @@ Before showing a plan that touches sign-in, sessions, limits, or another securit
 
 Start from the latest `main` on a new branch. Build only the next pull request in the plan. With OpenSpec, follow the openspec-apply-change skill for one task group.
 
-Before writing code for each task, read the change's design and specs again from disk. A summary of the conversation does not replace the files. In chat, quote each decision and scenario from the files that applies to the task. When a task applies none, state that fact. Write no code for the task before the quotes are in chat.
+Before writing code for each task, quote in chat each part of the plan that applies to the task. Write no code for the task before the quotes are in chat.
 
-Before proposing work outside the tasks, check the proposal against the quoted decisions. When the proposal conflicts with a decision, do not propose it.
+- With OpenSpec, read the change's design and specs again from disk, and quote each decision and scenario that applies. A summary of the conversation does not replace the files.
+- With a short plan, quote each item of the approved plan that applies.
+- When no part of the plan applies to the task, state that fact.
+
+Before proposing work outside the plan, check the proposal against the quoted decisions. When the proposal conflicts with a decision, do not propose it.
 
 Run `npm run check` and each test that the plan lists. Run the finished feature and check that it works.
 
