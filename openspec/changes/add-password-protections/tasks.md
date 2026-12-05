@@ -1,0 +1,27 @@
+# Tasks
+
+## 1. Server setup setting
+
+- [ ] 1.1 Add the required `SERVER_SETUP` setting (`one-user` or `many-user`) to the server config, and verify with unit tests that the server reads each value and refuses a missing or unknown value
+- [ ] 1.2 Set `one-user` in the server test config and the server process fixture, and verify that `npm run check` passes
+- [ ] 1.3 Document `SERVER_SETUP` in `.env.schema`, `.env.example`, `docs/settings.md`, and `README.md`, and verify that `npm run check` passes
+- [ ] 1.4 Give the user the Doppler commands that add `SERVER_SETUP` to each environment, and verify that `npm run test:e2e` passes after the user runs them
+
+## 2. Leaked passwords
+
+- [ ] 2.1 Build each browser test account's password from a random UUID in `e2e/_fixtures/account.ts`, and verify that `npm run test:e2e` passes
+- [ ] 2.2 Add `LeakedPasswordClient` around Better Auth's `isPasswordCompromised` with a 5-second time limit, register the client in the container, and add a fake for tests. Verify with a unit test that a check slower than 5 seconds reports a check that cannot run
+- [ ] 2.3 Add the before hook on sign-up and password change, and verify with boundary tests that a leaked password is refused at sign-up and at a password change, that a safe password creates the account, and that a password change with no session never calls the leaked-password client
+- [ ] 2.4 Verify with boundary tests that a failed check refuses the sign-up in the many-user setup and creates the account in the one-user setup
+- [ ] 2.5 Mark the "Short password" row in `docs/architecture/threat-model.md` as done, and verify that `npm run check` passes
+
+## 3. Failed sign-ins for each account
+
+- [ ] 3.1 Add `FailedSignInCounter` with a clock that tests can set, and verify with unit tests the 6th try, the reset after a success, the trimmed and lowercased email, tries spread across 15 minutes, and each try that stops counting 15 minutes after it arrives
+- [ ] 3.2 Add the before and after hooks on email sign-in, and verify with boundary tests that the 6th sign-in is refused even with the correct password, that failures from different client addresses share one count, that 10 overlapping sign-ins from different client addresses get at most 5 wrong-password answers, and that an email with no account gets the same refusal
+- [ ] 3.3 Mark the "Password guessing" row in `docs/architecture/threat-model.md` as done, keep the server restart gap under "What remains", and verify that `npm run check` passes
+
+## Workflow follow-up
+
+- Archive the change after the last pull request merges.
+- Ask the user for approval to close #131.
