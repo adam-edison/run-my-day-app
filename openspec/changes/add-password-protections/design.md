@@ -44,11 +44,13 @@ The container registers `LeakedPasswordClient`. Boundary tests replace the clien
 
 A new `FailedSignInCounter` stores each email's failed sign-in count and the time of the first failure. The email is trimmed and lowercased before counting.
 
-- A before hook on `/sign-in/email` refuses the request with a 429 response and the message "Too many sign-in tries. Try again later." when the email has 5 failures within 15 minutes of the first failure.
-- An after hook on `/sign-in/email` adds a failure when the response is an error, and clears the count when the sign-in succeeds.
-- A count older than 15 minutes starts over at the next failure.
+- A before hook on `/sign-in/email` refuses the request with a 429 response and the message "Too many sign-in tries. Try again later." when the email already has 5 counted tries within 15 minutes of the first. Otherwise, the hook counts the try before Better Auth checks the password.
+- An after hook on `/sign-in/email` clears the count when the sign-in succeeds. A failed sign-in keeps its counted try.
+- A count older than 15 minutes starts over at the next try.
 
-The counter is a singleton in the container, so all requests share one count. The limits of 5 failures and 15 minutes are the same in both setups.
+The before hook checks and counts in one synchronous step. Node runs one step at a time, so overlapping sign-ins for one email cannot all pass the same count. A request that ends without reaching the after hook keeps its counted try, so an error never frees a try. Only a successful sign-in clears the count, and a failure that finishes later adds nothing.
+
+The counter is a singleton in the container, so all requests in one server process share one count. One server process runs, as recorded in DR-0040. The limits of 5 tries and 15 minutes are the same in both setups.
 
 Alternative: Better Auth's `customRules` for `/sign-in/email`, rejected. A custom rule changes the window and the maximum, but the count stays keyed by client address.
 

@@ -59,6 +59,11 @@ The server SHALL refuse sign-ins for an email after 5 failed sign-ins for that e
 - **WHEN** a user signs in with the correct password after 4 failed sign-ins
 - **THEN** the server signs the user in, and the next failed sign-in counts as the first
 
+#### Scenario: Overlapping sign-ins
+
+- **WHEN** 10 client addresses each send a sign-in with a wrong password for one email at the same time
+- **THEN** at most 5 sign-ins get the wrong-password answer, and the rest get "Too many sign-in tries. Try again later."
+
 #### Scenario: Window ends
 
 - **WHEN** 15 minutes have passed since the first of the 5 failed sign-ins for an email
