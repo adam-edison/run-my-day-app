@@ -87,9 +87,11 @@ Show the user each comment in plain English, whether the comment is right, the p
 
 Wait for the user's approval. Make no change, reply, ticket, or resolved thread before the approval. Feedback that the user gives in chat counts as a review comment.
 
+Skip this step for CodeRabbit comments on a pull request that changes only documentation. Make the fixes and replies from Step 2 without asking, and report them in Step 7.
+
 ## Step 4: Make the changes
 
-Make only the approved changes. Open only the approved tickets. Run `npm run check`. Commit each change separately, with the reason in the commit message body. Push the branch.
+Make only the approved changes, or the Step 2 fixes on a pull request that changes only documentation. Open only the approved tickets. Run `npm run check`. Commit each change separately, with the reason in the commit message body. Push the branch.
 
 ## Step 5: Reply
 
