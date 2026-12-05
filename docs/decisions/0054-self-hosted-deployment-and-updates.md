@@ -1,7 +1,8 @@
 # DR-0054: Self-Hosted Deployment and Updates
 
 **Status:** Accepted  
-**Date:** 2026-11-30
+**Date:** 2026-11-30  
+**Revised:** 2026-12-05
 
 ## Context
 
@@ -9,15 +10,18 @@ Local hosting and self-hosting run the server and PostgreSQL with Docker Compose
 
 A self-hosted server runs on a Mac mini, which is arm64, or on a rented server, which is usually amd64 (DR-0024).
 
-The repository has one SemVer version for the app and the server (DR-0031). In local hosting and self-hosting, a scheduled job writes a `pg_dump` every hour (DR-0027).
+The repository has one SemVer version for the app and the server (DR-0031). In local hosting and self-hosting, the server writes a `pg_dump` every hour (DR-0027).
+
+One server process runs (DR-0040).
 
 Facts about updates and migrations:
 
 - Immich updates with Docker Compose pull and up. Immich limits breaking changes to major versions and asks users to read the release notes first.
 - Watchtower, a tool for automatic container updates, was archived on December 17, 2025, and is no longer maintained.
 - Drizzle applies migrations with the Drizzle Kit command-line tool, or from application code at runtime.
-- Guides advise taking a backup first, and running migrations as a separate step, once per deploy.
-- Docker Compose can start a service only after another service runs to successful completion.
+- Drizzle's tutorial applies the migrations when the application starts, and skips migrations that already ran.
+- Outline applies its migrations when its server starts.
+- Guides advise taking a backup first, and running migrations as a separate step, once per deploy. The reason they give is many app copies that start at once and apply the same migration.
 
 Example: a self-hoster on a Mac mini runs v1.4.0 and reads the release notes for v1.5.0. The release adds a column to the tasks table.
 
@@ -36,14 +40,12 @@ Updates:
 
 Migrations:
 
-- The Compose setup has a one-off migration service.
-- The migration service first writes a dump to the backup folder. The migration service then applies the migrations with Drizzle Kit.
-- The migration service encrypts its dump with age, as DR-0027 states for every dump.
-- When the dump fails, the migration does not run.
-- The server starts only after the migration service completes successfully.
-- When the dump or the migration fails, the server does not start.
+- When the server starts, the server first writes a dump to the backup folder. The server then applies the migrations, and then serves requests.
+- The dump is encrypted with age, as DR-0027 states for every dump.
+- When the dump fails, the migrations do not run, and the server does not start.
+- When a migration fails, the server does not start.
 
-Example: at 14:40 the self-hoster changes the pinned version to v1.5.0 and starts the update. The migration service writes a dump at 14:40, adds the column, and exits. The server then starts on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
+Example: at 14:40 the self-hoster changes the pinned version to v1.5.0 and starts the update. The server writes a dump at 14:40, adds the column, and starts serving requests on v1.5.0. If the migration had failed, the server would not start, and the 14:40 dump would restore the data.
 
 ## Alternatives Considered
 
@@ -58,10 +60,10 @@ Automatic updates with Watchtower, rejected:
 - Watchtower is archived and no longer maintained.
 - An update with breaking changes could arrive before the self-hoster reads its release notes.
 
-Running migrations from the server's code when the server starts, rejected:
+A one-off migration service that runs before the server starts, rejected:
 
-- Several server copies that start at once could apply the same migration at the same time.
-- Guides advise a separate step, once per deploy.
+- The service is another container to run, configure, and explain.
+- The guides' reason for a separate step is several server copies that apply the same migration at once. One server process runs, so that case does not occur.
 
 Relying on the hourly dumps before a migration, rejected:
 
@@ -74,6 +76,7 @@ Relying on the hourly dumps before a migration, rejected:
 - A pinned version changes only when the self-hoster changes it.
 - A dump right before the migration keeps every change up to the update.
 - A failed migration leaves the server stopped, not running against a half-migrated database.
+- Self-hosting runs two containers: PostgreSQL and the server.
 
 ## Consequences
 
@@ -81,6 +84,7 @@ Relying on the hourly dumps before a migration, rejected:
 - Self-hosters must update by hand, and they read the release notes for each update.
 - Each update writes one extra dump to the backup folder.
 - The hosted version's deployment is not decided by this record.
+- Running more than one server process would need a way to let only one process apply the migrations.
 
 ## Assumptions
 
@@ -112,14 +116,6 @@ Retrieved 2026-11-30.
 
   > This repository was archived by the owner on Dec 17, 2025. It is now read-only.
 
-### [Control startup and shutdown order in Compose | Docker](https://docs.docker.com/compose/how-tos/startup-order)
-
-Retrieved 2026-11-30.
-
-- A service can start only after another service completes successfully.
-
-  > This specifies that a dependency is expected to run to successful completion before starting a dependent service.
-
 ### [Drizzle ORM - Migrations](https://orm.drizzle.team/docs/migrations)
 
 Retrieved 2026-11-30.
@@ -131,6 +127,26 @@ Retrieved 2026-11-30.
 - Drizzle can apply migrations from application code at runtime.
 
   > you can apply them to the database during runtime of your application
+
+### [Drizzle with Bun and PostgreSQL on Railway | Drizzle ORM](https://orm.drizzle.team/docs/tutorials/bun-railway-pg)
+
+Retrieved 2026-12-05.
+
+- Drizzle's tutorial applies the migrations when the application starts.
+
+  > In this tutorial, migrations are applied automatically on application startup using `migrate()`
+
+- Migrations that already ran are skipped.
+
+  > It is safe to run on every startup — already applied migrations are skipped.
+
+### [Outline discussion #6661 | GitHub](https://github.com/outline/outline/discussions/6661)
+
+Retrieved 2026-12-05.
+
+- Outline applies its migrations when its server starts.
+
+  > Yes, migrations are run on startup automatically now, though this can be disabled with the `--no-migrate` flag
 
 ### [How to run database migrations safely in production | Prisma](https://www.prisma.io/postgres/production-database-migrations)
 
