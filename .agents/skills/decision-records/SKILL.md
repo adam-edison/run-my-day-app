@@ -31,7 +31,7 @@ When a record already covers the topic, revise that record in Step 3. Write a ne
 
 ## Step 3: Write or revise the record
 
-To write a new record, copy `docs/decisions/TEMPLATE.md` to the next free number. Set the status to Accepted and the date to today.
+To write a new record, copy `docs/decisions/TEMPLATE.md` to the next free number, and set the date to today. Set the status to Accepted. When the decision needs a spike, set the status to Proposed instead. A Proposed record becomes Accepted after its spike passes, as `docs/spikes/README.md` states.
 
 To revise a record:
 
