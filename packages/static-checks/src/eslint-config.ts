@@ -95,7 +95,11 @@ export default defineConfig(
   },
   includeIgnoreFile(gitIgnorePath),
   {
-    ignores: ['**/*.config.{js,cjs,mjs,ts,cts,mts}', '!apps/server/src/**/*.config.ts'],
+    ignores: [
+      '**/*.config.{js,cjs,mjs,ts,cts,mts}',
+      '!apps/server/src/**/*.config.ts',
+      'apps/server/settings.d.ts',
+    ],
   },
   prettier
 );

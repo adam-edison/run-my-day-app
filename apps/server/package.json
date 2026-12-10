@@ -4,5 +4,31 @@
   "description": "Run My Day API server",
   "private": true,
   "license": "MIT",
-  "type": "module"
+  "type": "module",
+  "varlock": {
+    "loadPath": "../../",
+    "filter": "#server"
+  },
+  "scripts": {
+    "start": "tsx --import ./src/instrument.script.ts src/main.script.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@orpc/openapi": "^1.17.3",
+    "@orpc/server": "^1.17.3",
+    "@run-my-day/core": "*",
+    "@sentry/node": "^11.25.0",
+    "awilix": "^14.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.15",
+    "varlock": "^1.26.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  }
 }

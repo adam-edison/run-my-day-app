@@ -5,3 +5,4 @@ dist
 coverage
 .husky/_
 package-lock.json
+/apps/server/settings.d.ts

@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "prepare": "node .husky/install.mjs",
-    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:boundary",
+    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:api && npm run test:boundary",
     "staged:check": "lint-staged",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -33,7 +33,9 @@
     "secret-values:check:staged": "tsx tools/secret-values/run-secret-value-check.ts",
     "workflows:check": "docker run --rm --volume ./:/repo:ro --workdir /repo rhysd/actionlint:1.7.12 && docker run --rm --volume ./:/repo:ro --workdir /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github/workflows",
     "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load",
+    "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run start --workspace @run-my-day/server",
     "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api",
     "test:boundary": "vitest run --project boundary"
   },
   "devDependencies": {
