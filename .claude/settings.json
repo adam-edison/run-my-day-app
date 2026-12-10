@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(gh * --admin *)",
+      "Bash(git * --no-verify)",
+      "Bash(git * --no-verify *)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(git -C * commit -n*)",
+      "Bash(git -C * commit * -n*)",
+      "Bash(HUSKY=0 *)",
+      "Bash(export HUSKY=0 *)",
+      "Bash(env HUSKY=0 *)",
+      "Bash(git config core.hooksPath *)",
+      "Bash(git config * core.hooksPath *)",
+      "Bash(git config *unset* core.hooksPath)",
+      "Bash(git -C * config core.hooksPath *)",
+      "Bash(git -C * config * core.hooksPath *)",
+      "Bash(git -C * config *unset* core.hooksPath)",
+      "Bash(git * core.hooksPath=*)"
+    ]
+  }
+}

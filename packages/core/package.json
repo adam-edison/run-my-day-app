@@ -1,0 +1,8 @@
+{
+  "name": "@run-my-day/core",
+  "version": "0.0.0",
+  "description": "Shared contract and domain code for Run My Day",
+  "private": true,
+  "license": "MIT",
+  "type": "module"
+}

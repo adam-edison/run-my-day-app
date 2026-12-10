@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.schema
+!.env.example
+dist/
+coverage/
+.DS_Store
+logs/
+/.claude/worktrees/

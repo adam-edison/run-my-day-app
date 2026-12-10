@@ -1,0 +1,29 @@
+import noCodeInDescribeBody from './no-code-in-describe-body';
+import noComments from './no-comments';
+import noEmptyReturns from './no-empty-returns';
+import noHelpersInTestFiles from './no-helpers-in-test-files';
+import privateFunctionsBelowExports from './private-functions-below-exports';
+import requireAssertFunctionName from './require-assert-function-name';
+import requireBooleanFunctionName from './require-boolean-function-name';
+import requireErrorFile from './require-error-file';
+import requireLayerClass from './require-layer-class';
+import requireLayerFileSuffix from './require-layer-file-suffix';
+import requireLiteralLogMessage from './require-literal-log-message';
+import requireTypesInDomainFile from './require-types-in-domain-file';
+
+export const localPlugin = {
+  rules: {
+    'no-code-in-describe-body': noCodeInDescribeBody,
+    'no-comments': noComments,
+    'no-empty-returns': noEmptyReturns,
+    'no-helpers-in-test-files': noHelpersInTestFiles,
+    'private-functions-below-exports': privateFunctionsBelowExports,
+    'require-assert-function-name': requireAssertFunctionName,
+    'require-boolean-function-name': requireBooleanFunctionName,
+    'require-error-file': requireErrorFile,
+    'require-layer-class': requireLayerClass,
+    'require-layer-file-suffix': requireLayerFileSuffix,
+    'require-literal-log-message': requireLiteralLogMessage,
+    'require-types-in-domain-file': requireTypesInDomainFile,
+  },
+};
