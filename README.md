@@ -6,7 +6,7 @@ The repository has the API server, the workspace, the checks that every change r
 
 ## Set up
 
-1. Install Node.js 24.
+1. Install Node.js 24 and Docker.
 2. Install the Doppler command-line tool. Doppler stores the development settings:
 
    ```sh
@@ -29,10 +29,12 @@ The repository has the API server, the workspace, the checks that every change r
    doppler setup
    ```
 
-5. Check the settings:
+5. Check the settings, start the database, and apply the migrations:
 
    ```sh
    npm run settings:check
+   npm run db:start
+   npm run db:migrate
    ```
 
 ## Start the server
@@ -43,11 +45,11 @@ npm run server:start
 
 The server listens on http://localhost:3100. http://localhost:3100/api/health reports the server version.
 
-To run two worktrees at the same time, create a file called `.env.local` in the second worktree with the line `WORKTREE=2`. The second worktree then uses port 3200.
+To run two worktrees at the same time, create a file called `.env.local` in the second worktree with the line `WORKTREE=2`. The second worktree then uses port 3200 and its own database.
 
 ## Check the code
 
-Run the formatting check, lint, the type check, the unused code check, the duplicate code check, the secret scan, and every unit, API, and boundary test:
+Run the formatting check, lint, the type check, the unused code check, the duplicate code check, the secret scan, and every unit, API, and boundary test. Docker must be running, because the boundary tests start PostgreSQL in a container:
 
 ```sh
 npm run check
