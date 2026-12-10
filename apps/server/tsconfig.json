@@ -4,5 +4,5 @@
     "lib": ["ES2022"],
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "bin/**/*.ts", "tests/**/*.ts", "settings.d.ts"]
+  "include": ["src/**/*.ts", "bin/**/*.ts", "tests/**/*.ts", "drizzle.config.ts", "settings.d.ts"]
 }

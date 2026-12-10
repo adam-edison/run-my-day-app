@@ -13,6 +13,9 @@ import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
+import { DatabaseClient } from './database/database.client';
+import type { DatabaseClientInterface } from './database/database.domain';
+import { DatabasePoolClient } from './database/database-pool.client';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -32,6 +35,8 @@ interface AppServices {
   loggerClient: LoggerClientInterface;
   sentryClient: SentryClient;
   clockClient: ClockClientInterface;
+  databasePoolClient: DatabasePoolClient;
+  databaseClient: DatabaseClientInterface;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
   appRouter: AppRouter;
@@ -72,6 +77,10 @@ function addClients(container: AppContainer): void {
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
+    databasePoolClient: asClass(DatabasePoolClient).singleton(),
+    databaseClient: asClass(DatabaseClient)
+      .singleton()
+      .disposer(databaseClient => databaseClient.close()),
   });
 }
 

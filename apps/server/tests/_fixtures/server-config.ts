@@ -1,7 +1,27 @@
-import type { AppConfig } from '../../src/app-config.domain';
-import { toAppConfig } from '../../src/app.config';
+import type { AppConfig, AppSettings } from '../../src/app-config.domain';
+import { toAppConfig, toMigrationUrl } from '../../src/app.config';
+import type { DatabaseTestSettings } from './database/database.domain';
 
-export const TEST_CONFIG: AppConfig = {
-  ...toAppConfig({ PORT: 3100, LOG_FORMAT: 'json', LOG_LEVEL: 'info' }),
-  port: 0,
+const SERVER_SETTINGS: AppSettings = {
+  PORT: 3100,
+  DATABASE_HOST: 'localhost',
+  DATABASE_PORT: 5512,
+  DATABASE_NAME: 'run_my_day',
+  DATABASE_APP_USER: 'run_my_day_app',
+  DATABASE_APP_PASSWORD: 'app-password',
+  LOG_FORMAT: 'json',
+  LOG_LEVEL: 'info',
 };
+
+export const TEST_CONFIG: AppConfig = { ...toAppConfig(SERVER_SETTINGS), port: 0 };
+
+export function toDatabaseTestConfig(databaseSettings: DatabaseTestSettings): AppConfig {
+  const settings = { ...SERVER_SETTINGS, ...databaseSettings };
+  return { ...toAppConfig(settings), port: 0 };
+}
+
+export function toOwnerTestConfig(databaseSettings: DatabaseTestSettings): AppConfig {
+  const config = toDatabaseTestConfig(databaseSettings);
+  const ownerUrl = toMigrationUrl(databaseSettings);
+  return { ...config, database: { ...config.database, appUrl: ownerUrl } };
+}

@@ -26,6 +26,70 @@ export type CoercedEnvSchema = {
   PORT: number;
   
   /**
+   * **COMPOSE_PROJECT_NAME**  
+   * Docker Compose project of the development database, such as run-my-day-dev-2 for worktree 2.  
+   */
+  COMPOSE_PROJECT_NAME?: string;
+  
+  /**
+   * **DATABASE_HOST**  
+   * Host of the Postgres server, such as localhost.  
+   */
+  DATABASE_HOST: string;
+  
+  /**
+   * **DATABASE_PORT**  
+   * Port of the Postgres server, such as 5522 for the database of worktree 2.  
+   */
+  DATABASE_PORT: number;
+  
+  /**
+   * **DATABASE_NAME**  
+   * Postgres database that the server reads and writes, such as run_my_day.  
+   * Use a different database name in each environment, such as run_my_day_dev in dev and run_my_day in prd.  
+   */
+  DATABASE_NAME: string;
+  
+  /**
+   * **DATABASE_OWNER_USER**  
+   * Postgres role that owns every table. The migrations sign in as this role.  
+   * Use a different user name in each environment, such as run_my_day_dev_owner in dev and run_my_day_owner in prd.  
+   */
+  DATABASE_OWNER_USER: string;
+  
+  /**
+   * **DATABASE_OWNER_PASSWORD** 🔐 _sensitive_  
+   * Password of the owner role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
+   */
+  DATABASE_OWNER_PASSWORD: string;
+  
+  /**
+   * **DATABASE_APP_USER**  
+   * Postgres role that the server signs in as. The role owns no table and has no BYPASSRLS attribute.  
+   * Use a different user name in each environment, such as run_my_day_dev_app in dev and run_my_day_app in prd.  
+   */
+  DATABASE_APP_USER: string;
+  
+  /**
+   * **DATABASE_APP_PASSWORD** 🔐 _sensitive_  
+   * Password of the app role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
+   */
+  DATABASE_APP_PASSWORD: string;
+  
+  /**
+   * **DATABASE_AUTH_USER**  
+   * Postgres role that Better Auth signs in as. The role has BYPASSRLS, and it is meant only for Better Auth's tables.  
+   * Use a different user name in each environment, such as run_my_day_dev_auth in dev and run_my_day_auth in prd.  
+   */
+  DATABASE_AUTH_USER: string;
+  
+  /**
+   * **DATABASE_AUTH_PASSWORD** 🔐 _sensitive_  
+   * Password of the auth role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
+   */
+  DATABASE_AUTH_PASSWORD: string;
+  
+  /**
    * **LOG_FORMAT**  
    * Log format: json for a log service that reads one JSON object per line, or pretty for reading in a terminal.  
    */
@@ -45,11 +109,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_77f9e472 = CoercedEnvSchema;
+type _CoercedEnvSchema_18ed947b = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_77f9e472> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_77f9e472, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'LOG_FORMAT' | 'LOG_LEVEL'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_18ed947b> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_18ed947b, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'LOG_FORMAT' | 'LOG_LEVEL'>> {}
 }
 
 
@@ -59,4 +123,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_77f9e472 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_18ed947b = EnvSchemaAsStrings;

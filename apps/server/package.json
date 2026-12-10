@@ -11,6 +11,8 @@
   },
   "scripts": {
     "start": "tsx --import ./src/instrument.script.ts src/main.script.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -19,16 +21,21 @@
     "@run-my-day/core": "*",
     "@sentry/node": "^11.25.0",
     "awilix": "^14.0.2",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.15",
     "varlock": "^1.26.0"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^0.31.11",
     "supertest": "^7.3.2"
   }
 }

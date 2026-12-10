@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 
+import type { DatabaseTestSettings } from './database/database.domain';
 import type { ServerAddress } from './server-process.domain';
 
 const SERVER_FOLDER = resolve(import.meta.dirname, '../..');
@@ -14,9 +15,14 @@ export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): C
   return spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
 }
 
-export function createServerEnv({ port }: ServerAddress): NodeJS.ProcessEnv {
+export function createServerEnv(
+  databaseSettings: DatabaseTestSettings,
+  { port }: ServerAddress
+): NodeJS.ProcessEnv {
   return {
     PATH: process.env.PATH,
+    ...databaseSettings,
+    DATABASE_PORT: String(databaseSettings.DATABASE_PORT),
     PORT: String(port),
     LOG_FORMAT: 'json',
     LOG_LEVEL: 'info',
