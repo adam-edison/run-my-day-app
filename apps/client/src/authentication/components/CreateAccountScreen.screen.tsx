@@ -1,3 +1,4 @@
+import { useAppClients } from '../../app.context';
 import { AuthenticationLayout } from './AuthenticationLayout.component';
 import { EmailField } from './EmailField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -7,7 +8,8 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useCreateAccountForm } from '../hooks/use-create-account-form.hook';
 
 export function CreateAccountScreen() {
-  const form = useCreateAccountForm();
+  const { authentication } = useAppClients();
+  const form = useCreateAccountForm(authentication);
 
   return (
     <AuthenticationLayout

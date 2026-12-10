@@ -10,7 +10,7 @@ describe('signed-in screens', () => {
     const clients = createAppClientsFake();
 
     const session = createSessionFake('unconfirmed');
-    clients.authentication.session = session;
+    clients.sessionState = session;
     clients.rememberedSignIn.isSaved.mockReturnValue(false);
     await openProtectedApp(clients);
     expect(screen.getByText('Sign-in screen')).toBeOnTheScreen();
@@ -23,7 +23,7 @@ describe('signed-in screens', () => {
     it('shows the home screen and remembers the sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('signed-in');
+      clients.sessionState = createSessionFake('signed-in');
       clients.rememberedSignIn.isSaved.mockReturnValue(false);
       await openProtectedApp(clients);
       const homeScreen = screen.getByText('Home screen');
@@ -34,7 +34,7 @@ describe('signed-in screens', () => {
     it('shows home at /sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('signed-in');
+      clients.sessionState = createSessionFake('signed-in');
       await openProtectedApp(clients, '/sign-in');
       const homeScreen = screen.getByText('Home screen');
       expect(homeScreen).toBeOnTheScreen();
@@ -45,7 +45,7 @@ describe('signed-in screens', () => {
     it('shows the sign-in screen and forgets the sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('signed-out');
+      clients.sessionState = createSessionFake('signed-out');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
       await openProtectedApp(clients);
       const signInScreen = screen.getByText('Sign-in screen');
@@ -58,7 +58,7 @@ describe('signed-in screens', () => {
     it('shows home with a remembered sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('unconfirmed');
+      clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
       await openProtectedApp(clients);
       const homeScreen = screen.getByText('Home screen');
@@ -68,7 +68,7 @@ describe('signed-in screens', () => {
     it('shows sign-in without remembered sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('unconfirmed');
+      clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(false);
       await openProtectedApp(clients);
       const signInScreen = screen.getByText('Sign-in screen');
@@ -78,7 +78,7 @@ describe('signed-in screens', () => {
     it('keeps the remembered sign-in', async () => {
       const clients = createAppClientsFake();
 
-      clients.authentication.session = createSessionFake('unconfirmed');
+      clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
       await openProtectedApp(clients);
       expect(clients.rememberedSignIn.remove).not.toHaveBeenCalled();

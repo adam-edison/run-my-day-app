@@ -1,6 +1,6 @@
 import type {
-  SessionReaderInterface,
   SessionState,
+  SessionStateInterface,
 } from '../../../src/authentication/authentication.domain';
 
 export function createSessionFake(initialState: SessionState) {
@@ -21,7 +21,7 @@ export function createSessionFake(initialState: SessionState) {
       state = nextState;
       for (const listener of listeners) listener();
     },
-  } satisfies SessionReaderInterface & { publish(state: SessionState): void };
+  } satisfies SessionStateInterface & { publish(state: SessionState): void };
 
   return session;
 }

@@ -4,7 +4,7 @@ import type { AppClients } from '../../src/app.domain';
 import type {
   AuthenticationInterface,
   RememberedSignInInterface,
-  SessionReaderInterface,
+  SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
 import type { HealthApiInterface } from '../../src/health/health.domain';
@@ -18,9 +18,8 @@ export function createAppClientsFake() {
   const healthApi: jest.Mocked<HealthApiInterface> = {
     checkHealth: jest.fn(),
   };
-  const session: SessionReaderInterface = createSessionFake('unconfirmed');
+  const sessionState: SessionStateInterface = createSessionFake('unconfirmed');
   const authentication = {
-    session,
     signIn: jest.fn(),
     signUp: jest.fn(),
     signOut: jest.fn(),
@@ -36,6 +35,7 @@ export function createAppClientsFake() {
     taskApi,
     healthApi,
     authentication,
+    sessionState,
     rememberedSignIn,
     signInReload,
   } satisfies AppClients;

@@ -1,3 +1,4 @@
+import { useAppClients } from '../../app.context';
 import { AuthenticationLayout } from './AuthenticationLayout.component';
 import { EmailField } from './EmailField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -6,7 +7,8 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useSignInForm } from '../hooks/use-sign-in-form.hook';
 
 export function SignInScreen() {
-  const form = useSignInForm();
+  const { authentication } = useAppClients();
+  const form = useSignInForm(authentication);
 
   return (
     <AuthenticationLayout

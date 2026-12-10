@@ -48,17 +48,52 @@ export interface NewAccount extends SignInCredentials {
   name: string;
 }
 
-export interface SessionReaderInterface {
+export interface SessionStateInterface {
   getSnapshot(): SessionState;
   subscribe(onChange: () => void): () => void;
 }
 
-export interface AuthenticationClientInput {
+export interface BetterAuthClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
+export interface BetterAuthRequestResult {
+  error: { message?: string; statusText: string } | null;
+}
+
+export interface BetterAuthSessionSnapshot {
+  data: object | null;
+  isPending: boolean;
+  error: { status: number } | null;
+}
+
+export interface BetterAuthInterface {
+  readonly client: {
+    signIn: {
+      email(
+        credentials: SignInCredentials,
+        options: { signal?: AbortSignal }
+      ): Promise<BetterAuthRequestResult>;
+    };
+    signUp: {
+      email(
+        account: NewAccount,
+        options: { signal?: AbortSignal }
+      ): Promise<BetterAuthRequestResult>;
+    };
+    signOut(options: { fetchOptions: { signal?: AbortSignal } }): Promise<BetterAuthRequestResult>;
+    useSession: {
+      readonly value: BetterAuthSessionSnapshot | undefined;
+      listen(onChange: () => void): () => void;
+    };
+  };
+}
+
+export interface BetterAuthAdapterInput {
+  betterAuth: BetterAuthInterface;
+}
+
 export interface AuthenticationInterface {
-  readonly session: SessionReaderInterface;
   signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationResult>;
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationResult>;
   signOut(signal?: AbortSignal): Promise<AuthenticationResult>;

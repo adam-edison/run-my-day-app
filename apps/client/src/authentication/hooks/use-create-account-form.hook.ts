@@ -1,13 +1,12 @@
 import { useState } from 'react';
 
-import { useAppClients } from '../../app.context';
 import { SERVER_UNREACHABLE_MESSAGE } from '../../server-connection/server-connection.domain';
+import type { AuthenticationInterface } from '../authentication.domain';
 import { useAuthenticationForm } from './use-authentication-form.hook';
 
 const LOST_ANSWER_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}. Your account may already exist. Try again. If the email is already used, sign in instead.`;
 
-export function useCreateAccountForm() {
-  const { authentication } = useAppClients();
+export function useCreateAccountForm(authentication: AuthenticationInterface) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
