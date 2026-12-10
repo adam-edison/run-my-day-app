@@ -1,0 +1,8 @@
+{
+  "name": "@run-my-day/client",
+  "version": "0.0.0",
+  "description": "Run My Day client for web, Android, and iOS",
+  "private": true,
+  "license": "MIT",
+  "type": "module"
+}

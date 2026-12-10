@@ -13,7 +13,7 @@ describe('local/require-types-in-domain-file', () => {
 
     it('reports an interface in a component', () => {
       const code = 'interface Props { title: string }\n';
-      const messages = listTypeLocationMessages(code, 'apps/app/src/form/SubmitButton.tsx');
+      const messages = listTypeLocationMessages(code, 'apps/client/src/form/SubmitButton.tsx');
       expect(messages).toEqual(['Declare "Props" in a .domain.ts file.']);
     });
 

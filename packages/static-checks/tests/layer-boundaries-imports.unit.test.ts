@@ -69,7 +69,7 @@ describe('layerBoundaryConfigs', () => {
   describe('when a file outside the core imports XState', () => {
     it('reports each XState import', () => {
       const filePaths = [
-        'apps/app/src/home/home.ts',
+        'apps/client/src/home/home.ts',
         'apps/server/src/routine/routine.service.ts',
         'apps/server/src/routine/routine.domain.ts',
       ];

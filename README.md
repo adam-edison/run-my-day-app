@@ -2,7 +2,7 @@
 
 Run My Day is an audio-guided assistant that runs your whole day from your calendar. It guides each move from task to task and from appointment to appointment, at the level of detail you choose. [docs/product-vision.md](docs/product-vision.md) describes the product.
 
-The repository does not have the app or the server yet. It has the workspace, the checks that every change runs, and the product documents.
+The repository does not have the client or the server yet. It has the workspace, the checks that every change runs, and the product documents.
 
 ## Set up
 
