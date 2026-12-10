@@ -9,6 +9,7 @@ import type { SentryClient } from './monitoring/sentry.client';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import type { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import type { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import type { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 
 interface AppRouterInput {
   requestScopeMiddleware: RequestScopeMiddleware;
@@ -17,6 +18,7 @@ interface AppRouterInput {
   authenticationHandlerMiddleware: AuthenticationHandlerMiddleware;
   apiHandlerMiddleware: ApiHandlerMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
+  webHostingMiddleware: WebHostingMiddleware;
   sentryClient: SentryClient;
   internalErrorMiddleware: InternalErrorMiddleware;
 }
@@ -45,11 +47,16 @@ export class AppRouter {
   }
 
   private addRoutes(app: Express): void {
-    const { authenticationHandlerMiddleware, apiHandlerMiddleware, unknownRouteMiddleware } =
-      this.input;
+    const {
+      authenticationHandlerMiddleware,
+      apiHandlerMiddleware,
+      unknownRouteMiddleware,
+      webHostingMiddleware,
+    } = this.input;
     authenticationHandlerMiddleware.register(app);
     apiHandlerMiddleware.register(app);
     unknownRouteMiddleware.register(app);
+    webHostingMiddleware.register(app);
   }
 
   private addErrorHandlers(app: Express): void {

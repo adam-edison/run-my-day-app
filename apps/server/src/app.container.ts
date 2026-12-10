@@ -42,6 +42,7 @@ import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
+import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 
 interface AppServices {
   appContainer: AppContainer;
@@ -65,6 +66,7 @@ interface AppServices {
   rateLimitMiddleware: RateLimitMiddleware;
   apiHandlerMiddleware: ApiHandlerMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
+  webHostingMiddleware: WebHostingMiddleware;
   internalErrorMiddleware: InternalErrorMiddleware;
   userTransactionMiddleware: UserTransactionMiddleware;
   requestId: string;
@@ -135,6 +137,7 @@ function addMiddlewares(container: AppContainer): void {
     rateLimitMiddleware: asClass(RateLimitMiddleware).singleton(),
     apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
+    webHostingMiddleware: asClass(WebHostingMiddleware).singleton(),
     internalErrorMiddleware: asClass(InternalErrorMiddleware).singleton(),
     userTransactionMiddleware: asClass(UserTransactionMiddleware).singleton(),
   });

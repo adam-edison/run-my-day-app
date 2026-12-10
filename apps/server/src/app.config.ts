@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { ENV } from 'varlock/env';
 
 import rootPackage from '../../../package.json' with { type: 'json' };
@@ -38,6 +40,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
       baseUrl: settings.BETTER_AUTH_URL,
       signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
     },
+    webDirectory: settings.WEB_DIRECTORY ? resolve(settings.WEB_DIRECTORY) : undefined,
   };
 }
 
