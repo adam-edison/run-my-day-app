@@ -1,9 +1,4 @@
-import type { AppConfig, AppSettings } from '../app-config.domain';
-
-export interface LogConfig {
-  level: AppSettings['LOG_LEVEL'];
-  format: AppSettings['LOG_FORMAT'];
-}
+import type { AppConfig } from '../app-config.domain';
 
 export interface LogDestinationInput {
   config: AppConfig;
@@ -54,6 +49,14 @@ export function toErrorSummary(error: unknown): string {
   const errorCode = readErrorCode(error);
   const parts = [errorClass, errorCode];
   return parts.filter(part => part !== '').join(' ');
+}
+
+export function toError(thrownValue: unknown): Error {
+  if (thrownValue instanceof Error) {
+    return thrownValue;
+  }
+
+  return new Error('A value that is not an Error was thrown');
 }
 
 export function toLoggedError(error: Error): LoggedError {

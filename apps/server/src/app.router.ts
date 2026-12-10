@@ -4,9 +4,9 @@ import type { ApiHandlerMiddleware } from './api/api-handler.middleware';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import type { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import type { SentryClient } from './monitoring/sentry.client';
+import { TRUSTED_PROXY } from './rate-limit/rate-limit.domain';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import type { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
-import { TRUSTED_PROXY } from './request-scope/request-scope.domain';
 import type { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 
 interface AppRouterInput {

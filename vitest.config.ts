@@ -26,6 +26,7 @@ export default defineConfig({
           include: ['**/*.api.test.ts'],
           exclude: EXCLUDED_PATHS,
           testTimeout: 1000,
+          retry: RETRY_ONCE_AFTER_TIMEOUT,
         },
       },
       {

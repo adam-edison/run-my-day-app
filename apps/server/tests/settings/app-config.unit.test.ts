@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import rootPackage from '../../../package.json' with { type: 'json' };
-import { toAppConfig } from '../src/app.config';
+import rootPackage from '../../../../package.json' with { type: 'json' };
+import { toAppConfig } from '../../src/app.config';
 
 describe('app config', () => {
   describe('with the server settings', () => {

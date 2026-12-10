@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import rootPackage from '../../../package.json' with { type: 'json' };
+import rootPackage from '../../../../package.json' with { type: 'json' };
 import {
   runServerProcessWithoutSetting,
   startServerProcess,
   stopServerProcess,
-} from './_fixtures/server-process';
-import type { ServerProcess } from './_fixtures/server-process.domain';
+} from '../_fixtures/server-process';
+import type { ServerProcess } from '../_fixtures/server-process.domain';
 
 const SERVER_START_TIMEOUT_MILLISECONDS = 20_000;
 

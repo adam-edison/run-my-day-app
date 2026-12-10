@@ -14,12 +14,6 @@ export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): C
   return spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
 }
 
-export async function stopServerChild(child: ChildProcess): Promise<void> {
-  const exit = once(child, 'exit');
-  child.kill('SIGTERM');
-  await exit;
-}
-
 export function createServerEnv({ port }: ServerAddress): NodeJS.ProcessEnv {
   return {
     PATH: process.env.PATH,

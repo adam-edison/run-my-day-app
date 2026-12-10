@@ -8,7 +8,6 @@ import {
   createServerEnv,
   findFreeServerAddress,
   startServerChild,
-  stopServerChild,
 } from './server-child';
 import type { ServerExit, ServerProcess } from './server-process.domain';
 
@@ -40,7 +39,9 @@ export async function runServerProcessWithoutSetting(settingName: string): Promi
 }
 
 export async function stopServerProcess({ child }: ServerProcess): Promise<void> {
-  await stopServerChild(child);
+  const exit = once(child, 'exit');
+  child.kill('SIGTERM');
+  await exit;
 }
 
 async function readServerExit(child: ChildProcess): Promise<ServerExit> {

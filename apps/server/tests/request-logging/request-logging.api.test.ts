@@ -14,7 +14,7 @@ describe('request logging', () => {
       expect(loggerClient.lines).toEqual([
         {
           level: 'info',
-          message: 'request completed',
+          message: 'Request completed',
           details: {
             request: { id: requestId, method: 'GET', url: '/api/health' },
             response: { statusCode: response.status },
@@ -38,7 +38,7 @@ describe('request logging', () => {
       const messages = loggerClient.lines.map(line => line.message);
       expect({ isConnectionClosed, messages }).toEqual({
         isConnectionClosed: true,
-        messages: ['request aborted'],
+        messages: ['Request aborted'],
       });
     });
   });

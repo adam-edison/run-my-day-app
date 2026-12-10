@@ -6,7 +6,7 @@ import { createTestApp } from '../_fixtures/test-app.container';
 
 describe('rate limit', () => {
   describe('when one client sends a REST call, an RPC call, and a third call within a limit of two', () => {
-    it('answers 429 to the third call', async () => {
+    it('answers a JSON 429 to the third call', async () => {
       const app = createTestApp({
         ...TEST_CONFIG,
         rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 2 },
@@ -15,7 +15,10 @@ describe('rate limit', () => {
       const second = await request(app).post('/rpc/health').send({ json: {} });
       const third = await request(app).get('/api/health');
       const statuses = [first.status, second.status, third.status];
-      expect(statuses).toEqual([200, 200, 429]);
+      expect({ statuses, thirdBody: third.body }).toEqual({
+        statuses: [200, 200, 429],
+        thirdBody: { error: 'Too many requests' },
+      });
     });
   });
 

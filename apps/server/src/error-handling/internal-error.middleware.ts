@@ -16,14 +16,20 @@ export class InternalErrorMiddleware {
       error: unknown,
       _request: Request,
       response: Response,
-      _next: NextFunction
-    ): void => this.respondWithInternalError(error, response);
+      next: NextFunction
+    ): void => this.respondWithInternalError(error, response, next);
 
     app.use(respondWithInternalError);
   }
 
-  private respondWithInternalError(error: unknown, response: Response): void {
+  private respondWithInternalError(error: unknown, response: Response, next: NextFunction): void {
     this.loggerClient.error(error, 'Request failed');
+
+    if (response.headersSent) {
+      next(error);
+      return;
+    }
+
     response.status(INTERNAL_SERVER_ERROR).json({ error: 'Internal server error' });
   }
 }

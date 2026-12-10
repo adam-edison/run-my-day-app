@@ -8,6 +8,7 @@ import {
   type LogDetails,
   type LoggerClientInterface,
   redactedLogPaths,
+  toError,
   toLoggedError,
 } from './logging.domain';
 
@@ -39,7 +40,7 @@ export class LoggerClient implements LoggerClientInterface {
   }
 
   error(error: unknown, message: string): void {
-    this.logger.error(error, message);
+    this.logger.error({ error: toError(error) }, message);
   }
 }
 

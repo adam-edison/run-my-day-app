@@ -42,9 +42,7 @@ function toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
       httpBodies: [],
       urlQueryParams: false,
     },
-    integrations: [
-      pinoIntegration({ log: { levels: ['info', 'warn', 'error'] }, error: { levels: ['error'] } }),
-    ],
+    integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
     beforeSend: removeErrorEventDetails,
     beforeBreadcrumb: removeBreadcrumbDetails,
   };

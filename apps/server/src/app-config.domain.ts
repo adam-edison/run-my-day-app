@@ -1,8 +1,11 @@
 import type { TypedEnvSchema } from 'varlock/env';
 
-import type { LogConfig } from './logging/logging.domain';
-
 export type AppSettings = Pick<TypedEnvSchema, 'PORT' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'SENTRY_DSN'>;
+
+interface LogConfig {
+  level: AppSettings['LOG_LEVEL'];
+  format: AppSettings['LOG_FORMAT'];
+}
 
 export interface SentryConfig {
   dsn: string | undefined;

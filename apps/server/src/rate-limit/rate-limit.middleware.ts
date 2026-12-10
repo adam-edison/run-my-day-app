@@ -1,5 +1,5 @@
-import type { Express, Request } from 'express';
-import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import type { Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
 
 import { API_PATHS } from '../api/api.domain';
 import type { AppConfig, RateLimitConfig } from '../app-config.domain';
@@ -17,14 +17,9 @@ export class RateLimitMiddleware {
       limit: this.rateLimit.requestsPerWindow,
       standardHeaders: 'draft-8',
       legacyHeaders: false,
-      keyGenerator: toRateLimitKey,
+      message: { error: 'Too many requests' },
     });
 
     app.use(API_PATHS, limiter);
   }
-}
-
-function toRateLimitKey(request: Request): string {
-  const clientAddress = request.ip ?? '';
-  return ipKeyGenerator(clientAddress);
 }

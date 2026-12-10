@@ -85,4 +85,27 @@ describe('LoggerClient', () => {
       ]);
     });
   });
+
+  describe('when a thrown value that is not an Error is logged', () => {
+    it('writes the log message and an Error without the thrown text', () => {
+      const [loggerClient, logDestination] = createLoggerClient(TEST_CONFIG);
+      loggerClient.error('secret detail', 'Request failed');
+      loggerClient.error({ password: 'secret-password' }, 'Request failed');
+      const entries = readLogEntries(logDestination);
+      const output = logDestination.lines.join('');
+      expect({ entries, hasSecret: output.includes('secret') }).toEqual({
+        entries: [
+          expect.objectContaining({
+            msg: 'Request failed',
+            error: expect.objectContaining({ type: 'Error', summary: 'Error' }),
+          }),
+          expect.objectContaining({
+            msg: 'Request failed',
+            error: expect.objectContaining({ type: 'Error', summary: 'Error' }),
+          }),
+        ],
+        hasSecret: false,
+      });
+    });
+  });
 });

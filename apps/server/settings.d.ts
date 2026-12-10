@@ -14,7 +14,7 @@ export type CoercedEnvSchema = {
   /**
    * **WORKTREE**  
    * Number of the worktree that runs the app at the same time as another worktree: 1 to 9.  
-   * Set the number in the local overrides file of the worktree. Defaults to 1.  
+   * Set the number in the .env.local file of the worktree.  
    */
   WORKTREE: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   
@@ -27,7 +27,7 @@ export type CoercedEnvSchema = {
   
   /**
    * **LOG_FORMAT**  
-   * Log format: json for hosting log tools, or pretty for local reading.  
+   * Log format: json for a log service that reads one JSON object per line, or pretty for reading in a terminal.  
    */
   LOG_FORMAT: "json" | "pretty";
   

@@ -33,11 +33,11 @@ export class RequestLoggingMiddleware {
     const details = this.readRequestDetails(request, response, startedAt);
 
     if (!response.writableFinished) {
-      this.loggerClient.info('request aborted', details);
+      this.loggerClient.info('Request aborted', details);
       return;
     }
 
-    this.loggerClient.info('request completed', details);
+    this.loggerClient.info('Request completed', details);
   }
 
   private readRequestDetails(request: Request, response: Response, startedAt: Date): LogDetails {
