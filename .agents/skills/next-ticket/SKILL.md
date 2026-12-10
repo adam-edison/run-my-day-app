@@ -1,0 +1,26 @@
+---
+name: next-ticket
+description: Build the next ticket of this repository, from choosing the ticket to pushing its branch. Use when the developer asks for the next ticket, names a ticket to build, or asks what to build next.
+---
+
+# Next ticket
+
+Build one ticket at a time.
+
+1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
+2. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the open ticket with the lowest number:
+
+   ```bash
+   gh issue list --state open --limit 200 --json number,title --jq 'sort_by(.number) | .[0]'
+   ```
+
+3. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to.
+4. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
+5. Build everything that the ticket's scope lists. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
+6. Run `npm run check` until every check passes.
+7. Follow the review skill.
+8. Commit with Conventional Commit titles. Each commit body explains why the change was made.
+9. Push the branch with `git push -u origin <branch>`.
+10. Report to the developer: what the branch adds, what `npm run check` reported, and each finding from the review with its fix.
+
+The developer opens the pull request and merges it. Never open or merge a pull request.

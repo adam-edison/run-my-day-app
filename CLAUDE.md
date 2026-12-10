@@ -1,0 +1,17 @@
+# Repository structure
+
+- `docs/domain-model/` is the product specification
+- `docs/decisions/` has the technology and architecture decision records
+- `.agents/skills/` has the skills, linked from `.claude/skills/`
+
+# Testing
+
+- Each worked example in `docs/domain-model/` becomes a unit test of a pure engine in `packages/core`
+- Each adapter gets boundary tests
+- Each feature gets a few end-to-end journeys
+
+# Code
+
+- Never add code comments
+- Each commit body explains why the change was made
+- Once the reference feature exists, build each new feature the same way

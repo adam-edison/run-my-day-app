@@ -1,0 +1,17 @@
+---
+name: review
+description: Review a branch once with a fresh subagent that did not write the change. Use after `npm run check` passes and before the branch is pushed.
+---
+
+# Review
+
+1. Start one fresh subagent. Give the subagent the branch name and the command `git diff main...HEAD`. Do not give the subagent your own view of the change.
+2. The subagent reads the whole diff once and answers these five questions:
+   1. Is the change correct for the real system, including the database and each library that the change uses?
+   2. Does every function need to exist?
+   3. Is every mechanism in the module where it belongs?
+   4. Does every example in `docs/domain-model` that the change touches have a test?
+   5. Is the text that users read clear?
+3. The subagent reports all findings in one report. Each finding gives the file, the line, the problem, and the fix.
+4. Fix each finding once. When a finding is wrong, tell the developer why the finding is wrong, and do not change the code for that finding.
+5. Do not start a second review. No review round rewords text that an earlier round wrote.
