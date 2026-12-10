@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { isServerRequestFailure } from '../../server-connection/api.error';
+import { isServerRequestFailure } from '../../server-connection/server-connection.error';
 import { useAppClients } from '../../app.context';
 import type { HealthCheckResult } from '../health.domain';
 

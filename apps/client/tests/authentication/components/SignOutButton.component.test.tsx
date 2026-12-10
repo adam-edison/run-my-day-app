@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react-native';
 
-import { ServerRequestError } from '../../../src/server-connection/api.error';
+import { ServerRequestError } from '../../../src/server-connection/server-connection.error';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { holdAuthenticationAnswer } from '../../_fixtures/authentication/authentication-answer';
 import { tapSignOut } from '../../_fixtures/authentication/sign-out-button';

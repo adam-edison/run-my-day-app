@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { ServerRequestError } from '../../../src/server-connection/api.error';
+import { ServerRequestError } from '../../../src/server-connection/server-connection.error';
 import { AppClientsContext } from '../../../src/app.context';
 import { HealthMessage } from '../../../src/health/components/HealthMessage.component';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';

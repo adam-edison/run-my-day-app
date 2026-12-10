@@ -1,4 +1,4 @@
-import { isServerRequestFailure } from '../server-connection/api.error';
+import { isServerRequestFailure } from '../server-connection/server-connection.error';
 import type { AuthenticationRequest } from './authentication.domain';
 
 export const UNREACHABLE_MESSAGE = 'The server cannot be reached';

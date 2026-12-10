@@ -1,4 +1,4 @@
-import { ServerRequestError } from '../api.error';
+import { ServerRequestError } from '../server-connection.error';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 

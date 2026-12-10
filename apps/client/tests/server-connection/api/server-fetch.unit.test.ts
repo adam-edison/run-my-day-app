@@ -1,6 +1,6 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { ServerRequestError } from '../../../src/server-connection/api.error';
+import { ServerRequestError } from '../../../src/server-connection/server-connection.error';
 import { fetchWithDeadline } from '../../../src/server-connection/api/server-fetch.client';
 
 describe('server fetch', () => {
