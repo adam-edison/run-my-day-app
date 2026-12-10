@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { TasksScreen } from '../../../src/task/components/TasksScreen.screen';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
@@ -30,12 +30,10 @@ describe('task screen', () => {
       { id: 'b', createdAt: '2026-12-10T11:00:00.000Z', title: 'Call the dentist' },
     ]);
     await render(<TasksScreen />, { wrapper });
-    await screen.findByText('Pay rent');
-    const items = screen.getAllByRole('listitem');
-    expect(items.map(item => within(item).getByText(/Pay rent|Call the dentist/))).toEqual([
-      screen.getByText('Pay rent'),
-      screen.getByText('Call the dentist'),
-    ]);
+    const items = await screen.findAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Pay rent');
+    expect(items[1]).toHaveTextContent('Call the dentist');
   });
 
   it('shows a message next to the title when it contains only spaces', async () => {

@@ -39,11 +39,9 @@ describe('UserTransactionMiddleware', () => {
         version: TEST_CONFIG.version,
       }));
 
-      function runProcedure() {
-        return call(procedure, {}, { context: { scope, headers: {} } });
-      }
-
-      await expect(runProcedure).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+      await expect(call(procedure, {}, { context: { scope, headers: {} } })).rejects.toMatchObject({
+        code: 'UNAUTHORIZED',
+      });
       expect(databaseClient.userIds).toEqual([]);
     });
   });

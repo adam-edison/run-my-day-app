@@ -2,7 +2,7 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { AuthenticationSendingProvider } from '../../../src/authentication/components/AuthenticationSendingProvider.component';
 import { SignOutButton } from '../../../src/authentication/components/SignOutButton.component';
-import type { AppClients } from '../../../src/app-clients.domain';
+import type { AppClients } from '../../../src/app.domain';
 import { createAppClientsWrapper } from '../app-clients-provider';
 
 export async function tapSignOut(clients: AppClients): Promise<void> {

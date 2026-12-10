@@ -44,7 +44,7 @@ describe('app config', () => {
   });
 
   describe('with a Sentry DSN', () => {
-    it('sends the errors to that DSN', () => {
+    it('includes the DSN in the Sentry configuration', () => {
       const config = toAppConfig({
         PORT: 3100,
         DATABASE_HOST: 'localhost',

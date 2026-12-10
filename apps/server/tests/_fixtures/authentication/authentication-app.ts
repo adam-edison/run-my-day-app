@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { asClass, asValue } from 'awilix';
+import { applySetCookies } from 'better-auth/cookies';
 import type { Express } from 'express';
 import request, { type Response } from 'supertest';
 import { inject } from 'vitest';
@@ -83,6 +84,7 @@ export function sendSignedInCall({ app, cookie }: CookieRequest) {
 
 export function readSessionCookie(response: Response): string {
   const setCookieHeaders = response.get('Set-Cookie') ?? [];
-  const cookiePairs = setCookieHeaders.map(setCookie => setCookie.split(';')[0]);
-  return cookiePairs.join('; ');
+  const headers = new Headers();
+  applySetCookies(headers, setCookieHeaders);
+  return headers.get('Cookie') ?? '';
 }

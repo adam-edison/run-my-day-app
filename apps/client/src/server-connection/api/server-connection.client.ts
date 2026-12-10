@@ -1,6 +1,8 @@
 import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
 import { SimpleCsrfProtectionLinkPlugin } from '@orpc/client/plugins';
+import { ResponseValidationPlugin } from '@orpc/contract/plugins';
+import { contract, RPC_PATH } from '@run-my-day/core/contract';
 
 import type {
   RpcClient,
@@ -19,8 +21,8 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   constructor({ serverOrigin }: ServerConnectionClientInput) {
     this.serverOrigin = serverOrigin;
     const link = new RPCLink({
-      url: new URL('/rpc', serverOrigin),
-      plugins: [new SimpleCsrfProtectionLinkPlugin()],
+      url: new URL(RPC_PATH, serverOrigin),
+      plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
       fetch: this.fetch.bind(this),
     });
     this.rpc = createORPCClient(link);

@@ -10,12 +10,7 @@ export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProp
       {loadFailed && (
         <>
           <Text role="alert">Your tasks could not be loaded.</Text>
-          <SubmitButton
-            title="Try again"
-            busyTitle="Loading your tasks…"
-            isBusy={false}
-            onPress={onRetry}
-          />
+          <SubmitButton title="Try again" onPress={onRetry} />
         </>
       )}
       {!isLoading && !loadFailed && tasks.length === 0 && (

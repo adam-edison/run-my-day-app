@@ -2,7 +2,7 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task list', () => {
-  test('signs in, adds a task, and still sees it after reloading', async ({ page }) => {
+  test('adds a task after signing back in and sees it after reloading', async ({ page }) => {
     const account = { name: 'Ada', email: 'tasks@example.com', password: 'a-long-test-password' };
 
     await page.goto('/create-account');

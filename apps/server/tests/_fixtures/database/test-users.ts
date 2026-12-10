@@ -4,15 +4,10 @@ import { TestUserRepository } from '../../_repositories/test-user.repository';
 import { createOwnerDatabaseClient } from './test-database';
 
 export async function createTestUser(): Promise<string> {
-  const userId = randomUUID();
+  const email = `${randomUUID()}@example.com`;
   const databaseClient = createOwnerDatabaseClient();
   const userRepository = new TestUserRepository({ databaseClient });
-  await userRepository.createUser({
-    userId,
-    name: `User ${userId}`,
-    email: `${userId}@example.com`,
-  });
-  return userId;
+  return userRepository.createUser({ name: 'Test user', email });
 }
 
 export async function deleteTestUser(userId: string): Promise<void> {

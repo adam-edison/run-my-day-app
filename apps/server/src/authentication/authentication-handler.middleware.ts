@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from 'express';
+import type { Express } from 'express';
 
 import { AUTHENTICATION_PATH, type AuthenticationClientInterface } from './authentication.domain';
 
@@ -10,9 +10,10 @@ export class AuthenticationHandlerMiddleware {
   }
 
   register(app: Express): void {
-    const respondWithAuthentication = (request: Request, response: Response): Promise<void> =>
-      this.authenticationClient.handleRequest(request, response);
-
-    app.all(`${AUTHENTICATION_PATH}/{*path}`, respondWithAuthentication);
+    const { authenticationClient } = this;
+    app.all(
+      `${AUTHENTICATION_PATH}/{*path}`,
+      authenticationClient.handleRequest.bind(authenticationClient)
+    );
   }
 }

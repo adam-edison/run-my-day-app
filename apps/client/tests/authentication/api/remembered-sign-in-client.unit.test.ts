@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { RememberedSignInClient } from '../../../src/authentication/api/remembered-sign-in.client.web';
 import {
   replaceStorage,
@@ -10,8 +12,8 @@ describe('remembered sign-in storage', () => {
     try {
       const rememberedSignIn = new RememberedSignInClient();
       expect(rememberedSignIn.isSaved()).toBe(false);
-      expect(rememberedSignIn.save).not.toThrow();
-      expect(rememberedSignIn.remove).not.toThrow();
+      expect(() => rememberedSignIn.save()).not.toThrow();
+      expect(() => rememberedSignIn.remove()).not.toThrow();
     } finally {
       restore();
     }

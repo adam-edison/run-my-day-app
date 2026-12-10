@@ -1,6 +1,6 @@
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
-import type { AppClients } from './app-clients.domain';
+import type { AppClients } from './app.domain';
 import { AuthenticationClient } from './authentication/api/authentication.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';

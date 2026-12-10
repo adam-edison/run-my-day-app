@@ -21,9 +21,13 @@ import { DatabaseMaintenanceService } from './database-maintenance/database-main
 import { ReadyFileClient } from './database-maintenance/ready-file.client';
 import { DatabaseMigrationClient } from './database/database-migration.client';
 import { DatabasePoolClient } from './database/database-pool.client';
-import { OwnerDatabaseClient } from './database/owner-database.client';
+import {
+  createDatabaseUrl,
+  type DatabaseHandle,
+  type DatabasePoolClientInterface,
+} from './database/database.domain';
 import { PostgresReadinessClient } from './database/postgres-readiness.client';
-import { createLogDestination, LoggerClient } from './logging/logger.client';
+import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 import { SentryClient } from './monitoring/sentry.client';
 
@@ -40,8 +44,8 @@ interface DatabaseMaintenanceServices {
   readyFileClient: ReadyFileClient;
   databaseMigrationClient: DatabaseMigrationClient;
   databaseReadinessClient: PostgresReadinessClient;
-  databasePoolClient: DatabasePoolClient;
-  databaseClient: OwnerDatabaseClient;
+  databasePoolClient: DatabasePoolClientInterface;
+  databaseClient: DatabaseHandle;
   backupStatusRepository: BackupStatusRepository;
   backupService: BackupService;
   databaseMaintenanceService: DatabaseMaintenanceService;
@@ -65,7 +69,7 @@ export function createDatabaseMaintenanceContainer(): DatabaseMaintenanceContain
 
 function addClients(container: DatabaseMaintenanceContainer): void {
   container.register({
-    logDestination: asFunction(createLogDestination).singleton(),
+    logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
     childProcessClient: asClass(ChildProcessClient).singleton(),
@@ -77,10 +81,18 @@ function addClients(container: DatabaseMaintenanceContainer): void {
     databaseMigrationClient: asClass(DatabaseMigrationClient).singleton(),
     databaseReadinessClient: asClass(PostgresReadinessClient).singleton(),
     databasePoolClient: asClass(DatabasePoolClient).singleton(),
-    databaseClient: asClass(OwnerDatabaseClient)
+    databaseClient: asFunction(openOwnerDatabase)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
   });
+}
+
+function openOwnerDatabase({
+  config,
+  databasePoolClient,
+}: Pick<DatabaseMaintenanceServices, 'config' | 'databasePoolClient'>): DatabaseHandle {
+  const { owner, timeoutMilliseconds } = config.database;
+  return databasePoolClient.openDatabase({ url: createDatabaseUrl(owner), timeoutMilliseconds });
 }
 
 function addRepositories(container: DatabaseMaintenanceContainer): void {

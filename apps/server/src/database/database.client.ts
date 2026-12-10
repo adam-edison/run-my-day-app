@@ -5,23 +5,28 @@ import type {
   ConnectedRole,
   Database,
   DatabaseClientInterface,
+  DatabaseHandle,
+  DatabasePoolClientInterface,
   UserTransaction,
 } from './database.domain';
 import { DatabaseRoleError } from './database.error';
-import type { DatabasePoolClient } from './database-pool.client';
 
 interface DatabaseClientInput {
   config: AppConfig;
-  databasePoolClient: DatabasePoolClient;
+  databasePoolClient: DatabasePoolClientInterface;
 }
 
 export class DatabaseClient implements DatabaseClientInterface {
-  readonly database: Database;
+  private readonly handle: DatabaseHandle;
   private readonly appUser: string;
+
+  get database(): Database {
+    return this.handle.database;
+  }
 
   constructor({ config, databasePoolClient }: DatabaseClientInput) {
     const { appUrl, appUser, timeoutMilliseconds } = config.database;
-    this.database = databasePoolClient.openDatabase({ url: appUrl, timeoutMilliseconds });
+    this.handle = databasePoolClient.openDatabase({ url: appUrl, timeoutMilliseconds });
     this.appUser = appUser;
   }
 
@@ -47,8 +52,8 @@ export class DatabaseClient implements DatabaseClientInterface {
     });
   }
 
-  async close(): Promise<void> {
-    await this.database.$client.end();
+  close(): Promise<void> {
+    return this.handle.close();
   }
 
   private isAppRole(connectedRole: ConnectedRole | undefined): boolean {

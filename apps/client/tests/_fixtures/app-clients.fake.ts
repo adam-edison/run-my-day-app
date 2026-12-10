@@ -1,13 +1,14 @@
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
-import type { AppClients } from '../../src/app-clients.domain';
+import type { AppClients } from '../../src/app.domain';
 import type {
-  AuthenticationClientInterface,
+  AuthenticationInterface,
   RememberedSignInInterface,
   SessionReaderInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
 import type { HealthApiInterface } from '../../src/health/health.domain';
+import { createSessionFake } from './authentication/session.fake';
 
 export function createAppClientsFake() {
   const taskApi: jest.Mocked<TaskApiInterface> = {
@@ -17,16 +18,13 @@ export function createAppClientsFake() {
   const healthApi: jest.Mocked<HealthApiInterface> = {
     checkHealth: jest.fn(),
   };
-  const session: jest.Mocked<SessionReaderInterface> = {
-    getSnapshot: jest.fn(),
-    subscribe: jest.fn(),
-  };
+  const session: SessionReaderInterface = createSessionFake('unconfirmed');
   const authentication = {
     session,
     signIn: jest.fn(),
     signUp: jest.fn(),
     signOut: jest.fn(),
-  } satisfies jest.Mocked<AuthenticationClientInterface>;
+  } satisfies AuthenticationInterface;
   const rememberedSignIn: jest.Mocked<RememberedSignInInterface> = {
     isSaved: jest.fn(),
     save: jest.fn(),

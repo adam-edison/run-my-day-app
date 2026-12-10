@@ -1,10 +1,9 @@
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import type { Pool } from 'pg';
 
 const MIGRATION_APP_ROLE_SETTING = 'migration.app_role';
 const MIGRATION_AUTH_ROLE_SETTING = 'migration.auth_role';
 
-export type Database = NodePgDatabase & { $client: Pool };
+export type Database = NodePgDatabase;
 
 export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -24,6 +23,16 @@ export interface DatabaseReadinessClientInterface {
 export interface OpenDatabaseInput {
   url: string;
   timeoutMilliseconds: number;
+  maxConnections?: number;
+}
+
+export interface DatabaseHandle {
+  readonly database: Database;
+  close(): Promise<void>;
+}
+
+export interface DatabasePoolClientInterface {
+  openDatabase(input: OpenDatabaseInput): DatabaseHandle;
 }
 
 export interface ConnectedRole extends Record<string, unknown> {
@@ -41,14 +50,9 @@ export interface RepositoryDatabaseClientInterface {
   readonly database: Database;
 }
 
-export interface AuthDatabaseClientInterface extends RepositoryDatabaseClientInterface {
-  close(): Promise<void>;
-}
-
-export interface DatabaseClientInterface extends RepositoryDatabaseClientInterface {
+export interface DatabaseClientInterface extends DatabaseHandle {
   checkAppRole(): Promise<void>;
   runAsUser<Result>(userTransaction: UserTransaction<Result>): Promise<Result>;
-  close(): Promise<void>;
 }
 
 export interface DatabaseConnection {

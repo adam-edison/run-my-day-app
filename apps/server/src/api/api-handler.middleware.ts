@@ -4,10 +4,11 @@ import { OpenAPIHandler } from '@orpc/openapi/node';
 import { onError, ORPCError } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/node';
 import { SimpleCsrfProtectionHandlerPlugin } from '@orpc/server/plugins';
+import { RPC_PATH } from '@run-my-day/core/contract';
 import type { Express, NextFunction, Request, Response } from 'express';
 
 import type { LoggerClientInterface } from '../logging/logging.domain';
-import { REST_PATH, RPC_PATH } from './api.domain';
+import { REST_PATH } from './api.domain';
 import type { ApiContext } from './api.domain';
 import type { ApiRouter } from './api.router';
 
@@ -80,9 +81,9 @@ export class ApiHandlerMiddleware {
   }
 
   private mount(mount: ApiMount): void {
-    const runApiHandler = (request: Request, response: Response, next: NextFunction) =>
-      this.handle(request, response, next, mount);
-    mount.app.use(`${mount.prefix}{/*path}`, runApiHandler);
+    mount.app.use(`${mount.prefix}{/*path}`, (request, response, next) =>
+      this.handle(request, response, next, mount)
+    );
   }
 
   private reportServerError(error: unknown): void {

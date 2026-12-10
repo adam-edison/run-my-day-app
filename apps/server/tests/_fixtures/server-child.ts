@@ -17,7 +17,7 @@ export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): C
 
 export function createServerEnv(
   databaseSettings: DatabaseTestSettings,
-  { port }: ServerAddress
+  { port, baseUrl }: ServerAddress
 ): NodeJS.ProcessEnv {
   return {
     PATH: process.env.PATH,
@@ -25,7 +25,7 @@ export function createServerEnv(
     DATABASE_PORT: String(databaseSettings.DATABASE_PORT),
     PORT: String(port),
     BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
-    BETTER_AUTH_URL: `http://localhost:${port}`,
+    BETTER_AUTH_URL: baseUrl,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '10',
     LOG_FORMAT: 'json',
     LOG_LEVEL: 'info',
@@ -40,10 +40,12 @@ export async function findFreeServerAddress(): Promise<ServerAddress> {
   server.close();
   assert(typeof address === 'object');
   assert(address !== null);
-  return { port: address.port, baseUrl: `http://localhost:${address.port}` };
+  const url = new URL('http://localhost');
+  url.port = String(address.port);
+  return { port: address.port, baseUrl: url.origin };
 }
 
 export async function checkServerHealth(baseUrl: string): Promise<void> {
-  const response = await fetch(`${baseUrl}/api/health`);
+  const response = await fetch(new URL('/api/health', baseUrl));
   assert(response.ok);
 }

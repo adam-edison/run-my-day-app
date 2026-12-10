@@ -1,7 +1,7 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
 import type { SignInCredentials } from '../../../src/authentication/authentication.domain';
-import type { AppClients } from '../../../src/app-clients.domain';
+import type { AppClients } from '../../../src/app.domain';
 import { openAuthenticationForm } from './app-routes';
 
 export async function tapSignIn(): Promise<void> {

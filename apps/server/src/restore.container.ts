@@ -7,7 +7,7 @@ import { BackupFolderClient } from './backup/backup-folder.client';
 import { PostgresDumpClient } from './backup/postgres-dump.client';
 import { RestoreService } from './backup/restore.service';
 import { ChildProcessClient } from './child-process/child-process.client';
-import { createLogDestination, LoggerClient } from './logging/logger.client';
+import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 
 interface RestoreServices {
@@ -29,7 +29,7 @@ export function createRestoreContainer() {
 
   container.register({
     config: asValue(readRestoreConfig()),
-    logDestination: asFunction(createLogDestination).singleton(),
+    logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
     childProcessClient: asClass(ChildProcessClient).singleton(),
     postgresDumpClient: asClass(PostgresDumpClient).singleton(),

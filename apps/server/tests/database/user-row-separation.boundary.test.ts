@@ -41,7 +41,7 @@ describe("database separation of users' rows", () => {
       const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
       const creation = appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId });
-      await Promise.allSettled([creation]);
+      await expect(creation).rejects.toMatchObject({ cause: { code: '42501' } });
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
       expect(rowOwnerRows).toEqual([]);

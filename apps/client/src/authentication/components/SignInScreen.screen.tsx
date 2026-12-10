@@ -19,14 +19,14 @@ export function SignInScreen() {
         value={form.password}
         autoComplete="current-password"
         onChangeText={form.setPassword}
-        onSubmit={form.submitSignIn}
+        onSubmit={form.submitForm}
       />
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton
         title="Sign in"
         busyTitle="Authenticating..."
         isBusy={form.isSending}
-        onPress={form.submitSignIn}
+        onPress={form.submitForm}
       />
     </AuthenticationLayout>
   );

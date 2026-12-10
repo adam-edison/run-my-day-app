@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { check, index, pgTable, text } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
@@ -11,7 +11,6 @@ export const task = pgTable(
   'task',
   {
     ...createSharedColumns(),
-    id: uuid('id').defaultRandom().primaryKey(),
     title: text('title').notNull(),
   },
   table => [

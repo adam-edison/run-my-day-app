@@ -1,7 +1,5 @@
 import type { DatabaseMigrationClientInterface } from '../../../src/database/database.domain';
 
-export const MIGRATION_FAILURE = new Error('The migration failed');
-
 export class DatabaseMigrationClientFake implements DatabaseMigrationClientInterface {
   migrationCount = 0;
 
@@ -13,6 +11,6 @@ export class DatabaseMigrationClientFake implements DatabaseMigrationClientInter
 export class FailedDatabaseMigrationClientFake extends DatabaseMigrationClientFake {
   override async migrate(): Promise<void> {
     await super.migrate();
-    throw MIGRATION_FAILURE;
+    throw new Error('The migration failed');
   }
 }

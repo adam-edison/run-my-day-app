@@ -1,6 +1,6 @@
 import type { PropsWithChildren, ReactElement } from 'react';
 
-import type { AppClients } from '../../src/app-clients.domain';
+import type { AppClients } from '../../src/app.domain';
 import { AppClientsContext } from '../../src/app.context';
 
 export function createAppClientsWrapper(clients: AppClients) {

@@ -4,11 +4,12 @@ import type { Express } from 'express';
 import type { AppConfig, SentryConfig } from '../app-config.domain';
 import {
   type EnabledSentryConfig,
+  type SentryClientInterface,
   removeBreadcrumbDetails,
   removeErrorEventDetails,
 } from './monitoring.domain';
 
-export class SentryClient {
+export class SentryClient implements SentryClientInterface {
   private readonly sentry: SentryConfig;
 
   constructor({ config }: { config: Pick<AppConfig, 'sentry'> }) {

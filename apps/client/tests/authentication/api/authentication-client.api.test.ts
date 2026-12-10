@@ -33,7 +33,7 @@ describe('authentication client', () => {
     ]);
   });
 
-  it('publishes the updated session after sign-in', async () => {
+  it('publishes signed out before sign-in and signed in afterward', async () => {
     vi.stubGlobal('window', {});
     onTestFinished(() => {
       vi.unstubAllGlobals();
@@ -54,20 +54,12 @@ describe('authentication client', () => {
     onTestFinished(
       authentication.session.subscribe(() => observed(authentication.session.getSnapshot()))
     );
-    await vi.waitFor(() =>
-      expect(observed).toHaveBeenCalledWith(
-        expect.objectContaining({ data: null, isPending: false, error: null })
-      )
-    );
+    await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
 
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
     await authentication.signIn(credentials, new AbortController().signal);
 
-    await vi.waitFor(() =>
-      expect(observed).toHaveBeenCalledWith(
-        expect.objectContaining({ data: session, isPending: false, error: null })
-      )
-    );
+    await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-in'));
   });
 
   it('uses the server message when sign-in is refused', async function () {
@@ -112,15 +104,15 @@ describe('authentication client', () => {
     await expect(request).rejects.toMatchObject({ name: 'AbortError' });
   });
 
-  it('applies the ten-second deadline to session requests', async () => {
+  it('reports an expired session as signed out', async () => {
     vi.stubGlobal('window', {});
     onTestFinished(() => {
       vi.unstubAllGlobals();
     });
-    const origin = await startHttpServer(() => {});
-    const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => platformTimeout(25));
-    onTestFinished(() => timeout.mockRestore());
+    const origin = await startHttpServer((_request, response) => {
+      response.writeHead(401, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ message: 'Unauthorized' }));
+    });
     const authentication = new AuthenticationClient({
       serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
     });
@@ -129,15 +121,78 @@ describe('authentication client', () => {
       authentication.session.subscribe(() => observed(authentication.session.getSnapshot()))
     );
 
-    await vi.waitFor(() =>
-      expect(observed).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: null,
-          isPending: false,
-          error: expect.objectContaining({ name: 'TimeoutError' }),
-        })
-      )
+    await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
+  });
+
+  it('reports an unconfirmed session when a refresh fails after sign-in', async () => {
+    vi.stubGlobal('window', {});
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    let signInCount = 0;
+    const origin = await startHttpServer((request, response) => {
+      response.setHeader('Content-Type', 'application/json');
+      if (request.url === '/api/auth/sign-in/email') signInCount += 1;
+      if (request.url === '/api/auth/get-session' && signInCount === 2) {
+        response.writeHead(503);
+        response.end(JSON.stringify({ message: 'Service unavailable' }));
+        return;
+      }
+      const session = { user: { id: 'ada' }, session: { id: 'session' } };
+      response.end(JSON.stringify(signInCount === 0 ? null : session));
+    });
+    const authentication = new AuthenticationClient({
+      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+    });
+    const observed = vi.fn();
+    onTestFinished(
+      authentication.session.subscribe(() => observed(authentication.session.getSnapshot()))
     );
-    expect(timeout).toHaveBeenCalledWith(10_000);
+    await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
+    const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+
+    await authentication.signIn(credentials);
+    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
+    await authentication.signIn(credentials);
+    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
+  });
+
+  it('marks a confirmed session unconfirmed when a refresh reaches the deadline', async () => {
+    vi.stubGlobal('window', {});
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    let holdSessionRequest = false;
+    const closed = Promise.withResolvers<void>();
+    const session = { user: { id: 'ada' }, session: { id: 'session' } };
+    const origin = await startHttpServer((request, response) => {
+      if (request.url === '/api/auth/get-session' && holdSessionRequest) {
+        response.once('close', closed.resolve);
+        return;
+      }
+      if (request.url === '/api/auth/sign-in/email') holdSessionRequest = true;
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(session));
+    });
+    const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockImplementation(milliseconds => platformTimeout(holdSessionRequest ? 50 : milliseconds));
+    onTestFinished(() => timeout.mockRestore());
+    const authentication = new AuthenticationClient({
+      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+    });
+    const observed = vi.fn();
+    onTestFinished(
+      authentication.session.subscribe(() => observed(authentication.session.getSnapshot()))
+    );
+    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
+    observed.mockClear();
+    timeout.mockClear();
+
+    await authentication.signIn({ email: 'ada@example.com', password: 'a-long-test-password' });
+    await closed.promise;
+    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
+    expect(timeout.mock.calls).toEqual([[10_000], [10_000]]);
   });
 });

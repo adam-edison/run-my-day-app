@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors } from '../../theme/colors.theme';
+import { colors } from '../../theme/theme.domain';
 import type { SubmitButtonProps } from '../form.domain';
 
 export function SubmitButton({ title, busyTitle, isBusy, disabled, onPress }: SubmitButtonProps) {

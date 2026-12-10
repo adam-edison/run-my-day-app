@@ -24,6 +24,7 @@ export function createTestAppContainer(config: AppConfig = TEST_CONFIG): TestApp
     authenticationClient: asClass(AuthenticationClientFake).singleton(),
     loggerClient: asValue(loggerClient),
   });
+  onTestFinished(() => appContainer.dispose());
   return { appContainer, databaseClient, loggerClient };
 }
 

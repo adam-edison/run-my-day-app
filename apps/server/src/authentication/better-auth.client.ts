@@ -7,7 +7,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { AppConfig } from '../app-config.domain';
 import type { ClientAddressClientInterface } from '../client-address/client-address.domain';
 import * as schema from '../database/authentication.schema';
-import type { AuthDatabaseClientInterface } from '../database/database.domain';
+import type { DatabaseHandle } from '../database/database.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import {
   AUTHENTICATION_PATH,
@@ -24,7 +24,7 @@ const CLIENT_ADDRESS_HEADER = 'x-run-my-day-client-address';
 
 interface BetterAuthClientInput {
   config: AppConfig;
-  authDatabaseClient: AuthDatabaseClientInterface;
+  authDatabaseClient: DatabaseHandle;
   clientAddressClient: ClientAddressClientInterface;
   loggerClient: LoggerClientInterface;
 }

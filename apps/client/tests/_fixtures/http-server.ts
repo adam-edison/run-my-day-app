@@ -7,8 +7,9 @@ export async function startHttpServer(receiveRequest: RequestListener): Promise<
   const server = createServer(receiveRequest);
   server.listen(0, '127.0.0.1');
   onTestFinished(() => {
-    server.close();
+    const closed = server[Symbol.asyncDispose]();
     server.closeAllConnections();
+    return closed;
   });
   await once(server, 'listening');
   const address = server.address();
@@ -17,5 +18,7 @@ export async function startHttpServer(receiveRequest: RequestListener): Promise<
     throw new Error('Expected an HTTP server address');
   }
 
-  return `http://127.0.0.1:${address.port}`;
+  const url = new URL('http://127.0.0.1');
+  url.port = String(address.port);
+  return url.origin;
 }

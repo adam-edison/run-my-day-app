@@ -10,20 +10,23 @@ import {
   findFreeServerAddress,
   startServerChild,
 } from './server-child';
-import type { ServerExit, ServerProcess } from './server-process.domain';
+import type { ServerExit } from './server-process.domain';
 
 const READY_TIMEOUT_MILLISECONDS = 15_000;
 const READY_POLL_MILLISECONDS = 100;
 
-export async function startServerProcess(
-  databaseSettings: DatabaseTestSettings
-): Promise<ServerProcess> {
+export async function startServerProcess(databaseSettings: DatabaseTestSettings): Promise<string> {
   const serverAddress = await findFreeServerAddress();
   const { baseUrl } = serverAddress;
   const env = createServerEnv(databaseSettings, serverAddress);
   const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
+  const closed = once(child, 'close');
+  onTestFinished(async () => {
+    child.kill('SIGTERM');
+    await closed;
+  });
   await waitForHealth(baseUrl);
-  return { child, baseUrl };
+  return baseUrl;
 }
 
 export async function runServerProcessWithSettings(
@@ -44,12 +47,6 @@ export async function runServerProcessWithoutSetting(
   const envEntries = Object.entries(env).filter(([name]) => name !== settingName);
   const envWithoutSetting = Object.fromEntries(envEntries);
   return runServerUntilExit(envWithoutSetting);
-}
-
-export async function stopServerProcess({ child }: ServerProcess): Promise<void> {
-  const exit = once(child, 'exit');
-  child.kill('SIGTERM');
-  await exit;
 }
 
 function runServerUntilExit(env: NodeJS.ProcessEnv): Promise<ServerExit> {
@@ -73,7 +70,7 @@ async function readServerExit(child: ChildProcess): Promise<ServerExit> {
 
   child.stdout?.on('data', addOutputChunk);
   child.stderr?.on('data', addOutputChunk);
-  await once(child, 'exit');
+  await once(child, 'close');
   const { exitCode } = child;
   const output = outputChunks.join('');
   return { exitCode, output };

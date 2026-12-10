@@ -24,11 +24,11 @@ import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
-import { AuthDatabaseClient } from './database/auth-database.client';
 import { DatabaseClient } from './database/database.client';
 import type {
-  AuthDatabaseClientInterface,
+  DatabaseHandle,
   DatabaseClientInterface,
+  DatabasePoolClientInterface,
   DatabaseTransaction,
 } from './database/database.domain';
 import { DatabasePoolClient } from './database/database-pool.client';
@@ -37,8 +37,9 @@ import { UnknownRouteMiddleware } from './error-handling/unknown-route.middlewar
 import { HealthController } from './health/health.controller';
 import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
-import { createLogDestination, LoggerClient } from './logging/logger.client';
+import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
+import type { SentryClientInterface } from './monitoring/monitoring.domain';
 import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
@@ -55,12 +56,12 @@ interface AppServices {
   config: AppConfig;
   logDestination: LogDestination;
   loggerClient: LoggerClientInterface;
-  sentryClient: SentryClient;
+  sentryClient: SentryClientInterface;
   clientAddressClient: ClientAddressClientInterface;
   clockClient: ClockClientInterface;
-  databasePoolClient: DatabasePoolClient;
+  databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
-  authDatabaseClient: AuthDatabaseClientInterface;
+  authDatabaseClient: DatabaseHandle;
   authenticationClient: AuthenticationClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
@@ -109,7 +110,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
 
 function addClients(container: AppContainer): void {
   container.register({
-    logDestination: asFunction(createLogDestination).singleton(),
+    logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
     clientAddressClient: asClass(ClientAddressClient).singleton(),
@@ -118,11 +119,19 @@ function addClients(container: AppContainer): void {
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
-    authDatabaseClient: asClass(AuthDatabaseClient)
+    authDatabaseClient: asFunction(openAuthDatabase)
       .singleton()
       .disposer(authDatabaseClient => authDatabaseClient.close()),
     authenticationClient: asClass(BetterAuthClient).singleton(),
   });
+}
+
+function openAuthDatabase({
+  config,
+  databasePoolClient,
+}: Pick<AppServices, 'config' | 'databasePoolClient'>): DatabaseHandle {
+  const { authUrl, timeoutMilliseconds } = config.database;
+  return databasePoolClient.openDatabase({ url: authUrl, timeoutMilliseconds });
 }
 
 function addServices(container: AppContainer): void {

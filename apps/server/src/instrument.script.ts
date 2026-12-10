@@ -1,8 +1,7 @@
 import 'varlock/auto-load';
 
 import { readAppConfig } from './app.config';
-import { SentryClient } from './monitoring/sentry.client';
+import { startServerMonitoring } from './monitoring/monitoring.container';
 
 const config = readAppConfig();
-const sentryClient = new SentryClient({ config });
-sentryClient.start();
+startServerMonitoring(config);

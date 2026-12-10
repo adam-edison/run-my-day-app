@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { UNREACHABLE_MESSAGE } from '../authentication.domain';
 import { useAuthenticationForm } from './use-authentication-form.hook';
 
 export function useSignInForm() {
@@ -14,8 +13,7 @@ export function useSignInForm() {
     return authentication.signIn({ email, password });
   }
 
-  const request = { send, unreachableMessage: UNREACHABLE_MESSAGE };
-  const { submitForm: submitSignIn, ...formState } = useAuthenticationForm(requiredFields, request);
+  const form = useAuthenticationForm(requiredFields, { send });
 
-  return { email, setEmail, password, setPassword, ...formState, submitSignIn };
+  return { email, setEmail, password, setPassword, ...form };
 }

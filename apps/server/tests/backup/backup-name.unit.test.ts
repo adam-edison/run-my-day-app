@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { listBackups, toBackupName } from '../../src/backup/backup.domain';
 
 describe('backup names', () => {
-  describe('when a backup is made at 14:00 UTC', () => {
+  describe('when a backup is made at 14:00:05.123 UTC', () => {
     it('puts the date and time in the name', () => {
       const createdAt = new Date('2026-12-02T14:00:05.123Z');
       const backupName = toBackupName(createdAt, '51c07f6a-47ff-4ef5-bc9b-8f114473f713');

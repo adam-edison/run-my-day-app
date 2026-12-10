@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { colors } from '../../theme/colors.theme';
+import { colors } from '../../theme/theme.domain';
 import type { FormErrorMessageProps } from '../form.domain';
 
 export function FormErrorMessage({ message, nativeID }: FormErrorMessageProps) {

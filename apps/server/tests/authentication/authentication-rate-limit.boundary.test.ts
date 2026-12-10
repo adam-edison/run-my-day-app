@@ -59,7 +59,7 @@ describe('rate limits on sign-up and sign-in', () => {
       expect(fourthSignIn.status).toBe(429);
     });
 
-    it('accepts a sign-in from another address', async () => {
+    it('accepts a sign-in from another address after three from the first', async () => {
       const app = createAuthenticationApp();
       const signUp = createSignUp();
       await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.22' } }, signUp);

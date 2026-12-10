@@ -45,7 +45,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
   return {
     version: rootPackage.version,
     port: settings.PORT,
-    log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
+    log: toLogConfig(settings),
     sentry: toSentryConfig(settings),
     rateLimit: {
       windowMilliseconds: RATE_LIMIT_WINDOW_MILLISECONDS,
@@ -97,10 +97,14 @@ export function readDatabaseMaintenanceConfig(): DatabaseMaintenanceConfig {
 
 function toRestoreConfig(settings: RestoreSettings): RestoreConfig {
   return {
-    log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
+    log: toLogConfig(settings),
     database: { owner: toOwnerConnection(settings) },
     backup: { directory: settings.BACKUP_DIRECTORY },
   };
+}
+
+function toLogConfig(settings: Pick<AppSettings, 'LOG_LEVEL' | 'LOG_FORMAT'>): AppConfig['log'] {
+  return { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT };
 }
 
 function toOwnerConnection(settings: OwnerSettings): DatabaseConnection {

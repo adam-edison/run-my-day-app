@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { eq } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
@@ -22,7 +20,7 @@ export class TestRowRepository {
   }
 
   async createRowAsUser({ queryUserId, rowOwnerId, label }: QueryUserRowOwnerLabel): Promise<void> {
-    const values = { id: randomUUID(), userId: rowOwnerId, label };
+    const values = { userId: rowOwnerId, label };
     await this.databaseClient.runAsUser({
       userId: queryUserId,
       run: transaction => transaction.insert(testRow).values(values),

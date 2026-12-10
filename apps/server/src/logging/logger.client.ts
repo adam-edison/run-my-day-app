@@ -27,6 +27,15 @@ export class LoggerClient implements LoggerClientInterface {
     this.logger = pino(options, logDestination);
   }
 
+  static createDestination({ config }: LogDestinationInput): LogDestination {
+    if (config.log.format === 'pretty') {
+      return pretty();
+    }
+
+    const stdout = 1;
+    return pino.destination(stdout);
+  }
+
   debug(message: string, details: LogDetails = {}): void {
     this.logger.debug(details, message);
   }
@@ -42,13 +51,4 @@ export class LoggerClient implements LoggerClientInterface {
   error(error: unknown, message: string): void {
     this.logger.error({ error: toError(error) }, message);
   }
-}
-
-export function createLogDestination({ config }: LogDestinationInput): LogDestination {
-  if (config.log.format === 'pretty') {
-    return pretty();
-  }
-
-  const stdout = 1;
-  return pino.destination(stdout);
 }

@@ -1,14 +1,23 @@
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
 
-import { findEmptyFieldMessage } from '../../form/empty-field-message.validation';
-import type { RequiredFields } from '../../form/form.domain';
+import { useAppClients } from '../../app.context';
+import { findEmptyFieldMessage, type RequiredFields } from '../../form/form.domain';
 import type { AuthenticationRequest } from '../authentication.domain';
 import { useAuthenticationRequest } from './use-authentication-request.hook';
 
-export function useAuthenticationForm(fields: RequiredFields, request: AuthenticationRequest) {
-  const [unexpectedError, setUnexpectedError] = useState<Error | null>(null);
-  const requestState = useAuthenticationRequest(request);
-  const { errorMessage, setErrorMessage, isSending, sendFormOnce } = requestState;
+export function useAuthenticationForm(
+  fields: RequiredFields,
+  request: Omit<AuthenticationRequest, 'onSuccess'>
+) {
+  const { rememberedSignIn } = useAppClients();
+  const router = useRouter();
+  const { errorMessage, setErrorMessage, isSending, submit } = useAuthenticationRequest({
+    ...request,
+    onSuccess() {
+      rememberedSignIn.save();
+      router.replace('/');
+    },
+  });
 
   function submitForm(): void {
     const emptyFieldMessage = findEmptyFieldMessage(fields);
@@ -18,16 +27,8 @@ export function useAuthenticationForm(fields: RequiredFields, request: Authentic
       return;
     }
 
-    void sendFormOnce().catch((error: unknown) => {
-      setUnexpectedError(
-        error instanceof Error
-          ? error
-          : new Error('Authentication request failed', { cause: error })
-      );
-    });
+    submit();
   }
-
-  if (unexpectedError) throw unexpectedError;
 
   return { errorMessage, isSending, submitForm };
 }

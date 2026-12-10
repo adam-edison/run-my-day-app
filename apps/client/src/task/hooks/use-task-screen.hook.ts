@@ -5,20 +5,20 @@ import { useAppClients } from '../../app.context';
 
 export function useTaskScreen() {
   const { taskApi } = useAppClients();
-  const store = useMemo(
-    () =>
-      createTaskScreenStore({
-        loadTasks: signal => taskApi.listTasks(signal),
-        createTask: (request, signal) => taskApi.createTask(request, signal),
-      }),
-    [taskApi]
-  );
+  const store = useMemo(() => createTaskScreenStore(taskApi), [taskApi]);
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 
-  return {
-    state,
-    changeTitle: (title: string) => store.send({ type: 'titleChanged', title }),
-    submitTask: () => store.send({ type: 'submitted' }),
-    refreshTasks: () => store.send({ type: 'refreshed' }),
-  };
+  function changeTitle(title: string): void {
+    store.send({ type: 'titleChanged', title });
+  }
+
+  function submitTask(): void {
+    store.send({ type: 'submitted' });
+  }
+
+  function refreshTasks(): void {
+    store.send({ type: 'refreshed' });
+  }
+
+  return { state, changeTitle, submitTask, refreshTasks };
 }

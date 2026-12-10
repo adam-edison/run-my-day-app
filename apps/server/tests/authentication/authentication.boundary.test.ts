@@ -83,7 +83,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
   });
 
   describe('when a password has 15 characters', () => {
-    it('refuses the sign-up', async () => {
+    it('reports that the password is too short', async () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.35' };
       const signUp = { ...createSignUp(), password: 'x'.repeat(15) };

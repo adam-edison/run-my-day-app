@@ -4,18 +4,18 @@ import { isServerRequestFailure } from '../../server-connection/server-connectio
 
 import type {
   AuthenticationClientInput,
-  AuthenticationClientInterface,
+  AuthenticationInterface,
   AuthenticationResult,
   NewAccount,
-  SessionValidityCheck,
+  SessionState,
   SignInCredentials,
 } from '../authentication.domain';
 
-const initialSession: SessionValidityCheck = { data: null, isPending: true, error: null };
+const UNAUTHORIZED_STATUS = 401;
 
-export class AuthenticationClient implements AuthenticationClientInterface {
+export class AuthenticationClient implements AuthenticationInterface {
   private readonly client: ReturnType<typeof createAuthClient>;
-  readonly session: AuthenticationClientInterface['session'];
+  readonly session: AuthenticationInterface['session'];
 
   constructor({ serverConnection }: AuthenticationClientInput) {
     this.client = createAuthClient({
@@ -24,8 +24,15 @@ export class AuthenticationClient implements AuthenticationClientInterface {
     });
     const session = this.client.useSession;
     this.session = {
-      getSnapshot() {
-        return session.value ?? initialSession;
+      getSnapshot(): SessionState {
+        const check = session.value;
+        if (check === undefined) return 'unconfirmed';
+        const { data, isPending, error } = check;
+        if (error !== null) {
+          return error.status === UNAUTHORIZED_STATUS ? 'signed-out' : 'unconfirmed';
+        }
+        if (data !== null) return 'signed-in';
+        return isPending ? 'unconfirmed' : 'signed-out';
       },
       subscribe(onChange) {
         return session.listen(onChange);

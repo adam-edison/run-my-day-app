@@ -1,6 +1,6 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
-import type { AppClients } from '../../../src/app-clients.domain';
+import type { AppClients } from '../../../src/app.domain';
 import { openAuthenticationForm } from './app-routes';
 import type { NewAccount } from '../../../src/authentication/authentication.domain';
 

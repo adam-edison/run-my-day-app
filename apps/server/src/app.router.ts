@@ -5,7 +5,7 @@ import type { AuthenticationHandlerMiddleware } from './authentication/authentic
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import type { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
-import type { SentryClient } from './monitoring/sentry.client';
+import type { SentryClientInterface } from './monitoring/monitoring.domain';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import type { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import type { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
@@ -19,7 +19,7 @@ interface AppRouterInput {
   apiHandlerMiddleware: ApiHandlerMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
-  sentryClient: SentryClient;
+  sentryClient: SentryClientInterface;
   internalErrorMiddleware: InternalErrorMiddleware;
 }
 

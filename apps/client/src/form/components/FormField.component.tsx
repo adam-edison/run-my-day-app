@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors } from '../../theme/colors.theme';
+import { colors } from '../../theme/theme.domain';
 import type { FormFieldProps } from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 

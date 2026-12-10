@@ -13,12 +13,9 @@ describe('DatabaseClient', () => {
     it('rejects the owner role and names the app role', async () => {
       const databaseClient = createOwnerDatabaseClient();
 
-      function checkRole() {
-        return databaseClient.checkAppRole();
-      }
-
-      const expectedError = new DatabaseRoleError('run_my_day_owner', 'run_my_day_app');
-      await expect(checkRole).rejects.toThrow(expectedError.message);
+      await expect(databaseClient.checkAppRole()).rejects.toThrow(
+        new DatabaseRoleError('run_my_day_owner', 'run_my_day_app').message
+      );
     });
   });
 

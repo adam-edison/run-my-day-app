@@ -1,4 +1,4 @@
-import { taskSchema, type Task } from '@run-my-day/core/task';
+import type { Task } from '@run-my-day/core/task';
 import { eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -40,5 +40,5 @@ function toTask({
   title,
   createdAt,
 }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>): Task {
-  return taskSchema.parse({ id, title, createdAt: createdAt.toISOString() });
+  return { id, title, createdAt: createdAt.toISOString() };
 }

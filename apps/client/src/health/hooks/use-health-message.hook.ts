@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { SERVER_UNREACHABLE_MESSAGE } from '../../server-connection/server-connection.domain';
 import { isServerRequestFailure } from '../../server-connection/server-connection.error';
 import { useAppClients } from '../../app.context';
 import type { HealthCheckResult } from '../health.domain';
@@ -26,7 +27,7 @@ export function useHealthMessage(): string {
       } catch (error) {
         if (signal.aborted) return;
         if (isServerRequestFailure(error)) {
-          setResult({ api: healthApi, message: 'The server cannot be reached' });
+          setResult({ api: healthApi, message: SERVER_UNREACHABLE_MESSAGE });
           return;
         }
         const failure =

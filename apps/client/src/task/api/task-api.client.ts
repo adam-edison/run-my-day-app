@@ -1,10 +1,5 @@
 import { ORPCError } from '@orpc/client';
-import {
-  type CreateTaskRequest,
-  type Task,
-  taskListSchema,
-  taskSchema,
-} from '@run-my-day/core/task';
+import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
 import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
@@ -17,14 +12,14 @@ export class TaskApiClient implements TaskApiInterface {
     this.serverConnection = serverConnection;
   }
 
-  async listTasks(signal: AbortSignal): Promise<Task[]> {
-    return taskListSchema.parse(await this.serverConnection.rpc.tasks.list({}, { signal }));
+  listTasks(signal: AbortSignal): Promise<Task[]> {
+    return this.serverConnection.rpc.tasks.list({}, { signal });
   }
 
   async createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
-      return { task: taskSchema.parse(task) };
+      return { task };
     } catch (error) {
       return toRejection(error);
     }

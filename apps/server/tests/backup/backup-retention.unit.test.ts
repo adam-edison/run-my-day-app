@@ -3,12 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { listExpiredBackups } from '../../src/backup/backup.domain';
 import { createHourlyBackups, listStoredTimes } from '../_fixtures/backup/backup-times';
 
-const NEWEST_TIME = Date.parse('2026-12-02T23:00:00Z');
-
 describe('backup retention', () => {
   describe('with 24 hourly backups', () => {
     it('deletes none', () => {
-      const backups = createHourlyBackups(24, NEWEST_TIME);
+      const backups = createHourlyBackups(24, Date.parse('2026-12-02T23:00:00Z'));
       const expired = listExpiredBackups(backups);
       expect(expired).toEqual([]);
     });
@@ -16,7 +14,7 @@ describe('backup retention', () => {
 
   describe('with 60 days of hourly backups', () => {
     it('stores the last 24 hours', () => {
-      const backups = createHourlyBackups(1440, NEWEST_TIME);
+      const backups = createHourlyBackups(1440, Date.parse('2026-12-02T23:00:00Z'));
       const storedTimes = listStoredTimes(backups);
       const newestTimes = backups.slice(0, 24).map(({ createdAt }) => createdAt.toISOString());
       const firstStoredTimes = storedTimes.slice(0, 24);
@@ -24,7 +22,7 @@ describe('backup retention', () => {
     });
 
     it('stores older daily and weekly backups', () => {
-      const backups = createHourlyBackups(1440, NEWEST_TIME);
+      const backups = createHourlyBackups(1440, Date.parse('2026-12-02T23:00:00Z'));
       const storedTimes = listStoredTimes(backups);
       const olderTimes = storedTimes.slice(24);
       expect(olderTimes).toEqual([

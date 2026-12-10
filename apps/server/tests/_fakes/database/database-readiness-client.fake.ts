@@ -2,8 +2,6 @@ import assert from 'node:assert';
 
 import type { DatabaseReadinessClientInterface } from '../../../src/database/database.domain';
 
-export const UNREACHABLE_DATABASE = new Error('The database does not accept connections');
-
 export class DatabaseReadinessClientFake implements DatabaseReadinessClientInterface {
   checkCount = 0;
   private readonly checks: Array<() => void>;
@@ -33,5 +31,5 @@ export class UnreachableDatabaseReadinessClientFake implements DatabaseReadiness
 function runPassingCheck(): void {}
 
 function throwUnreachable(): never {
-  throw UNREACHABLE_DATABASE;
+  throw new Error('The database does not accept connections');
 }

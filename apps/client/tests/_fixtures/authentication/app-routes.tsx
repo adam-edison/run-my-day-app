@@ -3,7 +3,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import { AuthenticationSendingProvider } from '../../../src/authentication/components/AuthenticationSendingProvider.component';
-import type { AppClients } from '../../../src/app-clients.domain';
+import type { AppClients } from '../../../src/app.domain';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
 import { CreateAccountScreen } from '../../../src/authentication/components/CreateAccountScreen.screen';
 import { SignInScreen } from '../../../src/authentication/components/SignInScreen.screen';

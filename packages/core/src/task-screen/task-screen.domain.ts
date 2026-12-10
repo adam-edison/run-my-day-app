@@ -9,11 +9,6 @@ export interface TaskApiInterface {
   createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
 }
 
-export interface TaskScreenActors {
-  loadTasks(signal: AbortSignal): Promise<Task[]>;
-  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
-}
-
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
 
 interface TaskScreenContents {

@@ -12,17 +12,15 @@ export class InternalErrorMiddleware {
   }
 
   register(app: Express): void {
-    const respondWithInternalError = (
-      error: unknown,
-      _request: Request,
-      response: Response,
-      next: NextFunction
-    ): void => this.respondWithInternalError(error, response, next);
-
-    app.use(respondWithInternalError);
+    app.use(this.respondWithInternalError.bind(this));
   }
 
-  private respondWithInternalError(error: unknown, response: Response, next: NextFunction): void {
+  private respondWithInternalError(
+    error: unknown,
+    _request: Request,
+    response: Response,
+    next: NextFunction
+  ): void {
     this.loggerClient.error(error, 'Request failed');
 
     if (response.headersSent) {

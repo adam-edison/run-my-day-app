@@ -17,7 +17,11 @@ export function useSendingState(): SendingState {
     }
 
     changeSending(true);
-    await send().finally(() => changeSending(false));
+    try {
+      await send();
+    } finally {
+      changeSending(false);
+    }
   }
 
   return { isSending, sendOnce };

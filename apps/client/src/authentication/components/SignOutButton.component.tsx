@@ -12,7 +12,7 @@ export function SignOutButton() {
         title="Sign out"
         busyTitle="Signing out..."
         isBusy={signOut.isSending}
-        onPress={signOut.submitSignOut}
+        onPress={signOut.submit}
       />
     </>
   );

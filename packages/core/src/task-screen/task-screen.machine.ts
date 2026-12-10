@@ -4,7 +4,7 @@ import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task
 import {
   type CreateTaskResult,
   initialTaskScreenContents,
-  type TaskScreenActors,
+  type TaskApiInterface,
   type TaskScreenMachineTypes,
   type TaskScreenState,
   type TaskScreenStore,
@@ -79,43 +79,45 @@ const taskScreenMachine = setup({
   },
 });
 
-export function createTaskScreenStore(actors: TaskScreenActors): TaskScreenStore {
+export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStore {
   const machine = taskScreenMachine.provide({
     actors: {
-      loadTasks: fromPromise(({ signal }) => actors.loadTasks(signal)),
-      createTask: fromPromise(({ input, signal }) => actors.createTask(input, signal)),
+      loadTasks: fromPromise(({ signal }) => taskApi.listTasks(signal)),
+      createTask: fromPromise(({ input, signal }) => taskApi.createTask(input, signal)),
     },
   });
-  const listeners = new Set<() => void>();
   let actor = createActor(machine);
-  const initialSnapshot: TaskScreenState = { phase: 'loading', ...initialTaskScreenContents };
-  let snapshot = initialSnapshot;
+  let subscriberCount = 0;
+  let previous = actor.getSnapshot();
+  let snapshot: TaskScreenState = { phase: previous.value, ...previous.context };
 
   return {
     send(event) {
       actor.send(event);
     },
     getSnapshot() {
+      const current = actor.getSnapshot();
+      if (current !== previous) {
+        previous = current;
+        snapshot = { phase: current.value, ...current.context };
+      }
+
       return snapshot;
     },
     subscribe(listener) {
-      function notify(): void {
-        listener();
-      }
+      const subscription = actor.subscribe(listener);
+      subscriberCount += 1;
+      if (subscriberCount === 1) actor.start();
 
-      listeners.add(notify);
-      if (listeners.size === 1) {
-        actor.subscribe(({ value, context }) => {
-          snapshot = { phase: value, ...context };
-          listeners.forEach(notify => notify());
-        });
-        actor.start();
-      }
-      return () => {
-        if (listeners.delete(notify) && listeners.size === 0) {
+      let subscribed = true;
+      return function unsubscribe(): void {
+        if (!subscribed) return;
+        subscribed = false;
+        subscription.unsubscribe();
+        subscriberCount -= 1;
+        if (subscriberCount === 0) {
           actor.stop();
           actor = createActor(machine);
-          snapshot = initialSnapshot;
         }
       };
     },

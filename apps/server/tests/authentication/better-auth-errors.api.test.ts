@@ -25,7 +25,6 @@ describe('Better Auth errors', () => {
         status: response.status,
         errorMessages: errorLines.map(line => line.message),
       }).toEqual({ status: 500, errorMessages: ['Better Auth request failed'] });
-      await appContainer.dispose();
     });
   });
 });

@@ -1,21 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAKE_BACKUP } from '../_fakes/backup/backup-service.fake';
 import {
   DatabaseReadinessClientFake,
-  UNREACHABLE_DATABASE,
   UnreachableDatabaseReadinessClientFake,
 } from '../_fakes/database/database-readiness-client.fake';
 import {
   runDatabaseWait,
   toFailedUpdateLine,
+  toSavedBackupLine,
 } from '../_fixtures/database-maintenance/database-maintenance-service';
-
-const WAITING_LINE = { level: 'info', message: 'Waiting for the database', details: {} };
-const UPDATE_LINES = [
-  { level: 'info', message: 'Saved the backup', details: { backupName: FAKE_BACKUP.name } },
-  { level: 'info', message: 'Migrated the database', details: {} },
-];
 
 describe('DatabaseMaintenanceService', () => {
   describe('when the database is not ready at first', () => {
@@ -26,7 +19,11 @@ describe('DatabaseMaintenanceService', () => {
         waitedMilliseconds: 4000,
         backupAttemptCount: 1,
         readyFileWriteCount: 1,
-        logLines: [WAITING_LINE, ...UPDATE_LINES],
+        logLines: [
+          { level: 'info', message: 'Waiting for the database', details: {} },
+          toSavedBackupLine('2026-12-02T15-00-00.000Z'),
+          { level: 'info', message: 'Migrated the database', details: {} },
+        ],
       });
     });
   });
@@ -39,7 +36,10 @@ describe('DatabaseMaintenanceService', () => {
         waitedMilliseconds: 300_000,
         backupAttemptCount: 0,
         readyFileWriteCount: 0,
-        logLines: [WAITING_LINE, toFailedUpdateLine(UNREACHABLE_DATABASE)],
+        logLines: [
+          { level: 'info', message: 'Waiting for the database', details: {} },
+          toFailedUpdateLine(new Error('The database does not accept connections')),
+        ],
       });
     });
   });

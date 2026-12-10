@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import type { AppClients } from './app-clients.domain';
+import type { AppClients } from './app.domain';
 
 export const AppClientsContext = createContext<AppClients | null>(null);
 

@@ -3,8 +3,6 @@ import type { Href } from 'expo-router';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
-export const UNREACHABLE_MESSAGE = 'The server cannot be reached';
-
 export interface AuthenticationLayoutProps {
   title: string;
   children: ReactNode;
@@ -35,24 +33,11 @@ export type AuthenticationResult = { errorMessage: string | null } | { serverUnr
 
 export interface AuthenticationRequest {
   send: () => Promise<AuthenticationResult>;
-  unreachableMessage: string;
+  onSuccess: () => void;
+  unreachableMessage?: string;
 }
 
 export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
-
-export interface SessionCheckError {
-  status?: number;
-}
-
-export interface SessionValidityCheck {
-  data: unknown;
-  isPending: boolean;
-  error: SessionCheckError | null;
-}
-
-export interface SignedInState {
-  isSignedIn: boolean;
-}
 
 export interface SignInCredentials {
   email: string;
@@ -64,7 +49,7 @@ export interface NewAccount extends SignInCredentials {
 }
 
 export interface SessionReaderInterface {
-  getSnapshot(): SessionValidityCheck;
+  getSnapshot(): SessionState;
   subscribe(onChange: () => void): () => void;
 }
 
@@ -72,7 +57,7 @@ export interface AuthenticationClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-export interface AuthenticationClientInterface {
+export interface AuthenticationInterface {
   readonly session: SessionReaderInterface;
   signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationResult>;
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationResult>;

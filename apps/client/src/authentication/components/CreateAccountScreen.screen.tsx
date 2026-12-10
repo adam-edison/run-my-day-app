@@ -21,14 +21,14 @@ export function CreateAccountScreen() {
         value={form.password}
         autoComplete="new-password"
         onChangeText={form.setPassword}
-        onSubmit={form.submitSignUp}
+        onSubmit={form.submitForm}
       />
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton
         title="Create account"
         busyTitle="Creating your account..."
         isBusy={form.isSending}
-        onPress={form.submitSignUp}
+        onPress={form.submitForm}
       />
     </AuthenticationLayout>
   );
