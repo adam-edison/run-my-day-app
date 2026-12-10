@@ -1,0 +1,41 @@
+import type { TaskRejection } from '@run-my-day/core/task-screen';
+import { Text } from 'react-native';
+
+import { useTaskScreen } from '../hooks/use-task-screen.hook';
+import { AddTaskForm } from './AddTaskForm.component';
+import { TaskList } from './TaskList.component';
+
+const saveErrors: Record<TaskRejection, string> = {
+  invalidTitle: 'The server rejected this title. Edit it and try again.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to add this task.',
+  forbidden: 'You do not have permission to add tasks.',
+};
+
+export function TasksScreen() {
+  const { state, changeTitle, submitTask, refreshTasks } = useTaskScreen();
+
+  return (
+    <>
+      <Text role="heading" aria-level={2}>
+        Tasks
+      </Text>
+      <AddTaskForm
+        title={state.title}
+        titleError={state.titleError}
+        saveError={state.saveRejection === null ? null : saveErrors[state.saveRejection]}
+        canAddTask={state.phase === 'ready'}
+        isSaving={state.phase === 'saving'}
+        saveUnconfirmed={state.phase === 'saveUnconfirmed'}
+        onChangeTitle={changeTitle}
+        onSubmitTask={submitTask}
+        onRefreshTasks={refreshTasks}
+      />
+      <TaskList
+        tasks={state.tasks}
+        isLoading={state.phase === 'loading'}
+        loadFailed={state.phase === 'loadFailed'}
+        onRetry={refreshTasks}
+      />
+    </>
+  );
+}

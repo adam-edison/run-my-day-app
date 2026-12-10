@@ -5,15 +5,16 @@ import type { Task } from '@run-my-day/core/task';
 import type { NewTask, TaskRepositoryInterface } from '../../../src/task/task.domain';
 
 export class TaskRepositoryFake implements TaskRepositoryInterface {
-  private readonly tasks: Task[] = [];
+  private readonly tasksByUser = new Map<string, Task[]>();
 
-  async createTask({ title }: NewTask): Promise<Task> {
+  async createTask({ title, userId }: NewTask): Promise<Task> {
     const task = { id: randomUUID(), title, createdAt: new Date().toISOString() };
-    this.tasks.push(task);
-    return task;
+    const tasks = this.tasksByUser.get(userId) ?? [];
+    this.tasksByUser.set(userId, [...tasks, task]);
+    return { ...task };
   }
 
-  async findTasks(): Promise<Task[]> {
-    return this.tasks;
+  async findTasks(userId: string): Promise<Task[]> {
+    return (this.tasksByUser.get(userId) ?? []).map(task => ({ ...task }));
   }
 }

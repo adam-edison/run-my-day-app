@@ -1,15 +1,7 @@
-import type { HealthReport } from '@run-my-day/core/contract';
+import { api } from '../api/api.domain';
 
-import type { HealthReaderInterface } from './health.domain';
-
-export class HealthController implements HealthReaderInterface {
-  private readonly healthService: HealthReaderInterface;
-
-  constructor({ healthService }: { healthService: HealthReaderInterface }) {
-    this.healthService = healthService;
-  }
-
-  readHealth(): HealthReport {
-    return this.healthService.readHealth();
-  }
+export class HealthController {
+  readonly route = api.health.handler(({ context }) =>
+    context.scope.cradle.healthService.readHealth()
+  );
 }

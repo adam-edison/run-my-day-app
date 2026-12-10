@@ -20,6 +20,6 @@ export class TaskService implements TaskServiceInterface {
   }
 
   findTasks(): Promise<Task[]> {
-    return this.taskRepository.findTasks();
+    return this.taskRepository.findTasks(this.userId);
   }
 }

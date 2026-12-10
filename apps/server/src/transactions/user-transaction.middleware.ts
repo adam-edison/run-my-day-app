@@ -1,6 +1,6 @@
 import { asValue } from 'awilix';
 
-import { api } from '../api/api.router';
+import { api } from '../api/api.domain';
 import type { SignedInUserMiddleware } from '../authentication/signed-in-user.middleware';
 
 const runAsSignedInUser = api.middleware(async ({ context, next }) => {

@@ -6,7 +6,7 @@ import {
   SignedInAuthenticationClientFake,
 } from '../_fakes/authentication/authentication-client.fake';
 import { TEST_CONFIG } from '../_fixtures/server-config';
-import { createSignedInHealthTestApp } from '../_fixtures/test-app.container';
+import { createSignedInHealthTestApp } from '../_fixtures/authentication/authentication-app';
 
 describe('signed-in API calls', () => {
   describe('when a call without a session reaches a signed-in procedure', () => {

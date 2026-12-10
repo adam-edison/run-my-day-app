@@ -1,7 +1,7 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { createTaskRequestSchema, taskListSchema, taskSchema } from './task.domain';
+import { createTaskRequestSchema, taskListSchema, taskSchema } from '../task/task.domain';
 
 export const taskContract = {
   create: oc

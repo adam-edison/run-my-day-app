@@ -1,11 +1,11 @@
-import { ServerConnectionClient } from './api/server-connection.client';
-import { readServerOrigin } from './api/server-origin.config';
+import { ServerConnectionClient } from './server-connection/api/server-connection.client';
+import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app-clients.domain';
-import { AuthenticationClient } from './authentication/authentication.client';
-import { SignInReloadClient } from './authentication/reload-at-sign-in.client';
-import { RememberedSignInClient } from './authentication/remembered-sign-in.client';
-import { HealthApiClient } from './health/health-api.client';
-import { TaskApiClient } from './task/task-api.client';
+import { AuthenticationClient } from './authentication/api/authentication.client';
+import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
+import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { HealthApiClient } from './health/api/health-api.client';
+import { TaskApiClient } from './task/api/task-api.client';
 
 export function createAppClients(): AppClients {
   const serverOrigin = readServerOrigin();
@@ -14,7 +14,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
-    authentication: new AuthenticationClient(serverOrigin),
+    authentication: new AuthenticationClient({ serverOrigin }),
     rememberedSignIn: new RememberedSignInClient(),
     signInReload: new SignInReloadClient(),
   };

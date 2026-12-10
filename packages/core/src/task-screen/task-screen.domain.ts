@@ -1,8 +1,17 @@
-import type { CreateTaskRequest, Task } from '../contract/task.domain';
+import type { CreateTaskRequest, Task } from '../task/task.domain';
+
+export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
+
+export type CreateTaskResult = { task: Task } | { rejection: TaskRejection };
 
 export interface TaskApiInterface {
-  listTasks: (signal: AbortSignal) => Promise<Task[]>;
-  createTask: (request: CreateTaskRequest, signal: AbortSignal) => Promise<Task>;
+  listTasks(signal: AbortSignal): Promise<Task[]>;
+  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
+}
+
+export interface TaskScreenActors {
+  loadTasks(signal: AbortSignal): Promise<Task[]>;
+  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
 }
 
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
@@ -11,6 +20,7 @@ interface TaskScreenContents {
   tasks: Task[];
   title: string;
   titleError: string | null;
+  saveRejection: TaskRejection | null;
 }
 
 export interface TaskScreenState extends TaskScreenContents {
@@ -20,29 +30,20 @@ export interface TaskScreenState extends TaskScreenContents {
 type TaskScreenEvent =
   { type: 'titleChanged'; title: string } | { type: 'submitted' } | { type: 'refreshed' };
 
-export interface TaskScreenActor {
-  send: (event: TaskScreenEvent) => void;
-  stop: () => void;
-}
-
-export interface TaskScreenActorInput {
-  taskApi: TaskApiInterface;
-  onChange: (state: TaskScreenState) => void;
+export interface TaskScreenStore {
+  send(event: TaskScreenEvent): void;
+  getSnapshot(): TaskScreenState;
+  subscribe(listener: () => void): () => void;
 }
 
 export interface TaskScreenMachineTypes {
-  context: TaskScreenContents & { taskApi: TaskApiInterface };
-  input: TaskApiInterface;
-  events: TaskScreenEvent;
-}
-
-export interface SaveTaskInput {
-  taskApi: TaskApiInterface;
-  request: CreateTaskRequest;
+  context: TaskScreenContents;
+  events: TaskScreenEvent | { type: 'titleValidated'; request: CreateTaskRequest };
 }
 
 export const initialTaskScreenContents: TaskScreenContents = {
   tasks: [],
   title: '',
   titleError: null,
+  saveRejection: null,
 };

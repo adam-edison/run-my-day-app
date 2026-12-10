@@ -6,7 +6,7 @@ import { createTestApp } from '../_fixtures/test-app.container';
 
 describe('task API', () => {
   it('lists a task created through RPC', async () => {
-    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11');
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
     expect(create.status).toBe(200);
@@ -22,7 +22,7 @@ describe('task API', () => {
   });
 
   it('refuses an empty title and leaves the list empty', async () => {
-    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11');
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: '' } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
     expect(create.status).toBe(400);
@@ -36,10 +36,15 @@ describe('task API', () => {
     expect([create.status, list.status]).toEqual([401, 401]);
   });
 
-  it('refuses task requests without the CSRF header', async () => {
-    const client = request.agent(createTestApp());
+  it('refuses signed-in task requests without the CSRF header and leaves the list empty', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
-    expect([create.status, list.status]).toEqual([403, 403]);
+    const confirmed = await client
+      .post('/rpc/tasks/list')
+      .set('X-CSRF-Token', 'orpc')
+      .send({ json: {} });
+    expect([create.status, list.status, confirmed.status]).toEqual([403, 403, 200]);
+    expect(confirmed.body.json).toEqual([]);
   });
 });

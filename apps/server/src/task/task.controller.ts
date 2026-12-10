@@ -1,19 +1,15 @@
-import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
+import type { TaskControllerInput } from './task.domain';
 
-import type { TaskControllerInput, TaskServiceInterface } from './task.domain';
+export class TaskController {
+  readonly routes;
 
-export class TaskController implements TaskServiceInterface {
-  private readonly taskService: TaskServiceInterface;
-
-  constructor({ taskService }: TaskControllerInput) {
-    this.taskService = taskService;
-  }
-
-  createTask(request: CreateTaskRequest): Promise<Task> {
-    return this.taskService.createTask(request);
-  }
-
-  findTasks(): Promise<Task[]> {
-    return this.taskService.findTasks();
+  constructor({ userTransactionMiddleware }: TaskControllerInput) {
+    const { tasks } = userTransactionMiddleware.signedInApi;
+    this.routes = {
+      create: tasks.create.handler(({ context, input }) =>
+        context.scope.cradle.taskService.createTask(input)
+      ),
+      list: tasks.list.handler(({ context }) => context.scope.cradle.taskService.findTasks()),
+    };
   }
 }

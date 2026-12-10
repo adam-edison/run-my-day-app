@@ -37,7 +37,7 @@ export interface AuthenticationResult {
 }
 
 export interface AuthenticationRequest {
-  send: (signal: AbortSignal) => Promise<AuthenticationResult>;
+  send: () => Promise<AuthenticationResult>;
   unreachableMessage: string;
 }
 
@@ -71,11 +71,15 @@ export interface SessionReaderInterface {
   subscribe(onChange: () => void): () => void;
 }
 
+export interface AuthenticationClientInput {
+  serverOrigin: string;
+}
+
 export interface AuthenticationClientInterface {
   readonly session: SessionReaderInterface;
-  signIn(credentials: SignInCredentials, signal: AbortSignal): Promise<AuthenticationResult>;
-  signUp(account: NewAccount, signal: AbortSignal): Promise<AuthenticationResult>;
-  signOut(signal: AbortSignal): Promise<AuthenticationResult>;
+  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationResult>;
+  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationResult>;
+  signOut(signal?: AbortSignal): Promise<AuthenticationResult>;
 }
 
 export interface RememberedSignInInterface {
@@ -85,5 +89,5 @@ export interface RememberedSignInInterface {
 }
 
 export interface SignInReloadInterface {
-  reloadAtSignIn(): void;
+  reloadSignIn(): void;
 }

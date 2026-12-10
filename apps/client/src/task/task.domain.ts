@@ -1,18 +1,25 @@
-import type { TaskScreenState } from '@run-my-day/core/task-screen';
+import type { Task } from '@run-my-day/core/task';
 
-import type { ServerConnectionInterface } from '../api/api.domain';
+import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
 export interface TaskListProps {
-  state: TaskScreenState;
+  tasks: Task[];
+  isLoading: boolean;
+  loadFailed: boolean;
   onRetry: () => void;
 }
 
 export interface AddTaskFormProps {
-  state: TaskScreenState;
+  title: string;
+  titleError: string | null;
+  saveError: string | null;
+  canAddTask: boolean;
+  isSaving: boolean;
+  saveUnconfirmed: boolean;
   onChangeTitle: (title: string) => void;
   onSubmitTask: () => void;
   onRefreshTasks: () => void;

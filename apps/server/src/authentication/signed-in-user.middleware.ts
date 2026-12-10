@@ -3,7 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { ORPCError } from '@orpc/server';
 import { asValue } from 'awilix';
 
-import { api } from '../api/api.router';
+import { api } from '../api/api.domain';
 import type { AuthenticationClientInterface, SignedInUser } from './authentication.domain';
 import { assertUnauthorizedError } from './authentication.error';
 

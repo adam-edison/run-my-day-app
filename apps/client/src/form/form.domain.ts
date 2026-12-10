@@ -4,10 +4,12 @@ export type RequiredFields = Record<string, string>;
 
 export interface FormErrorMessageProps {
   message: string | null;
+  nativeID?: string;
 }
 
 export interface FormFieldProps extends TextInputProps {
   label: string;
+  errorMessage?: string | null;
 }
 
 export interface SubmitButtonProps {

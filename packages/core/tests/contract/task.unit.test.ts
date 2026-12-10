@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  createTaskRequestSchema,
-  taskSchema,
-  taskTitleSchema,
-} from '../../src/contract/task.domain';
+import { createTaskRequestSchema, taskSchema, taskTitleSchema } from '../../src/task/task.domain';
 
 describe('task definition', () => {
   it('trims spaces around a task title', () => {
@@ -41,6 +37,15 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
     };
     expect(taskSchema.parse(task)).toEqual(task);
+  });
+
+  it('rejects a response with a title that has surrounding whitespace', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist\u00A0',
+      createdAt: '2026-12-10T10:00:00.000Z',
+    };
+    expect(taskSchema.safeParse(task).success).toBe(false);
   });
 
   it('refuses a task with an invalid creation time', () => {

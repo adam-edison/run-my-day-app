@@ -80,8 +80,8 @@ interface AppServices {
   requestId: string;
   signedInUser: SignedInUser;
   databaseTransaction: DatabaseTransaction;
-  healthController: HealthReaderInterface;
-  taskController: TaskServiceInterface;
+  healthController: HealthController;
+  taskController: TaskController;
   taskService: TaskServiceInterface;
   taskRepository: TaskRepositoryInterface;
 }
@@ -130,6 +130,8 @@ function addServices(container: AppContainer): void {
     backupStatusRepository: asClass(BackupStatusRepository).singleton(),
     backupMonitorService: asClass(BackupMonitorService).singleton(),
     healthService: asClass(HealthService).singleton(),
+    healthController: asClass(HealthController).singleton(),
+    taskController: asClass(TaskController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
   });
@@ -137,8 +139,6 @@ function addServices(container: AppContainer): void {
 
 function addRequestServices(container: AppContainer): void {
   container.register({
-    healthController: asClass(HealthController).scoped(),
-    taskController: asClass(TaskController).scoped(),
     taskService: asClass(TaskService).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
   });

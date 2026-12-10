@@ -11,7 +11,7 @@ export class SignedInHealthApiRouter {
   }) {
     this.router = {
       health: userTransactionMiddleware.signedInApi.health.handler(({ context }) =>
-        context.scope.cradle.healthController.readHealth()
+        context.scope.cradle.healthService.readHealth()
       ),
     };
   }

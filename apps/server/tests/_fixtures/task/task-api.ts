@@ -12,5 +12,5 @@ export function openTaskApi(userId: string) {
     taskRepository: asValue(new TaskRepositoryFake()),
   });
   const app = appContainer.cradle.appRouter.createApp();
-  return request.agent(app).set('X-CSRF-Token', 'orpc');
+  return request.agent(app);
 }

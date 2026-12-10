@@ -32,7 +32,7 @@ export function createAppClientsFake() {
     save: jest.fn(),
     remove: jest.fn(),
   };
-  const signInReload: jest.Mocked<SignInReloadInterface> = { reloadAtSignIn: jest.fn() };
+  const signInReload: jest.Mocked<SignInReloadInterface> = { reloadSignIn: jest.fn() };
 
   return {
     taskApi,

@@ -2,6 +2,7 @@ import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
 
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
   userId: string;
@@ -9,7 +10,7 @@ export interface NewTask extends CreateTaskRequest {
 
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
-  findTasks(): Promise<Task[]>;
+  findTasks(userId: string): Promise<Task[]>;
 }
 
 export interface TaskServiceInterface {
@@ -27,5 +28,5 @@ export interface TaskServiceInput {
 }
 
 export interface TaskControllerInput {
-  taskService: TaskServiceInterface;
+  userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
 }

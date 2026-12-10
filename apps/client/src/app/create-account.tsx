@@ -1,3 +1,3 @@
-import { CreateAccountScreen } from '../authentication/CreateAccountScreen.screen';
+import { CreateAccountScreen } from '../authentication/components/CreateAccountScreen.screen';
 
 export default CreateAccountScreen;

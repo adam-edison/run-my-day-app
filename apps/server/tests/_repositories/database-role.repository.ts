@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, not } from 'drizzle-orm';
+import { and, asc, eq, inArray, not, sql } from 'drizzle-orm';
 
 import type {
   Database,
@@ -45,6 +45,16 @@ export class DatabaseRoleRepository {
       .from(pgClass)
       .innerJoin(pgRoles, roleJoin)
       .where(conditions);
+  }
+
+  async findTableGrants(role: string, table: string) {
+    const result = await this.database.execute<{ privilege: string }>(sql`
+      SELECT privilege_type AS privilege
+      FROM information_schema.table_privileges
+      WHERE grantee = ${role} AND table_schema = 'public' AND table_name = ${table}
+      ORDER BY privilege_type
+    `);
+    return result.rows;
   }
 
   findRoleBypassFlag(roleName: string): Promise<RoleBypassFlag[]> {

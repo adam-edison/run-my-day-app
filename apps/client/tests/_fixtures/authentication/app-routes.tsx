@@ -2,10 +2,11 @@ import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
+import { AuthenticationSendingProvider } from '../../../src/authentication/components/AuthenticationSendingProvider.component';
 import type { AppClients } from '../../../src/app-clients.domain';
-import { ProtectedStack } from '../../../src/authentication/ProtectedStack.component';
-import { CreateAccountScreen } from '../../../src/authentication/CreateAccountScreen.screen';
-import { SignInScreen } from '../../../src/authentication/SignInScreen.screen';
+import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
+import { CreateAccountScreen } from '../../../src/authentication/components/CreateAccountScreen.screen';
+import { SignInScreen } from '../../../src/authentication/components/SignInScreen.screen';
 import { createAppClientsWrapper } from '../app-clients-provider';
 
 export async function openAuthenticationForm(
@@ -17,7 +18,9 @@ export async function openAuthenticationForm(
     {
       _layout: () => (
         <Wrapper>
-          <Slot />
+          <AuthenticationSendingProvider>
+            <Slot />
+          </AuthenticationSendingProvider>
         </Wrapper>
       ),
       index: Home,

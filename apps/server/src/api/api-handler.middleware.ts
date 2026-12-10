@@ -8,7 +8,8 @@ import type { Express, NextFunction, Request, Response } from 'express';
 
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import { REST_PATH, RPC_PATH } from './api.domain';
-import type { ApiContext, ApiRouter } from './api.router';
+import type { ApiContext } from './api.domain';
+import type { ApiRouter } from './api.router';
 
 const FIRST_SERVER_ERROR_STATUS = 500;
 

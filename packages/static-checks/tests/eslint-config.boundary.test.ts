@@ -81,7 +81,7 @@ describe('repository ESLint config', () => {
     'lints the client config file %s',
     async filename => {
       const eslint = new ESLint({ cwd: repositoryRoot });
-      const clientConfig = join(repositoryRoot, 'apps/client/src/api', filename);
+      const clientConfig = join(repositoryRoot, 'apps/client/src/server-connection', filename);
       expect(await eslint.isPathIgnored(clientConfig)).toBe(false);
     }
   );

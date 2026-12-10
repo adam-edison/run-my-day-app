@@ -7,8 +7,8 @@
   "type": "module",
   "exports": {
     "./contract": "./src/contract/contract.ts",
-    "./task": "./src/contract/task.domain.ts",
-    "./task-screen": "./src/task-screen/task-screen.machine.ts"
+    "./task": "./src/task/task.domain.ts",
+    "./task-screen": "./src/task-screen/task-screen.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

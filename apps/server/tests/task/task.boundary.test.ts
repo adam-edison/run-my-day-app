@@ -1,15 +1,19 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 
+import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
 import {
-  createDatabaseApp,
-  readSessionCookie,
-  sendSignUp,
-} from '../_fixtures/authentication/authentication-app';
+  createAppDatabaseClient,
+  createOwnerDatabaseClient,
+} from '../_fixtures/database/test-database';
+import { createTestUser } from '../_fixtures/database/test-users';
+import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+import { TaskRepository } from '../../src/task/task.repository';
 
 describe('tasks with PostgreSQL', () => {
   it('reads back saved tasks oldest first', async () => {
-    const app = createDatabaseApp();
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.60' } });
     const client = request
       .agent(app)
@@ -26,7 +30,7 @@ describe('tasks with PostgreSQL', () => {
   });
 
   it('shows each user only their own tasks', async () => {
-    const app = createDatabaseApp();
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const firstUser = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.61' } });
     const secondUser = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.62' } });
     const alice = request
@@ -45,5 +49,50 @@ describe('tasks with PostgreSQL', () => {
     ]);
     expect(aliceList.body).toEqual([{ ...first.body, title: 'Buy groceries' }]);
     expect(bobList.body).toEqual([{ ...second.body, title: 'Prep slides' }]);
+  });
+
+  it('rejects a task insert for another user', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+    await expect(
+      database.runAsUser({
+        userId,
+        run: transaction =>
+          new TaskRepository({ databaseTransaction: transaction }).createTask({
+            userId: otherUserId,
+            title: 'Pay rent',
+          }),
+      })
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
+  });
+
+  it('rejects empty, whitespace-only, and untrimmed stored titles', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    for (const title of ['', ' \t\n', '\u00A0\uFEFF', ' Pay rent']) {
+      await expect(
+        database.runAsUser({
+          userId,
+          run: transaction =>
+            new TaskRepository({ databaseTransaction: transaction }).createTask({ userId, title }),
+        })
+      ).rejects.toMatchObject({
+        cause: { code: '23514', constraint: 'task_title_is_trimmed_and_nonblank' },
+      });
+    }
+  });
+
+  it('grants select, insert, update, and delete on tasks to the app role', async () => {
+    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
+    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
+
+    expect(await roles.findTableGrants(appRole, 'task')).toEqual([
+      { privilege: 'DELETE' },
+      { privilege: 'INSERT' },
+      { privilege: 'SELECT' },
+      { privilege: 'UPDATE' },
+    ]);
   });
 });

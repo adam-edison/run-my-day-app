@@ -1,6 +1,5 @@
-import { randomUUID } from 'node:crypto';
-
-import { taskListSchema, taskSchema, type Task } from '@run-my-day/core/task';
+import { taskSchema, type Task } from '@run-my-day/core/task';
+import { eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { NewTask, TaskRepositoryInput, TaskRepositoryInterface } from './task.domain';
@@ -16,24 +15,30 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async createTask({ title, userId }: NewTask): Promise<Task> {
-    const insertedTasks = await this.transaction
+    const [row] = await this.transaction
       .insert(task)
-      .values({ id: randomUUID(), title, userId })
+      .values({ title, userId })
       .returning(taskColumns);
-    const [insertedTask] = insertedTasks;
-    if (insertedTask === undefined) {
+    if (row === undefined) {
       throw new Error('PostgreSQL returned no task after inserting it');
     }
-    return taskSchema.parse({ ...insertedTask, createdAt: insertedTask.createdAt.toISOString() });
+    return toTask(row);
   }
 
-  async findTasks(): Promise<Task[]> {
-    const savedTasks = await this.transaction
+  async findTasks(userId: string): Promise<Task[]> {
+    const rows = await this.transaction
       .select(taskColumns)
       .from(task)
+      .where(eq(task.userId, userId))
       .orderBy(task.createdAt, task.id);
-    return taskListSchema.parse(
-      savedTasks.map(savedTask => ({ ...savedTask, createdAt: savedTask.createdAt.toISOString() }))
-    );
+    return rows.map(toTask);
   }
+}
+
+function toTask({
+  id,
+  title,
+  createdAt,
+}: Pick<typeof task.$inferSelect, keyof typeof taskColumns>): Task {
+  return taskSchema.parse({ id, title, createdAt: createdAt.toISOString() });
 }
