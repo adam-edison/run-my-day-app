@@ -71,9 +71,7 @@ const requireTypesInDomainFile: Rule.RuleModule = {
 export default requireTypesInDomainFile;
 
 function isExemptFile(filename: string): boolean {
-  const isAllowedFile = allowedFileSuffixes.some(suffix => filename.endsWith(suffix));
-  const isTestFixture = /(?:^|[\\/])(?:tests|e2e)[\\/]_fixtures[\\/]/.test(filename);
-  return isAllowedFile || isTestFixture;
+  return allowedFileSuffixes.some(suffix => filename.endsWith(suffix));
 }
 
 function addSchemaType({ context, node, allowedDeclarations }: TypeAllowance): void {

@@ -52,6 +52,11 @@ export default defineConfig(
       'local/require-assert-function-name': 'error',
       'local/require-boolean-function-name': 'error',
       'local/require-literal-log-message': 'error',
+    },
+  },
+  {
+    files: ['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx}'],
+    rules: {
       'local/require-types-in-domain-file': 'error',
     },
   },

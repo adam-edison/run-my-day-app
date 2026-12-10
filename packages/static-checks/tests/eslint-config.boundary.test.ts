@@ -33,6 +33,26 @@ describe('repository ESLint config', () => {
     });
   });
 
+  describe('when application code declares an interface outside a domain file', () => {
+    it('reports require-types-in-domain-file', async () => {
+      const code = 'export interface Setup { name: string }\n';
+      const ruleIds = await listRepositoryRuleIds(
+        code,
+        'packages/static-checks/src/layer-files.ts'
+      );
+      expect(ruleIds).toContain('local/require-types-in-domain-file');
+    });
+  });
+
+  describe('when a test fixture declares an interface', () => {
+    it('accepts the interface', async () => {
+      const code = 'export interface Setup { name: string }\n';
+      const fixturePath = 'packages/static-checks/tests/_fixtures/lint-sample.ts';
+      const ruleIds = await listRepositoryRuleIds(code, fixturePath);
+      expect(ruleIds).not.toContain('local/require-types-in-domain-file');
+    });
+  });
+
   describe('when git ignores a folder', () => {
     it('skips the folder', async () => {
       const eslint = new ESLint({ cwd: repositoryRoot });
