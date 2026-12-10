@@ -1,0 +1,36 @@
+# Values that are not secret. The secret value check skips a Doppler value that equals a line here.
+# Matching ignores letter case. Never add a password, a key, or a token.
+
+# Doppler project and config names
+run-my-day
+dev
+stg
+prd
+
+# Local addresses
+localhost
+http://localhost:3000
+http://localhost:3100
+
+# Service and server visibility choices
+all
+private
+public
+
+# Database names and database role user names that the repository publishes
+run_my_day
+run_my_day_owner
+run_my_day_app
+run_my_day_auth
+run_my_day_dev
+run_my_day_dev_owner
+run_my_day_dev_app
+run_my_day_dev_auth
+
+# Log format and log level
+json
+pretty
+debug
+info
+warn
+error

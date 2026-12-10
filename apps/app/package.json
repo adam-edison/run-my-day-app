@@ -1,0 +1,8 @@
+{
+  "name": "@run-my-day/app",
+  "version": "0.0.0",
+  "description": "Run My Day app for web, Android, and iOS",
+  "private": true,
+  "license": "MIT",
+  "type": "module"
+}
