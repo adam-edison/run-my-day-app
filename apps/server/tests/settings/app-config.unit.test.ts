@@ -111,17 +111,18 @@ describe('app config', () => {
   });
 
   describe('with the owner settings', () => {
-    it('builds the migration address for the owner role with the auth role setting', () => {
+    it('builds the migration address for the owner role with the app and auth role settings', () => {
       const migrationUrl = toMigrationUrl({
         DATABASE_HOST: 'localhost',
         DATABASE_PORT: 5512,
         DATABASE_NAME: 'run_my_day',
         DATABASE_OWNER_USER: 'run_my_day_owner',
         DATABASE_OWNER_PASSWORD: 'owner-password',
+        DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_AUTH_USER: 'run_my_day_auth',
       });
       expect(migrationUrl).toBe(
-        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day?options=-c+migration.auth_role%3Drun_my_day_auth'
+        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day?options=-c+migration.app_role%3Drun_my_day_app+-c+migration.auth_role%3Drun_my_day_auth'
       );
     });
   });

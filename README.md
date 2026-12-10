@@ -2,7 +2,11 @@
 
 Run My Day is an audio-guided assistant that runs your whole day from your calendar. It guides each move from task to task and from appointment to appointment, at the level of detail you choose. [docs/product-vision.md](docs/product-vision.md) describes the product.
 
-## Set up
+## Run it on your computer
+
+The [self-hosting guide](docs/self-hosting.md) explains how to install, update, back up, and restore Run My Day with Docker Compose.
+
+## Set up for development
 
 1. Install Node.js 24 and Docker.
 2. Install the Doppler command-line tool. Doppler stores the development settings:
@@ -60,3 +64,5 @@ Install Chromium once, then run the browser tests against the exported web app a
 npm run test:e2e:install
 npm run test:e2e
 ```
+
+Run the Docker Compose install, upgrade, and restore tests with `npm run test:self-hosting`.

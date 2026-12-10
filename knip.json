@@ -6,7 +6,7 @@
       "entry": ["tools/**/run-*.ts"]
     },
     "apps/server": {
-      "entry": ["drizzle.config.ts"],
+      "entry": ["drizzle.config.ts", "bin/*.script.ts"],
       "drizzle": { "config": [] }
     },
     "packages/static-checks": {

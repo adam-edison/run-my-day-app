@@ -13,7 +13,7 @@ import {
 } from './logging.domain';
 
 interface LoggerClientInput {
-  config: AppConfig;
+  config: Pick<AppConfig, 'log'>;
   logDestination: LogDestination;
 }
 

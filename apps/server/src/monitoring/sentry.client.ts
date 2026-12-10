@@ -11,7 +11,7 @@ import {
 export class SentryClient {
   private readonly sentry: SentryConfig;
 
-  constructor({ config }: { config: AppConfig }) {
+  constructor({ config }: { config: Pick<AppConfig, 'sentry'> }) {
     this.sentry = config.sentry;
   }
 

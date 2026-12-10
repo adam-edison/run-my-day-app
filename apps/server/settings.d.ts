@@ -19,11 +19,17 @@ export type CoercedEnvSchema = {
   WORKTREE: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   
   /**
+   * **RUN_MY_DAY_SERVICE**  
+   * Program that reads the settings. Development can share one set of settings with all.  
+   */
+  RUN_MY_DAY_SERVICE: "all" | "server" | "database-maintenance" | "restore";
+  
+  /**
    * **PORT**  
    * Port that the server listens on, such as 3200 for the server of worktree 2.  
    * Do not use port 5000 or 7000, because macOS AirPlay Receiver listens on both ports.  
    */
-  PORT: number;
+  PORT?: number;
   
   /**
    * **COMPOSE_PROJECT_NAME**  
@@ -52,62 +58,74 @@ export type CoercedEnvSchema = {
   
   /**
    * **DATABASE_OWNER_USER**  
-   * Postgres role that owns every table. The migrations sign in as this role.  
+   * Postgres role that owns every table. Maintenance, restore, and development migrations sign in as this role.  
    * Use a different user name in each environment, such as run_my_day_dev_owner in dev and run_my_day_owner in prd.  
    */
-  DATABASE_OWNER_USER: string;
+  DATABASE_OWNER_USER?: string;
   
   /**
    * **DATABASE_OWNER_PASSWORD** 🔐 _sensitive_  
    * Password of the owner role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
    */
-  DATABASE_OWNER_PASSWORD: string;
+  DATABASE_OWNER_PASSWORD?: string;
   
   /**
    * **DATABASE_APP_USER**  
    * Postgres role that the server signs in as. The role owns no table and has no BYPASSRLS attribute.  
    * Use a different user name in each environment, such as run_my_day_dev_app in dev and run_my_day_app in prd.  
    */
-  DATABASE_APP_USER: string;
+  DATABASE_APP_USER?: string;
   
   /**
    * **DATABASE_APP_PASSWORD** 🔐 _sensitive_  
    * Password of the app role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
    */
-  DATABASE_APP_PASSWORD: string;
+  DATABASE_APP_PASSWORD?: string;
   
   /**
    * **DATABASE_AUTH_USER**  
    * Postgres role that Better Auth signs in as. The role has BYPASSRLS, and it is meant only for Better Auth's tables.  
    * Use a different user name in each environment, such as run_my_day_dev_auth in dev and run_my_day_auth in prd.  
    */
-  DATABASE_AUTH_USER: string;
+  DATABASE_AUTH_USER?: string;
   
   /**
    * **DATABASE_AUTH_PASSWORD** 🔐 _sensitive_  
    * Password of the auth role. Create a password with openssl rand -hex 32. Use a different password in each environment.  
    */
-  DATABASE_AUTH_PASSWORD: string;
+  DATABASE_AUTH_PASSWORD?: string;
   
   /**
    * **BETTER_AUTH_SECRET** 🔐 _sensitive_  
    * Secret that signs the session cookies, with at least 32 characters.  
    * Create a secret with openssl rand -base64 32. Use a different secret in each environment.  
    */
-  BETTER_AUTH_SECRET: string;
+  BETTER_AUTH_SECRET?: string;
   
   /**
    * **BETTER_AUTH_URL**  
    * Address where users reach the server, such as http://localhost:3200 for worktree 2 in dev.  
    * Better Auth trusts only requests from this origin.  
    */
-  BETTER_AUTH_URL: string;
+  BETTER_AUTH_URL?: string;
   
   /**
    * **AUTHENTICATION_SIGN_UPS_PER_HOUR**  
    * Sign-ups that the server accepts from one client address before that address must wait an hour with no sign-up, such as 1000 in dev for device tests and 10 in prd.  
    */
-  AUTHENTICATION_SIGN_UPS_PER_HOUR: number;
+  AUTHENTICATION_SIGN_UPS_PER_HOUR?: number;
+  
+  /**
+   * **BACKUP_DIRECTORY**  
+   * Folder that holds the encrypted backups.  
+   */
+  BACKUP_DIRECTORY?: string;
+  
+  /**
+   * **BACKUP_PUBLIC_KEY**  
+   * Public age key that encrypts each backup.  
+   */
+  BACKUP_PUBLIC_KEY?: string;
   
   /**
    * **LOG_FORMAT**  
@@ -117,13 +135,13 @@ export type CoercedEnvSchema = {
   
   /**
    * **LOG_LEVEL**  
-   * Lowest log level that the server writes.  
+   * Lowest log level that each program writes.  
    */
   LOG_LEVEL: "error" | "warn" | "info" | "debug";
   
   /**
    * **SENTRY_DSN** 🔐 _sensitive_  
-   * Sentry DSN for the errors of the server. Without a value, the server does not send errors to Sentry.  
+   * Sentry DSN for server and database maintenance errors. Leave it empty to keep errors in the logs.  
    */
   SENTRY_DSN?: string;
   
@@ -135,11 +153,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_81ec036a = CoercedEnvSchema;
+type _CoercedEnvSchema_dd592060 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_81ec036a> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_81ec036a, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_dd592060> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_dd592060, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -149,4 +167,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_81ec036a = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_dd592060 = EnvSchemaAsStrings;

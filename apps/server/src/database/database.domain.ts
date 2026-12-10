@@ -1,11 +1,25 @@
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { Pool } from 'pg';
 
+const MIGRATION_APP_ROLE_SETTING = 'migration.app_role';
 const MIGRATION_AUTH_ROLE_SETTING = 'migration.auth_role';
 
 export type Database = NodePgDatabase & { $client: Pool };
 
 export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+export interface MigrationRoles {
+  appUser: string;
+  authUser: string;
+}
+
+export interface DatabaseMigrationClientInterface {
+  migrate(): Promise<void>;
+}
+
+export interface DatabaseReadinessClientInterface {
+  checkAcceptingConnections(): void;
+}
 
 export interface OpenDatabaseInput {
   url: string;
@@ -52,11 +66,29 @@ export function createDatabaseUrl(connection: DatabaseConnection): string {
 
 export function createMigrationDatabaseUrl(
   connection: DatabaseConnection,
-  authUser: string
+  { appUser, authUser }: MigrationRoles
 ): string {
   const url = toDatabaseUrl(connection);
-  url.searchParams.set('options', `-c ${MIGRATION_AUTH_ROLE_SETTING}=${authUser}`);
+  const appOption = toRoleOption(MIGRATION_APP_ROLE_SETTING, appUser);
+  const authOption = toRoleOption(MIGRATION_AUTH_ROLE_SETTING, authUser);
+  url.searchParams.set('options', `${appOption} ${authOption}`);
   return url.toString();
+}
+
+export function toPostgresEnv(connection: DatabaseConnection): Record<string, string> {
+  return {
+    PGHOST: connection.host,
+    PGPORT: String(connection.port),
+    PGDATABASE: connection.name,
+    PGUSER: connection.user,
+    PGPASSWORD: connection.password,
+    PGCONNECT_TIMEOUT: '5',
+  };
+}
+
+function toRoleOption(setting: string, user: string): string {
+  const escaped = user.replace(/[\\\s]/g, '\\$&');
+  return `-c ${setting}=${escaped}`;
 }
 
 function toDatabaseUrl(connection: DatabaseConnection): URL {
