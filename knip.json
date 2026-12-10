@@ -5,6 +5,10 @@
     ".": {
       "entry": ["tools/**/run-*.ts"]
     },
+    "apps/server": {
+      "entry": ["drizzle.config.ts"],
+      "drizzle": { "config": [] }
+    },
     "packages/static-checks": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"],
       "ignoreFiles": ["tests/_fixtures/layer-boundaries/**", "tests/_fixtures/lint-sample.ts"]

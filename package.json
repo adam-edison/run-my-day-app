@@ -33,6 +33,12 @@
     "secret-values:check:staged": "tsx tools/secret-values/run-secret-value-check.ts",
     "workflows:check": "docker run --rm --volume ./:/repo:ro --workdir /repo rhysd/actionlint:1.7.12 && docker run --rm --volume ./:/repo:ro --workdir /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github/workflows",
     "settings:check": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock load",
+    "db:compose": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- docker compose --file compose.dev.yaml",
+    "db:start": "npm run db:compose -- up --detach --wait",
+    "db:stop": "npm run db:compose -- stop",
+    "db:reset": "npm run db:compose -- down --volumes && npm run db:start",
+    "db:generate": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run db:generate --workspace @run-my-day/server --",
+    "db:migrate": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run db:migrate --workspace @run-my-day/server",
     "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run start --workspace @run-my-day/server",
     "test:unit": "vitest run --project unit",
     "test:api": "vitest run --project api",
@@ -56,6 +62,8 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true
   }
 }

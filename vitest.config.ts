@@ -36,6 +36,7 @@ export default defineConfig({
           environment: 'node',
           include: ['**/*.boundary.test.ts'],
           exclude: EXCLUDED_PATHS,
+          globalSetup: ['apps/server/tests/_fixtures/database/postgres-global-setup.ts'],
           testTimeout: 5000,
         },
       },

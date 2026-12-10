@@ -4,6 +4,12 @@
   "minTokens": 50,
   "minLines": 5,
   "reporters": ["console"],
-  "ignore": ["**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.test.tsx"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/drizzle/meta/**",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ],
   "ignorePattern": ["(?m)^(\\s*>.*|### \\[.*|Retrieved .*)$"]
 }

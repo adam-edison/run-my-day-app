@@ -7,7 +7,7 @@ export interface ApiContext {
   scope: RequestScope;
 }
 
-const api = implement(contract).$context<ApiContext>();
+export const api = implement(contract).$context<ApiContext>();
 
 export class ApiRouter {
   readonly router = api.router({

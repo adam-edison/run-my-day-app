@@ -1,18 +1,32 @@
 import { describe, expect, it } from 'vitest';
 
 import rootPackage from '../../../../package.json' with { type: 'json' };
-import { toAppConfig } from '../../src/app.config';
+import { toAppConfig, toMigrationUrl } from '../../src/app.config';
 
 describe('app config', () => {
   describe('with the server settings', () => {
     it('builds the server config', () => {
-      const config = toAppConfig({ PORT: 3100, LOG_FORMAT: 'json', LOG_LEVEL: 'info' });
+      const config = toAppConfig({
+        PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
+        LOG_FORMAT: 'json',
+        LOG_LEVEL: 'info',
+      });
       expect(config).toEqual({
         version: rootPackage.version,
         port: 3100,
         log: { level: 'info', format: 'json' },
         sentry: { dsn: undefined, release: `run-my-day@${rootPackage.version}` },
         rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 120 },
+        database: {
+          appUser: 'run_my_day_app',
+          appUrl: 'postgres://run_my_day_app:app-password@localhost:5512/run_my_day',
+          timeoutMilliseconds: 30_000,
+        },
       });
     });
   });
@@ -21,6 +35,11 @@ describe('app config', () => {
     it('sends the errors to that DSN', () => {
       const config = toAppConfig({
         PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
         SENTRY_DSN: 'https://key@sentry.example.com/1',
@@ -33,11 +52,49 @@ describe('app config', () => {
     it('treats the DSN as not set', () => {
       const config = toAppConfig({
         PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
         SENTRY_DSN: '',
       });
       expect(config.sentry.dsn).toBeUndefined();
+    });
+  });
+
+  describe('when the app password has characters with a special meaning in URLs', () => {
+    it('keeps the password in the database address', () => {
+      const config = toAppConfig({
+        PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'p@ss/word',
+        LOG_FORMAT: 'json',
+        LOG_LEVEL: 'info',
+      });
+      const url = new URL(config.database.appUrl);
+      const password = decodeURIComponent(url.password);
+      expect(password).toBe('p@ss/word');
+    });
+  });
+
+  describe('with the owner settings', () => {
+    it('builds the migration address for the owner role', () => {
+      const migrationUrl = toMigrationUrl({
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_OWNER_USER: 'run_my_day_owner',
+        DATABASE_OWNER_PASSWORD: 'owner-password',
+      });
+      expect(migrationUrl).toBe(
+        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day'
+      );
     });
   });
 });

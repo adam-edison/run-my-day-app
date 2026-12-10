@@ -13,6 +13,9 @@ import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
+import { DatabaseClient } from './database/database.client';
+import type { DatabaseClientInterface, DatabaseTransaction } from './database/database.domain';
+import { DatabasePoolClient } from './database/database-pool.client';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -23,7 +26,9 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
+import type { SignedInUser } from './request-scope/request-scope.domain';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 
 interface AppServices {
   appContainer: AppContainer;
@@ -32,6 +37,8 @@ interface AppServices {
   loggerClient: LoggerClientInterface;
   sentryClient: SentryClient;
   clockClient: ClockClientInterface;
+  databasePoolClient: DatabasePoolClient;
+  databaseClient: DatabaseClientInterface;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
   appRouter: AppRouter;
@@ -41,7 +48,10 @@ interface AppServices {
   apiHandlerMiddleware: ApiHandlerMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   internalErrorMiddleware: InternalErrorMiddleware;
+  userTransactionMiddleware: UserTransactionMiddleware;
   requestId: string;
+  signedInUser: SignedInUser;
+  databaseTransaction: DatabaseTransaction;
   healthController: HealthReaderInterface;
 }
 
@@ -72,6 +82,10 @@ function addClients(container: AppContainer): void {
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
+    databasePoolClient: asClass(DatabasePoolClient).singleton(),
+    databaseClient: asClass(DatabaseClient)
+      .singleton()
+      .disposer(databaseClient => databaseClient.close()),
   });
 }
 
@@ -97,5 +111,6 @@ function addMiddlewares(container: AppContainer): void {
     apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
     internalErrorMiddleware: asClass(InternalErrorMiddleware).singleton(),
+    userTransactionMiddleware: asClass(UserTransactionMiddleware).singleton(),
   });
 }
