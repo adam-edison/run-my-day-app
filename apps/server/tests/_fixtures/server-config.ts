@@ -9,6 +9,11 @@ const SERVER_SETTINGS: AppSettings = {
   DATABASE_NAME: 'run_my_day',
   DATABASE_APP_USER: 'run_my_day_app',
   DATABASE_APP_PASSWORD: 'app-password',
+  DATABASE_AUTH_USER: 'run_my_day_auth',
+  DATABASE_AUTH_PASSWORD: 'auth-password',
+  BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+  BETTER_AUTH_URL: 'http://localhost:3100',
+  AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
   LOG_FORMAT: 'json',
   LOG_LEVEL: 'info',
 };

@@ -1,17 +1,19 @@
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, pgPolicy, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, pgPolicy, uuid } from 'drizzle-orm/pg-core';
+
+import { user } from './authentication.schema';
+import { createCreatedAtColumn, createUpdatedAtColumn } from './timestamp-columns.schema';
 
 const signedInUserId = sql`signed_in_user_id()`;
 
 export function createSharedColumns() {
   return {
     id: uuid('id').primaryKey(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true })
+    createdAt: createCreatedAtColumn(),
+    updatedAt: createUpdatedAtColumn(),
+    userId: uuid('user_id')
       .notNull()
-      .defaultNow()
-      .$onUpdate(() => new Date()),
-    userId: uuid('user_id').notNull(),
+      .references(() => user.id, { onDelete: 'cascade' }),
   };
 }
 

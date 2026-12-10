@@ -24,6 +24,9 @@ export function createServerEnv(
     ...databaseSettings,
     DATABASE_PORT: String(databaseSettings.DATABASE_PORT),
     PORT: String(port),
+    BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+    BETTER_AUTH_URL: `http://localhost:${port}`,
+    AUTHENTICATION_SIGN_UPS_PER_HOUR: '10',
     LOG_FORMAT: 'json',
     LOG_LEVEL: 'info',
   };

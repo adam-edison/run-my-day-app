@@ -11,10 +11,24 @@ import { ApiHandlerMiddleware } from './api/api-handler.middleware';
 import { ApiRouter } from './api/api.router';
 import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
+import { AuthenticationHandlerMiddleware } from './authentication/authentication-handler.middleware';
+import type {
+  AuthenticationClientInterface,
+  SignedInUser,
+} from './authentication/authentication.domain';
+import { BetterAuthClient } from './authentication/better-auth.client';
+import { SignedInUserMiddleware } from './authentication/signed-in-user.middleware';
+import { ClientAddressClient } from './client-address/client-address.client';
+import type { ClientAddressClientInterface } from './client-address/client-address.domain';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
+import { AuthDatabaseClient } from './database/auth-database.client';
 import { DatabaseClient } from './database/database.client';
-import type { DatabaseClientInterface, DatabaseTransaction } from './database/database.domain';
+import type {
+  AuthDatabaseClientInterface,
+  DatabaseClientInterface,
+  DatabaseTransaction,
+} from './database/database.domain';
 import { DatabasePoolClient } from './database/database-pool.client';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
@@ -26,7 +40,6 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
-import type { SignedInUser } from './request-scope/request-scope.domain';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 
@@ -36,13 +49,18 @@ interface AppServices {
   logDestination: LogDestination;
   loggerClient: LoggerClientInterface;
   sentryClient: SentryClient;
+  clientAddressClient: ClientAddressClientInterface;
   clockClient: ClockClientInterface;
   databasePoolClient: DatabasePoolClient;
   databaseClient: DatabaseClientInterface;
+  authDatabaseClient: AuthDatabaseClientInterface;
+  authenticationClient: AuthenticationClientInterface;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
   appRouter: AppRouter;
   requestScopeMiddleware: RequestScopeMiddleware;
+  signedInUserMiddleware: SignedInUserMiddleware;
+  authenticationHandlerMiddleware: AuthenticationHandlerMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
   apiHandlerMiddleware: ApiHandlerMiddleware;
@@ -81,11 +99,16 @@ function addClients(container: AppContainer): void {
     logDestination: asFunction(createLogDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
+    clientAddressClient: asClass(ClientAddressClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
     databasePoolClient: asClass(DatabasePoolClient).singleton(),
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
+    authDatabaseClient: asClass(AuthDatabaseClient)
+      .singleton()
+      .disposer(authDatabaseClient => authDatabaseClient.close()),
+    authenticationClient: asClass(BetterAuthClient).singleton(),
   });
 }
 
@@ -106,6 +129,8 @@ function addRequestServices(container: AppContainer): void {
 function addMiddlewares(container: AppContainer): void {
   container.register({
     requestScopeMiddleware: asClass(RequestScopeMiddleware).singleton(),
+    signedInUserMiddleware: asClass(SignedInUserMiddleware).singleton(),
+    authenticationHandlerMiddleware: asClass(AuthenticationHandlerMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),
     rateLimitMiddleware: asClass(RateLimitMiddleware).singleton(),
     apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),

@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { OpenAPIHandler } from '@orpc/openapi/node';
 import { onError, ORPCError } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/node';
+import { SimpleCsrfProtectionHandlerPlugin } from '@orpc/server/plugins';
 import type { Express, NextFunction, Request, Response } from 'express';
 
 import type { LoggerClientInterface } from '../logging/logging.domain';
@@ -41,11 +42,16 @@ export class ApiHandlerMiddleware {
   private readonly loggerClient: LoggerClientInterface;
 
   constructor({ apiRouter, loggerClient }: ApiHandlerMiddlewareInput) {
+    const csrfPlugin = new SimpleCsrfProtectionHandlerPlugin<ApiContext>({
+      exclude: ({ path }) => apiRouter.csrfExemptPaths.includes(path.join('.')),
+    });
     this.rpcHandler = new RPCHandler(apiRouter.router, {
       interceptors: [onError(error => this.reportServerError(error))],
+      plugins: [csrfPlugin],
     });
     this.restHandler = new OpenAPIHandler(apiRouter.router, {
       interceptors: [onError(error => this.reportServerError(error))],
+      plugins: [csrfPlugin],
     });
     this.loggerClient = loggerClient;
   }
@@ -61,7 +67,7 @@ export class ApiHandlerMiddleware {
     next: NextFunction,
     mount: ApiMount
   ): Promise<void> {
-    const context = { scope: request.scope };
+    const context = { scope: request.scope, headers: request.headers };
     const { matched } = await mount.handler.handle(request, response, {
       prefix: mount.prefix,
       context,

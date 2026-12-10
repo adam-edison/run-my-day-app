@@ -13,6 +13,11 @@ describe('app config', () => {
         DATABASE_NAME: 'run_my_day',
         DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
       });
@@ -25,7 +30,13 @@ describe('app config', () => {
         database: {
           appUser: 'run_my_day_app',
           appUrl: 'postgres://run_my_day_app:app-password@localhost:5512/run_my_day',
+          authUrl: 'postgres://run_my_day_auth:auth-password@localhost:5512/run_my_day',
           timeoutMilliseconds: 30_000,
+        },
+        authentication: {
+          secret: 'test-secret-with-at-least-32-characters',
+          baseUrl: 'http://localhost:3100',
+          signUpsPerHour: 10,
         },
       });
     });
@@ -40,6 +51,11 @@ describe('app config', () => {
         DATABASE_NAME: 'run_my_day',
         DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
         SENTRY_DSN: 'https://key@sentry.example.com/1',
@@ -57,6 +73,11 @@ describe('app config', () => {
         DATABASE_NAME: 'run_my_day',
         DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
         SENTRY_DSN: '',
@@ -74,6 +95,11 @@ describe('app config', () => {
         DATABASE_NAME: 'run_my_day',
         DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_APP_PASSWORD: 'p@ss/word',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
       });
@@ -84,16 +110,17 @@ describe('app config', () => {
   });
 
   describe('with the owner settings', () => {
-    it('builds the migration address for the owner role', () => {
+    it('builds the migration address for the owner role with the auth role setting', () => {
       const migrationUrl = toMigrationUrl({
         DATABASE_HOST: 'localhost',
         DATABASE_PORT: 5512,
         DATABASE_NAME: 'run_my_day',
         DATABASE_OWNER_USER: 'run_my_day_owner',
         DATABASE_OWNER_PASSWORD: 'owner-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
       });
       expect(migrationUrl).toBe(
-        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day'
+        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day?options=-c+migration.auth_role%3Drun_my_day_auth'
       );
     });
   });

@@ -1,0 +1,98 @@
+import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
+
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { betterAuth } from 'better-auth';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+
+import type { AppConfig } from '../app-config.domain';
+import type { ClientAddressClientInterface } from '../client-address/client-address.domain';
+import * as schema from '../database/authentication.schema';
+import type { AuthDatabaseClientInterface } from '../database/database.domain';
+import type { LoggerClientInterface } from '../logging/logging.domain';
+import {
+  AUTHENTICATION_PATH,
+  type AuthenticationClientInterface,
+  type SignedInUser,
+} from './authentication.domain';
+import { UnauthorizedError } from './authentication.error';
+
+const SECONDS_PER_DAY = 86_400;
+const SECONDS_PER_HOUR = 3600;
+const SESSION_LIFETIME_DAYS = 365;
+const MIN_PASSWORD_LENGTH = 16;
+const CLIENT_ADDRESS_HEADER = 'x-run-my-day-client-address';
+
+interface BetterAuthClientInput {
+  config: AppConfig;
+  authDatabaseClient: AuthDatabaseClientInterface;
+  clientAddressClient: ClientAddressClientInterface;
+  loggerClient: LoggerClientInterface;
+}
+
+export class BetterAuthClient implements AuthenticationClientInterface {
+  private readonly betterAuth;
+  private readonly nodeHandler;
+  private readonly clientAddressClient: ClientAddressClientInterface;
+
+  constructor(input: BetterAuthClientInput) {
+    const { clientAddressClient } = input;
+    this.betterAuth = createBetterAuth(input);
+    this.nodeHandler = toNodeHandler(this.betterAuth);
+    this.clientAddressClient = clientAddressClient;
+  }
+
+  async handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    request.headers[CLIENT_ADDRESS_HEADER] = this.clientAddressClient.findClientAddress(request);
+    await this.nodeHandler(request, response);
+  }
+
+  async findSignedInUserOrThrow(headers: IncomingHttpHeaders): Promise<SignedInUser> {
+    const fetchHeaders = fromNodeHeaders(headers);
+    const session = await this.betterAuth.api.getSession({ headers: fetchHeaders });
+
+    if (session === null) {
+      throw new UnauthorizedError();
+    }
+
+    return { id: session.user.id };
+  }
+}
+
+function createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
+  const { secret, baseUrl, signUpsPerHour } = config.authentication;
+  const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
+
+  return betterAuth({
+    secret,
+    baseURL: baseUrl,
+    basePath: AUTHENTICATION_PATH,
+    logger: createBetterAuthLogger(loggerClient),
+    database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
+    emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
+    session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
+    rateLimit: {
+      enabled: true,
+      storage: 'memory',
+      customRules: { '/sign-up/email': signUpRule },
+    },
+    advanced: {
+      disableOriginCheck: false,
+      ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
+      database: { generateId: 'uuid' },
+    },
+  });
+}
+
+function createBetterAuthLogger(loggerClient: LoggerClientInterface) {
+  return {
+    log(level: string, message: string, ...details: unknown[]): void {
+      if (level === 'error') {
+        const [cause] = details;
+        loggerClient.error(new Error(message, { cause }), 'Better Auth request failed');
+        return;
+      }
+
+      loggerClient.warn('Better Auth reported a problem', { level, betterAuthMessage: message });
+    },
+  };
+}

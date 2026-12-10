@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { describe, expect, it } from 'vitest';
 
 import { createSingleConnectionDatabaseClient } from '../_fixtures/database/test-database';
@@ -7,13 +5,14 @@ import {
   createAppTestRowRepository,
   createOwnerTestRowRepository,
 } from '../_fixtures/database/test-row-repositories';
+import { createTestUser } from '../_fixtures/database/test-users';
 import { TestRowRepository } from '../_repositories/test-row.repository';
 
 describe("database separation of users' rows", () => {
   describe("when one user's query reads rows", () => {
     it("returns only that user's rows", async () => {
-      const queryUserId = randomUUID();
-      const otherUserId = randomUUID();
+      const queryUserId = await createTestUser();
+      const otherUserId = await createTestUser();
       const appRows = createAppTestRowRepository();
       await appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId: queryUserId });
       await appRows.createRowAsUser({
@@ -28,8 +27,8 @@ describe("database separation of users' rows", () => {
 
   describe("when one user's query tries to add another's row", () => {
     it('refuses the row', async () => {
-      const queryUserId = randomUUID();
-      const rowOwnerId = randomUUID();
+      const queryUserId = await createTestUser();
+      const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
       const creation = appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId });
       await expect(creation).rejects.toMatchObject({
@@ -38,8 +37,8 @@ describe("database separation of users' rows", () => {
     });
 
     it('stores nothing', async () => {
-      const queryUserId = randomUUID();
-      const rowOwnerId = randomUUID();
+      const queryUserId = await createTestUser();
+      const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
       const creation = appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId });
       await Promise.allSettled([creation]);
@@ -51,7 +50,7 @@ describe("database separation of users' rows", () => {
 
   describe("when a query with no user set follows an earlier user's query on one connection", () => {
     it('returns no rows', async () => {
-      const earlierQueryUserId = randomUUID();
+      const earlierQueryUserId = await createTestUser();
       const appRows = createAppTestRowRepository();
       await appRows.createRowAsUser({
         label: 'Pay rent',

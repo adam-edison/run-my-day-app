@@ -90,6 +90,26 @@ export type CoercedEnvSchema = {
   DATABASE_AUTH_PASSWORD: string;
   
   /**
+   * **BETTER_AUTH_SECRET** 🔐 _sensitive_  
+   * Secret that signs the session cookies, with at least 32 characters.  
+   * Create a secret with openssl rand -base64 32. Use a different secret in each environment.  
+   */
+  BETTER_AUTH_SECRET: string;
+  
+  /**
+   * **BETTER_AUTH_URL**  
+   * Address where users reach the server, such as http://localhost:3200 for worktree 2 in dev.  
+   * Better Auth trusts only requests from this origin.  
+   */
+  BETTER_AUTH_URL: string;
+  
+  /**
+   * **AUTHENTICATION_SIGN_UPS_PER_HOUR**  
+   * Sign-ups that the server accepts from one client address before that address must wait an hour with no sign-up, such as 1000 in dev for device tests and 10 in prd.  
+   */
+  AUTHENTICATION_SIGN_UPS_PER_HOUR: number;
+  
+  /**
    * **LOG_FORMAT**  
    * Log format: json for a log service that reads one JSON object per line, or pretty for reading in a terminal.  
    */
@@ -109,11 +129,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_18ed947b = CoercedEnvSchema;
+type _CoercedEnvSchema_bc2daf43 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_18ed947b> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_18ed947b, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'LOG_FORMAT' | 'LOG_LEVEL'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_bc2daf43> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_bc2daf43, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'LOG_FORMAT' | 'LOG_LEVEL'>> {}
 }
 
 
@@ -123,4 +143,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_18ed947b = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_bc2daf43 = EnvSchemaAsStrings;
