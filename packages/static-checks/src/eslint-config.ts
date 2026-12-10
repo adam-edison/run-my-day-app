@@ -97,5 +97,8 @@ export default defineConfig(
   {
     ignores: ['**/*.config.{js,cjs,mjs,ts,cts,mts}', '!apps/server/src/**/*.config.ts'],
   },
+  {
+    ignores: ['apps/server/settings.d.ts'],
+  },
   prettier
 );

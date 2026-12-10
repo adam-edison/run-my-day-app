@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { type ChildProcess, spawn, type StdioOptions } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { resolve } from 'node:path';
+
+import type { ServerAddress } from './server-process.domain';
+
+const SERVER_FOLDER = resolve(import.meta.dirname, '../..');
+const TSX_PATH = resolve(SERVER_FOLDER, '../../node_modules/.bin/tsx');
+
+export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): ChildProcess {
+  const serverArgs = ['--import', './src/instrument.script.ts', 'src/main.script.ts'];
+  return spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
+}
+
+export function createServerEnv({ port }: ServerAddress): NodeJS.ProcessEnv {
+  return {
+    PATH: process.env.PATH,
+    PORT: String(port),
+    LOG_FORMAT: 'json',
+    LOG_LEVEL: 'info',
+  };
+}
+
+export async function findFreeServerAddress(): Promise<ServerAddress> {
+  const server = createServer();
+  server.listen(0);
+  await once(server, 'listening');
+  const address = server.address();
+  server.close();
+  assert(typeof address === 'object');
+  assert(address !== null);
+  return { port: address.port, baseUrl: `http://localhost:${address.port}` };
+}
+
+export async function checkServerHealth(baseUrl: string): Promise<void> {
+  const response = await fetch(`${baseUrl}/api/health`);
+  assert(response.ok);
+}

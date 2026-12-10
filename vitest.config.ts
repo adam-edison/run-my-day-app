@@ -20,6 +20,17 @@ export default defineConfig({
       },
       {
         test: {
+          name: 'api',
+          globals: true,
+          environment: 'node',
+          include: ['**/*.api.test.ts'],
+          exclude: EXCLUDED_PATHS,
+          testTimeout: 1000,
+          retry: RETRY_ONCE_AFTER_TIMEOUT,
+        },
+      },
+      {
+        test: {
           name: 'boundary',
           globals: true,
           environment: 'node',

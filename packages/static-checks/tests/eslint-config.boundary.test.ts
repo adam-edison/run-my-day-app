@@ -24,6 +24,30 @@ describe('repository ESLint config', () => {
     });
   });
 
+  describe('when a server service reads process.env', () => {
+    it('reports no-restricted-properties', async () => {
+      const code = 'export const port = process.env.PORT;\n';
+      const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+      expect(ruleIds).toContain('no-restricted-properties');
+    });
+  });
+
+  describe('when a server service imports varlock/env', () => {
+    it('reports boundaries/dependencies', async () => {
+      const code = "export { ENV } from 'varlock/env';\n";
+      const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+      expect(ruleIds).toContain('boundaries/dependencies');
+    });
+  });
+
+  describe('when a server service imports the core contract', () => {
+    it('does not report boundaries/dependencies', async () => {
+      const code = "export type { HealthReport } from '@run-my-day/core/contract';\n";
+      const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+      expect(ruleIds).not.toContain('boundaries/dependencies');
+    });
+  });
+
   describe('when a test file declares a helper function', () => {
     it('reports no-helpers-in-test-files', async () => {
       const code = 'export function createTask(): object {\n  return {};\n}\n';

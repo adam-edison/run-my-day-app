@@ -1,0 +1,49 @@
+import { init, type NodeOptions, pinoIntegration, setupExpressErrorHandler } from '@sentry/node';
+import type { Express } from 'express';
+
+import type { AppConfig, SentryConfig } from '../app-config.domain';
+import {
+  type EnabledSentryConfig,
+  removeBreadcrumbDetails,
+  removeErrorEventDetails,
+} from './monitoring.domain';
+
+export class SentryClient {
+  private readonly sentry: SentryConfig;
+
+  constructor({ config }: { config: AppConfig }) {
+    this.sentry = config.sentry;
+  }
+
+  start(): void {
+    const { dsn, release } = this.sentry;
+
+    if (dsn === undefined) {
+      return;
+    }
+
+    init(toSentryOptions({ dsn, release }));
+  }
+
+  registerErrorHandler(app: Express): void {
+    setupExpressErrorHandler(app);
+  }
+}
+
+function toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
+  return {
+    dsn,
+    release,
+    includeServerName: false,
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+    },
+    integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
+    beforeSend: removeErrorEventDetails,
+    beforeBreadcrumb: removeBreadcrumbDetails,
+  };
+}

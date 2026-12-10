@@ -26,6 +26,14 @@ ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
       name: 'accepts a variable argument of a method that is not a log method',
       code: 'logger.logEvent(message);',
     },
+    {
+      name: 'accepts a string literal message of the server logger client',
+      code: "loggerClient.info('Run My Day server listening', { port });",
+    },
+    {
+      name: 'accepts an error with a string literal message of the server logger client',
+      code: "this.loggerClient.error(error, 'Request failed');",
+    },
   ],
   invalid: [
     {
@@ -61,6 +69,21 @@ ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
     {
       name: 'reports a call without a message',
       code: 'logger.logDebug();',
+      errors: [literalMessageError],
+    },
+    {
+      name: 'reports a template literal message of the server logger client',
+      code: 'loggerClient.info(`Listening on port ${port}`);',
+      errors: [literalMessageError],
+    },
+    {
+      name: 'reports a variable message of a server logger client property',
+      code: 'this.loggerClient.warn(message);',
+      errors: [literalMessageError],
+    },
+    {
+      name: 'reports a variable message after the error of the server logger client',
+      code: 'this.loggerClient.error(error, message);',
       errors: [literalMessageError],
     },
   ],

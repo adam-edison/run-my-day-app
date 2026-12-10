@@ -47,6 +47,19 @@ const loggingPolicies: DependenciesPolicy[] = [
   { from: { file: { categories: 'logger-client' } }, allow: { to: pinoModules } },
 ];
 
+const servicePolicies: DependenciesPolicy[] = [
+  {
+    from: { file: { categories: 'service' } },
+    disallow: { to: [{ module: { origin: '*' } }] },
+    message:
+      'A service imports only domain files, error files, and the core package. Reach an adapter through its port.',
+  },
+  {
+    from: { file: { categories: 'service' } },
+    allow: { to: { file: { categories: ['domain', 'error', 'core'] } } },
+  },
+];
+
 const serverLayerPolicies: DependenciesPolicy[] = [
   {
     from: { file: { categories: ['controller', 'middleware', 'repository'] } },
@@ -158,6 +171,7 @@ export const layerBoundaryConfigs: Linter.Config[] = [
           default: 'allow',
           checkAllOrigins: true,
           policies: [
+            ...servicePolicies,
             ...xstatePolicies,
             ...loggingPolicies,
             ...serverLayerPolicies,
