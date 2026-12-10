@@ -8,10 +8,10 @@ description: Build the next ticket of this repository, from choosing the ticket 
 Build one ticket at a time.
 
 1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
-2. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the open ticket with the lowest number:
+2. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, read the build order in the description of the oldest open milestone that has one, and take the first ticket in that order that is still open:
 
    ```bash
-   gh issue list --state open --limit 200 --json number,title --jq 'sort_by(.number) | .[0]'
+   gh api repos/{owner}/{repo}/milestones --jq 'map(select(.description | startswith("Build order"))) | sort_by(.number) | .[0] | .title, .description'
    ```
 
 3. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to.
