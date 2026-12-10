@@ -1,4 +1,5 @@
 import noCodeInDescribeBody from './no-code-in-describe-body';
+import noColorValues from './no-color-values';
 import noComments from './no-comments';
 import noEmptyReturns from './no-empty-returns';
 import noHelpersInTestFiles from './no-helpers-in-test-files';
@@ -14,6 +15,7 @@ import requireTypesInDomainFile from './require-types-in-domain-file';
 export const localPlugin = {
   rules: {
     'no-code-in-describe-body': noCodeInDescribeBody,
+    'no-color-values': noColorValues,
     'no-comments': noComments,
     'no-empty-returns': noEmptyReturns,
     'no-helpers-in-test-files': noHelpersInTestFiles,

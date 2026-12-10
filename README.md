@@ -2,8 +2,6 @@
 
 Run My Day is an audio-guided assistant that runs your whole day from your calendar. It guides each move from task to task and from appointment to appointment, at the level of detail you choose. [docs/product-vision.md](docs/product-vision.md) describes the product.
 
-The repository has the API server, the workspace, the checks that every change runs, and the product documents. The repository does not have the client yet.
-
 ## Set up
 
 1. Install Node.js 24 and Docker.
@@ -37,20 +35,28 @@ The repository has the API server, the workspace, the checks that every change r
    npm run db:migrate
    ```
 
-## Start the server
+## Open the web app
 
 ```sh
+npm run web:build
 npm run server:start
 ```
 
-The server listens on http://localhost:3100. http://localhost:3100/api/health reports the server version.
+Open http://localhost:3100 to create an account or sign in. The same server reports its version at http://localhost:3100/api/health.
 
 To run two worktrees at the same time, create a file called `.env.local` in the second worktree with the line `WORKTREE=2`. The second worktree then uses port 3200 and its own database.
 
 ## Check the code
 
-Run the formatting check, lint, the type check, the unused code check, the duplicate code check, the secret scan, and every unit, API, and boundary test. Docker must be running, because the boundary tests start PostgreSQL in a container:
+Run the static checks and the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.
 
 ```sh
 npm run check
+```
+
+Install Chromium once, then run the browser tests against the exported web app and a test server with its own PostgreSQL database.
+
+```sh
+npm run test:e2e:install
+npm run test:e2e
 ```

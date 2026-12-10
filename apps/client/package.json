@@ -4,5 +4,36 @@
   "description": "Run My Day client for web, Android, and iOS",
   "private": true,
   "license": "MIT",
-  "type": "module"
+  "type": "module",
+  "main": "expo-router/entry",
+  "scripts": {
+    "build:web": "expo export --platform web",
+    "test:component": "jest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.18",
+    "@orpc/client": "^1.17.3",
+    "@orpc/contract": "^1.17.3",
+    "@run-my-day/core": "*",
+    "better-auth": "^1.7.30",
+    "expo": "~58.1.1",
+    "expo-constants": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.34",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "typescript": "~6.0.3"
+  }
 }
