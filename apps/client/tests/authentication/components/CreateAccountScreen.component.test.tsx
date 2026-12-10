@@ -1,6 +1,5 @@
 import { screen } from '@testing-library/react-native';
 
-import { ServerRequestError } from '../../../src/server-connection/server-connection.error';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openAuthenticationForm } from '../../_fixtures/authentication/app-routes';
 import { holdAuthenticationAnswer } from '../../_fixtures/authentication/authentication-answer';
@@ -24,7 +23,7 @@ describe('CreateAccountScreen', () => {
     it('sends the name, email, and password', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ error: null });
+      signUp.mockResolvedValue({ errorMessage: null });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -40,7 +39,7 @@ describe('CreateAccountScreen', () => {
     it('opens the home screen', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ error: null });
+      signUp.mockResolvedValue({ errorMessage: null });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -52,7 +51,7 @@ describe('CreateAccountScreen', () => {
     it('remembers the sign-in', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ error: null });
+      signUp.mockResolvedValue({ errorMessage: null });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -66,7 +65,7 @@ describe('CreateAccountScreen', () => {
     it('shows that the account is being created', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      const answerRequest = holdAuthenticationAnswer(signUp, { error: null });
+      const answerRequest = holdAuthenticationAnswer(signUp, { errorMessage: null });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -83,8 +82,7 @@ describe('CreateAccountScreen', () => {
     it('shows the server message and keeps the form fields', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      const error = { message: 'User already exists.', status: 422, statusText: '' };
-      signUp.mockResolvedValue({ error });
+      signUp.mockResolvedValue({ errorMessage: 'User already exists.' });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -102,8 +100,7 @@ describe('CreateAccountScreen', () => {
     it('does not remember the sign-in', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      const error = { message: 'User already exists.', status: 422, statusText: '' };
-      signUp.mockResolvedValue({ error });
+      signUp.mockResolvedValue({ errorMessage: 'User already exists.' });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
@@ -117,7 +114,7 @@ describe('CreateAccountScreen', () => {
     it('explains that the account may exist', async () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
-      signUp.mockRejectedValue(new ServerRequestError(new TypeError('Failed to fetch')));
+      signUp.mockResolvedValue({ serverUnreachable: true });
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',

@@ -4,7 +4,9 @@ import type { contract } from '@run-my-day/core/contract';
 export type RpcClient = ContractRouterClient<typeof contract>;
 
 export interface ServerConnectionInterface {
+  readonly serverOrigin: string;
   readonly rpc: RpcClient;
+  fetch(input: string | URL | Request, init?: RequestInit): Promise<Response>;
 }
 
 export interface ServerConnectionClientInput {

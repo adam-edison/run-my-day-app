@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { UNREACHABLE_MESSAGE } from '../authentication.request';
+import { UNREACHABLE_MESSAGE } from '../authentication.domain';
 import { useAuthenticationForm } from './use-authentication-form.hook';
 
 export function useSignInForm() {

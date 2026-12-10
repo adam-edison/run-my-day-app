@@ -14,7 +14,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
-    authentication: new AuthenticationClient({ serverOrigin }),
+    authentication: new AuthenticationClient({ serverConnection }),
     rememberedSignIn: new RememberedSignInClient(),
     signInReload: new SignInReloadClient(),
   };

@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { AuthenticationRequest } from '../authentication.domain';
-import { findRequestErrorMessage } from '../authentication.request';
 import { useAuthenticationSending } from '../authentication-sending.context';
 
 export function useAuthenticationRequest(request: AuthenticationRequest) {
@@ -14,7 +13,9 @@ export function useAuthenticationRequest(request: AuthenticationRequest) {
 
   async function sendForm(): Promise<void> {
     setErrorMessage(null);
-    const requestErrorMessage = await findRequestErrorMessage(request);
+    const result = await request.send();
+    const requestErrorMessage =
+      'serverUnreachable' in result ? request.unreachableMessage : result.errorMessage;
 
     if (requestErrorMessage !== null) {
       setErrorMessage(requestErrorMessage);
@@ -25,5 +26,9 @@ export function useAuthenticationRequest(request: AuthenticationRequest) {
     router.replace('/');
   }
 
-  return { errorMessage, setErrorMessage, isSending, sendFormOnce: () => sendOnce(sendForm) };
+  function sendFormOnce(): Promise<void> {
+    return sendOnce(sendForm);
+  }
+
+  return { errorMessage, setErrorMessage, isSending, sendFormOnce };
 }

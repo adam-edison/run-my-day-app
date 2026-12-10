@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 import type { Href } from 'expo-router';
 
+import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+
+export const UNREACHABLE_MESSAGE = 'The server cannot be reached';
+
 export interface AuthenticationLayoutProps {
   title: string;
   children: ReactNode;
@@ -27,14 +31,7 @@ export interface PasswordFieldProps {
   onSubmit: () => void;
 }
 
-interface AuthenticationError {
-  message?: string;
-  statusText: string;
-}
-
-export interface AuthenticationResult {
-  error: AuthenticationError | null;
-}
+export type AuthenticationResult = { errorMessage: string | null } | { serverUnreachable: true };
 
 export interface AuthenticationRequest {
   send: () => Promise<AuthenticationResult>;
@@ -72,7 +69,7 @@ export interface SessionReaderInterface {
 }
 
 export interface AuthenticationClientInput {
-  serverOrigin: string;
+  serverConnection: ServerConnectionInterface;
 }
 
 export interface AuthenticationClientInterface {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { findRequestErrorMessage, UNREACHABLE_MESSAGE } from '../authentication.request';
+import { UNREACHABLE_MESSAGE } from '../authentication.domain';
 import { useAuthenticationSending } from '../authentication-sending.context';
 
 export function useSignOut() {
@@ -11,10 +11,9 @@ export function useSignOut() {
 
   async function sendSignOut(): Promise<void> {
     setErrorMessage(null);
-    const requestErrorMessage = await findRequestErrorMessage({
-      send: () => authentication.signOut(),
-      unreachableMessage: UNREACHABLE_MESSAGE,
-    });
+    const result = await authentication.signOut();
+    const requestErrorMessage =
+      'serverUnreachable' in result ? UNREACHABLE_MESSAGE : result.errorMessage;
 
     if (requestErrorMessage !== null) {
       setErrorMessage(requestErrorMessage);
