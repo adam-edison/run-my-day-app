@@ -1,16 +1,16 @@
 import type { HealthReport } from '@run-my-day/core/contract';
 
-import type { RpcClient } from '../api/api.domain';
+import type { ServerConnectionInterface } from '../api/api.domain';
 import type { HealthApiClientInput, HealthApiInterface } from './health.domain';
 
 export class HealthApiClient implements HealthApiInterface {
-  private readonly rpcClient: RpcClient;
+  private readonly serverConnection: ServerConnectionInterface;
 
-  constructor({ rpcClient }: HealthApiClientInput) {
-    this.rpcClient = rpcClient;
+  constructor({ serverConnection }: HealthApiClientInput) {
+    this.serverConnection = serverConnection;
   }
 
   checkHealth(signal: AbortSignal): Promise<HealthReport> {
-    return this.rpcClient.health({}, { signal });
+    return this.serverConnection.rpc.health({}, { signal });
   }
 }

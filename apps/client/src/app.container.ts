@@ -1,4 +1,4 @@
-import { createRpcClient } from './api/api.client';
+import { ServerConnectionClient } from './api/server-connection.client';
 import { readServerOrigin } from './api/server-origin.config';
 import type { AppClients } from './app-clients.domain';
 import { AuthenticationClient } from './authentication/authentication.client';
@@ -9,11 +9,11 @@ import { TaskApiClient } from './task/task-api.client';
 
 export function createAppClients(): AppClients {
   const serverOrigin = readServerOrigin();
-  const rpcClient = createRpcClient(serverOrigin);
+  const serverConnection = new ServerConnectionClient({ serverOrigin });
 
   return {
-    taskApi: new TaskApiClient({ rpcClient }),
-    healthApi: new HealthApiClient({ rpcClient }),
+    taskApi: new TaskApiClient({ serverConnection }),
+    healthApi: new HealthApiClient({ serverConnection }),
     authentication: new AuthenticationClient(serverOrigin),
     rememberedSignIn: new RememberedSignInClient(),
     signInReload: new SignInReloadClient(),

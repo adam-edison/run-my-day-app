@@ -2,7 +2,7 @@ import { EventEmitter, once } from 'node:events';
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { createRpcClient } from '../../src/api/api.client';
+import { ServerConnectionClient } from '../../src/api/server-connection.client';
 import { HealthApiClient } from '../../src/health/health-api.client';
 import { TaskApiClient } from '../../src/task/task-api.client';
 import { startHttpServer } from '../_fixtures/http-server';
@@ -20,7 +20,9 @@ describe('client RPC adapters', () => {
         response.end(JSON.stringify({ json: request.url?.endsWith('/list') ? [task] : task }));
       });
     });
-    const taskApi = new TaskApiClient({ rpcClient: createRpcClient(origin) });
+    const taskApi = new TaskApiClient({
+      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+    });
     const { signal } = new AbortController();
 
     await expect(taskApi.createTask({ title: 'Pay rent' }, signal)).resolves.toEqual(task);
@@ -34,7 +36,9 @@ describe('client RPC adapters', () => {
   it('cancels a pending task list request when the caller aborts', async () => {
     const events = new EventEmitter();
     const origin = await startHttpServer(() => events.emit('request'));
-    const taskApi = new TaskApiClient({ rpcClient: createRpcClient(origin) });
+    const taskApi = new TaskApiClient({
+      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+    });
     const controller = new AbortController();
 
     const received = once(events, 'request');
@@ -47,7 +51,9 @@ describe('client RPC adapters', () => {
 
   it('requests a ten-second deadline and rejects when it expires', async () => {
     const origin = await startHttpServer(() => {});
-    const healthApi = new HealthApiClient({ rpcClient: createRpcClient(origin) });
+    const healthApi = new HealthApiClient({
+      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+    });
     const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => platformTimeout(25));
     onTestFinished(() => timeout.mockRestore());

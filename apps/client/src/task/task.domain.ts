@@ -1,9 +1,9 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 
-import type { RpcClient } from '../api/api.domain';
+import type { ServerConnectionInterface } from '../api/api.domain';
 
 export interface TaskApiClientInput {
-  rpcClient: RpcClient;
+  serverConnection: ServerConnectionInterface;
 }
 
 export interface TaskListProps {
