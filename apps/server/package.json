@@ -16,17 +16,20 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.30",
     "@orpc/openapi": "^1.17.3",
     "@orpc/server": "^1.17.3",
     "@run-my-day/core": "*",
     "@sentry/node": "^11.25.0",
     "awilix": "^14.0.2",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
+    "proxy-addr": "^2.0.8",
     "tsx": "^4.23.15",
     "varlock": "^1.26.0"
   },
@@ -34,6 +37,7 @@
     "@testcontainers/postgresql": "^12.2.2",
     "@types/express": "^5.0.6",
     "@types/pg": "^8.23.1",
+    "@types/proxy-addr": "^2.0.3",
     "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
     "supertest": "^7.3.2"
