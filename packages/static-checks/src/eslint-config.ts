@@ -6,10 +6,12 @@ import { resolve } from 'node:path';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
+import { colorValueConfigs } from './color-value-restrictions';
 import { localPlugin } from './eslint-rules/local-plugin';
 import { layerBoundaryConfigs } from './layer-boundaries';
 import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
+import { playwrightConfigs } from './playwright-configs';
 import { settingsRestrictionConfigs } from './settings-restrictions';
 
 const gitIgnorePath = resolve(import.meta.dirname, '..', '..', '..', '.gitignore');
@@ -63,6 +65,8 @@ export default defineConfig(
   ...layerBoundaryConfigs,
   ...layerClassConfigs,
   ...layerFileConfigs,
+  ...colorValueConfigs,
+  ...playwrightConfigs,
   {
     files: [
       'apps/server/src/**/*.ts',

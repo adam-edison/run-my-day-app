@@ -1,0 +1,11 @@
+const LOCAL_TIMEOUT_MILLISECONDS = 1000;
+const CI_TIMEOUT_MILLISECONDS = 5000;
+const CI_SETTINGS = { testTimeout: CI_TIMEOUT_MILLISECONDS, maxWorkers: 1 };
+const LOCAL_SETTINGS = { testTimeout: LOCAL_TIMEOUT_MILLISECONDS };
+
+export default {
+  preset: 'jest-expo',
+  testMatch: ['<rootDir>/tests/**/*.component.test.tsx'],
+  setupFilesAfterEnv: ['<rootDir>/tests/_setup/load-react-native.ts'],
+  ...(process.env.CI ? CI_SETTINGS : LOCAL_SETTINGS),
+};

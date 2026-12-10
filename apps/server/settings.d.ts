@@ -127,13 +127,19 @@ export type CoercedEnvSchema = {
    */
   SENTRY_DSN?: string;
   
+  /**
+   * **WEB_DIRECTORY**  
+   * Folder that contains the exported web app. Relative paths start in the server workspace.  
+   */
+  WEB_DIRECTORY?: string;
+  
 };
 
-type _CoercedEnvSchema_bc2daf43 = CoercedEnvSchema;
+type _CoercedEnvSchema_81ec036a = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_bc2daf43> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_bc2daf43, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'LOG_FORMAT' | 'LOG_LEVEL'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_81ec036a> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_81ec036a, 'APP_ENV' | 'WORKTREE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -143,4 +149,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_bc2daf43 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_81ec036a = EnvSchemaAsStrings;

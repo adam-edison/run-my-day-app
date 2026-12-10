@@ -18,13 +18,13 @@
   ],
   "scripts": {
     "prepare": "node .husky/install.mjs",
-    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:api && npm run test:boundary",
+    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:component && npm run test:api && npm run test:boundary",
     "staged:check": "lint-staged",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --fix",
     "lint:check": "eslint . --max-warnings 0",
-    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json && npm run typecheck --workspaces --if-present",
     "unused:check": "knip",
     "duplicates:check": "jscpd",
     "commit-message:check": "commitlint --edit",
@@ -42,11 +42,16 @@
     "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run start --workspace @run-my-day/server",
     "test:unit": "vitest run --project unit",
     "test:api": "vitest run --project api",
-    "test:boundary": "vitest run --project boundary"
+    "test:boundary": "vitest run --project boundary",
+    "web:build": "npm run build:web --workspace @run-my-day/client",
+    "test:component": "npm run test:component --workspace @run-my-day/client --",
+    "test:e2e": "npm run web:build && playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "husky": "^9.1.7",

@@ -16,6 +16,7 @@ export type AppSettings = Pick<
   | 'LOG_FORMAT'
   | 'LOG_LEVEL'
   | 'SENTRY_DSN'
+  | 'WEB_DIRECTORY'
 >;
 
 export type MigrationSettings = Pick<
@@ -64,4 +65,5 @@ export interface AppConfig {
   rateLimit: RateLimitConfig;
   database: AppDatabaseConfig;
   authentication: AuthenticationConfig;
+  webDirectory?: string;
 }

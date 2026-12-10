@@ -14,11 +14,11 @@ import type { DatabaseTestSettings } from './database.domain';
 const MIGRATIONS_FOLDER = resolve(import.meta.dirname, '../../../drizzle');
 
 export async function prepareTestDatabase(settings: DatabaseTestSettings): Promise<void> {
-  await runMigrations(settings);
+  await migrateTestDatabase(settings);
   await createTestRowTable(settings);
 }
 
-async function runMigrations(settings: DatabaseTestSettings): Promise<void> {
+export async function migrateTestDatabase(settings: DatabaseTestSettings): Promise<void> {
   const migrationUrl = toMigrationUrl(settings);
   const ownerDatabase = drizzle({ connection: migrationUrl });
 

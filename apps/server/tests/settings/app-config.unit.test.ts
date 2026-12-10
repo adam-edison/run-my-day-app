@@ -38,6 +38,7 @@ describe('app config', () => {
           baseUrl: 'http://localhost:3100',
           signUpsPerHour: 10,
         },
+        webDirectory: undefined,
       });
     });
   });
