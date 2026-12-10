@@ -2,34 +2,24 @@ import {
   createTaskScreenActor,
   initialTaskScreen,
   type TaskScreenActor,
-  type TaskScreenConnection,
 } from '@run-my-day/core/task-screen';
 import { useEffect, useRef, useState } from 'react';
 
-import { apiClient } from '../api/api.client';
-import { sendApiRequest } from '../api/api.request';
-
-const connection: TaskScreenConnection = {
-  listTasks: signal =>
-    sendApiRequest(signal, requestSignal => apiClient.tasks.list({}, { signal: requestSignal })),
-  createTask: (request, signal) =>
-    sendApiRequest(signal, requestSignal =>
-      apiClient.tasks.create(request, { signal: requestSignal })
-    ),
-};
+import { useAppClients } from '../app.context';
 
 export function useTaskScreen() {
+  const { taskApi } = useAppClients();
   const [state, setState] = useState(initialTaskScreen);
   const actor = useRef<TaskScreenActor | null>(null);
 
   useEffect(() => {
-    const taskScreen = createTaskScreenActor({ connection, onChange: setState });
+    const taskScreen = createTaskScreenActor({ taskApi, onChange: setState });
     actor.current = taskScreen;
     return () => {
       actor.current = null;
       taskScreen.stop();
     };
-  }, []);
+  }, [taskApi]);
 
   return {
     state,

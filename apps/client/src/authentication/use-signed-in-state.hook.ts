@@ -1,21 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
+import { useAppClients } from '../app.context';
 import type {
+  RememberedSignInInterface,
   SessionCheckError,
   SessionState,
   SessionValidityCheck,
   SignedInState,
 } from './authentication.domain';
-import { authenticationClient } from './authentication.client';
-import * as rememberedSignIn from './remembered-sign-in.client';
 
 const UNAUTHORIZED_STATUS = 401;
 
 export function useSignedInState(): SignedInState {
-  const session = authenticationClient.useSession();
+  const { authentication, rememberedSignIn } = useAppClients();
+  const { subscribe, getSnapshot } = authentication.session;
+  const session = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const sessionState = findSessionState(session);
 
-  useEffect(() => updateRememberedSignIn(sessionState), [sessionState]);
+  useEffect(
+    () => updateRememberedSignIn(rememberedSignIn, sessionState),
+    [rememberedSignIn, sessionState]
+  );
 
   if (sessionState === 'unconfirmed') {
     return { isSignedIn: rememberedSignIn.isSaved() };
@@ -48,7 +53,10 @@ function findFailedCheckState(error: SessionCheckError): SessionState {
   return 'unconfirmed';
 }
 
-function updateRememberedSignIn(sessionState: SessionState): void {
+function updateRememberedSignIn(
+  rememberedSignIn: RememberedSignInInterface,
+  sessionState: SessionState
+): void {
   if (sessionState === 'signed-in') {
     rememberedSignIn.save();
   }

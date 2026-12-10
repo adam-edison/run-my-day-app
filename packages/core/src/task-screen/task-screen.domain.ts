@@ -1,6 +1,6 @@
 import type { CreateTaskRequest, Task } from '../contract/task.domain';
 
-export interface TaskScreenConnection {
+export interface TaskApiInterface {
   listTasks: (signal: AbortSignal) => Promise<Task[]>;
   createTask: (request: CreateTaskRequest, signal: AbortSignal) => Promise<Task>;
 }
@@ -26,18 +26,18 @@ export interface TaskScreenActor {
 }
 
 export interface TaskScreenActorInput {
-  connection: TaskScreenConnection;
+  taskApi: TaskApiInterface;
   onChange: (state: TaskScreenState) => void;
 }
 
 export interface TaskScreenMachineTypes {
-  context: TaskScreenContents & { connection: TaskScreenConnection };
-  input: TaskScreenConnection;
+  context: TaskScreenContents & { taskApi: TaskApiInterface };
+  input: TaskApiInterface;
   events: TaskScreenEvent;
 }
 
 export interface SaveTaskInput {
-  connection: TaskScreenConnection;
+  taskApi: TaskApiInterface;
   request: CreateTaskRequest;
 }
 

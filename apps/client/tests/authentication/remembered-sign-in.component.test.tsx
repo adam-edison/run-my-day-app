@@ -1,5 +1,7 @@
-import * as rememberedSignIn from '../../src/authentication/remembered-sign-in.client.web';
+import { RememberedSignInClient } from '../../src/authentication/remembered-sign-in.client.web';
 import { throwStorageRefusal } from '../_fixtures/authentication/storage-refusal';
+
+const rememberedSignIn = new RememberedSignInClient();
 
 beforeEach(() => {
   Object.defineProperty(globalThis, 'localStorage', {

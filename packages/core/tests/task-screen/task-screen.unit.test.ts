@@ -11,7 +11,7 @@ describe('task screen actor', () => {
     const listTasks = vi.fn().mockResolvedValue([]);
     const createTask = vi.fn();
     const onChange = vi.fn<(state: TaskScreenState) => void>();
-    const actor = createTaskScreenActor({ connection: { listTasks, createTask }, onChange });
+    const actor = createTaskScreenActor({ taskApi: { listTasks, createTask }, onChange });
     onTestFinished(() => actor.stop());
 
     await vi.waitFor(() =>
@@ -34,7 +34,7 @@ describe('task screen actor', () => {
     const listTasks = vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([savedTask]);
     const createTask = vi.fn().mockResolvedValue(savedTask);
     const onChange = vi.fn<(state: TaskScreenState) => void>();
-    const actor = createTaskScreenActor({ connection: { listTasks, createTask }, onChange });
+    const actor = createTaskScreenActor({ taskApi: { listTasks, createTask }, onChange });
     onTestFinished(() => actor.stop());
 
     await vi.waitFor(() =>
@@ -61,7 +61,7 @@ describe('task screen actor', () => {
   it('cancels a pending list request when the screen closes', () => {
     const listTasks = vi.fn<(signal: AbortSignal) => Promise<Task[]>>(() => new Promise(() => {}));
     const actor = createTaskScreenActor({
-      connection: { listTasks, createTask: vi.fn() },
+      taskApi: { listTasks, createTask: vi.fn() },
       onChange: vi.fn(),
     });
 

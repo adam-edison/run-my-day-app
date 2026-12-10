@@ -1,15 +1,18 @@
 import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
-import type { ContractRouterClient } from '@orpc/contract';
-import type { contract } from '@run-my-day/core/contract';
 
-import { readServerOrigin } from './server-origin.client';
+import type { RpcClient } from './api.domain';
 
-const RPC_PATH = '/rpc';
+const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
-const link = new RPCLink({
-  url: () => `${readServerOrigin()}${RPC_PATH}`,
-  headers: { 'x-csrf-token': 'orpc' },
-});
+export function createRpcClient(serverOrigin: string): RpcClient {
+  const url = `${serverOrigin}/rpc`;
+  const headers = { 'x-csrf-token': 'orpc' };
+  const link = new RPCLink({ url, headers });
+  return createORPCClient(link);
+}
 
-export const apiClient: ContractRouterClient<typeof contract> = createORPCClient(link);
+export function withRequestTimeout(signal: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS);
+  return AbortSignal.any([signal, timeoutSignal]);
+}

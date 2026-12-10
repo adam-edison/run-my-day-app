@@ -32,7 +32,7 @@ interface AuthenticationError {
   statusText: string;
 }
 
-interface AuthenticationResult {
+export interface AuthenticationResult {
   error: AuthenticationError | null;
 }
 
@@ -55,4 +55,35 @@ export interface SessionValidityCheck {
 
 export interface SignedInState {
   isSignedIn: boolean;
+}
+
+export interface SignInCredentials {
+  email: string;
+  password: string;
+}
+
+export interface NewAccount extends SignInCredentials {
+  name: string;
+}
+
+export interface SessionReaderInterface {
+  getSnapshot(): SessionValidityCheck;
+  subscribe(onChange: () => void): () => void;
+}
+
+export interface AuthenticationClientInterface {
+  readonly session: SessionReaderInterface;
+  signIn(credentials: SignInCredentials, signal: AbortSignal): Promise<AuthenticationResult>;
+  signUp(account: NewAccount, signal: AbortSignal): Promise<AuthenticationResult>;
+  signOut(signal: AbortSignal): Promise<AuthenticationResult>;
+}
+
+export interface RememberedSignInInterface {
+  isSaved(): boolean;
+  save(): void;
+  remove(): void;
+}
+
+export interface SignInReloadInterface {
+  reloadAtSignIn(): void;
 }

@@ -6,12 +6,12 @@ import {
   type SaveTaskInput,
   type TaskScreenActor,
   type TaskScreenActorInput,
-  type TaskScreenConnection,
+  type TaskApiInterface,
   type TaskScreenMachineTypes,
   type TaskScreenState,
 } from './task-screen.domain';
 
-export type { TaskScreenActor, TaskScreenConnection, TaskScreenState } from './task-screen.domain';
+export type { TaskScreenActor, TaskApiInterface, TaskScreenState } from './task-screen.domain';
 
 export const initialTaskScreen: TaskScreenState = {
   phase: 'loading',
@@ -21,21 +21,21 @@ export const initialTaskScreen: TaskScreenState = {
 const taskScreenMachine = setup({
   types: {} as TaskScreenMachineTypes,
   actors: {
-    loadTasks: fromPromise<Task[], TaskScreenConnection>(({ input, signal }) =>
+    loadTasks: fromPromise<Task[], TaskApiInterface>(({ input, signal }) =>
       input.listTasks(signal)
     ),
     saveTask: fromPromise<Task, SaveTaskInput>(({ input, signal }) =>
-      input.connection.createTask(input.request, signal)
+      input.taskApi.createTask(input.request, signal)
     ),
   },
 }).createMachine({
-  context: ({ input }) => ({ ...initialTaskScreenContents, connection: input }),
+  context: ({ input }) => ({ ...initialTaskScreenContents, taskApi: input }),
   initial: 'loading',
   states: {
     loading: {
       invoke: {
         src: 'loadTasks',
-        input: ({ context }) => context.connection,
+        input: ({ context }) => context.taskApi,
         onDone: {
           target: 'ready',
           actions: assign({ tasks: ({ event }) => event.output }),
@@ -70,7 +70,7 @@ const taskScreenMachine = setup({
       invoke: {
         src: 'saveTask',
         input: ({ context }) => ({
-          connection: context.connection,
+          taskApi: context.taskApi,
           request: { title: taskTitleSchema.parse(context.title) },
         }),
         onDone: { target: 'loading', actions: assign({ title: '' }) },
@@ -82,10 +82,10 @@ const taskScreenMachine = setup({
 });
 
 export function createTaskScreenActor({
-  connection,
+  taskApi,
   onChange,
 }: TaskScreenActorInput): TaskScreenActor {
-  const actor = createActor(taskScreenMachine, { input: connection });
+  const actor = createActor(taskScreenMachine, { input: taskApi });
   actor.subscribe(({ context, value }) => {
     const { tasks, title, titleError } = context;
     onChange({ phase: value, tasks, title, titleError });

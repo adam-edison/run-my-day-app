@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { useAppClients } from '../app.context';
 import type { AuthenticationRequest } from './authentication.domain';
 import { findRequestErrorMessage } from './authentication.request';
 import { useAuthenticationSending } from './authentication-sending.context';
-import * as rememberedSignIn from './remembered-sign-in.client';
 
 export function useAuthenticationRequest(request: AuthenticationRequest) {
+  const { rememberedSignIn } = useAppClients();
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { isSending, sendOnce } = useAuthenticationSending();

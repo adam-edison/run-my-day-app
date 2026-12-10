@@ -1,23 +1,50 @@
+import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
-import RootLayout from '../../../src/app/_layout';
-import { authenticationClient } from '../../../src/authentication/authentication.client';
-import * as rememberedSignIn from '../../../src/authentication/remembered-sign-in.client';
-import type { SessionValidityCheck } from './authentication.domain';
+import type { AppClients } from '../../../src/app-clients.domain';
+import { ProtectedStack } from '../../../src/authentication/ProtectedStack.component';
+import { CreateAccountScreen } from '../../../src/authentication/CreateAccountScreen.screen';
+import { SignInScreen } from '../../../src/authentication/SignInScreen.screen';
+import { createAppClientsWrapper } from '../app-clients-provider';
 
-export const routes = {
-  _layout: RootLayout,
-  index: () => <Text>Home screen</Text>,
-  'sign-in': () => <Text>Sign-in screen</Text>,
-  'create-account': () => <Text>Create account screen</Text>,
-};
-
-export async function openApp(
-  validityCheck: SessionValidityCheck,
-  isRemembered: boolean
+export async function openAuthenticationForm(
+  clients: AppClients,
+  initialUrl: '/sign-in' | '/create-account'
 ): Promise<void> {
-  jest.mocked(authenticationClient.useSession).mockReturnValue(validityCheck as never);
-  jest.mocked(rememberedSignIn.isSaved).mockReturnValue(isRemembered);
-  await renderRouter(routes, { initialUrl: '/' });
+  const Wrapper = createAppClientsWrapper(clients);
+  await renderRouter(
+    {
+      _layout: () => (
+        <Wrapper>
+          <Slot />
+        </Wrapper>
+      ),
+      index: Home,
+      'sign-in': SignInScreen,
+      'create-account': CreateAccountScreen,
+    },
+    { initialUrl }
+  );
+}
+
+export async function openProtectedApp(clients: AppClients, initialUrl = '/'): Promise<void> {
+  const Wrapper = createAppClientsWrapper(clients);
+  await renderRouter(
+    {
+      _layout: () => (
+        <Wrapper>
+          <ProtectedStack />
+        </Wrapper>
+      ),
+      index: Home,
+      'sign-in': () => <Text>Sign-in screen</Text>,
+      'create-account': () => <Text>Create account screen</Text>,
+    },
+    { initialUrl }
+  );
+}
+
+function Home() {
+  return <Text>Home screen</Text>;
 }

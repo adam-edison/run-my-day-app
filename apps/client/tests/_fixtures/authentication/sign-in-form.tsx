@@ -1,7 +1,7 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
-import { AuthenticationSendingProvider } from '../../../src/authentication/AuthenticationSendingProvider.component';
-import { SignInScreen } from '../../../src/authentication/SignInScreen.screen';
+import type { AppClients } from '../../../src/app-clients.domain';
+import { openAuthenticationForm } from './app-routes';
 
 export async function tapSignIn(): Promise<void> {
   const user = userEvent.setup();
@@ -9,9 +9,9 @@ export async function tapSignIn(): Promise<void> {
   await user.press(signInButton);
 }
 
-export async function submitSignIn(): Promise<void> {
+export async function submitSignIn(clients: AppClients): Promise<void> {
   const user = userEvent.setup();
-  await render(<SignInScreen />, { wrapper: AuthenticationSendingProvider });
+  await openAuthenticationForm(clients, '/sign-in');
   const emailField = screen.getByLabelText('Email (required)');
   await user.type(emailField, 'ada@example.com');
   const passwordField = screen.getByLabelText('Password (required)');

@@ -1,7 +1,11 @@
-export function isSaved(): boolean {
-  return false;
+import type { RememberedSignInInterface } from './authentication.domain';
+
+export class RememberedSignInClient implements RememberedSignInInterface {
+  isSaved(): boolean {
+    return false;
+  }
+
+  save(): void {}
+
+  remove(): void {}
 }
-
-export function save(): void {}
-
-export function remove(): void {}

@@ -1,23 +1,20 @@
 import { useState } from 'react';
 
-import { authenticationClient } from './authentication.client';
+import { useAppClients } from '../app.context';
 import { findRequestErrorMessage, UNREACHABLE_MESSAGE } from './authentication.request';
 import { useAuthenticationSending } from './authentication-sending.context';
-import { reloadAtSignIn } from './reload-at-sign-in.client';
-import * as rememberedSignIn from './remembered-sign-in.client';
-
-const signOutRequest = {
-  send: (signal: AbortSignal) => authenticationClient.signOut({ fetchOptions: { signal } }),
-  unreachableMessage: UNREACHABLE_MESSAGE,
-};
 
 export function useSignOut() {
+  const { authentication, rememberedSignIn, signInReload } = useAppClients();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { isSending, sendOnce } = useAuthenticationSending();
 
   async function sendSignOut(): Promise<void> {
     setErrorMessage(null);
-    const requestErrorMessage = await findRequestErrorMessage(signOutRequest);
+    const requestErrorMessage = await findRequestErrorMessage({
+      send: signal => authentication.signOut(signal),
+      unreachableMessage: UNREACHABLE_MESSAGE,
+    });
 
     if (requestErrorMessage !== null) {
       setErrorMessage(requestErrorMessage);
@@ -25,7 +22,7 @@ export function useSignOut() {
     }
 
     rememberedSignIn.remove();
-    reloadAtSignIn();
+    signInReload.reloadAtSignIn();
   }
 
   function submitSignOut(): void {

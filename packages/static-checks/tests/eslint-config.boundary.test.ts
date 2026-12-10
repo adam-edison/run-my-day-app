@@ -77,6 +77,15 @@ describe('repository ESLint config', () => {
     });
   });
 
+  it.each(['server-origin.config.ts', 'server-origin.config.web.ts'])(
+    'lints the client config file %s',
+    async filename => {
+      const eslint = new ESLint({ cwd: repositoryRoot });
+      const clientConfig = join(repositoryRoot, 'apps/client/src/api', filename);
+      expect(await eslint.isPathIgnored(clientConfig)).toBe(false);
+    }
+  );
+
   describe('when git ignores a folder', () => {
     it('skips the folder', async () => {
       const eslint = new ESLint({ cwd: repositoryRoot });
