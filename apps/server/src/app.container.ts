@@ -11,6 +11,8 @@ import { ApiHandlerMiddleware } from './api/api-handler.middleware';
 import { ApiRouter } from './api/api.router';
 import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
+import { BackupMonitorService } from './backup/backup-monitor.service';
+import { BackupStatusRepository } from './backup/backup-status.repository';
 import { AuthenticationHandlerMiddleware } from './authentication/authentication-handler.middleware';
 import type {
   AuthenticationClientInterface,
@@ -56,6 +58,8 @@ interface AppServices {
   databaseClient: DatabaseClientInterface;
   authDatabaseClient: AuthDatabaseClientInterface;
   authenticationClient: AuthenticationClientInterface;
+  backupStatusRepository: BackupStatusRepository;
+  backupMonitorService: BackupMonitorService;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
   appRouter: AppRouter;
@@ -116,6 +120,8 @@ function addClients(container: AppContainer): void {
 
 function addServices(container: AppContainer): void {
   container.register({
+    backupStatusRepository: asClass(BackupStatusRepository).singleton(),
+    backupMonitorService: asClass(BackupMonitorService).singleton(),
     healthService: asClass(HealthService).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),

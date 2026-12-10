@@ -6,7 +6,7 @@ import { DatabaseRoleError } from './database/database.error';
 
 const config = readAppConfig();
 const container = createAppContainer(config);
-const { appRouter, databaseClient, loggerClient } = container.cradle;
+const { appRouter, backupMonitorService, databaseClient, loggerClient } = container.cradle;
 
 function reportListening(error: Error | undefined): void {
   if (error !== undefined) {
@@ -18,6 +18,7 @@ function reportListening(error: Error | undefined): void {
     return;
   }
 
+  backupMonitorService.start();
   loggerClient.info('Run My Day server listening', { port: config.port });
 }
 

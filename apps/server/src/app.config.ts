@@ -7,21 +7,38 @@ import type {
   AppConfig,
   AppDatabaseConfig,
   AppSettings,
+  DatabaseMaintenanceConfig,
+  MaintenanceSettings,
   MigrationSettings,
+  OwnerSettings,
+  RestoreConfig,
+  RestoreSettings,
   SentryConfig,
 } from './app-config.domain';
-import { createDatabaseUrl, createMigrationDatabaseUrl } from './database/database.domain';
+import {
+  createDatabaseUrl,
+  createMigrationDatabaseUrl,
+  type DatabaseConnection,
+} from './database/database.domain';
 
 const RATE_LIMIT_WINDOW_MILLISECONDS = 60_000;
 const RATE_LIMIT_REQUESTS_PER_WINDOW = 120;
 const DATABASE_TIMEOUT_MILLISECONDS = 30_000;
 
 export function readAppConfig(): AppConfig {
-  return toAppConfig(ENV);
+  if (ENV.RUN_MY_DAY_SERVICE !== 'server' && ENV.RUN_MY_DAY_SERVICE !== 'all') {
+    throw new Error('Set RUN_MY_DAY_SERVICE to server or all to start the server.');
+  }
+
+  return toAppConfig(ENV as AppSettings);
 }
 
 export function readMigrationUrl(): string {
-  return toMigrationUrl(ENV);
+  if (ENV.RUN_MY_DAY_SERVICE !== 'all' && ENV.RUN_MY_DAY_SERVICE !== 'database-maintenance') {
+    throw new Error('Set RUN_MY_DAY_SERVICE to all or database-maintenance to run migrations.');
+  }
+
+  return toMigrationUrl(ENV as MigrationSettings);
 }
 
 export function toAppConfig(settings: AppSettings): AppConfig {
@@ -45,17 +62,58 @@ export function toAppConfig(settings: AppSettings): AppConfig {
 }
 
 export function toMigrationUrl(settings: MigrationSettings): string {
-  const owner = {
+  return createMigrationDatabaseUrl(toOwnerConnection(settings), {
+    appUser: settings.DATABASE_APP_USER,
+    authUser: settings.DATABASE_AUTH_USER,
+  });
+}
+
+export function readRestoreConfig(): RestoreConfig {
+  if (ENV.RUN_MY_DAY_SERVICE !== 'restore') {
+    throw new Error('Set RUN_MY_DAY_SERVICE to restore to restore a backup.');
+  }
+
+  return toRestoreConfig(ENV as RestoreSettings);
+}
+
+export function readDatabaseMaintenanceConfig(): DatabaseMaintenanceConfig {
+  if (ENV.RUN_MY_DAY_SERVICE !== 'database-maintenance') {
+    throw new Error('Set RUN_MY_DAY_SERVICE to database-maintenance to start maintenance.');
+  }
+
+  const settings = ENV as MaintenanceSettings;
+  const config = toRestoreConfig(settings);
+  return {
+    ...config,
+    sentry: toSentryConfig(settings),
+    database: {
+      ...config.database,
+      migrationUrl: toMigrationUrl(settings),
+      timeoutMilliseconds: DATABASE_TIMEOUT_MILLISECONDS,
+    },
+    backup: { ...config.backup, publicKey: settings.BACKUP_PUBLIC_KEY },
+  };
+}
+
+function toRestoreConfig(settings: RestoreSettings): RestoreConfig {
+  return {
+    log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
+    database: { owner: toOwnerConnection(settings) },
+    backup: { directory: settings.BACKUP_DIRECTORY },
+  };
+}
+
+function toOwnerConnection(settings: OwnerSettings): DatabaseConnection {
+  return {
     host: settings.DATABASE_HOST,
     port: settings.DATABASE_PORT,
     name: settings.DATABASE_NAME,
     user: settings.DATABASE_OWNER_USER,
     password: settings.DATABASE_OWNER_PASSWORD,
   };
-  return createMigrationDatabaseUrl(owner, settings.DATABASE_AUTH_USER);
 }
 
-function toSentryConfig(settings: AppSettings): SentryConfig {
+function toSentryConfig(settings: Pick<AppSettings, 'SENTRY_DSN'>): SentryConfig {
   const dsn = settings.SENTRY_DSN || undefined;
   return { dsn, release: `run-my-day@${rootPackage.version}` };
 }

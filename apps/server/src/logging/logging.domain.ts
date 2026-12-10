@@ -1,7 +1,7 @@
 import type { AppConfig } from '../app-config.domain';
 
 export interface LogDestinationInput {
-  config: AppConfig;
+  config: Pick<AppConfig, 'log'>;
 }
 
 export interface LogDestination {

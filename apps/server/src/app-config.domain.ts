@@ -1,33 +1,48 @@
 import type { TypedEnvSchema } from 'varlock/env';
 
-export type AppSettings = Pick<
-  TypedEnvSchema,
-  | 'PORT'
-  | 'DATABASE_HOST'
-  | 'DATABASE_PORT'
-  | 'DATABASE_NAME'
-  | 'DATABASE_APP_USER'
-  | 'DATABASE_APP_PASSWORD'
-  | 'DATABASE_AUTH_USER'
-  | 'DATABASE_AUTH_PASSWORD'
-  | 'BETTER_AUTH_SECRET'
-  | 'BETTER_AUTH_URL'
-  | 'AUTHENTICATION_SIGN_UPS_PER_HOUR'
-  | 'LOG_FORMAT'
-  | 'LOG_LEVEL'
-  | 'SENTRY_DSN'
-  | 'WEB_DIRECTORY'
+import type { DatabaseConnection } from './database/database.domain';
+
+export type AppSettings = Required<
+  Pick<
+    TypedEnvSchema,
+    | 'PORT'
+    | 'DATABASE_HOST'
+    | 'DATABASE_PORT'
+    | 'DATABASE_NAME'
+    | 'DATABASE_APP_USER'
+    | 'DATABASE_APP_PASSWORD'
+    | 'DATABASE_AUTH_USER'
+    | 'DATABASE_AUTH_PASSWORD'
+    | 'BETTER_AUTH_SECRET'
+    | 'BETTER_AUTH_URL'
+    | 'AUTHENTICATION_SIGN_UPS_PER_HOUR'
+    | 'LOG_FORMAT'
+    | 'LOG_LEVEL'
+  >
+> &
+  Pick<TypedEnvSchema, 'SENTRY_DSN' | 'WEB_DIRECTORY'>;
+
+export type OwnerSettings = Required<
+  Pick<
+    TypedEnvSchema,
+    | 'DATABASE_HOST'
+    | 'DATABASE_PORT'
+    | 'DATABASE_NAME'
+    | 'DATABASE_OWNER_USER'
+    | 'DATABASE_OWNER_PASSWORD'
+  >
 >;
 
-export type MigrationSettings = Pick<
-  TypedEnvSchema,
-  | 'DATABASE_HOST'
-  | 'DATABASE_PORT'
-  | 'DATABASE_NAME'
-  | 'DATABASE_OWNER_USER'
-  | 'DATABASE_OWNER_PASSWORD'
-  | 'DATABASE_AUTH_USER'
->;
+export type MigrationSettings = OwnerSettings &
+  Required<Pick<TypedEnvSchema, 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER'>>;
+
+export type RestoreSettings = OwnerSettings &
+  Required<Pick<TypedEnvSchema, 'LOG_LEVEL' | 'LOG_FORMAT' | 'BACKUP_DIRECTORY'>>;
+
+export type MaintenanceSettings = RestoreSettings &
+  MigrationSettings &
+  Required<Pick<TypedEnvSchema, 'BACKUP_PUBLIC_KEY'>> &
+  Pick<TypedEnvSchema, 'SENTRY_DSN'>;
 
 interface LogConfig {
   level: AppSettings['LOG_LEVEL'];
@@ -66,4 +81,16 @@ export interface AppConfig {
   database: AppDatabaseConfig;
   authentication: AuthenticationConfig;
   webDirectory?: string;
+}
+
+export interface RestoreConfig {
+  log: LogConfig;
+  database: { owner: DatabaseConnection };
+  backup: { directory: string };
+}
+
+export interface DatabaseMaintenanceConfig extends RestoreConfig {
+  sentry: SentryConfig;
+  database: RestoreConfig['database'] & { migrationUrl: string; timeoutMilliseconds: number };
+  backup: RestoreConfig['backup'] & { publicKey: string };
 }
