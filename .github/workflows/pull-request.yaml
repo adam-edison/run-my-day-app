@@ -23,3 +23,5 @@ jobs:
       - run: npm ci
       - name: Run every check
         run: npm run check
+      - name: Check the workflow files
+        run: npm run workflows:check
