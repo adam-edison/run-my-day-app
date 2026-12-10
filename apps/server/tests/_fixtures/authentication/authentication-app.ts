@@ -6,7 +6,7 @@ import request, { type Response } from 'supertest';
 import { inject, onTestFinished } from 'vitest';
 
 import type { AppConfig } from '../../../src/app-config.domain';
-import { createAppContainer } from '../../../src/app.container';
+import { createAppContainer, type AppContainer } from '../../../src/app.container';
 import { LoggerClientFake } from '../../_fakes/logging/logger-client.fake';
 import { SignedInHealthApiRouter } from '../api/signed-in-health-api-router';
 import { toDatabaseTestConfig } from '../server-config';
@@ -24,14 +24,14 @@ const SIGN_UP_PATH = '/api/auth/sign-up/email';
 const SIGN_IN_PATH = '/api/auth/sign-in/email';
 const SIGN_OUT_PATH = '/api/auth/sign-out';
 
+export function createDatabaseApp(): Express {
+  const appContainer = createDatabaseAppContainer({});
+  return appContainer.cradle.appRouter.createApp();
+}
+
 export function createAuthenticationApp(changedConfig: Partial<AppConfig> = {}): Express {
-  const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
-  const appContainer = createAppContainer({ ...databaseConfig, ...changedConfig });
-  appContainer.register({
-    loggerClient: asClass(LoggerClientFake).singleton(),
-    apiRouter: asClass(SignedInHealthApiRouter).singleton(),
-  });
-  onTestFinished(() => appContainer.dispose());
+  const appContainer = createDatabaseAppContainer(changedConfig);
+  appContainer.register({ apiRouter: asClass(SignedInHealthApiRouter).singleton() });
   return appContainer.cradle.appRouter.createApp();
 }
 
@@ -80,4 +80,12 @@ export function readSessionCookie(response: Response): string {
   const setCookieHeaders = response.get('Set-Cookie') ?? [];
   const cookiePairs = setCookieHeaders.map(setCookie => setCookie.split(';')[0]);
   return cookiePairs.join('; ');
+}
+
+function createDatabaseAppContainer(changedConfig: Partial<AppConfig>): AppContainer {
+  const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
+  const appContainer = createAppContainer({ ...databaseConfig, ...changedConfig });
+  appContainer.register({ loggerClient: asClass(LoggerClientFake).singleton() });
+  onTestFinished(() => appContainer.dispose());
+  return appContainer;
 }

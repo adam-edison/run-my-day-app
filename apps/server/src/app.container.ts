@@ -43,6 +43,10 @@ import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { TaskController } from './task/task.controller';
+import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+import { TaskRepository } from './task/task.repository';
+import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 
@@ -77,6 +81,9 @@ interface AppServices {
   signedInUser: SignedInUser;
   databaseTransaction: DatabaseTransaction;
   healthController: HealthReaderInterface;
+  taskController: TaskServiceInterface;
+  taskService: TaskServiceInterface;
+  taskRepository: TaskRepositoryInterface;
 }
 
 type DefinedServices<Services extends Record<keyof Services, NonNullable<unknown>>> = Services;
@@ -131,6 +138,9 @@ function addServices(container: AppContainer): void {
 function addRequestServices(container: AppContainer): void {
   container.register({
     healthController: asClass(HealthController).scoped(),
+    taskController: asClass(TaskController).scoped(),
+    taskService: asClass(TaskService).scoped(),
+    taskRepository: asClass(TaskRepository).scoped(),
   });
 }
 

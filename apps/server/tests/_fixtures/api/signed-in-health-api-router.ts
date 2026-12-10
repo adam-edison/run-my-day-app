@@ -1,4 +1,3 @@
-import { api } from '../../../src/api/api.router';
 import type { UserTransactionMiddleware } from '../../../src/transactions/user-transaction.middleware';
 
 export class SignedInHealthApiRouter {
@@ -10,10 +9,10 @@ export class SignedInHealthApiRouter {
   }: {
     userTransactionMiddleware: UserTransactionMiddleware;
   }) {
-    this.router = api.router({
+    this.router = {
       health: userTransactionMiddleware.signedInApi.health.handler(({ context }) =>
         context.scope.cradle.healthController.readHealth()
       ),
-    });
+    };
   }
 }
