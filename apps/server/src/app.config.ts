@@ -8,7 +8,7 @@ import type {
   MigrationSettings,
   SentryConfig,
 } from './app-config.domain';
-import { createDatabaseUrl } from './database/database.domain';
+import { createDatabaseUrl, createMigrationDatabaseUrl } from './database/database.domain';
 
 const RATE_LIMIT_WINDOW_MILLISECONDS = 60_000;
 const RATE_LIMIT_REQUESTS_PER_WINDOW = 120;
@@ -33,17 +33,23 @@ export function toAppConfig(settings: AppSettings): AppConfig {
       requestsPerWindow: RATE_LIMIT_REQUESTS_PER_WINDOW,
     },
     database: toAppDatabaseConfig(settings),
+    authentication: {
+      secret: settings.BETTER_AUTH_SECRET,
+      baseUrl: settings.BETTER_AUTH_URL,
+      signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
+    },
   };
 }
 
 export function toMigrationUrl(settings: MigrationSettings): string {
-  return createDatabaseUrl({
+  const owner = {
     host: settings.DATABASE_HOST,
     port: settings.DATABASE_PORT,
     name: settings.DATABASE_NAME,
     user: settings.DATABASE_OWNER_USER,
     password: settings.DATABASE_OWNER_PASSWORD,
-  });
+  };
+  return createMigrationDatabaseUrl(owner, settings.DATABASE_AUTH_USER);
 }
 
 function toSentryConfig(settings: AppSettings): SentryConfig {
@@ -52,17 +58,26 @@ function toSentryConfig(settings: AppSettings): SentryConfig {
 }
 
 function toAppDatabaseConfig(settings: AppSettings): AppDatabaseConfig {
-  const appUrl = createDatabaseUrl({
+  const server = {
     host: settings.DATABASE_HOST,
     port: settings.DATABASE_PORT,
     name: settings.DATABASE_NAME,
+  };
+  const appUrl = createDatabaseUrl({
+    ...server,
     user: settings.DATABASE_APP_USER,
     password: settings.DATABASE_APP_PASSWORD,
+  });
+  const authUrl = createDatabaseUrl({
+    ...server,
+    user: settings.DATABASE_AUTH_USER,
+    password: settings.DATABASE_AUTH_PASSWORD,
   });
 
   return {
     appUser: settings.DATABASE_APP_USER,
     appUrl,
+    authUrl,
     timeoutMilliseconds: DATABASE_TIMEOUT_MILLISECONDS,
   };
 }
