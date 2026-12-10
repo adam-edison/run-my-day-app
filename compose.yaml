@@ -1,0 +1,128 @@
+name: ${COMPOSE_PROJECT_NAME:-run-my-day}
+
+x-server-image: &server-image
+  image: ${RUN_MY_DAY_IMAGE:-ghcr.io/adam-edison/run-my-day-server}:${RUN_MY_DAY_VERSION:?RUN_MY_DAY_VERSION is not set}
+  user: '${RUN_MY_DAY_USER_ID:-1000}:${RUN_MY_DAY_GROUP_ID:-1000}'
+
+x-database-settings: &database-settings
+  DATABASE_HOST: postgres
+  DATABASE_PORT: '5432'
+  DATABASE_NAME: ${DATABASE_NAME:?DATABASE_NAME is not set}
+
+x-log-settings: &log-settings
+  LOG_FORMAT: ${LOG_FORMAT:?LOG_FORMAT is not set}
+  LOG_LEVEL: ${LOG_LEVEL:?LOG_LEVEL is not set}
+
+x-database-roles: &database-roles
+  DATABASE_APP_USER: ${DATABASE_APP_USER:?DATABASE_APP_USER is not set}
+  DATABASE_AUTH_USER: ${DATABASE_AUTH_USER:?DATABASE_AUTH_USER is not set}
+
+x-owner-settings: &owner-settings
+  <<: *database-settings
+  DATABASE_OWNER_USER: ${DATABASE_OWNER_USER:?DATABASE_OWNER_USER is not set}
+  DATABASE_OWNER_PASSWORD: ${DATABASE_OWNER_PASSWORD:?DATABASE_OWNER_PASSWORD is not set}
+  BACKUP_DIRECTORY: /backups
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DATABASE_OWNER_USER:?DATABASE_OWNER_USER is not set}
+      POSTGRES_PASSWORD: ${DATABASE_OWNER_PASSWORD:?DATABASE_OWNER_PASSWORD is not set}
+      POSTGRES_DB: ${DATABASE_NAME:?DATABASE_NAME is not set}
+      DATABASE_APP_USER: ${DATABASE_APP_USER:?DATABASE_APP_USER is not set}
+      DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?DATABASE_APP_PASSWORD is not set}
+      DATABASE_AUTH_USER: ${DATABASE_AUTH_USER:?DATABASE_AUTH_USER is not set}
+      DATABASE_AUTH_PASSWORD: ${DATABASE_AUTH_PASSWORD:?DATABASE_AUTH_PASSWORD is not set}
+    volumes:
+      - data:/var/lib/postgresql
+      - ./docker/database/init:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-h',
+          '127.0.0.1',
+          '-U',
+          '${DATABASE_OWNER_USER}',
+          '-d',
+          '${DATABASE_NAME}',
+        ]
+      interval: 2s
+      retries: 30
+
+  database-maintenance:
+    <<: *server-image
+    environment:
+      <<: [*owner-settings, *database-roles, *log-settings]
+      RUN_MY_DAY_SERVICE: database-maintenance
+      BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:?BACKUP_PUBLIC_KEY is not set}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    volumes:
+      - type: bind
+        source: ${BACKUP_FOLDER:?BACKUP_FOLDER is not set}
+        target: /backups
+        bind:
+          create_host_path: false
+    command: ['tsx', 'bin/maintain-database.script.ts']
+    tmpfs:
+      - /run/run-my-day:mode=1777
+      - /tmp:mode=1777
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/run/run-my-day/ready']
+      start_period: ${RUN_MY_DAY_MAINTENANCE_START_PERIOD:-10m}
+      interval: 2s
+      retries: 3
+
+  server:
+    <<: *server-image
+    environment:
+      <<: [*database-settings, *database-roles, *log-settings]
+      RUN_MY_DAY_SERVICE: server
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?DATABASE_APP_PASSWORD is not set}
+      DATABASE_AUTH_PASSWORD: ${DATABASE_AUTH_PASSWORD:?DATABASE_AUTH_PASSWORD is not set}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is not set}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is not set}
+      AUTHENTICATION_SIGN_UPS_PER_HOUR: ${AUTHENTICATION_SIGN_UPS_PER_HOUR:?AUTHENTICATION_SIGN_UPS_PER_HOUR is not set}
+      PORT: '3000'
+      WEB_DIRECTORY: ../client/dist
+    ports:
+      - '127.0.0.1:${PORT:?PORT is not set}:3000'
+    restart: unless-stopped
+    depends_on:
+      database-maintenance:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://localhost:3000/api/health']
+      interval: 3s
+      retries: 20
+
+  restore:
+    <<: *server-image
+    environment:
+      <<: [*owner-settings, *log-settings]
+      RUN_MY_DAY_SERVICE: restore
+    volumes:
+      - type: bind
+        source: ${BACKUP_FOLDER:?BACKUP_FOLDER is not set}
+        target: /backups
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:mode=1777
+    command: ['tsx', 'bin/restore.script.ts']
+    profiles: ['restore']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  data:

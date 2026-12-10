@@ -40,6 +40,15 @@ export default defineConfig({
           testTimeout: 5000,
         },
       },
+      {
+        test: {
+          name: 'self-hosting',
+          environment: 'node',
+          include: ['self-hosting/tests/**/*.e2e.test.ts'],
+          testTimeout: 180_000,
+          hookTimeout: 600_000,
+        },
+      },
     ],
   },
 });

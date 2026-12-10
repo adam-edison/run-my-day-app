@@ -46,6 +46,7 @@
     "web:build": "npm run build:web --workspace @run-my-day/client",
     "test:component": "npm run test:component --workspace @run-my-day/client --",
     "test:e2e": "npm run web:build && playwright test",
+    "test:self-hosting": "vitest run --project self-hosting",
     "test:e2e:install": "playwright install chromium"
   },
   "devDependencies": {
