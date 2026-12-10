@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["doppler"],
+  "workspaces": {
+    ".": {
+      "entry": ["tools/**/run-*.ts"]
+    },
+    "packages/static-checks": {
+      "ignoreDependencies": ["eslint-import-resolver-typescript"],
+      "ignoreFiles": ["tests/_fixtures/layer-boundaries/**", "tests/_fixtures/lint-sample.ts"]
+    }
+  }
+}
