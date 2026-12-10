@@ -7,6 +7,9 @@ import { readServerOrigin } from './server-origin.client';
 
 const RPC_PATH = '/rpc';
 
-const link = new RPCLink({ url: () => `${readServerOrigin()}${RPC_PATH}` });
+const link = new RPCLink({
+  url: () => `${readServerOrigin()}${RPC_PATH}`,
+  headers: { 'x-csrf-token': 'orpc' },
+});
 
 export const apiClient: ContractRouterClient<typeof contract> = createORPCClient(link);

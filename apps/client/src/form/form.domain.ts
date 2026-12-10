@@ -14,6 +14,7 @@ export interface SubmitButtonProps {
   title: string;
   busyTitle: string;
   isBusy: boolean;
+  disabled?: boolean;
   onPress: () => void;
 }
 

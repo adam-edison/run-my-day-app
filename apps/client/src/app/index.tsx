@@ -1,3 +1,3 @@
-import { HealthScreen } from '../health/HealthScreen.screen';
+import { TasksScreen } from '../task/TasksScreen.screen';
 
-export default HealthScreen;
+export default TasksScreen;
