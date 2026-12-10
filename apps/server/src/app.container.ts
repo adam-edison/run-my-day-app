@@ -14,7 +14,7 @@ import { AppRouter } from './app.router';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
 import { DatabaseClient } from './database/database.client';
-import type { DatabaseClientInterface } from './database/database.domain';
+import type { DatabaseClientInterface, DatabaseTransaction } from './database/database.domain';
 import { DatabasePoolClient } from './database/database-pool.client';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
@@ -26,7 +26,9 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
+import type { SignedInUser } from './request-scope/request-scope.domain';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 
 interface AppServices {
   appContainer: AppContainer;
@@ -46,7 +48,10 @@ interface AppServices {
   apiHandlerMiddleware: ApiHandlerMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   internalErrorMiddleware: InternalErrorMiddleware;
+  userTransactionMiddleware: UserTransactionMiddleware;
   requestId: string;
+  signedInUser: SignedInUser;
+  databaseTransaction: DatabaseTransaction;
   healthController: HealthReaderInterface;
 }
 
@@ -106,5 +111,6 @@ function addMiddlewares(container: AppContainer): void {
     apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
     internalErrorMiddleware: asClass(InternalErrorMiddleware).singleton(),
+    userTransactionMiddleware: asClass(UserTransactionMiddleware).singleton(),
   });
 }

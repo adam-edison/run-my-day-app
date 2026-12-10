@@ -3,19 +3,25 @@ import type { Express } from 'express';
 
 import type { AppConfig } from '../../src/app-config.domain';
 import { type AppContainer, createAppContainer } from '../../src/app.container';
+import { DatabaseClientFake } from '../_fakes/database/database-client.fake';
 import { LoggerClientFake } from '../_fakes/logging/logger-client.fake';
 import { TEST_CONFIG } from './server-config';
 
 export interface TestAppContainer {
   appContainer: AppContainer;
+  databaseClient: DatabaseClientFake;
   loggerClient: LoggerClientFake;
 }
 
 export function createTestAppContainer(config: AppConfig = TEST_CONFIG): TestAppContainer {
   const appContainer = createAppContainer(config);
+  const databaseClient = new DatabaseClientFake();
   const loggerClient = new LoggerClientFake();
-  appContainer.register({ loggerClient: asValue(loggerClient) });
-  return { appContainer, loggerClient };
+  appContainer.register({
+    databaseClient: asValue(databaseClient),
+    loggerClient: asValue(loggerClient),
+  });
+  return { appContainer, databaseClient, loggerClient };
 }
 
 export function createTestApp(config: AppConfig = TEST_CONFIG): Express {
