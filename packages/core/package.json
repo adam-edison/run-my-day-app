@@ -6,10 +6,13 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./contract": "./src/contract/contract.ts"
+    "./contract": "./src/contract/contract.ts",
+    "./task": "./src/contract/task.domain.ts",
+    "./task-screen": "./src/task-screen/task-screen.machine.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",
+    "xstate": "^5.33.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
