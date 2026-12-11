@@ -9,7 +9,7 @@ import {
 describe('SignInFlow', () => {
   it('sends the credentials and runs the sign-in effect when the server accepts', async () => {
     const { authentication, effects } = createAuthenticationFixture();
-    authentication.signIn.mockResolvedValue({ kind: 'succeeded' });
+    authentication.signIn.mockResolvedValue({ type: 'succeeded' });
     const flow = new SignInFlow(authentication, effects);
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
     flow.open();
@@ -20,7 +20,7 @@ describe('SignInFlow', () => {
       credentials,
       expect.any(AbortSignal)
     );
-    await vi.waitFor(() => expect(flow.getState()).toEqual({ name: 'signedIn' }));
+    await vi.waitFor(() => expect(flow.getState()).toEqual({ type: 'signedIn' }));
     expect(effects.afterSignIn).toHaveBeenCalledTimes(1);
   });
 
@@ -37,8 +37,8 @@ describe('SignInFlow', () => {
 
     expect(authentication.signIn).toHaveBeenCalledTimes(1);
 
-    answer({ kind: 'succeeded' });
-    await vi.waitFor(() => expect(flow.getState()).toEqual({ name: 'signedIn' }));
+    answer({ type: 'succeeded' });
+    await vi.waitFor(() => expect(flow.getState()).toEqual({ type: 'signedIn' }));
   });
 
   it('cancels the request and ignores its answer when the screen closes', async () => {
@@ -52,11 +52,11 @@ describe('SignInFlow', () => {
     const [, signal] = authentication.signIn.mock.calls[0] ?? [];
 
     flow.close();
-    answer({ kind: 'succeeded' });
+    answer({ type: 'succeeded' });
     await promise;
 
     expect(signal?.aborted).toBe(true);
-    expect(flow.getState()).toEqual({ name: 'left' });
+    expect(flow.getState()).toEqual({ type: 'left' });
     expect(effects.afterSignIn).not.toHaveBeenCalled();
   });
 
@@ -70,7 +70,7 @@ describe('SignInFlow', () => {
 
     flow.submit(credentials);
 
-    await vi.waitFor(() => expect(flow.getState()).toEqual({ name: 'crashed', error }));
+    await vi.waitFor(() => expect(flow.getState()).toEqual({ type: 'crashed', error }));
   });
 
   it('starts fresh when the screen opens again', () => {
@@ -82,6 +82,6 @@ describe('SignInFlow', () => {
 
     flow.open();
 
-    expect(flow.getState()).toEqual({ name: 'editing', failure: null });
+    expect(flow.getState()).toEqual({ type: 'editing', failure: null });
   });
 });

@@ -16,14 +16,14 @@ export function useSignInForm() {
     return () => flow.close();
   }, [flow]);
 
-  if (state.name === 'crashed') {
+  if (state.type === 'crashed') {
     throw state.error;
   }
 
   const credentials = { email, password };
-  const failure = state.name === 'editing' ? state.failure : null;
+  const failure = state.type === 'editing' ? state.failure : null;
   const errorMessage = toErrorMessage(failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
-  const isSending = state.name === 'signingIn';
+  const isSending = state.type === 'signingIn';
 
   return {
     credentials,

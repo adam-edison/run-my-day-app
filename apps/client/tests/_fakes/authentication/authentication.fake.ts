@@ -26,16 +26,16 @@ export class AuthenticationFake implements AuthenticationInterface {
     signal?.throwIfAborted();
 
     if (!reachable) {
-      return { kind: 'serverUnreachable' };
+      return { type: 'serverUnreachable' };
     }
 
     const account = this.accounts.get(credentials.email);
     if (account?.password !== credentials.password) {
-      return { kind: 'refused', reason: 'wrongCredentials' };
+      return { type: 'refused', reason: 'wrongCredentials' };
     }
 
     this.signedInEmail = credentials.email;
-    return { kind: 'succeeded' };
+    return { type: 'succeeded' };
   }
 
   async signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
@@ -44,16 +44,16 @@ export class AuthenticationFake implements AuthenticationInterface {
     signal?.throwIfAborted();
 
     if (!reachable) {
-      return { kind: 'serverUnreachable' };
+      return { type: 'serverUnreachable' };
     }
 
     if (this.accounts.has(account.email)) {
-      return { kind: 'refused', reason: 'accountExists' };
+      return { type: 'refused', reason: 'accountExists' };
     }
 
     this.accounts.set(account.email, { ...account });
     this.signedInEmail = account.email;
-    return { kind: 'succeeded' };
+    return { type: 'succeeded' };
   }
 
   async signOut(signal?: AbortSignal): Promise<AuthenticationOutcome> {
@@ -61,11 +61,11 @@ export class AuthenticationFake implements AuthenticationInterface {
     signal?.throwIfAborted();
 
     if (!reachable) {
-      return { kind: 'serverUnreachable' };
+      return { type: 'serverUnreachable' };
     }
 
     this.signedInEmail = null;
-    return { kind: 'succeeded' };
+    return { type: 'succeeded' };
   }
 
   protected async isServerReachable(): Promise<boolean> {

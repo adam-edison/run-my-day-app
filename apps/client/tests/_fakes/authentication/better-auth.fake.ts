@@ -44,7 +44,7 @@ export class BetterAuthFake implements BetterAuthInterface {
     request: Promise<AuthenticationOutcome>
   ): Promise<BetterAuthRequestResult> {
     const outcome = await request;
-    if (outcome.kind === 'refused') {
+    if (outcome.type === 'refused') {
       const code = REFUSAL_CODES[outcome.reason];
       return { error: { code } };
     }

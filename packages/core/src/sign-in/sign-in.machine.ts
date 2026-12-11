@@ -6,41 +6,41 @@ import type { SignInEvent, SignInState, SignInStep } from './sign-in.domain';
 
 export function nextSignInStep(state: SignInState, event: SignInEvent): SignInStep {
   if (event.type === 'left') {
-    return { state: { name: 'left' }, effect: { kind: 'none' } };
+    return { state: { type: 'left' }, effect: { type: 'none' } };
   }
 
-  if (state.name === 'editing' && event.type === 'submitted') {
+  if (state.type === 'editing' && event.type === 'submitted') {
     return toSubmittedStep(event.credentials);
   }
 
-  if (state.name === 'signingIn' && event.type === 'answered') {
+  if (state.type === 'signingIn' && event.type === 'answered') {
     return toAnsweredStep(event.outcome);
   }
 
-  if (state.name === 'signingIn' && event.type === 'failedUnexpectedly') {
-    return { state: { name: 'crashed', error: event.error }, effect: { kind: 'none' } };
+  if (state.type === 'signingIn' && event.type === 'failedUnexpectedly') {
+    return { state: { type: 'crashed', error: event.error }, effect: { type: 'none' } };
   }
 
-  return { state, effect: { kind: 'none' } };
+  return { state, effect: { type: 'none' } };
 }
 
 function toSubmittedStep(credentials: SignInCredentials): SignInStep {
   const labels = findEmptyLabels(credentials);
 
   if (labels.length > 0) {
-    const failure = { kind: 'emptyFields' as const, labels };
-    return { state: { name: 'editing', failure }, effect: { kind: 'none' } };
+    const failure = { type: 'emptyFields' as const, labels };
+    return { state: { type: 'editing', failure }, effect: { type: 'none' } };
   }
 
-  return { state: { name: 'signingIn' }, effect: { kind: 'sendSignIn', credentials } };
+  return { state: { type: 'signingIn' }, effect: { type: 'sendSignIn', credentials } };
 }
 
 function toAnsweredStep(outcome: AuthenticationOutcome): SignInStep {
-  if (outcome.kind === 'succeeded') {
-    return { state: { name: 'signedIn' }, effect: { kind: 'finishSignIn' } };
+  if (outcome.type === 'succeeded') {
+    return { state: { type: 'signedIn' }, effect: { type: 'finishSignIn' } };
   }
 
-  return { state: { name: 'editing', failure: outcome }, effect: { kind: 'none' } };
+  return { state: { type: 'editing', failure: outcome }, effect: { type: 'none' } };
 }
 
 function findEmptyLabels({ email, password }: SignInCredentials): string[] {

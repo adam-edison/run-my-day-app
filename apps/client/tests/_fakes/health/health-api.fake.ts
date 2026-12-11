@@ -3,7 +3,7 @@ import type { HealthApiInterface, HealthCheckResult } from '@run-my-day/core/hea
 export class HealthApiFake implements HealthApiInterface {
   private readonly result: HealthCheckResult;
 
-  constructor(result: HealthCheckResult = { kind: 'running', version: '0.0.0' }) {
+  constructor(result: HealthCheckResult = { type: 'running', version: '0.0.0' }) {
     this.result = result;
   }
 

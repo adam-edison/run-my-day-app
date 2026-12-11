@@ -71,7 +71,7 @@ export function createCreateAccountMachine(
           input: ({ context }) => context.account,
           onDone: [
             {
-              guard: ({ event }) => event.output.kind === 'succeeded',
+              guard: ({ event }) => event.output.type === 'succeeded',
               target: 'accountCreated',
               actions: 'afterAccountCreated',
             },

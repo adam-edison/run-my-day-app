@@ -10,7 +10,7 @@ import {
 describe('sign-out store', () => {
   it('signs out and runs the sign-out effect', async () => {
     const { authentication, effects } = createAuthenticationFixture();
-    authentication.signOut.mockResolvedValue({ kind: 'succeeded' });
+    authentication.signOut.mockResolvedValue({ type: 'succeeded' });
 
     const machine = createSignOutMachine(authentication, effects);
     const actor = createActor(machine);
@@ -33,7 +33,7 @@ describe('sign-out store', () => {
     'records the %s refusal',
     async reason => {
       const { authentication, effects } = createAuthenticationFixture();
-      authentication.signOut.mockResolvedValue({ kind: 'refused', reason });
+      authentication.signOut.mockResolvedValue({ type: 'refused', reason });
 
       const machine = createSignOutMachine(authentication, effects);
       const actor = createActor(machine);
@@ -47,7 +47,7 @@ describe('sign-out store', () => {
       await vi.waitFor(() =>
         expect(actor.getSnapshot()).toMatchObject({
           value: 'ready',
-          context: { failure: { kind: 'refused', reason } },
+          context: { failure: { type: 'refused', reason } },
         })
       );
       expect(effects.afterSignOut).not.toHaveBeenCalled();
@@ -57,8 +57,8 @@ describe('sign-out store', () => {
   it('records an unreachable server and clears the failure on retry', async () => {
     const { authentication, effects } = createAuthenticationFixture();
     authentication.signOut
-      .mockResolvedValueOnce({ kind: 'serverUnreachable' })
-      .mockResolvedValueOnce({ kind: 'succeeded' });
+      .mockResolvedValueOnce({ type: 'serverUnreachable' })
+      .mockResolvedValueOnce({ type: 'succeeded' });
 
     const machine = createSignOutMachine(authentication, effects);
     const actor = createActor(machine);
@@ -72,7 +72,7 @@ describe('sign-out store', () => {
     await vi.waitFor(() =>
       expect(actor.getSnapshot()).toMatchObject({
         value: 'ready',
-        context: { failure: { kind: 'serverUnreachable' } },
+        context: { failure: { type: 'serverUnreachable' } },
       })
     );
     expect(effects.afterSignOut).not.toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe('sign-out store', () => {
     expect(actor.getSnapshot().value).toBe('signingOut');
     expect(authentication.signOut).toHaveBeenCalledTimes(1);
 
-    answer({ kind: 'succeeded' });
+    answer({ type: 'succeeded' });
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('signedOut'));
     expect(effects.afterSignOut).toHaveBeenCalledTimes(1);
   });

@@ -1,7 +1,7 @@
 import type { AuthenticationOutcome, NewAccount } from '../authentication/authentication';
 
 export type CreateAccountFailure =
-  Exclude<AuthenticationOutcome, { kind: 'succeeded' }> | { kind: 'emptyFields'; labels: string[] };
+  Exclude<AuthenticationOutcome, { type: 'succeeded' }> | { type: 'emptyFields'; labels: string[] };
 
 interface CreateAccountContents {
   account: NewAccount;

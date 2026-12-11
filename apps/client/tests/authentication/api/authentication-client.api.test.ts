@@ -25,11 +25,11 @@ describe('authentication client', () => {
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
     const account = { ...credentials, name: 'Ada' };
 
-    await expect(authentication.signUp(account, signal)).resolves.toEqual({ kind: 'succeeded' });
+    await expect(authentication.signUp(account, signal)).resolves.toEqual({ type: 'succeeded' });
     await expect(authentication.signIn(credentials, signal)).resolves.toEqual({
-      kind: 'succeeded',
+      type: 'succeeded',
     });
-    await expect(authentication.signOut(signal)).resolves.toEqual({ kind: 'succeeded' });
+    await expect(authentication.signOut(signal)).resolves.toEqual({ type: 'succeeded' });
     expect(receive.mock.calls).toEqual([
       ['/api/auth/sign-up/email', account],
       ['/api/auth/sign-in/email', credentials],
@@ -90,7 +90,7 @@ describe('authentication client', () => {
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
 
-    await expect(authentication.signOut()).resolves.toEqual({ kind: 'refused', reason });
+    await expect(authentication.signOut()).resolves.toEqual({ type: 'refused', reason });
   });
 
   it('reports that the server is unreachable when the sign-out connection drops', async function () {
@@ -101,7 +101,7 @@ describe('authentication client', () => {
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
 
-    await expect(authentication.signOut()).resolves.toEqual({ kind: 'serverUnreachable' });
+    await expect(authentication.signOut()).resolves.toEqual({ type: 'serverUnreachable' });
   });
 
   it('passes a sign-in cancellation through to fetch', async () => {

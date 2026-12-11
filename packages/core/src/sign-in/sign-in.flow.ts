@@ -50,12 +50,12 @@ export class SignInFlow {
   }
 
   private perform(effect: SignInEffect): void {
-    if (effect.kind === 'sendSignIn') {
+    if (effect.type === 'sendSignIn') {
       void this.sendSignIn(effect.credentials);
       return;
     }
 
-    if (effect.kind === 'finishSignIn') {
+    if (effect.type === 'finishSignIn') {
       this.effects.afterSignIn();
     }
   }

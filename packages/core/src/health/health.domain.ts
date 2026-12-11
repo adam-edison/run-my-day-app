@@ -1,4 +1,4 @@
-export type HealthCheckResult = { kind: 'running'; version: string } | { kind: 'unreachable' };
+export type HealthCheckResult = { type: 'running'; version: string } | { type: 'unreachable' };
 
 export interface HealthApiInterface {
   checkHealth(signal: AbortSignal): Promise<HealthCheckResult>;

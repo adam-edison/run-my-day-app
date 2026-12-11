@@ -15,7 +15,7 @@ export class HealthApiClient implements HealthApiInterface {
     try {
       const report = await this.serverConnection.rpc.health({}, { signal });
 
-      return { kind: 'running', version: report.version };
+      return { type: 'running', version: report.version };
     } catch (error) {
       return this.toFailureResult(error);
     }
@@ -23,7 +23,7 @@ export class HealthApiClient implements HealthApiInterface {
 
   private toFailureResult(error: unknown): HealthCheckResult {
     if (isServerRequestFailure(error)) {
-      return { kind: 'unreachable' };
+      return { type: 'unreachable' };
     }
 
     throw error;

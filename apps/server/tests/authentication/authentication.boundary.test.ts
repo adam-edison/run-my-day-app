@@ -83,7 +83,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
 
       await expect(
         authentication.signIn({ email: account.email, password: 'a-wrong-password' })
-      ).resolves.toEqual({ kind: 'refused', reason: 'wrongCredentials' });
+      ).resolves.toEqual({ type: 'refused', reason: 'wrongCredentials' });
     });
   });
 

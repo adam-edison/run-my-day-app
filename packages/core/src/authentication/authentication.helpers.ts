@@ -11,11 +11,11 @@ export function toEmptyFieldsFailure(fields: Record<string, string>) {
   const emptyEntries = entries.filter(([, value]) => value === '');
   const labels = emptyEntries.map(([label]) => label);
 
-  return { kind: 'emptyFields' as const, labels };
+  return { type: 'emptyFields' as const, labels };
 }
 
 export function toFailureContents(outcome: AuthenticationOutcome) {
-  if (outcome.kind === 'succeeded') {
+  if (outcome.type === 'succeeded') {
     return {};
   }
 

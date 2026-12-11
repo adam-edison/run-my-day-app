@@ -26,11 +26,11 @@ export function toErrorMessage(
     return '';
   }
 
-  if (failure.kind === 'refused') {
+  if (failure.type === 'refused') {
     return REFUSAL_MESSAGES[failure.reason];
   }
 
-  if (failure.kind === 'emptyFields') {
+  if (failure.type === 'emptyFields') {
     const labels = failure.labels.join(', ');
 
     return `Fill in: ${labels}`;

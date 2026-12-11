@@ -10,7 +10,7 @@ import {
 describe('create-account store', () => {
   it('creates the account with the submitted values and runs the sign-in effect', async () => {
     const { authentication, effects } = createAuthenticationFixture();
-    authentication.signUp.mockResolvedValue({ kind: 'succeeded' });
+    authentication.signUp.mockResolvedValue({ type: 'succeeded' });
     const account = {
       name: 'Ada',
       email: 'ada@example.com',
@@ -41,7 +41,7 @@ describe('create-account store', () => {
     'records the %s refusal and retains the submitted account',
     async reason => {
       const { authentication, effects } = createAuthenticationFixture();
-      authentication.signUp.mockResolvedValue({ kind: 'refused', reason });
+      authentication.signUp.mockResolvedValue({ type: 'refused', reason });
       const account = {
         name: 'Ada',
         email: 'ada@example.com',
@@ -60,7 +60,7 @@ describe('create-account store', () => {
       await vi.waitFor(() =>
         expect(actor.getSnapshot()).toMatchObject({
           value: 'editing',
-          context: { account, failure: { kind: 'refused', reason } },
+          context: { account, failure: { type: 'refused', reason } },
         })
       );
       expect(effects.afterSignIn).not.toHaveBeenCalled();
@@ -70,8 +70,8 @@ describe('create-account store', () => {
   it('records an unreachable server and clears the failure on retry', async () => {
     const { authentication, effects } = createAuthenticationFixture();
     authentication.signUp
-      .mockResolvedValueOnce({ kind: 'serverUnreachable' })
-      .mockResolvedValueOnce({ kind: 'succeeded' });
+      .mockResolvedValueOnce({ type: 'serverUnreachable' })
+      .mockResolvedValueOnce({ type: 'succeeded' });
     const account = {
       name: 'Ada',
       email: 'ada@example.com',
@@ -90,7 +90,7 @@ describe('create-account store', () => {
     await vi.waitFor(() =>
       expect(actor.getSnapshot()).toMatchObject({
         value: 'editing',
-        context: { failure: { kind: 'serverUnreachable' } },
+        context: { failure: { type: 'serverUnreachable' } },
       })
     );
     expect(effects.afterSignIn).not.toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('create-account store', () => {
 
     expect(actor.getSnapshot()).toMatchObject({
       value: 'editing',
-      context: { failure: { kind: 'emptyFields', labels: ['Name', 'Password'] } },
+      context: { failure: { type: 'emptyFields', labels: ['Name', 'Password'] } },
     });
     expect(authentication.signUp).not.toHaveBeenCalled();
   });
@@ -152,7 +152,7 @@ describe('create-account store', () => {
     expect(actor.getSnapshot()).toMatchObject({ value: 'creatingAccount', context: { account } });
     expect(authentication.signUp).toHaveBeenCalledExactlyOnceWith(account, expect.any(AbortSignal));
 
-    answer({ kind: 'succeeded' });
+    answer({ type: 'succeeded' });
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('accountCreated'));
     expect(effects.afterSignIn).toHaveBeenCalledTimes(1);
   });

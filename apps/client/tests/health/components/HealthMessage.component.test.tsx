@@ -18,7 +18,7 @@ describe('HealthMessage', () => {
   });
 
   it('shows the version of the server', async () => {
-    const healthApi = new HealthApiFake({ kind: 'running', version: '1.2.3' });
+    const healthApi = new HealthApiFake({ type: 'running', version: '1.2.3' });
     const clients = createAppClientsFake({ healthApi });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
@@ -27,7 +27,7 @@ describe('HealthMessage', () => {
   });
 
   it('shows that the server is unreachable after a network error', async () => {
-    const healthApi = new HealthApiFake({ kind: 'unreachable' });
+    const healthApi = new HealthApiFake({ type: 'unreachable' });
     const clients = createAppClientsFake({ healthApi });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
@@ -58,7 +58,7 @@ describe('HealthMessage', () => {
   });
 
   it('shows that it is checking again when the health adapter changes', async () => {
-    const runningHealthApi = new HealthApiFake({ kind: 'running', version: '1.2.3' });
+    const runningHealthApi = new HealthApiFake({ type: 'running', version: '1.2.3' });
     const unendingHealthApi = new UnendingHealthApiFake();
     const first = createAppClientsFake({ healthApi: runningHealthApi });
     const second = createAppClientsFake({ healthApi: unendingHealthApi });

@@ -4,7 +4,7 @@ export interface SignOutEffects {
   afterSignOut(): void;
 }
 
-export type SignOutFailure = Exclude<AuthenticationOutcome, { kind: 'succeeded' }>;
+export type SignOutFailure = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
 
 interface SignOutContents {
   failure: SignOutFailure | null;

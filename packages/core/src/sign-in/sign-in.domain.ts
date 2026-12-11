@@ -4,14 +4,14 @@ import type {
 } from '../authentication/authentication.domain';
 
 export type SignInFailure =
-  Exclude<AuthenticationOutcome, { kind: 'succeeded' }> | { kind: 'emptyFields'; labels: string[] };
+  Exclude<AuthenticationOutcome, { type: 'succeeded' }> | { type: 'emptyFields'; labels: string[] };
 
 export type SignInState =
-  | { name: 'editing'; failure: SignInFailure | null }
-  | { name: 'signingIn' }
-  | { name: 'signedIn' }
-  | { name: 'crashed'; error: unknown }
-  | { name: 'left' };
+  | { type: 'editing'; failure: SignInFailure | null }
+  | { type: 'signingIn' }
+  | { type: 'signedIn' }
+  | { type: 'crashed'; error: unknown }
+  | { type: 'left' };
 
 export type SignInEvent =
   | { type: 'submitted'; credentials: SignInCredentials }
@@ -20,13 +20,13 @@ export type SignInEvent =
   | { type: 'left' };
 
 export type SignInEffect =
-  | { kind: 'none' }
-  | { kind: 'sendSignIn'; credentials: SignInCredentials }
-  | { kind: 'finishSignIn' };
+  | { type: 'none' }
+  | { type: 'sendSignIn'; credentials: SignInCredentials }
+  | { type: 'finishSignIn' };
 
 export interface SignInStep {
   state: SignInState;
   effect: SignInEffect;
 }
 
-export const initialSignInState: SignInState = { name: 'editing', failure: null };
+export const initialSignInState: SignInState = { type: 'editing', failure: null };

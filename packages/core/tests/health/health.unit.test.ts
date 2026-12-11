@@ -5,7 +5,7 @@ import { createHealthMachine, type HealthCheckResult } from '../../src/health/he
 
 describe('health store', () => {
   it('checks on subscription and exposes the running server version', async () => {
-    const checkHealth = vi.fn().mockResolvedValue({ kind: 'running', version: '1.2.3' });
+    const checkHealth = vi.fn().mockResolvedValue({ type: 'running', version: '1.2.3' });
     const machine = createHealthMachine({ checkHealth });
     const actor = createActor(machine);
 
@@ -24,7 +24,7 @@ describe('health store', () => {
   });
 
   it('reports an unreachable server when the request fails', async () => {
-    const checkHealth = vi.fn().mockResolvedValue({ kind: 'unreachable' });
+    const checkHealth = vi.fn().mockResolvedValue({ type: 'unreachable' });
     const machine = createHealthMachine({ checkHealth });
     const actor = createActor(machine);
     actor.start();
@@ -94,13 +94,13 @@ describe('health store', () => {
 
     expect(checkHealth).toHaveBeenCalledTimes(2);
     listener.mockClear();
-    answerFirst({ kind: 'running', version: '1.2.3' });
+    answerFirst({ type: 'running', version: '1.2.3' });
     await first;
 
     expect(nextActor.getSnapshot().value).toBe('checking');
     expect(listener).not.toHaveBeenCalled();
 
-    answerSecond({ kind: 'running', version: '2.0.0' });
+    answerSecond({ type: 'running', version: '2.0.0' });
     await vi.waitFor(() =>
       expect(nextActor.getSnapshot()).toMatchObject({
         value: 'running',

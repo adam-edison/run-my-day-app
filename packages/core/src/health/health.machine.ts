@@ -23,7 +23,7 @@ const healthMachine = setup({
         src: 'checkHealth',
         onDone: [
           {
-            guard: ({ event }) => event.output.kind === 'running',
+            guard: ({ event }) => event.output.type === 'running',
             target: 'running',
             actions: assign(({ event }) => toVersionContents(event.output)),
           },
@@ -50,7 +50,7 @@ export function createHealthMachine(healthApi: HealthApiInterface) {
 }
 
 function toVersionContents(result: HealthCheckResult): Partial<HealthContents> {
-  if (result.kind === 'running') {
+  if (result.type === 'running') {
     return { version: result.version };
   }
 

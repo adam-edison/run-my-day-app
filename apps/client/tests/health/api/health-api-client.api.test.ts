@@ -16,7 +16,7 @@ describe('health API client', () => {
     const { signal } = new AbortController();
 
     await expect(healthApi.checkHealth(signal)).resolves.toEqual({
-      kind: 'running',
+      type: 'running',
       version: '1.2.3',
     });
   });
@@ -42,7 +42,7 @@ describe('health API client', () => {
     });
     const { signal } = new AbortController();
 
-    await expect(healthApi.checkHealth(signal)).resolves.toEqual({ kind: 'unreachable' });
+    await expect(healthApi.checkHealth(signal)).resolves.toEqual({ type: 'unreachable' });
   });
 
   it('requests a ten-second deadline and reports the server unreachable when it expires', async () => {
@@ -55,7 +55,7 @@ describe('health API client', () => {
     onTestFinished(() => timeout.mockRestore());
 
     await expect(healthApi.checkHealth(new AbortController().signal)).resolves.toEqual({
-      kind: 'unreachable',
+      type: 'unreachable',
     });
     expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
   });

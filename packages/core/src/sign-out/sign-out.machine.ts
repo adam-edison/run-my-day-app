@@ -38,7 +38,7 @@ export function createSignOutMachine(
           src: 'signOut',
           onDone: [
             {
-              guard: ({ event }) => event.output.kind === 'succeeded',
+              guard: ({ event }) => event.output.type === 'succeeded',
               target: 'signedOut',
               actions: 'afterSignOut',
             },

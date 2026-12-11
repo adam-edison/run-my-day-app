@@ -1,9 +1,9 @@
 export type RefusalReason = 'wrongCredentials' | 'accountExists' | 'other';
 
 type AuthenticationRejection =
-  { kind: 'refused'; reason: RefusalReason } | { kind: 'serverUnreachable' };
+  { type: 'refused'; reason: RefusalReason } | { type: 'serverUnreachable' };
 
-export type AuthenticationOutcome = { kind: 'succeeded' } | AuthenticationRejection;
+export type AuthenticationOutcome = { type: 'succeeded' } | AuthenticationRejection;
 
 export interface SignInCredentials {
   email: string;

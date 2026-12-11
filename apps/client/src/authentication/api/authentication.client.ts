@@ -58,16 +58,16 @@ export class AuthenticationClient implements AuthenticationInterface {
 
   private toAnsweredOutcome(result: BetterAuthRequestResult): AuthenticationOutcome {
     if (result.error === null) {
-      return { kind: 'succeeded' };
+      return { type: 'succeeded' };
     }
 
     const reason = this.toRefusalReason(result.error.code);
-    return { kind: 'refused', reason };
+    return { type: 'refused', reason };
   }
 
   private toUnreachableOutcome(error: unknown): AuthenticationOutcome {
     if (error instanceof ServerRequestError) {
-      return { kind: 'serverUnreachable' };
+      return { type: 'serverUnreachable' };
     }
 
     throw error;
