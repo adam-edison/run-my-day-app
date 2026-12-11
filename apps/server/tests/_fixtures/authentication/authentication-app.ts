@@ -47,6 +47,12 @@ export function createAppWithSignUpLimit(signUpsPerHour: number): Express {
   return createAuthenticationApp({ authentication });
 }
 
+export function createAppWithTrustedOrigin(trustedOrigin: string): Express {
+  const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
+  const authentication = { ...databaseConfig.authentication, trustedOrigins: [trustedOrigin] };
+  return createAuthenticationApp({ authentication });
+}
+
 export function createSignUp(): SignUp {
   const email = `ada-${randomUUID()}@example.com`;
   return { name: 'Ada', email, password: 'a-long-test-password' };

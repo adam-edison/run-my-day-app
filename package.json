@@ -40,6 +40,8 @@
     "db:generate": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run db:generate --workspace @run-my-day/server --",
     "db:migrate": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run db:migrate --workspace @run-my-day/server",
     "server:start": "doppler run --mount .env --format env --mount-max-reads 1 -- npm run start --workspace @run-my-day/server",
+    "share:start": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- sh -c 'tailscale serve --bg --https=$TAILSCALE_HTTPS_PORT $PORT'",
+    "share:stop": "doppler run --mount .env --format env --mount-max-reads 1 -- varlock run -- sh -c 'tailscale serve --https=$TAILSCALE_HTTPS_PORT off'",
     "test:unit": "vitest run --project unit",
     "test:api": "vitest run --project api",
     "test:boundary": "vitest run --project boundary",

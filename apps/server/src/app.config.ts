@@ -55,6 +55,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
     authentication: {
       secret: settings.BETTER_AUTH_SECRET,
       baseUrl: settings.BETTER_AUTH_URL,
+      trustedOrigins: toTailscaleOrigins(settings),
       signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
     },
     webDirectory: settings.WEB_DIRECTORY ? resolve(settings.WEB_DIRECTORY) : undefined,
@@ -116,6 +117,17 @@ function toOwnerConnection(settings: OwnerSettings): DatabaseConnection {
     user: settings.DATABASE_OWNER_USER,
     password: settings.DATABASE_OWNER_PASSWORD,
   };
+}
+
+function toTailscaleOrigins(
+  settings: Pick<AppSettings, 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT'>
+): string[] {
+  if (!settings.TAILSCALE_HOST) {
+    return [];
+  }
+
+  const url = new URL(`https://${settings.TAILSCALE_HOST}:${settings.TAILSCALE_HTTPS_PORT}`);
+  return [url.origin];
 }
 
 function toSentryConfig(settings: Pick<AppSettings, 'SENTRY_DSN'>): SentryConfig {
