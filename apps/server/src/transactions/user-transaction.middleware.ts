@@ -15,7 +15,6 @@ export class UserTransactionMiddleware {
     return api.middleware(async ({ context, next }) => {
       const { scope } = context;
       const { databaseClient, signedInUser } = scope.cradle;
-
       return databaseClient.runAsUser({
         userId: signedInUser.id,
         run: async databaseTransaction => {

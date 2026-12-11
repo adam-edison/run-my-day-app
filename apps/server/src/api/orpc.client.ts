@@ -46,7 +46,6 @@ export class OrpcClient {
         return apiRouter.csrfExemptPaths.includes(procedurePath);
       },
     });
-
     return {
       interceptors: [onError(this.reportServerError.bind(this))],
       plugins: [csrfPlugin],
@@ -57,7 +56,6 @@ export class OrpcClient {
     if (this.isClientError(error)) {
       return;
     }
-
     this.loggerClient.error(error, 'API procedure failed');
   }
 
@@ -65,7 +63,6 @@ export class OrpcClient {
     if (!(error instanceof ORPCError)) {
       return false;
     }
-
     return error.status < FIRST_SERVER_ERROR_STATUS;
   }
 }

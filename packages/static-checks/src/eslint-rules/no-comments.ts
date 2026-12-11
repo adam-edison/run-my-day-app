@@ -33,7 +33,6 @@ const noComments: Rule.RuleModule = {
   create(context) {
     const options = readOptions(context);
     const testBodyRanges: SourceRange[] = [];
-
     return {
       CallExpression: call => testBodyRanges.push(...findTestBodyRanges(context, call)),
       'Program:exit': () => {
@@ -94,7 +93,6 @@ function listAllowedRanges(
   if (!options.allowInTestBodies) {
     return [];
   }
-
   return testBodyRanges;
 }
 
@@ -115,7 +113,6 @@ function reportComment(context: Rule.RuleContext, comment: ESTree.Comment): void
 
 function checkComments(context: Rule.RuleContext, allowedRanges: SourceRange[]): void {
   const comments = context.sourceCode.getAllComments();
-
   const rejectedComments = comments.filter(
     comment => !isAllowedComment({ context, comment, allowedRanges })
   );

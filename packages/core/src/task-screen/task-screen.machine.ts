@@ -64,20 +64,17 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
 
 function toLoadedContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'loaded');
-
   return { tasks: event.tasks };
 }
 
 function toClearedContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'titleChanged');
-
   return { titleError: null, saveRejection: null };
 }
 
 function isSubmittedTitleInvalid({ event }: TaskScreenPieceInput): boolean {
   assertEvent(event, 'submitted');
   const title = taskTitleSchema.safeParse(event.title);
-
   return !title.success;
 }
 
@@ -92,20 +89,17 @@ function toTitleErrorContents({ event }: TaskScreenPieceInput) {
 function toRequestContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
   const title = taskTitleSchema.parse(event.title);
-
   return { request: { title }, saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'saved');
   const tasks = mergeTask(context.tasks, event.task);
-
   return { tasks, titleError: null };
 }
 
 function toSaveRefusalContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'saveRefused');
-
   return { saveRejection: event.rejection };
 }
 
@@ -129,9 +123,7 @@ async function attemptTaskLoad(
 ): Promise<TaskScreenEvent> {
   try {
     const tasks = await taskApi.listTasks(signal);
-    const event = toLoadedEvent(tasks);
-
-    return event;
+    return toLoadedEvent(tasks);
   } catch {
     return { type: 'loadFailed' };
   }
@@ -158,9 +150,7 @@ async function attemptTaskSave(
 ): Promise<TaskScreenEvent> {
   try {
     const result = await taskApi.createTask(request, signal);
-    const event = toSaveEvent(result);
-
-    return event;
+    return toSaveEvent(result);
   } catch {
     return { type: 'saveUnconfirmed' };
   }
@@ -170,18 +160,13 @@ function toSaveEvent(result: CreateTaskResult): TaskScreenEvent {
   if (result.type === 'created') {
     return { type: 'saved', task: result.task };
   }
-
   return { type: 'saveRefused', rejection: result.rejection };
 }
 
 function mergeTask(tasks: Task[], savedTask: Task): Task[] {
   const alreadySaved = tasks.some(task => task.id === savedTask.id);
-
   if (alreadySaved) {
-    const updatedTasks = tasks.map(task => (task.id === savedTask.id ? savedTask : task));
-
-    return updatedTasks;
+    return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
   }
-
   return [...tasks, savedTask];
 }

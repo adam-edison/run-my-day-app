@@ -22,12 +22,10 @@ export class InternalErrorMiddleware {
     next: NextFunction
   ): void {
     this.loggerClient.error(error, 'Request failed');
-
     if (response.headersSent) {
       next(error);
       return;
     }
-
     response.status(INTERNAL_SERVER_ERROR).json({ error: 'Internal server error' });
   }
 }

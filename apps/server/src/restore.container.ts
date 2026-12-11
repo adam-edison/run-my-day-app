@@ -35,7 +35,6 @@ export function createRestoreContainer(): RestoreContainer {
     injectionMode: InjectionMode.PROXY,
     strict: true,
   });
-
   container.register({
     config: asValue(readRestoreConfig()),
     logDestination: asFunction(LoggerClient.createDestination).singleton(),
@@ -46,6 +45,5 @@ export function createRestoreContainer(): RestoreContainer {
     backupFolderClient: asClass(BackupFolderClient).singleton(),
     restoreService: asClass(RestoreService).singleton(),
   });
-
   return container;
 }

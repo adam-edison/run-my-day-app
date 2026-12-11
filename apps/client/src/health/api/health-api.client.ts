@@ -25,7 +25,6 @@ export class HealthApiClient implements HealthApiInterface {
     if (isServerRequestFailure(error)) {
       return { type: 'unreachable' };
     }
-
     throw error;
   }
 }

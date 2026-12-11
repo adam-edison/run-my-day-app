@@ -31,9 +31,7 @@ export class RestoreService {
     if (!isBackupName(backupName)) {
       throw new Error('Enter the name of a Run My Day backup.');
     }
-
     const privateFolder = await this.backupFolderClient.createPrivateFolder('run-my-day-restore-');
-
     await this.restoreAndCleanUp({ backupName, privateKey }, privateFolder);
   }
 

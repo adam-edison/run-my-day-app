@@ -12,7 +12,6 @@ export function createMoveFix({
 }: MoveTarget): Rule.ReportFixer {
   const removalRanges = statements.map(statement => findRemovalRange(sourceCode, statement));
   const movedTexts = statements.map(statement => readMovedText(sourceCode, statement));
-
   return fixer => {
     const removals = removalRanges.map(range => fixer.removeRange(range));
 

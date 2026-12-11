@@ -2,7 +2,6 @@ import { Platform } from 'react-native';
 
 export async function withWebPlatform(check: () => Promise<void>): Promise<void> {
   const platform = jest.replaceProperty(Platform, 'OS', 'web');
-
   await checkAndRestorePlatform(check, platform.restore);
 }
 

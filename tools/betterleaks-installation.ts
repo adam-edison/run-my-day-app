@@ -41,7 +41,6 @@ async function fetchArchive(platform: string): Promise<Buffer> {
 
 function validateChecksum(platform: string, archive: Buffer): void {
   const checksum = createHash('sha256').update(archive).digest('hex');
-
   if (checksum !== CHECKSUMS[platform]) {
     throw new Error(`The Betterleaks download for ${platform} has the wrong checksum`);
   }

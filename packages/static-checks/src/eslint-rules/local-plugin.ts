@@ -1,8 +1,12 @@
+import noBlankLinesInShortFunctions from './no-blank-lines-in-short-functions';
 import noCodeInDescribeBody from './no-code-in-describe-body';
 import noColorValues from './no-color-values';
 import noComments from './no-comments';
 import noEmptyReturns from './no-empty-returns';
 import noHelpersInTestFiles from './no-helpers-in-test-files';
+import noImmediateReturnOfVariable from './no-immediate-return-of-variable';
+import noMachineParams from './no-machine-params';
+import noMachineProvide from './no-machine-provide';
 import noNestedCalls from './no-nested-calls';
 import noSwitch from './no-switch';
 import privateFunctionsBelowExports from './private-functions-below-exports';
@@ -16,11 +20,15 @@ import requireTypesInDomainFile from './require-types-in-domain-file';
 
 export const localPlugin = {
   rules: {
+    'no-blank-lines-in-short-functions': noBlankLinesInShortFunctions,
     'no-code-in-describe-body': noCodeInDescribeBody,
     'no-color-values': noColorValues,
     'no-comments': noComments,
     'no-empty-returns': noEmptyReturns,
     'no-helpers-in-test-files': noHelpersInTestFiles,
+    'no-immediate-return-of-variable': noImmediateReturnOfVariable,
+    'no-machine-params': noMachineParams,
+    'no-machine-provide': noMachineProvide,
     'no-nested-calls': noNestedCalls,
     'no-switch': noSwitch,
     'private-functions-below-exports': privateFunctionsBelowExports,

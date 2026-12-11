@@ -42,7 +42,6 @@ export class BackupService implements BackupServiceInterface {
 
   async deleteExpiredBackups(): Promise<void> {
     const backups = await this.backupFolderClient.listBackups(this.folder);
-
     const expiredBackups = listExpiredBackups(backups);
     await this.backupFolderClient.deleteBackups(this.folder, expiredBackups);
   }
@@ -50,7 +49,6 @@ export class BackupService implements BackupServiceInterface {
   private async createBackup(createdAt: Date): Promise<string> {
     await this.backupFolderClient.createFolder(this.folder);
     const privateFolder = await this.backupFolderClient.createPrivateFolder('run-my-day-backup-');
-
     return await this.createBackupInFolder(privateFolder, createdAt);
   }
 

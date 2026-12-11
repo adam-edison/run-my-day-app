@@ -23,7 +23,6 @@ export async function submitNewAccount(clients: AppClients, newAccount: NewAccou
 
 export async function tapCreateAccount(): Promise<void> {
   const user = userEvent.setup();
-
   const createButton = screen.getByRole('button', { name: 'Create account' });
   await user.press(createButton);
 }

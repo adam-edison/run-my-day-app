@@ -44,7 +44,6 @@ export class DatabaseMaintenanceService {
 
   async maintainDatabase(): Promise<never> {
     await this.startDatabase();
-
     for (;;) {
       await this.backUpAtNextHour();
     }
@@ -66,7 +65,6 @@ export class DatabaseMaintenanceService {
       error,
       'The database update failed. Fix the cause, then run docker compose down, and then docker compose up --detach --wait'
     );
-
     return this.waitWithoutRetrying();
   }
 
@@ -96,11 +94,9 @@ export class DatabaseMaintenanceService {
 
   private isDatabaseReadyAfterFailure(error: unknown, deadline: number): false {
     const now = this.clockClient.now();
-
     if (now.getTime() < deadline) {
       return false;
     }
-
     throw error;
   }
 
@@ -123,7 +119,6 @@ export class DatabaseMaintenanceService {
 
   private async backUpAtNextHour(): Promise<void> {
     await this.clockClient.waitForNextHour();
-
     await this.createRecordedBackup();
     await this.deleteExpiredBackups();
   }

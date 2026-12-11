@@ -18,10 +18,8 @@ function isHttpOrigin(url: URL): boolean {
   if (!['http:', 'https:'].includes(url.protocol)) {
     return false;
   }
-
   if (url.username !== '' || url.password !== '') {
     return false;
   }
-
   return url.pathname === '/' && url.search === '' && url.hash === '';
 }

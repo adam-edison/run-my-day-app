@@ -62,9 +62,7 @@ export function createCreateAccountMachine(
 function hasEmptySubmittedAccount({ event }: CreateAccountPieceInput): boolean {
   assertEvent(event, 'submitted');
   const fields = toLabeledFields(event.account);
-  const empty = hasEmptyFields(fields);
-
-  return empty;
+  return hasEmptyFields(fields);
 }
 
 function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
@@ -77,22 +75,17 @@ function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
 
 function toAccountContents({ event }: CreateAccountPieceInput) {
   assertEvent(event, 'submitted');
-
   return { account: event.account, failure: null, unexpectedError: null };
 }
 
 function toRefusalContents({ event }: CreateAccountPieceInput) {
   assertEvent(event, 'refused');
-  const contents = toFailureContents(event.rejection);
-
-  return contents;
+  return toFailureContents(event.rejection);
 }
 
 function toCrashContents({ event }: CreateAccountPieceInput) {
   assertEvent(event, 'crashed');
-  const contents = toUnexpectedErrorContents(event.error);
-
-  return contents;
+  return toUnexpectedErrorContents(event.error);
 }
 
 function readAccount({ context }: CreateAccountPieceInput): NewAccount {
@@ -116,9 +109,7 @@ async function attemptCreateAccount(
 ): Promise<CreateAccountEvent> {
   try {
     const outcome = await authentication.signUp(account, signal);
-    const event = toAccountAnswerEvent(outcome);
-
-    return event;
+    return toAccountAnswerEvent(outcome);
   } catch (error) {
     return { type: 'crashed', error };
   }
@@ -128,7 +119,6 @@ function toAccountAnswerEvent(outcome: AuthenticationOutcome): CreateAccountEven
   if (outcome.type === 'succeeded') {
     return { type: 'accepted' };
   }
-
   return { type: 'refused', rejection: outcome };
 }
 

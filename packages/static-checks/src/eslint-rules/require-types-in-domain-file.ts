@@ -126,7 +126,6 @@ function addTableType({ context, node, allowedDeclarations }: TypeAllowance): vo
   if (!context.filename.endsWith('.repository.ts')) {
     return;
   }
-
   allowedDeclarations.add(node);
 }
 

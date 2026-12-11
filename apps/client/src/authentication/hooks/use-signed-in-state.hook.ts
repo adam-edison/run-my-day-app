@@ -25,6 +25,5 @@ function isSessionSignedIn(state: SessionState, isSignInRemembered: boolean): bo
   if (state === 'unconfirmed') {
     return isSignInRemembered;
   }
-
   return state === 'signed-in';
 }

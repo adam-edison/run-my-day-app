@@ -21,7 +21,6 @@ const requireBooleanFunctionName: Rule.RuleModule = {
 
   create(context) {
     const booleanReturnFunctions = new Set<Rule.Node>();
-
     return {
       ReturnStatement: (node: ReturnNode) => addBooleanReturnFunction(node, booleanReturnFunctions),
       ':function:exit': (node: FunctionNode) =>
@@ -36,7 +35,6 @@ function addBooleanReturnFunction(node: ReturnNode, booleanReturnFunctions: Set<
   if (!node.argument) {
     return;
   }
-
   if (isBooleanExpression(node.argument)) {
     const enclosingFunction = findEnclosingFunction(node);
     booleanReturnFunctions.add(enclosingFunction);

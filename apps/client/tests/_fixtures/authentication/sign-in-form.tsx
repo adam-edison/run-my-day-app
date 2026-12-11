@@ -6,7 +6,6 @@ import { openAuthenticationForm } from './app-routes';
 
 export async function tapSignIn(): Promise<void> {
   const user = userEvent.setup();
-
   const signInButton = screen.getByRole('button', { name: 'Sign in' });
   await user.press(signInButton);
 }

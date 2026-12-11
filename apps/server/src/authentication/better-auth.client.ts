@@ -59,7 +59,6 @@ export class BetterAuthClient implements AuthenticationClientInterface {
   private createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
     const { secret, baseUrl, signUpsPerHour } = config.authentication;
     const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
-
     return betterAuth({
       secret,
       baseURL: baseUrl,
@@ -89,7 +88,6 @@ export class BetterAuthClient implements AuthenticationClientInterface {
           loggerClient.error(new Error(message, { cause }), 'Better Auth request failed');
           return;
         }
-
         loggerClient.warn('Better Auth reported a problem', { level, betterAuthMessage: message });
       },
     };

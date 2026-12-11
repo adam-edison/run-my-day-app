@@ -29,7 +29,6 @@ export function readAppConfig(): AppConfig {
   if (ENV.RUN_MY_DAY_SERVICE !== 'server' && ENV.RUN_MY_DAY_SERVICE !== 'all') {
     throw new Error('Set RUN_MY_DAY_SERVICE to server or all to start the server.');
   }
-
   return toAppConfig(ENV as AppSettings);
 }
 
@@ -37,7 +36,6 @@ export function readMigrationUrl(): string {
   if (ENV.RUN_MY_DAY_SERVICE !== 'all' && ENV.RUN_MY_DAY_SERVICE !== 'database-maintenance') {
     throw new Error('Set RUN_MY_DAY_SERVICE to all or database-maintenance to run migrations.');
   }
-
   return toMigrationUrl(ENV as MigrationSettings);
 }
 
@@ -73,7 +71,6 @@ export function readRestoreConfig(): RestoreConfig {
   if (ENV.RUN_MY_DAY_SERVICE !== 'restore') {
     throw new Error('Set RUN_MY_DAY_SERVICE to restore to restore a backup.');
   }
-
   return toRestoreConfig(ENV as RestoreSettings);
 }
 

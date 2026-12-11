@@ -18,7 +18,6 @@ export class BetterAuthFake implements BetterAuthInterface {
       value: snapshot,
       listen: onChange => {
         this.listeners.add(onChange);
-
         return () => {
           this.listeners.delete(onChange);
         };

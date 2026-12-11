@@ -15,7 +15,6 @@ async function main(): Promise<void> {
     doppler: { path: 'doppler', timeoutMilliseconds: DOPPLER_TIMEOUT_MILLISECONDS },
     varlock: { path: VARLOCK_PATH, timeoutMilliseconds: VARLOCK_TIMEOUT_MILLISECONDS },
   });
-
   if (problems.length > 0) {
     process.stderr.write(`${problems.join('\n')}\n`);
     process.exitCode = BLOCKED_EXIT_CODE;

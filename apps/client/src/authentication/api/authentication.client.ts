@@ -28,19 +28,16 @@ export class AuthenticationClient implements AuthenticationInterface {
 
   signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signIn.email(credentials, { signal });
-
     return this.attemptRequest(request);
   }
 
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signUp.email(account, { signal });
-
     return this.attemptRequest(request);
   }
 
   signOut(signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signOut({ fetchOptions: { signal } });
-
     return this.attemptRequest(request);
   }
 
@@ -60,7 +57,6 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (result.error === null) {
       return { type: 'succeeded' };
     }
-
     const reason = this.toRefusalReason(result.error.code);
     return { type: 'refused', reason };
   }
@@ -69,7 +65,6 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (error instanceof ServerRequestError) {
       return { type: 'serverUnreachable' };
     }
-
     throw error;
   }
 
@@ -77,7 +72,6 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (code === undefined) {
       return 'other';
     }
-
     return REFUSAL_BY_CODE.get(code) ?? 'other';
   }
 }

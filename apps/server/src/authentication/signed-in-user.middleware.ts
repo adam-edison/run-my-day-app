@@ -34,7 +34,6 @@ export class SignedInUserMiddleware {
     if (error instanceof UnauthorizedError) {
       return new ORPCError('UNAUTHORIZED');
     }
-
     return error;
   }
 }

@@ -8,9 +8,11 @@ import tseslint from 'typescript-eslint';
 
 import { colorValueConfigs } from './color-value-restrictions';
 import { localPlugin } from './eslint-rules/local-plugin';
+import { functionConfigs } from './function-restrictions';
 import { layerBoundaryConfigs } from './layer-boundaries';
 import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
+import { machineConfigs } from './machine-restrictions';
 import { memberOrderingConfigs } from './member-ordering';
 import { nestedCallConfigs } from './nested-call-restrictions';
 import { switchConfigs } from './switch-restrictions';
@@ -20,7 +22,7 @@ import { settingsRestrictionConfigs } from './settings-restrictions';
 const gitIgnorePath = resolve(import.meta.dirname, '..', '..', '..', '.gitignore');
 const gitIgnoreConfig = includeIgnoreFile(gitIgnorePath);
 
-export default defineConfig(
+const projectConfigs = defineConfig(
   {
     files: ['**/*.{js,cjs,mjs,ts,tsx}'],
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
@@ -72,6 +74,7 @@ export default defineConfig(
   ...colorValueConfigs,
   ...nestedCallConfigs,
   ...switchConfigs,
+  ...machineConfigs,
   ...memberOrderingConfigs,
   ...playwrightConfigs,
   {
@@ -104,16 +107,22 @@ export default defineConfig(
       'local/no-helpers-in-test-files': 'error',
     },
   },
+  prettier
+);
+
+export default defineConfig(
   gitIgnoreConfig,
   {
+    ignores: ['apps/server/settings.d.ts'],
+  },
+  {
+    files: ['**/*'],
     ignores: [
       '**/*.config.{js,cjs,mjs,ts,cts,mts}',
       '!apps/server/src/**/*.config.ts',
       '!apps/client/src/**/*.config.ts',
     ],
+    extends: projectConfigs,
   },
-  {
-    ignores: ['apps/server/settings.d.ts'],
-  },
-  prettier
+  ...functionConfigs
 );

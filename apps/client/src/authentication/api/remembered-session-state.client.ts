@@ -20,7 +20,6 @@ export class RememberedSessionStateClient implements SessionStateInterface {
 
   subscribe(onChange: () => void): () => void {
     this.rememberCurrentSession();
-
     return this.session.subscribe(() => {
       this.rememberCurrentSession();
       onChange();
@@ -42,7 +41,6 @@ export class RememberedSessionStateClient implements SessionStateInterface {
     if (state === 'signed-in') {
       this.rememberedSignIn.save();
     }
-
     if (state === 'signed-out') {
       this.rememberedSignIn.remove();
     }

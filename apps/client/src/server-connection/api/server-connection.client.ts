@@ -26,7 +26,6 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
     const signal = this.withDeadline(input, init);
     const options = { ...init, signal };
-
     return this.attemptFetch(input, options);
   }
 

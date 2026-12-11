@@ -30,11 +30,9 @@ export default noCodeInDescribeBody;
 
 function findDescribeCallbacks(call: ESTree.CallExpression): DescribeCallback[] {
   const name = getRootName(call.callee);
-
   if (name !== 'describe') {
     return [];
   }
-
   return call.arguments.filter(isFunction);
 }
 
@@ -42,7 +40,6 @@ function listBodyNodes(callback: DescribeCallback): ESTree.Node[] {
   if (callback.body.type === 'BlockStatement') {
     return callback.body.body.map(toBodyNode);
   }
-
   return [callback.body];
 }
 
@@ -54,7 +51,6 @@ function toBodyNode(statement: ESTree.Statement): ESTree.Node {
   if (statement.type === 'ExpressionStatement') {
     return statement.expression;
   }
-
   return statement;
 }
 

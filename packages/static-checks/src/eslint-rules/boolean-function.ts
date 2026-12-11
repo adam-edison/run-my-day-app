@@ -54,6 +54,5 @@ function hasBooleanConciseBody(node: FunctionNode): boolean {
   if (node.body.type === 'BlockStatement') {
     return false;
   }
-
   return isBooleanExpression(node.body);
 }

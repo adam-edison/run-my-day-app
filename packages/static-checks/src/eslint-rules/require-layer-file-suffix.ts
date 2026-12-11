@@ -34,7 +34,6 @@ const requireLayerFileSuffix: Rule.RuleModule = {
         if (hasLayerSuffix) {
           return;
         }
-
         const suffixList = suffixes.map(suffix => `.${suffix}.ts`).join(', ');
         context.report({
           node: program,

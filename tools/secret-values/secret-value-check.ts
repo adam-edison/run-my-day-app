@@ -31,7 +31,6 @@ function toCheckErrorMessages(error: unknown): string[] {
   if (!(error instanceof CommitCheckError)) {
     throw error;
   }
-
   return [error.message];
 }
 
@@ -88,7 +87,6 @@ function addRemedy(problems: string[]): string[] {
   if (problems.length === 0) {
     return problems;
   }
-
   const uniqueProblems = new Set(problems);
   return [...uniqueProblems, SAFE_VALUE_REMEDY];
 }

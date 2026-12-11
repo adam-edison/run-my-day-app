@@ -53,22 +53,17 @@ export function createSignOutMachine(
 
 function toClearedContents({ event }: SignOutPieceInput) {
   assertEvent(event, 'submitted');
-
   return initialSignOutContents;
 }
 
 function toRefusalContents({ event }: SignOutPieceInput) {
   assertEvent(event, 'refused');
-  const contents = toFailureContents(event.rejection);
-
-  return contents;
+  return toFailureContents(event.rejection);
 }
 
 function toCrashContents({ event }: SignOutPieceInput) {
   assertEvent(event, 'crashed');
-  const contents = toUnexpectedErrorContents(event.error);
-
-  return contents;
+  return toUnexpectedErrorContents(event.error);
 }
 
 function createSignOutRequest(authentication: AuthenticationInterface) {
@@ -87,9 +82,7 @@ async function attemptSignOut(
 ): Promise<SignOutEvent> {
   try {
     const outcome = await authentication.signOut(signal);
-    const event = toSignOutAnswerEvent(outcome);
-
-    return event;
+    return toSignOutAnswerEvent(outcome);
   } catch (error) {
     return { type: 'crashed', error };
   }
@@ -99,6 +92,5 @@ function toSignOutAnswerEvent(outcome: AuthenticationOutcome): SignOutEvent {
   if (outcome.type === 'succeeded') {
     return { type: 'accepted' };
   }
-
   return { type: 'refused', rejection: outcome };
 }

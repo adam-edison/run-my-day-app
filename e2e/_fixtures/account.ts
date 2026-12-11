@@ -27,7 +27,6 @@ export async function fillSignIn(page: Page, { email, password }: Account): Prom
 
 export async function endAccountSessions(baseURL: string, account: Account): Promise<void> {
   const client = await request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
-
   await revokeSessionsAndDispose(client, account);
 }
 

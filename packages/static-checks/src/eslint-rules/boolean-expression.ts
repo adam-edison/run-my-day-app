@@ -30,7 +30,6 @@ export function readIdentifierName(node: ESTree.Node): string {
   if (node.type === 'Identifier') {
     return node.name;
   }
-
   return '';
 }
 
@@ -58,6 +57,5 @@ function readCalleeName(callee: ESTree.Node): string {
   if (callee.type === 'MemberExpression') {
     return readIdentifierName(callee.property);
   }
-
   return readIdentifierName(callee);
 }

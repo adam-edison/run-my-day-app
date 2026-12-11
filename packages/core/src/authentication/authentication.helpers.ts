@@ -2,7 +2,6 @@ import type { AuthenticationOutcome } from './authentication.domain';
 
 export function hasEmptyFields(fields: Record<string, string>): boolean {
   const values = Object.values(fields);
-
   return values.includes('');
 }
 
@@ -18,7 +17,6 @@ export function toFailureContents(outcome: AuthenticationOutcome) {
   if (outcome.type === 'succeeded') {
     return {};
   }
-
   return { failure: outcome };
 }
 

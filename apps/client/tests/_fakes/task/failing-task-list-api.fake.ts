@@ -16,7 +16,6 @@ export class FailingTaskListApiFake extends TaskApiFake implements TaskApiInterf
       this.listSignals.push(signal);
       throw this.failure;
     }
-
     return super.listTasks(signal);
   }
 }

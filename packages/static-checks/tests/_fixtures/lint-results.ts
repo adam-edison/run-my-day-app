@@ -12,7 +12,6 @@ export function createLocalRuleMessageLister(ruleName: string) {
     plugins: { local: localPlugin },
     rules: { [`local/${ruleName}`]: 'error' },
   };
-
   return (code: string): string[] => {
     const messages = linter.verify(code, config);
     return messages.map(message => message.message);
@@ -24,6 +23,11 @@ export function createFileMessageLister(configs: Linter.Config[]) {
     const messages = linter.verify(code, configs, `/repo/${filePath}`);
     return messages.map(message => message.message);
   };
+}
+
+export function createFileFixer(configs: Linter.Config[]) {
+  return (code: string, filePath: string) =>
+    linter.verifyAndFix(code, configs, `/repo/${filePath}`);
 }
 
 export function createFileRuleMessageLister(configs: Linter.Config[]) {

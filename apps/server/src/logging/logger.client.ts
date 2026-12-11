@@ -57,7 +57,6 @@ export class LoggerClient implements LoggerClientInterface {
     if (config.log.format === 'pretty') {
       return pretty();
     }
-
     const stdout = 1;
     return pino.destination(stdout);
   }
@@ -83,7 +82,6 @@ export class LoggerClient implements LoggerClientInterface {
     if (thrownValue instanceof Error) {
       return thrownValue;
     }
-
     return new Error('A value that is not an Error was thrown');
   }
 

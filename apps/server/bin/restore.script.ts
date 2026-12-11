@@ -7,17 +7,14 @@ import { createRestoreContainer, type RestoreContainer } from '../src/restore.co
 async function main(): Promise<void> {
   const backupName = readBackupName();
   const container = createRestoreContainer();
-
   await attemptRestore(container, backupName);
 }
 
 function readBackupName(): string {
   const [, , backupName] = process.argv;
-
   if (backupName === undefined) {
     throw new Error('Give the name of the backup to restore.');
   }
-
   return backupName;
 }
 
@@ -39,7 +36,6 @@ async function restoreBackup(container: RestoreContainer, backupName: string): P
 
 function reportRestoreFailure(container: RestoreContainer, error: unknown): void {
   const { loggerClient } = container.cradle;
-
   loggerClient.error(
     error,
     'The backup could not be restored. Check the backup file, private key, and database settings.'

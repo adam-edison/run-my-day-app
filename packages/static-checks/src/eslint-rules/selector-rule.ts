@@ -26,12 +26,10 @@ export function createSelectorRule(
 
 function listMessagesBySelector(restrictions: SyntaxRestriction[]): Map<string, string[]> {
   const messagesBySelector = new Map<string, string[]>();
-
   for (const { selector, message } of restrictions) {
     const messages = messagesBySelector.get(selector) ?? [];
     messagesBySelector.set(selector, [...messages, message]);
   }
-
   return messagesBySelector;
 }
 

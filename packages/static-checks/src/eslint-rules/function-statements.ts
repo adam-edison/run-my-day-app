@@ -16,7 +16,6 @@ export function readFunctionName(statement: FunctionStatement): string {
   if (statement.type === 'FunctionDeclaration') {
     return statement.id.name;
   }
-
   return statement.declarations[0].id.name;
 }
 
@@ -24,7 +23,6 @@ export function isReadWhileLoading(sourceCode: SourceCode, statement: FunctionSt
   if (statement.type === 'FunctionDeclaration') {
     return false;
   }
-
   const variables = sourceCode.getDeclaredVariables(statement);
   return variables.some(variable => variable.references.some(isModuleLevelRead));
 }

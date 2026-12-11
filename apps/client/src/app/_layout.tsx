@@ -6,7 +6,6 @@ import { ProtectedStack } from '../authentication/components/ProtectedStack.comp
 
 export default function RootLayout() {
   const [clients] = useState(createAppClients);
-
   return (
     <AppClientsContext value={clients}>
       <ProtectedStack />

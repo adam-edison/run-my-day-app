@@ -38,13 +38,11 @@ export function createHealthMachine(healthApi: HealthApiInterface) {
 
 function toVersionContents({ event }: HealthPieceInput) {
   assertEvent(event, 'serverRunning');
-
   return { version: event.version };
 }
 
 function toErrorContents({ event }: HealthPieceInput) {
   assertEvent(event, 'checkFailed');
-
   return { error: event.error };
 }
 
@@ -64,9 +62,7 @@ async function attemptHealthCheck(
 ): Promise<HealthEvent> {
   try {
     const result = await healthApi.checkHealth(signal);
-    const event = toHealthEvent(result);
-
-    return event;
+    return toHealthEvent(result);
   } catch (error) {
     return { type: 'checkFailed', error };
   }
@@ -76,6 +72,5 @@ function toHealthEvent(result: HealthCheckResult): HealthEvent {
   if (result.type === 'running') {
     return { type: 'serverRunning', version: result.version };
   }
-
   return { type: 'serverUnreachable' };
 }

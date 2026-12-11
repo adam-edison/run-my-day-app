@@ -4,7 +4,6 @@ import { useSignOut } from '../hooks/use-sign-out.hook';
 
 export function SignOutButton() {
   const signOut = useSignOut();
-
   return (
     <>
       <FormErrorMessage message={signOut.errorMessage} />

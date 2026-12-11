@@ -17,6 +17,5 @@ export function HealthMessage() {
 
 function ServerHealthMessage() {
   const message = useHealthMessage();
-
   return <Text aria-live="polite">{message}</Text>;
 }
