@@ -41,7 +41,7 @@ export class AuthenticationClient implements AuthenticationInterface {
       const result = await request;
       return this.toAnsweredOutcome(result);
     } catch (error) {
-      return this.toServerUnreachable(error);
+      return this.toUnreachableOutcome(error);
     }
   }
 
@@ -54,7 +54,7 @@ export class AuthenticationClient implements AuthenticationInterface {
     return { kind: 'refused', reason };
   }
 
-  private toServerUnreachable(error: unknown): AuthenticationOutcome {
+  private toUnreachableOutcome(error: unknown): AuthenticationOutcome {
     if (error instanceof ServerRequestError) {
       return { kind: 'serverUnreachable' };
     }
