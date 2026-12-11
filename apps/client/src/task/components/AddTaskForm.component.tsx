@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { Button } from '../../form/components/Button.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import type { AddTaskFormProps } from '../task.domain';
 
@@ -36,8 +37,13 @@ export function AddTaskForm({
       <FormErrorMessage message={saveError} />
       {saveUnconfirmed && (
         <>
-          <FormErrorMessage message="The server did not confirm the task. Refresh your tasks to check whether it was added." />
-          <SubmitButton title="Refresh tasks" onPress={onRefreshTasks} />
+          <FormErrorMessage
+            message={
+              'The server did not confirm the task. ' +
+              'Refresh your tasks to check whether it was added.'
+            }
+          />
+          <Button title="Refresh tasks" onPress={onRefreshTasks} />
         </>
       )}
     </View>

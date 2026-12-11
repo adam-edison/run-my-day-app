@@ -10,8 +10,17 @@ export interface FormFieldProps extends TextInputProps {
   errorMessage?: string | null;
 }
 
-export type SubmitButtonProps = {
+export interface ButtonProps {
   title: string;
   disabled?: boolean;
+  'aria-busy'?: boolean;
   onPress: () => void;
-} & ({ isBusy: boolean; busyTitle: string } | { isBusy?: false; busyTitle?: never });
+}
+
+export interface SubmitButtonProps {
+  title: string;
+  busyTitle: string;
+  isBusy: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { Button } from '../../form/components/Button.component';
 import type { TaskListProps } from '../task.domain';
 
 export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProps) {
@@ -12,7 +12,7 @@ export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProp
       {loadFailed && (
         <>
           <Text role="alert">Your tasks could not be loaded.</Text>
-          <SubmitButton title="Try again" onPress={onRetry} />
+          <Button title="Try again" onPress={onRetry} />
         </>
       )}
       {isEmpty && <Text aria-live="polite">No tasks yet.</Text>}
