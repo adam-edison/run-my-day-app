@@ -11,7 +11,7 @@ export function SignInScreen() {
   return (
     <AuthenticationLayout
       title="Sign in"
-      alternateRoute={{ href: '/create-account', label: 'Create an account' }}
+      alternateRoute={{ prompt: 'New here?', href: '/create-account', label: 'Create an account' }}
       isSending={form.isSending}
     >
       <EmailField value={form.credentials.email} onChangeText={form.changeEmail} />

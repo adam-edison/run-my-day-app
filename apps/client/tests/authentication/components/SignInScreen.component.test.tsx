@@ -56,8 +56,8 @@ describe('SignInScreen', () => {
       await submitSignIn({ ...clients, authenticationEffects }, credentials);
 
       expect(authenticationEffects.afterSignIn).toHaveBeenCalledTimes(1);
-      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue(credentials.email);
-      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(credentials.password);
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue(credentials.email);
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue(credentials.password);
     });
   });
 
@@ -98,10 +98,8 @@ describe('SignInScreen', () => {
       await submitSignIn(clients, credentials);
 
       expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is wrong.');
-      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
-      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(
-        'a-long-test-password'
-      );
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue('ada@example.com');
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue('a-long-test-password');
     });
   });
 
@@ -143,8 +141,8 @@ describe('SignInScreen', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent('The server cannot be reached.');
       expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
-      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
-      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(credentials.password);
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue('ada@example.com');
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue(credentials.password);
     });
   });
 
@@ -174,7 +172,7 @@ describe('SignInScreen', () => {
 
       await submitSignIn(clients, credentials);
       const user = userEvent.setup();
-      const passwordField = screen.getByLabelText('Password (required)');
+      const passwordField = screen.getByLabelText('Password');
       await user.type(passwordField, '', { submitEditing: true });
 
       expect(authentication.signInRequests).toHaveLength(1);
@@ -230,6 +228,21 @@ describe('SignInScreen', () => {
       await tapSignIn();
 
       expect(authentication.signInRequests).toEqual([]);
+    });
+  });
+
+  describe('when the user presses the eye button', () => {
+    it('shows the password, then hides it again', async () => {
+      await openAuthenticationForm(createAppClientsFake(), '/sign-in');
+      const user = userEvent.setup();
+
+      await user.press(screen.getByRole('button', { name: 'Show password' }));
+
+      expect(screen.getByLabelText('Password')).toHaveProp('secureTextEntry', false);
+
+      await user.press(screen.getByRole('button', { name: 'Hide password' }));
+
+      expect(screen.getByLabelText('Password')).toHaveProp('secureTextEntry', true);
     });
   });
 });

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { TextInputProps } from 'react-native';
 
 export interface FormErrorMessageProps {
@@ -7,6 +8,9 @@ export interface FormErrorMessageProps {
 
 export interface FormFieldProps extends TextInputProps {
   label: string;
+  isLabelShown?: boolean;
+  leading?: ReactNode;
+  trailing?: ReactNode;
   errorMessage?: string | null;
 }
 

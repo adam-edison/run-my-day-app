@@ -24,6 +24,7 @@ export interface ThemeColors {
 export interface ScreenSizes {
   pageTitle: number;
   brand: number;
+  brandIcon: number;
   authenticationTitle: number;
   authenticationCardPadding: number;
   inputHeight: number;
@@ -73,6 +74,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
   desktop: {
     pageTitle: 34,
     brand: 26,
+    brandIcon: 34,
     authenticationTitle: 32,
     authenticationCardPadding: 36,
     inputHeight: 48,
@@ -81,6 +83,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
   phone: {
     pageTitle: 26,
     brand: 24,
+    brandIcon: 32,
     authenticationTitle: 28,
     authenticationCardPadding: 22,
     inputHeight: 52,
@@ -117,3 +120,5 @@ export const spacing = {
 };
 
 export const rowMinHeight = 60;
+
+export const iconStrokeWidth = 1.75;

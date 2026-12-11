@@ -12,7 +12,7 @@ export function CreateAccountScreen() {
   return (
     <AuthenticationLayout
       title="Create an account"
-      alternateRoute={{ href: '/sign-in', label: 'Sign in to an existing account' }}
+      alternateRoute={{ prompt: 'Already have an account?', href: '/sign-in', label: 'Sign in' }}
       isSending={form.isSending}
     >
       <FormField

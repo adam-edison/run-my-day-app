@@ -16,7 +16,7 @@ test.describe('email sign-in', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await expect(page.getByRole('link', { name: 'Sign in to an existing account' })).toBeDisabled();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeDisabled();
 
     await releaseSignUp();
 
@@ -32,7 +32,7 @@ test.describe('email sign-in', () => {
 
     await fillSignIn(page, account);
 
-    await page.getByLabel('Password (required)').press('Enter');
+    await page.getByLabel('Password', { exact: true }).press('Enter');
 
     await expect(serverMessage).toBeVisible();
   });
@@ -53,8 +53,8 @@ test.describe('email sign-in', () => {
     const releaseSessionCheck = await holdNextRequest(page, sessionPath);
 
     await page.goto('/sign-in');
-    const email = page.getByLabel('Email (required)');
-    const password = page.getByLabel('Password (required)');
+    const email = page.getByLabel('Email', { exact: true });
+    const password = page.getByLabel('Password', { exact: true });
     await fillSignIn(page, account);
 
     const [response] = await Promise.all([

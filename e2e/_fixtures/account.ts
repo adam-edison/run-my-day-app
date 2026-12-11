@@ -5,23 +5,23 @@ import type { Account } from './account.domain';
 export async function fillNewAccount(page: Page, account: Account): Promise<void> {
   const form = page.getByRole('form', { name: 'Create an account' });
 
-  const nameField = form.getByLabel('Name (required)');
+  const nameField = form.getByLabel('Name', { exact: true });
   await nameField.fill(account.name);
 
-  const emailField = form.getByLabel('Email (required)');
+  const emailField = form.getByLabel('Email', { exact: true });
   await emailField.fill(account.email);
 
-  const passwordField = form.getByLabel('Password (required)');
+  const passwordField = form.getByLabel('Password', { exact: true });
   await passwordField.fill(account.password);
 }
 
 export async function fillSignIn(page: Page, { email, password }: Account): Promise<void> {
   const form = page.getByRole('form', { name: 'Sign in' });
 
-  const emailField = form.getByLabel('Email (required)');
+  const emailField = form.getByLabel('Email', { exact: true });
   await emailField.fill(email);
 
-  const passwordField = form.getByLabel('Password (required)');
+  const passwordField = form.getByLabel('Password', { exact: true });
   await passwordField.fill(password);
 }
 

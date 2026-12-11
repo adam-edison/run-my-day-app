@@ -42,8 +42,8 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
 
     for (const title of ['Water the plants', 'Book car service']) {
-      await page.getByLabel('Title (required)').fill(title);
-      await page.getByRole('button', { name: 'Add task' }).click();
+      await page.getByLabel('Task title').fill(title);
+      await page.getByLabel('Task title').press('Enter');
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 

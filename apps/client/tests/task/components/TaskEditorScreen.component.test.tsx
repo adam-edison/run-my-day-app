@@ -42,7 +42,7 @@ describe('task editor screen', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Enter a title.');
-    expect(screen.getByLabelText('Title (required)')).toHaveDisplayValue('   ');
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('   ');
     expect(taskApi.renamedTasks).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ describe('task editor screen', () => {
     await openTasks(clients, '/tasks/5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This task could not be found.');
-    expect(screen.queryByLabelText('Title (required)')).toBeNull();
+    expect(screen.queryByLabelText('Title')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
   });
