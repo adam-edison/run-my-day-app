@@ -3,8 +3,6 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
-import Square from 'lucide-react-native/icons/square';
-import SquareCheck from 'lucide-react-native/icons/square-check';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -48,21 +46,33 @@ export function StepRow({
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
   const saveOnShortcut = useSaveShortcut(onSave);
-  const SelectIcon = isSelected ? SquareCheck : Square;
 
   return (
     <View role="listitem" style={styles.row}>
       <View style={styles.mainLine}>
-        <Sortable.Handle>
-          <View aria-label={`Move ${name}`} style={styles.handle}>
-            <GripVertical
-              size={16}
-              color={colors.mutedForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-          </View>
-        </Sortable.Handle>
+        {onToggleSelected === null ? (
+          <Sortable.Handle>
+            <View aria-label={`Move ${name}`} style={styles.handle}>
+              <GripVertical
+                size={16}
+                color={colors.mutedForeground}
+                strokeWidth={iconStrokeWidth}
+                aria-hidden
+              />
+            </View>
+          </Sortable.Handle>
+        ) : (
+          <Pressable
+            role="checkbox"
+            aria-label={`Select ${name}`}
+            aria-checked={isSelected}
+            disabled={!canEdit}
+            style={styles.handle}
+            onPress={() => onToggleSelected(step.key)}
+          >
+            <View style={[styles.selectCircle, isSelected && styles.selectedCircle]} />
+          </Pressable>
+        )}
         <Text aria-hidden style={styles.number}>
           {position}
         </Text>
@@ -96,24 +106,6 @@ export function StepRow({
         </Pressable>
       </View>
       <View style={styles.actions}>
-        {onToggleSelected !== null && (
-          <Pressable
-            role="checkbox"
-            aria-label={`Select ${name}`}
-            aria-checked={isSelected}
-            disabled={!canEdit}
-            style={styles.select}
-            onPress={() => onToggleSelected(step.key)}
-          >
-            <SelectIcon
-              size={18}
-              color={isSelected ? colors.foreground : colors.mutedForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-          </Pressable>
-        )}
-        <View style={styles.spacer} />
         {onPasteAfter !== null && (
           <IconButton
             label={`Paste after ${name}`}
@@ -157,9 +149,15 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  select: { alignItems: 'center', justifyContent: 'center', width: 32, height: 32 },
-  spacer: { flex: 1 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
+  selectCircle: {
+    width: 18,
+    height: 18,
+    borderWidth: 1.5,
+    borderColor: colors.mutedForeground,
+    borderRadius: radius.pill,
+  },
+  selectedCircle: { borderColor: colors.primary, backgroundColor: colors.primary },
   handle: {
     alignItems: 'center',
     justifyContent: 'center',
