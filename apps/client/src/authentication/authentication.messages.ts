@@ -19,15 +19,20 @@ export const ACCOUNT_CREATION_UNREACHABLE_MESSAGE =
 export const AUTHENTICATION_UNREACHABLE_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}.`;
 
 export function toErrorMessage(
-  failure: SignInFailure | CreateAccountFailure | SignOutFailure,
+  failure: SignInFailure | CreateAccountFailure | SignOutFailure | null,
   unreachableMessage: string
 ): string {
+  if (failure === null) {
+    return '';
+  }
+
   if (failure.kind === 'refused') {
     return REFUSAL_MESSAGES[failure.reason];
   }
 
   if (failure.kind === 'emptyFields') {
     const labels = failure.labels.join(', ');
+
     return `Fill in: ${labels}`;
   }
 

@@ -7,13 +7,13 @@ export interface SignInEffects {
 export type SignInFailure =
   Exclude<AuthenticationOutcome, { kind: 'succeeded' }> | { kind: 'emptyFields'; labels: string[] };
 
-interface SignInContents extends SignInCredentials {
+interface SignInContents {
+  credentials: SignInCredentials;
   failure: SignInFailure | null;
   unexpectedError: { error: unknown } | null;
 }
 
-type SignInEvent =
-  { type: 'fieldChanged'; field: keyof SignInCredentials; value: string } | { type: 'submitted' };
+type SignInEvent = { type: 'submitted'; credentials: SignInCredentials };
 
 export interface SignInMachineTypes {
   context: SignInContents;
@@ -21,8 +21,7 @@ export interface SignInMachineTypes {
 }
 
 export const initialSignInContents: SignInContents = {
-  email: '',
-  password: '',
+  credentials: { email: '', password: '' },
   failure: null,
   unexpectedError: null,
 };

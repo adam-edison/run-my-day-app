@@ -1,12 +1,15 @@
 import { createCreateAccountStore } from '@run-my-day/core/create-account';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { ACCOUNT_CREATION_UNREACHABLE_MESSAGE, toErrorMessage } from '../authentication.messages';
-import { createCredentialFormActions } from './credential-form-actions';
 import { useAuthenticationState } from './use-authentication-state.hook';
 
 export function useCreateAccountForm() {
+  const [name, changeName] = useState('');
+  const [email, changeEmail] = useState('');
+  const [password, changePassword] = useState('');
+
   const { authentication, authenticationEffects } = useAppClients();
   const store = useMemo(
     () => createCreateAccountStore(authentication, authenticationEffects),
@@ -14,22 +17,19 @@ export function useCreateAccountForm() {
   );
   const state = useAuthenticationState(store);
 
-  const errorMessage =
-    state.failure && toErrorMessage(state.failure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
+  const account = { name, email, password };
+  const errorMessage = toErrorMessage(state.failure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
   const isSending = state.phase === 'creatingAccount';
 
-  const credentialActions = createCredentialFormActions(store);
-
   return {
-    ...credentialActions,
-    account: { name: state.name, email: state.email, password: state.password },
+    account,
     errorMessage,
     isSending,
-    changeName(name: string): void {
-      store.send({ type: 'fieldChanged', field: 'name', value: name });
-    },
+    changeName,
+    changeEmail,
+    changePassword,
     submit(): void {
-      store.send({ type: 'submitted' });
+      store.send({ type: 'submitted', account });
     },
   };
 }

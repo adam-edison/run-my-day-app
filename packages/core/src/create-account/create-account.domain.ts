@@ -3,13 +3,13 @@ import type { AuthenticationOutcome, NewAccount } from '../authentication/authen
 export type CreateAccountFailure =
   Exclude<AuthenticationOutcome, { kind: 'succeeded' }> | { kind: 'emptyFields'; labels: string[] };
 
-interface CreateAccountContents extends NewAccount {
+interface CreateAccountContents {
+  account: NewAccount;
   failure: CreateAccountFailure | null;
   unexpectedError: { error: unknown } | null;
 }
 
-type CreateAccountEvent =
-  { type: 'fieldChanged'; field: keyof NewAccount; value: string } | { type: 'submitted' };
+type CreateAccountEvent = { type: 'submitted'; account: NewAccount };
 
 export interface CreateAccountMachineTypes {
   context: CreateAccountContents;
@@ -17,9 +17,7 @@ export interface CreateAccountMachineTypes {
 }
 
 export const initialCreateAccountContents: CreateAccountContents = {
-  name: '',
-  email: '',
-  password: '',
+  account: { name: '', email: '', password: '' },
   failure: null,
   unexpectedError: null,
 };

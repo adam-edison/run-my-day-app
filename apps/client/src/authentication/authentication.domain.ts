@@ -78,7 +78,3 @@ export interface AuthenticationScreenStore<State> {
   subscribe(listener: () => void): () => void;
   getSnapshot(): State;
 }
-
-export interface CredentialsFormStore {
-  send(event: { type: 'fieldChanged'; field: keyof SignInCredentials; value: string }): void;
-}

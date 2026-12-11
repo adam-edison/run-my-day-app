@@ -1,19 +1,14 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import {
-  createSignInFixture,
-  enterCredentials,
-  holdAuthenticationAnswer,
-} from '../_fixtures/authentication.fixture';
+import { createSignInFixture, holdAuthenticationAnswer } from '../_fixtures/authentication.fixture';
 
 describe('sign-in store', () => {
-  it('signs in with the entered credentials, keeps them visible, and runs the sign-in effect', async () => {
+  it('signs in with the submitted credentials and runs the sign-in effect', async () => {
     const { store, authentication, effects } = createSignInFixture();
     authentication.signIn.mockResolvedValue({ kind: 'succeeded' });
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    enterCredentials(store, credentials);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
 
     expect(authentication.signIn).toHaveBeenCalledExactlyOnceWith(
       credentials,
@@ -22,7 +17,7 @@ describe('sign-in store', () => {
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({
         phase: 'signedIn',
-        ...credentials,
+        credentials,
         failure: null,
       })
     );
@@ -31,19 +26,18 @@ describe('sign-in store', () => {
   });
 
   it.each(['wrongCredentials', 'other', 'accountExists'] as const)(
-    'records the %s refusal and keeps the entered fields',
+    'records the %s refusal and retains the submitted credentials',
     async reason => {
       const { store, authentication, effects } = createSignInFixture();
       authentication.signIn.mockResolvedValue({ kind: 'refused', reason });
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      enterCredentials(store, credentials);
 
-      store.send({ type: 'submitted' });
+      store.send({ type: 'submitted', credentials });
 
       await vi.waitFor(() =>
         expect(store.getSnapshot()).toMatchObject({
           phase: 'editing',
-          ...credentials,
+          credentials,
           failure: { kind: 'refused', reason },
         })
       );
@@ -57,9 +51,8 @@ describe('sign-in store', () => {
       .mockResolvedValueOnce({ kind: 'serverUnreachable' })
       .mockResolvedValueOnce({ kind: 'succeeded' });
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    enterCredentials(store, credentials);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
 
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({
@@ -69,7 +62,7 @@ describe('sign-in store', () => {
     );
     expect(effects.afterSignIn).not.toHaveBeenCalled();
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
 
     expect(store.getSnapshot()).toMatchObject({ phase: 'signingIn', failure: null });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('signedIn'));
@@ -77,8 +70,9 @@ describe('sign-in store', () => {
 
   it('records the empty fields in form order without sending a request', () => {
     const { store, authentication } = createSignInFixture();
+    const credentials = { email: '', password: '' };
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
 
     expect(store.getSnapshot()).toMatchObject({
       phase: 'editing',
@@ -92,13 +86,16 @@ describe('sign-in store', () => {
     const { promise, answer } = holdAuthenticationAnswer();
     authentication.signIn.mockReturnValue(promise);
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    enterCredentials(store, credentials);
+    const secondCredentials = { email: 'grace@example.com', password: 'a-wrong-password' };
 
-    store.send({ type: 'submitted' });
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
+    store.send({ type: 'submitted', credentials: secondCredentials });
 
-    expect(store.getSnapshot().phase).toBe('signingIn');
-    expect(authentication.signIn).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot()).toMatchObject({ phase: 'signingIn', credentials });
+    expect(authentication.signIn).toHaveBeenCalledExactlyOnceWith(
+      credentials,
+      expect.any(AbortSignal)
+    );
 
     answer({ kind: 'succeeded' });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('signedIn'));
@@ -110,9 +107,8 @@ describe('sign-in store', () => {
     const error = new Error('Unexpected failure');
     authentication.signIn.mockRejectedValue(error);
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    enterCredentials(store, credentials);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
 
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({ phase: 'editing', failure: null })
@@ -122,13 +118,12 @@ describe('sign-in store', () => {
     expect(effects.afterSignIn).not.toHaveBeenCalled();
   });
 
-  it('starts with a blank form when the completed store is subscribed again', async () => {
+  it('resets the submission when the completed store is subscribed again', async () => {
     const { store, authentication, unsubscribe } = createSignInFixture();
     authentication.signIn.mockResolvedValue({ kind: 'succeeded' });
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    enterCredentials(store, credentials);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', credentials });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('signedIn'));
     unsubscribe();
 
@@ -137,8 +132,7 @@ describe('sign-in store', () => {
 
     expect(store.getSnapshot()).toEqual({
       phase: 'editing',
-      email: '',
-      password: '',
+      credentials: { email: '', password: '' },
       failure: null,
       unexpectedError: null,
     });

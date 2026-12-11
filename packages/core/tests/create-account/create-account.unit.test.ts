@@ -2,12 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   createAccountFixture,
-  enterAccount,
   holdAuthenticationAnswer,
 } from '../_fixtures/authentication.fixture';
 
 describe('create-account store', () => {
-  it('creates the account with the entered fields, keeps them visible, and runs the sign-in effect', async () => {
+  it('creates the account with the submitted values and runs the sign-in effect', async () => {
     const { store, authentication, effects } = createAccountFixture();
     authentication.signUp.mockResolvedValue({ kind: 'succeeded' });
     const account = {
@@ -15,15 +14,14 @@ describe('create-account store', () => {
       email: 'ada@example.com',
       password: 'a-long-test-password',
     };
-    enterAccount(store, account);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
 
     expect(authentication.signUp).toHaveBeenCalledExactlyOnceWith(account, expect.any(AbortSignal));
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({
         phase: 'accountCreated',
-        ...account,
+        account,
         failure: null,
       })
     );
@@ -32,7 +30,7 @@ describe('create-account store', () => {
   });
 
   it.each(['accountExists', 'other', 'wrongCredentials'] as const)(
-    'records the %s refusal and keeps the entered fields',
+    'records the %s refusal and retains the submitted account',
     async reason => {
       const { store, authentication, effects } = createAccountFixture();
       authentication.signUp.mockResolvedValue({ kind: 'refused', reason });
@@ -41,14 +39,13 @@ describe('create-account store', () => {
         email: 'ada@example.com',
         password: 'a-long-test-password',
       };
-      enterAccount(store, account);
 
-      store.send({ type: 'submitted' });
+      store.send({ type: 'submitted', account });
 
       await vi.waitFor(() =>
         expect(store.getSnapshot()).toMatchObject({
           phase: 'editing',
-          ...account,
+          account,
           failure: { kind: 'refused', reason },
         })
       );
@@ -66,9 +63,8 @@ describe('create-account store', () => {
       email: 'ada@example.com',
       password: 'a-long-test-password',
     };
-    enterAccount(store, account);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
 
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({
@@ -78,7 +74,7 @@ describe('create-account store', () => {
     );
     expect(effects.afterSignIn).not.toHaveBeenCalled();
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
 
     expect(store.getSnapshot()).toMatchObject({ phase: 'creatingAccount', failure: null });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('accountCreated'));
@@ -86,9 +82,9 @@ describe('create-account store', () => {
 
   it('records the empty fields in form order without sending a request', () => {
     const { store, authentication } = createAccountFixture();
-    store.send({ type: 'fieldChanged', field: 'email', value: 'ada@example.com' });
+    const account = { name: '', email: 'ada@example.com', password: '' };
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
 
     expect(store.getSnapshot()).toMatchObject({
       phase: 'editing',
@@ -106,13 +102,17 @@ describe('create-account store', () => {
       email: 'ada@example.com',
       password: 'a-long-test-password',
     };
-    enterAccount(store, account);
+    const secondAccount = {
+      name: 'Grace',
+      email: 'grace@example.com',
+      password: 'a-wrong-password',
+    };
 
-    store.send({ type: 'submitted' });
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
+    store.send({ type: 'submitted', account: secondAccount });
 
-    expect(store.getSnapshot().phase).toBe('creatingAccount');
-    expect(authentication.signUp).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot()).toMatchObject({ phase: 'creatingAccount', account });
+    expect(authentication.signUp).toHaveBeenCalledExactlyOnceWith(account, expect.any(AbortSignal));
 
     answer({ kind: 'succeeded' });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('accountCreated'));
@@ -128,9 +128,8 @@ describe('create-account store', () => {
       email: 'ada@example.com',
       password: 'a-long-test-password',
     };
-    enterAccount(store, account);
 
-    store.send({ type: 'submitted' });
+    store.send({ type: 'submitted', account });
 
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({ phase: 'editing', failure: null })

@@ -4,7 +4,7 @@ import { colors } from '../../theme/theme.domain';
 import type { FormErrorMessageProps } from '../form.domain';
 
 export function FormErrorMessage({ message, nativeID }: FormErrorMessageProps) {
-  if (message === null) {
+  if (message === null || message === '') {
     return null;
   }
 

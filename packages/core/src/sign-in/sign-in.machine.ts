@@ -1,4 +1,4 @@
-import { assertEvent, assign, fromPromise, setup } from 'xstate';
+import { assign, fromPromise, setup } from 'xstate';
 
 import type {
   AuthenticationInterface,
@@ -9,6 +9,7 @@ import {
   hasEmptyFields,
   toEmptyFieldsFailure,
   toFailureContents,
+  toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
 import {
   initialSignInContents,
@@ -28,27 +29,24 @@ export function createSignInMachine(
       ),
     },
     guards: {
-      fieldsEmpty: ({ context }) => {
-        const fields = toLabeledFields(context);
+      fieldsEmpty: ({ event }) => {
+        const fields = toLabeledFields(event.credentials);
 
         return hasEmptyFields(fields);
       },
     },
     actions: {
       recordEmptyCredentials: assign({
-        failure: ({ context }) => {
-          const fields = toLabeledFields(context);
+        failure: ({ event }) => {
+          const fields = toLabeledFields(event.credentials);
 
           return toEmptyFieldsFailure(fields);
         },
       }),
-      recordUnexpectedSignInError: assign({
-        unexpectedError: (_, unexpectedError: { error: unknown }) => unexpectedError,
-      }),
-      clearSignInFailure: assign({ failure: null, unexpectedError: null }),
-      changeCredential: assign(({ context, event }) => {
-        assertEvent(event, 'fieldChanged');
-        return { ...context, [event.field]: event.value };
+      recordCredentials: assign({
+        credentials: ({ event }) => event.credentials,
+        failure: null,
+        unexpectedError: null,
       }),
       recordSignInFailure: assign((_, outcome: AuthenticationOutcome) =>
         toFailureContents(outcome)
@@ -58,22 +56,19 @@ export function createSignInMachine(
   }).createMachine({
     context: initialSignInContents,
     initial: 'editing',
-    on: {
-      fieldChanged: { actions: 'changeCredential' },
-    },
     states: {
       editing: {
         on: {
           submitted: [
             { guard: 'fieldsEmpty', actions: 'recordEmptyCredentials' },
-            { target: 'signingIn', actions: 'clearSignInFailure' },
+            { target: 'signingIn', actions: 'recordCredentials' },
           ],
         },
       },
       signingIn: {
         invoke: {
           src: 'signIn',
-          input: ({ context }) => ({ email: context.email, password: context.password }),
+          input: ({ context }) => context.credentials,
           onDone: [
             {
               guard: ({ event }) => event.output.kind === 'succeeded',
@@ -87,10 +82,7 @@ export function createSignInMachine(
           ],
           onError: {
             target: 'editing',
-            actions: {
-              type: 'recordUnexpectedSignInError',
-              params: ({ event }) => ({ error: event.error }),
-            },
+            actions: assign(({ event }) => toUnexpectedErrorContents(event.error)),
           },
         },
       },

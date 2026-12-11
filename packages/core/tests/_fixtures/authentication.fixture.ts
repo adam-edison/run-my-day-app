@@ -3,8 +3,6 @@ import { onTestFinished, vi } from 'vitest';
 import type {
   AuthenticationInterface,
   AuthenticationOutcome,
-  NewAccount,
-  SignInCredentials,
 } from '../../src/authentication/authentication';
 import { createCreateAccountStore } from '../../src/create-account/create-account';
 import { createSignInStore } from '../../src/sign-in/sign-in';
@@ -20,23 +18,6 @@ export function createAccountFixture() {
 
 export function createSignOutFixture() {
   return createAuthenticationFixture(createSignOutStore);
-}
-
-export function enterCredentials(
-  store: ReturnType<typeof createSignInFixture>['store'],
-  credentials: SignInCredentials
-): void {
-  store.send({ type: 'fieldChanged', field: 'email', value: credentials.email });
-  store.send({ type: 'fieldChanged', field: 'password', value: credentials.password });
-}
-
-export function enterAccount(
-  store: ReturnType<typeof createAccountFixture>['store'],
-  account: NewAccount
-): void {
-  store.send({ type: 'fieldChanged', field: 'name', value: account.name });
-  store.send({ type: 'fieldChanged', field: 'email', value: account.email });
-  store.send({ type: 'fieldChanged', field: 'password', value: account.password });
 }
 
 export function holdAuthenticationAnswer() {

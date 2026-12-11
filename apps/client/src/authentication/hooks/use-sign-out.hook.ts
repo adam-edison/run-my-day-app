@@ -13,8 +13,7 @@ export function useSignOut() {
   );
   const state = useAuthenticationState(store);
 
-  const errorMessage =
-    state.failure && toErrorMessage(state.failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
+  const errorMessage = toErrorMessage(state.failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
   const isSending = state.phase === 'signingOut';
 
   return {

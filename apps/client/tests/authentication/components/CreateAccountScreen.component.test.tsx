@@ -115,15 +115,12 @@ describe('CreateAccountScreen', () => {
   });
 
   describe('when the server does not answer', () => {
-    it('explains that the account may exist', async () => {
+    it('explains that the account may exist and keeps the form fields', async () => {
+      const account = { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' };
       const authentication = new UnreachableAuthenticationFake();
       const clients = createAppClientsFake({ authentication });
 
-      await submitNewAccount(clients, {
-        name: 'Ada',
-        email: 'ada@example.com',
-        password: 'a-long-test-password',
-      });
+      await submitNewAccount(clients, account);
 
       const message = await screen.findByText(
         'The server cannot be reached. ' +
@@ -131,6 +128,9 @@ describe('CreateAccountScreen', () => {
           'If the email is already used, sign in instead.'
       );
       expect(message).toBeOnTheScreen();
+      expect(screen.getByLabelText('Name (required)')).toHaveDisplayValue(account.name);
+      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue(account.email);
+      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(account.password);
     });
   });
 });

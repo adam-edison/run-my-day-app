@@ -42,6 +42,19 @@ describe('SignInScreen', () => {
       const saved = clients.rememberedSignIn.isSaved();
       expect(saved).toBe(true);
     });
+
+    it('keeps the email and password while the screen is still mounted after sign-in', async () => {
+      const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+      const authentication = new AuthenticationFake([credentials]);
+      const authenticationEffects = { afterSignIn: jest.fn(), afterSignOut: jest.fn() };
+      const clients = createAppClientsFake({ authentication });
+
+      await submitSignIn({ ...clients, authenticationEffects }, credentials);
+
+      expect(authenticationEffects.afterSignIn).toHaveBeenCalledTimes(1);
+      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue(credentials.email);
+      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(credentials.password);
+    });
   });
 
   describe('when the server refuses the sign-in', () => {
@@ -127,6 +140,7 @@ describe('SignInScreen', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('The server cannot be reached.');
       expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
       expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
+      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(credentials.password);
     });
   });
 

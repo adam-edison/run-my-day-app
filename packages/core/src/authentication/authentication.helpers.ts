@@ -21,3 +21,7 @@ export function toFailureContents(outcome: AuthenticationOutcome) {
 
   return { failure: outcome };
 }
+
+export function toUnexpectedErrorContents(error: unknown) {
+  return { unexpectedError: { error } };
+}

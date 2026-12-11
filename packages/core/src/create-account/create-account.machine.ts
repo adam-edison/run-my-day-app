@@ -1,4 +1,4 @@
-import { assertEvent, assign, fromPromise, setup } from 'xstate';
+import { assign, fromPromise, setup } from 'xstate';
 
 import type {
   AuthenticationInterface,
@@ -9,6 +9,7 @@ import {
   hasEmptyFields,
   toEmptyFieldsFailure,
   toFailureContents,
+  toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
 import type { SignInEffects } from '../sign-in/sign-in';
 import {
@@ -28,27 +29,24 @@ export function createCreateAccountMachine(
       ),
     },
     guards: {
-      fieldsEmpty: ({ context }) => {
-        const fields = toLabeledFields(context);
+      fieldsEmpty: ({ event }) => {
+        const fields = toLabeledFields(event.account);
 
         return hasEmptyFields(fields);
       },
     },
     actions: {
       recordEmptyAccountFields: assign({
-        failure: ({ context }) => {
-          const fields = toLabeledFields(context);
+        failure: ({ event }) => {
+          const fields = toLabeledFields(event.account);
 
           return toEmptyFieldsFailure(fields);
         },
       }),
-      recordUnexpectedAccountCreationError: assign({
-        unexpectedError: (_, unexpectedError: { error: unknown }) => unexpectedError,
-      }),
-      clearAccountFailure: assign({ failure: null, unexpectedError: null }),
-      changeAccountField: assign(({ context, event }) => {
-        assertEvent(event, 'fieldChanged');
-        return { ...context, [event.field]: event.value };
+      recordAccount: assign({
+        account: ({ event }) => event.account,
+        failure: null,
+        unexpectedError: null,
       }),
       recordAccountFailure: assign((_, outcome: AuthenticationOutcome) =>
         toFailureContents(outcome)
@@ -58,26 +56,19 @@ export function createCreateAccountMachine(
   }).createMachine({
     context: initialCreateAccountContents,
     initial: 'editing',
-    on: {
-      fieldChanged: { actions: 'changeAccountField' },
-    },
     states: {
       editing: {
         on: {
           submitted: [
             { guard: 'fieldsEmpty', actions: 'recordEmptyAccountFields' },
-            { target: 'creatingAccount', actions: 'clearAccountFailure' },
+            { target: 'creatingAccount', actions: 'recordAccount' },
           ],
         },
       },
       creatingAccount: {
         invoke: {
           src: 'signUp',
-          input: ({ context }) => ({
-            name: context.name,
-            email: context.email,
-            password: context.password,
-          }),
+          input: ({ context }) => context.account,
           onDone: [
             {
               guard: ({ event }) => event.output.kind === 'succeeded',
@@ -91,10 +82,7 @@ export function createCreateAccountMachine(
           ],
           onError: {
             target: 'editing',
-            actions: {
-              type: 'recordUnexpectedAccountCreationError',
-              params: ({ event }) => ({ error: event.error }),
-            },
+            actions: assign(({ event }) => toUnexpectedErrorContents(event.error)),
           },
         },
       },
