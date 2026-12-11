@@ -11,6 +11,7 @@ export interface ServerConnectionInterface {
 
 export interface ServerConnectionClientInput {
   serverOrigin: string;
+  requestTimeoutMilliseconds: number;
 }
 
 export const SERVER_UNREACHABLE_MESSAGE = 'The server cannot be reached';

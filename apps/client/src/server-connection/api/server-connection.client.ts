@@ -12,14 +12,14 @@ import type {
 
 import { ServerRequestError } from '../server-connection.error';
 
-const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
-
 export class ServerConnectionClient implements ServerConnectionInterface {
   readonly serverOrigin: string;
   readonly rpc: RpcClient;
+  private readonly requestTimeoutMilliseconds: number;
 
-  constructor({ serverOrigin }: ServerConnectionClientInput) {
+  constructor({ serverOrigin, requestTimeoutMilliseconds }: ServerConnectionClientInput) {
     this.serverOrigin = serverOrigin;
+    this.requestTimeoutMilliseconds = requestTimeoutMilliseconds;
     this.rpc = this.createRpcClient();
   }
 
@@ -55,7 +55,7 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   }
 
   private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
-    const deadline = AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS);
+    const deadline = AbortSignal.timeout(this.requestTimeoutMilliseconds);
 
     if (init?.signal) {
       return AbortSignal.any([init.signal, deadline]);

@@ -23,3 +23,7 @@ export async function startHttpServer(receiveRequest: RequestListener): Promise<
   url.port = String(address.port);
   return url.origin;
 }
+
+export function startUnresponsiveHttpServer(): Promise<string> {
+  return startHttpServer(() => {});
+}

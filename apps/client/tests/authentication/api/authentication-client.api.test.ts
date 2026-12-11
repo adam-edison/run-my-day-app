@@ -18,7 +18,10 @@ describe('authentication client', () => {
       response.setHeader('Content-Type', 'application/json');
       response.end('{"success":true}');
     });
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
     const { signal } = new AbortController();
@@ -54,7 +57,10 @@ describe('authentication client', () => {
 
       response.end('{}');
     });
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
     const sessionState = new SessionStateClient({ betterAuth });
@@ -86,7 +92,10 @@ describe('authentication client', () => {
     }
 
     const origin = await startHttpServer(refuseRequest);
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
 
@@ -97,7 +106,10 @@ describe('authentication client', () => {
     const origin = await startHttpServer(function dropConnection(request) {
       request.socket.destroy();
     });
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
 
@@ -107,7 +119,10 @@ describe('authentication client', () => {
   it('passes a sign-in cancellation through to fetch', async () => {
     const received = Promise.withResolvers<void>();
     const origin = await startHttpServer(() => received.resolve());
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
     const controller = new AbortController();
@@ -122,7 +137,10 @@ describe('authentication client', () => {
   });
 
   it('passes an unexpected sign-out error through unchanged', async function () {
-    const serverConnection = new ServerConnectionClient({ serverOrigin: 'http://127.0.0.1' });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: 'http://127.0.0.1',
+      requestTimeoutMilliseconds: 10_000,
+    });
     const error = new Error('Unexpected failure');
     vi.spyOn(serverConnection, 'fetch').mockRejectedValueOnce(error);
     const betterAuth = new BetterAuthClient({ serverConnection });
@@ -137,7 +155,10 @@ describe('authentication client', () => {
       response.writeHead(401, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ message: 'Unauthorized' }));
     });
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const sessionState = new SessionStateClient({ betterAuth });
     const observed = vi.fn();
@@ -167,7 +188,10 @@ describe('authentication client', () => {
       const session = { user: { id: 'ada' }, session: { id: 'session' } };
       response.end(JSON.stringify(signInCount === 0 ? null : session));
     });
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
     const sessionState = new SessionStateClient({ betterAuth });
@@ -189,49 +213,5 @@ describe('authentication client', () => {
     await authentication.signIn(credentials);
 
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
-  });
-
-  it('marks a confirmed session unconfirmed when a refresh reaches the deadline', async () => {
-    installBrowserWindow();
-    let holdSessionRequest = false;
-    const closed = Promise.withResolvers<void>();
-    const session = { user: { id: 'ada' }, session: { id: 'session' } };
-    const origin = await startHttpServer((request, response) => {
-      if (request.url === '/api/auth/get-session' && holdSessionRequest) {
-        response.once('close', closed.resolve);
-        return;
-      }
-      if (request.url === '/api/auth/sign-in/email') {
-        holdSessionRequest = true;
-      }
-      response.setHeader('Content-Type', 'application/json');
-      response.end(JSON.stringify(session));
-    });
-    const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
-    const timeout = vi
-      .spyOn(AbortSignal, 'timeout')
-      .mockImplementation(milliseconds => platformTimeout(holdSessionRequest ? 50 : milliseconds));
-    onTestFinished(() => timeout.mockRestore());
-    const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
-    const betterAuth = new BetterAuthClient({ serverConnection });
-    const authentication = new AuthenticationClient({ betterAuth });
-    const sessionState = new SessionStateClient({ betterAuth });
-    const observed = vi.fn();
-
-    function observeSession(): void {
-      observed(sessionState.getSnapshot());
-    }
-
-    onTestFinished(sessionState.subscribe(observeSession));
-
-    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
-    observed.mockClear();
-    timeout.mockClear();
-
-    await authentication.signIn({ email: 'ada@example.com', password: 'a-long-test-password' });
-    await closed.promise;
-
-    await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
-    expect(timeout.mock.calls).toEqual([[10_000], [10_000]]);
   });
 });

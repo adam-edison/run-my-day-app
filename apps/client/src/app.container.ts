@@ -11,9 +11,14 @@ import { RememberedSignInClient } from './authentication/api/remembered-sign-in.
 import { HealthApiClient } from './health/api/health-api.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
+const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
+
 export function createAppClients(): AppClients {
   const serverOrigin = readServerOrigin();
-  const serverConnection = new ServerConnectionClient({ serverOrigin });
+  const serverConnection = new ServerConnectionClient({
+    serverOrigin,
+    requestTimeoutMilliseconds: REQUEST_TIMEOUT_MILLISECONDS,
+  });
   const betterAuth = new BetterAuthClient({ serverConnection });
 
   const authentication = new AuthenticationClient({ betterAuth });

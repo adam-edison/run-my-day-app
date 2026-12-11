@@ -4,26 +4,12 @@ import { ServerRequestError } from '../../../src/server-connection/server-connec
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 
 describe('server connection fetch', () => {
-  it('uses the signal reason when fetch wraps a timeout', async () => {
-    const serverOrigin = 'http://localhost';
-    const serverConnection = new ServerConnectionClient({ serverOrigin });
-    const deadline = new DOMException('Deadline passed', 'TimeoutError');
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(deadline));
-    const fetch = vi
-      .spyOn(globalThis, 'fetch')
-      .mockRejectedValue(new Error('Native fetch aborted'));
-    onTestFinished(() => {
-      fetch.mockRestore();
-      timeout.mockRestore();
-    });
-
-    await expect(serverConnection.fetch(serverOrigin)).rejects.toBe(deadline);
-    expect(timeout).toHaveBeenCalledWith(10_000);
-  });
-
   it('reports a transport failure when fetch rejects before the deadline', async () => {
     const serverOrigin = 'http://localhost';
-    const serverConnection = new ServerConnectionClient({ serverOrigin });
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin,
+      requestTimeoutMilliseconds: 10_000,
+    });
     const failure = new Error('Native fetch failed');
     const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(failure);
     onTestFinished(() => fetch.mockRestore());

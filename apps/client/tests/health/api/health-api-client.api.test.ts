@@ -1,8 +1,8 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { HealthApiClient } from '../../../src/health/api/health-api.client';
-import { startHttpServer } from '../../_fixtures/http-server';
+import { startHttpServer, startUnresponsiveHttpServer } from '../../_fixtures/http-server';
 
 describe('health API client', () => {
   it('reports the version from the server', async () => {
@@ -11,7 +11,10 @@ describe('health API client', () => {
       response.end(JSON.stringify({ json: { status: 'ok', version: '1.2.3' } }));
     });
     const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+      }),
     });
     const { signal } = new AbortController();
 
@@ -27,7 +30,10 @@ describe('health API client', () => {
       response.end(JSON.stringify({ json: { status: 'ok', version: 123 } }));
     });
     const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+      }),
     });
 
     await expect(healthApi.checkHealth(new AbortController().signal)).rejects.toMatchObject({
@@ -38,25 +44,27 @@ describe('health API client', () => {
   it('reports the server unreachable after a network error', async () => {
     const origin = await startHttpServer(request => request.socket.destroy());
     const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+      }),
     });
     const { signal } = new AbortController();
 
     await expect(healthApi.checkHealth(signal)).resolves.toEqual({ type: 'unreachable' });
   });
 
-  it('requests a ten-second deadline and reports the server unreachable when it expires', async () => {
-    const origin = await startHttpServer(() => {});
+  it('reports the server unreachable when the server does not answer before the deadline', async () => {
+    const origin = await startUnresponsiveHttpServer();
     const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 25,
+      }),
     });
-    const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => platformTimeout(25));
-    onTestFinished(() => timeout.mockRestore());
 
     await expect(healthApi.checkHealth(new AbortController().signal)).resolves.toEqual({
       type: 'unreachable',
     });
-    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
   });
 });

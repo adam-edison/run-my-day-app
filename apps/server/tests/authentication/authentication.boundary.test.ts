@@ -77,7 +77,10 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       }
 
       const serverOrigin = await startHttpServer(receiveBrowserRequest);
-      const serverConnection = new ServerConnectionClient({ serverOrigin });
+      const serverConnection = new ServerConnectionClient({
+        serverOrigin,
+        requestTimeoutMilliseconds: 10_000,
+      });
       const betterAuth = new BetterAuthClient({ serverConnection });
       const authentication = new AuthenticationClient({ betterAuth });
 
