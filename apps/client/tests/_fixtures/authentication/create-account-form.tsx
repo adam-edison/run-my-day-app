@@ -2,7 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import type { AppClients } from '../../../src/app.domain';
 import { openAuthenticationForm } from './app-routes';
-import type { NewAccount } from '../../../src/authentication/authentication.domain';
+import type { NewAccount } from '@run-my-day/core/authentication';
 
 export async function submitNewAccount(clients: AppClients, newAccount: NewAccount): Promise<void> {
   const user = userEvent.setup();

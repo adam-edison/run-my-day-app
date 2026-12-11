@@ -1,23 +1,34 @@
-import { useState } from 'react';
+import { toErrorMessage } from '../authentication.messages';
+import { useAuthenticationState } from './use-authentication-state.hook';
 
-import { SERVER_UNREACHABLE_MESSAGE } from '../../server-connection/server-connection.domain';
-import type { AuthenticationInterface } from '../authentication.domain';
-import { useAuthenticationForm } from './use-authentication-form.hook';
+export function useCreateAccountForm() {
+  const { store, state } = useAuthenticationState();
+  const errorMessage = toErrorMessage(state.failure, 'signUp');
+  const isSending = state.phase === 'sending';
 
-const LOST_ANSWER_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}. Your account may already exist. Try again. If the email is already used, sign in instead.`;
-
-export function useCreateAccountForm(authentication: AuthenticationInterface) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const requiredFields = { Name: name, Email: email, Password: password };
-
-  function send() {
-    return authentication.signUp({ name, email, password });
+  function changeName(name: string): void {
+    store.send({ type: 'accountFieldChanged', field: 'name', value: name });
   }
 
-  const request = { send, unreachableMessage: LOST_ANSWER_MESSAGE };
-  const form = useAuthenticationForm(requiredFields, request);
+  function changeEmail(email: string): void {
+    store.send({ type: 'accountFieldChanged', field: 'email', value: email });
+  }
 
-  return { name, setName, email, setEmail, password, setPassword, ...form };
+  function changePassword(password: string): void {
+    store.send({ type: 'accountFieldChanged', field: 'password', value: password });
+  }
+
+  function submit(): void {
+    store.send({ type: 'accountSubmitted' });
+  }
+
+  return {
+    account: state.account,
+    errorMessage,
+    isSending,
+    changeName,
+    changeEmail,
+    changePassword,
+    submit,
+  };
 }

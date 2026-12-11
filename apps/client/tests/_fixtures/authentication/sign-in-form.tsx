@@ -1,6 +1,6 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
-import type { SignInCredentials } from '../../../src/authentication/authentication.domain';
+import type { SignInCredentials } from '@run-my-day/core/authentication';
 import type { AppClients } from '../../../src/app.domain';
 import { openAuthenticationForm } from './app-routes';
 

@@ -1,18 +1,29 @@
-import { useState } from 'react';
+import { toErrorMessage } from '../authentication.messages';
+import { useAuthenticationState } from './use-authentication-state.hook';
 
-import type { AuthenticationInterface } from '../authentication.domain';
-import { useAuthenticationForm } from './use-authentication-form.hook';
+export function useSignInForm() {
+  const { store, state } = useAuthenticationState();
+  const errorMessage = toErrorMessage(state.failure, 'signIn');
+  const isSending = state.phase === 'sending';
 
-export function useSignInForm(authentication: AuthenticationInterface) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const requiredFields = { Email: email, Password: password };
-
-  function send() {
-    return authentication.signIn({ email, password });
+  function changeEmail(email: string): void {
+    store.send({ type: 'signInFieldChanged', field: 'email', value: email });
   }
 
-  const form = useAuthenticationForm(requiredFields, { send });
+  function changePassword(password: string): void {
+    store.send({ type: 'signInFieldChanged', field: 'password', value: password });
+  }
 
-  return { email, setEmail, password, setPassword, ...form };
+  function submit(): void {
+    store.send({ type: 'signInSubmitted' });
+  }
+
+  return {
+    credentials: state.signIn,
+    errorMessage,
+    isSending,
+    changeEmail,
+    changePassword,
+    submit,
+  };
 }

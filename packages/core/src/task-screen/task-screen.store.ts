@@ -1,5 +1,6 @@
 import { createActor } from 'xstate';
 
+import { createStoreSnapshot } from '../store/store-snapshot';
 import type { TaskApiInterface, TaskScreenState, TaskScreenStore } from './task-screen.domain';
 import { createTaskScreenMachine } from './task-screen.machine';
 
@@ -7,22 +8,13 @@ export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStor
   const machine = createTaskScreenMachine(taskApi);
   let actor = createActor(machine);
   let subscriberCount = 0;
-  let previous = actor.getSnapshot();
-  let snapshot: TaskScreenState = { phase: previous.value, ...previous.context };
+  const getSnapshot: () => TaskScreenState = createStoreSnapshot(() => actor.getSnapshot());
 
   return {
     send(event) {
       actor.send(event);
     },
-    getSnapshot() {
-      const current = actor.getSnapshot();
-      if (current !== previous) {
-        previous = current;
-        snapshot = { phase: current.value, ...current.context };
-      }
-
-      return snapshot;
-    },
+    getSnapshot,
     subscribe(listener) {
       const subscription = actor.subscribe(listener);
       subscriberCount += 1;

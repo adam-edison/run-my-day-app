@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react-native';
 
-import type { AuthenticationOutcome } from '../../../src/authentication/authentication.domain';
+import type { AuthenticationOutcome } from '@run-my-day/core/authentication';
 
 export function holdAuthenticationAnswer(
   mock: { mockReturnValueOnce(value: Promise<AuthenticationOutcome>): unknown },

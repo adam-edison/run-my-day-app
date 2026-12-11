@@ -13,7 +13,7 @@ describe('SignInScreen', () => {
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
       signIn.mockResolvedValue({ kind: 'succeeded' });
       await submitSignIn(clients, credentials);
-      expect(signIn).toHaveBeenCalledWith(credentials);
+      expect(signIn).toHaveBeenCalledWith(credentials, expect.any(AbortSignal));
     });
 
     it('opens the home screen', async () => {

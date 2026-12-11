@@ -1,8 +1,12 @@
+import {
+  createAuthenticationStore,
+  type AuthenticationInterface,
+} from '@run-my-day/core/authentication';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
+import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
 import type { AppClients } from '../../src/app.domain';
 import type {
-  AuthenticationInterface,
   RememberedSignInInterface,
   SessionStateInterface,
   SignInReloadInterface,
@@ -31,12 +35,14 @@ export function createAppClientsFake() {
   };
   const signInReload: jest.Mocked<SignInReloadInterface> = { reloadSignIn: jest.fn() };
 
-  return {
+  const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+  const authenticationStore = createAuthenticationStore(authentication, effects);
+  const clients = {
     taskApi,
     healthApi,
-    authentication,
+    authenticationStore,
     sessionState,
     rememberedSignIn,
-    signInReload,
   } satisfies AppClients;
+  return { ...clients, authentication, signInReload };
 }

@@ -29,11 +29,10 @@ describe('CreateAccountScreen', () => {
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
-      expect(signUp).toHaveBeenCalledWith({
-        name: 'Ada',
-        email: 'ada@example.com',
-        password: 'a-long-test-password',
-      });
+      expect(signUp).toHaveBeenCalledWith(
+        { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' },
+        expect.any(AbortSignal)
+      );
     });
 
     it('opens the home screen', async () => {

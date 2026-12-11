@@ -1,11 +1,7 @@
-import type { ReactNode } from 'react';
+import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
 import type { createAuthClient } from 'better-auth/client';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
-
-export interface AuthenticationSendingProviderProps {
-  children: ReactNode;
-}
 
 export interface EmailFieldProps {
   value: string;
@@ -19,29 +15,7 @@ export interface PasswordFieldProps {
   onSubmit: () => void;
 }
 
-export type RefusalReason = 'wrongCredentials' | 'accountExists' | 'other';
-
-export type AuthenticationOutcome =
-  | { kind: 'succeeded' }
-  | { kind: 'refused'; reason: RefusalReason }
-  | { kind: 'serverUnreachable' };
-
-export interface AuthenticationRequest {
-  send: () => Promise<AuthenticationOutcome>;
-  onSuccess: () => void;
-  unreachableMessage?: string;
-}
-
 export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
-
-export interface SignInCredentials {
-  email: string;
-  password: string;
-}
-
-export interface NewAccount extends SignInCredentials {
-  name: string;
-}
 
 export interface SessionStateInterface {
   getSnapshot(): SessionState;
@@ -88,12 +62,6 @@ export interface BetterAuthInterface {
 
 export interface BetterAuthAdapterInput {
   betterAuth: BetterAuthInterface;
-}
-
-export interface AuthenticationInterface {
-  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome>;
-  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome>;
-  signOut(signal?: AbortSignal): Promise<AuthenticationOutcome>;
 }
 
 export interface RememberedSignInInterface {

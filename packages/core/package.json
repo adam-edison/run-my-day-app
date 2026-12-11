@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./authentication": "./src/authentication/authentication.ts",
     "./contract": "./src/contract/contract.ts",
     "./task": "./src/task/task.domain.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"

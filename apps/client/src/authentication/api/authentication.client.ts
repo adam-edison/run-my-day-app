@@ -1,15 +1,17 @@
-import { ServerRequestError } from '../../server-connection/server-connection.error';
-
 import type {
   AuthenticationInterface,
   AuthenticationOutcome,
+  NewAccount,
+  RefusalReason,
+  SignInCredentials,
+} from '@run-my-day/core/authentication';
+
+import { ServerRequestError } from '../../server-connection/server-connection.error';
+import type {
   BetterAuthAdapterInput,
   BetterAuthErrorCode,
   BetterAuthInterface,
   BetterAuthRequestResult,
-  NewAccount,
-  RefusalReason,
-  SignInCredentials,
 } from '../authentication.domain';
 
 export class AuthenticationClient implements AuthenticationInterface {

@@ -1,4 +1,3 @@
-import { useAppClients } from '../../app.context';
 import { AuthenticationLayout } from './AuthenticationLayout.component';
 import { EmailField } from './EmailField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -8,8 +7,7 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useCreateAccountForm } from '../hooks/use-create-account-form.hook';
 
 export function CreateAccountScreen() {
-  const { authentication } = useAppClients();
-  const form = useCreateAccountForm(authentication);
+  const form = useCreateAccountForm();
 
   return (
     <AuthenticationLayout
@@ -17,20 +15,25 @@ export function CreateAccountScreen() {
       alternateRoute={{ href: '/sign-in', label: 'Sign in to an existing account' }}
       isSending={form.isSending}
     >
-      <FormField label="Name" value={form.name} onChangeText={form.setName} autoComplete="name" />
-      <EmailField value={form.email} onChangeText={form.setEmail} />
+      <FormField
+        label="Name"
+        value={form.account.name}
+        onChangeText={form.changeName}
+        autoComplete="name"
+      />
+      <EmailField value={form.account.email} onChangeText={form.changeEmail} />
       <PasswordField
-        value={form.password}
+        value={form.account.password}
         autoComplete="new-password"
-        onChangeText={form.setPassword}
-        onSubmit={form.submitForm}
+        onChangeText={form.changePassword}
+        onSubmit={form.submit}
       />
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton
         title="Create account"
         busyTitle="Creating your account..."
         isBusy={form.isSending}
-        onPress={form.submitForm}
+        onPress={form.submit}
       />
     </AuthenticationLayout>
   );

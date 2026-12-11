@@ -1,7 +1,10 @@
+import { createAuthenticationStore } from '@run-my-day/core/authentication';
+
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
 import { AuthenticationClient } from './authentication/api/authentication.client';
+import { AuthenticationEffectsClient } from './authentication/api/authentication-effects.client';
 import { BetterAuthClient } from './authentication/api/better-auth.client';
 import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
@@ -14,12 +17,17 @@ export function createAppClients(): AppClients {
   const serverConnection = new ServerConnectionClient({ serverOrigin });
   const betterAuth = new BetterAuthClient({ serverConnection });
 
+  const authentication = new AuthenticationClient({ betterAuth });
+  const rememberedSignIn = new RememberedSignInClient();
+  const signInReload = new SignInReloadClient();
+  const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+  const authenticationStore = createAuthenticationStore(authentication, effects);
+
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
-    authentication: new AuthenticationClient({ betterAuth }),
+    authenticationStore,
     sessionState: new SessionStateClient({ betterAuth }),
-    rememberedSignIn: new RememberedSignInClient(),
-    signInReload: new SignInReloadClient(),
+    rememberedSignIn,
   };
 }
