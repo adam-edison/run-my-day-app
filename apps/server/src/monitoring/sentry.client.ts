@@ -23,7 +23,8 @@ export class SentryClient implements SentryClientInterface {
       return;
     }
 
-    init(this.toSentryOptions({ dsn, release }));
+    const options = this.toSentryOptions({ dsn, release });
+    init(options);
   }
 
   registerErrorHandler(app: Express): void {

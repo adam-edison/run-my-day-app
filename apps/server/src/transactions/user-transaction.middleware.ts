@@ -7,9 +7,8 @@ export class UserTransactionMiddleware {
   readonly signedInApi;
 
   constructor({ signedInUserMiddleware }: { signedInUserMiddleware: SignedInUserMiddleware }) {
-    this.signedInApi = api
-      .use(signedInUserMiddleware.requireSignedInUser)
-      .use(this.createMiddleware());
+    const userTransaction = this.createMiddleware();
+    this.signedInApi = api.use(signedInUserMiddleware.requireSignedInUser).use(userTransaction);
   }
 
   private createMiddleware() {

@@ -67,7 +67,8 @@ const taskScreenMachine = setup({
             if ('rejection' in result) {
               return { saveRejection: result.rejection };
             }
-            return { title: '', titleError: null, tasks: mergeTask(context.tasks, result.task) };
+            const tasks = mergeTask(context.tasks, result.task);
+            return { title: '', titleError: null, tasks };
           }),
         },
         onError: 'saveUnconfirmed',

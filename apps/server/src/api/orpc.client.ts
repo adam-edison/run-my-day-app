@@ -41,7 +41,10 @@ export class OrpcClient {
 
   private createOptions(apiRouter: ApiRouter): RPCHandlerOptions<ApiContext> {
     const csrfPlugin = new SimpleCsrfProtectionHandlerPlugin<ApiContext>({
-      exclude: ({ path }) => apiRouter.csrfExemptPaths.includes(path.join('.')),
+      exclude: ({ path }) => {
+        const procedurePath = path.join('.');
+        return apiRouter.csrfExemptPaths.includes(procedurePath);
+      },
     });
 
     return {

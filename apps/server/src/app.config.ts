@@ -62,7 +62,8 @@ export function toAppConfig(settings: AppSettings): AppConfig {
 }
 
 export function toMigrationUrl(settings: MigrationSettings): string {
-  return createMigrationDatabaseUrl(toOwnerConnection(settings), {
+  const ownerConnection = toOwnerConnection(settings);
+  return createMigrationDatabaseUrl(ownerConnection, {
     appUser: settings.DATABASE_APP_USER,
     authUser: settings.DATABASE_AUTH_USER,
   });

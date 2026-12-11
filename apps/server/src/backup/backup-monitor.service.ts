@@ -43,7 +43,8 @@ export class BackupMonitorService {
       return;
     }
 
-    if (!isBackupOverdue(backedUpAt, this.clockClient.now())) {
+    const now = this.clockClient.now();
+    if (!isBackupOverdue(backedUpAt, now)) {
       return;
     }
 
