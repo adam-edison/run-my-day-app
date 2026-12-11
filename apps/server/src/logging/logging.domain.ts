@@ -14,7 +14,7 @@ export interface LoggerClientInterface {
   debug(message: string, details?: LogDetails): void;
   info(message: string, details?: LogDetails): void;
   warn(message: string, details?: LogDetails): void;
-  error(error: unknown, message: string): void;
+  error(error: unknown, message: string, details?: LogDetails): void;
 }
 
 export interface LoggedError {

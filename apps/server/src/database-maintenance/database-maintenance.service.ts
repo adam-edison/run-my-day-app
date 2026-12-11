@@ -62,11 +62,10 @@ export class DatabaseMaintenanceService {
   }
 
   private toFailedStartup(error: unknown): Promise<never> {
-    this.loggerClient.error(
-      error,
-      'The database update failed. ' +
-        'Fix the cause, then run docker compose down, and then docker compose up --detach --wait'
-    );
+    this.loggerClient.error(error, 'The database update failed', {
+      remedy:
+        'Fix the cause, then run docker compose down, and then docker compose up --detach --wait.',
+    });
 
     return this.waitWithoutRetrying();
   }

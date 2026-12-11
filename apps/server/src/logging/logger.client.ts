@@ -74,9 +74,9 @@ export class LoggerClient implements LoggerClientInterface {
     this.logger.warn(details, message);
   }
 
-  error(error: unknown, message: string): void {
+  error(error: unknown, message: string, details: LogDetails = {}): void {
     const loggedError = this.#toError(error);
-    this.logger.error({ error: loggedError }, message);
+    this.logger.error({ error: loggedError, ...details }, message);
   }
 
   #toError(thrownValue: unknown): Error {

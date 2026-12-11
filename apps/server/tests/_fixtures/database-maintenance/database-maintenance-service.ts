@@ -49,10 +49,9 @@ export function toSavedBackupLine(backupTime: string): LoggedLine {
 }
 
 export function toFailedUpdateLine(error: Error): LoggedLine {
-  const message =
-    'The database update failed. Fix the cause, then run docker compose down, ' +
-    'and then docker compose up --detach --wait';
-  return { level: 'error', message, details: { error } };
+  const remedy =
+    'Fix the cause, then run docker compose down, and then docker compose up --detach --wait.';
+  return { level: 'error', message: 'The database update failed', details: { remedy, error } };
 }
 
 export async function runDatabaseMaintenance(

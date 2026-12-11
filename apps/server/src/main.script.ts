@@ -35,11 +35,9 @@ function reportListening(
   const { backupMonitorService, loggerClient } = container.cradle;
 
   if (error !== undefined) {
-    loggerClient.error(
-      error,
-      'Run My Day server could not listen on the PORT setting. ' +
-        'Stop the other program on that port, or set PORT to a free port.'
-    );
+    loggerClient.error(error, 'Run My Day server could not listen on the PORT setting', {
+      remedy: 'Stop the other program on that port, or set PORT to a free port.',
+    });
     process.exitCode = 1;
     return;
   }
@@ -58,20 +56,17 @@ function reportDatabaseProblem(container: AppContainer, error: unknown): void {
   const { loggerClient } = container.cradle;
 
   if (error instanceof DatabaseRoleError) {
-    loggerClient.error(
-      error,
-      'Run My Day server signed in to the database as a superuser, ' +
-        'a role that bypasses row security, or a role other than DATABASE_APP_USER. ' +
-        'Set DATABASE_APP_USER and DATABASE_APP_PASSWORD to the login of the app role.'
-    );
+    loggerClient.error(error, 'Run My Day server signed in to the database with the wrong role', {
+      cause:
+        'The role is a superuser, bypasses row security, or is not the DATABASE_APP_USER role.',
+      remedy: 'Set DATABASE_APP_USER and DATABASE_APP_PASSWORD to the login of the app role.',
+    });
     return;
   }
 
-  loggerClient.error(
-    error,
-    'Run My Day server could not reach the database. ' +
-      'Start the database with npm run db:start, and check the DATABASE settings.'
-  );
+  loggerClient.error(error, 'Run My Day server could not reach the database', {
+    remedy: 'Start the database with npm run db:start, and check the DATABASE settings.',
+  });
 }
 
 await main();

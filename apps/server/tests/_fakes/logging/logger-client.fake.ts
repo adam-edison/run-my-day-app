@@ -16,7 +16,7 @@ export class LoggerClientFake implements LoggerClientInterface {
     this.lines.push({ level: 'warn', message, details });
   }
 
-  error(error: unknown, message: string): void {
-    this.lines.push({ level: 'error', message, details: { error } });
+  error(error: unknown, message: string, details: LogDetails = {}): void {
+    this.lines.push({ level: 'error', message, details: { error, ...details } });
   }
 }
