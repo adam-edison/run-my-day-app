@@ -16,6 +16,7 @@ export function ProtectedStack() {
       <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="index" />
         <Stack.Screen name="tasks/[id]" />
+        <Stack.Screen name="settings" />
       </Stack.Protected>
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="sign-in" />

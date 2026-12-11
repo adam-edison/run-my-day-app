@@ -1,0 +1,113 @@
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+
+import { Dialog } from '../../layout/components/Dialog.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import type { ChoiceFieldProps } from '../form.domain';
+import { Button } from './Button.component';
+import { FormErrorMessage } from './FormErrorMessage.component';
+
+export function ChoiceField({
+  label,
+  description,
+  choices,
+  selectedValue,
+  emptyLabel,
+  errorMessage = null,
+  disabled,
+  onChoose,
+}: ChoiceFieldProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
+  const [isOpen, setIsOpen] = useState(false);
+  const selected = choices.find(choice => choice.value === selectedValue);
+
+  return (
+    <View style={styles.field}>
+      <View style={styles.row}>
+        <View style={styles.text}>
+          <ThemedText style={styles.label}>{label}</ThemedText>
+          {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
+        </View>
+        <Pressable
+          role="button"
+          aria-label={label}
+          disabled={disabled}
+          style={[styles.button, disabled && styles.disabledButton]}
+          onPress={() => setIsOpen(true)}
+        >
+          <Text style={styles.value}>{selected?.label ?? emptyLabel}</Text>
+          <ChevronDown
+            size={15}
+            color={colors.foreground}
+            strokeWidth={iconStrokeWidth}
+            aria-hidden
+          />
+        </Pressable>
+      </View>
+      <FormErrorMessage message={errorMessage} />
+      <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
+          {choices.map(choice => (
+            <Pressable
+              key={choice.value}
+              role="radio"
+              aria-checked={choice.value === selectedValue}
+              style={[styles.choice, choice.value === selectedValue && styles.selectedChoice]}
+              onPress={() => {
+                setIsOpen(false);
+                onChoose(choice.value);
+              }}
+            >
+              <Text style={styles.choiceText}>{choice.label}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <Button title="Cancel" onPress={() => setIsOpen(false)} />
+      </Dialog>
+    </View>
+  );
+}
+
+const useStyles = themedStyles((colors, sizes) => ({
+  field: { gap: spacing.sm },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    rowGap: spacing.md,
+    columnGap: spacing.xxl,
+    paddingVertical: spacing.lg,
+  },
+  text: { flexShrink: 1, gap: 4, minWidth: 0 },
+  label: { fontFamily: fontFamily.medium },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    minWidth: 140,
+    height: sizes.inputHeight,
+    paddingLeft: 18,
+    paddingRight: 14,
+    borderWidth: 1,
+    borderColor: colors.input,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+  },
+  disabledButton: { opacity: 0.5 },
+  value: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.button },
+  choices: { maxHeight: 360 },
+  choice: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.row,
+  },
+  selectedChoice: { backgroundColor: colors.background },
+  choiceText: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
+}));

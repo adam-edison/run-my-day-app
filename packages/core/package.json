@@ -10,6 +10,8 @@
     "./authentication": "./src/authentication/authentication.ts",
     "./contract": "./src/contract/contract.ts",
     "./create-account": "./src/create-account/create-account.ts",
+    "./day-and-time": "./src/day-and-time/day-and-time.ts",
+    "./day-and-time-screen": "./src/day-and-time-screen/day-and-time-screen.ts",
     "./health": "./src/health/health.ts",
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
@@ -19,6 +21,8 @@
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",
+    "@vvo/tzdb": "^6.212.0",
+    "temporal-polyfill": "^1.0.9",
     "xstate": "^5.33.5",
     "zod": "^4.6.7"
   },

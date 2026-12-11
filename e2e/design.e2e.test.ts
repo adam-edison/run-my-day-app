@@ -59,4 +59,24 @@ test.describe('design screenshots', () => {
       await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
     }
   });
+
+  test('saves the settings screen in both themes at both sizes', async ({ page }, testInfo) => {
+    const account = {
+      name: 'Ada',
+      email: 'settings-design@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+
+    for (const size of screenSizes) {
+      await page.setViewportSize(size);
+
+      await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `settings-${size.name}`);
+    }
+  });
 });

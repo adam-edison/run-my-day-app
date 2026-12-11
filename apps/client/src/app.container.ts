@@ -8,6 +8,8 @@ import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
+import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
@@ -31,6 +33,8 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
+    dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    deviceTimeZone: new DeviceTimeZoneClient(),
     authentication,
     authenticationEffects,
     sessionState,
