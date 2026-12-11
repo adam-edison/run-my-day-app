@@ -10,24 +10,29 @@ import {
   findFreeServerAddress,
   startServerChild,
 } from './server-child';
-import type { ServerExit } from './server-process.domain';
+import type { RunningServer, ServerExit } from './server-process.domain';
 
 const READY_TIMEOUT_MILLISECONDS = 15_000;
 const READY_POLL_MILLISECONDS = 100;
 
-export async function startServerProcess(databaseSettings: DatabaseTestSettings): Promise<string> {
+export async function startServerProcess(
+  databaseSettings: DatabaseTestSettings
+): Promise<RunningServer> {
   const serverAddress = await findFreeServerAddress();
   const { baseUrl } = serverAddress;
   const env = createServerEnv(databaseSettings, serverAddress);
-  const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
+  const child = startServerChild(env, ['ignore', 'pipe', 'inherit']);
   const closed = once(child, 'close');
+  const outputChunks: string[] = [];
+  const collectChunk = addOutputChunk.bind(undefined, outputChunks);
+  child.stdout?.on('data', collectChunk);
 
   onTestFinished(async () => {
     child.kill('SIGTERM');
     await closed;
   });
   await waitForHealth(baseUrl);
-  return baseUrl;
+  return { baseUrl, readOutput: () => outputChunks.join('') };
 }
 
 export async function runServerProcessWithSettings(
