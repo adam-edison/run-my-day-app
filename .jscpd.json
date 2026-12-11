@@ -8,6 +8,7 @@
     "**/node_modules/**",
     "**/dist/**",
     "**/drizzle/meta/**",
+    "docs/design/**",
     "**/*.test.ts",
     "**/*.test.tsx"
   ],
