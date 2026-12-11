@@ -20,40 +20,46 @@ export class AuthenticationClient implements AuthenticationInterface {
   }
 
   signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome> {
-    return this.toAuthenticationOutcome(
-      this.betterAuth.client.signIn.email(credentials, { signal })
-    );
+    const request = this.betterAuth.client.signIn.email(credentials, { signal });
+    return this.attemptRequest(request);
   }
 
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
-    return this.toAuthenticationOutcome(this.betterAuth.client.signUp.email(account, { signal }));
+    const request = this.betterAuth.client.signUp.email(account, { signal });
+    return this.attemptRequest(request);
   }
 
   signOut(signal?: AbortSignal): Promise<AuthenticationOutcome> {
-    return this.toAuthenticationOutcome(
-      this.betterAuth.client.signOut({ fetchOptions: { signal } })
-    );
+    const request = this.betterAuth.client.signOut({ fetchOptions: { signal } });
+    return this.attemptRequest(request);
   }
 
-  private async toAuthenticationOutcome(
+  private async attemptRequest(
     request: Promise<BetterAuthRequestResult>
   ): Promise<AuthenticationOutcome> {
-    let result: BetterAuthRequestResult;
     try {
-      result = await request;
+      const result = await request;
+      return this.toAnsweredOutcome(result);
     } catch (error) {
-      if (!(error instanceof ServerRequestError)) {
-        throw error;
-      }
-
-      return { kind: 'serverUnreachable' };
+      return this.toServerUnreachable(error);
     }
+  }
 
+  private toAnsweredOutcome(result: BetterAuthRequestResult): AuthenticationOutcome {
     if (result.error === null) {
       return { kind: 'succeeded' };
     }
 
-    return { kind: 'refused', reason: this.toRefusalReason(result.error.code) };
+    const reason = this.toRefusalReason(result.error.code);
+    return { kind: 'refused', reason };
+  }
+
+  private toServerUnreachable(error: unknown): AuthenticationOutcome {
+    if (error instanceof ServerRequestError) {
+      return { kind: 'serverUnreachable' };
+    }
+
+    throw error;
   }
 
   private toRefusalReason(code: string | undefined): RefusalReason {
