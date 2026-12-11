@@ -1,181 +1,190 @@
-import { assertEvent, assign, enqueueActions, fromPromise, raise, setup } from 'xstate';
+import { assign, fromPromise, setup } from 'xstate';
 
 import {
   type AuthenticationContents,
   type AuthenticationEffects,
-  type AuthenticationFailure,
   type AuthenticationInterface,
   type AuthenticationMachineTypes,
-  type AuthenticationRequest,
-  type AuthenticationResponse,
-  type FormRequestKind,
+  type AuthenticationOutcome,
+  type AuthenticationRequestKind,
   initialAuthenticationContents,
+  type NewAccount,
+  type SignInCredentials,
 } from './authentication.domain';
-
-const authenticationMachine = setup({
-  types: {} as AuthenticationMachineTypes,
-  actors: {
-    sendRequest: fromPromise<AuthenticationResponse, AuthenticationRequest>(missingImplementation),
-  },
-  actions: {
-    afterSignIn: missingEffect,
-    afterSignOut: missingEffect,
-  },
-}).createMachine({
-  context: initialAuthenticationContents,
-  initial: 'idle',
-  on: {
-    signInFieldChanged: {
-      actions: assign({
-        signIn: ({ context, event }) => ({ ...context.signIn, [event.field]: event.value }),
-      }),
-    },
-    accountFieldChanged: {
-      actions: assign({
-        account: ({ context, event }) => ({ ...context.account, [event.field]: event.value }),
-      }),
-    },
-  },
-  states: {
-    idle: {
-      on: {
-        signInSubmitted: [
-          {
-            guard: ({ context }) => hasEmptyFields(context, 'signIn'),
-            actions: assign({ failure: ({ context }) => toEmptyFieldsFailure(context, 'signIn') }),
-          },
-          {
-            actions: raise(({ context }) => ({
-              type: 'requestValidated',
-              request: { kind: 'signIn', credentials: context.signIn },
-            })),
-          },
-        ],
-        accountSubmitted: [
-          {
-            guard: ({ context }) => hasEmptyFields(context, 'signUp'),
-            actions: assign({ failure: ({ context }) => toEmptyFieldsFailure(context, 'signUp') }),
-          },
-          {
-            actions: raise(({ context }) => ({
-              type: 'requestValidated',
-              request: { kind: 'signUp', account: context.account },
-            })),
-          },
-        ],
-        signOutSubmitted: {
-          actions: raise({ type: 'requestValidated', request: { kind: 'signOut' } }),
-        },
-        requestValidated: {
-          target: 'sending',
-          actions: assign({ failure: null, unexpectedError: null }),
-        },
-      },
-    },
-    sending: {
-      invoke: {
-        src: 'sendRequest',
-        input: ({ event }) => {
-          assertEvent(event, 'requestValidated');
-          return event.request;
-        },
-        onDone: {
-          target: 'idle',
-          actions: enqueueActions(({ enqueue, event }) => {
-            const { request, outcome } = event.output;
-
-            if (outcome.kind !== 'succeeded') {
-              enqueue.assign({ failure: { request, ...outcome } });
-              return;
-            }
-
-            enqueue.assign(initialAuthenticationContents);
-
-            if (request === 'signOut') {
-              enqueue('afterSignOut');
-              return;
-            }
-            enqueue('afterSignIn');
-          }),
-        },
-        onError: {
-          target: 'idle',
-          actions: assign({ unexpectedError: ({ event }) => ({ error: event.error }) }),
-        },
-      },
-    },
-  },
-});
 
 export function createAuthenticationMachine(
   authentication: AuthenticationInterface,
   effects: AuthenticationEffects
 ) {
-  return authenticationMachine.provide({
+  return setup({
+    types: {} as AuthenticationMachineTypes,
+    actors: {
+      signIn: fromPromise<AuthenticationOutcome, SignInCredentials>(({ input, signal }) =>
+        authentication.signIn(input, signal)
+      ),
+      signUp: fromPromise<AuthenticationOutcome, NewAccount>(({ input, signal }) =>
+        authentication.signUp(input, signal)
+      ),
+      signOut: fromPromise<AuthenticationOutcome>(({ signal }) => authentication.signOut(signal)),
+    },
+    guards: {
+      signInFieldsEmpty: ({ context }) => hasEmptySignInFields(context),
+      accountFieldsEmpty: ({ context }) => hasEmptyAccountFields(context),
+    },
     actions: {
+      recordEmptySignInFields: assign({ failure: ({ context }) => toSignInFieldsFailure(context) }),
+      recordEmptyAccountFields: assign({
+        failure: ({ context }) => toAccountFieldsFailure(context),
+      }),
+      clearFailure: assign({ failure: null, unexpectedError: null }),
+      clearForms: assign(initialAuthenticationContents),
       afterSignIn: () => effects.afterSignIn(),
+      afterAccountCreated: () => effects.afterSignIn(),
       afterSignOut: () => effects.afterSignOut(),
     },
-    actors: {
-      sendRequest: fromPromise(async ({ input, signal }) => {
-        const outcome = await sendRequest(authentication, input, signal);
-        return { request: input.kind, outcome };
-      }),
+  }).createMachine({
+    context: initialAuthenticationContents,
+    initial: 'idle',
+    on: {
+      signInFieldChanged: {
+        actions: assign({
+          signIn: ({ context, event }) => ({ ...context.signIn, [event.field]: event.value }),
+        }),
+      },
+      accountFieldChanged: {
+        actions: assign({
+          account: ({ context, event }) => ({ ...context.account, [event.field]: event.value }),
+        }),
+      },
+    },
+    states: {
+      idle: {
+        on: {
+          signInSubmitted: [
+            { guard: 'signInFieldsEmpty', actions: 'recordEmptySignInFields' },
+            { target: 'signingIn', actions: 'clearFailure' },
+          ],
+          accountSubmitted: [
+            { guard: 'accountFieldsEmpty', actions: 'recordEmptyAccountFields' },
+            { target: 'signingUp', actions: 'clearFailure' },
+          ],
+          signOutSubmitted: { target: 'signingOut', actions: 'clearFailure' },
+        },
+      },
+      signingIn: {
+        invoke: {
+          src: 'signIn',
+          input: ({ context }) => context.signIn,
+          onDone: [
+            {
+              guard: ({ event }) => isSucceeded(event.output),
+              target: 'idle',
+              actions: ['clearForms', 'afterSignIn'],
+            },
+            {
+              target: 'idle',
+              actions: assign(({ event }) => toFailureContents('signIn', event.output)),
+            },
+          ],
+          onError: {
+            target: 'idle',
+            actions: assign({ unexpectedError: ({ event }) => ({ error: event.error }) }),
+          },
+        },
+      },
+      signingUp: {
+        invoke: {
+          src: 'signUp',
+          input: ({ context }) => context.account,
+          onDone: [
+            {
+              guard: ({ event }) => isSucceeded(event.output),
+              target: 'idle',
+              actions: ['clearForms', 'afterAccountCreated'],
+            },
+            {
+              target: 'idle',
+              actions: assign(({ event }) => toFailureContents('signUp', event.output)),
+            },
+          ],
+          onError: {
+            target: 'idle',
+            actions: assign({ unexpectedError: ({ event }) => ({ error: event.error }) }),
+          },
+        },
+      },
+      signingOut: {
+        invoke: {
+          src: 'signOut',
+          onDone: [
+            {
+              guard: ({ event }) => isSucceeded(event.output),
+              target: 'idle',
+              actions: ['clearForms', 'afterSignOut'],
+            },
+            {
+              target: 'idle',
+              actions: assign(({ event }) => toFailureContents('signOut', event.output)),
+            },
+          ],
+          onError: {
+            target: 'idle',
+            actions: assign({ unexpectedError: ({ event }) => ({ error: event.error }) }),
+          },
+        },
+      },
     },
   });
 }
 
-function sendRequest(
-  authentication: AuthenticationInterface,
-  request: AuthenticationRequest,
-  signal: AbortSignal
-) {
-  if (request.kind === 'signIn') {
-    return authentication.signIn(request.credentials, signal);
-  }
-
-  if (request.kind === 'signUp') {
-    return authentication.signUp(request.account, signal);
-  }
-
-  return authentication.signOut(signal);
+function hasEmptySignInFields(context: AuthenticationContents): boolean {
+  const labels = findEmptySignInFields(context);
+  return labels.length > 0;
 }
 
-function toRequiredFields(
-  context: AuthenticationContents,
-  request: FormRequestKind
-): Record<string, string> {
-  if (request === 'signIn') {
-    return { Email: context.signIn.email, Password: context.signIn.password };
-  }
-
-  const { name, email, password } = context.account;
-  return { Name: name, Email: email, Password: password };
+function hasEmptyAccountFields(context: AuthenticationContents): boolean {
+  const labels = findEmptyAccountFields(context);
+  return labels.length > 0;
 }
 
-function findEmptyFields(context: AuthenticationContents, request: FormRequestKind): string[] {
-  const fields = toRequiredFields(context, request);
+function toSignInFieldsFailure(context: AuthenticationContents): AuthenticationContents['failure'] {
+  const labels = findEmptySignInFields(context);
+  return { request: 'signIn', kind: 'emptyFields', labels };
+}
+
+function toAccountFieldsFailure(
+  context: AuthenticationContents
+): AuthenticationContents['failure'] {
+  const labels = findEmptyAccountFields(context);
+  return { request: 'signUp', kind: 'emptyFields', labels };
+}
+
+function findEmptySignInFields({ signIn }: AuthenticationContents): string[] {
+  const fields = { Email: signIn.email, Password: signIn.password };
+  return findEmptyFields(fields);
+}
+
+function findEmptyAccountFields({ account }: AuthenticationContents): string[] {
+  const fields = { Name: account.name, Email: account.email, Password: account.password };
+  return findEmptyFields(fields);
+}
+
+function findEmptyFields(fields: Record<string, string>): string[] {
   const labels = Object.keys(fields);
   return labels.filter(label => fields[label] === '');
 }
 
-function hasEmptyFields(context: AuthenticationContents, request: FormRequestKind): boolean {
-  const labels = findEmptyFields(context, request);
-  return labels.length > 0;
+function isSucceeded(outcome: AuthenticationOutcome): boolean {
+  return outcome.kind === 'succeeded';
 }
 
-function toEmptyFieldsFailure(
-  context: AuthenticationContents,
-  request: FormRequestKind
-): AuthenticationFailure {
-  const labels = findEmptyFields(context, request);
-  return { request, kind: 'emptyFields', labels };
-}
+function toFailureContents(
+  request: AuthenticationRequestKind,
+  outcome: AuthenticationOutcome
+): Partial<AuthenticationContents> {
+  if (outcome.kind === 'succeeded') {
+    return {};
+  }
 
-function missingEffect(_args: unknown, _params: undefined): never {
-  throw new Error('Provide the authentication effects before starting the machine.');
-}
-
-function missingImplementation(): never {
-  throw new Error('Provide the authentication actor before starting the machine.');
+  return { failure: { request, ...outcome } };
 }

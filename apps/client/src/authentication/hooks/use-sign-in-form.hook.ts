@@ -5,7 +5,7 @@ export function useSignInForm() {
   const { store, state } = useAuthenticationState();
 
   const errorMessage = toErrorMessage(state.failure, 'signIn');
-  const isSending = state.phase === 'sending';
+  const isSending = state.phase !== 'idle';
 
   function changeEmail(email: string): void {
     store.send({ type: 'signInFieldChanged', field: 'email', value: email });

@@ -5,7 +5,7 @@ export function useSignOut() {
   const { store, state } = useAuthenticationState();
 
   const errorMessage = toErrorMessage(state.failure, 'signOut');
-  const isSending = state.phase === 'sending';
+  const isSending = state.phase !== 'idle';
 
   function submit(): void {
     store.send({ type: 'signOutSubmitted' });

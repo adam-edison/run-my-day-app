@@ -5,7 +5,7 @@ export function useCreateAccountForm() {
   const { store, state } = useAuthenticationState();
 
   const errorMessage = toErrorMessage(state.failure, 'signUp');
-  const isSending = state.phase === 'sending';
+  const isSending = state.phase !== 'idle';
 
   function changeName(name: string): void {
     store.send({ type: 'accountFieldChanged', field: 'name', value: name });

@@ -25,23 +25,11 @@ export interface AuthenticationEffects {
   afterSignOut(): void;
 }
 
-export type AuthenticationRequest =
-  | { kind: 'signIn'; credentials: SignInCredentials }
-  | { kind: 'signUp'; account: NewAccount }
-  | { kind: 'signOut' };
-
-export type AuthenticationRequestKind = AuthenticationRequest['kind'];
+export type AuthenticationRequestKind = 'signIn' | 'signUp' | 'signOut';
 
 export type AuthenticationFailure = { request: AuthenticationRequestKind } & (
   AuthenticationRejection | { kind: 'emptyFields'; labels: string[] }
 );
-
-export interface AuthenticationResponse {
-  request: AuthenticationRequestKind;
-  outcome: AuthenticationOutcome;
-}
-
-export type FormRequestKind = Exclude<AuthenticationRequestKind, 'signOut'>;
 
 export interface AuthenticationContents {
   signIn: SignInCredentials;
@@ -51,7 +39,7 @@ export interface AuthenticationContents {
 }
 
 interface AuthenticationState extends AuthenticationContents {
-  phase: 'idle' | 'sending';
+  phase: 'idle' | 'signingIn' | 'signingUp' | 'signingOut';
 }
 
 type AuthenticationEvent =
@@ -69,7 +57,7 @@ export interface AuthenticationStore {
 
 export interface AuthenticationMachineTypes {
   context: AuthenticationContents;
-  events: AuthenticationEvent | { type: 'requestValidated'; request: AuthenticationRequest };
+  events: AuthenticationEvent;
 }
 
 export const initialAuthenticationContents: AuthenticationContents = {

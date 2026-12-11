@@ -142,7 +142,7 @@ describe('authentication store', () => {
 
     store.send({ type: 'signOutSubmitted' });
 
-    expect(store.getSnapshot()).toMatchObject({ phase: 'sending', failure: null });
+    expect(store.getSnapshot()).toMatchObject({ phase: 'signingOut', failure: null });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('idle'));
   });
 
@@ -184,7 +184,7 @@ describe('authentication store', () => {
     store.send({ type: 'signInSubmitted' });
     store.send({ type: 'accountSubmitted' });
 
-    expect(store.getSnapshot()).toMatchObject({ phase: 'sending', failure: null });
+    expect(store.getSnapshot()).toMatchObject({ phase: 'signingOut', failure: null });
     expect(authentication.signOut).toHaveBeenCalledTimes(1);
     expect(authentication.signIn).not.toHaveBeenCalled();
     expect(authentication.signUp).not.toHaveBeenCalled();
