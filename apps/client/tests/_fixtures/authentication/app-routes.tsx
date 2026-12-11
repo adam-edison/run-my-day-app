@@ -43,6 +43,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
         </Wrapper>
       ),
       index: Home,
+      'tasks/[id]': () => <Text>Task editor screen</Text>,
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
     },

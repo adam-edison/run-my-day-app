@@ -1,6 +1,7 @@
 import { createTaskScreenMachine, type TaskScreenState } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 
@@ -12,6 +13,16 @@ export function useTaskScreen() {
     createTaskScreenMachine(taskApi, { clearTitle: () => setTitle('') })
   );
   const [snapshot, send, actor] = useMachine(machine);
+  const hasFocused = useRef(false);
+
+  const refreshOnReturn = useCallback(() => {
+    if (hasFocused.current) {
+      send({ type: 'refreshed' });
+    }
+    hasFocused.current = true;
+  }, [send]);
+  useFocusEffect(refreshOnReturn);
+
   const { tasks, titleError, saveRejection } = snapshot.context;
   const state: TaskScreenState = { phase: snapshot.value, tasks, title, titleError, saveRejection };
 

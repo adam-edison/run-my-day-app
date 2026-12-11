@@ -1,4 +1,4 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, enqueueActions, fromCallback, setup } from 'xstate';
 
 import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task.domain';
 import {
@@ -26,6 +26,13 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
       recordRequest: assign(toRequestContents),
       recordSavedTask: assign(toSavedContents),
       recordSaveRefusal: assign(toSaveRefusalContents),
+      deferRefresh: assign({ refreshPending: true }),
+      clearPendingRefresh: assign({ refreshPending: false }),
+      refreshIfPending: enqueueActions(({ context, enqueue }) => {
+        if (context.refreshPending) {
+          enqueue.raise({ type: 'refreshed' });
+        }
+      }),
       clearTitle: () => effects.clearTitle(),
     },
   }).createMachine({
@@ -33,6 +40,7 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
     initial: 'loading',
     states: {
       loading: {
+        entry: 'clearPendingRefresh',
         invoke: { src: 'loadTasks' },
         on: {
           loaded: { target: 'ready', actions: 'recordLoadedTasks' },
@@ -42,6 +50,7 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
       loadFailed: { on: { refreshed: 'loading' } },
       ready: {
         on: {
+          refreshed: 'loading',
           titleChanged: { actions: 'clearTitleErrors' },
           submitted: [
             { guard: 'titleInvalid', actions: 'recordTitleError' },
@@ -52,9 +61,13 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
       saving: {
         invoke: { src: 'createTask', input: readRequest },
         on: {
-          saved: { target: 'ready', actions: ['recordSavedTask', 'clearTitle'] },
-          saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
-          saveUnconfirmed: 'saveUnconfirmed',
+          refreshed: { actions: 'deferRefresh' },
+          saved: {
+            target: 'ready',
+            actions: ['recordSavedTask', 'clearTitle', 'refreshIfPending'],
+          },
+          saveRefused: { target: 'ready', actions: ['recordSaveRefusal', 'refreshIfPending'] },
+          saveUnconfirmed: { target: 'saveUnconfirmed', actions: 'refreshIfPending' },
         },
       },
       saveUnconfirmed: { on: { refreshed: 'loading' } },

@@ -13,6 +13,7 @@
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.domain.ts",
+    "./task-editor": "./src/task-editor/task-editor.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"
   },
   "dependencies": {

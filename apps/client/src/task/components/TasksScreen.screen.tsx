@@ -1,4 +1,5 @@
-import type { TaskRejection, TaskScreenState } from '@run-my-day/core/task-screen';
+import type { TaskRejection } from '@run-my-day/core/task';
+import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useMemo } from 'react';
 import { Text } from 'react-native';
 

@@ -1,10 +1,19 @@
 import { ORPCError } from '@orpc/client';
-import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
 import type {
-  CreateTaskResult,
-  TaskApiInterface,
+  CreateTaskRequest,
+  Task,
+  TaskIdRequest,
   TaskRejection,
-} from '@run-my-day/core/task-screen';
+  UpdateTaskRequest,
+} from '@run-my-day/core/task';
+import type {
+  DeleteTaskResult,
+  LoadTaskResult,
+  RenameTaskResult,
+  TaskEditorApiInterface,
+  TaskEditorRejection,
+} from '@run-my-day/core/task-editor';
+import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import type { TaskApiClientInput } from '../task.domain';
@@ -16,7 +25,15 @@ const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
   FORBIDDEN: 'forbidden',
 };
 
-export class TaskApiClient implements TaskApiInterface {
+const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  NOT_FOUND: 'notFound',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+};
+
+const RENAME_REJECTION_BY_CODE = { ...REJECTION_BY_CODE, ...TASK_REJECTION_BY_CODE };
+
+export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
 
   constructor({ serverConnection }: TaskApiClientInput) {
@@ -32,16 +49,46 @@ export class TaskApiClient implements TaskApiInterface {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, REJECTION_BY_CODE);
     }
   }
 
-  private toRejection(error: unknown): CreateTaskResult {
+  async getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.get(request, { signal });
+      return { type: 'loaded', task };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async renameTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<RenameTaskResult> {
+    try {
+      await this.serverConnection.rpc.tasks.update(request, { signal });
+      return { type: 'saved' };
+    } catch (error) {
+      return this.toRejection(error, RENAME_REJECTION_BY_CODE);
+    }
+  }
+
+  async deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
+    try {
+      await this.serverConnection.rpc.tasks.delete(request, { signal });
+      return { type: 'deleted' };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  private toRejection<Rejection>(
+    error: unknown,
+    rejectionByCode: Partial<Record<string, Rejection>>
+  ): { type: 'rejected'; rejection: Rejection } {
     if (!(error instanceof ORPCError)) {
       throw error;
     }
 
-    const rejection = REJECTION_BY_CODE[error.code];
+    const rejection = rejectionByCode[error.code];
 
     if (rejection === undefined) {
       throw error;

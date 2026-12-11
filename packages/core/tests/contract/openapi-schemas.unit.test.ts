@@ -1,4 +1,6 @@
 import { oc } from '@orpc/contract';
+import { OpenAPIGenerator } from '@orpc/openapi';
+import { ZodToJsonSchemaConverter } from '@orpc/zod/zod4';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -11,6 +13,19 @@ describe('OpenAPI schemas', () => {
       const problems = await listSchemaProblems(contract);
 
       expect(problems).toEqual([]);
+    });
+
+    it('documents reading, renaming, and deleting a task by ID', async () => {
+      const generator = new OpenAPIGenerator({
+        schemaConverters: [new ZodToJsonSchemaConverter()],
+      });
+      const document = await generator.generate(contract);
+
+      expect(document.paths?.['/tasks/{id}']).toMatchObject({
+        get: { summary: 'Get a task' },
+        patch: { summary: 'Rename a task' },
+        delete: { summary: 'Delete a task' },
+      });
     });
   });
 

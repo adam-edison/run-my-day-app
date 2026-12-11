@@ -31,6 +31,37 @@ describe('task API', () => {
     expect(list.body.json).toEqual([]);
   });
 
+  it('gets a task and lists its trimmed title after renaming it', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
+    const id = create.body.json.id;
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+    const update = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { id, title: '  Pay December rent  ' } });
+    const list = await client.post('/rpc/tasks/list').send({ json: {} });
+
+    const renamed = { ...create.body.json, title: 'Pay December rent' };
+    expect([create.status, get.status, update.status, list.status]).toEqual([200, 200, 200, 200]);
+    expect(get.body.json).toEqual({ ...create.body.json, title: 'Pay rent' });
+    expect(update.body.json).toEqual(renamed);
+    expect(list.body.json).toEqual([renamed]);
+  });
+
+  it('removes a deleted task from the list and refuses to get it again', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
+    const id = create.body.json.id;
+    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
+    const list = await client.post('/rpc/tasks/list').send({ json: {} });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([create.status, deleted.status, list.status, get.status]).toEqual([200, 200, 200, 404]);
+    expect(deleted.body.json).toEqual({});
+    expect(list.body.json).toEqual([]);
+    expect(get.body.json).toMatchObject({ code: 'NOT_FOUND' });
+  });
+
   it('refuses task requests without a session', async () => {
     const client = request.agent(createTestApp()).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });

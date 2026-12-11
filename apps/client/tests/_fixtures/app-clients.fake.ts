@@ -1,6 +1,5 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { HealthApiInterface } from '@run-my-day/core/health';
-import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -18,7 +17,7 @@ import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 
 interface AppClientFakes {
-  taskApi?: TaskApiInterface;
+  taskApi?: AppClients['taskApi'];
   healthApi?: HealthApiInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;

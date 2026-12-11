@@ -1,7 +1,2 @@
-export type {
-  CreateTaskResult,
-  TaskApiInterface,
-  TaskRejection,
-  TaskScreenState,
-} from './task-screen.domain';
+export type { CreateTaskResult, TaskApiInterface, TaskScreenState } from './task-screen.domain';
 export { createTaskScreenMachine } from './task-screen.machine';

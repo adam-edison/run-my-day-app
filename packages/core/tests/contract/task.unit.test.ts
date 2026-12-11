@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTaskRequestSchema, taskSchema, taskTitleSchema } from '../../src/task/task.domain';
+import {
+  createTaskRequestSchema,
+  taskIdRequestSchema,
+  taskSchema,
+  taskTitleSchema,
+  updateTaskRequestSchema,
+} from '../../src/task/task.domain';
 
 describe('task definition', () => {
   it('trims spaces around a task title', () => {
@@ -32,6 +38,28 @@ describe('task definition', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('trims ECMAScript whitespace around a renamed task title', () => {
+    const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+
+    expect(updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028' })).toEqual({
+      id,
+      title: 'Call the dentist',
+    });
+  });
+
+  it('refuses a blank title in an update request', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: '\u00A0\u2028',
+    });
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
+  });
+
+  it('requires a UUID for a task ID request', () => {
+    expect(taskIdRequestSchema.safeParse({ id: 'missing' }).success).toBe(false);
   });
 
   it('accepts a task with a UUID, title, and UTC creation time', () => {
