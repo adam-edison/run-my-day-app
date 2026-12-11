@@ -7,9 +7,11 @@ describe('layerBoundaryConfigs for service imports', () => {
     it('reports the repository import', () => {
       const code = "import { UserRepository } from './user.repository';\n";
       const filePath = 'apps/server/src/user/user.service.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([
-        'A service imports only domain files, error files, and the core package. Reach an adapter through its port.',
+        'A service imports only domain files, error files, and the core package. ' +
+          'Reach an adapter through its port.',
       ]);
     });
   });
@@ -18,9 +20,11 @@ describe('layerBoundaryConfigs for service imports', () => {
     it('reports the express import', () => {
       const code = "import express from 'express';\n";
       const filePath = 'apps/server/src/user/user.service.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([
-        'A service imports only domain files, error files, and the core package. Reach an adapter through its port.',
+        'A service imports only domain files, error files, and the core package. ' +
+          'Reach an adapter through its port.',
       ]);
     });
   });
@@ -29,6 +33,7 @@ describe('layerBoundaryConfigs for service imports', () => {
     it('reports nothing', () => {
       const code = "import type { SignedInUser } from '../authentication/authentication.domain';\n";
       const filePath = 'apps/server/src/user/user.service.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });

@@ -15,6 +15,7 @@ export function createMoveFix({
 
   return fixer => {
     const removals = removalRanges.map(range => fixer.removeRange(range));
+
     const movedText = movedTexts.join('');
     const insertion = fixer.insertTextAfter(lastExport, movedText);
     return [...removals, insertion];
@@ -43,6 +44,7 @@ function readMovedText(sourceCode: SourceCode, statement: FunctionStatement): st
   const start = findChunkStart(sourceCode, statement);
   const chunkEnd = findChunkEnd(sourceCode, statement);
   const [, end] = sourceCode.getRange(chunkEnd);
+
   const chunkText = sourceCode.text.slice(start, end);
   return `\n\n${chunkText}`;
 }

@@ -12,6 +12,7 @@ const SUBMODULE_MODE = '160000';
 export async function listStagedEntries(check: SecretValueCheck): Promise<StagedEntry[]> {
   const diffArgs = ['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev'];
   const output = await runGit(check, [...diffArgs, '--diff-filter=d']);
+
   const rawDiff = output.toString('utf8');
   return parseStagedEntries(rawDiff);
 }
@@ -28,6 +29,7 @@ export async function readStagedFile(
 export async function readStagedText(check: SecretValueCheck, path: string): Promise<string> {
   const listArgs = ['ls-files', '--stage', '-z', '--', path];
   const output = await runGit(check, listArgs);
+
   const [, blobId] = output.toString('utf8').split(' ');
 
   if (blobId === undefined) {
@@ -38,17 +40,18 @@ export async function readStagedText(check: SecretValueCheck, path: string): Pro
   return file.text;
 }
 
-async function runGit(check: SecretValueCheck, programArgs: string[]): Promise<Buffer> {
-  const { git: program, repositoryFolder: folder } = check;
-
+async function runGit(
+  { git: program, repositoryFolder: folder }: SecretValueCheck,
+  programArgs: string[]
+): Promise<Buffer> {
   try {
     return await runOutsideProgram({ program, programArgs, folder });
   } catch (error) {
-    throw buildGitReadError(error, programArgs);
+    throw toGitReadError(error, programArgs);
   }
 }
 
-function buildGitReadError(error: unknown, [subcommand]: string[]): unknown {
+function toGitReadError(error: unknown, [subcommand]: string[]): unknown {
   if (!(error instanceof CommitCheckError)) {
     return error;
   }

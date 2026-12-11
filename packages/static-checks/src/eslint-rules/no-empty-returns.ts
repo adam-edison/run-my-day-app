@@ -8,7 +8,9 @@ const returnType = ':matches(:function, TSMethodSignature) > TSTypeAnnotation.re
 
 const noEmptyReturns = createSelectorRule('Disallows functions that return null or undefined', [
   {
-    selector: `${returnType} > ${emptyKeywords}, ${returnType} > :not(TSTypePredicate) ${emptyKeywords}`,
+    selector:
+      `${returnType} > ${emptyKeywords}, ` +
+      `${returnType} > :not(TSTypePredicate) ${emptyKeywords}`,
     message: emptyReturnMessage,
   },
   {

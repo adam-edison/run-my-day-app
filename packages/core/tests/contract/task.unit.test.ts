@@ -9,16 +9,19 @@ describe('task definition', () => {
 
   it('refuses an empty title with a field message', () => {
     const result = taskTitleSchema.safeParse('');
+
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
   });
 
   it('refuses a title made of spaces with a field message', () => {
     const result = taskTitleSchema.safeParse('   ');
+
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
   });
 
   it('refuses a title containing a null character', () => {
     const result = taskTitleSchema.safeParse('Call\0the dentist');
+
     expect(result.success).toBe(false);
   });
 
@@ -27,6 +30,7 @@ describe('task definition', () => {
       title: 'Call the dentist',
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -36,6 +40,7 @@ describe('task definition', () => {
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
     };
+
     expect(taskSchema.parse(task)).toEqual(task);
   });
 
@@ -45,6 +50,7 @@ describe('task definition', () => {
       title: 'Call the dentist\u00A0',
       createdAt: '2026-12-10T10:00:00.000Z',
     };
+
     expect(taskSchema.safeParse(task).success).toBe(false);
   });
 
@@ -54,6 +60,7 @@ describe('task definition', () => {
       title: 'Call the dentist',
       createdAt: 'December',
     };
+
     expect(taskSchema.safeParse(task).success).toBe(false);
   });
 });

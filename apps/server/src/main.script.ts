@@ -1,14 +1,40 @@
 import 'varlock/auto-load';
 
+import type { AppConfig } from './app-config.domain';
 import { readAppConfig } from './app.config';
-import { createAppContainer } from './app.container';
+import { type AppContainer, createAppContainer } from './app.container';
 import { DatabaseRoleError } from './database/database.error';
 
-const config = readAppConfig();
-const container = createAppContainer(config);
-const { appRouter, backupMonitorService, databaseClient, loggerClient } = container.cradle;
+async function main(): Promise<void> {
+  const config = readAppConfig();
+  const container = createAppContainer(config);
 
-function reportListening(error: Error | undefined): void {
+  await startServer(container, config);
+}
+
+async function startServer(container: AppContainer, config: AppConfig): Promise<void> {
+  try {
+    await listenForRequests(container, config);
+  } catch (error) {
+    await stopAfterStartupFailure(container, error);
+  }
+}
+
+async function listenForRequests(container: AppContainer, config: AppConfig): Promise<void> {
+  const { appRouter, databaseClient } = container.cradle;
+  await databaseClient.checkAppRole();
+
+  const app = appRouter.createApp();
+  app.listen(config.port, error => reportListening(container, config, error));
+}
+
+function reportListening(
+  container: AppContainer,
+  config: AppConfig,
+  error: Error | undefined
+): void {
+  const { backupMonitorService, loggerClient } = container.cradle;
+
   if (error !== undefined) {
     loggerClient.error(
       error,
@@ -22,7 +48,16 @@ function reportListening(error: Error | undefined): void {
   loggerClient.info('Run My Day server listening', { port: config.port });
 }
 
-function reportDatabaseProblem(error: unknown): void {
+async function stopAfterStartupFailure(container: AppContainer, error: unknown): Promise<void> {
+  reportDatabaseProblem(container, error);
+  process.exitCode = 1;
+
+  await container.dispose();
+}
+
+function reportDatabaseProblem(container: AppContainer, error: unknown): void {
+  const { loggerClient } = container.cradle;
+
   if (error instanceof DatabaseRoleError) {
     loggerClient.error(
       error,
@@ -37,12 +72,4 @@ function reportDatabaseProblem(error: unknown): void {
   );
 }
 
-try {
-  await databaseClient.checkAppRole();
-  const app = appRouter.createApp();
-  app.listen(config.port, reportListening);
-} catch (error) {
-  reportDatabaseProblem(error);
-  process.exitCode = 1;
-  await container.dispose();
-}
+await main();

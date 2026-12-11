@@ -34,6 +34,7 @@ export class PostgresRestoreClient implements PostgresRestoreClientInterface {
     const transactionArgs = ['--single-transaction', '--set=ON_ERROR_STOP=1'];
     const inputArgs = ['--command', DELETE_CURRENT_DATA, '--file', scriptPath];
     const commandArgs = [...connectionArgs, ...transactionArgs, ...inputArgs];
+
     this.childProcessClient.run({ command: 'psql', commandArgs, env: toPostgresEnv(this.owner) });
   }
 }

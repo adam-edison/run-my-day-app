@@ -16,12 +16,15 @@ export interface EnabledSentryConfig extends SentryConfig {
 export function removeErrorEventDetails(event: ErrorEvent, hint: EventHint): ErrorEvent {
   const exceptions = event.exception?.values ?? [];
   const summary = toErrorSummary(hint.originalException);
+
   exceptions.forEach(exception => {
     exception.value = summary;
   });
+
   delete event.request;
   delete event.message;
   delete event.user;
+
   return event;
 }
 

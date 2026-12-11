@@ -20,14 +20,14 @@ export class DatabaseClient implements DatabaseClientInterface {
   private readonly handle: DatabaseHandle;
   private readonly appUser: string;
 
-  get database(): Database {
-    return this.handle.database;
-  }
-
   constructor({ config, databasePoolClient }: DatabaseClientInput) {
     const { appUrl, appUser, timeoutMilliseconds } = config.database;
     this.handle = databasePoolClient.openDatabase({ url: appUrl, timeoutMilliseconds });
     this.appUser = appUser;
+  }
+
+  get database(): Database {
+    return this.handle.database;
   }
 
   async checkAppRole(): Promise<void> {

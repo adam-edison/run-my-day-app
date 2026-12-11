@@ -23,7 +23,9 @@ describe('blocking of secrets in staged files', () => {
         'Remove each value from the staged files. ' +
         'Add a value to .safe-commit-values only when the value is not secret.';
       const text = `first\nconst a = '${value}';\nthird\n${value} ${value}\n`;
+
       const problems = await findStagedProblems({ 'src/a.ts': text }, settings);
+
       expect(problems).toEqual([
         `src/a.ts:2: contains the value of ${source}`,
         `src/a.ts:4: contains the value of ${source}`,
@@ -40,6 +42,7 @@ describe('blocking of secrets in staged files', () => {
         'Add a value to .safe-commit-values only when the value is not secret.';
       const folder = await createStagedRepository({ 'a.txt': `${value}\n` });
       const result = await runCheckEntry(folder, settings);
+
       expect(result).toEqual({
         status: 1,
         output: `a.txt:1: contains the value of ${source}\n${remedy}\n`,
@@ -54,7 +57,9 @@ describe('blocking of secrets in staged files', () => {
         'Add a value to .safe-commit-values only when the value is not secret.';
       const settings = { stg: { STAGING: 'stage-fake' }, prd: { LIVE: 'live-fake' } };
       const files = { 'a.txt': 'stage-fake\nlive-fake\n' };
+
       const problems = await findStagedProblems(files, settings);
+
       expect(problems).toEqual([
         'a.txt:1: contains the value of STAGING from the stg Doppler config',
         'a.txt:2: contains the value of LIVE from the prd Doppler config',
@@ -70,7 +75,9 @@ describe('blocking of secrets in staged files', () => {
         'Add a value to .safe-commit-values only when the value is not secret.';
       const settings = { dev: { KEY: 'fake-start\nfake-end' } };
       const files = { 'key.txt': 'title\nfake-start\nfake-end\n' };
+
       const problems = await findStagedProblems(files, settings);
+
       expect(problems).toEqual([
         'key.txt:2: contains the value of KEY from the dev Doppler config',
         remedy,
@@ -86,7 +93,9 @@ describe('blocking of secrets in staged files', () => {
         '.safe-commit-values': '# hosts\n\n  LocalHost  \n',
         'a.txt': 'localhost 5432 -1.5 ab\n',
       };
+
       const problems = await findStagedProblems(files, settings);
+
       expect(problems).toEqual([]);
     });
   });
@@ -101,7 +110,9 @@ describe('blocking of secrets in staged files', () => {
         'Add a value to .safe-commit-values only when the value is not secret.';
       const folder = await createStagedRepository({ 'a.txt': `${value}\n` });
       await writeRepositoryFile(folder, ['.safe-commit-values', `${value}\n`]);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([`a.txt:1: contains the value of ${source}`, remedy]);
     });
   });
@@ -112,7 +123,9 @@ describe('blocking of secrets in staged files', () => {
       const settings = { dev: { API_TOKEN: value } };
       const folder = await createStagedRepository({ 'a.txt': 'clean\n' });
       await writeRepositoryFile(folder, ['a.txt', `${value}\n`]);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([]);
     });
   });
@@ -127,7 +140,9 @@ describe('blocking of secrets in staged files', () => {
         'Add a value to .safe-commit-values only when the value is not secret.';
       const folder = await createStagedRepository({ 'a.txt': `${value}\n` });
       await writeRepositoryFile(folder, ['a.txt', 'clean\n']);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([`a.txt:1: contains the value of ${source}`, remedy]);
     });
   });
@@ -147,7 +162,9 @@ describe('blocking of secrets in staged files', () => {
       await rm(linkPath);
       await writeRepositoryFile(folder, ['a.txt', `${value}\n`]);
       stageAllFiles(folder);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([`a.txt:1: contains the value of ${source}`, remedy]);
     });
   });
@@ -163,7 +180,9 @@ describe('blocking of secrets in staged files', () => {
       const folder = await createStagedRepository({ 'old.txt': `${value}\n` });
       commitAllFiles(folder);
       runGit(folder, ['mv', 'old.txt', 'new.txt']);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([`new.txt:1: contains the value of ${source}`, remedy]);
     });
   });
@@ -177,7 +196,9 @@ describe('blocking of secrets in staged files', () => {
         'Remove each value from the staged files. ' +
         'Add a value to .safe-commit-values only when the value is not secret.';
       const filler = `${'x'.repeat(2_000_000)}\n`;
+
       const problems = await findStagedProblems({ 'big.txt': `${filler}${value}\n` }, settings);
+
       expect(problems).toEqual([`big.txt:2: contains the value of ${source}`, remedy]);
     });
   });
@@ -189,7 +210,9 @@ describe('blocking of secrets in staged files', () => {
       const folder = await createStagedRepository({});
       const commitId = '1'.repeat(40);
       runGit(folder, ['update-index', '--add', '--cacheinfo', `160000,${commitId},library`]);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([]);
     });
   });

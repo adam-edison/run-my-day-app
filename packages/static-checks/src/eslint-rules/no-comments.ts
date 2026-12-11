@@ -25,7 +25,8 @@ const noComments: Rule.RuleModule = {
     ],
     messages: {
       comment:
-        'Remove the comment. The rule accepts only lint directives, TypeScript directives, and step comments in test bodies.',
+        'Remove the comment. The rule accepts only lint directives, ' +
+        'TypeScript directives, and step comments in test bodies.',
     },
   },
 

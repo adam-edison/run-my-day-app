@@ -5,7 +5,8 @@ const REMEMBERED_SIGN_IN_KEY = 'run-my-day-signed-in';
 export class RememberedSignInClient implements RememberedSignInInterface {
   isSaved(): boolean {
     try {
-      return localStorage.getItem(REMEMBERED_SIGN_IN_KEY) !== null;
+      const saved = localStorage.getItem(REMEMBERED_SIGN_IN_KEY);
+      return saved !== null;
     } catch {
       return false;
     }

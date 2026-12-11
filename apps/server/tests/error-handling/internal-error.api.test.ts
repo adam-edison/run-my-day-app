@@ -14,6 +14,7 @@ describe('internal error', () => {
       const app = appContainer.cradle.appRouter.createApp();
       const response = await request(app).get('/api/health');
       const errorLines = loggerClient.lines.filter(line => line.level === 'error');
+
       expect({
         status: response.status,
         hasErrorText: response.text.includes('secret-volume'),
@@ -28,6 +29,7 @@ describe('internal error', () => {
       const app = createFailingRouteApp(appContainer);
       const response = await request(app).get('/failing');
       const errorLines = loggerClient.lines.filter(line => line.level === 'error');
+
       expect({
         status: response.status,
         body: response.body,

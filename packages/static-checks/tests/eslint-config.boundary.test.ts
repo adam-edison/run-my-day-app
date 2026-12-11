@@ -27,7 +27,9 @@ describe('repository ESLint config', () => {
   describe('when a server service reads process.env', () => {
     it('reports no-restricted-properties', async () => {
       const code = 'export const port = process.env.PORT;\n';
+
       const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+
       expect(ruleIds).toContain('no-restricted-properties');
     });
   });
@@ -35,7 +37,9 @@ describe('repository ESLint config', () => {
   describe('when a server service imports varlock/env', () => {
     it('reports boundaries/dependencies', async () => {
       const code = "export { ENV } from 'varlock/env';\n";
+
       const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+
       expect(ruleIds).toContain('boundaries/dependencies');
     });
   });
@@ -43,7 +47,9 @@ describe('repository ESLint config', () => {
   describe('when a server service imports the core contract', () => {
     it('does not report boundaries/dependencies', async () => {
       const code = "export type { HealthReport } from '@run-my-day/core/contract';\n";
+
       const ruleIds = await listRepositoryRuleIds(code, 'apps/server/src/health/health.service.ts');
+
       expect(ruleIds).not.toContain('boundaries/dependencies');
     });
   });
@@ -52,7 +58,9 @@ describe('repository ESLint config', () => {
     it('reports no-helpers-in-test-files', async () => {
       const code = 'export function createTask(): object {\n  return {};\n}\n';
       const testFilePath = 'packages/static-checks/tests/eslint-config.boundary.test.ts';
+
       const ruleIds = await listRepositoryRuleIds(code, testFilePath);
+
       expect(ruleIds).toContain('local/no-helpers-in-test-files');
     });
   });
@@ -60,10 +68,12 @@ describe('repository ESLint config', () => {
   describe('when application code declares an interface outside a domain file', () => {
     it('reports require-types-in-domain-file', async () => {
       const code = 'export interface Setup { name: string }\n';
+
       const ruleIds = await listRepositoryRuleIds(
         code,
         'packages/static-checks/src/layer-files.ts'
       );
+
       expect(ruleIds).toContain('local/require-types-in-domain-file');
     });
   });
@@ -72,7 +82,9 @@ describe('repository ESLint config', () => {
     it('accepts the interface', async () => {
       const code = 'export interface Setup { name: string }\n';
       const fixturePath = 'packages/static-checks/tests/_fixtures/lint-sample.ts';
+
       const ruleIds = await listRepositoryRuleIds(code, fixturePath);
+
       expect(ruleIds).not.toContain('local/require-types-in-domain-file');
     });
   });
@@ -82,6 +94,7 @@ describe('repository ESLint config', () => {
     async filename => {
       const eslint = new ESLint({ cwd: repositoryRoot });
       const clientConfig = join(repositoryRoot, 'apps/client/src/server-connection', filename);
+
       expect(await eslint.isPathIgnored(clientConfig)).toBe(false);
     }
   );
@@ -90,7 +103,9 @@ describe('repository ESLint config', () => {
     it('skips the folder', async () => {
       const eslint = new ESLint({ cwd: repositoryRoot });
       const worktreeFile = join(repositoryRoot, '.claude/worktrees/agent/apps/server/src/main.ts');
+
       const isIgnored = await eslint.isPathIgnored(worktreeFile);
+
       expect(isIgnored).toBe(true);
     });
   });

@@ -7,6 +7,7 @@ import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function FormField({ label, errorMessage = null, ...inputProps }: FormFieldProps) {
   const requiredLabel = `${label} (required)`;
+
   const errorId = useId();
   const description = describeError(errorMessage, errorId);
 

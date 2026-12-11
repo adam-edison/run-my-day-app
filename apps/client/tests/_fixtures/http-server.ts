@@ -6,6 +6,7 @@ import { onTestFinished } from 'vitest';
 export async function startHttpServer(receiveRequest: RequestListener): Promise<string> {
   const server = createServer(receiveRequest);
   server.listen(0, '127.0.0.1');
+
   onTestFinished(() => {
     const closed = server[Symbol.asyncDispose]();
     server.closeAllConnections();

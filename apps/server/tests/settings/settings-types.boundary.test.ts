@@ -14,7 +14,9 @@ describe('settings types', () => {
     it('matches the committed settings types', () => {
       const generatedTypes = readGeneratedSettingsTypes();
       const committedTypesPath = join(repositoryRoot, typesRelativePath);
+
       const committedTypes = readFileSync(committedTypesPath, 'utf8');
+
       expect(committedTypes, `Run npx varlock codegen to update ${typesRelativePath}`).toBe(
         generatedTypes
       );

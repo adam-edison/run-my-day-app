@@ -42,6 +42,7 @@ function isArrowFunctionConst(statement: TopLevelStatement): statement is ArrowF
 
   const [declarator] = statement.declarations;
   const isSingleConst = statement.kind === 'const' && statement.declarations.length === 1;
+
   const hasIdentifier = declarator?.id.type === 'Identifier';
   const hasArrowFunction = declarator?.init?.type === 'ArrowFunctionExpression';
   return isSingleConst && hasIdentifier && hasArrowFunction;

@@ -83,12 +83,14 @@ const authenticationMachine = setup({
           target: 'idle',
           actions: enqueueActions(({ enqueue, event }) => {
             const { request, outcome } = event.output;
+
             if (outcome.kind !== 'succeeded') {
               enqueue.assign({ failure: { request, ...outcome } });
               return;
             }
 
             enqueue.assign(initialAuthenticationContents);
+
             if (request === 'signOut') {
               enqueue('afterSignOut');
               return;

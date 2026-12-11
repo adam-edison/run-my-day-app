@@ -28,9 +28,17 @@ async function createTestRowTable(settings: DatabaseTestSettings): Promise<void>
   const databaseClient = new DatabaseClient({ config, databasePoolClient });
   const tableRepository = new TestRowTableRepository({ databaseClient });
 
+  await createTableAndClose(databaseClient, tableRepository, settings.DATABASE_APP_USER);
+}
+
+async function createTableAndClose(
+  databaseClient: DatabaseClient,
+  tableRepository: TestRowTableRepository,
+  appUser: string
+): Promise<void> {
   try {
     await tableRepository.createTable();
-    await tableRepository.grantDataPermissions(settings.DATABASE_APP_USER);
+    await tableRepository.grantDataPermissions(appUser);
   } finally {
     await databaseClient.close();
   }

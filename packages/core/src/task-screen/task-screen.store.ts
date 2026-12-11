@@ -8,6 +8,7 @@ export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStor
   const machine = createTaskScreenMachine(taskApi);
   let actor = createActor(machine);
   let subscriberCount = 0;
+
   const getSnapshot: () => TaskScreenState = createStoreSnapshot(() => actor.getSnapshot());
 
   return {
@@ -18,6 +19,7 @@ export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStor
     subscribe(listener) {
       const subscription = actor.subscribe(listener);
       subscriberCount += 1;
+
       if (subscriberCount === 1) {
         actor.start();
       }
@@ -31,6 +33,7 @@ export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStor
         subscribed = false;
         subscription.unsubscribe();
         subscriberCount -= 1;
+
         if (subscriberCount === 0) {
           actor.stop();
           actor = createActor(machine);

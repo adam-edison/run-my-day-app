@@ -10,7 +10,8 @@ import type {
 const typeDeclaration = ':matches(TSInterfaceDeclaration, TSTypeAliasDeclaration)';
 const allowedFileSuffixes = ['.domain.ts', '.container.ts', '.router.ts', '.middleware.ts'];
 const outsideAugmentation =
-  ':not(TSModuleDeclaration:matches([kind="global"], [kind="module"][declare=true][id.type="Literal"]) *)';
+  ':not(TSModuleDeclaration:matches([kind="global"], ' +
+  '[kind="module"][declare=true][id.type="Literal"]) *)';
 const tableQuery = 'TSTypeQuery[exprName.right.name=/^\\$infer(Select|Insert)$/]';
 const schemaTypeSelector = [
   'TSTypeAliasDeclaration',
@@ -21,15 +22,19 @@ const schemaTypeSelector = [
   '[typeAnnotation.typeArguments.params.0.exprName.type="Identifier"]',
 ].join('');
 const constructorFunction =
-  'MethodDefinition[kind="constructor"] > :matches(FunctionExpression, TSEmptyBodyFunctionExpression)';
+  'MethodDefinition[kind="constructor"] > :matches(FunctionExpression, ' +
+  'TSEmptyBodyFunctionExpression)';
 const parameterPattern = ':matches(Identifier, ObjectPattern, ArrayPattern, RestElement)';
 const wholeAnnotationName = 'TSTypeAnnotation > TSTypeReference > Identifier.typeName';
 
 const constructorInputNames = [
   `${constructorFunction} > ${parameterPattern}.params > ${wholeAnnotationName}`,
-  `${constructorFunction} > AssignmentPattern.params > ${parameterPattern}.left > ${wholeAnnotationName}`,
-  `${constructorFunction} > TSParameterProperty.params > Identifier.parameter > ${wholeAnnotationName}`,
-  `${constructorFunction} > TSParameterProperty.params > AssignmentPattern.parameter > Identifier.left > ${wholeAnnotationName}`,
+  `${constructorFunction} > AssignmentPattern.params > ${parameterPattern}.left > ` +
+    wholeAnnotationName,
+  `${constructorFunction} > TSParameterProperty.params > Identifier.parameter > ` +
+    wholeAnnotationName,
+  `${constructorFunction} > TSParameterProperty.params > AssignmentPattern.parameter > ` +
+    `Identifier.left > ${wholeAnnotationName}`,
 ].join(', ');
 
 const requireTypesInDomainFile: Rule.RuleModule = {
@@ -77,6 +82,7 @@ function isExemptFile(filename: string): boolean {
 function addSchemaType({ context, node, allowedDeclarations }: TypeAllowance): void {
   const alias = node as unknown as SchemaTypeAlias;
   const schemaName = alias.typeAnnotation.typeArguments.params[0].exprName.name;
+
   const aliasScope = context.sourceCode.getScope(node);
   const bindings = listBindings(aliasScope, schemaName);
   const nearestBinding = bindings.slice(0, 1);
@@ -90,6 +96,7 @@ function addSchemaType({ context, node, allowedDeclarations }: TypeAllowance): v
 
 function listBindings(aliasScope: Scope.Scope, name: string): Scope.Variable[] {
   const scopeChain: Scope.Scope[] = [];
+
   for (let scope: Scope.Scope | null = aliasScope; scope; scope = scope.upper) {
     scopeChain.push(scope);
   }
@@ -140,6 +147,7 @@ function reportDeclarations({
   const scopes = context.sourceCode.scopeManager.scopes;
   const inputTypes = findConstructorTypes(scopes, constructorInputs);
   inputTypes.forEach(declaration => allowedDeclarations.add(declaration));
+
   const misplaced = declarations.filter(declaration => !allowedDeclarations.has(declaration));
   misplaced.forEach(declaration =>
     context.report({

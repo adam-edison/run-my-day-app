@@ -36,10 +36,12 @@ describe('authentication store', () => {
     store.send({ type: 'accountFieldChanged', field: 'name', value: 'Ada' });
     store.send({ type: 'accountFieldChanged', field: 'email', value: 'ada@example.com' });
     store.send({ type: 'accountFieldChanged', field: 'password', value: 'a-long-test-password' });
+
     expect(store.getSnapshot().signIn).toEqual({
       email: 'other@example.com',
       password: 'a-long-test-password',
     });
+
     store.send({ type: 'accountSubmitted' });
 
     expect(authentication.signUp).toHaveBeenCalledExactlyOnceWith(
@@ -139,6 +141,7 @@ describe('authentication store', () => {
     expect(effects.afterSignOut).not.toHaveBeenCalled();
 
     store.send({ type: 'signOutSubmitted' });
+
     expect(store.getSnapshot()).toMatchObject({ phase: 'sending', failure: null });
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('idle'));
   });
@@ -186,6 +189,7 @@ describe('authentication store', () => {
     expect(authentication.signIn).not.toHaveBeenCalled();
     expect(authentication.signUp).not.toHaveBeenCalled();
     answerRequest({ kind: 'succeeded' });
+
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('idle'));
     expect(effects.afterSignOut).toHaveBeenCalledTimes(1);
   });

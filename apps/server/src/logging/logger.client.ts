@@ -90,6 +90,7 @@ export class LoggerClient implements LoggerClientInterface {
   #toLoggedError(error: Error): LoggedError {
     const type = readErrorClass(error);
     const summary = toErrorSummary(error);
+
     const stackFrames = this.#readStackFrames(error);
     const stack = [summary, ...stackFrames].join('\n');
     return { type, summary, stack };

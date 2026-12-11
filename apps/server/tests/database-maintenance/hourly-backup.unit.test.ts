@@ -13,7 +13,9 @@ describe('hourly database backups', () => {
   describe('when the hourly backup fails', () => {
     it('logs the failure and waits again', async () => {
       const backupService = new SecondBackupFailsServiceFake();
+
       const result = await runDatabaseMaintenance({ backupService, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 2,
         backupTime: new Date('2026-12-02T15:00:00Z'),
@@ -36,7 +38,9 @@ describe('hourly database backups', () => {
   describe('when the hourly deletion of backups fails', () => {
     it('records the time and waits again', async () => {
       const backupService = new FailedDeletionBackupServiceFake();
+
       const result = await runDatabaseMaintenance({ backupService, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 2,
         backupTime: new Date('2026-12-02T16:00:00Z'),
@@ -70,6 +74,7 @@ describe('hourly database backups', () => {
         { level: 'info', message: 'Migrated the database', details: {} },
         toSavedBackupLine('2026-12-02T16-00-00.000Z'),
       ];
+
       expect(result).toEqual({
         backupAttemptCount: 2,
         backupTime: new Date('2026-12-02T16:00:00Z'),

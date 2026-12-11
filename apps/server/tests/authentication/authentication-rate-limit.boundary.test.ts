@@ -15,7 +15,9 @@ describe('rate limits on sign-up and sign-in', () => {
       const app = createAppWithSignUpLimit(3);
       const headers = { 'X-Forwarded-For': '203.0.113.10' };
       await sendSignUps(2, { app, headers });
+
       const signUp = await sendSignUp({ app, headers });
+
       expect(signUp.status).toBe(200);
     });
 
@@ -23,14 +25,18 @@ describe('rate limits on sign-up and sign-in', () => {
       const app = createAppWithSignUpLimit(3);
       const headers = { 'X-Forwarded-For': '203.0.113.11' };
       await sendSignUps(3, { app, headers });
+
       const signUp = await sendSignUp({ app, headers });
+
       expect(signUp.status).toBe(429);
     });
 
     it('accepts a sign-up from another address after 3 from the first', async () => {
       const app = createAppWithSignUpLimit(3);
       await sendSignUps(3, { app, headers: { 'X-Forwarded-For': '203.0.113.12' } });
+
       const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.13' } });
+
       expect(signUp.status).toBe(200);
     });
   });
@@ -41,7 +47,9 @@ describe('rate limits on sign-up and sign-in', () => {
       const forwardedFor = { 'X-Forwarded-For': '203.0.113.14' };
       await sendSignUps(3, { app, headers: forwardedFor });
       const fakedAddress = { ...forwardedFor, 'x-run-my-day-client-address': '198.51.100.1' };
+
       const signUp = await sendSignUp({ app, headers: fakedAddress });
+
       expect(signUp.status).toBe(429);
     });
   });
@@ -55,7 +63,9 @@ describe('rate limits on sign-up and sign-in', () => {
       await sendSignIn(signIn);
       await sendSignIn(signIn);
       await sendSignIn(signIn);
+
       const fourthSignIn = await sendSignIn(signIn);
+
       expect(fourthSignIn.status).toBe(429);
     });
 
@@ -68,7 +78,9 @@ describe('rate limits on sign-up and sign-in', () => {
       await sendSignIn(firstAddress);
       await sendSignIn(firstAddress);
       const otherAddress = { app, headers: { 'X-Forwarded-For': '203.0.113.24' }, ...signUp };
+
       const signIn = await sendSignIn(otherAddress);
+
       expect(signIn.status).toBe(200);
     });
   });

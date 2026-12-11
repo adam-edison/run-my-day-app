@@ -12,6 +12,7 @@ export function isBooleanFunction(
   const hasBooleanReturn = booleanReturnFunctions.has(node);
   const hasBooleanType = hasBooleanReturnType(node);
   const hasBooleanBody = hasBooleanConciseBody(node);
+
   const booleanSignals = [hasBooleanReturn, hasBooleanType, hasBooleanBody];
   return booleanSignals.includes(true);
 }

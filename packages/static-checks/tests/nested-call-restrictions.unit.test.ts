@@ -28,6 +28,7 @@ describe('nestedCallConfigs', () => {
 
       for (const { code, filePath } of examples) {
         const messages = listNestedCallMessages(code, filePath);
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
@@ -43,6 +44,7 @@ describe('nestedCallConfigs', () => {
 
       for (const code of examples) {
         const messages = listNestedCallMessages(code, 'apps/client/src/run.ts');
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
@@ -58,6 +60,7 @@ describe('nestedCallConfigs', () => {
 
       for (const code of codes) {
         const messages = listNestedCallMessages(code, 'apps/server/src/app.ts');
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -75,6 +78,7 @@ describe('nestedCallConfigs', () => {
 
       for (const filePath of filePaths) {
         const messages = listNestedCallMessages(code, filePath);
+
         expect.soft(messages, filePath).toEqual([]);
       }
     });

@@ -52,6 +52,7 @@ async function installArchive(archive: Buffer): Promise<void> {
   const archivePath = resolve(newFolder, 'betterleaks.tar.gz');
   await mkdir(newFolder, { recursive: true });
   await writeFile(archivePath, archive);
+
   const unpackArgs = ['-xzf', archivePath, '-C', newFolder, 'betterleaks'];
   const { status, stderr } = spawnSync('tar', unpackArgs, { encoding: 'utf8' });
 

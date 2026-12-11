@@ -25,12 +25,14 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
 
     it('reports a function once', () => {
       const code = 'function readReady() { if (a) { return true; } return false; }\n';
+
       const messages = listBooleanNameMessages(code);
       expect(messages).toHaveLength(1);
     });
@@ -46,6 +48,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -63,6 +66,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -77,6 +81,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });

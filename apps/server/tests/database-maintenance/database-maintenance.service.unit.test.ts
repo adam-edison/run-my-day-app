@@ -20,6 +20,7 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the start succeeds', () => {
     it('records the backup time and reports ready', async () => {
       const result = await runDatabaseMaintenance();
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T15:00:00Z'),
@@ -37,7 +38,9 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the backup at the start fails and an hour passes', () => {
     it('applies no migration and does not retry', async () => {
       const backupService = new FailedBackupServiceFake();
+
       const result = await runDatabaseMaintenance({ backupService, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T14:00:00Z'),
@@ -52,10 +55,12 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the migration at the start fails and an hour passes', () => {
     it('keeps the previous backup time and never retries', async () => {
       const databaseMigrationClient = new FailedDatabaseMigrationClientFake();
+
       const result = await runDatabaseMaintenance({
         databaseMigrationClient,
         passingHourCount: 1,
       });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T14:00:00Z'),
@@ -73,7 +78,9 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the ready file cannot be written and an hour passes', () => {
     it('logs the failure and backs up no more', async () => {
       const readyFileClient = new FailedReadyFileClientFake();
+
       const result = await runDatabaseMaintenance({ readyFileClient, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T15:00:00Z'),
@@ -92,7 +99,9 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the backup at the start never ends', () => {
     it('applies no migration and stays unready', async () => {
       const backupService = new UnendingBackupServiceFake();
+
       const result = await runDatabaseMaintenance({ backupService, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T14:00:00Z'),
@@ -107,7 +116,9 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the writing of the ready file never ends', () => {
     it('does not start the hourly backups', async () => {
       const readyFileClient = new UnendingReadyFileClientFake();
+
       const result = await runDatabaseMaintenance({ readyFileClient, passingHourCount: 1 });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T15:00:00Z'),
@@ -125,7 +136,9 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the start cannot delete expired backups', () => {
     it('reports ready and logs the failure', async () => {
       const backupService = new FailedDeletionBackupServiceFake();
+
       const result = await runDatabaseMaintenance({ backupService });
+
       expect(result).toEqual({
         backupAttemptCount: 1,
         backupTime: new Date('2026-12-02T15:00:00Z'),

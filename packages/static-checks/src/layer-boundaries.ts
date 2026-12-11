@@ -52,7 +52,8 @@ const servicePolicies: DependenciesPolicy[] = [
     from: { file: { categories: 'service' } },
     disallow: { to: [{ module: { origin: '*' } }] },
     message:
-      'A service imports only domain files, error files, and the core package. Reach an adapter through its port.',
+      'A service imports only domain files, error files, and the core package. ' +
+      'Reach an adapter through its port.',
   },
   {
     from: { file: { categories: 'service' } },

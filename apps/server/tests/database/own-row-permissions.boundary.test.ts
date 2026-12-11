@@ -15,6 +15,7 @@ describe("database permissions on a user's own rows", () => {
       await appRows.updateLabelsAsUser({ label: 'Changed', queryUserId: rowOwnerId, rowOwnerId });
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
+
       expect(rowOwnerRows).toEqual([{ label: 'Changed' }]);
     });
   });
@@ -27,6 +28,7 @@ describe("database permissions on a user's own rows", () => {
       await appRows.deleteRowsAsUser({ queryUserId: rowOwnerId, rowOwnerId });
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
+
       expect(rowOwnerRows).toEqual([]);
     });
   });

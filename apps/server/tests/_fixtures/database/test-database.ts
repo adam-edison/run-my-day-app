@@ -32,6 +32,7 @@ function createTestDatabaseClient(
   const loggerClient = new LoggerClientFake();
   const databasePoolClient = new PoolClient({ loggerClient });
   const databaseClient = new DatabaseClient({ config, databasePoolClient });
+
   onTestFinished(() => databaseClient.close());
   return databaseClient;
 }

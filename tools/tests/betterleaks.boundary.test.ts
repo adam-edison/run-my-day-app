@@ -24,6 +24,7 @@ describe('Betterleaks secret scan', () => {
       const folder = await createFolderWithFile(`export const token = '${token}';\n`);
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(1);
     });
   });
@@ -37,6 +38,7 @@ describe('Betterleaks secret scan', () => {
       );
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(1);
     });
   });
@@ -48,6 +50,7 @@ describe('Betterleaks secret scan', () => {
       );
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(0);
     });
   });
@@ -61,6 +64,7 @@ describe('Betterleaks secret scan', () => {
       );
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['git', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(1);
     });
   });
@@ -70,6 +74,7 @@ describe('Betterleaks secret scan', () => {
       const folder = await createRepositoryWithDeletedText("export const title = 'Morning';\n");
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['git', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(0);
     });
   });
@@ -79,6 +84,7 @@ describe('Betterleaks secret scan', () => {
       const folder = await createFolderWithFile("export const title = 'Morning';\n");
       const client = new BetterleaksClient();
       const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+
       expect(exitCode).toBe(0);
     });
   });

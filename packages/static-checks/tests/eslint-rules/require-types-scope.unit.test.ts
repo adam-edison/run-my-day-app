@@ -13,6 +13,7 @@ describe('type declaration scope', () => {
         interface Input { id: string }
       }
     `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Input" in a .domain.ts file.']);
     });
@@ -24,12 +25,14 @@ describe('type declaration scope', () => {
         type Task = { id: string };
       }
     `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
 
     it('reports an interface in a namespace', () => {
       const code = 'namespace Store { export interface Entry { id: string } }';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Entry" in a .domain.ts file.']);
     });
@@ -44,6 +47,7 @@ describe('type declaration scope', () => {
           constructor(input: unknown) {}
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -53,6 +57,7 @@ describe('type declaration scope', () => {
         type Inputs = [clock: Clock];
         class Service { constructor(...inputs: Inputs) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -62,6 +67,7 @@ describe('type declaration scope', () => {
         interface Input<Value> { value: Value }
         class Service { constructor(input: Input<string>) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });

@@ -48,6 +48,7 @@ export async function createStagedRepository(files: FileTexts): Promise<string> 
   runGit(folder, ['init', '--quiet']);
   const entries = Object.entries(files);
   const writes = entries.map(entry => writeRepositoryFile(folder, entry));
+
   await Promise.all(writes);
   stageAllFiles(folder);
   return folder;
@@ -138,6 +139,7 @@ export function runPrintedCommand(folder: string, problem: string): string {
 export async function createFakeProgram(name: string, script: string): Promise<string> {
   const folder = await createEmptyFolder();
   const programPath = join(folder, name);
+
   await writeFile(programPath, `#!/bin/sh\n${script}\n`, { mode: OWNER_EXECUTABLE_MODE });
   return programPath;
 }
@@ -151,6 +153,7 @@ export async function createFakeDoppler(settings: SettingsPerConfig): Promise<st
     const text = JSON.stringify(configSettings);
     return writeFile(filePath, text);
   });
+
   await Promise.all(writes);
   return programPath;
 }

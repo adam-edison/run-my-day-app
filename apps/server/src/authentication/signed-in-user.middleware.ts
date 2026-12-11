@@ -12,7 +12,9 @@ export class SignedInUserMiddleware {
 
   readonly requireSignedInUser = api.middleware(async ({ context, next }) => {
     const signedInUser = await this.findSignedInUser(context.headers);
-    context.scope.register({ signedInUser: asValue(signedInUser) });
+    const userValue = asValue(signedInUser);
+    context.scope.register({ signedInUser: userValue });
+
     return next();
   });
 
@@ -24,11 +26,15 @@ export class SignedInUserMiddleware {
     try {
       return await this.authenticationClient.findSignedInUserOrThrow(headers);
     } catch (error) {
-      if (error instanceof UnauthorizedError) {
-        throw new ORPCError('UNAUTHORIZED');
-      }
-
-      throw error;
+      throw this.toApiError(error);
     }
+  }
+
+  private toApiError(error: unknown): unknown {
+    if (error instanceof UnauthorizedError) {
+      return new ORPCError('UNAUTHORIZED');
+    }
+
+    return error;
   }
 }

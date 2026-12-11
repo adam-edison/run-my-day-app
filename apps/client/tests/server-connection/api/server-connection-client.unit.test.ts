@@ -29,6 +29,7 @@ describe('server connection fetch', () => {
     onTestFinished(() => fetch.mockRestore());
 
     const response = serverConnection.fetch(serverOrigin);
+
     await expect(response).rejects.toBeInstanceOf(ServerRequestError);
     await expect(response).rejects.toMatchObject({ cause: failure });
   });

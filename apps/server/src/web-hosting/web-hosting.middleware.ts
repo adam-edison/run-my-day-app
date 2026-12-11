@@ -29,6 +29,7 @@ export class WebHostingMiddleware {
       setHeaders: this.setCrossOriginIsolationHeaders,
     });
     app.use(webFiles);
+
     app.get('/{*path}', (request, response, next) =>
       this.sendWebAppPage(request, response, next, webDirectory)
     );

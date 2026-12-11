@@ -4,6 +4,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 
 import type { DatabaseMaintenanceConfig } from '../app-config.domain';
 import type {
+  DatabaseHandle,
   DatabaseMigrationClientInterface,
   DatabasePoolClientInterface,
 } from './database.domain';
@@ -29,11 +30,15 @@ export class DatabaseMigrationClient implements DatabaseMigrationClientInterface
   }
 
   async migrate(): Promise<void> {
-    const { database, close } = this.databasePoolClient.openDatabase({
+    const handle = this.databasePoolClient.openDatabase({
       url: this.migrationUrl,
       timeoutMilliseconds: this.timeoutMilliseconds,
     });
 
+    await this.migrateAndClose(handle);
+  }
+
+  private async migrateAndClose({ database, close }: DatabaseHandle): Promise<void> {
     try {
       await migrate(database, { migrationsFolder: MIGRATIONS_FOLDER });
     } finally {

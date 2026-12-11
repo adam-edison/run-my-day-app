@@ -73,7 +73,9 @@ export function formatDotenvProblem(path: string): string {
 export function parseSafeValues(safeValuesText: string): Set<string> {
   const lines = safeValuesText.split('\n');
   const trimmedLines = lines.map(line => line.trim());
+
   const valueLines = trimmedLines.filter(isSafeValueLine);
+
   const lowerCaseValues = valueLines.map(line => line.toLowerCase());
   return new Set(lowerCaseValues);
 }
@@ -124,6 +126,7 @@ function formatSettingProblems({ file, setting }: SettingMatch): string[] {
 function findLineNumbers(text: string, value: string): number[] {
   const textsBetweenValues = text.split(value);
   const textsBeforeValues = textsBetweenValues.slice(0, -1);
+
   const newlinesInValue = countNewlines(value);
   let nextLineNumber = 1;
   const lineNumbers = textsBeforeValues.map(textBefore => {
@@ -131,6 +134,7 @@ function findLineNumbers(text: string, value: string): number[] {
     nextLineNumber = lineNumber + newlinesInValue;
     return lineNumber;
   });
+
   const uniqueLineNumbers = new Set(lineNumbers);
   return [...uniqueLineNumbers];
 }

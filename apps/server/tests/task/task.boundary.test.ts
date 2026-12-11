@@ -55,6 +55,7 @@ describe('tasks with PostgreSQL', () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
+
     await expect(
       database.runAsUser({
         userId,

@@ -22,6 +22,7 @@ describe('local/no-empty-returns', () => {
 
       for (const code of codes) {
         const messages = listRestrictedSyntaxMessages(code);
+
         expect.soft(messages, code).toEqual([EMPTY_RETURN_MESSAGE]);
       }
     });
@@ -38,6 +39,7 @@ describe('local/no-empty-returns', () => {
 
       for (const code of codes) {
         const messages = listRestrictedSyntaxMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });

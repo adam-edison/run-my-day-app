@@ -97,6 +97,7 @@ export function listExpiredBackups(backups: Backup[]): Backup[] {
   const hourly = backups.slice(0, HOURLY_LIMIT);
   const daily = listNewestOfEachPeriod({ backups, limit: DAILY_LIMIT, toPeriod: toDay });
   const weekly = listNewestOfEachPeriod({ backups, limit: WEEKLY_LIMIT, toPeriod: toWeek });
+
   const stored = new Set([...hourly, ...daily, ...weekly]);
   return backups.filter(backup => !stored.has(backup));
 }

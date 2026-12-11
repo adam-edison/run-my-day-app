@@ -10,10 +10,13 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       const answerRequest = holdAuthenticationAnswer(signOut, { kind: 'succeeded' });
+
       await tapSignOut(clients);
+
       expect(
         screen.getByRole('button', { name: 'Signing out...', busy: true, disabled: true })
       ).toBeOnTheScreen();
+
       await answerRequest();
     });
   });
@@ -23,7 +26,9 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       signOut.mockResolvedValue({ kind: 'succeeded' });
+
       await tapSignOut(clients);
+
       expect(clients.rememberedSignIn.remove).toHaveBeenCalled();
     });
 
@@ -31,7 +36,9 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       signOut.mockResolvedValue({ kind: 'succeeded' });
+
       await tapSignOut(clients);
+
       expect(clients.signInReload.reloadSignIn).toHaveBeenCalled();
     });
   });
@@ -41,7 +48,9 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+
       await tapSignOut(clients);
+
       const message = await screen.findByText('The server cannot be reached.');
       expect(message).toBeOnTheScreen();
     });
@@ -50,8 +59,10 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+
       await tapSignOut(clients);
       await screen.findByText('The server cannot be reached.');
+
       expect(clients.rememberedSignIn.remove).not.toHaveBeenCalled();
     });
 
@@ -59,8 +70,10 @@ describe('SignOutButton', () => {
       const clients = createAppClientsFake();
       const { signOut } = clients.authentication;
       signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+
       await tapSignOut(clients);
       await screen.findByText('The server cannot be reached.');
+
       expect(clients.signInReload.reloadSignIn).not.toHaveBeenCalled();
     });
   });

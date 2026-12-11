@@ -8,6 +8,7 @@ describe('backup retention', () => {
     it('deletes none', () => {
       const backups = createHourlyBackups(24, Date.parse('2026-12-02T23:00:00Z'));
       const expired = listExpiredBackups(backups);
+
       expect(expired).toEqual([]);
     });
   });
@@ -18,6 +19,7 @@ describe('backup retention', () => {
       const storedTimes = listStoredTimes(backups);
       const newestTimes = backups.slice(0, 24).map(({ createdAt }) => createdAt.toISOString());
       const firstStoredTimes = storedTimes.slice(0, 24);
+
       expect(firstStoredTimes).toEqual(newestTimes);
     });
 
@@ -25,6 +27,7 @@ describe('backup retention', () => {
       const backups = createHourlyBackups(1440, Date.parse('2026-12-02T23:00:00Z'));
       const storedTimes = listStoredTimes(backups);
       const olderTimes = storedTimes.slice(24);
+
       expect(olderTimes).toEqual([
         '2026-12-01T23:00:00.000Z',
         '2026-11-30T23:00:00.000Z',

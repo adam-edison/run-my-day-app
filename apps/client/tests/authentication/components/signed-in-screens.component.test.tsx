@@ -12,10 +12,13 @@ describe('signed-in screens', () => {
     const session = createSessionFake('unconfirmed');
     clients.sessionState = session;
     clients.rememberedSignIn.isSaved.mockReturnValue(false);
+
     await openProtectedApp(clients);
+
     expect(screen.getByText('Sign-in screen')).toBeOnTheScreen();
 
     await act(async () => session.publish('signed-in'));
+
     expect(await screen.findByText('Home screen')).toBeOnTheScreen();
   });
 
@@ -25,7 +28,9 @@ describe('signed-in screens', () => {
 
       clients.sessionState = createSessionFake('signed-in');
       clients.rememberedSignIn.isSaved.mockReturnValue(false);
+
       await openProtectedApp(clients);
+
       const homeScreen = screen.getByText('Home screen');
       expect(homeScreen).toBeOnTheScreen();
       expect(clients.rememberedSignIn.save).toHaveBeenCalled();
@@ -35,7 +40,9 @@ describe('signed-in screens', () => {
       const clients = createAppClientsFake();
 
       clients.sessionState = createSessionFake('signed-in');
+
       await openProtectedApp(clients, '/sign-in');
+
       const homeScreen = screen.getByText('Home screen');
       expect(homeScreen).toBeOnTheScreen();
     });
@@ -47,7 +54,9 @@ describe('signed-in screens', () => {
 
       clients.sessionState = createSessionFake('signed-out');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
+
       await openProtectedApp(clients);
+
       const signInScreen = screen.getByText('Sign-in screen');
       expect(signInScreen).toBeOnTheScreen();
       expect(clients.rememberedSignIn.remove).toHaveBeenCalled();
@@ -60,7 +69,9 @@ describe('signed-in screens', () => {
 
       clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
+
       await openProtectedApp(clients);
+
       const homeScreen = screen.getByText('Home screen');
       expect(homeScreen).toBeOnTheScreen();
     });
@@ -70,7 +81,9 @@ describe('signed-in screens', () => {
 
       clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(false);
+
       await openProtectedApp(clients);
+
       const signInScreen = screen.getByText('Sign-in screen');
       expect(signInScreen).toBeOnTheScreen();
     });
@@ -80,7 +93,9 @@ describe('signed-in screens', () => {
 
       clients.sessionState = createSessionFake('unconfirmed');
       clients.rememberedSignIn.isSaved.mockReturnValue(true);
+
       await openProtectedApp(clients);
+
       expect(clients.rememberedSignIn.remove).not.toHaveBeenCalled();
     });
   });

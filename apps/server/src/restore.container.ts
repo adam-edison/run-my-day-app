@@ -1,4 +1,11 @@
-import { asClass, asFunction, asValue, createContainer, InjectionMode } from 'awilix';
+import {
+  asClass,
+  asFunction,
+  asValue,
+  type AwilixContainer,
+  createContainer,
+  InjectionMode,
+} from 'awilix';
 
 import type { RestoreConfig } from './app-config.domain';
 import { readRestoreConfig } from './app.config';
@@ -21,7 +28,9 @@ interface RestoreServices {
   restoreService: RestoreService;
 }
 
-export function createRestoreContainer() {
+export type RestoreContainer = AwilixContainer<RestoreServices>;
+
+export function createRestoreContainer(): RestoreContainer {
   const container = createContainer<RestoreServices>({
     injectionMode: InjectionMode.PROXY,
     strict: true,

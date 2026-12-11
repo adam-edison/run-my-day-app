@@ -64,9 +64,11 @@ const taskScreenMachine = setup({
           target: 'ready',
           actions: assign(({ context, event }) => {
             const result = event.output;
+
             if ('rejection' in result) {
               return { saveRejection: result.rejection };
             }
+
             const tasks = mergeTask(context.tasks, result.task);
             return { title: '', titleError: null, tasks };
           }),

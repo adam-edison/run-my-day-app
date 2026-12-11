@@ -15,6 +15,7 @@ describe('rate limit', () => {
       const second = await request(app).post('/rpc/health').send({ json: {} });
       const third = await request(app).get('/api/health');
       const statuses = [first.status, second.status, third.status];
+
       expect({ statuses, thirdBody: third.body }).toEqual({
         statuses: [200, 200, 429],
         thirdBody: { error: 'Too many requests' },
@@ -32,6 +33,7 @@ describe('rate limit', () => {
       const second = await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.1');
       const other = await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.2');
       const statuses = [first.status, second.status, other.status];
+
       expect(statuses).toEqual([200, 200, 200]);
     });
   });

@@ -15,6 +15,7 @@ describe("database cleanup of a deleted user's rows", () => {
       await deleteTestUser(userId);
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId: userId });
+
       expect(rowOwnerRows).toEqual([]);
     });
   });

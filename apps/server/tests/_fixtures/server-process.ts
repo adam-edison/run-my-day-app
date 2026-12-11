@@ -21,6 +21,7 @@ export async function startServerProcess(databaseSettings: DatabaseTestSettings)
   const env = createServerEnv(databaseSettings, serverAddress);
   const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
   const closed = once(child, 'close');
+
   onTestFinished(async () => {
     child.kill('SIGTERM');
     await closed;

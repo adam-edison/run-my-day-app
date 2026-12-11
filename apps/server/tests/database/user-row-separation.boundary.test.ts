@@ -20,7 +20,9 @@ describe("database separation of users' rows", () => {
         queryUserId: otherUserId,
         rowOwnerId: otherUserId,
       });
+
       const visibleRows = await appRows.findLabelsAsUser({ queryUserId });
+
       expect(visibleRows).toEqual([{ label: 'Pay rent' }]);
     });
   });
@@ -31,6 +33,7 @@ describe("database separation of users' rows", () => {
       const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
       const creation = appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId });
+
       await expect(creation).rejects.toMatchObject({
         cause: { message: 'new row violates row-level security policy for table "test_row"' },
       });
@@ -41,9 +44,12 @@ describe("database separation of users' rows", () => {
       const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
       const creation = appRows.createRowAsUser({ label: 'Pay rent', queryUserId, rowOwnerId });
+
       await expect(creation).rejects.toMatchObject({ cause: { code: '42501' } });
+
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
+
       expect(rowOwnerRows).toEqual([]);
     });
   });
@@ -60,7 +66,9 @@ describe("database separation of users' rows", () => {
       const databaseClient = createSingleConnectionDatabaseClient();
       const oneConnectionRows = new TestRowRepository({ databaseClient });
       await oneConnectionRows.findLabelsAsUser({ queryUserId: earlierQueryUserId });
+
       const rowsWithoutUser = await oneConnectionRows.findLabelsWithoutUser();
+
       expect(rowsWithoutUser).toEqual([]);
     });
   });

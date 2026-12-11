@@ -8,6 +8,7 @@ describe('unknown API route', () => {
     it('answers a JSON 404', async () => {
       const app = createTestApp();
       const response = await request(app).get('/api/nope');
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 404,
         body: { error: 'Not found' },
@@ -19,6 +20,7 @@ describe('unknown API route', () => {
     it('answers a JSON 404', async () => {
       const app = createTestApp();
       const response = await request(app).post('/rpc/nope').send({ json: {} });
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 404,
         body: { error: 'Not found' },

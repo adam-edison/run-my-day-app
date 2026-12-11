@@ -14,6 +14,7 @@ describe('server process', () => {
       const baseUrl = await startServerProcess(inject('databaseSettings'));
       const response = await fetch(new URL('/api/health', baseUrl));
       const body = await response.json();
+
       expect(body).toEqual({ status: 'ok', version: rootPackage.version });
     }, 20_000);
   });
@@ -23,6 +24,7 @@ describe('server process', () => {
       const databaseSettings = inject('databaseSettings');
       const serverExit = await runServerProcessWithoutSetting(databaseSettings, 'LOG_LEVEL');
       const varlockReport = /Configuration is currently invalid[\s\S]*LOG_LEVEL/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(varlockReport) });
     });
   });
@@ -35,6 +37,7 @@ describe('server process', () => {
         DATABASE_APP_PASSWORD: databaseSettings.DATABASE_OWNER_PASSWORD,
       });
       const roleReport = /DatabaseRoleError[\s\S]*Set DATABASE_APP_USER and DATABASE_APP_PASSWORD/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(roleReport) });
     });
   });
@@ -47,6 +50,7 @@ describe('server process', () => {
         DATABASE_PORT: String(closedPort),
       });
       const databaseReport = /DrizzleQueryError[\s\S]*Start the database with npm run db:start/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(databaseReport) });
     });
   });

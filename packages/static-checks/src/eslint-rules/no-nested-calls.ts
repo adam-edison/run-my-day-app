@@ -9,7 +9,8 @@ const noNestedCalls = createSelectorRule('Requires a named variable for each cal
   },
   {
     selector:
-      ':matches(CallExpression, NewExpression) > AwaitExpression.arguments, Property > AwaitExpression.value',
+      ':matches(CallExpression, NewExpression) > AwaitExpression.arguments, ' +
+      'Property > AwaitExpression.value',
     message: 'Store the awaited result in a named variable before using it.',
   },
 ]);

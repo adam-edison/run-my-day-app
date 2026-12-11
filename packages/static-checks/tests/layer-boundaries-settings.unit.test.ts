@@ -25,6 +25,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import { ENV } from 'varlock/env';\n";
       const filePath = 'apps/server/src/app.config.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -34,6 +35,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import type { TypedEnvSchema } from 'varlock/env';\n";
       const filePath = 'apps/server/src/app-config.domain.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -43,6 +45,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the varlock/env import', () => {
       const code = "import { ENV } from 'varlock/env';\n";
       const filePath = 'apps/server/src/app-config.domain.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['Only app.config.ts reads the settings from Varlock.']);
     });
@@ -52,6 +55,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the varlock/env import', () => {
       const code = "import { ENV, type TypedEnvSchema } from 'varlock/env';\n";
       const filePath = 'apps/server/src/app-config.domain.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['Only app.config.ts reads the settings from Varlock.']);
     });
@@ -61,6 +65,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the varlock/env import', () => {
       const code = "import type { ENV } from 'varlock/env';\n";
       const filePath = 'apps/server/src/app-config.domain.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['Only app.config.ts reads the settings from Varlock.']);
     });
@@ -70,6 +75,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the varlock/env import', () => {
       const code = "import type { TypedEnvSchema } from 'varlock/env';\n";
       const filePath = 'apps/server/src/logging/logging.domain.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['Only app.config.ts reads the settings from Varlock.']);
     });
@@ -79,6 +85,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import 'varlock/auto-load';\n";
       const filePath = 'apps/server/bin/maintain-database.script.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -88,6 +95,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the zod import', () => {
       const code = "import { z } from 'zod';\n";
       const filePath = 'apps/server/src/app.config.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([
         'Varlock checks the settings. Build the config from ENV without a second schema.',

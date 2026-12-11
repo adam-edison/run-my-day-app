@@ -60,6 +60,7 @@ export function createDatabaseMaintenanceContainer(): DatabaseMaintenanceContain
   });
 
   container.register({ config: asValue(readDatabaseMaintenanceConfig()) });
+
   addClients(container);
   addRepositories(container);
   addServices(container);

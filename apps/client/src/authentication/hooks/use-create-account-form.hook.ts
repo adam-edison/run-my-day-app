@@ -3,6 +3,7 @@ import { useAuthenticationState } from './use-authentication-state.hook';
 
 export function useCreateAccountForm() {
   const { store, state } = useAuthenticationState();
+
   const errorMessage = toErrorMessage(state.failure, 'signUp');
   const isSending = state.phase === 'sending';
 

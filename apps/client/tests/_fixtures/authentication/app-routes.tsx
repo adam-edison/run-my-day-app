@@ -13,6 +13,7 @@ export async function openAuthenticationForm(
   initialUrl: '/sign-in' | '/create-account'
 ): Promise<void> {
   const Wrapper = createAppClientsWrapper(clients);
+
   await renderRouter(
     {
       _layout: () => (
@@ -30,6 +31,7 @@ export async function openAuthenticationForm(
 
 export async function openProtectedApp(clients: AppClients, initialUrl = '/'): Promise<void> {
   const Wrapper = createAppClientsWrapper(clients);
+
   await renderRouter(
     {
       _layout: () => (

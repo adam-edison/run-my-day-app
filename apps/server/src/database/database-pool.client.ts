@@ -25,6 +25,7 @@ export class DatabasePoolClient implements DatabasePoolClientInterface {
     database.$client.on('error', error => {
       this.loggerClient.error(error, 'Idle database connection closed');
     });
+
     return { database, close: database.$client.end.bind(database.$client) };
   }
 }

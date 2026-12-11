@@ -29,6 +29,7 @@ describe('local/require-assert-function-name', () => {
 
       for (const code of codes) {
         const messages = listAssertNameMessages(code);
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
@@ -46,6 +47,7 @@ describe('local/require-assert-function-name', () => {
 
       for (const code of codes) {
         const messages = listAssertNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -62,6 +64,7 @@ describe('local/require-assert-function-name', () => {
 
       for (const code of codes) {
         const messages = listAssertNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });

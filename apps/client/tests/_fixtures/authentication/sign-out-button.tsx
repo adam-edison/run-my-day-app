@@ -7,7 +7,9 @@ import { createAppClientsWrapper } from '../app-clients-provider';
 export async function tapSignOut(clients: AppClients): Promise<void> {
   const user = userEvent.setup();
   const wrapper = createAppClientsWrapper(clients);
+
   await render(<SignOutButton />, { wrapper });
+
   const signOutButton = screen.getByRole('button', { name: 'Sign out' });
   await user.press(signOutButton);
 }

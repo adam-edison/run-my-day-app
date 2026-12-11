@@ -24,6 +24,7 @@ export function createTestAppContainer(config: AppConfig = TEST_CONFIG): TestApp
     authenticationClient: asClass(AuthenticationClientFake).singleton(),
     loggerClient: asValue(loggerClient),
   });
+
   onTestFinished(() => appContainer.dispose());
   return { appContainer, databaseClient, loggerClient };
 }
@@ -37,6 +38,7 @@ export function createDatabaseAppContainer(changedConfig: Partial<AppConfig> = {
   const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
   const appContainer = createAppContainer({ ...databaseConfig, ...changedConfig });
   appContainer.register({ loggerClient: asClass(LoggerClientFake).singleton() });
+
   onTestFinished(() => appContainer.dispose());
   return appContainer;
 }

@@ -33,9 +33,11 @@ export class AppRouter {
   createApp(): Express {
     const app = express();
     app.set('trust proxy', TRUSTED_PROXY);
+
     this.addRequestMiddlewares(app);
     this.addRoutes(app);
     this.addErrorHandlers(app);
+
     return app;
   }
 

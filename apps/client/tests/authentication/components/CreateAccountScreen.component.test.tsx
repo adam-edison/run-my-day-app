@@ -12,8 +12,10 @@ describe('CreateAccountScreen', () => {
   describe('with empty fields', () => {
     it('shows the fields to fill in', async () => {
       const clients = createAppClientsFake();
+
       await openAuthenticationForm(clients, '/create-account');
       await tapCreateAccount();
+
       const message = screen.getByText('Fill in: Name, Email, Password');
       expect(message).toBeOnTheScreen();
     });
@@ -24,11 +26,13 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'succeeded' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       expect(signUp).toHaveBeenCalledWith(
         { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' },
         expect.any(AbortSignal)
@@ -39,11 +43,13 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'succeeded' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       expect(await screen.findByText('Home screen')).toBeOnTheScreen();
     });
 
@@ -51,11 +57,13 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'succeeded' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       expect(clients.rememberedSignIn.save).toHaveBeenCalled();
     });
   });
@@ -65,14 +73,17 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       const answerRequest = holdAuthenticationAnswer(signUp, { kind: 'succeeded' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       expect(
         screen.getByRole('button', { name: 'Creating your account...', busy: true, disabled: true })
       ).toBeOnTheScreen();
+
       await answerRequest();
     });
   });
@@ -82,11 +93,13 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'refused', reason: 'accountExists' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       const message = await screen.findByText('An account with this email already exists.');
       expect(message).toBeOnTheScreen();
       expect(screen.getByLabelText('Name (required)')).toHaveDisplayValue('Ada');
@@ -100,11 +113,13 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'refused', reason: 'accountExists' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       expect(clients.rememberedSignIn.save).not.toHaveBeenCalled();
     });
   });
@@ -114,13 +129,17 @@ describe('CreateAccountScreen', () => {
       const clients = createAppClientsFake();
       const { signUp } = clients.authentication;
       signUp.mockResolvedValue({ kind: 'serverUnreachable' });
+
       await submitNewAccount(clients, {
         name: 'Ada',
         email: 'ada@example.com',
         password: 'a-long-test-password',
       });
+
       const message = await screen.findByText(
-        'The server cannot be reached. Your account may already exist. Try again. If the email is already used, sign in instead.'
+        'The server cannot be reached. ' +
+          'Your account may already exist. Try again. ' +
+          'If the email is already used, sign in instead.'
       );
       expect(message).toBeOnTheScreen();
     });

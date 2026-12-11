@@ -5,7 +5,8 @@ const colorValuePattern =
 
 const noColorValues = createSelectorRule('Disallows color values outside the theme folder', [
   {
-    selector: `Literal[value=${colorValuePattern}], TemplateElement[value.raw=${colorValuePattern}]`,
+    selector:
+      `Literal[value=${colorValuePattern}], ` + `TemplateElement[value.raw=${colorValuePattern}]`,
     message: 'Move the color value into the theme folder of the app: apps/client/src/theme.',
   },
 ]);

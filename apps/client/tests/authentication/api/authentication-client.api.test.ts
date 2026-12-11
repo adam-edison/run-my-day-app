@@ -65,6 +65,7 @@ describe('authentication client', () => {
     }
 
     onTestFinished(sessionState.subscribe(observeSession));
+
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
 
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
@@ -177,12 +178,16 @@ describe('authentication client', () => {
     }
 
     onTestFinished(sessionState.subscribe(observeSession));
+
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
 
     await authentication.signIn(credentials);
+
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
+
     await authentication.signIn(credentials);
+
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
   });
 
@@ -218,12 +223,14 @@ describe('authentication client', () => {
     }
 
     onTestFinished(sessionState.subscribe(observeSession));
+
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
     observed.mockClear();
     timeout.mockClear();
 
     await authentication.signIn({ email: 'ada@example.com', password: 'a-long-test-password' });
     await closed.promise;
+
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('unconfirmed'));
     expect(timeout.mock.calls).toEqual([[10_000], [10_000]]);
   });

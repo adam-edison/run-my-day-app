@@ -12,7 +12,10 @@ const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
   other: 'The server could not complete the request.',
 };
 
-const LOST_ANSWER_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}. Your account may already exist. Try again. If the email is already used, sign in instead.`;
+const LOST_ANSWER_MESSAGE =
+  `${SERVER_UNREACHABLE_MESSAGE}. ` +
+  'Your account may already exist. Try again. ' +
+  'If the email is already used, sign in instead.';
 
 export function toErrorMessage(
   failure: AuthenticationFailure | null,

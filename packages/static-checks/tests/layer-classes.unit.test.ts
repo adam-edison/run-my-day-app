@@ -35,6 +35,7 @@ describe('layerClassConfigs', () => {
           ruleId: 'max-classes-per-file',
           message: 'File has too many classes (2). Maximum allowed is 1.',
         };
+
         expect.soft(messages, filePath).toEqual([classCountMessage]);
       }
     });
@@ -44,6 +45,7 @@ describe('layerClassConfigs', () => {
     it('reports the class name', () => {
       const code = 'export class AudioFolderScan {}\n';
       const filePath = 'apps/server/src/library-scan/audio-folder-scan.service.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([
         {
@@ -70,6 +72,7 @@ describe('layerClassConfigs', () => {
           ruleId: '@typescript-eslint/naming-convention',
           message: `Class name \`Health\` must have one of the following suffixes: ${suffix}`,
         };
+
         expect.soft(messages, filePath).toEqual([classNameMessage]);
       }
     });
@@ -79,6 +82,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class RequestIdMiddleware {}\n';
       const filePath = 'apps/server/src/request-context/request-id.middleware.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -88,6 +92,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class ApiRouter {}\nfunction respondWithNotFound(): void {}\n';
       const filePath = 'apps/server/src/api/api.router.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -112,8 +117,10 @@ describe('layerClassConfigs', () => {
         const missingClassMessage = {
           ruleId: 'local/require-layer-class',
           message:
-            'Add a class to the service, controller, repository, router, client, or middleware file.',
+            'Add a class to the service, controller, repository, ' +
+            'router, client, or middleware file.',
         };
+
         expect.soft(messages, filePath).toEqual([missingClassMessage]);
       }
     });
@@ -123,6 +130,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class AudioFolder {}\nexport class AudioFile {}\n';
       const filePath = 'apps/server/src/library-scan/library-scan.domain.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });

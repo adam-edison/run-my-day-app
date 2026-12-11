@@ -23,27 +23,41 @@ export class ServerConnectionClient implements ServerConnectionInterface {
     this.rpc = this.createRpcClient();
   }
 
+  async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+    const signal = this.withDeadline(input, init);
+    const options = { ...init, signal };
+
+    return this.attemptFetch(input, options);
+  }
+
   private createRpcClient(): RpcClient {
     const link = new RPCLink({
       url: new URL(RPC_PATH, this.serverOrigin),
       plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
       fetch: this.fetch.bind(this),
     });
-    return createORPCClient(link);
+    return createORPCClient<RpcClient>(link);
   }
 
-  async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
-    const signal = this.withDeadline(input, init);
+  private async attemptFetch(
+    input: string | URL | Request,
+    options: RequestInit & { signal: AbortSignal }
+  ): Promise<Response> {
     try {
-      return await fetch(input, { ...init, signal });
+      return await fetch(input, options);
     } catch (error) {
-      signal.throwIfAborted();
-      throw new ServerRequestError(error);
+      throw this.toRequestError(error, options.signal);
     }
+  }
+
+  private toRequestError(error: unknown, signal: AbortSignal): ServerRequestError {
+    signal.throwIfAborted();
+    return new ServerRequestError(error);
   }
 
   private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
     const deadline = AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS);
+
     if (init?.signal) {
       return AbortSignal.any([init.signal, deadline]);
     }

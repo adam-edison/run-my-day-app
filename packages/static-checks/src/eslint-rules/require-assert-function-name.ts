@@ -7,10 +7,12 @@ const functionValue =
 
 const selectors = [
   `:matches(FunctionDeclaration, TSDeclareFunction)${assertsReturnType}[id.name${notAssertName}`,
-  `:matches(MethodDefinition, PropertyDefinition, Property)[key.name${notAssertName} > ${functionValue}${assertsReturnType}`,
+  `:matches(MethodDefinition, PropertyDefinition, Property)[key.name${notAssertName} > ` +
+    `${functionValue}${assertsReturnType}`,
   `VariableDeclarator[id.name${notAssertName} > ${functionValue}${assertsReturnType}`,
   `TSMethodSignature${assertsReturnType}[key.name${notAssertName}`,
-  `TSPropertySignature[key.name${notAssertName} > TSTypeAnnotation > TSFunctionType${assertsReturnType}`,
+  `TSPropertySignature[key.name${notAssertName} > TSTypeAnnotation > ` +
+    `TSFunctionType${assertsReturnType}`,
 ];
 
 const requireAssertFunctionName = createSelectorRule(

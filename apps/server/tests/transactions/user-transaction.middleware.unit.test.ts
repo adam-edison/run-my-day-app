@@ -20,7 +20,9 @@ describe('UserTransactionMiddleware', () => {
         handledTransactions.push(context.scope.cradle.databaseTransaction);
         return { status: 'ok', version: TEST_CONFIG.version };
       });
+
       const report = await call(procedure, {}, { context: { scope, headers: {} } });
+
       expect({ report, userIds: databaseClient.userIds, handledTransactions }).toEqual({
         report: { status: 'ok', version: TEST_CONFIG.version },
         userIds: ['0b7a3c52-1e4f-4f7e-9d0b-6d2f6f0f6a11'],

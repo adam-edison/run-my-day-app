@@ -12,6 +12,7 @@ export async function createEmptyFolder(): Promise<string> {
   const systemFolder = tmpdir();
   const folderPrefix = join(systemFolder, 'run-my-day-secrets-');
   const folder = await mkdtemp(folderPrefix);
+
   onTestFinished(() => rm(folder, { recursive: true }));
   return folder;
 }
@@ -19,6 +20,7 @@ export async function createEmptyFolder(): Promise<string> {
 export async function createFolderWithFile(text: string): Promise<string> {
   const folder = await createEmptyFolder();
   const filePath = join(folder, 'settings.ts');
+
   await writeFile(filePath, text);
   return folder;
 }

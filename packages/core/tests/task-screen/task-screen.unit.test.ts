@@ -10,6 +10,7 @@ describe('task screen store', () => {
     onTestFinished(store.subscribe(vi.fn()));
 
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+
     store.send({ type: 'titleChanged', title: '   ' });
     store.send({ type: 'submitted' });
 
@@ -26,10 +27,12 @@ describe('task screen store', () => {
     const savedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
     const listTasks = vi.fn().mockResolvedValueOnce([]);
     const createTask = vi.fn().mockResolvedValue({ task: savedTask });
+
     const store = createTaskScreenStore({ listTasks, createTask });
     onTestFinished(store.subscribe(vi.fn()));
 
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+
     store.send({ type: 'titleChanged', title: '  Pay rent  ' });
     store.send({ type: 'submitted' });
     store.send({ type: 'submitted' });
@@ -51,18 +54,24 @@ describe('task screen store', () => {
       .fn()
       .mockResolvedValueOnce({ task: savedTask })
       .mockRejectedValueOnce(new Error('Offline'));
+
     const store = createTaskScreenStore({ listTasks, createTask });
     onTestFinished(store.subscribe(vi.fn()));
 
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+
     store.send({ type: 'titleChanged', title: 'Pay rent' });
     store.send({ type: 'submitted' });
+
     await vi.waitFor(() => expect(store.getSnapshot().tasks).toEqual([savedTask]));
 
     store.send({ type: 'titleChanged', title: 'Call the dentist' });
     store.send({ type: 'submitted' });
+
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('saveUnconfirmed'));
+
     store.send({ type: 'refreshed' });
+
     expect(store.getSnapshot()).toMatchObject({ phase: 'loading', tasks: [savedTask] });
     await vi.waitFor(() =>
       expect(store.getSnapshot()).toMatchObject({
@@ -79,6 +88,7 @@ describe('task screen store', () => {
       .fn<(signal: AbortSignal) => Promise<Task[]>>()
       .mockReturnValueOnce(pending)
       .mockResolvedValueOnce([]);
+
     const store = createTaskScreenStore({ listTasks, createTask: vi.fn() });
     const listener = vi.fn();
     const unsubscribeFirst = store.subscribe(listener);
@@ -90,10 +100,13 @@ describe('task screen store', () => {
     const signal = call?.[0];
     unsubscribeFirst();
     unsubscribeFirst();
+
     expect(signal?.aborted).toBe(false);
     unsubscribeLast();
+
     expect(signal?.aborted).toBe(true);
     onTestFinished(store.subscribe(vi.fn()));
+
     await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
     expect(listTasks).toHaveBeenCalledTimes(2);
   });

@@ -40,10 +40,12 @@ function checkProgram(context: Rule.RuleContext, program: ESTree.Program): void 
   }
 
   const privateFunctions = findPrivateFunctionsAbove({ context, program, lastExport });
+
   const sourceCode = context.sourceCode;
   const isPinned = createPinnedCheck(sourceCode, program);
   const pinnedFunctions = privateFunctions.filter(isPinned);
   const movableFunctions = privateFunctions.filter(statement => !isPinned(statement));
+
   const fix = createMoveFix({ sourceCode, statements: movableFunctions, lastExport });
 
   movableFunctions.forEach(statement => reportPrivateFunction({ context, statement, fix }));

@@ -21,6 +21,7 @@ export function createAppClients(): AppClients {
   const rememberedSignIn = new RememberedSignInClient();
   const signInReload = new SignInReloadClient();
   const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+
   const authenticationStore = createAuthenticationStore(authentication, effects);
 
   return {

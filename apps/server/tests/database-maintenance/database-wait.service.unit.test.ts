@@ -14,6 +14,7 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the database is not ready at first', () => {
     it('waits and then starts the update', async () => {
       const result = await runDatabaseWait(new DatabaseReadinessClientFake(2));
+
       expect(result).toEqual({
         checkCount: 3,
         waitedMilliseconds: 4000,
@@ -31,6 +32,7 @@ describe('DatabaseMaintenanceService', () => {
   describe('when the database is not ready after 5 minutes', () => {
     it('logs the failure and writes no backup', async () => {
       const result = await runDatabaseWait(new UnreachableDatabaseReadinessClientFake());
+
       expect(result).toEqual({
         checkCount: 151,
         waitedMilliseconds: 300_000,

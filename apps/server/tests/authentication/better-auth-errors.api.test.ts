@@ -21,6 +21,7 @@ describe('Better Auth errors', () => {
         .set('Origin', 'http://localhost:3100')
         .send({ name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' });
       const errorLines = loggerClient.lines.filter(line => line.level === 'error');
+
       expect({
         status: response.status,
         errorMessages: errorLines.map(line => line.message),

@@ -23,16 +23,19 @@ export class AuthenticationClient implements AuthenticationInterface {
 
   signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signIn.email(credentials, { signal });
+
     return this.attemptRequest(request);
   }
 
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signUp.email(account, { signal });
+
     return this.attemptRequest(request);
   }
 
   signOut(signal?: AbortSignal): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signOut({ fetchOptions: { signal } });
+
     return this.attemptRequest(request);
   }
 
@@ -41,6 +44,7 @@ export class AuthenticationClient implements AuthenticationInterface {
   ): Promise<AuthenticationOutcome> {
     try {
       const result = await request;
+
       return this.toAnsweredOutcome(result);
     } catch (error) {
       return this.toUnreachableOutcome(error);

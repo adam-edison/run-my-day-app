@@ -10,7 +10,8 @@ const logCalls = [
 const logCallSelectors = logCalls.map(logCall => `${logCall}:not([arguments.0.value=/^/])`);
 
 const loggerClientCall =
-  'CallExpression:matches([callee.object.name="loggerClient"], [callee.object.property.name="loggerClient"])';
+  'CallExpression:matches([callee.object.name="loggerClient"], ' +
+  '[callee.object.property.name="loggerClient"])';
 
 const loggerClientSelectors = [
   `${loggerClientCall}[callee.property.name=/^(debug|info|warn)$/]:not([arguments.0.value=/^/])`,

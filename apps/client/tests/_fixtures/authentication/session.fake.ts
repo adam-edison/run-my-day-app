@@ -13,6 +13,7 @@ export function createSessionFake(initialState: SessionState) {
     },
     subscribe(listener) {
       listeners.add(listener);
+
       function unsubscribe(): void {
         listeners.delete(listener);
       }

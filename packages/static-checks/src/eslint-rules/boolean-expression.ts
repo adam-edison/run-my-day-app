@@ -48,6 +48,7 @@ function isBooleanLogicalExpression(node: ESTree.LogicalExpression): boolean {
 function isBooleanCall(node: ESTree.CallExpression): boolean {
   const booleanMethodNames = ['includes', 'some', 'every', 'has', 'startsWith', 'endsWith', 'test'];
   const calleeName = readCalleeName(node.callee);
+
   const isBooleanMethod = booleanMethodNames.includes(calleeName);
   const isBooleanFunctionCall = BOOLEAN_NAME_PATTERN.test(calleeName);
   return isBooleanMethod || isBooleanFunctionCall;

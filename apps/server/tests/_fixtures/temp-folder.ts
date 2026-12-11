@@ -21,6 +21,7 @@ function createTempFolder(): string {
   const systemTempFolder = tmpdir();
   const tempFolderPrefix = join(systemTempFolder, 'run-my-day-test-');
   const tempFolder = mkdtempSync(tempFolderPrefix);
+
   onTestFinished(() => rmSync(tempFolder, { recursive: true, force: true }));
   return tempFolder;
 }

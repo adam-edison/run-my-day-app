@@ -3,6 +3,7 @@ import { useAuthenticationState } from './use-authentication-state.hook';
 
 export function useSignInForm() {
   const { store, state } = useAuthenticationState();
+
   const errorMessage = toErrorMessage(state.failure, 'signIn');
   const isSending = state.phase === 'sending';
 

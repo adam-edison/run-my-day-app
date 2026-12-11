@@ -42,6 +42,7 @@ export class BackupService implements BackupServiceInterface {
 
   async deleteExpiredBackups(): Promise<void> {
     const backups = await this.backupFolderClient.listBackups(this.folder);
+
     const expiredBackups = listExpiredBackups(backups);
     await this.backupFolderClient.deleteBackups(this.folder, expiredBackups);
   }
@@ -50,9 +51,14 @@ export class BackupService implements BackupServiceInterface {
     await this.backupFolderClient.createFolder(this.folder);
     const privateFolder = await this.backupFolderClient.createPrivateFolder('run-my-day-backup-');
 
+    return await this.createBackupInFolder(privateFolder, createdAt);
+  }
+
+  private async createBackupInFolder(privateFolder: string, createdAt: Date): Promise<string> {
     try {
       const dumpPath = this.backupFolderClient.joinPath(privateFolder, 'database.dump');
       await this.writeCheckedDump(dumpPath);
+
       return await this.writeEncryptedBackup(dumpPath, createdAt);
     } finally {
       await this.backupFolderClient.deleteFolder(privateFolder);
@@ -70,6 +76,15 @@ export class BackupService implements BackupServiceInterface {
     const backupPath = this.backupFolderClient.joinPath(this.folder, backupName);
     const partialPath = `${backupPath}.partial`;
 
+    await this.encryptAndMoveBackup(dumpPath, partialPath, backupPath);
+    return backupName;
+  }
+
+  private async encryptAndMoveBackup(
+    dumpPath: string,
+    partialPath: string,
+    backupPath: string
+  ): Promise<void> {
     try {
       this.ageClient.encrypt({
         publicKey: this.publicKey,
@@ -77,11 +92,10 @@ export class BackupService implements BackupServiceInterface {
         outputPath: partialPath,
       });
       await this.backupFolderClient.checkNotEmpty(partialPath);
+
       await this.backupFolderClient.moveFile(partialPath, backupPath);
     } finally {
       await this.backupFolderClient.deleteFileIfPresent(partialPath);
     }
-
-    return backupName;
   }
 }

@@ -14,7 +14,8 @@ const noCodeInDescribeBody: Rule.RuleModule = {
     schema: [],
     messages: {
       codeInDescribe:
-        'A describe body contains only describe and it calls. Move setup into a helper or a hook at the top level of the file.',
+        'A describe body contains only describe and it calls. ' +
+        'Move setup into a helper or a hook at the top level of the file.',
     },
   },
 

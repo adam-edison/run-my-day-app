@@ -8,7 +8,9 @@ describe('database schema changes by the app role', () => {
     it('refuses the change', async () => {
       const databaseClient = createAppDatabaseClient();
       const schemaChanges = new SchemaChangeRepository({ databaseClient });
+
       const tableCreation = schemaChanges.createTable('note');
+
       await expect(tableCreation).rejects.toMatchObject({
         cause: { message: 'permission denied for schema public' },
       });
@@ -20,6 +22,7 @@ describe('database schema changes by the app role', () => {
       const databaseClient = createAppDatabaseClient();
       const schemaChanges = new SchemaChangeRepository({ databaseClient });
       const columnAddition = schemaChanges.addColumnToTestRows('note');
+
       await expect(columnAddition).rejects.toMatchObject({
         cause: { message: 'must be owner of table test_row' },
       });
@@ -31,6 +34,7 @@ describe('database schema changes by the app role', () => {
       const databaseClient = createAppDatabaseClient();
       const schemaChanges = new SchemaChangeRepository({ databaseClient });
       const rowSecurityChange = schemaChanges.turnOffTestRowSecurity();
+
       await expect(rowSecurityChange).rejects.toMatchObject({
         cause: { message: 'must be owner of table test_row' },
       });
@@ -42,6 +46,7 @@ describe('database schema changes by the app role', () => {
       const databaseClient = createAppDatabaseClient();
       const schemaChanges = new SchemaChangeRepository({ databaseClient });
       const tableDrop = schemaChanges.dropTestRows();
+
       await expect(tableDrop).rejects.toMatchObject({
         cause: { message: 'must be owner of table test_row' },
       });

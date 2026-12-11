@@ -75,6 +75,7 @@ export function createMigrationDatabaseUrl(
   const url = toDatabaseUrl(connection);
   const appOption = toRoleOption(MIGRATION_APP_ROLE_SETTING, appUser);
   const authOption = toRoleOption(MIGRATION_AUTH_ROLE_SETTING, authUser);
+
   url.searchParams.set('options', `${appOption} ${authOption}`);
   return url.toString();
 }
@@ -102,5 +103,6 @@ function toDatabaseUrl(connection: DatabaseConnection): URL {
   url.username = encodeURIComponent(connection.user);
   url.password = encodeURIComponent(connection.password);
   url.pathname = `/${encodeURIComponent(connection.name)}`;
+
   return url;
 }

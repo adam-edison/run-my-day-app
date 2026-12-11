@@ -19,7 +19,9 @@ describe('dotenv files in staged changes', () => {
       const value = 'plainly-fake-value';
       const settings = { dev: { API_TOKEN: value } };
       const files = { '.env': 'A=1\n', 'apps/.env.local': 'A=1\n', 'apps/.env.example': 'A=\n' };
+
       const problems = await findStagedProblems(files, settings);
+
       expect(problems).toEqual([
         '.env: a dotenv file must not be committed. ' +
           "Run: git --literal-pathspecs restore --staged -- '.env'",
@@ -40,7 +42,9 @@ describe('dotenv files in staged changes', () => {
         'Remove each value from the staged files. ' +
         'Add a value to .safe-commit-values only when the value is not secret.';
       const files = { '.env.example': `A=${value}\n`, '.env.schema': `B=${value}\n` };
+
       const problems = await findStagedProblems(files, settings);
+
       expect(problems).toEqual([
         `.env.example:1: contains the value of ${source}`,
         `.env.schema:1: contains the value of ${source}`,
@@ -62,6 +66,7 @@ describe('dotenv files in staged changes', () => {
       const stagedPaths = runPrintedCommand(folder, problemText);
       const injectedPath = join(folder, 'injected');
       const isInjected = existsSync(injectedPath);
+
       expect({ stagedPaths, isInjected }).toEqual({ stagedPaths: '', isInjected: false });
     });
   });
@@ -77,7 +82,9 @@ describe('dotenv files in staged changes', () => {
       stageAllFiles(folder);
       const problems = await findRepositoryProblems(folder, settings);
       const problemText = problems.join('\n');
+
       const stagedPaths = runPrintedCommand(folder, problemText);
+
       expect(stagedPaths).toBe('.env.example\n');
     });
   });
@@ -89,7 +96,9 @@ describe('dotenv files in staged changes', () => {
       const folder = await createStagedRepository({ '.env': `A=${value}\n` });
       commitAllFiles(folder);
       runGit(folder, ['rm', '--quiet', '.env']);
+
       const problems = await findRepositoryProblems(folder, settings);
+
       expect(problems).toEqual([]);
     });
   });

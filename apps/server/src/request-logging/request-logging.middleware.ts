@@ -43,6 +43,7 @@ export class RequestLoggingMiddleware {
   private readRequestDetails(request: Request, response: Response, startedAt: Date): LogDetails {
     const closedAt = this.clockClient.now();
     const responseTime = closedAt.getTime() - startedAt.getTime();
+
     const loggedRequest = this.toLoggedRequest(request);
     const loggedResponse = { statusCode: response.statusCode };
     return { request: loggedRequest, response: loggedResponse, responseTime };

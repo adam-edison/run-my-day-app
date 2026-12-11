@@ -102,6 +102,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   });
 
   container.register({ appContainer: asValue(container), config: asValue(config) });
+
   addClients(container);
   addServices(container);
   addRequestServices(container);
