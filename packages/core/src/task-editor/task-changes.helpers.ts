@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { toRepeatDraft } from '../task/repeat-draft.helpers';
+import { repeatDraftSchema } from '../task/repeat.domain';
 import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
@@ -34,7 +34,8 @@ export function hasTaskChanges(
   }));
   const draftSteps = toStepRequests(steps);
   const savedDue = toDueDraft(task.due);
-  const savedRepeat = toRepeatDraft(task.repeat);
+  const draftRepeat = repeatDraftSchema.safeParse(repeat);
+  const savedRepeat = draftRepeat.success ? task.repeat : repeat;
   const saved = JSON.stringify({
     title: task.title,
     status: task.status,
@@ -42,7 +43,13 @@ export function hasTaskChanges(
     due: savedDue,
     repeat: savedRepeat,
   });
-  const draft = JSON.stringify({ title, status, steps: draftSteps, due, repeat });
+  const draft = JSON.stringify({
+    title,
+    status,
+    steps: draftSteps,
+    due,
+    repeat: draftRepeat.data ?? null,
+  });
 
   return saved !== draft;
 }

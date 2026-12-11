@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { isSupportedTimeZone, toPrimaryTimeZoneOr } from '../day-and-time/time-zone.helpers';
-import { hasDueForRepeat } from './repeat-draft.helpers';
+import { isSupportedTimeZone } from '../day-and-time/time-zone.helpers';
+import { hasDueForRepeat } from './task-due.helpers';
 import { optionalRepeatSchema, repeatDraftSchema } from './repeat.domain';
 
 const canonicalTitleSchema = z
@@ -89,7 +89,6 @@ export const taskDraftSchema = z
 
 const deviceTimeZoneSchema = z
   .string()
-  .transform(timeZone => toPrimaryTimeZoneOr(timeZone, timeZone))
   .refine(isSupportedTimeZone, 'Send a time zone that the time zone database knows.');
 
 export const updateTaskRequestSchema = taskIdRequestSchema

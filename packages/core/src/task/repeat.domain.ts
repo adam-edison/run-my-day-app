@@ -75,7 +75,9 @@ export const repeatDraftFieldsSchema = z.strictObject({
 });
 
 export const repeatDraftSchema = repeatDraftFieldsSchema
-  .transform(draft => (draft.preset === 'none' ? null : toDraftRepeat(draft)))
+  .transform(draft =>
+    draft.preset === 'none' ? null : toDraftRepeat({ ...draft, preset: draft.preset })
+  )
   .pipe(optionalRepeatSchema);
 
 export type Repeat = z.infer<typeof repeatSchema>;
@@ -95,6 +97,8 @@ export type MonthlyDay = z.infer<typeof monthlyDaySchema>;
 export type MonthlyOn = z.infer<typeof monthlyOnSchema>;
 
 export type RulePreset = Exclude<RepeatPreset, 'none' | 'custom'>;
+
+export type ChosenRepeatDraft = RepeatDraft & { preset: Exclude<RepeatPreset, 'none'> };
 
 export interface NextDueDateInput {
   repeat: Repeat;

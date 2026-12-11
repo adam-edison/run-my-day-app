@@ -40,7 +40,7 @@ describe('repeat settings in the task editor', () => {
     ]);
   });
 
-  it('explains each repeat setting next to it', async () => {
+  it('explains the Repeats and Repeat by settings next to them', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -99,7 +99,7 @@ describe('repeat settings in the task editor', () => {
     await user.type(screen.getByLabelText('Every'), '3');
     await user.press(screen.getByRole('button', { name: 'Unit, Days' }));
     await user.press(screen.getByRole('radio', { name: 'Months' }));
-    await user.press(screen.getByRole('button', { name: 'On, The day of the due date' }));
+    await user.press(screen.getByRole('button', { name: 'On, The same day of the month' }));
     await user.press(screen.getByRole('radio', { name: 'A set week and day' }));
     await user.press(screen.getByRole('button', { name: 'Which one, First' }));
     await user.press(screen.getByRole('radio', { name: 'Last' }));

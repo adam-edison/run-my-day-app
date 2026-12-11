@@ -32,7 +32,8 @@ export function RepeatDays({ days, canEdit, onChangeDays }: RepeatDaysProps) {
         })}
       </View>
       <ThemedText variant="muted">
-        With no day chosen, the task repeats on the weekday of its due date.
+        With no day chosen, the task repeats on the same day of the week as its due date. By
+        completion date, it uses the day you complete it.
       </ThemedText>
     </View>
   );

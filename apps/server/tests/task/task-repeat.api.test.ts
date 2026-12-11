@@ -138,4 +138,33 @@ describe('task repeat API', () => {
     expect([update.status, get.status]).toEqual([400, 200]);
     expect(get.body.json.repeat).toBeNull();
   });
+
+  it('keeps a Done task Done with its typed due date when a repeat is added to it', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/markStepDone').send({
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 600, deviceTimeZone: 'America/New_York' },
+    });
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Buy stamps',
+        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
+        due: { date: '2026-06-20', time: null },
+        repeat: { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' },
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+
+    expect(update.status).toBe(200);
+    expect(update.body.json).toMatchObject({
+      status: 'done',
+      due: { date: '2026-06-20', time: null },
+      steps: [{ status: 'done', timeSpentSeconds: 600 }],
+    });
+  });
 });

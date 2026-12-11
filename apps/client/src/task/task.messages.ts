@@ -30,7 +30,7 @@ export const REPEAT_FREQUENCY_CHOICES: Choice[] = [
 ];
 
 export const MONTHLY_ON_CHOICES: Choice[] = [
-  { value: 'dueDay', label: 'The day of the due date' },
+  { value: 'dueDay', label: 'The same day of the month' },
   { value: 'position', label: 'A set week and day' },
 ];
 
@@ -53,7 +53,9 @@ export const REPEAT_BASIS_CHOICES: Choice[] = [
   { value: 'completionDate', label: 'Completion date' },
 ];
 
-export const WEEKDAY_HINT = 'The last weekday is the last business day of the month.';
+export const WEEKDAY_HINT =
+  'Weekday means any day from Monday to Friday. ' +
+  'The last weekday is the last business day of the month.';
 
 export const REPEAT_BASIS_DESCRIPTION =
   'By due date keeps the rhythm: a late finish shortens the gap before the next one. ' +

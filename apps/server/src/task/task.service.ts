@@ -103,6 +103,11 @@ export class TaskService implements TaskServiceInterface {
       ...toStatusChangedEvents(before, saved, occurredAt),
     ];
     await this.activityLogRepository.addEvents(events, this.userId);
+
+    if (before.status === 'done') {
+      return saved;
+    }
+
     return this.restartIfRecurring(saved, { deviceTimeZone, occurredAt });
   }
 

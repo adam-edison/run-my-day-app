@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRepeatDraft } from '../../src/task/repeat-draft.helpers';
-import { parseTaskChanges, toTaskChangeErrors } from '../../src/task-editor/task-changes.helpers';
+import {
+  hasTaskChanges,
+  parseTaskChanges,
+  toTaskChangeErrors,
+} from '../../src/task-editor/task-changes.helpers';
 
 describe('repeat in the task editor', () => {
   it('saves the Weekly preset as weekly on the day of the due date', () => {
@@ -116,7 +119,7 @@ describe('repeat in the task editor', () => {
       due: { date: '2026-06-01', time: '' },
       repeat: {
         preset: 'custom',
-        interval: '0',
+        interval: '1.5',
         frequency: 'daily',
         days: [],
         monthlyOn: 'dueDay',
@@ -132,54 +135,53 @@ describe('repeat in the task editor', () => {
     });
     expect(toTaskChangeErrors(badInterval.error?.issues ?? [])).toMatchObject({
       dueDateError: null,
-      repeatError: 'Enter a number from 1 to 999.',
+      repeatError: 'Enter a whole number, such as 7.',
     });
   });
 
-  it('shows a saved preset as that preset and any other rule as custom', () => {
-    const drafts = [
-      toRepeatDraft({
-        rule: { frequency: 'weekly', interval: 1, days: [] },
-        basis: 'completionDate',
-      }),
-      toRepeatDraft({
-        rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
-        basis: 'dueDate',
-      }),
-      toRepeatDraft(null),
-    ];
+  it('finds no change when a custom interval was typed and the repeat set back to none', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: null,
+      repeat: null,
+      title: 'Water plants',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Water plants',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const draft = {
+      title: 'Water plants',
+      status: 'ready' as const,
+      steps: [
+        {
+          key: 'a',
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Water plants',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+        },
+      ],
+      due: { date: '', time: '' },
+      repeat: {
+        preset: 'none' as const,
+        interval: '3',
+        frequency: 'weekly' as const,
+        days: [],
+        monthlyOn: 'dueDay' as const,
+        position: 1 as const,
+        positionDay: 'monday' as const,
+        basis: 'dueDate' as const,
+      },
+    };
 
-    expect(drafts).toEqual([
-      {
-        preset: 'weekly',
-        interval: '1',
-        frequency: 'weekly',
-        days: [],
-        monthlyOn: 'dueDay',
-        position: 1,
-        positionDay: 'monday',
-        basis: 'completionDate',
-      },
-      {
-        preset: 'custom',
-        interval: '1',
-        frequency: 'monthly',
-        days: [],
-        monthlyOn: 'position',
-        position: -1,
-        positionDay: 'weekday',
-        basis: 'dueDate',
-      },
-      {
-        preset: 'none',
-        interval: '1',
-        frequency: 'daily',
-        days: [],
-        monthlyOn: 'dueDay',
-        position: 1,
-        positionDay: 'monday',
-        basis: 'dueDate',
-      },
-    ]);
+    expect(hasTaskChanges(task, draft)).toBe(false);
   });
 });

@@ -1,6 +1,12 @@
 import { daysOfTheWeek } from '../day-and-time/day-and-time.domain';
-import type { Repeat, RepeatDraft, RepeatPreset, RepeatRule, RulePreset } from './repeat.domain';
-import type { Task } from './task.domain';
+import type {
+  ChosenRepeatDraft,
+  Repeat,
+  RepeatDraft,
+  RepeatPreset,
+  RepeatRule,
+  RulePreset,
+} from './repeat.domain';
 
 const weekdays = daysOfTheWeek.slice(0, 5);
 
@@ -25,13 +31,9 @@ export const emptyRepeatDraft: RepeatDraft = {
   basis: 'dueDate',
 };
 
-export function hasDueForRepeat({ due, repeat }: Pick<Task, 'due' | 'repeat'>): boolean {
-  return repeat === null || due !== null;
-}
-
-export function toDraftRepeat(draft: RepeatDraft) {
+export function toDraftRepeat(draft: ChosenRepeatDraft) {
   const { preset, basis } = draft;
-  const rule = preset === 'custom' || preset === 'none' ? toCustomRule(draft) : presetRules[preset];
+  const rule = preset === 'custom' ? toCustomRule(draft) : presetRules[preset];
   return { rule, basis };
 }
 
