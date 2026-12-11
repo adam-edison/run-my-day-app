@@ -1,34 +1,21 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import type { TaskListProps } from '../task.domain';
+import { TaskItems } from './TaskItems.component';
+import { TaskLoadFailure } from './TaskLoadFailure.component';
 
-export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProps) {
-  const isEmpty = !isLoading && !loadFailed && tasks.length === 0;
+export function TaskList({ view, tasks, onRetry }: TaskListProps) {
+  if (view === 'loading') {
+    return <Text aria-live="polite">Loading your tasks…</Text>;
+  }
 
-  return (
-    <View style={styles.list}>
-      {isLoading && <Text aria-live="polite">Loading your tasks…</Text>}
-      {loadFailed && (
-        <>
-          <Text role="alert">Your tasks could not be loaded.</Text>
-          <Button title="Try again" onPress={onRetry} />
-        </>
-      )}
-      {isEmpty && <Text aria-live="polite">No tasks yet.</Text>}
-      {tasks.length > 0 && (
-        <View role="list" aria-label="Tasks" style={styles.list}>
-          {tasks.map(task => (
-            <View key={task.id} accessible role="listitem">
-              <Text>{task.title}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
-  );
+  if (view === 'loadFailed') {
+    return <TaskLoadFailure onRetry={onRetry} />;
+  }
+
+  if (view === 'empty') {
+    return <Text aria-live="polite">No tasks yet.</Text>;
+  }
+
+  return <TaskItems tasks={tasks} />;
 }
-
-const styles = StyleSheet.create({
-  list: { gap: 8 },
-});

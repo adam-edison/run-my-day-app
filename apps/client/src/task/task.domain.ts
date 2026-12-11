@@ -6,11 +6,22 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
+type TaskTitle = Pick<Task, 'id' | 'title'>;
+
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'tasks';
+
 export interface TaskListProps {
-  tasks: Pick<Task, 'id' | 'title'>[];
-  isLoading: boolean;
-  loadFailed: boolean;
+  view: TaskListView;
+  tasks: TaskTitle[];
   onRetry: () => void;
+}
+
+export interface TaskLoadFailureProps {
+  onRetry: () => void;
+}
+
+export interface TaskItemsProps {
+  tasks: TaskTitle[];
 }
 
 export interface AddTaskFormProps {

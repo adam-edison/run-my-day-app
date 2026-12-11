@@ -1,9 +1,10 @@
-import type { TaskRejection } from '@run-my-day/core/task-screen';
+import type { TaskRejection, TaskScreenState } from '@run-my-day/core/task-screen';
 import { useMemo } from 'react';
 import { Text } from 'react-native';
 
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
+import type { TaskListView } from '../task.domain';
 import { TaskList } from './TaskList.component';
 
 const saveErrors: Record<TaskRejection, string> = {
@@ -17,6 +18,7 @@ export function TasksScreen() {
   const { tasks } = state;
 
   const taskTitles = useMemo(() => tasks.map(({ id, title }) => ({ id, title })), [tasks]);
+  const taskListView = toTaskListView(state);
 
   return (
     <>
@@ -34,12 +36,19 @@ export function TasksScreen() {
         onSubmitTask={submitTask}
         onRefreshTasks={refreshTasks}
       />
-      <TaskList
-        tasks={taskTitles}
-        isLoading={state.phase === 'loading'}
-        loadFailed={state.phase === 'loadFailed'}
-        onRetry={refreshTasks}
-      />
+      <TaskList view={taskListView} tasks={taskTitles} onRetry={refreshTasks} />
     </>
   );
+}
+
+function toTaskListView({ phase, tasks }: TaskScreenState): TaskListView {
+  if (phase === 'loading' || phase === 'loadFailed') {
+    return phase;
+  }
+
+  if (tasks.length === 0) {
+    return 'empty';
+  }
+
+  return 'tasks';
 }
