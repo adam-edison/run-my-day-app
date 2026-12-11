@@ -10,10 +10,17 @@ describe('due date and due time in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Submit form',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Submit form', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Submit form',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const taskApi = new TaskApiFake([task]);
@@ -34,10 +41,17 @@ describe('due date and due time in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: { date: '2026-12-19', time: '17:00' },
       title: 'Submit form',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Submit form', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Submit form',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const taskApi = new TaskApiFake([task]);
@@ -57,10 +71,17 @@ describe('due date and due time in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Submit form',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Submit form', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Submit form',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const taskApi = new TaskApiFake([task]);

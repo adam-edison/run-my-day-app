@@ -1,8 +1,11 @@
 import type {
   DueDraft,
+  MarkStepDoneRequest,
+  StepStatus,
   Task,
   TaskIdRequest,
   TaskRejection,
+  TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
 
@@ -11,10 +14,12 @@ export interface StepDraft {
   id?: string;
   title: string;
   estimateSeconds: number;
+  status: StepStatus;
 }
 
 export interface TaskDraft {
   title: string;
+  status: TaskStatus;
   steps: StepDraft[];
   due: DueDraft;
 }
@@ -46,14 +51,18 @@ export type SaveTaskResult = { type: 'saved' } | TaskEditorRefusal;
 
 export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
+export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
+  markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
 export interface TaskEditorEffects {
   fillTask(task: Task): void;
+  applyStepDone(task: Task): void;
 }
 
 type TaskEditorPhase =
@@ -61,12 +70,15 @@ type TaskEditorPhase =
   | 'loadFailed'
   | 'ready'
   | 'saving'
+  | 'markingStepDone'
   | 'confirmingLeave'
   | 'confirmingDelete'
   | 'deleting'
   | 'done';
 
-export type UnconfirmedTaskChange = 'save' | 'delete';
+export type UnconfirmedTaskChange = 'save' | 'stepDone' | 'delete';
+
+export type UnconfirmedEventType = 'saveUnconfirmed' | 'markUnconfirmed' | 'deleteUnconfirmed';
 
 interface TaskEditorContents {
   titleError: string | null;
@@ -88,10 +100,12 @@ export interface TaskEditorContext extends TaskEditorContents {
 export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
+  | { type: 'statusChanged' }
   | { type: 'stepsChanged' }
   | { type: 'dueChanged' }
   | { type: 'stepDeleteRefused' }
   | { type: 'submitted'; draft: TaskDraft }
+  | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested'; hasChanges: boolean }
   | { type: 'leaveCanceled' }
@@ -104,6 +118,9 @@ export type TaskEditorEvent =
   | { type: 'saved' }
   | { type: 'saveRefused'; rejection: TaskEditorRejection }
   | { type: 'saveUnconfirmed' }
+  | { type: 'stepMarkedDone'; task: Task }
+  | { type: 'markRefused'; rejection: TaskEditorRejection }
+  | { type: 'markUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };

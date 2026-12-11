@@ -11,6 +11,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Pay rent',
       steps: [
@@ -18,6 +19,8 @@ describe('task deletion in the task editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Transfer money',
           estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
         },
       ],
     };
@@ -48,6 +51,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Pay rent',
       steps: [
@@ -55,6 +59,8 @@ describe('task deletion in the task editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Transfer money',
           estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
         },
       ],
     };

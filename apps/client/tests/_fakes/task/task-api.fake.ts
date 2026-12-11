@@ -1,14 +1,19 @@
 import { randomUUID } from 'node:crypto';
 
-import type {
-  CreateTaskRequest,
-  Task,
-  TaskIdRequest,
-  UpdateTaskRequest,
+import {
+  type CreateTaskRequest,
+  keepStepProgress,
+  markStepDone,
+  type MarkStepDoneRequest,
+  type Task,
+  type TaskIdRequest,
+  toStatusAfterSteps,
+  type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
   DeleteTaskResult,
   LoadTaskResult,
+  MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
@@ -19,6 +24,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly createSignals: AbortSignal[] = [];
   readonly loadSignals: AbortSignal[] = [];
   readonly savedRequests: UpdateTaskRequest[] = [];
+  readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
 
@@ -38,8 +44,16 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   async createTask({ title }: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
     const createdAt = new Date().toISOString();
-    const steps = [{ id: randomUUID(), title, estimateSeconds: 300 }];
-    const task = { id: randomUUID(), title, createdAt, steps, due: null };
+    const steps = [
+      {
+        id: randomUUID(),
+        title,
+        estimateSeconds: 300,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const task = { id: randomUUID(), title, status: 'ready' as const, createdAt, steps, due: null };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -60,9 +74,23 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     task.title = request.title;
+    task.status = request.status ?? task.status;
     task.due = request.due;
-    task.steps = request.steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+    const steps = keepStepProgress(task.steps, request.steps);
+    task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     return { type: 'saved' };
+  }
+
+  async markStepDone(request: MarkStepDoneRequest): Promise<MarkStepDoneResult> {
+    this.stepDoneRequests.push(request);
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return { type: 'rejected', rejection: 'notFound' };
+    }
+
+    task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
+    task.status = toStatusAfterSteps(task.steps, task.status);
+    return { type: 'markedDone', task: { ...task } };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {

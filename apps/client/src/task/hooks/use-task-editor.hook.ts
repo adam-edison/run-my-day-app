@@ -1,6 +1,7 @@
-import type { DueDraft, Task } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, Task, TaskStatus } from '@run-my-day/core/task';
 import {
   addStepDraft,
+  applyStepStatuses,
   changeStepEstimateDraft,
   createTaskEditorMachine,
   deleteStepDraft,
@@ -20,6 +21,7 @@ import { useAppClients } from '../../app.context';
 
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
+  const [status, setStatus] = useState<TaskStatus>('ready');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
   const [savedTask, setSavedTask] = useState<Task | null>(null);
@@ -34,9 +36,15 @@ export function useTaskEditor(id: string, onDone: () => void) {
           const drafts = toStepDrafts(task.steps);
           setSavedTask(task);
           setTitle(task.title);
+          setStatus(task.status);
           setSteps(drafts);
           const dueDraft = toDueDraft(task.due);
           setDue(dueDraft);
+        },
+        applyStepDone: (task: Task) => {
+          setSavedTask(task);
+          setSteps(drafts => applyStepStatuses(drafts, task.steps));
+          setStatus(current => (task.status === 'done' ? 'done' : current));
         },
       },
       { id }
@@ -46,7 +54,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const phase = snapshot.value;
   const { titleError, stepsError, dueDateError, dueTimeError, rejection, unconfirmedChange } =
     snapshot.context;
-  const draft = { title, steps, due };
+  const draft = { title, status, steps, due };
   const state: TaskEditorState = {
     phase,
     ...draft,
@@ -86,6 +94,21 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setDue(value);
         send({ type: 'dueChanged' });
+      }
+    },
+    changeStatus(value: ChosenTaskStatus): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setStatus(value);
+        send({ type: 'statusChanged' });
+      }
+    },
+    markStepDone(key: string, timeSpentSeconds: number | null): void {
+      const step = steps.find(stepDraft => stepDraft.key === key);
+
+      if (step?.id !== undefined) {
+        send({ type: 'stepDoneConfirmed', stepId: step.id, timeSpentSeconds });
       }
     },
     addStep(): void {

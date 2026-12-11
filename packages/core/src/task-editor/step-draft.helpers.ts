@@ -2,12 +2,20 @@ import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task
 import type { StepDeletion, StepDraft, StepPasteInput } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(step => ({ key: step.id, ...step }));
+  return steps.map(({ timeSpentSeconds: _timeSpentSeconds, ...step }) => ({
+    key: step.id,
+    ...step,
+  }));
 }
 
 export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
   const title = `Step ${steps.length + 1}`;
-  const step = { key, title, estimateSeconds: defaultStepEstimateSeconds };
+  const step = {
+    key,
+    title,
+    estimateSeconds: defaultStepEstimateSeconds,
+    status: 'ready' as const,
+  };
   return [...steps, step];
 }
 
@@ -60,10 +68,17 @@ export function pasteStepDrafts(
   }
 
   const pasted = copiedSteps.map((copied, index) => {
-    const { key: _key, id: _id, ...fields } = copied;
-    return { ...fields, key: toKey(index) };
+    const { key: _key, id: _id, status: _status, ...fields } = copied;
+    return { ...fields, key: toKey(index), status: 'ready' as const };
   });
   return [...steps.slice(0, afterIndex + 1), ...pasted, ...steps.slice(afterIndex + 1)];
+}
+
+export function applyStepStatuses(drafts: StepDraft[], steps: Step[]): StepDraft[] {
+  return drafts.map(draft => {
+    const saved = steps.find(step => step.id === draft.id);
+    return saved === undefined ? draft : { ...draft, status: saved.status };
+  });
 }
 
 export function toStepRequests(steps: StepDraft[]): StepRequest[] {

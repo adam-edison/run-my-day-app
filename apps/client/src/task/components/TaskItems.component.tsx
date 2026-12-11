@@ -7,6 +7,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
 import { DueLabel } from './DueLabel.component';
+import { TASK_STATUS_LABELS } from '../task.messages';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
   const styles = useStyles();
@@ -29,7 +30,10 @@ export function TaskItems({ tasks }: TaskItemsProps) {
               </View>
             )}
           </View>
-          <ThemedText variant="muted" style={styles.estimate}>
+          <ThemedText variant="muted" style={styles.caption}>
+            {TASK_STATUS_LABELS[task.status]}
+          </ThemedText>
+          <ThemedText variant="muted" style={styles.caption}>
             {toTaskEstimateText(task.steps)}
           </ThemedText>
         </View>
@@ -60,5 +64,5 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
-  estimate: { fontSize: fontSize.caption },
+  caption: { fontSize: fontSize.caption },
 }));

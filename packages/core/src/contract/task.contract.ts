@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createTaskRequestSchema,
+  markStepDoneRequestSchema,
   taskIdRequestSchema,
   taskListSchema,
   taskSchema,
@@ -26,9 +27,17 @@ export const taskContract = {
     .route({
       method: 'PATCH',
       path: '/tasks/{id}',
-      summary: "Save a task's title, steps, and due date",
+      summary: "Save a task's title, status, steps, and due date",
     })
     .input(updateTaskRequestSchema)
+    .output(taskSchema),
+  markStepDone: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/steps/{stepId}/done',
+      summary: 'Mark a step done by hand with its time spent',
+    })
+    .input(markStepDoneRequestSchema)
     .output(taskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })

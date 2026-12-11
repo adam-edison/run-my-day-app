@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { openTaskApi } from '../_fixtures/task/task-api';
 import { createTestApp } from '../_fixtures/test-app.container';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('activity log API', () => {
   it('lists the events after a task is added, renamed, and deleted', async () => {
@@ -11,7 +12,8 @@ describe('activity log API', () => {
       new Date('2026-12-10T10:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const update = await client
       .post('/rpc/tasks/update')
       .send({ json: { id, title: 'Pay December rent', steps, due: null } });
@@ -30,7 +32,10 @@ describe('activity log API', () => {
         eventType: 'added',
         changes: {
           title: { old: null, new: 'Pay rent' },
-          steps: { old: null, new: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }] },
+          steps: {
+            old: null,
+            new: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+          },
         },
       },
       {
@@ -49,7 +54,10 @@ describe('activity log API', () => {
         eventType: 'deleted',
         changes: {
           title: { old: 'Pay December rent', new: null },
-          steps: { old: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }], new: null },
+          steps: {
+            old: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+            new: null,
+          },
         },
       },
     ]);
@@ -61,7 +69,8 @@ describe('activity log API', () => {
       new Date('2026-12-10T10:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const firstMove = await client.post('/rpc/tasks/update').send({
       json: { id, title: 'Submit form', steps, due: { date: '2026-12-18', time: null } },
     });
@@ -102,7 +111,8 @@ describe('activity log API', () => {
       new Date('2026-12-10T10:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const update = await client
       .post('/rpc/tasks/update')
       .send({ json: { id, title: 'Pay rent', steps, due: null } });

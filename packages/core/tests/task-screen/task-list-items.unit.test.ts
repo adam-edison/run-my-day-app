@@ -7,9 +7,16 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       title: 'Pay rent',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
       due: { date: '2026-12-17', time: null },
     };
@@ -28,9 +35,16 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       title: 'Pay rent',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
       due: { date: '2026-12-18', time: null },
     };
@@ -49,9 +63,16 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       title: 'Pay rent',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
       due: { date: '2026-12-17', time: null },
     };
@@ -77,9 +98,16 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       title: 'Pay rent',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
       due: { date: '2026-12-18', time: '09:00' },
     };
@@ -98,12 +126,19 @@ describe('task list items', () => {
 
   it('shows the date, the time, and the year only when it is not this year', () => {
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay rent',
+        estimateSeconds: 300,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
     ];
     const tasks = [
       {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready' as const,
         title: 'Pay rent',
         steps,
         due: { date: '2026-12-16', time: '17:00' },
@@ -111,6 +146,7 @@ describe('task list items', () => {
       {
         id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
         createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready' as const,
         title: 'Renew passport',
         steps,
         due: { date: '2027-01-04', time: null },
@@ -118,6 +154,7 @@ describe('task list items', () => {
       {
         id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
         createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready' as const,
         title: 'Water plants',
         steps,
         due: null,

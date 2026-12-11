@@ -1,4 +1,5 @@
 import {
+  toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
   toTaskEditedEvents,
@@ -6,8 +7,12 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  keepStepProgress,
+  markStepDone,
+  type MarkStepDoneRequest,
   type Task,
   type TaskIdRequest,
+  toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -18,6 +23,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import { DoneByHandError, StepNotFoundError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -38,8 +44,20 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async createTask({ title }: CreateTaskRequest): Promise<Task> {
-    const steps = [{ title, estimateSeconds: defaultStepEstimateSeconds }];
-    const task = await this.taskRepository.createTask({ title, steps, userId: this.userId });
+    const steps = [
+      {
+        title,
+        estimateSeconds: defaultStepEstimateSeconds,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const task = await this.taskRepository.createTask({
+      title,
+      status: 'ready',
+      steps,
+      userId: this.userId,
+    });
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
@@ -54,11 +72,45 @@ export class TaskService implements TaskServiceInterface {
     return this.taskRepository.getTask(request, this.userId);
   }
 
-  async updateTask(request: UpdateTaskRequest): Promise<Task> {
-    const before = await this.taskRepository.getTask(request, this.userId);
-    const after = await this.taskRepository.updateTask(request, this.userId);
+  async updateTask({ id, title, status, steps, due }: UpdateTaskRequest): Promise<Task> {
+    const before = await this.taskRepository.getTask({ id }, this.userId);
+
+    if (status === 'done' && before.status !== 'done') {
+      throw new DoneByHandError();
+    }
+
+    const savedSteps = keepStepProgress(before.steps, steps);
+    const update = {
+      id,
+      title,
+      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      steps: savedSteps,
+      due,
+    };
+    const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
-    const events = toTaskEditedEvents(before, after, occurredAt);
+    const events = [
+      ...toTaskEditedEvents(before, after, occurredAt),
+      ...toStatusChangedEvents(before, after, occurredAt),
+    ];
+    await this.activityLogRepository.addEvents(events, this.userId);
+    return after;
+  }
+
+  async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
+    const before = await this.taskRepository.getTask({ id }, this.userId);
+    const hasStep = before.steps.some(step => step.id === stepId);
+
+    if (!hasStep) {
+      throw new StepNotFoundError();
+    }
+
+    const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
+    const status = toStatusAfterSteps(steps, before.status);
+    const update = { id, title: before.title, status, steps, due: before.due };
+    const after = await this.taskRepository.updateTask(update, this.userId);
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
   }

@@ -21,6 +21,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
 
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
   save: 'The server did not confirm your changes. Save again to make sure they are kept.',
+  stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
@@ -31,6 +32,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     retryLoad,
     changeTitle,
     changeDue,
+    changeStatus,
+    markStepDone,
     addStep,
     renameStep,
     changeStepEstimate,
@@ -48,6 +51,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const {
     phase,
     title,
+    status,
     steps,
     due,
     titleError,
@@ -77,10 +81,11 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const isSaving = phase === 'saving';
+  const isMarkingStepDone = phase === 'markingStepDone';
   const isDeleting = phase === 'deleting';
   const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
   const isLeaveOpen = phase === 'confirmingLeave';
-  const canEdit = !isSaving && !isDeleteOpen && !isLeaveOpen;
+  const canEdit = !isSaving && !isMarkingStepDone && !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
 
   return (
@@ -98,6 +103,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         dueDateError={dueDateError}
         dueTimeError={dueTimeError}
         onChangeDue={changeDue}
+        status={status}
+        onChangeStatus={changeStatus}
         steps={steps}
         stepsError={stepsError}
         onAddStep={addStep}
@@ -106,6 +113,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onMoveStep={moveStep}
         onDeleteStep={deleteStep}
         onPasteSteps={pasteSteps}
+        onMarkStepDone={markStepDone}
       />
       <Button
         title="Delete task"

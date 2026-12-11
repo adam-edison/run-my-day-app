@@ -1,4 +1,4 @@
-import type { DueDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
@@ -8,14 +8,22 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<TaskListItem, 'id' | 'title' | 'steps' | 'dueStatus' | 'dueText'>;
+type TaskSummary = Pick<
+  TaskListItem,
+  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText'
+>;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'tasks';
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
   tasks: TaskSummary[];
   onRetry: () => void;
+}
+
+export interface DoneAndCanceledSwitchProps {
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
 }
 
 export interface TaskLoadFailureProps {
@@ -45,7 +53,7 @@ export interface DueFieldsProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, Omit<DueFieldsProps, 'canEdit' | 'onSave'> {
+  extends StepListProps, StatusChoiceProps, Omit<DueFieldsProps, 'canEdit' | 'onSave'> {
   title: string;
   hasChanges: boolean;
   titleError: string | null;
@@ -62,6 +70,7 @@ interface StepActions {
   onMoveStep: (key: string, toIndex: number) => void;
   onDeleteStep: (key: string) => void;
   onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
+  onMarkStepDone: (key: string, timeSpentSeconds: number | null) => void;
 }
 
 export interface StepListProps extends StepActions {
@@ -73,10 +82,11 @@ export interface StepListProps extends StepActions {
 
 export interface StepRowProps extends Omit<
   StepActions,
-  'onAddStep' | 'onChangeStepEstimate' | 'onPasteSteps'
+  'onAddStep' | 'onChangeStepEstimate' | 'onPasteSteps' | 'onMarkStepDone'
 > {
   onSave: () => void;
   onOpenEstimate: (key: string) => void;
+  onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   onPasteAfter: ((key: string) => void) | null;
   isSelected: boolean;
@@ -103,6 +113,46 @@ export interface LeaveTaskConfirmationProps {
 export interface StepEstimateDialogProps {
   onChoose: (estimateSeconds: number) => void;
   onClose: () => void;
+}
+
+export interface StepRowLeadProps extends Pick<
+  StepRowProps,
+  'step' | 'canEdit' | 'isSelected' | 'onToggleSelected' | 'onOpenTimeSpent'
+> {
+  name: string;
+  height: number;
+}
+
+export interface StepDoneCheckboxProps {
+  name: string;
+  isDone: boolean;
+  canMarkDone: boolean;
+  height: number;
+  onPress: () => void;
+}
+
+export interface StepTimeSpentDialogProps {
+  stepTitle: string;
+  estimateSeconds: number;
+  onChoose: (timeSpentSeconds: number | null) => void;
+  onClose: () => void;
+}
+
+export interface DurationKeypadProps {
+  label: string;
+  display: string;
+  placeholder?: string;
+  deleteLabel?: string;
+  hasDigits: boolean;
+  onTypeDigit: (digit: string) => void;
+  onDeleteDigit: () => void;
+  onChoose: () => void;
+}
+
+export interface StatusChoiceProps {
+  status: TaskStatus;
+  canEdit: boolean;
+  onChangeStatus: (status: ChosenTaskStatus) => void;
 }
 
 export interface AddTaskFormProps {

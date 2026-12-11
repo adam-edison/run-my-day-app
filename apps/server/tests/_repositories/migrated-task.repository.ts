@@ -4,7 +4,7 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedStep, MigratedTask } from './migrated-task.domain';
+import type { MigratedStatus, MigratedStep, MigratedTask } from './migrated-task.domain';
 
 export class MigratedTaskRepository {
   private readonly database: Database;
@@ -30,6 +30,15 @@ export class MigratedTaskRepository {
     const result = await this.database.execute<MigratedStep>(
       sql`select "user_id" as "userId", "position", "title", "estimate_seconds" as "estimateSeconds"
         from "step" where "task_id" = ${taskId} order by "position"`
+    );
+    return result.rows;
+  }
+
+  async findStatuses(taskId: string): Promise<MigratedStatus[]> {
+    const result = await this.database.execute<MigratedStatus>(
+      sql`select 'task' as "item", "status" from "task" where "id" = ${taskId}
+        union all
+        select 'step' as "item", "status" from "step" where "task_id" = ${taskId}`
     );
     return result.rows;
   }

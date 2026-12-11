@@ -20,6 +20,25 @@ const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
+const timeSpentSecondsSchema = z.int().positive().nullable();
+
+export const taskStatusSchema = z.enum([
+  'inbox',
+  'backlog',
+  'ready',
+  'started',
+  'done',
+  'canceled',
+]);
+
+export const stepStatusSchema = z.enum([
+  'ready',
+  'current',
+  'background',
+  'interrupted',
+  'done',
+  'skipped',
+]);
 
 export const defaultStepEstimateSeconds = 300;
 
@@ -50,6 +69,7 @@ export const stepRequestSchema = z.strictObject({
 
 export const taskChangesSchema = z.strictObject({
   title: taskTitleSchema,
+  status: taskStatusSchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
   due: optionalDueSchema,
 });
@@ -58,16 +78,24 @@ export const taskDraftSchema = taskChangesSchema.extend({ due: dueDraftSchema })
 
 export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSchema.shape);
 
+export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
+  stepId: z.uuid(),
+  timeSpentSeconds: timeSpentSecondsSchema,
+});
+
 export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
   estimateSeconds: estimateSecondsSchema,
+  status: stepStatusSchema,
+  timeSpentSeconds: timeSpentSecondsSchema,
 });
 
 export const taskSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
+  status: taskStatusSchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
 });
@@ -80,7 +108,17 @@ export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
+export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+export type ChosenTaskStatus = Exclude<TaskStatus, 'done'>;
+
+export type StepStatus = z.infer<typeof stepStatusSchema>;
+
+export type TaskOutcome = 'complete' | 'skipped' | 'open';
+
 export type StepRequest = z.infer<typeof stepRequestSchema>;
+
+export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
 
 export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 
@@ -89,6 +127,7 @@ export type Step = z.infer<typeof stepSchema>;
 export type Due = z.infer<typeof dueSchema>;
 
 export type DueDraft = z.input<typeof dueDraftSchema>;
+export type StepUpdate = StepRequest & Pick<Step, 'status' | 'timeSpentSeconds'>;
 
 export type Task = z.infer<typeof taskSchema>;
 
