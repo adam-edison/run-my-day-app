@@ -1,22 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
-import type {
-  Step,
-  StepRequest,
-  Task,
-  TaskIdRequest,
-  UpdateTaskRequest,
-} from '@run-my-day/core/task';
+import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 
-import type { NewTask, TaskRepositoryInterface } from '../../../src/task/task.domain';
+import type { NewTask, TaskRepositoryInterface, TaskUpdate } from '../../../src/task/task.domain';
 import { TaskNotFoundError } from '../../../src/task/task.error';
 
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
 
-  async createTask({ title, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, steps, userId }: NewTask): Promise<Task> {
     const createdAt = new Date().toISOString();
-    const task = { id: randomUUID(), title, createdAt, steps: toSteps(steps) };
+    const task = { id: randomUUID(), title, status, createdAt, steps: toSteps(steps) };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
     return { ...task };
@@ -31,9 +25,10 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return { ...task };
   }
 
-  async updateTask({ id, title, steps }: UpdateTaskRequest, userId: string): Promise<Task> {
+  async updateTask({ id, title, status, steps }: TaskUpdate, userId: string): Promise<Task> {
     const task = this.requireTask(id, userId);
     task.title = title;
+    task.status = status;
     task.steps = toSteps(steps);
     return { ...task };
   }
@@ -55,6 +50,6 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
   }
 }
 
-function toSteps(steps: StepRequest[]): Step[] {
+function toSteps(steps: StepUpdate[]): Step[] {
   return steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
 }

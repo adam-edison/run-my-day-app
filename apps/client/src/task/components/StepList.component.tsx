@@ -12,6 +12,7 @@ import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
+import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 
 export function StepList({
   steps,
@@ -24,8 +25,11 @@ export function StepList({
   onMoveStep,
   onDeleteStep,
   onPasteSteps,
+  onMarkStepDone,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
+  const doneStep = steps.find(step => step.key === doneStepKey);
   const { selectedKeys, selectedSteps, copiedSteps, toggleSelected, copySelected } =
     useStepSelection(steps);
   const estimate = toTaskEstimateText(steps);
@@ -55,6 +59,7 @@ export function StepList({
               onRenameStep={onRenameStep}
               onSave={onSave}
               onOpenEstimate={setEstimateStepKey}
+              onOpenTimeSpent={setDoneStepKey}
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}
               isSelected={selectedKeys.includes(item.key)}
@@ -87,6 +92,17 @@ export function StepList({
             setEstimateStepKey(null);
           }}
           onClose={() => setEstimateStepKey(null)}
+        />
+      )}
+      {doneStep !== undefined && (
+        <StepTimeSpentDialog
+          stepTitle={doneStep.title}
+          estimateSeconds={doneStep.estimateSeconds}
+          onChoose={timeSpentSeconds => {
+            onMarkStepDone(doneStep.key, timeSpentSeconds);
+            setDoneStepKey(null);
+          }}
+          onClose={() => setDoneStepKey(null)}
         />
       )}
     </View>

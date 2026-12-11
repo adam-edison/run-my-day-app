@@ -1,6 +1,7 @@
-import type { Task } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, Task, TaskStatus } from '@run-my-day/core/task';
 import {
   addStepDraft,
+  applyStepStatuses,
   changeStepEstimateDraft,
   createTaskEditorMachine,
   deleteStepDraft,
@@ -19,6 +20,7 @@ import { useAppClients } from '../../app.context';
 
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
+  const [status, setStatus] = useState<TaskStatus>('ready');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [savedTask, setSavedTask] = useState<Task | null>(null);
   const addedStepCount = useRef(0);
@@ -32,7 +34,13 @@ export function useTaskEditor(id: string, onDone: () => void) {
           const drafts = toStepDrafts(task.steps);
           setSavedTask(task);
           setTitle(task.title);
+          setStatus(task.status);
           setSteps(drafts);
+        },
+        applyStepDone: (task: Task) => {
+          setSavedTask(task);
+          setSteps(drafts => applyStepStatuses(drafts, task.steps));
+          setStatus(current => (task.status === 'done' ? 'done' : current));
         },
       },
       { id }
@@ -44,6 +52,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const state: TaskEditorState = {
     phase,
     title,
+    status,
     steps,
     titleError,
     stepsError,
@@ -57,7 +66,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     }
   }, [phase, onDone]);
 
-  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, title, steps);
+  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, { title, status, steps });
 
   return {
     state,
@@ -71,6 +80,21 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setTitle(value);
         send({ type: 'titleChanged' });
+      }
+    },
+    changeStatus(value: ChosenTaskStatus): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setStatus(value);
+        send({ type: 'statusChanged' });
+      }
+    },
+    markStepDone(key: string, timeSpentSeconds: number | null): void {
+      const step = steps.find(draft => draft.key === key);
+
+      if (step?.id !== undefined) {
+        send({ type: 'stepDoneConfirmed', stepId: step.id, timeSpentSeconds });
       }
     },
     addStep(): void {
@@ -137,7 +161,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
       }
     },
     saveTask(): void {
-      send({ type: 'submitted', title, steps });
+      send({ type: 'submitted', title, status, steps });
     },
     requestLeave(): void {
       send({ type: 'leaveRequested', hasChanges });

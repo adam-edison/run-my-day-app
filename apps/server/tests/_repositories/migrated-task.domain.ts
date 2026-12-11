@@ -9,3 +9,8 @@ export interface MigratedStep extends Record<string, unknown> {
   title: string;
   estimateSeconds: number;
 }
+
+export interface MigratedStatus extends Record<string, unknown> {
+  item: 'task' | 'step';
+  status: string;
+}

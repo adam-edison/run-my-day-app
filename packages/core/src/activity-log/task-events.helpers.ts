@@ -1,4 +1,4 @@
-import type { Task } from '../task/task.domain';
+import type { Step, Task } from '../task/task.domain';
 import type { NewActivityEvent } from './activity-log.domain';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
@@ -9,7 +9,7 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
     eventType: 'added',
     changes: {
       title: { old: null, new: task.title },
-      steps: { old: null, new: task.steps },
+      steps: { old: null, new: toStepDefinitions(task.steps) },
     },
   };
 }
@@ -22,7 +22,7 @@ export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityE
     eventType: 'deleted',
     changes: {
       title: { old: task.title, new: null },
-      steps: { old: task.steps, new: null },
+      steps: { old: toStepDefinitions(task.steps), new: null },
     },
   };
 }
@@ -32,15 +32,17 @@ export function toTaskEditedEvents(
   after: Task,
   occurredAt: string
 ): NewActivityEvent[] {
+  const oldSteps = toStepDefinitions(before.steps);
+  const newSteps = toStepDefinitions(after.steps);
   const isTitleChanged = before.title !== after.title;
-  const isStepsChanged = JSON.stringify(before.steps) !== JSON.stringify(after.steps);
+  const isStepsChanged = JSON.stringify(oldSteps) !== JSON.stringify(newSteps);
 
   if (!isTitleChanged && !isStepsChanged) {
     return [];
   }
 
   const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
-  const steps = isStepsChanged ? { steps: { old: before.steps, new: after.steps } } : {};
+  const steps = isStepsChanged ? { steps: { old: oldSteps, new: newSteps } } : {};
   const event = {
     occurredAt,
     itemType: 'task' as const,
@@ -49,4 +51,55 @@ export function toTaskEditedEvents(
     changes: { ...title, ...steps },
   };
   return [event];
+}
+
+export function toStatusChangedEvents(
+  before: Task,
+  after: Task,
+  occurredAt: string
+): NewActivityEvent[] {
+  const stepEvents = after.steps.flatMap(step => {
+    const savedStep = before.steps.find(candidate => candidate.id === step.id);
+    return savedStep === undefined ? [] : toStepStatusChangedEvents(savedStep, step, occurredAt);
+  });
+
+  if (before.status === after.status) {
+    return stepEvents;
+  }
+
+  const taskEvent = {
+    occurredAt,
+    itemType: 'task' as const,
+    itemId: after.id,
+    eventType: 'statusChanged' as const,
+    changes: { status: { old: before.status, new: after.status } },
+  };
+  return [...stepEvents, taskEvent];
+}
+
+function toStepStatusChangedEvents(
+  before: Step,
+  after: Step,
+  occurredAt: string
+): NewActivityEvent[] {
+  if (before.status === after.status) {
+    return [];
+  }
+
+  const isTimeSpentChanged = before.timeSpentSeconds !== after.timeSpentSeconds;
+  const timeSpentSeconds = isTimeSpentChanged
+    ? { timeSpentSeconds: { old: before.timeSpentSeconds, new: after.timeSpentSeconds } }
+    : {};
+  const event = {
+    occurredAt,
+    itemType: 'step' as const,
+    itemId: after.id,
+    eventType: 'statusChanged' as const,
+    changes: { status: { old: before.status, new: after.status }, ...timeSpentSeconds },
+  };
+  return [event];
+}
+
+function toStepDefinitions(steps: Step[]) {
+  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
 }

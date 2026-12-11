@@ -23,6 +23,7 @@ import {
   spacing,
 } from '../../theme/theme.domain';
 import type { StepRowProps } from '../task.domain';
+import { StepDoneCheckbox } from './StepDoneCheckbox.component';
 
 const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING = 6;
@@ -36,6 +37,7 @@ export function StepRow({
   onRenameStep,
   onSave,
   onOpenEstimate,
+  onOpenTimeSpent,
   onMoveStep,
   onDeleteStep,
   isSelected,
@@ -49,6 +51,7 @@ export function StepRow({
   const estimate = formatEstimate(step.estimateSeconds);
   const saveOnShortcut = useSaveShortcut(onSave);
   const SelectIcon = isSelected ? SquareCheck : Square;
+  const isDone = step.status === 'done';
 
   return (
     <View role="listitem" style={styles.row}>
@@ -63,6 +66,13 @@ export function StepRow({
             />
           </View>
         </Sortable.Handle>
+        <StepDoneCheckbox
+          name={name}
+          isDone={isDone}
+          canMarkDone={canEdit && step.id !== undefined}
+          height={FIRST_LINE_HEIGHT}
+          onPress={() => onOpenTimeSpent(step.key)}
+        />
         <Text aria-hidden style={styles.number}>
           {position}
         </Text>
@@ -78,7 +88,7 @@ export function StepRow({
             editable={canEdit}
             multiline
             submitBehavior="submit"
-            style={[styles.title, StyleSheet.absoluteFill]}
+            style={[styles.title, isDone && styles.doneTitle, StyleSheet.absoluteFill]}
             onChangeText={title => onRenameStep(step.key, title)}
             onKeyPress={saveOnShortcut}
           />
@@ -182,6 +192,7 @@ const useStyles = themedStyles(colors => ({
     lineHeight: TITLE_LINE_HEIGHT,
   },
   titleSizer: { opacity: 0 },
+  doneTitle: { color: colors.mutedForeground, textDecorationLine: 'line-through' },
   estimateButton: {
     justifyContent: 'center',
     height: FIRST_LINE_HEIGHT,

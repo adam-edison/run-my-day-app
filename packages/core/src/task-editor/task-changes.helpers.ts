@@ -2,27 +2,27 @@ import type { z } from 'zod';
 
 import { type Task, taskChangesSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
-import type { StepDraft } from './task-editor.domain';
+import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges(title: string, steps: StepDraft[]) {
+export function parseTaskChanges({ title, status, steps }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.safeParse({ title, steps: stepRequests });
+  return taskChangesSchema.safeParse({ title, status, steps: stepRequests });
 }
 
-export function toTaskChanges(title: string, steps: StepDraft[]) {
+export function toTaskChanges({ title, status, steps }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.parse({ title, steps: stepRequests });
+  return taskChangesSchema.parse({ title, status, steps: stepRequests });
 }
 
-export function hasTaskChanges(task: Task, title: string, steps: StepDraft[]): boolean {
+export function hasTaskChanges(task: Task, { title, status, steps }: TaskDraft): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
     title: stepTitle,
     estimateSeconds,
   }));
   const draftSteps = toStepRequests(steps);
-  const saved = JSON.stringify({ title: task.title, steps: savedSteps });
-  const draft = JSON.stringify({ title, steps: draftSteps });
+  const saved = JSON.stringify({ title: task.title, status: task.status, steps: savedSteps });
+  const draft = JSON.stringify({ title, status, steps: draftSteps });
 
   return saved !== draft;
 }

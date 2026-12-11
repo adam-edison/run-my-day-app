@@ -1,8 +1,10 @@
 import type {
   CreateTaskRequest,
-  StepRequest,
+  MarkStepDoneRequest,
+  StepUpdate,
   Task,
   TaskIdRequest,
+  TaskStatus,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -13,15 +15,22 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
-  steps: StepRequest[];
+  status: TaskStatus;
+  steps: StepUpdate[];
   userId: string;
+}
+
+export interface TaskUpdate extends TaskIdRequest {
+  title: string;
+  status: TaskStatus;
+  steps: StepUpdate[];
 }
 
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
   findTasks(userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
-  updateTask(request: UpdateTaskRequest, userId: string): Promise<Task>;
+  updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
 
@@ -30,6 +39,7 @@ export interface TaskServiceInterface {
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<Task>;
+  markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 

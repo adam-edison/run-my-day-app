@@ -7,6 +7,7 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
+import { StatusChoice } from './StatusChoice.component';
 import { StepList } from './StepList.component';
 
 export function TaskEditorForm({
@@ -18,6 +19,8 @@ export function TaskEditorForm({
   isSaving,
   onChangeTitle,
   onSave,
+  status,
+  onChangeStatus,
   steps,
   stepsError,
   onAddStep,
@@ -26,6 +29,7 @@ export function TaskEditorForm({
   onMoveStep,
   onDeleteStep,
   onPasteSteps,
+  onMarkStepDone,
 }: TaskEditorFormProps) {
   const saveOnShortcut = useSaveShortcut(onSave);
 
@@ -39,6 +43,7 @@ export function TaskEditorForm({
         editable={canEdit}
         onKeyPress={saveOnShortcut}
       />
+      <StatusChoice status={status} canEdit={canEdit} onChangeStatus={onChangeStatus} />
       <StepList
         steps={steps}
         stepsError={stepsError}
@@ -50,6 +55,7 @@ export function TaskEditorForm({
         onMoveStep={onMoveStep}
         onDeleteStep={onDeleteStep}
         onPasteSteps={onPasteSteps}
+        onMarkStepDone={onMarkStepDone}
       />
       <SubmitButton
         title="Save"

@@ -17,5 +17,9 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
     return <ThemedText aria-live="polite">No tasks yet.</ThemedText>;
   }
 
+  if (view === 'allHidden') {
+    return <ThemedText aria-live="polite">Every task is done or canceled.</ThemedText>;
+  }
+
   return <TaskItems tasks={tasks} />;
 }

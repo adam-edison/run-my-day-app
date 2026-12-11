@@ -1,7 +1,8 @@
 import { assertEvent, assign, setup } from 'xstate';
 
-import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import type { MarkStepDoneRequest, TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
 import {
+  attemptStepDone,
   attemptTaskDelete,
   attemptTaskLoad,
   attemptTaskSave,
@@ -14,8 +15,15 @@ import {
   type TaskEditorEffects,
   type TaskEditorMachineTypes,
   type TaskEditorPieceInput,
+  type UnconfirmedEventType,
   type UnconfirmedTaskChange,
 } from './task-editor.domain';
+
+const unconfirmedChangeByEvent: Record<UnconfirmedEventType, UnconfirmedTaskChange> = {
+  saveUnconfirmed: 'save',
+  markUnconfirmed: 'stepDone',
+  deleteUnconfirmed: 'delete',
+};
 
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
@@ -27,11 +35,13 @@ export function createTaskEditorMachine(
     actors: {
       loadTask: createTaskEditorRequest(taskApi, attemptTaskLoad),
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
+      markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
     guards: { requestInvalid: isSubmittedRequestInvalid, changesUnsaved: hasUnsavedChanges },
     actions: {
       fillTask: input => fillLoadedTask(effects, input),
+      applyStepDone: input => applyStepDone(effects, input),
       clearErrors: assign(toClearedContents),
       recordRequestErrors: assign(toRequestErrorContents),
       recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
@@ -55,12 +65,14 @@ export function createTaskEditorMachine(
       ready: {
         on: {
           titleChanged: { actions: 'clearErrors' },
+          statusChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
           stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
             { guard: 'requestInvalid', actions: 'recordRequestErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
+          stepDoneConfirmed: { target: 'markingStepDone', actions: 'clearErrors' },
           deleteRequested: { target: 'confirmingDelete', actions: 'clearErrors' },
           leaveRequested: [{ guard: 'changesUnsaved', target: 'confirmingLeave' }, 'done'],
         },
@@ -81,6 +93,14 @@ export function createTaskEditorMachine(
           saved: 'done',
           saveRefused: { target: 'ready', actions: 'recordRefusal' },
           saveUnconfirmed: { target: 'ready', actions: 'recordUnconfirmedChange' },
+        },
+      },
+      markingStepDone: {
+        invoke: { src: 'markStepDone', input: readStepDoneRequest },
+        on: {
+          stepMarkedDone: { target: 'ready', actions: 'applyStepDone' },
+          markRefused: { target: 'ready', actions: 'recordRefusal' },
+          markUnconfirmed: { target: 'ready', actions: 'recordUnconfirmedChange' },
         },
       },
       confirmingDelete: {
@@ -104,8 +124,20 @@ function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceIn
   effects.fillTask(event.task);
 }
 
+function applyStepDone(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
+  assertEvent(event, 'stepMarkedDone');
+  effects.applyStepDone(event.task);
+}
+
 function toClearedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
+  assertEvent(event, [
+    'titleChanged',
+    'statusChanged',
+    'stepsChanged',
+    'stepDoneConfirmed',
+    'deleteRequested',
+    'retried',
+  ]);
   return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
@@ -116,13 +148,13 @@ function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
 
 function isSubmittedRequestInvalid({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const changes = parseTaskChanges(event.title, event.steps);
+  const changes = parseTaskChanges(event);
   return !changes.success;
 }
 
 function toRequestErrorContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const changes = parseTaskChanges(event.title, event.steps);
+  const changes = parseTaskChanges(event);
   const errors = toTaskChangeErrors(changes.error?.issues ?? []);
 
   return { ...errors, rejection: null, unconfirmedChange: null };
@@ -130,27 +162,30 @@ function toRequestErrorContents({ event }: TaskEditorPieceInput) {
 
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const changes = toTaskChanges(event.title, event.steps);
+  const changes = toTaskChanges(event);
   const request = { id: context.request.id, ...changes };
 
   return { request, titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
 function toRefusalContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused', 'deleteRefused']);
+  assertEvent(event, ['loadRefused', 'saveRefused', 'markRefused', 'deleteRefused']);
   return { rejection: event.rejection };
 }
 
 function toUnconfirmedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['saveUnconfirmed', 'deleteUnconfirmed']);
-  const unconfirmedChange: UnconfirmedTaskChange =
-    event.type === 'saveUnconfirmed' ? 'save' : 'delete';
-
-  return { unconfirmedChange };
+  assertEvent(event, ['saveUnconfirmed', 'markUnconfirmed', 'deleteUnconfirmed']);
+  return { unconfirmedChange: unconfirmedChangeByEvent[event.type] };
 }
 
 function readRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
   return context.request;
+}
+
+function readStepDoneRequest({ context, event }: TaskEditorPieceInput): MarkStepDoneRequest {
+  assertEvent(event, 'stepDoneConfirmed');
+  const { stepId, timeSpentSeconds } = event;
+  return { id: context.request.id, stepId, timeSpentSeconds };
 }
 
 function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {

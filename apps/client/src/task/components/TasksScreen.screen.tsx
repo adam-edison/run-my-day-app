@@ -1,10 +1,11 @@
-import type { TaskRejection } from '@run-my-day/core/task';
+import type { Task, TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
+import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
 import type { TaskListView } from '../task.domain';
 import { TaskList } from './TaskList.component';
 
@@ -15,9 +16,17 @@ const saveErrors: Record<TaskRejection, string> = {
 };
 
 export function TasksScreen() {
-  const { state, changeTitle, submitTask, refreshTasks } = useTaskScreen();
+  const {
+    state,
+    shownTasks,
+    areDoneAndCanceledShown,
+    changeTitle,
+    submitTask,
+    refreshTasks,
+    showDoneAndCanceled,
+  } = useTaskScreen();
 
-  const taskListView = toTaskListView(state);
+  const taskListView = toTaskListView(state, shownTasks);
 
   return (
     <Card>
@@ -35,18 +44,23 @@ export function TasksScreen() {
         onSubmitTask={submitTask}
         onRefreshTasks={refreshTasks}
       />
-      <TaskList view={taskListView} tasks={state.tasks} onRetry={refreshTasks} />
+      <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
+      <TaskList view={taskListView} tasks={shownTasks} onRetry={refreshTasks} />
     </Card>
   );
 }
 
-function toTaskListView({ phase, tasks }: TaskScreenState): TaskListView {
+function toTaskListView({ phase, tasks }: TaskScreenState, shownTasks: Task[]): TaskListView {
   if (phase === 'loading' || phase === 'loadFailed') {
     return phase;
   }
 
   if (tasks.length === 0) {
     return 'empty';
+  }
+
+  if (shownTasks.length === 0) {
+    return 'allHidden';
   }
 
   return 'tasks';

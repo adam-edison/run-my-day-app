@@ -1,4 +1,8 @@
-import { createTaskScreenMachine, type TaskScreenState } from '@run-my-day/core/task-screen';
+import {
+  createTaskScreenMachine,
+  type TaskScreenState,
+  toShownTasks,
+} from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -7,6 +11,7 @@ import { useAppClients } from '../../app.context';
 
 export function useTaskScreen() {
   const [title, setTitle] = useState('');
+  const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
   const { taskApi } = useAppClients();
   const [machine] = useState(() =>
@@ -28,6 +33,8 @@ export function useTaskScreen() {
 
   return {
     state,
+    shownTasks: toShownTasks(tasks, areDoneAndCanceledShown),
+    areDoneAndCanceledShown,
     changeTitle(value: string): void {
       const current = actor.getSnapshot();
 
@@ -41,6 +48,9 @@ export function useTaskScreen() {
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });
+    },
+    showDoneAndCanceled(isOn: boolean): void {
+      setDoneAndCanceledShown(isOn);
     },
   };
 }

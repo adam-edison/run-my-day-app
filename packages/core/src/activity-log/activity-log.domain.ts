@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { stepStatusSchema, taskStatusSchema } from '../task/task.domain';
+
 const taskTitleValueSchema = z.string().min(1);
 
 const taskStepValueSchema = z.strictObject({
@@ -9,6 +11,8 @@ const taskStepValueSchema = z.strictObject({
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
+
+const timeSpentValueSchema = z.int().positive().nullable();
 
 const eventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
@@ -42,16 +46,38 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
-export const newActivityEventSchema = z.discriminatedUnion('eventType', [
+const taskStatusChangedEventSchema = eventFieldsSchema.extend({
+  eventType: z.literal('statusChanged'),
+  changes: z.strictObject({
+    status: z.strictObject({ old: taskStatusSchema, new: taskStatusSchema }),
+  }),
+});
+
+const stepStatusChangedEventSchema = eventFieldsSchema.extend({
+  itemType: z.literal('step'),
+  eventType: z.literal('statusChanged'),
+  changes: z.strictObject({
+    status: z.strictObject({ old: stepStatusSchema, new: stepStatusSchema }),
+    timeSpentSeconds: z
+      .strictObject({ old: timeSpentValueSchema, new: timeSpentValueSchema })
+      .optional(),
+  }),
+});
+
+export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
   taskEditedEventSchema,
+  taskStatusChangedEventSchema,
+  stepStatusChangedEventSchema,
 ]);
 
-export const activityEventSchema = z.discriminatedUnion('eventType', [
+export const activityEventSchema = z.union([
   taskAddedEventSchema.extend({ id: z.uuid() }),
   taskDeletedEventSchema.extend({ id: z.uuid() }),
   taskEditedEventSchema.extend({ id: z.uuid() }),
+  taskStatusChangedEventSchema.extend({ id: z.uuid() }),
+  stepStatusChangedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const activityLogSchema = z.array(activityEventSchema);

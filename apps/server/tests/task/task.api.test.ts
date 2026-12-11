@@ -15,7 +15,16 @@ describe('task API', () => {
       id: expect.any(String),
       createdAt: expect.any(String),
       title: 'Pay rent',
-      steps: [{ id: expect.any(String), title: 'Pay rent', estimateSeconds: 300 }],
+      status: 'ready',
+      steps: [
+        {
+          id: expect.any(String),
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+      ],
     });
     expect({ status: list.status, tasks: list.body.json }).toEqual({
       status: 200,
@@ -37,9 +46,10 @@ describe('task API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const id = create.body.json.id;
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+    const steps = [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }];
     const update = await client
       .post('/rpc/tasks/update')
-      .send({ json: { id, title: '  Pay December rent  ', steps: create.body.json.steps } });
+      .send({ json: { id, title: '  Pay December rent  ', steps } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
 
     const renamed = { ...create.body.json, title: 'Pay December rent' };
@@ -94,15 +104,30 @@ describe('task API', () => {
       json: {
         id,
         title: 'Clean kitchen',
-        steps: [{ title: 'Floor', estimateSeconds: 300 }, ...steps],
+        steps: [
+          { title: 'Floor', estimateSeconds: 300 },
+          { id: steps[0].id, title: 'Clean kitchen', estimateSeconds: 300 },
+        ],
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([create.status, update.status, get.status]).toEqual([200, 200, 200]);
     expect(get.body.json.steps).toEqual([
-      { id: expect.any(String), title: 'Floor', estimateSeconds: 300 },
-      { id: steps[0].id, title: 'Clean kitchen', estimateSeconds: 300 },
+      {
+        id: expect.any(String),
+        title: 'Floor',
+        estimateSeconds: 300,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
+      {
+        id: steps[0].id,
+        title: 'Clean kitchen',
+        estimateSeconds: 300,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
     ]);
   });
 
