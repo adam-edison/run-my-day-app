@@ -16,9 +16,10 @@ describe('SignInScreen', () => {
 
       await submitSignIn(clients, credentials);
 
-      expect(authentication.signInRequests).toContainEqual(
-        expect.objectContaining({ credentials })
-      );
+      expect(authentication.signInRequests).toContainEqual({
+        credentials,
+        signal: expect.any(AbortSignal),
+      });
     });
 
     it('opens the home screen', async () => {

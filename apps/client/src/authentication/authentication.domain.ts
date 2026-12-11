@@ -6,6 +6,7 @@ import type {
   SignInEffects,
 } from '@run-my-day/core/authentication';
 import type { createAuthClient } from 'better-auth/client';
+import type { RefObject } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -92,4 +93,6 @@ export interface SignInRequest {
   credentials: SignInCredentials;
   authentication: AuthenticationInterface;
   effects: SignInEffects;
+  signal: AbortSignal;
+  sendingLock: RefObject<boolean>;
 }
