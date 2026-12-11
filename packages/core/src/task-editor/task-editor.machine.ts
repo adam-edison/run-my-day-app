@@ -66,6 +66,7 @@ export function createTaskEditorMachine(
         on: {
           titleChanged: { actions: 'clearErrors' },
           statusChanged: { actions: 'clearErrors' },
+          priorityChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
           stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
@@ -133,6 +134,7 @@ function toClearedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, [
     'titleChanged',
     'statusChanged',
+    'priorityChanged',
     'stepsChanged',
     'stepDoneConfirmed',
     'deleteRequested',

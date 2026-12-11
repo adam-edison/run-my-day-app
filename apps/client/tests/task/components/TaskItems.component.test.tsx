@@ -10,6 +10,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         title: 'Pay rent',
         steps: [
@@ -25,6 +26,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         title: 'Call the dentist',
         steps: [
@@ -53,6 +55,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'backlog' as const,
         title: 'Paint the bedroom',
         steps: [
@@ -68,6 +71,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'done' as const,
         title: 'Buy stamps',
         steps: [
@@ -83,6 +87,7 @@ describe('task list rows', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        priority: 'none' as const,
         status: 'canceled' as const,
         title: 'Book car service',
         steps: [
@@ -124,6 +129,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'done' as const,
         title: 'Buy stamps',
         steps: [
@@ -148,6 +154,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         title: 'Clean kitchen',
         steps: [

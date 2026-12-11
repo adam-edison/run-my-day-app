@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, Task, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, Task, TaskPriority, TaskStatus } from '@run-my-day/core/task';
 import {
   addStepDraft,
   applyStepStatuses,
@@ -21,6 +21,7 @@ import { useAppClients } from '../../app.context';
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<TaskStatus>('ready');
+  const [priority, setPriority] = useState<TaskPriority>('none');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [savedTask, setSavedTask] = useState<Task | null>(null);
   const addedStepCount = useRef(0);
@@ -35,6 +36,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
           setSavedTask(task);
           setTitle(task.title);
           setStatus(task.status);
+          setPriority(task.priority);
           setSteps(drafts);
         },
         applyStepDone: (task: Task) => {
@@ -53,6 +55,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     phase,
     title,
     status,
+    priority,
     steps,
     titleError,
     stepsError,
@@ -66,7 +69,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
     }
   }, [phase, onDone]);
 
-  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, { title, status, steps });
+  const hasChanges =
+    savedTask !== null && hasTaskChanges(savedTask, { title, status, priority, steps });
 
   return {
     state,
@@ -88,6 +92,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setStatus(value);
         send({ type: 'statusChanged' });
+      }
+    },
+    changePriority(value: TaskPriority): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setPriority(value);
+        send({ type: 'priorityChanged' });
       }
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {
@@ -161,7 +173,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
       }
     },
     saveTask(): void {
-      send({ type: 'submitted', title, status, steps });
+      send({ type: 'submitted', title, status, priority, steps });
     },
     requestLeave(): void {
       send({ type: 'leaveRequested', hasChanges });

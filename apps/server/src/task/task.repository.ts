@@ -16,6 +16,7 @@ const taskColumns = {
   id: task.id,
   title: task.title,
   status: task.status,
+  priority: task.priority,
   createdAt: task.createdAt,
 };
 
@@ -36,10 +37,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, status, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, status, userId })
+      .values({ title, status, priority, userId })
       .returning(taskColumns);
 
     if (row === undefined) {
@@ -76,11 +77,14 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
-  async updateTask({ id, title, status, steps }: TaskUpdate, userId: string): Promise<Task> {
+  async updateTask(
+    { id, title, status, priority, steps }: TaskUpdate,
+    userId: string
+  ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status })
+      .set({ title, status, priority })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -149,10 +153,16 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    { id, title, status, createdAt }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    {
+      id,
+      title,
+      status,
+      priority,
+      createdAt,
+    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
-    return { id, title, status, createdAt: createdAt.toISOString(), steps };
+    return { id, title, status, priority, createdAt: createdAt.toISOString(), steps };
   }
 }
 

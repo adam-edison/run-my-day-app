@@ -10,6 +10,7 @@ describe('task status choice', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       title: 'Paint the bedroom',
       steps: [
@@ -49,6 +50,7 @@ describe('task status choice', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'done' as const,
       title: 'Buy stamps',
       steps: [

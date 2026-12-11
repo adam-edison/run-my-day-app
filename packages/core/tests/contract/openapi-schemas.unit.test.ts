@@ -23,7 +23,7 @@ describe('OpenAPI schemas', () => {
 
       expect(document.paths?.['/tasks/{id}']).toMatchObject({
         get: { summary: 'Get a task' },
-        patch: { summary: "Save a task's title, status, and steps" },
+        patch: { summary: "Save a task's title, status, priority, and steps" },
         delete: { summary: 'Delete a task' },
       });
     });

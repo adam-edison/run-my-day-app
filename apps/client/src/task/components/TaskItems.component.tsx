@@ -6,7 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
-import { TASK_STATUS_LABELS } from '../task.messages';
+import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from '../task.messages';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
   const styles = useStyles();
@@ -24,6 +24,9 @@ export function TaskItems({ tasks }: TaskItemsProps) {
           </Link>
           <ThemedText variant="muted" style={styles.caption}>
             {TASK_STATUS_LABELS[task.status]}
+          </ThemedText>
+          <ThemedText variant="muted" style={styles.caption}>
+            {TASK_PRIORITY_LABELS[task.priority]}
           </ThemedText>
           <ThemedText variant="muted" style={styles.caption}>
             {toTaskEstimateText(task.steps)}

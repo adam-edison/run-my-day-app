@@ -144,6 +144,7 @@ describe('task screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       title: 'Pay rent',
       steps: [

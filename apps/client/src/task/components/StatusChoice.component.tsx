@@ -1,48 +1,28 @@
-import { taskStatusSchema } from '@run-my-day/core/task';
-import { Pressable, Text, View } from 'react-native';
+import { type TaskStatus, taskStatusSchema } from '@run-my-day/core/task';
+import { StyleSheet, View } from 'react-native';
 
+import { ChoiceGroup } from '../../form/components/ChoiceGroup.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { StatusChoiceProps } from '../task.domain';
 import { TASK_STATUS_LABELS } from '../task.messages';
 
-export function StatusChoice({ status, canEdit, onChangeStatus }: StatusChoiceProps) {
-  const styles = useStyles();
+const statusOptions = taskStatusSchema.options.map(value => ({
+  value,
+  label: TASK_STATUS_LABELS[value],
+  isDisabled: value === 'done',
+}));
 
+export function StatusChoice({ status, canEdit, onChangeStatus }: StatusChoiceProps) {
   return (
     <View style={styles.section}>
-      <ThemedText variant="label">Status</ThemedText>
-      <View role="radiogroup" aria-label="Status" style={styles.options}>
-        {taskStatusSchema.options.map(option => {
-          const isChosen = option === status;
-          const isDisabled = !canEdit || option === 'done';
-
-          return (
-            <Pressable
-              key={option}
-              role="radio"
-              aria-label={TASK_STATUS_LABELS[option]}
-              aria-checked={isChosen}
-              disabled={isDisabled}
-              style={[
-                styles.option,
-                isChosen && styles.chosenOption,
-                isDisabled && !isChosen && styles.disabledOption,
-              ]}
-              onPress={() => {
-                if (option !== 'done') {
-                  onChangeStatus(option);
-                }
-              }}
-            >
-              <Text style={[styles.optionText, isChosen && styles.chosenText]}>
-                {TASK_STATUS_LABELS[option]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ChoiceGroup
+        label="Status"
+        options={statusOptions}
+        chosen={status}
+        canEdit={canEdit}
+        onChoose={option => chooseStatus(option, onChangeStatus)}
+      />
       {status !== 'done' && (
         <ThemedText variant="muted">A task becomes Done when all its steps are done.</ThemedText>
       )}
@@ -50,20 +30,12 @@ export function StatusChoice({ status, canEdit, onChangeStatus }: StatusChoicePr
   );
 }
 
-const useStyles = themedStyles(colors => ({
+function chooseStatus(option: TaskStatus, onChangeStatus: StatusChoiceProps['onChangeStatus']) {
+  if (option !== 'done') {
+    onChangeStatus(option);
+  }
+}
+
+const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  option: {
-    justifyContent: 'center',
-    height: 36,
-    paddingHorizontal: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-  },
-  chosenOption: { borderColor: colors.primary, backgroundColor: colors.primary },
-  disabledOption: { opacity: 0.5 },
-  optionText: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
-  chosenText: { color: colors.primaryForeground },
-}));
+});

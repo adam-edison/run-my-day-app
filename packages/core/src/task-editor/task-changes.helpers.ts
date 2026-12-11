@@ -4,25 +4,30 @@ import { type Task, taskChangesSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, steps }: TaskDraft) {
+export function parseTaskChanges({ title, status, priority, steps }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.safeParse({ title, status, steps: stepRequests });
+  return taskChangesSchema.safeParse({ title, status, priority, steps: stepRequests });
 }
 
-export function toTaskChanges({ title, status, steps }: TaskDraft) {
+export function toTaskChanges({ title, status, priority, steps }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.parse({ title, status, steps: stepRequests });
+  return taskChangesSchema.parse({ title, status, priority, steps: stepRequests });
 }
 
-export function hasTaskChanges(task: Task, { title, status, steps }: TaskDraft): boolean {
+export function hasTaskChanges(task: Task, { title, status, priority, steps }: TaskDraft): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
     title: stepTitle,
     estimateSeconds,
   }));
   const draftSteps = toStepRequests(steps);
-  const saved = JSON.stringify({ title: task.title, status: task.status, steps: savedSteps });
-  const draft = JSON.stringify({ title, status, steps: draftSteps });
+  const saved = JSON.stringify({
+    title: task.title,
+    status: task.status,
+    priority: task.priority,
+    steps: savedSteps,
+  });
+  const draft = JSON.stringify({ title, status, priority, steps: draftSteps });
 
   return saved !== draft;
 }

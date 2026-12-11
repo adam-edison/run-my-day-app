@@ -32,6 +32,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     retryLoad,
     changeTitle,
     changeStatus,
+    changePriority,
     markStepDone,
     addStep,
     renameStep,
@@ -47,8 +48,17 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     cancelDelete,
     confirmDelete,
   } = useTaskEditor(id, onDone);
-  const { phase, title, status, steps, titleError, stepsError, rejection, unconfirmedChange } =
-    state;
+  const {
+    phase,
+    title,
+    status,
+    priority,
+    steps,
+    titleError,
+    stepsError,
+    rejection,
+    unconfirmedChange,
+  } = state;
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
@@ -89,6 +99,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onSave={saveTask}
         status={status}
         onChangeStatus={changeStatus}
+        priority={priority}
+        onChangePriority={changePriority}
         steps={steps}
         stepsError={stepsError}
         onAddStep={addStep}

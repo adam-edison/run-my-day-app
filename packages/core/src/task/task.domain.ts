@@ -23,6 +23,8 @@ export const taskStatusSchema = z.enum([
   'canceled',
 ]);
 
+export const taskPrioritySchema = z.enum(['none', 'low', 'medium', 'high', 'urgent']);
+
 export const stepStatusSchema = z.enum([
   'ready',
   'current',
@@ -49,6 +51,7 @@ export const stepRequestSchema = z.strictObject({
 export const taskChangesSchema = z.strictObject({
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
+  priority: taskPrioritySchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
 });
 
@@ -72,6 +75,7 @@ export const taskSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
   status: taskStatusSchema,
+  priority: taskPrioritySchema,
   steps: z.array(stepSchema).min(1),
 });
 
@@ -84,6 +88,8 @@ export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+export type TaskPriority = z.infer<typeof taskPrioritySchema>;
 
 export type ChosenTaskStatus = Exclude<TaskStatus, 'done'>;
 

@@ -53,7 +53,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
         timeSpentSeconds: null,
       },
     ];
-    const task = { id: randomUUID(), title, status: 'ready' as const, createdAt, steps };
+    const task = {
+      id: randomUUID(),
+      title,
+      status: 'ready' as const,
+      priority: 'none' as const,
+      createdAt,
+      steps,
+    };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -75,6 +82,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     task.title = request.title;
     task.status = request.status ?? task.status;
+    task.priority = request.priority ?? task.priority;
     const steps = keepStepProgress(task.steps, request.steps);
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     return { type: 'saved' };

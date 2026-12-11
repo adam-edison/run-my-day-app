@@ -42,4 +42,11 @@ export class MigratedTaskRepository {
     );
     return result.rows;
   }
+
+  async findPriority(taskId: string): Promise<string | undefined> {
+    const result = await this.database.execute<{ priority: string }>(
+      sql`select "priority" from "task" where "id" = ${taskId}`
+    );
+    return result.rows[0]?.priority;
+  }
 }

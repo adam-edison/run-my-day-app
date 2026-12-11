@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, Task, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, Task, TaskPriority, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -7,7 +7,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<Task, 'id' | 'title' | 'status' | 'steps'>;
+type TaskSummary = Pick<Task, 'id' | 'title' | 'status' | 'priority' | 'steps'>;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
 
@@ -35,7 +35,7 @@ export interface TaskEditorScreenProps {
   onDone: () => void;
 }
 
-export interface TaskEditorFormProps extends StepListProps, StatusChoiceProps {
+export interface TaskEditorFormProps extends StepListProps, StatusChoiceProps, PriorityChoiceProps {
   title: string;
   hasChanges: boolean;
   titleError: string | null;
@@ -127,6 +127,12 @@ export interface StatusChoiceProps {
   status: TaskStatus;
   canEdit: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
+}
+
+export interface PriorityChoiceProps {
+  priority: TaskPriority;
+  canEdit: boolean;
+  onChangePriority: (priority: TaskPriority) => void;
 }
 
 export interface AddTaskFormProps {

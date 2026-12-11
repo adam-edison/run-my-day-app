@@ -3,6 +3,7 @@ import type {
   StepStatus,
   Task,
   TaskIdRequest,
+  TaskPriority,
   TaskRejection,
   TaskStatus,
   UpdateTaskRequest,
@@ -19,6 +20,7 @@ export interface StepDraft {
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepDraft[];
 }
 
@@ -89,6 +91,7 @@ export interface TaskEditorState extends TaskEditorContents {
   phase: TaskEditorPhase;
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepDraft[];
 }
 
@@ -100,6 +103,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
   | { type: 'statusChanged' }
+  | { type: 'priorityChanged' }
   | { type: 'stepsChanged' }
   | { type: 'stepDeleteRefused' }
   | ({ type: 'submitted' } & TaskDraft)

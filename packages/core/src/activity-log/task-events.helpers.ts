@@ -35,20 +35,24 @@ export function toTaskEditedEvents(
   const oldSteps = toStepDefinitions(before.steps);
   const newSteps = toStepDefinitions(after.steps);
   const isTitleChanged = before.title !== after.title;
+  const isPriorityChanged = before.priority !== after.priority;
   const isStepsChanged = JSON.stringify(oldSteps) !== JSON.stringify(newSteps);
 
-  if (!isTitleChanged && !isStepsChanged) {
+  if (!isTitleChanged && !isPriorityChanged && !isStepsChanged) {
     return [];
   }
 
   const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
+  const priority = isPriorityChanged
+    ? { priority: { old: before.priority, new: after.priority } }
+    : {};
   const steps = isStepsChanged ? { steps: { old: oldSteps, new: newSteps } } : {};
   const event = {
     occurredAt,
     itemType: 'task' as const,
     itemId: after.id,
     eventType: 'edited' as const,
-    changes: { ...title, ...steps },
+    changes: { ...title, ...priority, ...steps },
   };
   return [event];
 }
