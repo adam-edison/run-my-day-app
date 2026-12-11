@@ -35,6 +35,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     changeStepEstimate,
     moveStep,
     deleteStep,
+    pasteSteps,
     saveTask,
     requestLeave,
     cancelLeave,
@@ -88,6 +89,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangeStepEstimate={changeStepEstimate}
         onMoveStep={moveStep}
         onDeleteStep={deleteStep}
+        onPasteSteps={pasteSteps}
       />
       <Button
         title="Delete task"

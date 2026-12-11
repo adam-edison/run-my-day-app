@@ -13,6 +13,12 @@ export interface DurationParts {
   seconds: number;
 }
 
+export interface StepPasteInput {
+  afterKey: string;
+  copiedSteps: StepDraft[];
+  toKey: (index: number) => string;
+}
+
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
 export type TaskEditorRejection = TaskRejection | 'notFound';

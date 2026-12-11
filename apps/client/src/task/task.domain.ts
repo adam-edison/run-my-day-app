@@ -46,6 +46,7 @@ interface StepActions {
   onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onDeleteStep: (key: string) => void;
+  onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
 }
 
 export interface StepListProps extends StepActions {
@@ -55,9 +56,15 @@ export interface StepListProps extends StepActions {
   canEdit: boolean;
 }
 
-export interface StepRowProps extends Omit<StepActions, 'onAddStep' | 'onChangeStepEstimate'> {
+export interface StepRowProps extends Omit<
+  StepActions,
+  'onAddStep' | 'onChangeStepEstimate' | 'onPasteSteps'
+> {
   onSave: () => void;
   onOpenEstimate: (key: string) => void;
+  onToggleSelected: (key: string) => void;
+  onPasteAfter: ((key: string) => void) | null;
+  isSelected: boolean;
   step: StepDraft;
   index: number;
   stepCount: number;

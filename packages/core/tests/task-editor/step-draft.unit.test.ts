@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   addStepDraft,
   changeStepEstimateDraft,
+  copyStepDrafts,
   deleteStepDraft,
   moveStepDraft,
+  pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,
 } from '../../src/task-editor/step-draft.helpers';
@@ -97,5 +99,74 @@ describe('step drafts in the task editor', () => {
     const steps = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
 
     expect(deleteStepDraft(steps, 'dishes')).toEqual({ type: 'refused' });
+  });
+
+  it('copies the selected steps in list order, whatever order they were selected in', () => {
+    const steps = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600 },
+    ];
+
+    const copied = copyStepDrafts(steps, ['floor', 'dishes']);
+
+    expect(copied.map(step => step.title)).toEqual(['Dishes', 'Floor']);
+  });
+
+  it('pastes copied steps after the chosen step, in their copied order, as new steps', () => {
+    const steps = [
+      {
+        key: 'dishes',
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ];
+    const copied = [
+      {
+        key: 'dishes',
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ];
+
+    const pasted = pasteStepDrafts(steps, {
+      afterKey: 'counters',
+      copiedSteps: copied,
+      toKey: index => `pasted-${index}`,
+    });
+
+    expect(pasted).toEqual([
+      {
+        key: 'dishes',
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300 },
+      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'pasted-1', title: 'Floor', estimateSeconds: 900 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ]);
+  });
+
+  it('pastes after the last step at the end of the list', () => {
+    const steps = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ];
+    const copied = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
+
+    const pasted = pasteStepDrafts(steps, {
+      afterKey: 'floor',
+      copiedSteps: copied,
+      toKey: index => `pasted-${index}`,
+    });
+
+    expect(pasted.map(step => step.title)).toEqual(['Dishes', 'Floor', 'Dishes']);
   });
 });

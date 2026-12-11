@@ -8,6 +8,7 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
@@ -22,10 +23,13 @@ export function StepList({
   onChangeStepEstimate,
   onMoveStep,
   onDeleteStep,
+  onPasteSteps,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const { selectedKeys, selectedSteps, copiedSteps, toggleSelected, copySelected } =
+    useStepSelection(steps);
   const estimate = toTaskEstimateText(steps);
-  const stepCount = steps.length === 1 ? '1 step' : `${steps.length} steps`;
+  const stepCount = toStepCount(steps.length);
 
   return (
     <View style={styles.section}>
@@ -53,12 +57,28 @@ export function StepList({
               onOpenEstimate={setEstimateStepKey}
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}
+              isSelected={selectedKeys.includes(item.key)}
+              onToggleSelected={toggleSelected}
+              onPasteAfter={copiedSteps.length === 0 ? null : key => onPasteSteps(key, copiedSteps)}
             />
           )}
           onDragEnd={({ key, toIndex }) => onMoveStep(key, toIndex)}
         />
       </View>
       <FormErrorMessage message={stepsError} />
+      {selectedSteps.length > 0 && (
+        <Button
+          title={`Copy ${toStepCount(selectedSteps.length)}`}
+          variant="secondary"
+          disabled={!canEdit}
+          onPress={copySelected}
+        />
+      )}
+      {copiedSteps.length > 0 && (
+        <ThemedText variant="muted" aria-live="polite">
+          {`${toStepCount(copiedSteps.length)} copied`}
+        </ThemedText>
+      )}
       <Button title="Add step" disabled={!canEdit} onPress={onAddStep} />
       {estimateStepKey !== null && (
         <StepEstimateDialog
@@ -71,6 +91,10 @@ export function StepList({
       )}
     </View>
   );
+}
+
+function toStepCount(count: number): string {
+  return count === 1 ? '1 step' : `${count} steps`;
 }
 
 const styles = StyleSheet.create({

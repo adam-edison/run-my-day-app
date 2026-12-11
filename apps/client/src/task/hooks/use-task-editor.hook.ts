@@ -6,6 +6,7 @@ import {
   deleteStepDraft,
   hasTaskChanges,
   moveStepDraft,
+  pasteStepDrafts,
   renameStepDraft,
   type StepDraft,
   type TaskEditorState,
@@ -106,6 +107,21 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         const moved = moveStepDraft(steps, key, toIndex);
         setSteps(moved);
+        send({ type: 'stepsChanged' });
+      }
+    },
+    pasteSteps(afterKey: string, copiedSteps: StepDraft[]): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        const firstKeyNumber = addedStepCount.current + 1;
+        addedStepCount.current += copiedSteps.length;
+        const pasted = pasteStepDrafts(steps, {
+          afterKey,
+          copiedSteps,
+          toKey: index => `new-${firstKeyNumber + index}`,
+        });
+        setSteps(pasted);
         send({ type: 'stepsChanged' });
       }
     },

@@ -21,8 +21,10 @@ export {
 export {
   addStepDraft,
   changeStepEstimateDraft,
+  copyStepDrafts,
   deleteStepDraft,
   moveStepDraft,
+  pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';

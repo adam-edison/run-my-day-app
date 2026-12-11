@@ -1,7 +1,10 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
+import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -35,6 +38,9 @@ export function StepRow({
   onOpenEstimate,
   onMoveStep,
   onDeleteStep,
+  isSelected,
+  onToggleSelected,
+  onPasteAfter,
 }: StepRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -42,6 +48,7 @@ export function StepRow({
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
   const saveOnShortcut = useSaveShortcut(onSave);
+  const SelectIcon = isSelected ? SquareCheck : Square;
 
   return (
     <View role="listitem" style={styles.row}>
@@ -89,6 +96,30 @@ export function StepRow({
         </Pressable>
       </View>
       <View style={styles.actions}>
+        <Pressable
+          role="checkbox"
+          aria-label={`Select ${name}`}
+          aria-checked={isSelected}
+          disabled={!canEdit}
+          style={styles.select}
+          onPress={() => onToggleSelected(step.key)}
+        >
+          <SelectIcon
+            size={18}
+            color={isSelected ? colors.foreground : colors.mutedForeground}
+            strokeWidth={iconStrokeWidth}
+            aria-hidden
+          />
+        </Pressable>
+        <View style={styles.spacer} />
+        {onPasteAfter !== null && (
+          <IconButton
+            label={`Paste after ${name}`}
+            icon={ClipboardPaste}
+            disabled={!canEdit}
+            onPress={() => onPasteAfter(step.key)}
+          />
+        )}
         <IconButton
           label={`Move ${name} up`}
           icon={ChevronUp}
@@ -124,7 +155,9 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  select: { alignItems: 'center', justifyContent: 'center', width: 32, height: 32 },
+  spacer: { flex: 1 },
   handle: {
     alignItems: 'center',
     justifyContent: 'center',

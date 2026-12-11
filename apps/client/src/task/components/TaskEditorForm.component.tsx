@@ -25,6 +25,7 @@ export function TaskEditorForm({
   onChangeStepEstimate,
   onMoveStep,
   onDeleteStep,
+  onPasteSteps,
 }: TaskEditorFormProps) {
   const saveOnShortcut = useSaveShortcut(onSave);
 
@@ -48,6 +49,7 @@ export function TaskEditorForm({
         onChangeStepEstimate={onChangeStepEstimate}
         onMoveStep={onMoveStep}
         onDeleteStep={onDeleteStep}
+        onPasteSteps={onPasteSteps}
       />
       <SubmitButton
         title="Save"
