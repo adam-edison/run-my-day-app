@@ -99,6 +99,7 @@ export const fontFamily = {
 
 export const fontSize = {
   sectionTitle: 22,
+  caption: 13,
   body: 15,
   label: 14,
   button: 16,
@@ -111,6 +112,7 @@ export const radius = {
 };
 
 export const spacing = {
+  xs: 4,
   sm: 8,
   md: 12,
   lg: 16,

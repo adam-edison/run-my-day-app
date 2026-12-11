@@ -11,10 +11,10 @@ describe('task estimate', () => {
     const steps = [
       { title: 'Dishes', estimateSeconds: 600 },
       { title: 'Counters', estimateSeconds: 300 },
-      { title: 'Floor', estimateSeconds: 900 },
+      { title: 'Floor', estimateSeconds: 600 },
     ];
 
-    expect(toTaskEstimateSeconds(steps)).toBe(1800);
+    expect(toTaskEstimateSeconds(steps)).toBe(1500);
   });
 
   it('is the estimate of the only step of a new task', () => {
@@ -29,10 +29,10 @@ describe('estimate text', () => {
     const steps = [
       { title: 'Dishes', estimateSeconds: 600 },
       { title: 'Counters', estimateSeconds: 300 },
-      { title: 'Floor', estimateSeconds: 900 },
+      { title: 'Floor', estimateSeconds: 600 },
     ];
 
-    expect(toTaskEstimateText(steps)).toBe('30 min');
+    expect(toTaskEstimateText(steps)).toBe('25 min');
   });
 
   it('shows whole minutes in minutes', () => {

@@ -25,7 +25,7 @@ describe('step list in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Add step' }));
     await user.type(screen.getByLabelText('Step 3'), 'Floor');
 
-    expect(screen.getByText('3 steps · Estimate 20 min')).toBeOnTheScreen();
+    expect(screen.getByText('3 steps · 20 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
@@ -50,7 +50,7 @@ describe('step list in the task editor', () => {
       steps: [
         { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
         { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Counters', estimateSeconds: 300 },
-        { id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071', title: 'Floor', estimateSeconds: 900 },
+        { id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071', title: 'Floor', estimateSeconds: 600 },
       ],
     };
     const taskApi = new TaskApiFake([task]);
@@ -95,7 +95,7 @@ describe('step list in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Delete Counters' }));
 
     expect(screen.queryByDisplayValue('Counters')).toBeNull();
-    expect(screen.getByText('1 step · Estimate 10 min')).toBeOnTheScreen();
+    expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Delete Dishes' }));
 
@@ -120,7 +120,7 @@ describe('step list in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Add step' }));
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a title for step 2.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Step 2: Enter a title.');
     expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('');
     expect(taskApi.savedRequests).toEqual([]);
   });

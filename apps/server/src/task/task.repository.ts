@@ -8,7 +8,7 @@ import type {
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
-import type { NewTask, TaskRepositoryInput, TaskRepositoryInterface, TaskRow } from './task.domain';
+import type { NewTask, TaskRepositoryInput, TaskRepositoryInterface } from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
 import { task } from './task.schema';
@@ -18,6 +18,7 @@ const taskColumns = { id: task.id, title: task.title, createdAt: task.createdAt 
 const stepColumns = {
   id: step.id,
   taskId: step.taskId,
+  position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,
 };
@@ -52,7 +53,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       .where(ownedByUser)
       .orderBy(task.createdAt, task.id);
     const taskIds = rows.map(row => row.id);
-    const stepsByTask = await this.findStepsByTask(taskIds);
+    const stepsByTask = await this.findStepsByTask(taskIds, userId);
 
     return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
   }
@@ -65,7 +66,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new TaskNotFoundError();
     }
 
-    const stepsByTask = await this.findStepsByTask([row.id]);
+    const stepsByTask = await this.findStepsByTask([row.id], userId);
     return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
@@ -81,7 +82,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new TaskNotFoundError();
     }
 
-    const belongsToTask = eq(step.taskId, id);
+    const belongsToTask = ownedSteps([id], userId);
     await this.transaction.delete(step).where(belongsToTask);
     const savedSteps = await this.insertSteps(id, steps, userId);
     return this.toTask(row, savedSteps);
@@ -104,40 +105,45 @@ export class TaskRepository implements TaskRepositoryInterface {
       userId,
     }));
 
-    const savedRows = await this.transaction.insert(step).values(rows).returning({
-      id: step.id,
-      position: step.position,
-      title: step.title,
-      estimateSeconds: step.estimateSeconds,
-    });
-    const orderedRows = [...savedRows].sort((first, second) => first.position - second.position);
-
-    return orderedRows.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+    const savedRows = await this.transaction.insert(step).values(rows).returning(stepColumns);
+    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
+    return orderedRows.map(this.toStep);
   }
 
-  private async findStepsByTask(taskIds: string[]): Promise<Map<string, Step[]>> {
+  private async findStepsByTask(taskIds: string[], userId: string): Promise<Map<string, Step[]>> {
     const stepsByTask = new Map<string, Step[]>();
 
     if (taskIds.length === 0) {
       return stepsByTask;
     }
 
-    const belongsToTasks = inArray(step.taskId, taskIds);
+    const belongsToTasks = ownedSteps(taskIds, userId);
     const rows = await this.transaction
       .select(stepColumns)
       .from(step)
       .where(belongsToTasks)
       .orderBy(step.position);
 
-    for (const { taskId, ...savedStep } of rows) {
-      const steps = stepsByTask.get(taskId) ?? [];
-      stepsByTask.set(taskId, [...steps, savedStep]);
+    for (const row of rows) {
+      const steps = stepsByTask.get(row.taskId) ?? [];
+      stepsByTask.set(row.taskId, [...steps, this.toStep(row)]);
     }
 
     return stepsByTask;
   }
 
-  private toTask({ id, title, createdAt }: TaskRow, steps: Step[]): Task {
+  private toStep({
+    id,
+    title,
+    estimateSeconds,
+  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+    return { id, title, estimateSeconds };
+  }
+
+  private toTask(
+    { id, title, createdAt }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    steps: Step[]
+  ): Task {
     return { id, title, createdAt: createdAt.toISOString(), steps };
   }
 }
@@ -146,4 +152,10 @@ function ownedTask(id: string, userId: string) {
   const matchesId = eq(task.id, id);
   const ownedByUser = eq(task.userId, userId);
   return and(matchesId, ownedByUser);
+}
+
+function ownedSteps(taskIds: string[], userId: string) {
+  const belongsToTasks = inArray(step.taskId, taskIds);
+  const ownedByUser = eq(step.userId, userId);
+  return and(belongsToTasks, ownedByUser);
 }

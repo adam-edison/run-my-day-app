@@ -24,9 +24,19 @@ const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
-  const editor = useTaskEditor(id, onDone);
-  const { state, isLastStepKept, retryLoad, changeTitle, saveTask } = editor;
-  const { requestDelete, cancelDelete, confirmDelete } = editor;
+  const {
+    state,
+    retryLoad,
+    changeTitle,
+    addStep,
+    renameStep,
+    moveStep,
+    deleteStep,
+    saveTask,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useTaskEditor(id, onDone);
   const { phase, title, steps, titleError, stepsError, rejection, unconfirmedChange } = state;
 
   if (phase === 'loading') {
@@ -52,7 +62,6 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const showConfirmation = phase === 'confirmingDelete' || isDeleting;
   const canEdit = !isSaving && !showConfirmation;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
-  const stepMessage = isLastStepKept ? 'A task needs at least one step.' : stepsError;
 
   return (
     <Card role="form" aria-label="Edit task">
@@ -65,11 +74,11 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangeTitle={changeTitle}
         onSave={saveTask}
         steps={steps}
-        stepsError={stepMessage}
-        onAddStep={editor.addStep}
-        onRenameStep={editor.renameStep}
-        onMoveStep={editor.moveStep}
-        onDeleteStep={editor.deleteStep}
+        stepsError={stepsError}
+        onAddStep={addStep}
+        onRenameStep={renameStep}
+        onMoveStep={moveStep}
+        onDeleteStep={deleteStep}
       />
       {showConfirmation ? (
         <DeleteTaskConfirmation

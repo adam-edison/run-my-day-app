@@ -9,6 +9,7 @@ import {
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+import { TestStepRepository } from '../_repositories/test-step.repository';
 import { TaskRepository } from '../../src/task/task.repository';
 
 describe('tasks with PostgreSQL', () => {
@@ -121,6 +122,26 @@ describe('tasks with PostgreSQL', () => {
     ]);
     expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
     expect(list.body).toEqual([]);
+  });
+
+  it('rejects a step insert for another user', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const task = await database.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).createTask({
+          userId,
+          title: 'Pay rent',
+          steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
+        }),
+    });
+    const steps = new TestStepRepository({ databaseClient: database });
+
+    await expect(
+      steps.createStepAsUser({ queryUserId: userId, rowOwnerId: otherUserId, taskId: task.id })
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
   it('rejects an empty stored title', async () => {

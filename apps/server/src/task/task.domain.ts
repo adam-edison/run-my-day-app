@@ -15,12 +15,6 @@ export interface NewTask extends CreateTaskRequest {
   userId: string;
 }
 
-export interface TaskRow {
-  id: string;
-  title: string;
-  createdAt: Date;
-}
-
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
   findTasks(userId: string): Promise<Task[]>;

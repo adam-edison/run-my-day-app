@@ -28,12 +28,12 @@ describe('step drafts in the task editor', () => {
   it('renames only the chosen step', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600 },
     ];
 
     expect(renameStepDraft(steps, 'floor', 'Mop floor')).toEqual([
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
-      { key: 'floor', title: 'Mop floor', estimateSeconds: 900 },
+      { key: 'floor', title: 'Mop floor', estimateSeconds: 600 },
     ]);
   });
 
@@ -41,7 +41,7 @@ describe('step drafts in the task editor', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'counters', title: 'Counters', estimateSeconds: 300 },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600 },
     ];
 
     const moved = moveStepDraft(steps, 'floor', 0);
@@ -52,7 +52,7 @@ describe('step drafts in the task editor', () => {
   it('keeps the order when a step moves past the end of the list', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600 },
     ];
 
     const moved = moveStepDraft(steps, 'floor', 2);

@@ -15,7 +15,7 @@ describe('OpenAPI schemas', () => {
       expect(problems).toEqual([]);
     });
 
-    it('documents reading, renaming, and deleting a task by ID', async () => {
+    it('documents reading, saving, and deleting a task by ID', async () => {
       const generator = new OpenAPIGenerator({
         schemaConverters: [new ZodToJsonSchemaConverter()],
       });
@@ -23,7 +23,7 @@ describe('OpenAPI schemas', () => {
 
       expect(document.paths?.['/tasks/{id}']).toMatchObject({
         get: { summary: 'Get a task' },
-        patch: { summary: 'Rename a task' },
+        patch: { summary: "Save a task's title and steps" },
         delete: { summary: 'Delete a task' },
       });
     });

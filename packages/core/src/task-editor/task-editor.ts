@@ -6,7 +6,6 @@ export type {
   StepDraft,
   TaskEditorApiInterface,
   TaskEditorRefusal,
-  TaskEditorEvent,
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,

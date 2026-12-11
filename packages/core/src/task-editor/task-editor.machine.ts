@@ -1,8 +1,7 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { type TaskIdRequest, type UpdateTaskRequest, taskChangesSchema } from '../task/task.domain';
-import { toStepRequests } from './step-draft.helpers';
-import { parseTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
+import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { parseTaskChanges, toTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
 import {
   type AttemptTaskEditorRequest,
   type DeleteTaskResult,
@@ -34,6 +33,7 @@ export function createTaskEditorMachine(
       fillTask: input => fillLoadedTask(effects, input),
       clearErrors: assign(toClearedContents),
       recordRequestErrors: assign(toRequestErrorContents),
+      recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
       recordRequest: assign(toRequestContents),
       recordRefusal: assign(toRefusalContents),
       recordUnconfirmedChange: assign(toUnconfirmedContents),
@@ -55,6 +55,7 @@ export function createTaskEditorMachine(
         on: {
           titleChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
+          stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
             { guard: 'requestInvalid', actions: 'recordRequestErrors' },
             { target: 'saving', actions: 'recordRequest' },
@@ -112,8 +113,7 @@ function toRequestErrorContents({ event }: TaskEditorPieceInput) {
 
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const stepRequests = toStepRequests(event.steps);
-  const changes = taskChangesSchema.parse({ title: event.title, steps: stepRequests });
+  const changes = toTaskChanges(event.title, event.steps);
   const request = { id: context.request.id, ...changes };
 
   return { request, titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };

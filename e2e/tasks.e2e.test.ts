@@ -98,14 +98,7 @@ test.describe('task list', () => {
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
 
     const firstStep = page.getByRole('textbox', { name: 'Step 1', exact: true });
-    const handle = page.getByLabel('Move Floor', { exact: true });
-    await handle.hover();
-    await page.mouse.down();
-    await page.waitForTimeout(300);
-    const handleBox = await handle.boundingBox();
-    const firstStepBox = await firstStep.boundingBox();
-    await page.mouse.move(handleBox!.x, firstStepBox!.y, { steps: 20 });
-    await page.mouse.up();
+    await page.getByLabel('Move Floor', { exact: true }).dragTo(firstStep, { steps: 20 });
 
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
 
@@ -125,6 +118,6 @@ test.describe('task list', () => {
     await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue(
       'Counters'
     );
-    await expect(page.getByText('3 steps · Estimate 15 min')).toBeVisible();
+    await expect(page.getByText('3 steps · 15 min')).toBeVisible();
   });
 });

@@ -62,7 +62,7 @@ describe('task screen', () => {
         steps: [
           { id: 's1', title: 'Dishes', estimateSeconds: 600 },
           { id: 's2', title: 'Counters', estimateSeconds: 300 },
-          { id: 's3', title: 'Floor', estimateSeconds: 900 },
+          { id: 's3', title: 'Floor', estimateSeconds: 600 },
         ],
       },
     ]);
@@ -70,7 +70,7 @@ describe('task screen', () => {
 
     await openTasks(clients);
 
-    expect(await screen.findByText('30 min')).toBeOnTheScreen();
+    expect(await screen.findByText('25 min')).toBeOnTheScreen();
   });
 
   it('shows a message next to the title when it contains only spaces', async () => {

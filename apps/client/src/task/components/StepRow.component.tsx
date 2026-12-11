@@ -1,4 +1,4 @@
-import { formatEstimate } from '@run-my-day/core/task-estimate';
+import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
@@ -55,7 +55,9 @@ export function StepRow({
         style={styles.title}
         onChangeText={title => onRenameStep(step.key, title)}
       />
-      <ThemedText style={styles.estimate}>{formatEstimate(step.estimateSeconds)}</ThemedText>
+      <ThemedText variant="muted" style={styles.estimate}>
+        {formatEstimate(step.estimateSeconds)}
+      </ThemedText>
       <IconButton
         label={`Move ${name} up`}
         icon={ChevronUp}
@@ -82,7 +84,7 @@ const useStyles = themedStyles(colors => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
     minHeight: rowMinHeight,
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
@@ -105,5 +107,5 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
-  estimate: { color: colors.mutedForeground, fontSize: 13 },
+  estimate: { fontSize: fontSize.caption },
 }));

@@ -9,12 +9,20 @@ export function parseTaskChanges(title: string, steps: StepDraft[]) {
   return taskChangesSchema.safeParse({ title, steps: stepRequests });
 }
 
+export function toTaskChanges(title: string, steps: StepDraft[]) {
+  const stepRequests = toStepRequests(steps);
+  return taskChangesSchema.parse({ title, steps: stepRequests });
+}
+
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const titleIssue = issues.find(issue => issue.path[0] === 'title');
-  const stepIssues = issues.filter(issue => issue.path[0] === 'steps' && issue.path[2] === 'title');
-  const stepMessages = stepIssues.map(
-    issue => `Enter a title for step ${Number(issue.path[1]) + 1}.`
-  );
+  const stepIssues = issues.filter(issue => issue.path[0] === 'steps');
+  const stepMessages = stepIssues.map(toStepMessage);
 
   return { titleError: titleIssue?.message ?? null, stepsError: stepMessages[0] ?? null };
+}
+
+function toStepMessage({ path, message }: z.core.$ZodIssue): string {
+  const stepIndex = path[1];
+  return typeof stepIndex === 'number' ? `Step ${stepIndex + 1}: ${message}` : message;
 }

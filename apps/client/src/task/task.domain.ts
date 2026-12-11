@@ -1,6 +1,5 @@
 import type { Task } from '@run-my-day/core/task';
-import type { StepDraft, TaskEditorEvent } from '@run-my-day/core/task-editor';
-import type { Dispatch, SetStateAction } from 'react';
+import type { StepDraft } from '@run-my-day/core/task-editor';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -76,11 +75,4 @@ export interface AddTaskFormProps {
   onChangeTitle: (title: string) => void;
   onSubmitTask: () => void;
   onRefreshTasks: () => void;
-}
-
-export interface StepChanger {
-  actor: { getSnapshot: () => { value: string } };
-  send: (event: TaskEditorEvent) => void;
-  setSteps: Dispatch<SetStateAction<StepDraft[]>>;
-  setIsLastStepKept: Dispatch<SetStateAction<boolean>>;
 }

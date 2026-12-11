@@ -15,7 +15,12 @@ export function TaskEditorForm({
   isSaving,
   onChangeTitle,
   onSave,
-  ...stepListProps
+  steps,
+  stepsError,
+  onAddStep,
+  onRenameStep,
+  onMoveStep,
+  onDeleteStep,
 }: TaskEditorFormProps) {
   return (
     <View style={styles.form}>
@@ -27,7 +32,15 @@ export function TaskEditorForm({
         editable={canEdit}
         onSubmitEditing={onSave}
       />
-      <StepList {...stepListProps} canEdit={canEdit} />
+      <StepList
+        steps={steps}
+        stepsError={stepsError}
+        canEdit={canEdit}
+        onAddStep={onAddStep}
+        onRenameStep={onRenameStep}
+        onMoveStep={onMoveStep}
+        onDeleteStep={onDeleteStep}
+      />
       <SubmitButton
         title="Save"
         busyTitle="Saving…"

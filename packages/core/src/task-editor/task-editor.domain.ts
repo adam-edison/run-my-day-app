@@ -58,6 +58,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
   | { type: 'stepsChanged' }
+  | { type: 'stepDeleteRefused' }
   | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }
   | { type: 'deleteCanceled' }

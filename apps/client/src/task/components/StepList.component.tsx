@@ -1,5 +1,5 @@
 import type { StepDraft } from '@run-my-day/core/task-editor';
-import { toTaskEstimateText } from '@run-my-day/core/task-estimate';
+import { toTaskEstimateText } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
@@ -26,7 +26,7 @@ export function StepList({
     <View style={styles.section}>
       <View style={styles.header}>
         <ThemedText variant="label">Steps</ThemedText>
-        <ThemedText variant="muted">{`${stepCount} · Estimate ${estimate}`}</ThemedText>
+        <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
       </View>
       <View role="list" aria-label="Steps">
         <Sortable.Grid
@@ -35,6 +35,7 @@ export function StepList({
           data={steps}
           keyExtractor={(step: StepDraft) => step.key}
           customHandle
+          dragActivationDelay={0}
           sortEnabled={canEdit}
           renderItem={({ item, index }) => (
             <StepRow
@@ -47,13 +48,7 @@ export function StepList({
               onDeleteStep={onDeleteStep}
             />
           )}
-          onDragEnd={({ fromIndex, toIndex }) => {
-            const step = steps[fromIndex];
-
-            if (step !== undefined) {
-              onMoveStep(step.key, toIndex);
-            }
-          }}
+          onDragEnd={({ key, toIndex }) => onMoveStep(key, toIndex)}
         />
       </View>
       <FormErrorMessage message={stepsError} />
