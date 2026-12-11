@@ -12,7 +12,7 @@ const storedTitleSchema = canonicalTitleSchema.refine(
 
 const estimateSecondsSchema = z.int().positive();
 
-const loopCountSchema = z.int().min(1);
+const loopCountSchema = z.int32().min(1);
 
 const timeSpentSecondsSchema = z.int().positive().nullable();
 

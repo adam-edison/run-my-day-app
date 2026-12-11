@@ -20,7 +20,7 @@ test.describe('step loops', () => {
 
     await expect(page.getByText('1 step · 5 min')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Change the loop count of Push-ups, 1' }).click();
+    await page.getByRole('button', { name: 'Change the loop count of Push-ups, 1 loop' }).click();
     await page.keyboard.type('3');
 
     await expect(page.getByLabel('Loops', { exact: true })).toHaveValue('3');
@@ -39,7 +39,7 @@ test.describe('step loops', () => {
     await task.getByRole('link', { name: 'Push-ups', exact: true }).click();
 
     await expect(
-      page.getByRole('button', { name: 'Change the loop count of Push-ups, 3' })
+      page.getByRole('button', { name: 'Change the loop count of Push-ups, 3 loops' })
     ).toBeVisible();
     await expect(page.getByText('1 step · 15 min')).toBeVisible();
   });

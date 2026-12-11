@@ -1,6 +1,6 @@
 import {
   appendDurationDigit,
-  deleteDurationDigit,
+  deleteLastDigit,
   formatDurationDigits,
   toDurationSeconds,
 } from '@run-my-day/core/task-editor';
@@ -21,7 +21,7 @@ export function useDurationEntry(onChoose: (estimateSeconds: number) => void) {
       setError(null);
     },
     deleteDigit(): void {
-      const remaining = deleteDurationDigit(digits);
+      const remaining = deleteLastDigit(digits);
       setDigits(remaining);
     },
     choose(): void {

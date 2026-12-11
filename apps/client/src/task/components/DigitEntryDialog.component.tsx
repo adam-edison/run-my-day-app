@@ -2,7 +2,7 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import type { DigitEntryDialogProps } from '../task.domain';
-import { DurationKeypad } from './DurationKeypad.component';
+import { DigitKeypad } from './DigitKeypad.component';
 
 export function DigitEntryDialog({
   title,
@@ -13,7 +13,7 @@ export function DigitEntryDialog({
 }: DigitEntryDialogProps) {
   return (
     <Dialog title={title} isOpen onClose={onClose}>
-      <DurationKeypad
+      <DigitKeypad
         label={label}
         display={entry.display}
         placeholder={placeholder}

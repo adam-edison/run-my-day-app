@@ -186,6 +186,16 @@ describe('task definition', () => {
     expect(result.success).toBe(false);
   });
 
+  it('refuses a loop count larger than the database integer column holds', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Workout',
+      steps: [{ title: '10 push-ups', estimateSeconds: 120, loopCount: 2147483648 }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
   it('has the fixed priorities no priority, low, medium, high, and urgent', () => {
     expect(taskPrioritySchema.options).toEqual(['none', 'low', 'medium', 'high', 'urgent']);
   });

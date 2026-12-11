@@ -1,4 +1,4 @@
-import { appendLoopCountDigit, deleteDurationDigit } from '@run-my-day/core/task-editor';
+import { appendLoopCountDigit, deleteLastDigit } from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 
 export function useLoopCountEntry(onChoose: (loopCount: number) => void) {
@@ -15,7 +15,7 @@ export function useLoopCountEntry(onChoose: (loopCount: number) => void) {
       setError(null);
     },
     deleteDigit(): void {
-      const remaining = deleteDurationDigit(digits);
+      const remaining = deleteLastDigit(digits);
       setDigits(remaining);
     },
     choose(): void {

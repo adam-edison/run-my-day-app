@@ -32,7 +32,7 @@ describe('step loop count dialog', () => {
     expect(screen.getByText('1 step · 2 min')).toBeOnTheScreen();
 
     await user.press(
-      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 1' })
+      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 1 loop' })
     );
     await user.press(screen.getByRole('button', { name: '3' }));
 
@@ -82,7 +82,7 @@ describe('step loop count dialog', () => {
     await screen.findByDisplayValue('10 push-ups');
 
     await user.press(
-      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 3' })
+      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 3 loops' })
     );
     await user.press(screen.getByRole('button', { name: '0' }));
     await user.press(screen.getByRole('button', { name: 'OK' }));

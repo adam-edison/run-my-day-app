@@ -145,7 +145,7 @@ export interface StepTimeSpentDialogProps {
   onClose: () => void;
 }
 
-export interface DurationKeypadProps {
+export interface DigitKeypadProps {
   label: string;
   display: string;
   placeholder?: string;

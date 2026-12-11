@@ -10,11 +10,12 @@ import type { StepLoopButtonProps } from '../task.domain';
 export function StepLoopButton({ name, loopCount, canEdit, onPress }: StepLoopButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const loopText = loopCount === 1 ? '1 loop' : `${loopCount} loops`;
 
   return (
     <Pressable
       role="button"
-      aria-label={`Change the loop count of ${name}, ${loopCount}`}
+      aria-label={`Change the loop count of ${name}, ${loopText}`}
       disabled={!canEdit}
       style={[styles.button, !canEdit && styles.disabledButton]}
       onPress={onPress}
