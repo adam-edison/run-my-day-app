@@ -15,7 +15,7 @@ export function readTailscaleSettings(settings: Record<string, string>): unknown
     throw new Error(result.output);
   }
 
-  return JSON.parse(result.output);
+  return JSON.parse(result.stdout);
 }
 
 export function listInvalidTailscaleSettings(settings: Record<string, string>): string[] {
@@ -37,5 +37,9 @@ function loadTailscaleSettings(settings: Record<string, string>) {
     encoding: 'utf8',
   });
 
-  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+  return {
+    status: result.status,
+    stdout: result.stdout,
+    output: `${result.stdout}${result.stderr}`,
+  };
 }
