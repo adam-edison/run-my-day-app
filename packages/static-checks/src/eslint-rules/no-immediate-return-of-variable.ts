@@ -5,8 +5,7 @@ const noImmediateReturnOfVariable: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Requires returning an initializer used only by the immediately following return',
+      description: 'Requires inlining initializers used only by the next return',
       recommended: false,
     },
     fixable: 'code',

@@ -48,8 +48,14 @@ describe('no-immediate-return-of-variable', () => {
   });
 
   it('keeps parentheses that protect a multiline initializer from automatic semicolon insertion', () => {
-    const code =
-      'function run() {\n  const result = (\n    left || right\n  );\n  return result;\n}';
+    const code = [
+      'function run() {',
+      '  const result = (',
+      '    left || right',
+      '  );',
+      '  return result;',
+      '}',
+    ].join('\n');
     const expected = 'function run() {\n  return (\n    left || right\n  );\n}';
 
     const result = fixFile(code, 'packages/core/src/example.ts');

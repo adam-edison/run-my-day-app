@@ -3,7 +3,7 @@ import { createSelectorRule } from './selector-rule';
 const assertsReturnType = '[returnType.typeAnnotation.asserts=true]';
 const notAssertName = '!=/^assert([A-Z]|$)/]';
 const functionValue =
-  ':matches(ArrowFunctionExpression, FunctionExpression, TSEmptyBodyFunctionExpression)';
+  ':matches(ArrowFunctionExpression, FunctionExpression, ' + 'TSEmptyBodyFunctionExpression)';
 
 const selectors = [
   `:matches(FunctionDeclaration, TSDeclareFunction)${assertsReturnType}[id.name${notAssertName}`,
@@ -20,7 +20,7 @@ const requireAssertFunctionName = createSelectorRule(
   [
     {
       selector: selectors.join(', '),
-      message: 'A function with an asserts return type must have a name that starts with assert.',
+      message: 'Prefix function names with assert when the return type uses asserts.',
     },
   ]
 );

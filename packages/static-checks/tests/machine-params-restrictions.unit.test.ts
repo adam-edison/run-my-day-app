@@ -17,7 +17,9 @@ const listMessages = createFileMessageLister([
 describe('no-machine-params', () => {
   it('reports identifier, literal, computed, and shorthand params properties', () => {
     const code =
-      "run({ params: event, 'params': event, ['params']: event, [`params`]: event, params });";
+      "run({ params: event, 'params': event, " +
+      "['params']: event, [`params`]: event, " +
+      'params });';
     const message = 'Give the piece the event it needs with assertEvent instead of passing params.';
     const messages = listMessages(code, 'packages/core/src/task/task.machine.ts');
     expect(messages).toEqual(Array<string>(5).fill(message));

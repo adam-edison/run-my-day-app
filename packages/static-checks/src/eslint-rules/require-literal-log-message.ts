@@ -14,8 +14,7 @@ const requireLiteralLogMessage: Rule.RuleModule = {
     },
     schema: [],
     messages: {
-      literalMessage:
-        'Write the log message as a string literal. Pass each changing value as a log detail.',
+      literalMessage: 'Use a string literal for the message. Pass changing values as log details.',
     },
   },
   create(context) {

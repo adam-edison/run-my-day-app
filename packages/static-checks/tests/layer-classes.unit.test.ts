@@ -19,12 +19,21 @@ describe('layerClassConfigs', () => {
     it('reports more than one class in each file', () => {
       const codeByFilePath = {
         'apps/server/src/health/health.service.ts': 'class AService {}\nclass BService {}\n',
-        'apps/server/src/health/health.controller.ts':
-          'class AController {}\nclass BController {}\n',
-        'apps/server/src/health/health.repository.ts':
-          'class ARepository {}\nclass BRepository {}\n',
-        'apps/server/src/api/bad-request.middleware.ts':
-          'class AMiddleware {}\nclass BMiddleware {}\n',
+        'apps/server/src/health/health.controller.ts': [
+          'class AController {}',
+          'class BController {}',
+          '',
+        ].join('\n'),
+        'apps/server/src/health/health.repository.ts': [
+          'class ARepository {}',
+          'class BRepository {}',
+          '',
+        ].join('\n'),
+        'apps/server/src/api/bad-request.middleware.ts': [
+          'class AMiddleware {}',
+          'class BMiddleware {}',
+          '',
+        ].join('\n'),
         'apps/server/src/api/api.router.ts': 'class ARouter {}\nclass BRouter {}\n',
         'apps/server/src/database/database.client.ts': 'class AClient {}\nclass BClient {}\n',
       };
@@ -116,9 +125,7 @@ describe('layerClassConfigs', () => {
         );
         const missingClassMessage = {
           ruleId: 'local/require-layer-class',
-          message:
-            'Add a class to the service, controller, repository, ' +
-            'router, client, or middleware file.',
+          message: 'Add the class that matches the file name suffix, such as a service class.',
         };
 
         expect.soft(messages, filePath).toEqual([missingClassMessage]);

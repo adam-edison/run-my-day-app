@@ -20,8 +20,7 @@ const listColorValueMessages = createFileMessageLister([
 describe('colorValueConfigs', () => {
   describe('when a screen file sets a color value', () => {
     it('reports each color value', () => {
-      const message =
-        'Move the color value into the theme folder of the app: apps/client/src/theme.';
+      const message = 'Move the color value to apps/client/src/theme.';
       const examples = [
         { code: "const errorColor = '#b00020';\n", filePath: 'apps/client/src/player/player.tsx' },
         { code: "const border = '#CCC';\n", filePath: 'apps/client/src/app.tsx' },

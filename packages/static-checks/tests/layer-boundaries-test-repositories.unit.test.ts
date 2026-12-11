@@ -5,8 +5,10 @@ import { listLayerBoundaryMessages } from './_fixtures/layer-boundary-messages';
 describe('layerBoundaryConfigs', () => {
   describe('when application code imports a test repository', () => {
     it('reports the test repository import', () => {
-      const code =
-        "import { TaskRowRepository } from '../../tests/_repositories/task-row.repository';\n";
+      const code = [
+        "import { TaskRowRepository } from '../../tests/_repositories/task-row.repository';",
+        '',
+      ].join('\n');
       const filePaths = [
         'apps/server/src/user/user.service.ts',
         'apps/server/src/user/user.repository.ts',

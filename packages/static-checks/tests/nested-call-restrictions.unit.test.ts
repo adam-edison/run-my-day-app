@@ -17,8 +17,7 @@ const listNestedCallMessages = createFileMessageLister([
 describe('nestedCallConfigs', () => {
   describe('when a source file passes a call result straight into another call', () => {
     it('reports each nested call', () => {
-      const message =
-        'Store the call result in a named variable before passing it to another call.';
+      const message = 'Save the call result in a named variable before passing it on.';
       const examples = [
         { code: 'init(toOptions(settings));\n', filePath: 'apps/server/src/sentry.client.ts' },
         { code: 'app.use(express.static(folder));\n', filePath: 'apps/server/src/web.ts' },

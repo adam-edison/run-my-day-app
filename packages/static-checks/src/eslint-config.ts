@@ -17,6 +17,7 @@ import { machineConfigs } from './machine-restrictions';
 import { memberOrderingConfigs } from './member-ordering';
 import { nestedCallConfigs } from './nested-call-restrictions';
 import { nestedFunctionDeclarationConfigs } from './nested-function-declaration-restrictions';
+import { wrappedStringConfigs } from './wrapped-string-restrictions';
 import { switchConfigs } from './switch-restrictions';
 import { playwrightConfigs } from './playwright-configs';
 import { settingsRestrictionConfigs } from './settings-restrictions';
@@ -129,5 +130,6 @@ export default defineConfig(
   },
   ...functionConfigs,
   ...nestedFunctionDeclarationConfigs,
+  ...wrappedStringConfigs,
   ...longStringLineConfigs
 );

@@ -14,8 +14,7 @@ const requireBooleanFunctionName: Rule.RuleModule = {
     },
     schema: [],
     messages: {
-      requireBooleanFunctionName:
-        'A function that returns true or false must have a name that starts with is or has.',
+      requireBooleanFunctionName: 'Name a function that returns true or false with is or has.',
     },
   },
 

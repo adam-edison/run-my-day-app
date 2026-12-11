@@ -38,10 +38,7 @@ export function AddTaskForm({
       {saveUnconfirmed && (
         <>
           <FormErrorMessage
-            message={
-              'The server did not confirm the task. ' +
-              'Refresh your tasks to check whether it was added.'
-            }
+            message={'The server did not confirm the task. Refresh to check whether it was added.'}
           />
           <Button title="Refresh tasks" onPress={onRefreshTasks} />
         </>

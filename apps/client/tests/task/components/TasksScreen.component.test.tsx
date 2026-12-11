@@ -166,8 +166,7 @@ describe('task screen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    const message =
-      'The server did not confirm the task. Refresh your tasks to check whether it was added.';
+    const message = 'The server did not confirm the task. Refresh to check whether it was added.';
     expect(await screen.findByText(message)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Add task' })).toBeDisabled();
 

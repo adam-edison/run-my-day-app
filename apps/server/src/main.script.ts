@@ -57,8 +57,7 @@ function reportDatabaseProblem(container: AppContainer, error: unknown): void {
 
   if (error instanceof DatabaseRoleError) {
     loggerClient.error(error, 'Run My Day server signed in to the database with the wrong role', {
-      cause:
-        'The role is a superuser, bypasses row security, or is not the DATABASE_APP_USER role.',
+      cause: 'The role is a superuser, bypasses row security, or differs from DATABASE_APP_USER.',
       remedy: 'Set DATABASE_APP_USER and DATABASE_APP_PASSWORD to the login of the app role.',
     });
     return;

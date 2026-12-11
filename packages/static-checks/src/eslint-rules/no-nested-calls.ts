@@ -5,7 +5,7 @@ const innerCall = 'CallExpression.arguments:not([callee.property.name="bind"])';
 const noNestedCalls = createSelectorRule('Requires a named variable for each call result', [
   {
     selector: `CallExpression > ${innerCall}, NewExpression > ${innerCall}`,
-    message: 'Store the call result in a named variable before passing it to another call.',
+    message: 'Save the call result in a named variable before passing it on.',
   },
   {
     selector:

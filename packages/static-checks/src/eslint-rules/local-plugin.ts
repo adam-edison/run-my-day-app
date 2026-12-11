@@ -10,6 +10,7 @@ import noMachineParams from './no-machine-params';
 import noMachineProvide from './no-machine-provide';
 import noNestedCalls from './no-nested-calls';
 import noNestedFunctionDeclarations from './no-nested-function-declarations';
+import noWrappedStringValues from './no-wrapped-string-values';
 import noSwitch from './no-switch';
 import privateFunctionsBelowExports from './private-functions-below-exports';
 import requireAssertFunctionName from './require-assert-function-name';
@@ -34,6 +35,7 @@ export const localPlugin = {
     'no-machine-provide': noMachineProvide,
     'no-nested-calls': noNestedCalls,
     'no-nested-function-declarations': noNestedFunctionDeclarations,
+    'no-wrapped-string-values': noWrappedStringValues,
     'no-switch': noSwitch,
     'private-functions-below-exports': privateFunctionsBelowExports,
     'require-assert-function-name': requireAssertFunctionName,

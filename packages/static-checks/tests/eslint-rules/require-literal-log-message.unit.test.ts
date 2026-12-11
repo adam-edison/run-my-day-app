@@ -5,7 +5,7 @@ import requireLiteralLogMessage from '../../src/eslint-rules/require-literal-log
 const ruleTester = new RuleTester();
 
 const literalMessageError = {
-  message: 'Write the log message as a string literal. Pass each changing value as a log detail.',
+  message: 'Use a string literal for the message. Pass changing values as log details.',
 };
 
 ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
