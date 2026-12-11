@@ -14,12 +14,14 @@ import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-i
 import { SessionFake } from '../_fakes/authentication/session.fake';
 import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
+import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
   taskCommentApi?: AppClients['taskCommentApi'];
+  routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
@@ -30,6 +32,7 @@ interface AppClientFakes {
 export function createAppClientsFake({
   taskApi = new TaskApiFake(),
   taskCommentApi = new TaskCommentApiFake(),
+  routineApi = new RoutineApiFake(),
   healthApi = new HealthApiFake(),
   authentication = new AuthenticationFake(),
   session = new SessionFake('unconfirmed'),
@@ -41,6 +44,7 @@ export function createAppClientsFake({
   return {
     taskApi,
     taskCommentApi,
+    routineApi,
     healthApi,
     authentication,
     authenticationEffects,

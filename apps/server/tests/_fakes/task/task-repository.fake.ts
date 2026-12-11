@@ -20,6 +20,11 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return (this.tasksByUser.get(userId) ?? []).map(task => ({ ...task }));
   }
 
+  async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
+    const tasks = await this.findTasks(userId);
+    return tasks.filter(task => ids.includes(task.id));
+  }
+
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const task = this.requireTask(id, userId);
     return { ...task };

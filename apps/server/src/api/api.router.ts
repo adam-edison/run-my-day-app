@@ -8,12 +8,14 @@ export class ApiRouter {
     healthController,
     taskController,
     taskCommentController,
+    routineController,
     activityLogController,
   }: ApiRouterInput) {
     this.router = api.router({
       health: healthController.route,
       tasks: taskController.routes,
       taskComments: taskCommentController.routes,
+      routines: routineController.routes,
       activityLog: activityLogController.routes,
     });
   }

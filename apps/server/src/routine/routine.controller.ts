@@ -1,0 +1,45 @@
+import { ORPCError } from '@orpc/server';
+
+import { resolveApiResult } from '../api/api.domain';
+import type { RoutineControllerInput } from './routine.domain';
+import { RoutineNotFoundError, RoutineTaskMissingError } from './routine.error';
+
+export class RoutineController {
+  readonly routes;
+
+  constructor(input: RoutineControllerInput) {
+    this.routes = this.createRoutes(input);
+  }
+
+  private createRoutes({ userTransactionMiddleware }: RoutineControllerInput) {
+    const { routines } = userTransactionMiddleware.signedInApi;
+    return {
+      create: routines.create.handler(({ context, input }) =>
+        context.scope.cradle.routineService.createRoutine(input)
+      ),
+      list: routines.list.handler(({ context }) =>
+        context.scope.cradle.routineService.findRoutines()
+      ),
+      get: routines.get.handler(({ context, input }) => {
+        const result = context.scope.cradle.routineService.getRoutine(input);
+        return resolveApiResult(result, toApiError);
+      }),
+      update: routines.update.handler(({ context, input }) => {
+        const result = context.scope.cradle.routineService.updateRoutine(input);
+        return resolveApiResult(result, toApiError);
+      }),
+    };
+  }
+}
+
+function toApiError(error: unknown): unknown {
+  if (error instanceof RoutineNotFoundError) {
+    return new ORPCError('NOT_FOUND');
+  }
+
+  if (error instanceof RoutineTaskMissingError) {
+    return new ORPCError('CONFLICT', { message: error.message });
+  }
+
+  return error;
+}

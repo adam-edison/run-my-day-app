@@ -9,6 +9,7 @@ import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { HealthApiClient } from './health/api/health-api.client';
+import { RoutineApiClient } from './routine/api/routine-api.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 
@@ -32,6 +33,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
+    routineApi: new RoutineApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     authentication,
     authenticationEffects,

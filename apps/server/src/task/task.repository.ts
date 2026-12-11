@@ -1,5 +1,5 @@
 import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -51,18 +51,20 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, savedSteps);
   }
 
-  async findTasks(userId: string): Promise<Task[]> {
+  findTasks(userId: string): Promise<Task[]> {
     const ownedByUser = eq(task.userId, userId);
+    return this.selectTasks(ownedByUser, userId);
+  }
 
-    const rows = await this.transaction
-      .select(taskColumns)
-      .from(task)
-      .where(ownedByUser)
-      .orderBy(task.createdAt, task.id);
-    const taskIds = rows.map(row => row.id);
-    const stepsByTask = await this.findStepsByTask(taskIds, userId);
+  async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
+    if (ids.length === 0) {
+      return [];
+    }
 
-    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+    const matchesIds = inArray(task.id, ids);
+    const ownedByUser = eq(task.userId, userId);
+    const matchesOwnedIds = and(matchesIds, ownedByUser);
+    return this.selectTasks(matchesOwnedIds, userId);
   }
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
@@ -105,6 +107,18 @@ export class TaskRepository implements TaskRepositoryInterface {
     if (row === undefined) {
       throw new TaskNotFoundError();
     }
+  }
+
+  private async selectTasks(condition: SQL | undefined, userId: string): Promise<Task[]> {
+    const rows = await this.transaction
+      .select(taskColumns)
+      .from(task)
+      .where(condition)
+      .orderBy(task.createdAt, task.id);
+    const taskIds = rows.map(row => row.id);
+    const stepsByTask = await this.findStepsByTask(taskIds, userId);
+
+    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {

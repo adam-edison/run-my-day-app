@@ -32,6 +32,7 @@ export interface TaskUpdate extends TaskIdRequest {
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
   findTasks(userId: string): Promise<Task[]>;
+  findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
