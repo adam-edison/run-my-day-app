@@ -6,12 +6,12 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
+import { LeaveConfirmation } from '../../layout/components/LeaveConfirmation.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
-import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
@@ -133,7 +133,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
       />
-      <LeaveTaskConfirmation
+      <LeaveConfirmation
         isOpen={isLeaveOpen}
         canSave={!hasCommentDraft}
         onSave={saveTask}

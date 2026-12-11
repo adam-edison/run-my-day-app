@@ -4,10 +4,10 @@ import {
   toShownTasks,
 } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useRefreshOnReturn } from '../../layout/hooks/use-refresh-on-return.hook';
 
 export function useTaskScreen() {
   const [title, setTitle] = useState('');
@@ -18,17 +18,9 @@ export function useTaskScreen() {
     createTaskScreenMachine(taskApi, { clearTitle: () => setTitle('') })
   );
   const [snapshot, send, actor] = useMachine(machine);
-  const hasFocused = useRef(false);
+  const refresh = useRefreshOnReturn(send);
 
-  const refreshOnReturn = useCallback(() => {
-    if (hasFocused.current) {
-      send({ type: 'refreshed' });
-    }
-    hasFocused.current = true;
-  }, [send]);
-  useFocusEffect(refreshOnReturn);
-
-  const { tasks, titleError, saveRejection } = snapshot.context;
+  const { items: tasks, textError: titleError, saveRejection } = snapshot.context;
   const state: TaskScreenState = { phase: snapshot.value, tasks, title, titleError, saveRejection };
 
   return {
@@ -40,14 +32,14 @@ export function useTaskScreen() {
 
       if (current.value === 'ready') {
         setTitle(value);
-        send({ type: 'titleChanged' });
+        send({ type: 'textChanged' });
       }
     },
     submitTask(): void {
-      send({ type: 'submitted', title });
+      send({ type: 'submitted', text: title });
     },
     refreshTasks(): void {
-      send({ type: 'refreshed' });
+      refresh();
     },
     showDoneAndCanceled(isOn: boolean): void {
       setDoneAndCanceledShown(isOn);

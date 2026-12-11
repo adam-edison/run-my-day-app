@@ -1,10 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { SaveControls } from '../../form/components/SaveControls.component';
 import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
-import { SubmitButton } from '../../form/components/SubmitButton.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { PriorityChoice } from './PriorityChoice.component';
@@ -61,19 +59,13 @@ export function TaskEditorForm({
         onPasteSteps={onPasteSteps}
         onMarkStepDone={onMarkStepDone}
       />
-      <SubmitButton
-        title="Save"
-        busyTitle="Saving…"
-        isBusy={isSaving}
-        disabled={!canEdit}
-        onPress={onSave}
+      <SaveControls
+        hasChanges={hasChanges}
+        errorMessage={errorMessage}
+        canEdit={canEdit}
+        isSaving={isSaving}
+        onSave={onSave}
       />
-      {hasChanges && (
-        <ThemedText variant="muted" aria-live="polite">
-          Unsaved changes
-        </ThemedText>
-      )}
-      <FormErrorMessage message={errorMessage} />
     </View>
   );
 }

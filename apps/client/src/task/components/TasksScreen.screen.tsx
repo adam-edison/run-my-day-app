@@ -1,12 +1,13 @@
 import type { Task, TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 
+import { AddForm } from '../../form/components/AddForm.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import { AddTaskForm } from './AddTaskForm.component';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
 import type { TaskListView } from '../task.domain';
+import { ADD_TASK_TEXTS } from '../task.messages';
 import { TaskList } from './TaskList.component';
 
 const saveErrors: Record<TaskRejection, string> = {
@@ -33,16 +34,17 @@ export function TasksScreen() {
       <ThemedText role="heading" aria-level={2} variant="sectionTitle">
         Tasks
       </ThemedText>
-      <AddTaskForm
-        title={state.title}
-        titleError={state.titleError}
+      <AddForm
+        texts={ADD_TASK_TEXTS}
+        value={state.title}
+        fieldError={state.titleError}
         saveError={state.saveRejection === null ? null : saveErrors[state.saveRejection]}
-        canAddTask={state.phase === 'ready'}
+        canAdd={state.phase === 'ready'}
         isSaving={state.phase === 'saving'}
         saveUnconfirmed={state.phase === 'saveUnconfirmed'}
-        onChangeTitle={changeTitle}
-        onSubmitTask={submitTask}
-        onRefreshTasks={refreshTasks}
+        onChangeValue={changeTitle}
+        onSubmit={submitTask}
+        onRefresh={refreshTasks}
       />
       <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
       <TaskList view={taskListView} tasks={shownTasks} onRetry={refreshTasks} />

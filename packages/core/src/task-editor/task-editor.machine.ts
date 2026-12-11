@@ -1,6 +1,7 @@
 import { assertEvent, assign, setup } from 'xstate';
 
 import type { MarkStepDoneRequest, TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { confirmingLeaveState } from '../editor-leave/editor-leave.machine';
 import {
   attemptStepDone,
   attemptTaskDelete,
@@ -78,16 +79,7 @@ export function createTaskEditorMachine(
           leaveRequested: [{ guard: 'changesUnsaved', target: 'confirmingLeave' }, 'done'],
         },
       },
-      confirmingLeave: {
-        on: {
-          leaveCanceled: 'ready',
-          changesDiscarded: 'done',
-          submitted: [
-            { guard: 'requestInvalid', target: 'ready', actions: 'recordRequestErrors' },
-            { target: 'saving', actions: 'recordRequest' },
-          ],
-        },
-      },
+      confirmingLeave: confirmingLeaveState,
       saving: {
         invoke: { src: 'saveTask', input: readRequest },
         on: {

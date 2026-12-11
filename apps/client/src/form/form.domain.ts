@@ -54,3 +54,33 @@ export interface ChoiceGroupProps<Value extends string> {
   canEdit: boolean;
   onChoose: (value: Value) => void;
 }
+
+export interface AddFormTexts {
+  formLabel: string;
+  fieldLabel: string;
+  placeholder: string;
+  addingMessage: string;
+  unconfirmedMessage: string;
+  refreshTitle: string;
+}
+
+export interface AddFormProps {
+  texts: AddFormTexts;
+  value: string;
+  fieldError: string | null;
+  saveError: string | null;
+  canAdd: boolean;
+  isSaving: boolean;
+  saveUnconfirmed: boolean;
+  onChangeValue: (value: string) => void;
+  onSubmit: () => void;
+  onRefresh: () => void;
+}
+
+export interface SaveControlsProps {
+  hasChanges: boolean;
+  errorMessage: string | null;
+  canEdit: boolean;
+  isSaving: boolean;
+  onSave: () => void;
+}

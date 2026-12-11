@@ -1,3 +1,4 @@
+import type { ListScreenPhase } from '../list-screen/list-screen.domain';
 import type { CreateTaskRequest, Task, TaskRejection } from '../task/task.domain';
 
 export type CreateTaskResult =
@@ -12,48 +13,10 @@ export interface TaskScreenEffects {
   clearTitle(): void;
 }
 
-type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
-
-interface TaskScreenContents {
+export interface TaskScreenState {
+  phase: ListScreenPhase;
   tasks: Task[];
+  title: string;
   titleError: string | null;
   saveRejection: TaskRejection | null;
 }
-
-export interface TaskScreenState extends TaskScreenContents {
-  phase: TaskScreenPhase;
-  title: string;
-}
-
-export interface TaskScreenContext extends TaskScreenContents {
-  request: CreateTaskRequest;
-  refreshPending: boolean;
-}
-
-export type TaskScreenEvent =
-  | { type: 'titleChanged' }
-  | { type: 'submitted'; title: string }
-  | { type: 'refreshed' }
-  | { type: 'loaded'; tasks: Task[] }
-  | { type: 'loadFailed' }
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
-
-export interface TaskScreenMachineTypes {
-  context: TaskScreenContext;
-  events: TaskScreenEvent;
-}
-
-export interface TaskScreenPieceInput {
-  context: TaskScreenContext;
-  event: TaskScreenEvent;
-}
-
-export const initialTaskScreenContents: TaskScreenContext = {
-  tasks: [],
-  request: { title: '' },
-  titleError: null,
-  saveRejection: null,
-  refreshPending: false,
-};

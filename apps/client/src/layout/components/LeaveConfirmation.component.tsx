@@ -1,14 +1,14 @@
 import { Button } from '../../form/components/Button.component';
-import { Dialog } from '../../layout/components/Dialog.component';
-import type { LeaveTaskConfirmationProps } from '../task.domain';
+import type { LeaveConfirmationProps } from '../layout.domain';
+import { Dialog } from './Dialog.component';
 
-export function LeaveTaskConfirmation({
+export function LeaveConfirmation({
   isOpen,
   canSave,
   onSave,
   onDiscard,
   onCancel,
-}: LeaveTaskConfirmationProps) {
+}: LeaveConfirmationProps) {
   const title = canSave ? 'Save your changes?' : 'Discard your changes?';
 
   return (

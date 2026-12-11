@@ -78,14 +78,6 @@ export interface StepRowProps extends Omit<
   canEdit: boolean;
 }
 
-export interface LeaveTaskConfirmationProps {
-  isOpen: boolean;
-  canSave: boolean;
-  onSave: () => void;
-  onDiscard: () => void;
-  onCancel: () => void;
-}
-
 export interface StepEstimateDialogProps {
   onChoose: (estimateSeconds: number) => void;
   onClose: () => void;
@@ -127,16 +119,4 @@ export interface PriorityChoiceProps {
   priority: TaskPriority;
   canEdit: boolean;
   onChangePriority: (priority: TaskPriority) => void;
-}
-
-export interface AddTaskFormProps {
-  title: string;
-  titleError: string | null;
-  saveError: string | null;
-  canAddTask: boolean;
-  isSaving: boolean;
-  saveUnconfirmed: boolean;
-  onChangeTitle: (title: string) => void;
-  onSubmitTask: () => void;
-  onRefreshTasks: () => void;
 }

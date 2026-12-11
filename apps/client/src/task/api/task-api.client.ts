@@ -1,4 +1,3 @@
-import { ORPCError } from '@orpc/client';
 import type {
   CreateTaskRequest,
   MarkStepDoneRequest,
@@ -18,6 +17,7 @@ import type {
 import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
+import { toRequestRejection } from '../../server-connection/server-connection.error';
 import type { TaskApiClientInput } from '../task.domain';
 
 const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
@@ -51,7 +51,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };
     } catch (error) {
-      return this.toRejection(error, REJECTION_BY_CODE);
+      return toRequestRejection(error, REJECTION_BY_CODE);
     }
   }
 
@@ -60,7 +60,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.get(request, { signal });
       return { type: 'loaded', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRequestRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -69,7 +69,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved' };
     } catch (error) {
-      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
+      return toRequestRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 
@@ -81,7 +81,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRequestRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -90,24 +90,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       await this.serverConnection.rpc.tasks.delete(request, { signal });
       return { type: 'deleted' };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRequestRejection(error, TASK_REJECTION_BY_CODE);
     }
-  }
-
-  private toRejection<Rejection>(
-    error: unknown,
-    rejectionByCode: Partial<Record<string, Rejection>>
-  ): { type: 'rejected'; rejection: Rejection } {
-    if (!(error instanceof ORPCError)) {
-      throw error;
-    }
-
-    const rejection = rejectionByCode[error.code];
-
-    if (rejection === undefined) {
-      throw error;
-    }
-
-    return { type: 'rejected', rejection };
   }
 }
