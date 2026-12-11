@@ -1,6 +1,5 @@
 export type {
   CreateTaskResult,
-  DayAndTimeHistoryApiInterface,
   TaskApiInterface,
   TaskListItem,
   TaskScreenState,

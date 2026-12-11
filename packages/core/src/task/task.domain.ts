@@ -96,7 +96,7 @@ export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 
 export interface DueTextInput {
   due: Due;
-  status: DueStatus;
+  dueDay: string;
   today: string;
 }
 

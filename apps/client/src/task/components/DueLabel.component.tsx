@@ -13,19 +13,11 @@ export function DueLabel({ task }: DueLabelProps) {
     return null;
   }
 
-  if (dueStatus === 'dueLater') {
+  if (dueStatus !== 'overdue') {
     return (
       <ThemedText variant="muted" style={styles.text}>
         {dueText}
       </ThemedText>
-    );
-  }
-
-  if (dueStatus === 'dueToday') {
-    return (
-      <View style={[styles.pill, styles.dueTodayPill]}>
-        <ThemedText style={[styles.pillText, styles.dueTodayText]}>{dueText}</ThemedText>
-      </View>
     );
   }
 
@@ -51,8 +43,6 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.pill,
   },
   pillText: { fontFamily: fontFamily.medium, fontSize: fontSize.caption },
-  dueTodayPill: { backgroundColor: colors.accentTint },
-  dueTodayText: { color: colors.accentForeground },
   overduePill: { backgroundColor: colors.destructiveTint },
   overdueText: { color: colors.destructive },
 }));

@@ -7,7 +7,7 @@ import {
   defaultDayStartsAt,
   defaultFirstDayOfWeek,
 } from './day-and-time.domain';
-import { isKnownTimeZone, toPrimaryTimeZone } from './time-zone.helpers';
+import { toPrimaryTimeZoneOr } from './time-zone.helpers';
 import type { SettingsChain } from './user-date.domain';
 
 export function toUserDate(history: DayAndTimeHistory, moment: string): string {
@@ -42,9 +42,7 @@ export function toDayAndTimeHistory(
     return [firstVersion, ...laterVersions];
   }
 
-  const timeZone = isKnownTimeZone(deviceTimeZone)
-    ? toPrimaryTimeZone(deviceTimeZone)
-    : deviceTimeZone;
+  const timeZone = toPrimaryTimeZoneOr(deviceTimeZone, deviceTimeZone);
   const defaultVersion: DayAndTimeVersion = {
     effectiveFrom: new Date(0).toISOString(),
     dayStartsAt: defaultDayStartsAt,

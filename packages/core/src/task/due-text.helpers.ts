@@ -17,8 +17,8 @@ const monthNames = [
   'Dec',
 ];
 
-export function toDueText({ due, status, today }: DueTextInput): string {
-  const day = status === 'dueToday' ? 'today' : toDayText(due.date, today);
+export function toDueText({ due, dueDay, today }: DueTextInput): string {
+  const day = dueDay === today ? 'today' : toDayText(due.date, today);
   const time = due.time === null ? '' : ` ${due.time}`;
   return `due ${day}${time}`;
 }

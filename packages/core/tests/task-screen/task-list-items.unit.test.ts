@@ -73,6 +73,29 @@ describe('task list items', () => {
     expect(items.map(item => item.dueStatus)).toEqual(['overdue']);
   });
 
+  it('keeps saying today for a task due today at 09:00 after it becomes overdue', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      steps: [
+        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+      ],
+      due: { date: '2026-12-18', time: '09:00' },
+    };
+
+    const items = toTaskListItems({
+      tasks: [task],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'America/New_York',
+      now: '2026-12-18T15:00:00.000Z',
+    });
+
+    expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
+      { dueStatus: 'overdue', dueText: 'due today 09:00' },
+    ]);
+  });
+
   it('shows the date, the time, and the year only when it is not this year', () => {
     const steps = [
       { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },

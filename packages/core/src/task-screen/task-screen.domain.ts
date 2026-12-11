@@ -1,5 +1,4 @@
-import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
+import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { CreateTaskRequest, DueStatus, Task, TaskRejection } from '../task/task.domain';
 
 export type CreateTaskResult =
@@ -9,8 +8,6 @@ export interface TaskApiInterface {
   listTasks(signal: AbortSignal): Promise<Task[]>;
   createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
 }
-
-export type DayAndTimeHistoryApiInterface = Pick<DayAndTimeApiInterface, 'listDayAndTimeHistory'>;
 
 export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
@@ -22,6 +19,12 @@ export interface TaskListItemsInput {
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;
+}
+
+export interface TaskListMoment {
+  history: DayAndTimeHistory;
+  now: string;
+  today: string;
 }
 
 export interface TaskScreenEffects {

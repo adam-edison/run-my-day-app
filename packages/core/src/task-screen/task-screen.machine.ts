@@ -1,10 +1,12 @@
 import { assertEvent, assign, enqueueActions, fromCallback, setup } from 'xstate';
 
-import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type {
+  DayAndTimeHistoryApiInterface,
+  DayAndTimeVersion,
+} from '../day-and-time/day-and-time.domain';
 import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task.domain';
 import {
   type CreateTaskResult,
-  type DayAndTimeHistoryApiInterface,
   initialTaskScreenContents,
   type TaskApiInterface,
   type TaskScreenEffects,
