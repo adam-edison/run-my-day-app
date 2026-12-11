@@ -1,40 +1,55 @@
-# DR-0005: XState for Client State
+# DR-0005: XState for Client Behavior
 
 **Status:** Accepted  
 **Date:** 2026-11-27  
-**Revised:** 2026-12-05
+**Revised:** 2026-12-11
 
 ## Context and Problem Statement
 
-Client state changes only in response to events. Inputs arrive from many sources at once: user actions, audio events, timer ticks, server messages, and online and offline changes, and race conditions between them must be prevented. What stores the client state?
+Client behavior changes in response to events from many sources: user actions, server answers, timers, audio, and online and offline changes. Race conditions between them must be prevented, and the developer must be able to read each behavior. A trial on the sign-in feature compared XState, plain React hooks, and plain TypeScript step functions. Where does client behavior live, and how do screens run it?
 
 ## Considered Options
 
-- XState actors
+- XState actors for behavior, React state for plain values
+- XState actors for all client state
+- Plain TypeScript step functions, each with its own runner
+- Plain React hooks
 - Redux Toolkit
 - Zustand
-- A hand-written reducer
 - statecharts.sh
 - superstate
 
 ## Decision Outcome
 
-Chosen option: "XState actors", because each state then defines which events it accepts, so race conditions are fewer.
+Chosen option: "XState actors for behavior, React state for plain values", because each state then defines which events it accepts, and XState starts, cancels, and ignores late requests without code of our own.
 
 ### Consequences
 
-- Good, because actors run without a screen, so most logic is covered by fast unit tests.
-- Good, because the same actors run on Android, iOS, and web from a shared core package.
-- Bad, because each developer needs to learn statecharts and XState.
-- Bad, because effects such as audio playback, storage, and network calls are carried out by the platform shell, outside the actors.
-- Bad, because the core package's own API is maintained as a separate layer over XState, since only the core package imports XState.
+- Good, because a second event that the current state does not accept is ignored by structure, not by hand-written checks.
+- Good, because the official React bindings run each actor for the life of its screen, so leaving a screen stops its actor.
+- Good, because statecharts with timers and parallel states are ready for the routine player.
+- Bad, because each developer learns XState's machine configuration.
+- Bad, because only behavior lives in actors: a value whose handling does not depend on the current state, such as a text field's contents, stays in React state.
+- Bad, because effects such as audio playback, storage, and network calls are carried out by the platform shell through ports passed to each machine.
 
 ## Pros and Cons of the Options
 
-### XState actors
+### XState actors for behavior, React state for plain values
 
-- Good, because each actor is a statechart with nested and parallel states.
-- Good, because actors communicate only through events, and an event that the current state does not allow is ignored.
+- Good, because a machine holds only the rules where the current state decides what an event does.
+
+### XState actors for all client state
+
+- Bad, because every keystroke in a form passes through an event and an action, which adds code without adding a guarantee.
+
+### Plain TypeScript step functions, each with its own runner
+
+- Good, because every decision is a plain function, like React's reducer, which moves the update logic into one function outside the component.
+- Bad, because each feature carries its own code to start requests, cancel them, and notify the screen, and that code needs its own tests.
+
+### Plain React hooks
+
+- Bad, because each screen guards against double submits and late answers with refs and abort checks written by hand.
 
 ### Redux Toolkit
 
@@ -46,22 +61,15 @@ Chosen option: "XState actors", because each state then defines which events it 
 - Good, because it is a small, fast store, and its hook works anywhere without providers.
 - Bad, because states, allowed events, nested states, parallel states, and timers would be built by hand.
 
-### A hand-written reducer
-
-- Good, because React's useReducer moves the state update logic into one pure function outside the component.
-- Bad, because states, allowed events, nested states, parallel states, and timers would be built by hand.
-
 ### statecharts.sh
 
 - Good, because it is a small statechart library.
-- Bad, because its adoption is small.
-- Bad, because its page does not mention actors.
+- Bad, because its adoption is small, and its page does not mention actors.
 
 ### superstate
 
 - Good, because it is a type-safe statechart library.
-- Bad, because its adoption is small.
-- Bad, because its README does not mention actors.
+- Bad, because its adoption is small, and its README does not mention actors.
 
 ## Assumptions
 
@@ -136,3 +144,11 @@ Retrieved 2026-11-27.
 - superstate adoption is small.
 
   > {"downloads":88,"start":"2026-10-28","end":"2026-11-26","package":"superstate"}
+
+### [@xstate/react](https://stately.ai/docs/xstate-react)
+
+Retrieved 2026-12-11.
+
+- The React bindings run an actor for the life of the component.
+
+  > A React hook that creates an actor from the given `machine` and starts an actor that runs for the lifetime of the component.
