@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-28  
-**Revised:** 2026-12-05
+**Revised:** 2026-12-11
 
 ## Context and Problem Statement
 
@@ -26,7 +26,7 @@ Chosen option: "rrule-temporal", because it is a maintained recurrence library t
 - Bad, because a task's repeat cannot be shown on an external calendar.
 - Bad, because rrule-temporal is maintained by one person.
 - Bad, because rrule-temporal bundles temporal-polyfill when native Temporal is missing, and on Hermes temporal-polyfill fails on some time zone aliases. The bugs are open, with no fix from the maintainers.
-- Bad, because the user's time zone is therefore stored only as its canonical IANA identifier, in IANA's exact case, and the server converts any alias before the time zone reaches a device.
+- Bad, because the user's time zone is therefore stored only as its primary identifier, as ECMA-402 defines it, in IANA's exact case, and the server converts any alias before the time zone reaches a device.
 - Bad, because a time zone picker that offers an alias would break repeats on iOS.
 - Bad, because device tests on iOS and Android must cover every supported time zone.
 
@@ -78,6 +78,14 @@ Retrieved 2026-11-28.
 - Hermes on iOS treats an alias and its canonical name as different zones.
 
   > Intl.DateTimeFormat on iOS matches some timeZone identifiers case-sensitively, and does not canonicalize links …
+
+### [ECMA-402, Use of the IANA Time Zone Database](https://tc39.es/ecma402/#sec-use-of-iana-time-zone-database)
+
+Retrieved 2026-12-11.
+
+- A name in zone.tab is a primary identifier, even when IANA builds it as a Link.
+
+  > Any Link name that is present in the "TZ" column of file `zone.tab` must be a primary time zone identifier.
 
 ### [jkbrzt/rrule on GitHub](https://github.com/jkbrzt/rrule)
 
