@@ -5,6 +5,7 @@ import { FormField } from '../../form/components/FormField.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
+import { StepList } from './StepList.component';
 
 export function TaskEditorForm({
   title,
@@ -14,6 +15,7 @@ export function TaskEditorForm({
   isSaving,
   onChangeTitle,
   onSave,
+  ...stepListProps
 }: TaskEditorFormProps) {
   return (
     <View style={styles.form}>
@@ -25,6 +27,7 @@ export function TaskEditorForm({
         editable={canEdit}
         onSubmitEditing={onSave}
       />
+      <StepList {...stepListProps} canEdit={canEdit} />
       <SubmitButton
         title="Save"
         busyTitle="Saving…"

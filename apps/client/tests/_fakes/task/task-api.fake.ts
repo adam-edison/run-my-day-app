@@ -9,7 +9,7 @@ import type {
 import type {
   DeleteTaskResult,
   LoadTaskResult,
-  RenameTaskResult,
+  SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
@@ -18,7 +18,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];
   readonly createSignals: AbortSignal[] = [];
   readonly loadSignals: AbortSignal[] = [];
-  readonly renamedTasks: UpdateTaskRequest[] = [];
+  readonly savedRequests: UpdateTaskRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
 
@@ -37,7 +37,9 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   async createTask({ title }: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
-    const task = { id: randomUUID(), title, createdAt: new Date().toISOString() };
+    const createdAt = new Date().toISOString();
+    const steps = [{ id: randomUUID(), title, estimateSeconds: 300 }];
+    const task = { id: randomUUID(), title, createdAt, steps };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -50,14 +52,15 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       : { type: 'loaded', task };
   }
 
-  async renameTask(request: UpdateTaskRequest): Promise<RenameTaskResult> {
-    this.renamedTasks.push(request);
+  async saveTask(request: UpdateTaskRequest): Promise<SaveTaskResult> {
+    this.savedRequests.push(request);
     const task = this.savedTasks.find(task => task.id === request.id);
     if (task === undefined) {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
     task.title = request.title;
+    task.steps = request.steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     return { type: 'saved' };
   }
 

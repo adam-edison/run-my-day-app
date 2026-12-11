@@ -14,6 +14,7 @@
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.domain.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
+    "./task-estimate": "./src/task/task-estimate.helpers.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"
   },
   "dependencies": {

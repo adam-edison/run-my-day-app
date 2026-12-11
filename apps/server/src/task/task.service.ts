@@ -1,8 +1,9 @@
-import type {
-  CreateTaskRequest,
-  Task,
-  TaskIdRequest,
-  UpdateTaskRequest,
+import {
+  type CreateTaskRequest,
+  defaultStepEstimateSeconds,
+  type Task,
+  type TaskIdRequest,
+  type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
 import type {
@@ -21,7 +22,8 @@ export class TaskService implements TaskServiceInterface {
   }
 
   createTask({ title }: CreateTaskRequest): Promise<Task> {
-    return this.taskRepository.createTask({ title, userId: this.userId });
+    const steps = [{ title, estimateSeconds: defaultStepEstimateSeconds }];
+    return this.taskRepository.createTask({ title, steps, userId: this.userId });
   }
 
   findTasks(): Promise<Task[]> {

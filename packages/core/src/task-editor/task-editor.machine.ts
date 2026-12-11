@@ -1,12 +1,14 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { type TaskIdRequest, type UpdateTaskRequest, taskTitleSchema } from '../task/task.domain';
+import { type TaskIdRequest, type UpdateTaskRequest, taskChangesSchema } from '../task/task.domain';
+import { toStepRequests } from './step-draft.helpers';
+import { parseTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
 import {
   type AttemptTaskEditorRequest,
   type DeleteTaskResult,
   initialTaskEditorContents,
   type LoadTaskResult,
-  type RenameTaskResult,
+  type SaveTaskResult,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
   type TaskEditorEvent,
@@ -24,26 +26,26 @@ export function createTaskEditorMachine(
     types: {} as TaskEditorMachineTypes,
     actors: {
       loadTask: createTaskEditorRequest(taskApi, attemptTaskLoad),
-      renameTask: createTaskEditorRequest(taskApi, attemptTaskSave),
+      saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
-    guards: { titleInvalid: isSubmittedTitleInvalid },
+    guards: { requestInvalid: isSubmittedRequestInvalid },
     actions: {
-      fillTitle: input => fillLoadedTitle(effects, input),
+      fillTask: input => fillLoadedTask(effects, input),
       clearErrors: assign(toClearedContents),
-      recordTitleError: assign(toTitleErrorContents),
+      recordRequestErrors: assign(toRequestErrorContents),
       recordRequest: assign(toRequestContents),
       recordRefusal: assign(toRefusalContents),
       recordUnconfirmedChange: assign(toUnconfirmedContents),
     },
   }).createMachine({
-    context: { ...initialTaskEditorContents, request: { id: request.id, title: '' } },
+    context: { ...initialTaskEditorContents, request: { id: request.id, title: '', steps: [] } },
     initial: 'loading',
     states: {
       loading: {
         invoke: { src: 'loadTask', input: readTaskIdRequest },
         on: {
-          loaded: { target: 'ready', actions: 'fillTitle' },
+          loaded: { target: 'ready', actions: 'fillTask' },
           loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
           loadFailed: 'loadFailed',
         },
@@ -52,15 +54,16 @@ export function createTaskEditorMachine(
       ready: {
         on: {
           titleChanged: { actions: 'clearErrors' },
+          stepsChanged: { actions: 'clearErrors' },
           submitted: [
-            { guard: 'titleInvalid', actions: 'recordTitleError' },
+            { guard: 'requestInvalid', actions: 'recordRequestErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
           deleteRequested: { target: 'confirmingDelete', actions: 'clearErrors' },
         },
       },
       saving: {
-        invoke: { src: 'renameTask', input: readRequest },
+        invoke: { src: 'saveTask', input: readRequest },
         on: {
           saved: 'done',
           saveRefused: { target: 'ready', actions: 'recordRefusal' },
@@ -83,36 +86,37 @@ export function createTaskEditorMachine(
   });
 }
 
-function fillLoadedTitle(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
+function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
   assertEvent(event, 'loaded');
-  effects.fillTitle(event.task.title);
+  effects.fillTask(event.task);
 }
 
 function toClearedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'deleteRequested', 'retried']);
-  return { titleError: null, rejection: null, unconfirmedChange: null };
+  assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
+  return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
-function isSubmittedTitleInvalid({ event }: TaskEditorPieceInput): boolean {
+function isSubmittedRequestInvalid({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  return !title.success;
+  const changes = parseTaskChanges(event.title, event.steps);
+  return !changes.success;
 }
 
-function toTitleErrorContents({ event }: TaskEditorPieceInput) {
+function toRequestErrorContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  const message = title.error?.issues[0]?.message ?? 'Enter a valid title.';
+  const changes = parseTaskChanges(event.title, event.steps);
+  const errors = toTaskChangeErrors(changes.error?.issues ?? []);
 
-  return { titleError: message, rejection: null, unconfirmedChange: null };
+  return { ...errors, rejection: null, unconfirmedChange: null };
 }
 
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.parse(event.title);
-  const request = { id: context.request.id, title };
+  const stepRequests = toStepRequests(event.steps);
+  const changes = taskChangesSchema.parse({ title: event.title, steps: stepRequests });
+  const request = { id: context.request.id, ...changes };
 
-  return { request, titleError: null, rejection: null, unconfirmedChange: null };
+  return { request, titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
 function toRefusalContents({ event }: TaskEditorPieceInput) {
@@ -176,14 +180,14 @@ async function attemptTaskSave(
   signal: AbortSignal
 ): Promise<TaskEditorEvent> {
   try {
-    const result = await taskApi.renameTask(request, signal);
+    const result = await taskApi.saveTask(request, signal);
     return toSaveEvent(result);
   } catch {
     return { type: 'saveUnconfirmed' };
   }
 }
 
-function toSaveEvent(result: RenameTaskResult): TaskEditorEvent {
+function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
   if (result.type === 'saved') {
     return { type: 'saved' };
   }

@@ -1,0 +1,42 @@
+import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
+import type { StepDeletion, StepDraft } from './task-editor.domain';
+
+export function toStepDrafts(steps: Step[]): StepDraft[] {
+  return steps.map(step => ({ key: step.id, ...step }));
+}
+
+export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
+  const step = { key, title: '', estimateSeconds: defaultStepEstimateSeconds };
+  return [...steps, step];
+}
+
+export function renameStepDraft(steps: StepDraft[], key: string, title: string): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, title } : step));
+}
+
+export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
+  const step = steps.find(candidate => candidate.key === key);
+  const isInRange = toIndex >= 0 && toIndex < steps.length;
+
+  if (step === undefined || !isInRange) {
+    return steps;
+  }
+
+  const remaining = steps.filter(candidate => candidate.key !== key);
+  return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
+}
+
+export function deleteStepDraft(steps: StepDraft[], key: string): StepDeletion {
+  if (steps.length <= 1) {
+    return { type: 'refused' };
+  }
+
+  const remaining = steps.filter(step => step.key !== key);
+  return { type: 'deleted', steps: remaining };
+}
+
+export function toStepRequests(steps: StepDraft[]): StepRequest[] {
+  return steps.map(({ id, title, estimateSeconds }) =>
+    id === undefined ? { title, estimateSeconds } : { id, title, estimateSeconds }
+  );
+}

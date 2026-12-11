@@ -1,5 +1,6 @@
 import type {
   CreateTaskRequest,
+  StepRequest,
   Task,
   TaskIdRequest,
   UpdateTaskRequest,
@@ -10,7 +11,14 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
+  steps: StepRequest[];
   userId: string;
+}
+
+export interface TaskRow {
+  id: string;
+  title: string;
+  createdAt: Date;
 }
 
 export interface TaskRepositoryInterface {

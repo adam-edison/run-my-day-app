@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import type { TextInputProps } from 'react-native';
 
@@ -29,6 +30,13 @@ export interface SubmitButtonProps {
   busyTitle: string;
   variant?: ButtonVariant;
   isBusy: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
+export interface IconButtonProps {
+  label: string;
+  icon: LucideIcon;
   disabled?: boolean;
   onPress: () => void;
 }

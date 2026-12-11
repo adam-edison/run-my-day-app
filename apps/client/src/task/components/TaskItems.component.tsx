@@ -1,5 +1,8 @@
+import { toTaskEstimateText } from '@run-my-day/core/task-estimate';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
+
+import { ThemedText } from '../../theme/components/ThemedText.component';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
@@ -19,6 +22,7 @@ export function TaskItems({ tasks }: TaskItemsProps) {
           >
             {task.title}
           </Link>
+          <ThemedText style={styles.estimate}>{toTaskEstimateText(task.steps)}</ThemedText>
         </View>
       ))}
     </View>
@@ -28,7 +32,10 @@ export function TaskItems({ tasks }: TaskItemsProps) {
 const useStyles = themedStyles(colors => ({
   list: { gap: spacing.sm },
   row: {
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingRight: spacing.lg,
     minHeight: rowMinHeight,
     borderWidth: 1,
     borderColor: colors.border,
@@ -36,10 +43,12 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   title: {
+    flex: 1,
     paddingHorizontal: spacing.lg,
     paddingVertical: 6,
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
+  estimate: { color: colors.mutedForeground, fontSize: 13 },
 }));

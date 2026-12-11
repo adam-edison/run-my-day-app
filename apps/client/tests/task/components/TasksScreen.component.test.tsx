@@ -30,8 +30,18 @@ describe('task screen', () => {
 
   it('shows task links in the order the server returns them', async () => {
     const taskApi = new TaskApiFake([
-      { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' },
-      { id: 'b', createdAt: '2026-12-10T11:00:00.000Z', title: 'Call the dentist' },
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        title: 'Pay rent',
+        steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+      },
+      {
+        id: 'b',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        title: 'Call the dentist',
+        steps: [{ id: 's2', title: 'Call the dentist', estimateSeconds: 300 }],
+      },
     ]);
     const clients = createAppClientsFake({ taskApi });
 
@@ -41,6 +51,26 @@ describe('task screen', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Pay rent');
     expect(items[1]).toHaveTextContent('Call the dentist');
+  });
+
+  it("shows each task's estimate as the sum of its steps' estimates", async () => {
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        title: 'Clean kitchen',
+        steps: [
+          { id: 's1', title: 'Dishes', estimateSeconds: 600 },
+          { id: 's2', title: 'Counters', estimateSeconds: 300 },
+          { id: 's3', title: 'Floor', estimateSeconds: 900 },
+        ],
+      },
+    ]);
+    const clients = createAppClientsFake({ taskApi });
+
+    await openTasks(clients);
+
+    expect(await screen.findByText('30 min')).toBeOnTheScreen();
   });
 
   it('shows a message next to the title when it contains only spaces', async () => {
@@ -156,7 +186,12 @@ describe('task screen', () => {
   });
 
   it('reloads the list after an add finishes when the user came back during the add', async () => {
-    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+    };
     const taskApi = new PendingTaskSaveApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup();

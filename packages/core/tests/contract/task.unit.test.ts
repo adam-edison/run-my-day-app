@@ -43,16 +43,18 @@ describe('task definition', () => {
   it('trims ECMAScript whitespace around a renamed task title', () => {
     const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
-    expect(updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028' })).toEqual({
-      id,
-      title: 'Call the dentist',
-    });
+    const steps = [{ title: 'Dial', estimateSeconds: 300 }];
+
+    expect(
+      updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028', steps })
+    ).toEqual({ id, title: 'Call the dentist', steps });
   });
 
   it('refuses a blank title in an update request', () => {
     const result = updateTaskRequestSchema.safeParse({
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: '\u00A0\u2028',
+      steps: [{ title: 'Dial', estimateSeconds: 300 }],
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -62,11 +64,18 @@ describe('task definition', () => {
     expect(taskIdRequestSchema.safeParse({ id: 'missing' }).success).toBe(false);
   });
 
-  it('accepts a task with a UUID, title, and UTC creation time', () => {
+  it('accepts a task with a UUID, title, UTC creation time, and one step', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Call the dentist',
+          estimateSeconds: 300,
+        },
+      ],
     };
 
     expect(taskSchema.parse(task)).toEqual(task);
@@ -77,6 +86,13 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist\u00A0',
       createdAt: '2026-12-10T10:00:00.000Z',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Call the dentist',
+          estimateSeconds: 300,
+        },
+      ],
     };
 
     expect(taskSchema.safeParse(task).success).toBe(false);
@@ -87,6 +103,44 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: 'December',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Call the dentist',
+          estimateSeconds: 300,
+        },
+      ],
+    };
+
+    expect(taskSchema.safeParse(task).success).toBe(false);
+  });
+
+  it('refuses an update request with no steps', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist',
+      steps: [],
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('refuses a blank step title in an update request', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist',
+      steps: [{ title: ' ', estimateSeconds: 300 }],
+    });
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
+  });
+
+  it('refuses a task with no steps', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      steps: [],
     };
 
     expect(taskSchema.safeParse(task).success).toBe(false);

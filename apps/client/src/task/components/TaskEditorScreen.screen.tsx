@@ -19,14 +19,15 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
 };
 
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
-  save: 'The server did not confirm the new title. Save again to make sure it is kept.',
+  save: 'The server did not confirm your changes. Save again to make sure they are kept.',
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
-  const { state, retryLoad, changeTitle, saveTask, requestDelete, cancelDelete, confirmDelete } =
-    useTaskEditor(id, onDone);
-  const { phase, title, titleError, rejection, unconfirmedChange } = state;
+  const editor = useTaskEditor(id, onDone);
+  const { state, isLastStepKept, retryLoad, changeTitle, saveTask } = editor;
+  const { requestDelete, cancelDelete, confirmDelete } = editor;
+  const { phase, title, steps, titleError, stepsError, rejection, unconfirmedChange } = state;
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
@@ -51,6 +52,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const showConfirmation = phase === 'confirmingDelete' || isDeleting;
   const canEdit = !isSaving && !showConfirmation;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+  const stepMessage = isLastStepKept ? 'A task needs at least one step.' : stepsError;
 
   return (
     <Card role="form" aria-label="Edit task">
@@ -62,6 +64,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         isSaving={isSaving}
         onChangeTitle={changeTitle}
         onSave={saveTask}
+        steps={steps}
+        stepsError={stepMessage}
+        onAddStep={editor.addStep}
+        onRenameStep={editor.renameStep}
+        onMoveStep={editor.moveStep}
+        onDeleteStep={editor.deleteStep}
       />
       {showConfirmation ? (
         <DeleteTaskConfirmation
