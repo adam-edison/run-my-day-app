@@ -7,7 +7,7 @@ import {
   type MarkStepDoneRequest,
   type Task,
   type TaskIdRequest,
-  toTaskOutcome,
+  toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
@@ -88,7 +88,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
-    task.status = toTaskOutcome(task.steps) === 'complete' ? 'done' : task.status;
+    task.status = toStatusAfterSteps(task.steps, task.status);
     return { type: 'markedDone', task: { ...task } };
   }
 

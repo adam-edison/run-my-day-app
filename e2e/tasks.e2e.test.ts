@@ -224,7 +224,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
 
-    await expect(page.getByText('Every task is done or canceled.')).toBeVisible();
+    await expect(page.getByText('Every task is Done or Canceled.')).toBeVisible();
 
     await page.reload();
     await page.getByRole('switch', { name: 'Show done and canceled tasks' }).click();

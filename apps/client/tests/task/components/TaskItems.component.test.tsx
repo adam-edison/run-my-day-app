@@ -119,7 +119,7 @@ describe('task list rows', () => {
     expect(screen.getByText('Canceled')).toBeOnTheScreen();
   });
 
-  it('says every task is done or canceled when the switch hides them all', async () => {
+  it('says every task is Done or Canceled when the switch hides them all', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'b',
@@ -139,7 +139,7 @@ describe('task list rows', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi }));
 
-    expect(await screen.findByText('Every task is done or canceled.')).toBeOnTheScreen();
+    expect(await screen.findByText('Every task is Done or Canceled.')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Buy stamps' })).toBeNull();
   });
 

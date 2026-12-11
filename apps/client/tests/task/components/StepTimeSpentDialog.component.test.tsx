@@ -30,7 +30,7 @@ describe('time spent question', () => {
     await user.press(screen.getByRole('checkbox', { name: 'Mark Buy stamps done' }));
 
     expect(screen.getByText('How long did it take?')).toBeOnTheScreen();
-    expect(screen.getByText('Buy stamps · suggested: 20 min')).toBeOnTheScreen();
+    expect(screen.getByText('Suggested answer for Buy stamps: 20 min.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Time spent')).toHaveDisplayValue('00h 20m 00s');
 
     await user.press(screen.getByRole('button', { name: 'Mark done' }));
@@ -113,7 +113,7 @@ describe('time spent question', () => {
     await screen.findByLabelText('Title');
 
     await user.press(screen.getByRole('checkbox', { name: 'Mark Dishes done' }));
-    await user.press(screen.getByRole('button', { name: 'Delete the last digit' }));
+    await user.press(screen.getByRole('button', { name: 'Clear the suggested time' }));
 
     expect(screen.getByLabelText('Time spent')).toHaveDisplayValue('');
     expect(screen.getByPlaceholderText('No time spent')).toBeOnTheScreen();

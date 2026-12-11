@@ -137,4 +137,37 @@ describe('task status API', () => {
     expect(update.status).toBe(200);
     expect([update.body.json.title, update.body.json.status]).toEqual(['Buy 10 stamps', 'done']);
   });
+
+  it('completes a task when a save deletes its only step that is not done', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Clean kitchen' } });
+    const { id, steps } = create.body.json;
+    const twoSteps = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Clean kitchen',
+        status: 'ready',
+        steps: [
+          { id: steps[0].id, title: 'Dishes', estimateSeconds: 600 },
+          { title: 'Floor', estimateSeconds: 600 },
+        ],
+      },
+    });
+    await client
+      .post('/rpc/tasks/markStepDone')
+      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 540 } });
+    const oneStep = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Clean kitchen',
+        status: 'ready',
+        steps: [{ id: steps[0].id, title: 'Dishes', estimateSeconds: 600 }],
+      },
+    });
+
+    expect([twoSteps.status, oneStep.status]).toEqual([200, 200]);
+    expect(oneStep.body.json.status).toBe('done');
+  });
 });

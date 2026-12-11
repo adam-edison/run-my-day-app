@@ -13,6 +13,7 @@ export function DurationKeypad({
   label,
   display,
   placeholder,
+  deleteLabel = 'Delete the last digit',
   hasDigits,
   onTypeDigit,
   onDeleteDigit,
@@ -44,7 +45,7 @@ export function DurationKeypad({
           }}
         />
         <IconButton
-          label="Delete the last digit"
+          label={deleteLabel}
           icon={Delete}
           disabled={!hasDigits}
           onPress={onDeleteDigit}

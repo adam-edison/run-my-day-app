@@ -16,6 +16,7 @@ export function useTimeSpentEntry(
 
   return {
     display: digits === '' ? '' : formatDurationDigits(digits),
+    deleteLabel: isSuggested ? 'Clear the suggested time' : 'Delete the last digit',
     hasDigits: digits !== '',
     typeDigit(digit: string): void {
       const typed = appendDurationDigit(isSuggested ? '' : digits, digit);

@@ -71,7 +71,7 @@ describe('task status choice', () => {
     await user.type(title, ' at the post office');
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('Every task is done or canceled.')).toBeOnTheScreen();
+    expect(await screen.findByText('Every task is Done or Canceled.')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.status)).toEqual(['done']);
     expect(taskApi.tasks.map(saved => [saved.title, saved.status])).toEqual([
       ['Buy stamps at the post office', 'done'],

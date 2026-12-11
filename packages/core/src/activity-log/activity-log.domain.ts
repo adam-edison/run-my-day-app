@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { stepStatusSchema, taskStatusSchema } from '../task/task.domain';
-
 const taskTitleValueSchema = z.string().min(1);
 
 const taskStepValueSchema = z.strictObject({
@@ -11,6 +9,17 @@ const taskStepValueSchema = z.strictObject({
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
+
+const taskStatusValueSchema = z.enum(['inbox', 'backlog', 'ready', 'started', 'done', 'canceled']);
+
+const stepStatusValueSchema = z.enum([
+  'ready',
+  'current',
+  'background',
+  'interrupted',
+  'done',
+  'skipped',
+]);
 
 const timeSpentValueSchema = z.int().positive().nullable();
 
@@ -49,7 +58,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
 const taskStatusChangedEventSchema = eventFieldsSchema.extend({
   eventType: z.literal('statusChanged'),
   changes: z.strictObject({
-    status: z.strictObject({ old: taskStatusSchema, new: taskStatusSchema }),
+    status: z.strictObject({ old: taskStatusValueSchema, new: taskStatusValueSchema }),
   }),
 });
 
@@ -57,7 +66,7 @@ const stepStatusChangedEventSchema = eventFieldsSchema.extend({
   itemType: z.literal('step'),
   eventType: z.literal('statusChanged'),
   changes: z.strictObject({
-    status: z.strictObject({ old: stepStatusSchema, new: stepStatusSchema }),
+    status: z.strictObject({ old: stepStatusValueSchema, new: stepStatusValueSchema }),
     timeSpentSeconds: z
       .strictObject({ old: timeSpentValueSchema, new: timeSpentValueSchema })
       .optional(),

@@ -13,7 +13,7 @@ export function StepTimeSpentDialog({
   onChoose,
   onClose,
 }: StepTimeSpentDialogProps) {
-  const { display, hasDigits, typeDigit, deleteDigit, choose } = useTimeSpentEntry(
+  const { display, deleteLabel, hasDigits, typeDigit, deleteDigit, choose } = useTimeSpentEntry(
     estimateSeconds,
     onChoose
   );
@@ -21,12 +21,13 @@ export function StepTimeSpentDialog({
   return (
     <Dialog title="How long did it take?" isOpen onClose={onClose}>
       <ThemedText variant="muted">
-        {`${stepTitle} · suggested: ${formatEstimate(estimateSeconds)}`}
+        {`Suggested answer for ${stepTitle}: ${formatEstimate(estimateSeconds)}.`}
       </ThemedText>
       <DurationKeypad
         label="Time spent"
         display={display}
         placeholder="No time spent"
+        deleteLabel={deleteLabel}
         hasDigits={hasDigits}
         onTypeDigit={typeDigit}
         onDeleteDigit={deleteDigit}

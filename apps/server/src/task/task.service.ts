@@ -12,7 +12,7 @@ import {
   type MarkStepDoneRequest,
   type Task,
   type TaskIdRequest,
-  toTaskOutcome,
+  toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -79,11 +79,12 @@ export class TaskService implements TaskServiceInterface {
       throw new DoneByHandError();
     }
 
+    const savedSteps = keepStepProgress(before.steps, steps);
     const update = {
       id,
       title,
-      status: status ?? before.status,
-      steps: keepStepProgress(before.steps, steps),
+      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      steps: savedSteps,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
@@ -104,8 +105,7 @@ export class TaskService implements TaskServiceInterface {
     }
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
-    const isComplete = toTaskOutcome(steps) === 'complete';
-    const status = isComplete ? 'done' : before.status;
+    const status = toStatusAfterSteps(steps, before.status);
     const update = { id, title: before.title, status, steps };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();

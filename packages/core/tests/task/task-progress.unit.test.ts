@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   keepStepProgress,
   markStepDone,
-  skipTask,
+  toStatusAfterSteps,
   toTaskOutcome,
 } from '../../src/task/task-progress.helpers';
 
@@ -30,7 +30,7 @@ describe('how a task ends', () => {
         timeSpentSeconds: 2100,
       },
     ]);
-    expect(toTaskOutcome(checkedOff)).toBe('complete');
+    expect(toStatusAfterSteps(checkedOff, 'ready')).toBe('done');
   });
 
   it('records a step marked done with an empty answer as done with no time spent', () => {
@@ -55,76 +55,33 @@ describe('how a task ends', () => {
     ]);
   });
 
-  it('completes "Clean kitchen" when the task is skipped after 2 steps are done', () => {
+  it('completes "Clean kitchen" with Dishes and Counters done and Floor skipped', () => {
     const steps = [
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b01',
-        title: 'Dishes',
-        estimateSeconds: 600,
-        status: 'done' as const,
-        timeSpentSeconds: 600,
-      },
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b02',
-        title: 'Counters',
-        estimateSeconds: 300,
-        status: 'done' as const,
-        timeSpentSeconds: 300,
-      },
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b03',
-        title: 'Floor',
-        estimateSeconds: 600,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
+      { status: 'done' as const },
+      { status: 'done' as const },
+      { status: 'skipped' as const },
     ];
 
-    const skipped = skipTask(steps);
-
-    expect(skipped.map(step => [step.title, step.status])).toEqual([
-      ['Dishes', 'done'],
-      ['Counters', 'done'],
-      ['Floor', 'skipped'],
-    ]);
-    expect(toTaskOutcome(skipped)).toBe('complete');
+    expect(toTaskOutcome(steps)).toBe('complete');
+    expect(toStatusAfterSteps(steps, 'ready')).toBe('done');
   });
 
   it('counts "Clean kitchen" as skipped, not complete, when every step is skipped', () => {
     const steps = [
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b01',
-        title: 'Dishes',
-        estimateSeconds: 600,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b02',
-        title: 'Counters',
-        estimateSeconds: 300,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
-      {
-        id: '1b0f6a52-3c1e-4d7a-9f4b-2e8c5d6a7b03',
-        title: 'Floor',
-        estimateSeconds: 600,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
+      { status: 'skipped' as const },
+      { status: 'skipped' as const },
+      { status: 'skipped' as const },
     ];
 
-    const skipped = skipTask(steps);
-
-    expect(skipped.map(step => step.status)).toEqual(['skipped', 'skipped', 'skipped']);
-    expect(toTaskOutcome(skipped)).toBe('skipped');
+    expect(toTaskOutcome(steps)).toBe('skipped');
+    expect(toStatusAfterSteps(steps, 'ready')).toBe('ready');
   });
 
   it('keeps a task open while one of its steps is not done or skipped', () => {
     const steps = [{ status: 'done' as const }, { status: 'interrupted' as const }];
 
     expect(toTaskOutcome(steps)).toBe('open');
+    expect(toStatusAfterSteps(steps, 'started')).toBe('started');
   });
 });
 

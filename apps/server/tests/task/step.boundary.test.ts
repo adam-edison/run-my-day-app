@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
-describe('step progress with PostgreSQL', () => {
+describe('steps with PostgreSQL', () => {
   it('keeps a step marked done through a later save and completes the task with its last step', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.69' } });

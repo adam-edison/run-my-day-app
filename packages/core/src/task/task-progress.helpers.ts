@@ -1,4 +1,4 @@
-import type { Step, StepRequest, StepUpdate, TaskOutcome } from './task.domain';
+import type { Step, StepRequest, StepUpdate, TaskOutcome, TaskStatus } from './task.domain';
 
 export function markStepDone(
   steps: Step[],
@@ -10,10 +10,6 @@ export function markStepDone(
   );
 }
 
-export function skipTask(steps: Step[]): Step[] {
-  return steps.map(step => (isStepEnded(step) ? step : { ...step, status: 'skipped' }));
-}
-
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
   const isEveryStepEnded = steps.every(isStepEnded);
 
@@ -23,6 +19,10 @@ export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
 
   const hasDoneStep = steps.some(step => step.status === 'done');
   return hasDoneStep ? 'complete' : 'skipped';
+}
+
+export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
+  return toTaskOutcome(steps) === 'complete' ? 'done' : status;
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {

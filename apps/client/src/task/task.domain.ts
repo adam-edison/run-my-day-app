@@ -116,6 +116,7 @@ export interface DurationKeypadProps {
   label: string;
   display: string;
   placeholder?: string;
+  deleteLabel?: string;
   hasDigits: boolean;
   onTypeDigit: (digit: string) => void;
   onDeleteDigit: () => void;

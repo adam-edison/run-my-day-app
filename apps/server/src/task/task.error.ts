@@ -14,7 +14,7 @@ export class StepNotFoundError extends Error {
 
 export class DoneByHandError extends Error {
   constructor() {
-    super('A task becomes Done only through its steps');
+    super('A task becomes Done only through its steps.');
     this.name = 'DoneByHandError';
   }
 }
