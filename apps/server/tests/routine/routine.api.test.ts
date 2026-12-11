@@ -58,6 +58,41 @@ describe('routine API', () => {
     });
   });
 
+  it('gives a new ID to an entry ID sent twice or taken from another routine', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const water = await client.post('/rpc/tasks/create').send({ json: { title: 'Drink water' } });
+    const taskId = water.body.json.id;
+    const morning = await client.post('/rpc/routines/create').send({ json: { name: 'Morning' } });
+    const evening = await client.post('/rpc/routines/create').send({ json: { name: 'Evening' } });
+    const morningSave = await client
+      .post('/rpc/routines/update')
+      .send({ json: { id: morning.body.json.id, name: 'Morning', entries: [{ taskId }] } });
+    const [morningEntry] = morningSave.body.json.entries;
+    const sameIdTwice = await client.post('/rpc/routines/update').send({
+      json: {
+        id: morning.body.json.id,
+        name: 'Morning',
+        entries: [
+          { id: morningEntry.id, taskId },
+          { id: morningEntry.id, taskId },
+        ],
+      },
+    });
+    const borrowedId = await client.post('/rpc/routines/update').send({
+      json: {
+        id: evening.body.json.id,
+        name: 'Evening',
+        entries: [{ id: morningEntry.id, taskId }],
+      },
+    });
+
+    const sameIdTwiceIds = sameIdTwice.body.json.entries.map((entry: { id: string }) => entry.id);
+    expect([sameIdTwice.status, borrowedId.status]).toEqual([200, 200]);
+    expect(sameIdTwiceIds[0]).toBe(morningEntry.id);
+    expect(sameIdTwiceIds[1]).not.toBe(morningEntry.id);
+    expect(borrowedId.body.json.entries[0].id).not.toBe(morningEntry.id);
+  });
+
   it('puts one task in two routines', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const water = await client.post('/rpc/tasks/create').send({ json: { title: 'Drink water' } });

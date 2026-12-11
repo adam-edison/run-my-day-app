@@ -15,6 +15,7 @@ export const ADD_ROUTINE_TEXTS: AddFormTexts = {
   fieldLabel: 'Routine name',
   placeholder: 'Add a routine, press Enter',
   addingMessage: 'Adding routine…',
-  unconfirmedMessage: 'The server did not confirm the routine. Refresh to see if it was added.',
+  unconfirmedMessage:
+    'The server did not confirm the routine. ' + 'Refresh to check whether it was added.',
   refreshTitle: 'Refresh routines',
 };

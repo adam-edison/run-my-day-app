@@ -1,6 +1,7 @@
 import type {
   CreateRoutineRequest,
   Routine,
+  RoutineEntryRequest,
   RoutineIdRequest,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
@@ -53,7 +54,10 @@ export class RoutineService implements RoutineServiceInterface {
       throw new RoutineTaskMissingError();
     }
 
-    const saved = await this.routineRepository.updateRoutine(request, this.userId);
+    const before = await this.routineRepository.getRoutine(request, this.userId);
+    const entries = keepSavedEntryIds(before.entries, request.entries);
+    const update = { ...request, entries };
+    const saved = await this.routineRepository.updateRoutine(update, this.userId);
     return toRoutine(saved, tasksById);
   }
 
@@ -79,4 +83,21 @@ function toRoutine(routine: SavedRoutine, tasksById: Map<string, Task>): Routine
     return { id: entry.id, task };
   });
   return { ...routine, entries };
+}
+
+function keepSavedEntryIds(
+  savedEntries: SavedRoutineEntry[],
+  entries: RoutineEntryRequest[]
+): RoutineEntryRequest[] {
+  const savedIds = savedEntries.map(entry => entry.id);
+  const unusedIds = new Set(savedIds);
+
+  return entries.map(({ id, taskId }) => {
+    if (id === undefined || !unusedIds.has(id)) {
+      return { taskId };
+    }
+
+    unusedIds.delete(id);
+    return { id, taskId };
+  });
 }

@@ -183,7 +183,7 @@ describe('routine editor screen', () => {
     expect(screen.getByText('Shower')).toBeOnTheScreen();
   });
 
-  it('says which change was refused when a task in the routine was deleted', async () => {
+  it('shows the deleted-task message when the server refuses the save', async () => {
     const routine = {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
