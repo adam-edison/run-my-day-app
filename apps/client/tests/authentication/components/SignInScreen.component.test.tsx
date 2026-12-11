@@ -1,7 +1,11 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
+import { testRouter } from 'expo-router/testing-library';
 
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
+import { CrashingAuthenticationFake } from '../../_fakes/authentication/crashing-authentication.fake';
 import { HeldAuthenticationFake } from '../../_fakes/authentication/held-authentication.fake';
+import { LateSignInAuthenticationFake } from '../../_fakes/authentication/late-sign-in-authentication.fake';
+import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
 import { UnreachableAuthenticationFake } from '../../_fakes/authentication/unreachable-authentication.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openAuthenticationForm } from '../../_fixtures/authentication/app-routes';
@@ -145,6 +149,24 @@ describe('SignInScreen', () => {
   });
 
   describe('when the first request is still running', () => {
+    it('aborts the request on leaving and ignores a late success', async () => {
+      const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+      const authentication = new LateSignInAuthenticationFake();
+      const rememberedSignIn = new RememberedSignInFake();
+      const clients = createAppClientsFake({ authentication, rememberedSignIn });
+      await submitSignIn(clients, credentials);
+      const signal = authentication.signInRequests[0]?.signal;
+
+      await testRouter.replace('/create-account');
+      const abortedOnLeaving = signal?.aborted;
+      await act(async () => authentication.releaseSuccess());
+
+      expect(abortedOnLeaving).toBe(true);
+      expect(rememberedSignIn.saveCount).toBe(0);
+      expect(screen.getByRole('heading', { name: 'Create an account' })).toBeOnTheScreen();
+      expect(screen.queryByText('Home screen')).toBeNull();
+    });
+
     it('ignores Enter in the password field', async () => {
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
       const authentication = new HeldAuthenticationFake([credentials]);
@@ -176,6 +198,17 @@ describe('SignInScreen', () => {
 
       await act(async () => authentication.releaseAnswers());
     });
+  });
+
+  it('shows an unexpected sign-in error on the error screen', async () => {
+    const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+    const authentication = new CrashingAuthenticationFake(new Error('Unexpected failure'));
+    const clients = createAppClientsFake({ authentication });
+
+    await submitSignIn(clients, credentials);
+
+    expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Error: Unexpected failure' })).toBeOnTheScreen();
   });
 
   describe('with empty fields', () => {

@@ -1,4 +1,4 @@
-import { Slot } from 'expo-router';
+import { ErrorBoundary, Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
@@ -15,11 +15,14 @@ export async function openAuthenticationForm(
   const Wrapper = createAppClientsWrapper(clients);
   await renderRouter(
     {
-      _layout: () => (
-        <Wrapper>
-          <Slot />
-        </Wrapper>
-      ),
+      _layout: {
+        default: () => (
+          <Wrapper>
+            <Slot />
+          </Wrapper>
+        ),
+        ErrorBoundary,
+      },
       index: Home,
       'sign-in': SignInScreen,
       'create-account': CreateAccountScreen,
