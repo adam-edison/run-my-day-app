@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { dueSchema } from '../task/task.domain';
+
 const taskTitleValueSchema = z.string().min(1);
 
 const taskStepValueSchema = z.strictObject({
@@ -9,6 +11,8 @@ const taskStepValueSchema = z.strictObject({
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
+
+const taskDueValueSchema = dueSchema.nullable();
 
 const eventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
@@ -38,6 +42,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
+      due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });

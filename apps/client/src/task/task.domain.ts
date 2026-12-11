@@ -1,5 +1,6 @@
-import type { Task } from '@run-my-day/core/task';
+import type { DueDraft } from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
+import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -7,7 +8,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<Task, 'id' | 'title' | 'steps'>;
+type TaskSummary = Pick<TaskListItem, 'id' | 'title' | 'steps' | 'dueStatus' | 'dueText'>;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'tasks';
 
@@ -30,7 +31,21 @@ export interface TaskEditorScreenProps {
   onDone: () => void;
 }
 
-export interface TaskEditorFormProps extends StepListProps {
+export interface DueLabelProps {
+  task: TaskSummary;
+}
+
+export interface DueFieldsProps {
+  due: DueDraft;
+  dueDateError: string | null;
+  dueTimeError: string | null;
+  canEdit: boolean;
+  onChangeDue: (due: DueDraft) => void;
+  onSave: () => void;
+}
+
+export interface TaskEditorFormProps
+  extends StepListProps, Omit<DueFieldsProps, 'canEdit' | 'onSave'> {
   title: string;
   hasChanges: boolean;
   titleError: string | null;

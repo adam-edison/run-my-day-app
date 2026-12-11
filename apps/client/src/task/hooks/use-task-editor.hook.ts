@@ -1,4 +1,4 @@
-import type { Task } from '@run-my-day/core/task';
+import type { DueDraft, Task } from '@run-my-day/core/task';
 import {
   addStepDraft,
   changeStepEstimateDraft,
@@ -10,6 +10,7 @@ import {
   renameStepDraft,
   type StepDraft,
   type TaskEditorState,
+  toDueDraft,
   toStepDrafts,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
@@ -20,6 +21,7 @@ import { useAppClients } from '../../app.context';
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
   const [steps, setSteps] = useState<StepDraft[]>([]);
+  const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
   const [savedTask, setSavedTask] = useState<Task | null>(null);
   const addedStepCount = useRef(0);
 
@@ -33,6 +35,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
           setSavedTask(task);
           setTitle(task.title);
           setSteps(drafts);
+          const dueDraft = toDueDraft(task.due);
+          setDue(dueDraft);
         },
       },
       { id }
@@ -40,13 +44,16 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const phase = snapshot.value;
-  const { titleError, stepsError, rejection, unconfirmedChange } = snapshot.context;
+  const { titleError, stepsError, dueDateError, dueTimeError, rejection, unconfirmedChange } =
+    snapshot.context;
+  const draft = { title, steps, due };
   const state: TaskEditorState = {
     phase,
-    title,
-    steps,
+    ...draft,
     titleError,
     stepsError,
+    dueDateError,
+    dueTimeError,
     rejection,
     unconfirmedChange,
   };
@@ -57,7 +64,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     }
   }, [phase, onDone]);
 
-  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, title, steps);
+  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, draft);
 
   return {
     state,
@@ -71,6 +78,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setTitle(value);
         send({ type: 'titleChanged' });
+      }
+    },
+    changeDue(value: DueDraft): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setDue(value);
+        send({ type: 'dueChanged' });
       }
     },
     addStep(): void {
@@ -137,7 +152,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
       }
     },
     saveTask(): void {
-      send({ type: 'submitted', title, steps });
+      send({ type: 'submitted', draft });
     },
     requestLeave(): void {
       send({ type: 'leaveRequested', hasChanges });

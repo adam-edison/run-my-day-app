@@ -13,7 +13,13 @@ import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
 import { task } from './task.schema';
 
-const taskColumns = { id: task.id, title: task.title, createdAt: task.createdAt };
+const taskColumns = {
+  id: task.id,
+  title: task.title,
+  createdAt: task.createdAt,
+  dueDate: task.dueDate,
+  dueTime: task.dueTime,
+};
 
 const stepColumns = {
   id: step.id,
@@ -70,11 +76,11 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
-  async updateTask({ id, title, steps }: UpdateTaskRequest, userId: string): Promise<Task> {
+  async updateTask({ id, title, steps, due }: UpdateTaskRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({ title })
+      .set({ title, dueDate: due?.date ?? null, dueTime: due?.time ?? null })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -141,10 +147,18 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    { id, title, createdAt }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    {
+      id,
+      title,
+      createdAt,
+      dueDate,
+      dueTime,
+    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
-    return { id, title, createdAt: createdAt.toISOString(), steps };
+    const dueClockTime = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
+    return { id, title, createdAt: createdAt.toISOString(), steps, due };
   }
 }
 

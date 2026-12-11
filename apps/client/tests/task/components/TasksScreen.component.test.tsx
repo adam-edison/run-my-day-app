@@ -33,12 +33,14 @@ describe('task screen', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        due: null,
         title: 'Pay rent',
         steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
       },
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        due: null,
         title: 'Call the dentist',
         steps: [{ id: 's2', title: 'Call the dentist', estimateSeconds: 300 }],
       },
@@ -58,6 +60,7 @@ describe('task screen', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        due: null,
         title: 'Clean kitchen',
         steps: [
           { id: 's1', title: 'Dishes', estimateSeconds: 600 },
@@ -189,6 +192,7 @@ describe('task screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
     };

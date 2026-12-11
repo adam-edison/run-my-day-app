@@ -6,6 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
+import { DueLabel } from './DueLabel.component';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
   const styles = useStyles();
@@ -14,13 +15,20 @@ export function TaskItems({ tasks }: TaskItemsProps) {
     <View role="list" aria-label="Tasks" style={styles.list}>
       {tasks.map(task => (
         <View key={task.id} role="listitem" style={styles.row}>
-          <Link
-            href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
-            role="link"
-            style={styles.title}
-          >
-            {task.title}
-          </Link>
+          <View style={styles.details}>
+            <Link
+              href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
+              role="link"
+              style={styles.title}
+            >
+              {task.title}
+            </Link>
+            {task.dueText !== null && (
+              <View style={styles.due}>
+                <DueLabel task={task} />
+              </View>
+            )}
+          </View>
           <ThemedText variant="muted" style={styles.estimate}>
             {toTaskEstimateText(task.steps)}
           </ThemedText>
@@ -43,8 +51,9 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
+  details: { flex: 1 },
+  due: { alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingBottom: 6 },
   title: {
-    flex: 1,
     paddingHorizontal: spacing.lg,
     paddingVertical: 6,
     color: colors.foreground,

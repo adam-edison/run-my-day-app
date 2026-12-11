@@ -29,6 +29,35 @@ test.describe('task list', () => {
     await expect(task).toBeVisible();
   });
 
+  test('sets a due date and a due time on a task and finds them in the list after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'due@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Renew passport');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
+
+    await page.getByLabel('Due date').fill('2099-01-15');
+    await page.getByLabel('Due time').fill('17:00');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
+
+    await expect(task).toContainText('due 15 Jan 2099 17:00');
+
+    await page.reload();
+
+    await expect(task).toContainText('due 15 Jan 2099 17:00');
+  });
+
   test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({
     page,
   }) => {

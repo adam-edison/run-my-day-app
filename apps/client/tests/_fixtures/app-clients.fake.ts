@@ -10,11 +10,13 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
+import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../_fakes/authentication/session.fake';
 import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
+import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
@@ -25,32 +27,36 @@ interface AppClientFakes {
   healthApi?: HealthApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
+  clock?: ClockClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
 }
 
-export function createAppClientsFake({
+export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
+  const dataClients = createDataClientsFake(fakes);
+  const authenticationClients = createAuthenticationClientsFake(fakes);
+  return { ...dataClients, ...authenticationClients };
+}
+
+function createDataClientsFake({
   taskApi = new TaskApiFake(),
   healthApi = new HealthApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
+  clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+}: AppClientFakes) {
+  return { taskApi, healthApi, dayAndTimeApi, deviceTimeZone, clock };
+}
+
+function createAuthenticationClientsFake({
   authentication = new AuthenticationFake(),
   session = new SessionFake('unconfirmed'),
   rememberedSignIn = new RememberedSignInFake(),
   signInReload = new SignInReloadFake(),
-}: AppClientFakes = {}): AppClients {
+}: AppClientFakes) {
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
   const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
-  return {
-    taskApi,
-    healthApi,
-    dayAndTimeApi,
-    deviceTimeZone,
-    authentication,
-    authenticationEffects,
-    sessionState,
-    rememberedSignIn,
-  };
+  return { authentication, authenticationEffects, sessionState, rememberedSignIn };
 }

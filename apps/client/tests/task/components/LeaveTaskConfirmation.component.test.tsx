@@ -10,6 +10,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -38,6 +39,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -71,6 +73,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -97,6 +100,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {

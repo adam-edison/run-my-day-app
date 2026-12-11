@@ -17,6 +17,13 @@ import {
   type UnconfirmedTaskChange,
 } from './task-editor.domain';
 
+const noFieldErrors = {
+  titleError: null,
+  stepsError: null,
+  dueDateError: null,
+  dueTimeError: null,
+};
+
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
   effects: TaskEditorEffects,
@@ -40,7 +47,10 @@ export function createTaskEditorMachine(
       recordUnconfirmedChange: assign(toUnconfirmedContents),
     },
   }).createMachine({
-    context: { ...initialTaskEditorContents, request: { id: request.id, title: '', steps: [] } },
+    context: {
+      ...initialTaskEditorContents,
+      request: { id: request.id, title: '', steps: [], due: null },
+    },
     initial: 'loading',
     states: {
       loading: {
@@ -56,6 +66,7 @@ export function createTaskEditorMachine(
         on: {
           titleChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
+          dueChanged: { actions: 'clearErrors' },
           stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
             { guard: 'requestInvalid', actions: 'recordRequestErrors' },
@@ -105,8 +116,8 @@ function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceIn
 }
 
 function toClearedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
-  return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
+  assertEvent(event, ['titleChanged', 'stepsChanged', 'dueChanged', 'deleteRequested', 'retried']);
+  return { ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
 
 function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
@@ -116,13 +127,13 @@ function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
 
 function isSubmittedRequestInvalid({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const changes = parseTaskChanges(event.title, event.steps);
+  const changes = parseTaskChanges(event.draft);
   return !changes.success;
 }
 
 function toRequestErrorContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const changes = parseTaskChanges(event.title, event.steps);
+  const changes = parseTaskChanges(event.draft);
   const errors = toTaskChangeErrors(changes.error?.issues ?? []);
 
   return { ...errors, rejection: null, unconfirmedChange: null };
@@ -130,10 +141,10 @@ function toRequestErrorContents({ event }: TaskEditorPieceInput) {
 
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const changes = toTaskChanges(event.title, event.steps);
+  const changes = toTaskChanges(event.draft);
   const request = { id: context.request.id, ...changes };
 
-  return { request, titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
+  return { request, ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
 
 function toRefusalContents({ event }: TaskEditorPieceInput) {

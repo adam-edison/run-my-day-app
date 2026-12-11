@@ -39,7 +39,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     this.createSignals.push(signal);
     const createdAt = new Date().toISOString();
     const steps = [{ id: randomUUID(), title, estimateSeconds: 300 }];
-    const task = { id: randomUUID(), title, createdAt, steps };
+    const task = { id: randomUUID(), title, createdAt, steps, due: null };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -60,6 +60,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     task.title = request.title;
+    task.due = request.due;
     task.steps = request.steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     return { type: 'saved' };
   }

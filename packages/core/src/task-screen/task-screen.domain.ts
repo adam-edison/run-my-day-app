@@ -1,4 +1,6 @@
-import type { CreateTaskRequest, Task, TaskRejection } from '../task/task.domain';
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
+import type { CreateTaskRequest, DueStatus, Task, TaskRejection } from '../task/task.domain';
 
 export type CreateTaskResult =
   { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
@@ -6,6 +8,20 @@ export type CreateTaskResult =
 export interface TaskApiInterface {
   listTasks(signal: AbortSignal): Promise<Task[]>;
   createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
+}
+
+export type DayAndTimeHistoryApiInterface = Pick<DayAndTimeApiInterface, 'listDayAndTimeHistory'>;
+
+export interface TaskListItem extends Task {
+  dueStatus: DueStatus | null;
+  dueText: string | null;
+}
+
+export interface TaskListItemsInput {
+  tasks: Task[];
+  dayAndTimeHistory: DayAndTimeVersion[];
+  deviceTimeZone: string;
+  now: string;
 }
 
 export interface TaskScreenEffects {
@@ -16,6 +32,7 @@ type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnco
 
 interface TaskScreenContents {
   tasks: Task[];
+  dayAndTimeHistory: DayAndTimeVersion[];
   titleError: string | null;
   saveRejection: TaskRejection | null;
 }
@@ -34,7 +51,7 @@ export type TaskScreenEvent =
   | { type: 'titleChanged' }
   | { type: 'submitted'; title: string }
   | { type: 'refreshed' }
-  | { type: 'loaded'; tasks: Task[] }
+  | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
   | { type: 'saved'; task: Task }
   | { type: 'saveRefused'; rejection: TaskRejection }
@@ -52,6 +69,7 @@ export interface TaskScreenPieceInput {
 
 export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
+  dayAndTimeHistory: [],
   request: { title: '' },
   titleError: null,
   saveRejection: null,

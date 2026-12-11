@@ -10,6 +10,7 @@ import type {
   RememberedSignInInterface,
   SessionStateInterface,
 } from './authentication/authentication.domain';
+import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 
 export interface AppClients {
@@ -17,6 +18,7 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
+  clock: ClockClientInterface;
   authentication: AuthenticationInterface;
   authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;

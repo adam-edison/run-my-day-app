@@ -11,6 +11,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -47,6 +48,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {

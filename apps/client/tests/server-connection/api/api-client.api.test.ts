@@ -11,6 +11,7 @@ describe('client RPC adapters', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
@@ -50,6 +51,7 @@ describe('client RPC adapters', () => {
             {
               id: 'invalid',
               createdAt: '2026-12-10T10:00:00.000Z',
+              due: null,
               title: 'Pay rent',
               steps: [
                 {
@@ -79,6 +81,7 @@ describe('client RPC adapters', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
@@ -107,13 +110,14 @@ describe('client RPC adapters', () => {
 
     await expect(taskApi.getTask({ id }, signal)).resolves.toEqual({ type: 'loaded', task });
     const steps = task.steps;
+    const due = { date: '2026-12-18', time: '17:00' };
     await expect(
-      taskApi.saveTask({ id, title: 'Pay December rent', steps }, signal)
+      taskApi.saveTask({ id, title: 'Pay December rent', steps, due }, signal)
     ).resolves.toEqual({ type: 'saved' });
     await expect(taskApi.deleteTask({ id }, signal)).resolves.toEqual({ type: 'deleted' });
     expect(receive.mock.calls).toEqual([
       ['/rpc/tasks/get', 'orpc', { json: { id } }],
-      ['/rpc/tasks/update', 'orpc', { json: { id, title: 'Pay December rent', steps } }],
+      ['/rpc/tasks/update', 'orpc', { json: { id, title: 'Pay December rent', steps, due } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);
   });
@@ -148,7 +152,9 @@ describe('client RPC adapters', () => {
 
     for (const { rejection } of failures) {
       const steps = [{ title: 'Pay rent', estimateSeconds: 300 }];
-      await expect(taskApi.saveTask({ id, title: 'Pay rent', steps }, signal)).resolves.toEqual({
+      await expect(
+        taskApi.saveTask({ id, title: 'Pay rent', steps, due: null }, signal)
+      ).resolves.toEqual({
         type: 'rejected',
         rejection,
       });

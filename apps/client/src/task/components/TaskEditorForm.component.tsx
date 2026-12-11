@@ -7,6 +7,7 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
+import { DueFields } from './DueFields.component';
 import { StepList } from './StepList.component';
 
 export function TaskEditorForm({
@@ -18,6 +19,10 @@ export function TaskEditorForm({
   isSaving,
   onChangeTitle,
   onSave,
+  due,
+  dueDateError,
+  dueTimeError,
+  onChangeDue,
   steps,
   stepsError,
   onAddStep,
@@ -38,6 +43,14 @@ export function TaskEditorForm({
         onChangeText={onChangeTitle}
         editable={canEdit}
         onKeyPress={saveOnShortcut}
+      />
+      <DueFields
+        due={due}
+        dueDateError={dueDateError}
+        dueTimeError={dueTimeError}
+        canEdit={canEdit}
+        onChangeDue={onChangeDue}
+        onSave={onSave}
       />
       <StepList
         steps={steps}

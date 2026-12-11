@@ -5,6 +5,7 @@ export type {
   SaveTaskResult,
   StepDeletion,
   StepDraft,
+  TaskDraft,
   TaskEditorApiInterface,
   TaskEditorRefusal,
   TaskEditorRejection,
@@ -28,4 +29,4 @@ export {
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
-export { hasTaskChanges } from './task-changes.helpers';
+export { hasTaskChanges, toDueDraft } from './task-changes.helpers';

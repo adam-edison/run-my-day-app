@@ -3,9 +3,11 @@ import { Temporal } from 'temporal-polyfill';
 import {
   type DayAndTimeHistory,
   type DayAndTimeSettings,
+  type DayAndTimeVersion,
   defaultDayStartsAt,
   defaultFirstDayOfWeek,
 } from './day-and-time.domain';
+import { isKnownTimeZone, toPrimaryTimeZone } from './time-zone.helpers';
 import type { SettingsChain } from './user-date.domain';
 
 export function toUserDate(history: DayAndTimeHistory, moment: string): string {
@@ -28,6 +30,37 @@ export function toUserDate(history: DayAndTimeHistory, moment: string): string {
   );
   const date = toChainDate(chain, moment);
   return date.toString();
+}
+
+export function toDayAndTimeHistory(
+  versions: DayAndTimeVersion[],
+  deviceTimeZone: string
+): DayAndTimeHistory {
+  const [firstVersion, ...laterVersions] = versions;
+
+  if (firstVersion !== undefined) {
+    return [firstVersion, ...laterVersions];
+  }
+
+  const timeZone = isKnownTimeZone(deviceTimeZone)
+    ? toPrimaryTimeZone(deviceTimeZone)
+    : deviceTimeZone;
+  const defaultVersion: DayAndTimeVersion = {
+    effectiveFrom: new Date(0).toISOString(),
+    dayStartsAt: defaultDayStartsAt,
+    timeZone,
+    firstDayOfWeek: defaultFirstDayOfWeek,
+  };
+  return [defaultVersion];
+}
+
+export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {
+  const instant = Temporal.Instant.from(moment);
+  const applyingVersions = history.filter(version =>
+    hasTakenEffect(version.effectiveFrom, instant)
+  );
+  const applyingVersion = applyingVersions.at(-1) ?? history[0];
+  return applyingVersion.timeZone;
 }
 
 function hasTakenEffect(effectiveFrom: string, instant: Temporal.Instant): boolean {
