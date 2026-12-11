@@ -1,7 +1,4 @@
-import {
-  createAuthenticationStore,
-  type AuthenticationInterface,
-} from '@run-my-day/core/authentication';
+import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -38,8 +35,13 @@ export function createAppClientsFake({
   signInReload = new SignInReloadFake(),
 }: AppClientFakes = {}): AppClients {
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
-  const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
-  const authenticationStore = createAuthenticationStore(authentication, effects);
-
-  return { taskApi, healthApi, authenticationStore, sessionState, rememberedSignIn };
+  const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+  return {
+    taskApi,
+    healthApi,
+    authentication,
+    authenticationEffects,
+    sessionState,
+    rememberedSignIn,
+  };
 }

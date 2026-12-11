@@ -1,5 +1,3 @@
-import { createAuthenticationStore } from '@run-my-day/core/authentication';
-
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
@@ -23,14 +21,13 @@ export function createAppClients(): AppClients {
   const session = new SessionStateClient({ betterAuth });
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
   const signInReload = new SignInReloadClient();
-  const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
-
-  const authenticationStore = createAuthenticationStore(authentication, effects);
+  const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
 
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
-    authenticationStore,
+    authentication,
+    authenticationEffects,
     sessionState,
     rememberedSignIn,
   };

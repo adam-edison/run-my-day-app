@@ -1,8 +1,7 @@
-import type {
-  AuthenticationFailure,
-  AuthenticationRequestKind,
-  RefusalReason,
-} from '@run-my-day/core/authentication';
+import type { RefusalReason } from '@run-my-day/core/authentication';
+import type { CreateAccountFailure } from '@run-my-day/core/create-account';
+import type { SignInFailure } from '@run-my-day/core/sign-in';
+import type { SignOutFailure } from '@run-my-day/core/sign-out';
 
 import { SERVER_UNREACHABLE_MESSAGE } from '../server-connection/server-connection.domain';
 
@@ -12,25 +11,17 @@ const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
   other: 'The server could not complete the request.',
 };
 
-const LOST_ANSWER_MESSAGE =
+export const ACCOUNT_CREATION_UNREACHABLE_MESSAGE =
   `${SERVER_UNREACHABLE_MESSAGE}. ` +
   'Your account may already exist. Try again. ' +
   'If the email is already used, sign in instead.';
 
-const UNREACHABLE_MESSAGES: Record<AuthenticationRequestKind, string> = {
-  signIn: `${SERVER_UNREACHABLE_MESSAGE}.`,
-  signUp: LOST_ANSWER_MESSAGE,
-  signOut: `${SERVER_UNREACHABLE_MESSAGE}.`,
-};
+export const AUTHENTICATION_UNREACHABLE_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}.`;
 
 export function toErrorMessage(
-  failure: AuthenticationFailure | null,
-  request: AuthenticationRequestKind
-): string | null {
-  if (failure?.request !== request) {
-    return null;
-  }
-
+  failure: SignInFailure | CreateAccountFailure | SignOutFailure,
+  unreachableMessage: string
+): string {
   if (failure.kind === 'refused') {
     return REFUSAL_MESSAGES[failure.reason];
   }
@@ -40,5 +31,5 @@ export function toErrorMessage(
     return `Fill in: ${labels}`;
   }
 
-  return UNREACHABLE_MESSAGES[request];
+  return unreachableMessage;
 }

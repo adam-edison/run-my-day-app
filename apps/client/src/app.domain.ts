@@ -1,5 +1,7 @@
-import type { AuthenticationStore } from '@run-my-day/core/authentication';
+import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { HealthApiInterface } from '@run-my-day/core/health';
+import type { SignInEffects } from '@run-my-day/core/sign-in';
+import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type {
@@ -10,7 +12,8 @@ import type {
 export interface AppClients {
   taskApi: TaskApiInterface;
   healthApi: HealthApiInterface;
-  authenticationStore: AuthenticationStore;
+  authentication: AuthenticationInterface;
+  authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;
   rememberedSignIn: RememberedSignInInterface;
 }

@@ -1,9 +1,10 @@
-import type { AuthenticationEffects } from '@run-my-day/core/authentication';
+import type { SignInEffects } from '@run-my-day/core/sign-in';
+import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import { router } from 'expo-router';
 
 import type { RememberedSignInInterface, SignInReloadInterface } from '../authentication.domain';
 
-export class AuthenticationEffectsClient implements AuthenticationEffects {
+export class AuthenticationEffectsClient implements SignInEffects, SignOutEffects {
   private readonly rememberedSignIn: RememberedSignInInterface;
   private readonly signInReload: SignInReloadInterface;
 
