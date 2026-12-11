@@ -1,6 +1,7 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
 import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.fake';
+import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
 import { RefusingTaskSaveApiFake } from '../../_fakes/task/refusing-task-save-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-save-api.fake';
@@ -165,5 +166,37 @@ describe('task screen', () => {
 
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent');
+  });
+
+  it('reloads the list after an add finishes when the user came back during the add', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new PendingTaskSaveApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Title (required)'), 'Water plants');
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    await user.press(screen.getByRole('link', { name: 'Pay rent' }));
+    await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(taskApi.listSignals).toHaveLength(1);
+
+    taskApi.finishSave();
+
+    expect(await screen.findByRole('link', { name: 'Water plants' })).toBeOnTheScreen();
+    expect(taskApi.listSignals).toHaveLength(2);
+  });
+
+  it('cancels loading the list when the user leaves the screen', async () => {
+    const taskApi = new UnendingTaskListApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+
+    expect(screen.getByText('Loading your tasks…')).toBeOnTheScreen();
+    expect(taskApi.listSignals.map(signal => signal.aborted)).toEqual([false]);
+
+    await screen.unmount();
+
+    expect(taskApi.listSignals.map(signal => signal.aborted)).toEqual([true]);
   });
 });

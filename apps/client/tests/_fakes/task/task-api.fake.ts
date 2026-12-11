@@ -17,6 +17,7 @@ import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-s
 export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];
   readonly createSignals: AbortSignal[] = [];
+  readonly loadSignals: AbortSignal[] = [];
   readonly renamedTasks: UpdateTaskRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
@@ -41,7 +42,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return { type: 'created', task: { ...task } };
   }
 
-  async getTask({ id }: TaskIdRequest): Promise<LoadTaskResult> {
+  async getTask({ id }: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
+    this.loadSignals.push(signal);
     const task = this.tasks.find(task => task.id === id);
     return task === undefined
       ? { type: 'rejected', rejection: 'notFound' }

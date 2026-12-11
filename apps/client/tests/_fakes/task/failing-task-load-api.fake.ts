@@ -12,12 +12,12 @@ export class FailingTaskLoadApiFake extends TaskApiFake implements TaskEditorApi
     this.failure = failure;
   }
 
-  override async getTask(request: TaskIdRequest): Promise<LoadTaskResult> {
+  override async getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
     if (!this.hasFailed) {
       this.hasFailed = true;
       throw this.failure;
     }
 
-    return super.getTask(request);
+    return super.getTask(request, signal);
   }
 }

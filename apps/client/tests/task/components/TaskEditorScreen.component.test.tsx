@@ -1,10 +1,12 @@
 import { userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { FailingTaskDeleteApiFake } from '../../_fakes/task/failing-task-delete-api.fake';
 import { FailingTaskLoadApiFake } from '../../_fakes/task/failing-task-load-api.fake';
 import { FailingTaskRenameApiFake } from '../../_fakes/task/failing-task-rename-api.fake';
 import { RefusingTaskLoadApiFake } from '../../_fakes/task/refusing-task-load-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { UnendingTaskLoadApiFake } from '../../_fakes/task/unending-task-load-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -139,5 +141,34 @@ describe('task editor screen', () => {
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.renamedTasks).toEqual([]);
+  });
+
+  it('keeps the task on screen and explains how to check it after an unconfirmed delete', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new FailingTaskDeleteApiFake(task, new Error('Offline'));
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await screen.findByDisplayValue('Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Delete task' }));
+    await user.press(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server did not confirm the deletion. See whether your task list still has it.'
+    );
+    expect(screen.getByDisplayValue('Pay rent')).toBeOnTheScreen();
+    expect(taskApi.deletedTasks).toEqual([{ id: 'a' }]);
+  });
+
+  it('cancels loading the task when the user leaves the editor', async () => {
+    const taskApi = new UnendingTaskLoadApiFake();
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+
+    expect(await screen.findByText('Loading your task…')).toBeOnTheScreen();
+    expect(taskApi.loadSignals.map(signal => signal.aborted)).toEqual([false]);
+
+    await screen.unmount();
+
+    expect(taskApi.loadSignals.map(signal => signal.aborted)).toEqual([true]);
   });
 });
