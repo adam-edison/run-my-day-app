@@ -175,8 +175,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
     saveTask(): void {
       send({ type: 'submitted', title, status, priority, steps });
     },
-    requestLeave(): void {
-      send({ type: 'leaveRequested', hasChanges });
+    requestLeave(hasCommentDraft: boolean): void {
+      send({ type: 'leaveRequested', hasChanges: hasChanges || hasCommentDraft });
     },
     cancelLeave(): void {
       send({ type: 'leaveCanceled' });

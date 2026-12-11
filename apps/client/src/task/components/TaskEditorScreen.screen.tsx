@@ -1,4 +1,5 @@
 import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -49,6 +50,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     cancelDelete,
     confirmDelete,
   } = useTaskEditor(id, onDone);
+  const [hasCommentDraft, setHasCommentDraft] = useState(false);
   const {
     phase,
     title,
@@ -112,14 +114,18 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onPasteSteps={pasteSteps}
         onMarkStepDone={markStepDone}
       />
-      <TaskComments taskId={id} />
+      <TaskComments taskId={id} onDraftChange={setHasCommentDraft} />
       <Button
         title="Delete task"
         variant="destructive"
         disabled={!canEdit}
         onPress={requestDelete}
       />
-      <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
+      <Button
+        title="Back to tasks"
+        disabled={!canEdit}
+        onPress={() => requestLeave(hasCommentDraft)}
+      />
       <DeleteConfirmation
         title="Delete this task?"
         isOpen={isDeleteOpen}
@@ -129,6 +135,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       />
       <LeaveTaskConfirmation
         isOpen={isLeaveOpen}
+        canSave={!hasCommentDraft}
         onSave={saveTask}
         onDiscard={discardChanges}
         onCancel={cancelLeave}

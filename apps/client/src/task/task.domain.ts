@@ -80,6 +80,7 @@ export interface StepRowProps extends Omit<
 
 export interface LeaveTaskConfirmationProps {
   isOpen: boolean;
+  canSave: boolean;
   onSave: () => void;
   onDiscard: () => void;
   onCancel: () => void;

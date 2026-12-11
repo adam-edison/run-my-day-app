@@ -1,5 +1,6 @@
 import {
   createTaskCommentListMachine,
+  hasCommentDraft,
   type TaskCommentListState,
 } from '@run-my-day/core/task-comment-list';
 import { useMachine } from '@xstate/react';
@@ -25,6 +26,7 @@ export function useTaskComments(taskId: string) {
 
   return {
     state,
+    hasDraft: hasCommentDraft(state),
     retryLoad(): void {
       send({ type: 'retried' });
     },

@@ -59,6 +59,11 @@ export interface TaskCommentListState extends TaskCommentListContents {
   editText: string;
 }
 
+export type CommentDraftInput = Pick<
+  TaskCommentListState,
+  'comments' | 'newText' | 'editText' | 'editingCommentId'
+>;
+
 interface TaskCommentListContext extends TaskCommentListContents {
   taskId: string;
   addRequest: AddTaskCommentRequest;

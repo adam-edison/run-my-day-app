@@ -8,3 +8,4 @@ export type {
   UnconfirmedCommentChange,
 } from './task-comment-list.domain';
 export { createTaskCommentListMachine } from './task-comment-list.machine';
+export { hasCommentDraft } from './comment-list.helpers';

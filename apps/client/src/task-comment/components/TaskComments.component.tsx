@@ -1,5 +1,6 @@
 import type { TaskCommentRejection } from '@run-my-day/core/task-comment';
 import type { UnconfirmedCommentChange } from '@run-my-day/core/task-comment-list';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -29,9 +30,10 @@ const unconfirmedErrors: Record<UnconfirmedCommentChange, string> = {
   delete: 'The server did not confirm the deletion. Open the task again to see whether it is gone.',
 };
 
-export function TaskComments({ taskId }: TaskCommentsProps) {
+export function TaskComments({ taskId, onDraftChange }: TaskCommentsProps) {
   const {
     state,
+    hasDraft,
     retryLoad,
     changeNewText,
     addComment,
@@ -45,6 +47,10 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
   } = useTaskComments(taskId);
   const { phase, comments, newText, editText, textError, editTextError, editingCommentId } = state;
   const errorMessage = toErrorMessage(state.rejection, state.unconfirmedChange);
+
+  useEffect(() => {
+    onDraftChange(hasDraft);
+  }, [hasDraft, onDraftChange]);
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading comments…</ThemedText>;

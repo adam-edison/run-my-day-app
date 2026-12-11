@@ -8,6 +8,7 @@ export interface TaskCommentApiClientInput {
 
 export interface TaskCommentsProps {
   taskId: string;
+  onDraftChange: (hasDraft: boolean) => void;
 }
 
 export interface TaskCommentRowProps {
