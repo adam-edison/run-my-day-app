@@ -3,6 +3,11 @@ export interface ServerAddress {
   baseUrl: string;
 }
 
+export interface RunningServer {
+  baseUrl: string;
+  readOutput: () => string;
+}
+
 export interface ServerExit {
   exitCode: number | null;
   output: string;

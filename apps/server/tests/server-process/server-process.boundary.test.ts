@@ -1,4 +1,4 @@
-import { describe, expect, inject, it } from 'vitest';
+import { describe, expect, inject, it, vi } from 'vitest';
 
 import rootPackage from '../../../../package.json' with { type: 'json' };
 import {
@@ -11,11 +11,18 @@ import { findFreeServerAddress } from '../_fixtures/server-child';
 describe('server process', () => {
   describe('when the server process starts with the settings from environment variables', () => {
     it('reports ok and the version on the health route', async () => {
-      const baseUrl = await startServerProcess(inject('databaseSettings'));
+      const { baseUrl } = await startServerProcess(inject('databaseSettings'));
       const response = await fetch(new URL('/api/health', baseUrl));
       const body = await response.json();
 
       expect(body).toEqual({ status: 'ok', version: rootPackage.version });
+    }, 20_000);
+
+    it('logs the web address to open once it is listening', async () => {
+      const { baseUrl, readOutput } = await startServerProcess(inject('databaseSettings'));
+      const listeningReport = `"webAddress":"${baseUrl}","msg":"Run My Day server listening"`;
+
+      await vi.waitFor(() => expect(readOutput()).toContain(listeningReport));
     }, 20_000);
   });
 

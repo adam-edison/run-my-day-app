@@ -43,7 +43,10 @@ function reportListening(
   }
 
   backupMonitorService.start();
-  loggerClient.info('Run My Day server listening', { port: config.port });
+  loggerClient.info('Run My Day server listening', {
+    port: config.port,
+    webAddress: config.authentication.baseUrl,
+  });
 }
 
 async function stopAfterStartupFailure(container: AppContainer, error: unknown): Promise<void> {
