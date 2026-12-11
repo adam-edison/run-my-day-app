@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addStepDraft,
   changeStepEstimateDraft,
-  copyStepDrafts,
+  toSelectedStepDrafts,
   deleteStepDraft,
   moveStepDraft,
   pasteStepDrafts,
@@ -101,14 +101,14 @@ describe('step drafts in the task editor', () => {
     expect(deleteStepDraft(steps, 'dishes')).toEqual({ type: 'refused' });
   });
 
-  it('copies the selected steps in list order, whatever order they were selected in', () => {
+  it('lists the selected steps in list order, whatever order they were selected in', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'counters', title: 'Counters', estimateSeconds: 300 },
       { key: 'floor', title: 'Floor', estimateSeconds: 600 },
     ];
 
-    const copied = copyStepDrafts(steps, ['floor', 'dishes']);
+    const copied = toSelectedStepDrafts(steps, ['floor', 'dishes']);
 
     expect(copied.map(step => step.title)).toEqual(['Dishes', 'Floor']);
   });
@@ -168,5 +168,18 @@ describe('step drafts in the task editor', () => {
     });
 
     expect(pasted.map(step => step.title)).toEqual(['Dishes', 'Floor', 'Dishes']);
+  });
+
+  it('leaves the steps unchanged when the chosen step is no longer in the list', () => {
+    const steps = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
+    const copied = [{ key: 'floor', title: 'Floor', estimateSeconds: 900 }];
+
+    const pasted = pasteStepDrafts(steps, {
+      afterKey: 'counters',
+      copiedSteps: copied,
+      toKey: index => `pasted-${index}`,
+    });
+
+    expect(pasted).toEqual([{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }]);
   });
 });

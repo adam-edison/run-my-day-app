@@ -1,10 +1,10 @@
-import { copyStepDrafts, type StepDraft } from '@run-my-day/core/task-editor';
+import { toSelectedStepDrafts, type StepDraft } from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 
 export function useStepSelection(steps: StepDraft[]) {
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [copiedSteps, setCopiedSteps] = useState<StepDraft[]>([]);
-  const selectedSteps = copyStepDrafts(steps, selectedKeys);
+  const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
 
   return {
     selectedKeys,

@@ -14,6 +14,14 @@ Tue, 60 pills left -> runs "Take vitamin D", estimate 1 min
 Mon, 29 pills left -> runs all three steps
 ```
 
+In the task editor, you can select several steps and copy them. You can paste the copied steps after any step. Pasted steps keep the order they had in the list. Each pasted step is a new step with the copied step's title, estimate, and settings.
+
+```text
+Clean kitchen: Dishes, Counters, Floor
+select Floor and Dishes, copy, paste after Counters
+-> Dishes, Counters, Dishes (new), Floor (new), Floor
+```
+
 ## Running steps
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.

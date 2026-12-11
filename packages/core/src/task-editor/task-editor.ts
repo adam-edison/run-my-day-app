@@ -21,7 +21,7 @@ export {
 export {
   addStepDraft,
   changeStepEstimateDraft,
-  copyStepDrafts,
+  toSelectedStepDrafts,
   deleteStepDraft,
   moveStepDraft,
   pasteStepDrafts,

@@ -45,7 +45,7 @@ export function deleteStepDraft(steps: StepDraft[], key: string): StepDeletion {
   return { type: 'deleted', steps: remaining };
 }
 
-export function copyStepDrafts(steps: StepDraft[], selectedKeys: string[]): StepDraft[] {
+export function toSelectedStepDrafts(steps: StepDraft[], selectedKeys: string[]): StepDraft[] {
   return steps.filter(step => selectedKeys.includes(step.key));
 }
 
@@ -59,11 +59,10 @@ export function pasteStepDrafts(
     return steps;
   }
 
-  const pasted = copiedSteps.map(({ title, estimateSeconds }, index) => ({
-    key: toKey(index),
-    title,
-    estimateSeconds,
-  }));
+  const pasted = copiedSteps.map((copied, index) => {
+    const { key: _key, id: _id, ...fields } = copied;
+    return { ...fields, key: toKey(index) };
+  });
   return [...steps.slice(0, afterIndex + 1), ...pasted, ...steps.slice(afterIndex + 1)];
 }
 
