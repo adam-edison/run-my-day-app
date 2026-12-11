@@ -28,15 +28,19 @@ describe('database rule that a row keeps its owner', () => {
       const earlierQueryUserId = await createTestUser();
       const newOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
+
       await appRows.createRowAsUser({
         label: 'Pay rent',
         queryUserId: earlierQueryUserId,
         rowOwnerId: earlierQueryUserId,
       });
+
       const databaseClient = createSingleConnectionDatabaseClient();
       const oneConnectionRows = new TestRowRepository({ databaseClient });
+
       await oneConnectionRows.findLabelsAsUser({ queryUserId: earlierQueryUserId });
       await oneConnectionRows.updateOwnersWithoutUser({ newOwnerId });
+
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId: earlierQueryUserId });
 

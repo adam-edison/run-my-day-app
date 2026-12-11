@@ -11,8 +11,10 @@ describe("database permissions on a user's own rows", () => {
     it('stores the new label', async () => {
       const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
+
       await appRows.createRowAsUser({ label: 'Pay rent', queryUserId: rowOwnerId, rowOwnerId });
       await appRows.updateLabelsAsUser({ label: 'Changed', queryUserId: rowOwnerId, rowOwnerId });
+
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
 
@@ -24,8 +26,10 @@ describe("database permissions on a user's own rows", () => {
     it('removes the row', async () => {
       const rowOwnerId = await createTestUser();
       const appRows = createAppTestRowRepository();
+
       await appRows.createRowAsUser({ label: 'Pay rent', queryUserId: rowOwnerId, rowOwnerId });
       await appRows.deleteRowsAsUser({ queryUserId: rowOwnerId, rowOwnerId });
+
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
 

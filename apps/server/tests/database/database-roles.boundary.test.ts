@@ -49,7 +49,7 @@ describe('database roles in the migrated database', () => {
       expect(tables).toEqual([]);
     });
 
-    it('bypasses row security', async () => {
+    it('bypasses row level security', async () => {
       const databaseClient = createOwnerDatabaseClient();
       const roleRepository = new DatabaseRoleRepository({ databaseClient });
       const authUser = inject('databaseSettings').DATABASE_AUTH_USER;
