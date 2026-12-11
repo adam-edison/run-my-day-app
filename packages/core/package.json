@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
     "./contract": "./src/contract/contract.ts",
     "./create-account": "./src/create-account/create-account.ts",

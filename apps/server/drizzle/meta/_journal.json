@@ -50,6 +50,13 @@
       "when": 1797005294228,
       "tag": "0006_step",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797017282626,
+      "tag": "0007_activity_log",
+      "breakpoints": true
     }
   ]
 }
