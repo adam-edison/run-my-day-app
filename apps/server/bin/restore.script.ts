@@ -41,7 +41,8 @@ function reportRestoreFailure(container: RestoreContainer, error: unknown): void
 
   loggerClient.error(
     error,
-    'The backup could not be restored. Check the backup file, private key, and database settings.'
+    'The backup could not be restored. ' +
+      'Check the backup file, private key, and database settings.'
   );
   process.exitCode = 1;
 }

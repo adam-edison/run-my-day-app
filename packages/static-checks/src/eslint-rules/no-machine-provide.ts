@@ -8,7 +8,8 @@ const noMachineProvide = createSelectorRule('Disallows provide calls in machine 
       '[property.type="TemplateLiteral"][property.expressions.length=0]' +
       '[property.quasis.0.value.cooked="provide"])',
     message:
-      'Build the machine in one factory with its real ports instead of providing implementations later.',
+      'Build the machine in one factory with its real ports ' +
+      'instead of providing implementations later.',
   },
 ]);
 

@@ -23,7 +23,8 @@ describe('no-machine-provide', () => {
       'machine?.provide?.({});',
     ];
     const message =
-      'Build the machine in one factory with its real ports instead of providing implementations later.';
+      'Build the machine in one factory with its real ports ' +
+      'instead of providing implementations later.';
     for (const code of examples) {
       const messages = listMessages(code, 'packages/core/src/task/task.machine.ts');
       expect.soft(messages, code).toEqual([message]);

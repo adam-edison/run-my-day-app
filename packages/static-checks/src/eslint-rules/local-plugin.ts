@@ -5,6 +5,7 @@ import noComments from './no-comments';
 import noEmptyReturns from './no-empty-returns';
 import noHelpersInTestFiles from './no-helpers-in-test-files';
 import noImmediateReturnOfVariable from './no-immediate-return-of-variable';
+import noLongStringLines from './no-long-string-lines';
 import noMachineParams from './no-machine-params';
 import noMachineProvide from './no-machine-provide';
 import noNestedCalls from './no-nested-calls';
@@ -28,6 +29,7 @@ export const localPlugin = {
     'no-empty-returns': noEmptyReturns,
     'no-helpers-in-test-files': noHelpersInTestFiles,
     'no-immediate-return-of-variable': noImmediateReturnOfVariable,
+    'no-long-string-lines': noLongStringLines,
     'no-machine-params': noMachineParams,
     'no-machine-provide': noMachineProvide,
     'no-nested-calls': noNestedCalls,

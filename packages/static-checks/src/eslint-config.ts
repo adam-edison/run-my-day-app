@@ -12,6 +12,7 @@ import { functionConfigs } from './function-restrictions';
 import { layerBoundaryConfigs } from './layer-boundaries';
 import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
+import { longStringLineConfigs } from './long-string-line-restrictions';
 import { machineConfigs } from './machine-restrictions';
 import { memberOrderingConfigs } from './member-ordering';
 import { nestedCallConfigs } from './nested-call-restrictions';
@@ -127,5 +128,6 @@ export default defineConfig(
     extends: projectConfigs,
   },
   ...functionConfigs,
-  ...nestedFunctionDeclarationConfigs
+  ...nestedFunctionDeclarationConfigs,
+  ...longStringLineConfigs
 );
