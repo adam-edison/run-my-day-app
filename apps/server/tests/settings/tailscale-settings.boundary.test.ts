@@ -22,7 +22,7 @@ describe('Tailscale settings', () => {
   });
 
   describe('in dev without a Tailscale host', () => {
-    it('reports the Tailscale host as invalid', () => {
+    it('reports the Tailscale host and the HTTPS port as invalid', () => {
       const invalidKeys = listInvalidTailscaleSettings({ DOPPLER_ENVIRONMENT: 'dev' });
 
       expect(invalidKeys).toEqual(['TAILSCALE_HOST', 'TAILSCALE_HTTPS_PORT']);
