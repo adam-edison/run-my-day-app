@@ -41,6 +41,7 @@ export function TaskEditorForm({
         canEdit={canEdit}
         onAddStep={onAddStep}
         onRenameStep={onRenameStep}
+        onSave={onSave}
         onChangeStepEstimate={onChangeStepEstimate}
         onMoveStep={onMoveStep}
         onDeleteStep={onDeleteStep}

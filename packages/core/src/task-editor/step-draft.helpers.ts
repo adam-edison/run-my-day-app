@@ -11,7 +11,8 @@ export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
 }
 
 export function renameStepDraft(steps: StepDraft[], key: string, title: string): StepDraft[] {
-  return steps.map(step => (step.key === key ? { ...step, title } : step));
+  const singleLineTitle = title.replace(/\s*[\r\n]+\s*/g, ' ');
+  return steps.map(step => (step.key === key ? { ...step, title: singleLineTitle } : step));
 }
 
 export function changeStepEstimateDraft(

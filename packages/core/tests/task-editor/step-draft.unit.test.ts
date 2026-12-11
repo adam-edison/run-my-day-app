@@ -50,6 +50,14 @@ describe('step drafts in the task editor', () => {
     ]);
   });
 
+  it('joins pasted lines of a step title with spaces', () => {
+    const steps = [{ key: 'counters', title: 'Counters', estimateSeconds: 300 }];
+
+    expect(renameStepDraft(steps, 'counters', 'Step C\nStep D')).toEqual([
+      { key: 'counters', title: 'Step C Step D', estimateSeconds: 300 },
+    ]);
+  });
+
   it('moves Floor to the top of Clean kitchen', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },

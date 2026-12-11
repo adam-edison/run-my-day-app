@@ -18,6 +18,7 @@ export function StepList({
   canEdit,
   onAddStep,
   onRenameStep,
+  onSave,
   onChangeStepEstimate,
   onMoveStep,
   onDeleteStep,
@@ -48,6 +49,7 @@ export function StepList({
               stepCount={steps.length}
               canEdit={canEdit}
               onRenameStep={onRenameStep}
+              onSave={onSave}
               onOpenEstimate={setEstimateStepKey}
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}

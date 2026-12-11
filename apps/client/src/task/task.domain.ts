@@ -49,12 +49,14 @@ interface StepActions {
 }
 
 export interface StepListProps extends StepActions {
+  onSave: () => void;
   steps: StepDraft[];
   stepsError: string | null;
   canEdit: boolean;
 }
 
 export interface StepRowProps extends Omit<StepActions, 'onAddStep' | 'onChangeStepEstimate'> {
+  onSave: () => void;
   onOpenEstimate: (key: string) => void;
   step: StepDraft;
   index: number;

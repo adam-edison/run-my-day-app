@@ -3,8 +3,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import Trash2 from 'lucide-react-native/icons/trash-2';
-import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
@@ -21,12 +20,17 @@ import {
 } from '../../theme/theme.domain';
 import type { StepRowProps } from '../task.domain';
 
+const TITLE_LINE_HEIGHT = 22;
+const TITLE_PADDING = 6;
+const FIRST_LINE_HEIGHT = TITLE_LINE_HEIGHT + TITLE_PADDING * 2;
+
 export function StepRow({
   step,
   index,
   stepCount,
   canEdit,
   onRenameStep,
+  onSave,
   onOpenEstimate,
   onMoveStep,
   onDeleteStep,
@@ -36,7 +40,6 @@ export function StepRow({
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
-  const [titleHeight, setTitleHeight] = useState<number | undefined>(undefined);
 
   return (
     <View role="listitem" style={styles.row}>
@@ -51,22 +54,31 @@ export function StepRow({
             />
           </View>
         </Sortable.Handle>
-        <ThemedText variant="muted" aria-hidden style={styles.number}>
+        <Text aria-hidden style={styles.number}>
           {position}
-        </ThemedText>
-        <TextInput
-          aria-label={`Step ${position}`}
-          placeholder="Step title"
-          placeholderTextColor={colors.mutedForeground}
-          value={step.title}
-          editable={canEdit}
-          multiline
-          numberOfLines={1}
-          submitBehavior="blurAndSubmit"
-          style={[styles.title, { height: titleHeight }]}
-          onContentSizeChange={({ nativeEvent }) => setTitleHeight(nativeEvent.contentSize.height)}
-          onChangeText={title => onRenameStep(step.key, title)}
-        />
+        </Text>
+        <View style={styles.titleBox}>
+          <Text aria-hidden style={[styles.title, styles.titleSizer]}>
+            {step.title === '' ? ' ' : step.title}
+          </Text>
+          <TextInput
+            aria-label={`Step ${position}`}
+            placeholder="Step title"
+            placeholderTextColor={colors.mutedForeground}
+            value={step.title}
+            editable={canEdit}
+            multiline
+            submitBehavior="blurAndSubmit"
+            style={[styles.title, StyleSheet.absoluteFill]}
+            onChangeText={title => onRenameStep(step.key, title)}
+            onKeyPress={event => {
+              if (event.nativeEvent.key === 'Enter') {
+                event.preventDefault();
+                onSave();
+              }
+            }}
+          />
+        </View>
         <Pressable
           role="button"
           aria-label={`Change the length of ${name}, ${estimate}`}
@@ -108,33 +120,41 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.xs,
     minHeight: rowMinHeight,
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
-  mainLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
   handle: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
+    width: 28,
+    height: FIRST_LINE_HEIGHT,
   },
+  number: {
+    paddingVertical: TITLE_PADDING,
+    color: colors.mutedForeground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+    lineHeight: TITLE_LINE_HEIGHT,
+  },
+  titleBox: { flex: 1, minWidth: 0 },
   title: {
-    flex: 1,
-    minWidth: 0,
-    paddingVertical: 6,
+    margin: 0,
+    paddingHorizontal: 0,
+    paddingVertical: TITLE_PADDING,
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
+    lineHeight: TITLE_LINE_HEIGHT,
   },
-  number: { minWidth: 16, fontSize: fontSize.caption, textAlign: 'right' },
+  titleSizer: { opacity: 0 },
   estimateButton: {
     justifyContent: 'center',
-    minHeight: 32,
+    height: FIRST_LINE_HEIGHT,
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.input,
