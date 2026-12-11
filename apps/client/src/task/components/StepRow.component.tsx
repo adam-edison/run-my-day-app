@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
+import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -40,6 +41,7 @@ export function StepRow({
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
+  const saveOnShortcut = useSaveShortcut(onSave);
 
   return (
     <View role="listitem" style={styles.row}>
@@ -68,15 +70,10 @@ export function StepRow({
             value={step.title}
             editable={canEdit}
             multiline
-            submitBehavior="blurAndSubmit"
+            submitBehavior="submit"
             style={[styles.title, StyleSheet.absoluteFill]}
             onChangeText={title => onRenameStep(step.key, title)}
-            onKeyPress={event => {
-              if (event.nativeEvent.key === 'Enter') {
-                event.preventDefault();
-                onSave();
-              }
-            }}
+            onKeyPress={saveOnShortcut}
           />
         </View>
         <Pressable

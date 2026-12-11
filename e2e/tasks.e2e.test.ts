@@ -29,7 +29,7 @@ test.describe('task list', () => {
     await expect(task).toBeVisible();
   });
 
-  test('renames a task and removes it from the list after confirming deletion', async ({
+  test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({
     page,
   }) => {
     const account = {
@@ -56,6 +56,9 @@ test.describe('task list', () => {
     await expect(title).toHaveValue('Pay rent');
 
     await title.fill('Pay December rent');
+    await title.press('Enter');
+
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
@@ -76,7 +79,7 @@ test.describe('task list', () => {
     await expect(renamed).toHaveCount(0);
   });
 
-  test('adds two steps, drags one to the top, types a length, and sees both after reloading', async ({
+  test('adds two steps, drags one to the top, types a length, saves with Ctrl+Enter, and sees both after reloading', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'steps@example.com', password: 'a-long-test-password' };
@@ -96,6 +99,10 @@ test.describe('task list', () => {
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
     await page.getByRole('button', { name: 'Add step' }).click();
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
+    await page.getByRole('textbox', { name: 'Step 3', exact: true }).press('Enter');
+
+    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Floor');
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
 
     const firstStep = page.getByRole('textbox', { name: 'Step 1', exact: true });
     await page.getByLabel('Move Floor', { exact: true }).dragTo(firstStep, { steps: 20 });
@@ -111,7 +118,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('Unsaved changes')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Step 1', exact: true }).press('ControlOrMeta+Enter');
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 

@@ -17,12 +17,12 @@ describe('step drafts in the task editor', () => {
     expect(toStepDrafts(steps)).toEqual([{ key: id, id, title: 'Dishes', estimateSeconds: 600 }]);
   });
 
-  it('adds a step with an empty title and a 5-minute estimate at the end', () => {
+  it('adds a step titled with its number and a 5-minute estimate at the end', () => {
     const steps = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
 
     expect(addStepDraft(steps, 'new-1')).toEqual([
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
-      { key: 'new-1', title: '', estimateSeconds: 300 },
+      { key: 'new-1', title: 'Step 2', estimateSeconds: 300 },
     ]);
   });
 

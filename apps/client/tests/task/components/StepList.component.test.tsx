@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('step list in the task editor', () => {
-  it('adds two steps, shows the task estimate, and saves the steps in order', async () => {
+  it('adds two steps titled with their numbers, renames them, shows the estimate, and saves them in order', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -21,8 +21,13 @@ describe('step list in the task editor', () => {
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Add step' }));
+
+    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Step 2');
+
+    await user.clear(screen.getByLabelText('Step 2'));
     await user.type(screen.getByLabelText('Step 2'), 'Counters');
     await user.press(screen.getByRole('button', { name: 'Add step' }));
+    await user.clear(screen.getByLabelText('Step 3'));
     await user.type(screen.getByLabelText('Step 3'), 'Floor');
 
     expect(screen.getByText('3 steps · 20 min')).toBeOnTheScreen();
@@ -104,7 +109,7 @@ describe('step list in the task editor', () => {
     expect(screen.getByDisplayValue('Dishes')).toBeOnTheScreen();
   });
 
-  it('shows a step title error and keeps the blank step without saving it', async () => {
+  it('shows a step title error and keeps a cleared step without saving it', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -119,6 +124,7 @@ describe('step list in the task editor', () => {
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Add step' }));
+    await user.clear(screen.getByLabelText('Step 2'));
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Step 2: Enter a title.');

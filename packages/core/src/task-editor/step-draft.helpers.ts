@@ -6,7 +6,8 @@ export function toStepDrafts(steps: Step[]): StepDraft[] {
 }
 
 export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
-  const step = { key, title: '', estimateSeconds: defaultStepEstimateSeconds };
+  const title = `Step ${steps.length + 1}`;
+  const step = { key, title, estimateSeconds: defaultStepEstimateSeconds };
   return [...steps, step];
 }
 

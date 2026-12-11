@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -25,6 +26,8 @@ export function TaskEditorForm({
   onMoveStep,
   onDeleteStep,
 }: TaskEditorFormProps) {
+  const saveOnShortcut = useSaveShortcut(onSave);
+
   return (
     <View style={styles.form}>
       <FormField
@@ -33,7 +36,7 @@ export function TaskEditorForm({
         errorMessage={titleError}
         onChangeText={onChangeTitle}
         editable={canEdit}
-        onSubmitEditing={onSave}
+        onKeyPress={saveOnShortcut}
       />
       <StepList
         steps={steps}
