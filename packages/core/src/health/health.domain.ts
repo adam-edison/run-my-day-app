@@ -4,20 +4,9 @@ export interface HealthApiInterface {
   checkHealth(signal: AbortSignal): Promise<HealthCheckResult>;
 }
 
-type HealthPhase = 'checking' | 'running' | 'unreachable' | 'failed';
-
 export interface HealthContents {
   version: string | null;
   error: unknown;
-}
-
-export interface HealthState extends HealthContents {
-  phase: HealthPhase;
-}
-
-export interface HealthStore {
-  getSnapshot(): HealthState;
-  subscribe(listener: () => void): () => void;
 }
 
 export interface HealthMachineTypes {

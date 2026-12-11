@@ -1,24 +1,26 @@
-import { createTaskScreenStore } from '@run-my-day/core/task-screen';
-import { useMemo, useSyncExternalStore } from 'react';
+import { createTaskScreenMachine } from '@run-my-day/core/task-screen';
+import { useMachine } from '@xstate/react';
+import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 
 export function useTaskScreen() {
   const { taskApi } = useAppClients();
-  const store = useMemo(() => createTaskScreenStore(taskApi), [taskApi]);
-  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const [machine] = useState(() => createTaskScreenMachine(taskApi));
+  const [snapshot, send] = useMachine(machine);
 
-  function changeTitle(title: string): void {
-    store.send({ type: 'titleChanged', title });
-  }
+  const state = { phase: snapshot.value, ...snapshot.context };
 
-  function submitTask(): void {
-    store.send({ type: 'submitted' });
-  }
-
-  function refreshTasks(): void {
-    store.send({ type: 'refreshed' });
-  }
-
-  return { state, changeTitle, submitTask, refreshTasks };
+  return {
+    state,
+    changeTitle(title: string): void {
+      send({ type: 'titleChanged', title });
+    },
+    submitTask(): void {
+      send({ type: 'submitted' });
+    },
+    refreshTasks(): void {
+      send({ type: 'refreshed' });
+    },
+  };
 }

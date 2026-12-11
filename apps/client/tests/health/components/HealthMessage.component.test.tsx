@@ -35,6 +35,28 @@ describe('HealthMessage', () => {
     expect(await screen.findByText('The server cannot be reached')).toBeOnTheScreen();
   });
 
+  it('aborts the pending check on unmount and checks again on remount', async () => {
+    const healthApi = new UnendingHealthApiFake();
+    const checkHealth = jest.spyOn(healthApi, 'checkHealth');
+    const clients = createAppClientsFake({ healthApi });
+    const wrapper = createAppClientsWrapper(clients);
+
+    const view = await render(<HealthMessage />, { wrapper });
+    const [firstCall] = checkHealth.mock.calls;
+    expect(firstCall?.[0].aborted).toBe(false);
+
+    await view.unmount();
+
+    expect(firstCall?.[0].aborted).toBe(true);
+
+    await render(<HealthMessage />, { wrapper });
+    const [, secondCall] = checkHealth.mock.calls;
+
+    expect(checkHealth).toHaveBeenCalledTimes(2);
+    expect(secondCall?.[0].aborted).toBe(false);
+    expect(screen.getByText('Getting the server version')).toBeOnTheScreen();
+  });
+
   it('shows that it is checking again when the health adapter changes', async () => {
     const runningHealthApi = new HealthApiFake({ kind: 'running', version: '1.2.3' });
     const unendingHealthApi = new UnendingHealthApiFake();

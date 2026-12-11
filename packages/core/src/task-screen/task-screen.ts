@@ -4,4 +4,4 @@ export type {
   TaskRejection,
   TaskScreenState,
 } from './task-screen.domain';
-export { createTaskScreenStore } from './task-screen.store';
+export { createTaskScreenMachine } from './task-screen.machine';

@@ -1,39 +1,52 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { createActor } from 'xstate';
 
-import { createHealthStore, type HealthCheckResult } from '../../src/health/health';
+import { createHealthMachine, type HealthCheckResult } from '../../src/health/health';
 
 describe('health store', () => {
   it('checks on subscription and exposes the running server version', async () => {
     const checkHealth = vi.fn().mockResolvedValue({ kind: 'running', version: '1.2.3' });
-    const store = createHealthStore({ checkHealth });
+    const machine = createHealthMachine({ checkHealth });
+    const actor = createActor(machine);
 
-    expect(store.getSnapshot().phase).toBe('checking');
+    expect(actor.getSnapshot().value).toBe('checking');
     expect(checkHealth).not.toHaveBeenCalled();
 
-    onTestFinished(store.subscribe(vi.fn()));
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
     expect(checkHealth).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
     await vi.waitFor(() =>
-      expect(store.getSnapshot()).toMatchObject({ phase: 'running', version: '1.2.3' })
+      expect(actor.getSnapshot()).toMatchObject({ value: 'running', context: { version: '1.2.3' } })
     );
   });
 
   it('reports an unreachable server when the request fails', async () => {
     const checkHealth = vi.fn().mockResolvedValue({ kind: 'unreachable' });
-    const store = createHealthStore({ checkHealth });
-    onTestFinished(store.subscribe(vi.fn()));
+    const machine = createHealthMachine({ checkHealth });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('unreachable'));
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('unreachable'));
   });
 
   it('exposes the original unexpected error', async () => {
     const error = new Error('Invalid health response');
     const checkHealth = vi.fn().mockRejectedValue(error);
-    const store = createHealthStore({ checkHealth });
-    onTestFinished(store.subscribe(vi.fn()));
+    const machine = createHealthMachine({ checkHealth });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('failed'));
-    expect(store.getSnapshot().error).toBe(error);
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('failed'));
+    expect(actor.getSnapshot().context.error).toBe(error);
   });
 
   it('aborts when the last subscriber leaves and ignores that result after a remount', async () => {
@@ -49,35 +62,50 @@ describe('health store', () => {
       .fn<(signal: AbortSignal) => Promise<HealthCheckResult>>()
       .mockReturnValueOnce(first)
       .mockReturnValueOnce(second);
-    const store = createHealthStore({ checkHealth });
-    const unsubscribeFirst = store.subscribe(vi.fn());
-    const unsubscribeLast = store.subscribe(vi.fn());
-    onTestFinished(unsubscribeFirst);
-    onTestFinished(unsubscribeLast);
+    const machine = createHealthMachine({ checkHealth });
+    const actor = createActor(machine);
+    const firstSubscription = actor.subscribe(vi.fn<() => void>());
+    const lastSubscription = actor.subscribe(vi.fn<() => void>());
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
     const [call] = checkHealth.mock.calls;
     const signal = call?.[0];
-    unsubscribeFirst();
-    unsubscribeFirst();
+    firstSubscription.unsubscribe();
+    firstSubscription.unsubscribe();
 
     expect(signal?.aborted).toBe(false);
-    unsubscribeLast();
+    lastSubscription.unsubscribe();
+    expect(signal?.aborted).toBe(false);
+
+    actor.stop();
 
     expect(signal?.aborted).toBe(true);
+
+    const nextActor = createActor(machine);
     const listener = vi.fn();
-    onTestFinished(store.subscribe(listener));
+    nextActor.subscribe(listener);
+    nextActor.start();
+    onTestFinished(() => {
+      nextActor.stop();
+    });
 
     expect(checkHealth).toHaveBeenCalledTimes(2);
     listener.mockClear();
     answerFirst({ kind: 'running', version: '1.2.3' });
     await first;
 
-    expect(store.getSnapshot().phase).toBe('checking');
+    expect(nextActor.getSnapshot().value).toBe('checking');
     expect(listener).not.toHaveBeenCalled();
 
     answerSecond({ kind: 'running', version: '2.0.0' });
     await vi.waitFor(() =>
-      expect(store.getSnapshot()).toMatchObject({ phase: 'running', version: '2.0.0' })
+      expect(nextActor.getSnapshot()).toMatchObject({
+        value: 'running',
+        context: { version: '2.0.0' },
+      })
     );
   });
 });

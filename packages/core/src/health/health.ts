@@ -1,2 +1,2 @@
-export type { HealthApiInterface, HealthCheckResult, HealthState } from './health.domain';
-export { createHealthStore } from './health.store';
+export type { HealthApiInterface, HealthCheckResult } from './health.domain';
+export { createHealthMachine } from './health.machine';

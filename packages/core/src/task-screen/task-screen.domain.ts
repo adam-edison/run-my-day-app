@@ -25,12 +25,6 @@ export interface TaskScreenState extends TaskScreenContents {
 type TaskScreenEvent =
   { type: 'titleChanged'; title: string } | { type: 'submitted' } | { type: 'refreshed' };
 
-export interface TaskScreenStore {
-  send(event: TaskScreenEvent): void;
-  getSnapshot(): TaskScreenState;
-  subscribe(listener: () => void): () => void;
-}
-
 export interface TaskScreenMachineTypes {
   context: TaskScreenContents;
   events: TaskScreenEvent | { type: 'titleValidated'; request: CreateTaskRequest };

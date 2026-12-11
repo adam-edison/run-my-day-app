@@ -77,6 +77,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports each XState import', () => {
       const filePaths = [
         'apps/client/src/home/home.ts',
+        'apps/client/src/home/hooks/use-home.hook.ts',
         'apps/server/src/routine/routine.service.ts',
         'apps/server/src/routine/routine.domain.ts',
       ];
@@ -96,6 +97,34 @@ describe('layerBoundaryConfigs', () => {
 
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
+    });
+  });
+
+  describe('when a client hook imports @xstate/react', () => {
+    it('reports nothing', () => {
+      const code = "import { useMachine } from '@xstate/react';\n";
+      const filePath = 'apps/client/src/home/hooks/use-home.hook.ts';
+
+      const messages = listLayerBoundaryMessages(code, filePath);
+      expect(messages).toEqual([]);
+    });
+  });
+
+  describe('when a file outside client hooks imports @xstate/react', () => {
+    it('reports each @xstate/react import', () => {
+      const code = "import { useMachine } from '@xstate/react';\n";
+      const filePaths = [
+        'apps/client/src/home/components/Home.component.tsx',
+        'apps/client/src/home/hooks/home.ts',
+        'apps/client/src/home/use-home.hook.ts',
+        'packages/core/src/home/home.machine.ts',
+      ];
+
+      for (const filePath of filePaths) {
+        const messages = listLayerBoundaryMessages(code, filePath);
+
+        expect.soft(messages, filePath).toEqual(['Only client hooks import @xstate/react.']);
+      }
     });
   });
 });

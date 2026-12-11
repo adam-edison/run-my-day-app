@@ -1,24 +1,30 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { createActor } from 'xstate';
 
 import { type Task } from '../../src/task/task.domain';
-import { createTaskScreenStore } from '../../src/task-screen/task-screen';
+import { createTaskScreenMachine } from '../../src/task-screen/task-screen';
 
 describe('task screen store', () => {
   it('keeps a blank title in the form and shows the validation message', async () => {
     const createTask = vi.fn();
-    const store = createTaskScreenStore({ listTasks: vi.fn().mockResolvedValue([]), createTask });
-    onTestFinished(store.subscribe(vi.fn()));
+    const machine = createTaskScreenMachine({
+      listTasks: vi.fn().mockResolvedValue([]),
+      createTask,
+    });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    store.send({ type: 'titleChanged', title: '   ' });
-    store.send({ type: 'submitted' });
+    actor.send({ type: 'titleChanged', title: '   ' });
+    actor.send({ type: 'submitted' });
 
-    expect(store.getSnapshot()).toMatchObject({
-      phase: 'ready',
-      title: '   ',
-      titleError: 'Enter a title.',
-      tasks: [],
+    expect(actor.getSnapshot()).toMatchObject({
+      value: 'ready',
+      context: { title: '   ', titleError: 'Enter a title.', tasks: [] },
     });
     expect(createTask).not.toHaveBeenCalled();
   });
@@ -28,21 +34,28 @@ describe('task screen store', () => {
     const listTasks = vi.fn().mockResolvedValueOnce([]);
     const createTask = vi.fn().mockResolvedValue({ task: savedTask });
 
-    const store = createTaskScreenStore({ listTasks, createTask });
-    onTestFinished(store.subscribe(vi.fn()));
+    const machine = createTaskScreenMachine({ listTasks, createTask });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    store.send({ type: 'titleChanged', title: '  Pay rent  ' });
-    store.send({ type: 'submitted' });
-    store.send({ type: 'submitted' });
+    actor.send({ type: 'titleChanged', title: '  Pay rent  ' });
+    actor.send({ type: 'submitted' });
+    actor.send({ type: 'submitted' });
 
     expect(createTask).toHaveBeenCalledExactlyOnceWith(
       { title: 'Pay rent' },
       expect.any(AbortSignal)
     );
     await vi.waitFor(() =>
-      expect(store.getSnapshot()).toMatchObject({ phase: 'ready', title: '', tasks: [savedTask] })
+      expect(actor.getSnapshot()).toMatchObject({
+        value: 'ready',
+        context: { title: '', tasks: [savedTask] },
+      })
     );
     expect(listTasks).toHaveBeenCalledTimes(1);
   });
@@ -55,29 +68,35 @@ describe('task screen store', () => {
       .mockResolvedValueOnce({ task: savedTask })
       .mockRejectedValueOnce(new Error('Offline'));
 
-    const store = createTaskScreenStore({ listTasks, createTask });
-    onTestFinished(store.subscribe(vi.fn()));
+    const machine = createTaskScreenMachine({ listTasks, createTask });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    store.send({ type: 'titleChanged', title: 'Pay rent' });
-    store.send({ type: 'submitted' });
+    actor.send({ type: 'titleChanged', title: 'Pay rent' });
+    actor.send({ type: 'submitted' });
 
-    await vi.waitFor(() => expect(store.getSnapshot().tasks).toEqual([savedTask]));
+    await vi.waitFor(() => expect(actor.getSnapshot().context.tasks).toEqual([savedTask]));
 
-    store.send({ type: 'titleChanged', title: 'Call the dentist' });
-    store.send({ type: 'submitted' });
+    actor.send({ type: 'titleChanged', title: 'Call the dentist' });
+    actor.send({ type: 'submitted' });
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('saveUnconfirmed'));
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('saveUnconfirmed'));
 
-    store.send({ type: 'refreshed' });
+    actor.send({ type: 'refreshed' });
 
-    expect(store.getSnapshot()).toMatchObject({ phase: 'loading', tasks: [savedTask] });
+    expect(actor.getSnapshot()).toMatchObject({
+      value: 'loading',
+      context: { tasks: [savedTask] },
+    });
     await vi.waitFor(() =>
-      expect(store.getSnapshot()).toMatchObject({
-        phase: 'loadFailed',
-        tasks: [savedTask],
-        title: 'Call the dentist',
+      expect(actor.getSnapshot()).toMatchObject({
+        value: 'loadFailed',
+        context: { tasks: [savedTask], title: 'Call the dentist' },
       })
     );
   });
@@ -89,25 +108,35 @@ describe('task screen store', () => {
       .mockReturnValueOnce(pending)
       .mockResolvedValueOnce([]);
 
-    const store = createTaskScreenStore({ listTasks, createTask: vi.fn() });
-    const listener = vi.fn();
-    const unsubscribeFirst = store.subscribe(listener);
-    const unsubscribeLast = store.subscribe(listener);
-    onTestFinished(unsubscribeFirst);
-    onTestFinished(unsubscribeLast);
+    const machine = createTaskScreenMachine({ listTasks, createTask: vi.fn() });
+    const actor = createActor(machine);
+    const firstSubscription = actor.subscribe(vi.fn<() => void>());
+    const lastSubscription = actor.subscribe(vi.fn<() => void>());
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
 
     const [call] = listTasks.mock.calls;
     const signal = call?.[0];
-    unsubscribeFirst();
-    unsubscribeFirst();
+    firstSubscription.unsubscribe();
+    firstSubscription.unsubscribe();
 
     expect(signal?.aborted).toBe(false);
-    unsubscribeLast();
+    lastSubscription.unsubscribe();
+    expect(signal?.aborted).toBe(false);
+
+    actor.stop();
 
     expect(signal?.aborted).toBe(true);
-    onTestFinished(store.subscribe(vi.fn()));
 
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('ready'));
+    const nextActor = createActor(machine);
+    nextActor.start();
+    onTestFinished(() => {
+      nextActor.stop();
+    });
+
+    await vi.waitFor(() => expect(nextActor.getSnapshot().value).toBe('ready'));
     expect(listTasks).toHaveBeenCalledTimes(2);
   });
 });
