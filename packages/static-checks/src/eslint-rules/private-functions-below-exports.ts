@@ -40,10 +40,12 @@ function checkProgram(context: Rule.RuleContext, program: ESTree.Program): void 
   }
 
   const privateFunctions = findPrivateFunctionsAbove({ context, program, lastExport });
+
   const sourceCode = context.sourceCode;
   const isPinned = createPinnedCheck(sourceCode, program);
   const pinnedFunctions = privateFunctions.filter(isPinned);
   const movableFunctions = privateFunctions.filter(statement => !isPinned(statement));
+
   const fix = createMoveFix({ sourceCode, statements: movableFunctions, lastExport });
 
   movableFunctions.forEach(statement => reportPrivateFunction({ context, statement, fix }));
@@ -70,13 +72,14 @@ function findPrivateFunctionsAbove({
 
   const functionStatements = statementsAbove.filter(isFunctionStatement);
 
-  function isExported(statement: FunctionStatement): boolean {
-    return exportedNames.has(readFunctionName(statement));
-  }
-
-  const unexported = functionStatements.filter(statement => !isExported(statement));
+  const unexported = functionStatements.filter(statement => !isExported(statement, exportedNames));
 
   return unexported.filter(statement => !isReadWhileLoading(context.sourceCode, statement));
+}
+
+function isExported(statement: FunctionStatement, exportedNames: ReadonlySet<string>): boolean {
+  const functionName = readFunctionName(statement);
+  return exportedNames.has(functionName);
 }
 
 function reportPrivateFunction({ context, statement, fix }: ReportTarget): void {

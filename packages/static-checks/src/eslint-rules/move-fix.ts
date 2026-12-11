@@ -12,10 +12,11 @@ export function createMoveFix({
 }: MoveTarget): Rule.ReportFixer {
   const removalRanges = statements.map(statement => findRemovalRange(sourceCode, statement));
   const movedTexts = statements.map(statement => readMovedText(sourceCode, statement));
-
   return fixer => {
     const removals = removalRanges.map(range => fixer.removeRange(range));
-    const insertion = fixer.insertTextAfter(lastExport, movedTexts.join(''));
+
+    const movedText = movedTexts.join('');
+    const insertion = fixer.insertTextAfter(lastExport, movedText);
     return [...removals, insertion];
   };
 }
@@ -42,6 +43,7 @@ function readMovedText(sourceCode: SourceCode, statement: FunctionStatement): st
   const start = findChunkStart(sourceCode, statement);
   const chunkEnd = findChunkEnd(sourceCode, statement);
   const [, end] = sourceCode.getRange(chunkEnd);
+
   const chunkText = sourceCode.text.slice(start, end);
   return `\n\n${chunkText}`;
 }

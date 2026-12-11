@@ -10,20 +10,24 @@ import {
   findFreeServerAddress,
   startServerChild,
 } from './server-child';
-import type { ServerExit, ServerProcess } from './server-process.domain';
+import type { ServerExit } from './server-process.domain';
 
 const READY_TIMEOUT_MILLISECONDS = 15_000;
 const READY_POLL_MILLISECONDS = 100;
 
-export async function startServerProcess(
-  databaseSettings: DatabaseTestSettings
-): Promise<ServerProcess> {
+export async function startServerProcess(databaseSettings: DatabaseTestSettings): Promise<string> {
   const serverAddress = await findFreeServerAddress();
   const { baseUrl } = serverAddress;
   const env = createServerEnv(databaseSettings, serverAddress);
   const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
+  const closed = once(child, 'close');
+
+  onTestFinished(async () => {
+    child.kill('SIGTERM');
+    await closed;
+  });
   await waitForHealth(baseUrl);
-  return { child, baseUrl };
+  return baseUrl;
 }
 
 export async function runServerProcessWithSettings(
@@ -46,37 +50,31 @@ export async function runServerProcessWithoutSetting(
   return runServerUntilExit(envWithoutSetting);
 }
 
-export async function stopServerProcess({ child }: ServerProcess): Promise<void> {
-  const exit = once(child, 'exit');
-  child.kill('SIGTERM');
-  await exit;
-}
-
 function runServerUntilExit(env: NodeJS.ProcessEnv): Promise<ServerExit> {
   const child = startServerChild(env, ['ignore', 'pipe', 'pipe']);
-
-  function stopChild(): void {
-    child.kill('SIGTERM');
-  }
-
-  onTestFinished(stopChild);
+  onTestFinished(stopChild.bind(undefined, child));
   return readServerExit(child);
+}
+
+function stopChild(child: ChildProcess): void {
+  child.kill('SIGTERM');
 }
 
 async function readServerExit(child: ChildProcess): Promise<ServerExit> {
   const outputChunks: string[] = [];
+  const collectChunk = addOutputChunk.bind(undefined, outputChunks);
 
-  function addOutputChunk(chunk: Buffer): void {
-    const text = chunk.toString();
-    outputChunks.push(text);
-  }
-
-  child.stdout?.on('data', addOutputChunk);
-  child.stderr?.on('data', addOutputChunk);
-  await once(child, 'exit');
+  child.stdout?.on('data', collectChunk);
+  child.stderr?.on('data', collectChunk);
+  await once(child, 'close');
   const { exitCode } = child;
   const output = outputChunks.join('');
   return { exitCode, output };
+}
+
+function addOutputChunk(outputChunks: string[], chunk: Buffer): void {
+  const text = chunk.toString();
+  outputChunks.push(text);
 }
 
 async function waitForHealth(baseUrl: string): Promise<void> {

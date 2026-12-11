@@ -37,16 +37,18 @@ describe('settingsRestrictionConfigs', () => {
   describe('when a server file imports the process module', () => {
     it('reports each process import', () => {
       const restricted = 'import is restricted from being used.';
+      const nodeProcessMessage = `'node:process' ${restricted} ${settingsMessage}`;
       const importMessages = {
-        "import { env } from 'node:process';\n": `'node:process' ${restricted} ${settingsMessage}`,
-        "import nodeProcess from 'node:process';\n": `'node:process' ${restricted} ${settingsMessage}`,
-        "import * as nodeProcess from 'node:process';\n": `'node:process' ${restricted} ${settingsMessage}`,
+        "import { env } from 'node:process';\n": nodeProcessMessage,
+        "import nodeProcess from 'node:process';\n": nodeProcessMessage,
+        "import * as nodeProcess from 'node:process';\n": nodeProcessMessage,
         "import nodeProcess from 'process';\n": `'process' ${restricted} ${settingsMessage}`,
       };
       const filePath = 'apps/server/src/health/health.service.ts';
 
       for (const [code, expectedMessage] of Object.entries(importMessages)) {
         const messages = listSettingsMessages(code, filePath);
+
         expect.soft(messages, code).toEqual([expectedMessage]);
       }
     });
@@ -56,6 +58,7 @@ describe('settingsRestrictionConfigs', () => {
     it('reports the globalThis.process read', () => {
       const code = 'const port = globalThis.process.env.PORT;\n';
       const filePath = 'apps/server/src/health/health.service.ts';
+
       const messages = listSettingsMessages(code, filePath);
       expect(messages).toEqual([
         `'globalThis.process' is restricted from being used. ${settingsMessage}`,
@@ -66,6 +69,7 @@ describe('settingsRestrictionConfigs', () => {
   describe('when ChildProcessClient reads PATH from process.env', () => {
     it('reports nothing', () => {
       const code = 'const childEnv = { PATH: process.env.PATH };\n';
+
       const messages = listSettingsMessages(code, childProcessClientPath);
       expect(messages).toEqual([]);
     });
@@ -85,6 +89,7 @@ describe('settingsRestrictionConfigs', () => {
 
       for (const code of codes) {
         const messages = listSettingsMessages(code, childProcessClientPath);
+
         expect.soft(messages, code).toEqual([childProcessMessage]);
       }
     });
@@ -94,6 +99,7 @@ describe('settingsRestrictionConfigs', () => {
     it('reports nothing', () => {
       const code = 'const path = process.env.PATH;\n';
       const filePath = 'apps/server/tests/_fixtures/server-child.ts';
+
       const messages = listSettingsMessages(code, filePath);
       expect(messages).toEqual([]);
     });

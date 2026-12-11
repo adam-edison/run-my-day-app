@@ -1,23 +1,12 @@
-import assert from 'node:assert/strict';
-
-import { expect, type Page, type Route } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 export async function holdNextRequest(page: Page, url: string): Promise<() => Promise<void>> {
-  const requests: Route[] = [];
-  await page.route(
-    url,
-    route => {
-      requests.push(route);
-    },
-    { times: 1 }
-  );
+  const heldRequest = Promise.withResolvers<Route>();
+  await page.route(url, heldRequest.resolve, { times: 1 });
+  return releaseRequest.bind(undefined, heldRequest.promise);
+}
 
-  async function releaseRequest(): Promise<void> {
-    await expect.poll(() => requests.length).toBe(1);
-    const [route] = requests;
-    assert(route);
-    await route.continue();
-  }
-
-  return releaseRequest;
+async function releaseRequest(heldRequest: Promise<Route>): Promise<void> {
+  const route = await heldRequest;
+  await route.continue();
 }

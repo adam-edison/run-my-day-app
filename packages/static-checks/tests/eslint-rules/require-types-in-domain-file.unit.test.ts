@@ -7,30 +7,35 @@ describe('local/require-types-in-domain-file', () => {
   describe('when an interface is outside a domain file', () => {
     it('reports an interface in a service file', () => {
       const code = 'export interface Task { id: string }\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
 
     it('reports an interface in a component', () => {
       const code = 'interface Props { title: string }\n';
+
       const messages = listTypeLocationMessages(code, 'apps/client/src/form/SubmitButton.tsx');
       expect(messages).toEqual(['Declare "Props" in a .domain.ts file.']);
     });
 
     it('reports an interface in a tool file', () => {
       const code = 'interface Refusal { reason: string }\n';
+
       const messages = listTypeLocationMessages(code, 'tools/pull-request-refusal.ts');
       expect(messages).toEqual(['Declare "Refusal" in a .domain.ts file.']);
     });
 
     it('reports an interface in a test file', () => {
       const code = 'interface Account { email: string }\n';
+
       const messages = listTypeLocationMessages(code, 'e2e/sign-in.e2e.test.ts');
       expect(messages).toEqual(['Declare "Account" in a .domain.ts file.']);
     });
 
     it('reports an interface in a repository', () => {
       const code = 'interface TaskRow { id: string }\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual(['Declare "TaskRow" in a .domain.ts file.']);
     });
@@ -39,12 +44,14 @@ describe('local/require-types-in-domain-file', () => {
   describe('when a type alias is outside a domain file', () => {
     it('reports an object type alias', () => {
       const code = 'type Task = { id: string };\n';
+
       const messages = listTypeLocationMessages(code, 'packages/core/src/task/task.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
 
     it('reports a union type alias', () => {
       const code = "export type Status = 'open' | 'done';\n";
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Status" in a .domain.ts file.']);
     });
@@ -55,6 +62,7 @@ describe('local/require-types-in-domain-file', () => {
           type Draft = { id: string };
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Draft" in a .domain.ts file.']);
     });
@@ -63,6 +71,7 @@ describe('local/require-types-in-domain-file', () => {
   describe('when the file is a domain file', () => {
     it('accepts an interface and a type alias', () => {
       const code = 'export interface Task { id: string }\ntype Title = string;\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.domain.ts');
       expect(messages).toEqual([]);
     });
@@ -71,18 +80,21 @@ describe('local/require-types-in-domain-file', () => {
   describe('when a repository declares a table type', () => {
     it('accepts a repository table insert type', () => {
       const code = 'type TaskInsert = typeof task.$inferInsert;\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual([]);
     });
 
     it('accepts a repository table select type', () => {
       const code = 'export type TaskRow = typeof task.$inferSelect;\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual([]);
     });
 
     it('accepts a repository Pick of columns', () => {
       const code = "type TaskTitle = Pick<typeof task.$inferSelect, 'title'>;\n";
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual([]);
     });
@@ -91,6 +103,7 @@ describe('local/require-types-in-domain-file', () => {
   describe('when a service file declares a table type', () => {
     it('reports a table type in a service file', () => {
       const code = 'type TaskInsert = typeof task.$inferInsert;\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "TaskInsert" in a .domain.ts file.']);
     });
@@ -99,6 +112,7 @@ describe('local/require-types-in-domain-file', () => {
   describe('when a repository declares a type that is not from a table', () => {
     it('reports a type of a non-table value', () => {
       const code = 'type Client = typeof client.database;\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.repository.ts');
       expect(messages).toEqual(['Declare "Client" in a .domain.ts file.']);
     });
@@ -110,6 +124,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock: Clock }
         class Service { constructor({ clock }: ServiceInput) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -119,6 +134,7 @@ describe('local/require-types-in-domain-file', () => {
         type ServiceInput = { clock: Clock };
         export class Service { constructor(input: ServiceInput) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -128,6 +144,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock: Clock }
         class Service { constructor(private input: ServiceInput) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -137,6 +154,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock?: Clock }
         class Service { constructor(input: ServiceInput = {}) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -151,6 +169,7 @@ describe('local/require-types-in-domain-file', () => {
           save(input: SaveInput) {}
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "SaveInput" in a .domain.ts file.']);
     });
@@ -161,6 +180,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock: Clock }
         class Service { constructor(input: ServiceInput) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Clock" in a .domain.ts file.']);
     });
@@ -170,6 +190,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock: Clock }
         class Service { constructor(input: Partial<ServiceInput>) {} }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "ServiceInput" in a .domain.ts file.']);
     });
@@ -179,6 +200,7 @@ describe('local/require-types-in-domain-file', () => {
         interface ServiceInput { clock: Clock }
         function createService(input: ServiceInput) {}
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "ServiceInput" in a .domain.ts file.']);
     });
@@ -188,6 +210,7 @@ describe('local/require-types-in-domain-file', () => {
     it('accepts an interface in the block', () => {
       const code = "declare module 'vitest' { interface ProvidedContext { port: number } }\n";
       const filePath = 'apps/server/src/database/postgres-global-setup.ts';
+
       const messages = listTypeLocationMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -198,6 +221,7 @@ describe('local/require-types-in-domain-file', () => {
         interface Extra { port: number }
       `;
       const filePath = 'apps/server/src/database/postgres-global-setup.ts';
+
       const messages = listTypeLocationMessages(code, filePath);
       expect(messages).toEqual(['Declare "Extra" in a .domain.ts file.']);
     });
@@ -206,6 +230,7 @@ describe('local/require-types-in-domain-file', () => {
   describe('when an enum or a class is outside a domain file', () => {
     it('accepts an enum and a class', () => {
       const code = 'enum Status { Open }\nclass Task {}\n';
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });

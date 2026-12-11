@@ -7,13 +7,14 @@ import {
   InjectionMode,
 } from 'awilix';
 
-import { ApiHandlerMiddleware } from './api/api-handler.middleware';
+import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
+import { OrpcClient } from './api/orpc.client';
 import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
 import { BackupMonitorService } from './backup/backup-monitor.service';
 import { BackupStatusRepository } from './backup/backup-status.repository';
-import { AuthenticationHandlerMiddleware } from './authentication/authentication-handler.middleware';
+import { AuthenticationMiddleware } from './authentication/authentication.middleware';
 import type {
   AuthenticationClientInterface,
   SignedInUser,
@@ -24,11 +25,11 @@ import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
-import { AuthDatabaseClient } from './database/auth-database.client';
 import { DatabaseClient } from './database/database.client';
 import type {
-  AuthDatabaseClientInterface,
+  DatabaseHandle,
   DatabaseClientInterface,
+  DatabasePoolClientInterface,
   DatabaseTransaction,
 } from './database/database.domain';
 import { DatabasePoolClient } from './database/database-pool.client';
@@ -37,12 +38,15 @@ import { UnknownRouteMiddleware } from './error-handling/unknown-route.middlewar
 import { HealthController } from './health/health.controller';
 import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
-import { createLogDestination, LoggerClient } from './logging/logger.client';
+import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
-import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { TaskController } from './task/task.controller';
+import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+import { TaskRepository } from './task/task.repository';
+import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 
@@ -51,24 +55,24 @@ interface AppServices {
   config: AppConfig;
   logDestination: LogDestination;
   loggerClient: LoggerClientInterface;
-  sentryClient: SentryClient;
   clientAddressClient: ClientAddressClientInterface;
   clockClient: ClockClientInterface;
-  databasePoolClient: DatabasePoolClient;
+  databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
-  authDatabaseClient: AuthDatabaseClientInterface;
+  authDatabaseClient: DatabaseHandle;
   authenticationClient: AuthenticationClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
+  orpcClient: OrpcClient;
   appRouter: AppRouter;
   requestScopeMiddleware: RequestScopeMiddleware;
   signedInUserMiddleware: SignedInUserMiddleware;
-  authenticationHandlerMiddleware: AuthenticationHandlerMiddleware;
+  authenticationMiddleware: AuthenticationMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
-  apiHandlerMiddleware: ApiHandlerMiddleware;
+  apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
   internalErrorMiddleware: InternalErrorMiddleware;
@@ -76,7 +80,10 @@ interface AppServices {
   requestId: string;
   signedInUser: SignedInUser;
   databaseTransaction: DatabaseTransaction;
-  healthController: HealthReaderInterface;
+  healthController: HealthController;
+  taskController: TaskController;
+  taskService: TaskServiceInterface;
+  taskRepository: TaskRepositoryInterface;
 }
 
 type DefinedServices<Services extends Record<keyof Services, NonNullable<unknown>>> = Services;
@@ -92,6 +99,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   });
 
   container.register({ appContainer: asValue(container), config: asValue(config) });
+
   addClients(container);
   addServices(container);
   addRequestServices(container);
@@ -102,20 +110,28 @@ export function createAppContainer(config: AppConfig): AppContainer {
 
 function addClients(container: AppContainer): void {
   container.register({
-    logDestination: asFunction(createLogDestination).singleton(),
+    logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
-    sentryClient: asClass(SentryClient).singleton(),
+    orpcClient: asClass(OrpcClient).singleton(),
     clientAddressClient: asClass(ClientAddressClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
     databasePoolClient: asClass(DatabasePoolClient).singleton(),
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
-    authDatabaseClient: asClass(AuthDatabaseClient)
+    authDatabaseClient: asFunction(openAuthDatabase)
       .singleton()
       .disposer(authDatabaseClient => authDatabaseClient.close()),
     authenticationClient: asClass(BetterAuthClient).singleton(),
   });
+}
+
+function openAuthDatabase({
+  config,
+  databasePoolClient,
+}: Pick<AppServices, 'config' | 'databasePoolClient'>): DatabaseHandle {
+  const { authUrl, timeoutMilliseconds } = config.database;
+  return databasePoolClient.openDatabase({ url: authUrl, timeoutMilliseconds });
 }
 
 function addServices(container: AppContainer): void {
@@ -123,6 +139,8 @@ function addServices(container: AppContainer): void {
     backupStatusRepository: asClass(BackupStatusRepository).singleton(),
     backupMonitorService: asClass(BackupMonitorService).singleton(),
     healthService: asClass(HealthService).singleton(),
+    healthController: asClass(HealthController).singleton(),
+    taskController: asClass(TaskController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
   });
@@ -130,7 +148,8 @@ function addServices(container: AppContainer): void {
 
 function addRequestServices(container: AppContainer): void {
   container.register({
-    healthController: asClass(HealthController).scoped(),
+    taskService: asClass(TaskService).scoped(),
+    taskRepository: asClass(TaskRepository).scoped(),
   });
 }
 
@@ -138,10 +157,10 @@ function addMiddlewares(container: AppContainer): void {
   container.register({
     requestScopeMiddleware: asClass(RequestScopeMiddleware).singleton(),
     signedInUserMiddleware: asClass(SignedInUserMiddleware).singleton(),
-    authenticationHandlerMiddleware: asClass(AuthenticationHandlerMiddleware).singleton(),
+    authenticationMiddleware: asClass(AuthenticationMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),
     rateLimitMiddleware: asClass(RateLimitMiddleware).singleton(),
-    apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),
+    apiMiddleware: asClass(ApiMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
     webHostingMiddleware: asClass(WebHostingMiddleware).singleton(),
     internalErrorMiddleware: asClass(InternalErrorMiddleware).singleton(),

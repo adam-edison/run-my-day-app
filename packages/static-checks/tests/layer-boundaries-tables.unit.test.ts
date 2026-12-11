@@ -13,6 +13,7 @@ describe('layerBoundaryConfigs', () => {
 
       for (const filePath of filePaths) {
         const messages = listLayerBoundaryMessages(code, filePath);
+
         expect.soft(messages, filePath).toEqual(['Only a repository imports a table.']);
       }
     });
@@ -22,6 +23,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import { backupStatus } from '../backup/backup-status.schema';\n";
       const filePath = 'apps/server/src/user/user.repository.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -31,6 +33,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import * as schema from '../database/authentication.schema';\n";
       const filePath = 'apps/server/src/authentication/better-auth.client.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -40,6 +43,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the table import', () => {
       const code = "import { backupStatus } from '../backup/backup-status.schema';\n";
       const filePath = 'apps/server/src/authentication/better-auth.client.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['Only a repository imports a table.']);
     });
@@ -49,6 +53,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports the service import', () => {
       const code = "import { UserService } from '../src/user/user.service';\n";
       const filePath = 'apps/server/bin/maintain-database.script.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual(['A program imports only a container.']);
     });
@@ -58,6 +63,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const code = "import { createContainer } from '../src/database-maintenance.container';\n";
       const filePath = 'apps/server/bin/maintain-database.script.ts';
+
       const messages = listLayerBoundaryMessages(code, filePath);
       expect(messages).toEqual([]);
     });

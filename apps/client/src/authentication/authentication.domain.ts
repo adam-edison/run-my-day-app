@@ -1,19 +1,7 @@
-import type { ReactNode } from 'react';
-import type { Href } from 'expo-router';
+import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
+import type { createAuthClient } from 'better-auth/client';
 
-export interface AuthenticationLayoutProps {
-  title: string;
-  children: ReactNode;
-  alternateRoute: {
-    href: Href;
-    label: string;
-  };
-  isSending: boolean;
-}
-
-export interface AuthenticationSendingProviderProps {
-  children: ReactNode;
-}
+import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface EmailFieldProps {
   value: string;
@@ -27,32 +15,61 @@ export interface PasswordFieldProps {
   onSubmit: () => void;
 }
 
-interface AuthenticationError {
-  message?: string;
-  statusText: string;
-}
-
-interface AuthenticationResult {
-  error: AuthenticationError | null;
-}
-
-export interface AuthenticationRequest {
-  send: (signal: AbortSignal) => Promise<AuthenticationResult>;
-  unreachableMessage: string;
-}
-
 export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
 
-export interface SessionCheckError {
-  status?: number;
+export interface SessionStateInterface {
+  getSnapshot(): SessionState;
+  subscribe(onChange: () => void): () => void;
 }
 
-export interface SessionValidityCheck {
-  data: unknown;
+export interface BetterAuthClientInput {
+  serverConnection: ServerConnectionInterface;
+}
+
+export interface BetterAuthRequestResult {
+  error: { code?: string } | null;
+}
+
+export type BetterAuthErrorCode = keyof ReturnType<typeof createAuthClient>['$ERROR_CODES'];
+
+export interface BetterAuthSessionSnapshot {
+  data: object | null;
   isPending: boolean;
-  error: SessionCheckError | null;
+  error: { status: number } | null;
 }
 
-export interface SignedInState {
-  isSignedIn: boolean;
+export interface BetterAuthInterface {
+  readonly client: {
+    signIn: {
+      email(
+        credentials: SignInCredentials,
+        options: { signal?: AbortSignal }
+      ): Promise<BetterAuthRequestResult>;
+    };
+    signUp: {
+      email(
+        account: NewAccount,
+        options: { signal?: AbortSignal }
+      ): Promise<BetterAuthRequestResult>;
+    };
+    signOut(options: { fetchOptions: { signal?: AbortSignal } }): Promise<BetterAuthRequestResult>;
+    useSession: {
+      readonly value: BetterAuthSessionSnapshot | undefined;
+      listen(onChange: () => void): () => void;
+    };
+  };
+}
+
+export interface BetterAuthAdapterInput {
+  betterAuth: BetterAuthInterface;
+}
+
+export interface RememberedSignInInterface {
+  isSaved(): boolean;
+  save(): void;
+  remove(): void;
+}
+
+export interface SignInReloadInterface {
+  reloadSignIn(): void;
 }

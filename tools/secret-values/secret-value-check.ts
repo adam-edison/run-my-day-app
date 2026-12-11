@@ -23,11 +23,11 @@ export async function findCommitProblems(check: SecretValueCheck): Promise<strin
   try {
     return await scanStagedChanges(check);
   } catch (error) {
-    return readCheckErrorMessages(error);
+    return toCheckErrorMessages(error);
   }
 }
 
-function readCheckErrorMessages(error: unknown): string[] {
+function toCheckErrorMessages(error: unknown): string[] {
   if (!(error instanceof CommitCheckError)) {
     throw error;
   }
@@ -46,8 +46,10 @@ async function scanStagedChanges(check: SecretValueCheck): Promise<string[]> {
 
   const settings = await readDopplerSettings(check);
   const scan = { check, entries, settings };
+
   const safeListProblems = await scanSafeList(scan);
   const entryProblems = await scanEntries(scan);
+
   return addRemedy([...safeListProblems, ...entryProblems]);
 }
 
@@ -63,6 +65,7 @@ async function scanSafeList({ check, entries, settings }: EntryScan): Promise<st
   const sensitiveSettings = settings.filter(
     ({ name, value }) => sensitiveNames.has(name) && isBlockedValue(value, noSafeValues)
   );
+
   const safeList = await readStagedFile(check, safeListEntry);
   return findValueProblemsIgnoringCase(safeList, sensitiveSettings);
 }

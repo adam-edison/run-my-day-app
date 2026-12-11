@@ -42,6 +42,7 @@ describe('layerFileConfigs', () => {
   describe('when a domain file has an error class', () => {
     it('asks to move the class to .error.ts', () => {
       const code = 'export class BackupOverdueError extends Error {}\n';
+
       const messages = listLayerFileMessages(code, 'apps/server/src/backup/backup.domain.ts');
       expect(messages).toEqual(['Move the error class to the error file of the feature.']);
     });
@@ -50,7 +51,9 @@ describe('layerFileConfigs', () => {
   describe('when an error file has error classes', () => {
     it('reports nothing', () => {
       const code =
-        'export class BackupError extends Error {}\nexport class BackupOverdueError extends BackupError {}\n';
+        'export class BackupError extends Error {}\nexport ' +
+        'class BackupOverdueError extends BackupError {}\n';
+
       const messages = listLayerFileMessages(code, 'apps/server/src/backup/backup.error.ts');
       expect(messages).toEqual([]);
     });

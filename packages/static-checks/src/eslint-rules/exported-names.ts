@@ -36,7 +36,6 @@ function listDefaultExportNames(statement: ESTree.ExportDefaultDeclaration): str
   if (statement.declaration.type !== 'Identifier') {
     return [];
   }
-
   return [statement.declaration.name];
 }
 
@@ -44,6 +43,5 @@ function listLocalNames(specifier: ESTree.ExportSpecifier): string[] {
   if (specifier.local.type !== 'Identifier') {
     return [];
   }
-
   return [specifier.local.name];
 }

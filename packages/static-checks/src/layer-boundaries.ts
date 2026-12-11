@@ -25,18 +25,26 @@ const layerFiles: FileDescriptor[] = [
   { pattern: 'apps/server/tests/**', category: 'server-test' },
   { pattern: 'apps/server/src/**', category: 'server' },
   { pattern: 'apps/server/bin/**', category: 'program' },
+  { pattern: 'apps/client/src/**/hooks/*.hook.ts', category: 'client-hook' },
   { pattern: 'packages/core/src/**', category: 'core' },
+  { pattern: 'packages/core/tests/**', category: 'core-test' },
   { pattern: '**/*', category: 'source' },
 ];
 
 const xstateModule = { module: { origin: 'external', source: 'xstate' } };
+const xstateReactModule = { module: { origin: 'external', source: '@xstate/react' } };
 const zodModule = { module: { origin: 'external', source: 'zod' } };
 const varlockEnvModule = { module: { origin: 'external', source: 'varlock', internalPath: 'env' } };
 const pinoModules = { module: { origin: 'external', source: ['pino', 'pino-pretty'] } };
 
 const xstatePolicies: DependenciesPolicy[] = [
   { disallow: { to: xstateModule }, message: 'Only the core package imports XState.' },
-  { from: { file: { categories: 'core' } }, allow: { to: xstateModule } },
+  { from: { file: { categories: ['core', 'core-test'] } }, allow: { to: xstateModule } },
+  {
+    disallow: { to: xstateReactModule },
+    message: 'Only client hooks import @xstate/react.',
+  },
+  { from: { file: { categories: 'client-hook' } }, allow: { to: xstateReactModule } },
 ];
 
 const loggingPolicies: DependenciesPolicy[] = [
@@ -52,7 +60,8 @@ const servicePolicies: DependenciesPolicy[] = [
     from: { file: { categories: 'service' } },
     disallow: { to: [{ module: { origin: '*' } }] },
     message:
-      'A service imports only domain files, error files, and the core package. Reach an adapter through its port.',
+      'A service imports only domain files, error files, and the core package. ' +
+      'Reach an adapter through its port.',
   },
   {
     from: { file: { categories: 'service' } },

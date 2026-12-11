@@ -1,0 +1,2 @@
+ALTER TABLE "task" ALTER COLUMN "id" SET DEFAULT gen_random_uuid();--> statement-breakpoint
+ALTER TABLE "task" ADD CONSTRAINT "task_title_is_trimmed_and_nonblank" CHECK ("task"."title" <> '' AND "task"."title" = btrim("task"."title", U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'));

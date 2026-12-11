@@ -10,6 +10,7 @@ describe('web hosting', () => {
     it('returns 404 for a web app route', async () => {
       const app = createTestApp();
       const response = await request(app).get('/sign-in');
+
       expect(response.status).toBe(404);
     });
   });
@@ -20,6 +21,7 @@ describe('web hosting', () => {
       const app = createWebApp({ indexPage: '<div id="root"></div>', appScript });
       const response = await request(app).get('/assets/app.js');
       const servedPage = toServedPage(response);
+
       expect(servedPage).toEqual({
         status: 200,
         text: appScript,
@@ -33,6 +35,7 @@ describe('web hosting', () => {
       const app = createWebApp({ indexPage, appScript: "document.title = 'Run My Day';" });
       const response = await request(app).get('/sign-in');
       const servedPage = toServedPage(response);
+
       expect(servedPage).toEqual({
         status: 200,
         text: indexPage,
@@ -47,6 +50,7 @@ describe('web hosting', () => {
         appScript: "document.title = 'Run My Day';",
       });
       const response = await request(app).get('/rpc/nope');
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 404,
         body: { error: 'Not found' },
@@ -56,6 +60,7 @@ describe('web hosting', () => {
     it('serves the health API from the same app', async () => {
       const app = createWebApp({ indexPage: '<div id="root"></div>', appScript: '' });
       const response = await request(app).get('/api/health');
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 200,
         body: { status: 'ok', version: rootPackage.version },
@@ -65,6 +70,7 @@ describe('web hosting', () => {
     it('returns 404 for a missing script', async () => {
       const app = createWebApp({ indexPage: '<div id="root"></div>', appScript: '' });
       const response = await request(app).get('/assets/missing.js');
+
       expect(response.status).toBe(404);
     });
   });

@@ -12,7 +12,10 @@ import type {
   SettingsPerConfig,
 } from './secret-value-check.domain';
 
-const ENTRY_PATH = resolve(import.meta.dirname, '../../../secret-values/run-secret-value-check.ts');
+const ENTRY_PATH = resolve(
+  import.meta.dirname,
+  '../../../secret-values/run-secret-value-check.script.ts'
+);
 const TSX_PATH = resolve(import.meta.dirname, '../../../../node_modules/.bin/tsx');
 const HOOK_PATH = resolve(import.meta.dirname, '../../../../.husky/pre-commit');
 const VARLOCK_PATH = resolve(import.meta.dirname, '../../../../node_modules/.bin/varlock');
@@ -45,6 +48,7 @@ export async function createStagedRepository(files: FileTexts): Promise<string> 
   runGit(folder, ['init', '--quiet']);
   const entries = Object.entries(files);
   const writes = entries.map(entry => writeRepositoryFile(folder, entry));
+
   await Promise.all(writes);
   stageAllFiles(folder);
   return folder;
@@ -135,6 +139,7 @@ export function runPrintedCommand(folder: string, problem: string): string {
 export async function createFakeProgram(name: string, script: string): Promise<string> {
   const folder = await createEmptyFolder();
   const programPath = join(folder, name);
+
   await writeFile(programPath, `#!/bin/sh\n${script}\n`, { mode: OWNER_EXECUTABLE_MODE });
   return programPath;
 }
@@ -148,6 +153,7 @@ export async function createFakeDoppler(settings: SettingsPerConfig): Promise<st
     const text = JSON.stringify(configSettings);
     return writeFile(filePath, text);
   });
+
   await Promise.all(writes);
   return programPath;
 }

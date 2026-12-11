@@ -12,6 +12,7 @@ export function isEnableDirective(comment: ESTree.Comment): boolean {
 export function listDirectivePairs(sourceCode: SourceCode): DirectivePair[] {
   const comments = sourceCode.getAllComments();
   const disableComments = comments.filter(isBlockDisableDirective);
+
   const pairs = disableComments.map(disable => findEnablePair(sourceCode, disable));
   return pairs.flat();
 }
@@ -22,6 +23,7 @@ export function isInsideSharedPair(
 ): boolean {
   const statementStart = readStart(sourceCode, statement);
   const wrappingPairs = pairs.filter(pair => isWrapped(pair, statementStart));
+
   const statementStarts = statements.map(other => readStart(sourceCode, other));
   return wrappingPairs.some(pair => countWrapped(pair, statementStarts) > 1);
 }
@@ -37,6 +39,7 @@ function isBlockDisableDirective(comment: ESTree.Comment): boolean {
 function findEnablePair(sourceCode: SourceCode, disable: ESTree.Comment): DirectivePair[] {
   const comments = sourceCode.getAllComments();
   const disableStart = readStart(sourceCode, disable);
+
   const commentsAfter = comments.filter(comment => readStart(sourceCode, comment) > disableStart);
   const enable = commentsAfter.find(isEnableDirective);
 

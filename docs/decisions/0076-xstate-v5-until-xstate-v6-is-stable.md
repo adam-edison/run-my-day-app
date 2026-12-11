@@ -5,7 +5,7 @@
 
 ## Context and Problem Statement
 
-XState actors store the client state (DR-0005). XState v5 is the current stable version, and XState v6 is in beta. Which XState version does the project use?
+XState actors run the client behavior (DR-0005). XState v5 is the current stable version, and XState v6 is in beta. Which XState version does the project use?
 
 ## Considered Options
 

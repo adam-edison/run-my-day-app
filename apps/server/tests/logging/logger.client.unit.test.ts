@@ -13,6 +13,7 @@ describe('LoggerClient', () => {
     it('has one LoggerClient method per level', () => {
       const schemaLevels = readSchemaLogLevels();
       const methods = listLoggerClientMethods();
+
       expect(new Set(methods)).toEqual(new Set(schemaLevels));
     });
   });
@@ -36,6 +37,7 @@ describe('LoggerClient', () => {
       });
       const output = logDestination.lines.join('');
       const lineCount = logDestination.lines.length;
+
       expect({ lineCount, hasSecret: output.includes('secret-') }).toEqual({
         lineCount: 1,
         hasSecret: false,
@@ -47,7 +49,9 @@ describe('LoggerClient', () => {
     it('writes each detail in the line', () => {
       const [loggerClient, logDestination] = createLoggerClient(TEST_CONFIG);
       loggerClient.info('Answered a request', { statusCode: 200 });
+
       const entries = readLogEntries(logDestination);
+
       expect(entries).toEqual([
         expect.objectContaining({ level: 30, msg: 'Answered a request', statusCode: 200 }),
       ]);
@@ -62,7 +66,9 @@ describe('LoggerClient', () => {
       });
       loggerClient.info('Started');
       loggerClient.warn('Slow start');
+
       const entries = readLogEntries(logDestination);
+
       expect(entries).toEqual([expect.objectContaining({ level: 40, msg: 'Slow start' })]);
     });
   });
@@ -71,7 +77,9 @@ describe('LoggerClient', () => {
     it('writes the error class without its text', () => {
       const [loggerClient, logDestination] = createLoggerClient(TEST_CONFIG);
       loggerClient.error(new TypeError('secret detail'), 'Request failed');
+
       const entries = readLogEntries(logDestination);
+
       expect(entries).toEqual([
         expect.objectContaining({
           level: 50,
@@ -93,6 +101,7 @@ describe('LoggerClient', () => {
       loggerClient.error({ password: 'secret-password' }, 'Request failed');
       const entries = readLogEntries(logDestination);
       const output = logDestination.lines.join('');
+
       expect({ entries, hasSecret: output.includes('secret') }).toEqual({
         entries: [
           expect.objectContaining({

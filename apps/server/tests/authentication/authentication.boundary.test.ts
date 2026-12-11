@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { AuthenticationClient } from '../../../client/src/authentication/api/authentication.client';
+import { BetterAuthClient } from '../../../client/src/authentication/api/better-auth.client';
+import { ServerConnectionClient } from '../../../client/src/server-connection/api/server-connection.client';
+import { startHttpServer } from '../../../client/tests/_fixtures/http-server';
 import {
   createAuthenticationApp,
   createSignUp,
@@ -9,6 +13,7 @@ import {
   sendSignOut,
   sendSignUp,
 } from '../_fixtures/authentication/authentication-app';
+import { TEST_CONFIG } from '../_fixtures/server-config';
 
 describe('sign-up, sign-in, and sign-out with Better Auth', () => {
   describe('when a user signs up with an email and a password', () => {
@@ -18,6 +23,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const signUp = await sendSignUp({ app, headers });
       const cookie = readSessionCookie(signUp);
       const call = await sendSignedInCall({ app, cookie });
+
       expect([signUp.status, call.status]).toEqual([200, 200]);
     });
   });
@@ -31,6 +37,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const signIn = await sendSignIn({ app, headers, ...signUp });
       const cookie = readSessionCookie(signIn);
       const call = await sendSignedInCall({ app, cookie });
+
       expect([signIn.status, call.status]).toEqual([200, 200]);
     });
   });
@@ -41,13 +48,43 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const headers = { 'X-Forwarded-For': '203.0.113.32' };
       const signUp = createSignUp();
       await sendSignUp({ app, headers }, signUp);
+
       const signIn = await sendSignIn({
         app,
         headers,
         email: signUp.email,
         password: 'x'.repeat(16),
       });
+
       expect(signIn.status).toBe(401);
+    });
+
+    it('returns the wrong credentials reason to the client', async function () {
+      const app = createAuthenticationApp();
+      const account = createSignUp();
+      const signUp = await sendSignUp(
+        { app, headers: { 'X-Forwarded-For': '203.0.113.32' } },
+        account
+      );
+
+      expect(signUp.status).toBe(200);
+
+      const serverOrigin = await startHttpServer((request, response) => {
+        request.headers.origin = new URL(TEST_CONFIG.authentication.baseUrl).origin;
+        app(request, response);
+      });
+
+      const serverConnection = new ServerConnectionClient({
+        serverOrigin,
+        requestTimeoutMilliseconds: 10_000,
+      });
+
+      const betterAuth = new BetterAuthClient({ serverConnection });
+      const authentication = new AuthenticationClient({ betterAuth });
+
+      await expect(
+        authentication.signIn({ email: account.email, password: 'a-wrong-password' })
+      ).resolves.toEqual({ type: 'refused', reason: 'wrongCredentials' });
     });
   });
 
@@ -58,6 +95,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const cookie = readSessionCookie(signUp);
       const signOut = await sendSignOut({ app, cookie, origin: 'http://localhost:3100' });
       const call = await sendSignedInCall({ app, cookie });
+
       expect([signOut.status, call.status]).toEqual([200, 401]);
     });
   });
@@ -70,6 +108,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const cookie = readSessionCookie(signUp);
       const appAfterRestart = createAuthenticationApp();
       const call = await sendSignedInCall({ app: appAfterRestart, cookie });
+
       expect(call.status).toBe(200);
     });
   });
@@ -78,16 +117,19 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
     it('refuses the call with 401', async () => {
       const app = createAuthenticationApp();
       const call = await sendSignedInCall({ app, cookie: '' });
+
       expect(call.status).toBe(401);
     });
   });
 
   describe('when a password has 15 characters', () => {
-    it('refuses the sign-up', async () => {
+    it('reports that the password is too short', async () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.35' };
       const signUp = { ...createSignUp(), password: 'x'.repeat(15) };
+
       const response = await sendSignUp({ app, headers }, signUp);
+
       expect(response.body).toMatchObject({ message: 'Password too short' });
     });
   });
@@ -97,7 +139,9 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.36' };
       const signUp = { ...createSignUp(), password: 'x'.repeat(16) };
+
       const response = await sendSignUp({ app, headers }, signUp);
+
       expect(response.status).toBe(200);
     });
   });

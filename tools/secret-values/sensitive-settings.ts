@@ -19,9 +19,10 @@ export async function readSensitiveNames(
 ): Promise<Set<string>> {
   try {
     const output = await fetchSchemaOutput(check, settings);
+
     return parseSensitiveNames(output);
   } catch (error) {
-    throw buildSchemaReadError(error);
+    throw toSchemaReadError(error);
   }
 }
 
@@ -29,6 +30,7 @@ function fetchSchemaOutput(check: SecretValueCheck, settings: DopplerSetting[]):
   const { varlock: program, repositoryFolder: folder } = check;
   const schemaFile = join(folder, SCHEMA_PATH);
   const programArgs = [...LOAD_ARGS, '--skip-cache', '--path', schemaFile];
+
   const environment = buildSchemaEnvironment(settings);
   return runOutsideProgram({ program, programArgs, folder, environment });
 }
@@ -51,6 +53,7 @@ function parseSerializedEntries(text: string): [string, SerializedSetting][] {
   const parsedOutput = parseJson(text);
   const config = Object(parsedOutput).config;
   const entries = Object.entries<unknown>(Object(config));
+
   const isReadable = entries.length > 0 && entries.every(hasSensitiveFlag);
 
   if (!isReadable) {
@@ -62,7 +65,8 @@ function parseSerializedEntries(text: string): [string, SerializedSetting][] {
 
 function parseJson(text: string): unknown {
   try {
-    return JSON.parse(text);
+    const parsed: unknown = JSON.parse(text);
+    return parsed;
   } catch {
     throw new CommitCheckError(UNREADABLE_OUTPUT);
   }
@@ -72,7 +76,7 @@ function hasSensitiveFlag([, setting]: [string, unknown]): boolean {
   return typeof Object(setting).isSensitive === 'boolean';
 }
 
-function buildSchemaReadError(error: unknown): unknown {
+function toSchemaReadError(error: unknown): unknown {
   if (!(error instanceof CommitCheckError)) {
     return error;
   }

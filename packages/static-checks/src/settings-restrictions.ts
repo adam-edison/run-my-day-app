@@ -17,7 +17,8 @@ const processImports = [
 ];
 
 const processEnvPathRead =
-  'MemberExpression[computed=false][property.name="PATH"] > MemberExpression.object[computed=false][property.name="env"] > Identifier.object';
+  'MemberExpression[computed=false][property.name="PATH"] > ' +
+  'MemberExpression.object[computed=false][property.name="env"] > Identifier.object';
 
 const childProcessRestrictions = [
   {

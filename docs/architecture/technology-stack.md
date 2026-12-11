@@ -15,7 +15,7 @@
 
 - [ESLint](https://eslint.org/) - Static code analysis, coding standards, and deterministic rule enforcement.
 - [TypeScript ESLint](https://typescript-eslint.io/) - Type-aware linting and TypeScript-specific code quality enforcement.
-- [ESLint Boundaries](https://www.jsboundaries.dev/) - Architectural boundary enforcement, module isolation, and dependency restrictions. Rejects any import of XState outside the core package.
+- [ESLint Boundaries](https://www.jsboundaries.dev/) - Architectural boundary enforcement, module isolation, and dependency restrictions. Rejects any import of XState outside the core package, and of the XState React bindings outside client hooks.
 - [Knip](https://knip.dev/) - Detection of unused files, exports, dependencies, and dead code.
 - [Prettier](https://prettier.io/) - Deterministic code formatting and consistent source code style across the repository.
 
@@ -53,7 +53,7 @@
 
 ## Client State
 
-- [XState v5](https://stately.ai/docs/xstate) - Client state in actors, each a statechart with nested and parallel states. The actors are Day, Block run, Task run, Waits, Announcer, and Sync. Only the shared core package imports XState.
+- [XState v5](https://stately.ai/docs/xstate) - Client behavior in actors, run on screens through the official React bindings, each a statechart with nested and parallel states. The actors are Day, Block run, Task run, Waits, Announcer, and Sync. Only the shared core package imports XState.
 
 ## Calendar
 

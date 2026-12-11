@@ -13,12 +13,9 @@ describe('DatabaseClient', () => {
     it('rejects the owner role and names the app role', async () => {
       const databaseClient = createOwnerDatabaseClient();
 
-      function checkRole() {
-        return databaseClient.checkAppRole();
-      }
-
-      const expectedError = new DatabaseRoleError('run_my_day_owner', 'run_my_day_app');
-      await expect(checkRole).rejects.toThrow(expectedError.message);
+      await expect(databaseClient.checkAppRole()).rejects.toThrow(
+        new DatabaseRoleError('run_my_day_owner', 'run_my_day_app').message
+      );
     });
   });
 
@@ -26,6 +23,7 @@ describe('DatabaseClient', () => {
     it('accepts the app role', async () => {
       const databaseClient = createAppDatabaseClient();
       const roleCheck = databaseClient.checkAppRole();
+
       await expect(roleCheck).resolves.toBeUndefined();
     });
   });
@@ -35,10 +33,12 @@ describe('DatabaseClient', () => {
       const userId = '6f1c2a9e-4b7d-4d3a-9a51-2c8e7b0f4d21';
       const databaseClient = createAppDatabaseClient();
       const settingRepository = new UserIdSettingRepository({ databaseClient });
+
       const rows = await databaseClient.runAsUser({
         userId,
         run: transaction => settingRepository.findTransactionUserId(transaction),
       });
+
       expect(rows).toEqual([{ userId }]);
     });
 
@@ -50,7 +50,9 @@ describe('DatabaseClient', () => {
         userId,
         run: transaction => settingRepository.findTransactionUserId(transaction),
       });
+
       const rows = await settingRepository.findUserIdSetting();
+
       expect(rows).toEqual([{ userId: '' }]);
     });
   });

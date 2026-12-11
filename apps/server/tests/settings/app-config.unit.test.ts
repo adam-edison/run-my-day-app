@@ -21,6 +21,7 @@ describe('app config', () => {
         LOG_FORMAT: 'json',
         LOG_LEVEL: 'info',
       });
+
       expect(config).toEqual({
         version: rootPackage.version,
         port: 3100,
@@ -44,7 +45,7 @@ describe('app config', () => {
   });
 
   describe('with a Sentry DSN', () => {
-    it('sends the errors to that DSN', () => {
+    it('includes the DSN in the Sentry configuration', () => {
       const config = toAppConfig({
         PORT: 3100,
         DATABASE_HOST: 'localhost',
@@ -61,6 +62,7 @@ describe('app config', () => {
         LOG_LEVEL: 'info',
         SENTRY_DSN: 'https://key@sentry.example.com/1',
       });
+
       expect(config.sentry.dsn).toBe('https://key@sentry.example.com/1');
     });
   });
@@ -83,6 +85,7 @@ describe('app config', () => {
         LOG_LEVEL: 'info',
         SENTRY_DSN: '',
       });
+
       expect(config.sentry.dsn).toBeUndefined();
     });
   });
@@ -106,6 +109,7 @@ describe('app config', () => {
       });
       const url = new URL(config.database.appUrl);
       const password = decodeURIComponent(url.password);
+
       expect(password).toBe('p@ss/word');
     });
   });
@@ -121,8 +125,11 @@ describe('app config', () => {
         DATABASE_APP_USER: 'run_my_day_app',
         DATABASE_AUTH_USER: 'run_my_day_auth',
       });
+
       expect(migrationUrl).toBe(
-        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day?options=-c+migration.app_role%3Drun_my_day_app+-c+migration.auth_role%3Drun_my_day_auth'
+        'postgres://run_my_day_owner:owner-password@localhost:5512/run_my_day?' +
+          'options=-c+migration.app_role%3Drun_my_day_app' +
+          '+-c+migration.auth_role%3Drun_my_day_auth'
       );
     });
   });

@@ -1,0 +1,70 @@
+import { createORPCClient } from '@orpc/client';
+import { RPCLink } from '@orpc/client/fetch';
+import { SimpleCsrfProtectionLinkPlugin } from '@orpc/client/plugins';
+import { ResponseValidationPlugin } from '@orpc/contract/plugins';
+import { contract, RPC_PATH } from '@run-my-day/core/contract';
+
+import type {
+  RpcClient,
+  ServerConnectionClientInput,
+  ServerConnectionInterface,
+} from '../server-connection.domain';
+
+import { ServerRequestError } from '../server-connection.error';
+
+export class ServerConnectionClient implements ServerConnectionInterface {
+  readonly serverOrigin: string;
+  readonly rpc: RpcClient;
+  private readonly requestTimeoutMilliseconds: number;
+
+  constructor({ serverOrigin, requestTimeoutMilliseconds }: ServerConnectionClientInput) {
+    this.serverOrigin = serverOrigin;
+    this.requestTimeoutMilliseconds = requestTimeoutMilliseconds;
+    this.rpc = this.createRpcClient();
+  }
+
+  async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+    const signal = this.withDeadline(input, init);
+    const options = { ...init, signal };
+    return this.attemptFetch(input, options);
+  }
+
+  private createRpcClient(): RpcClient {
+    const link = new RPCLink({
+      url: new URL(RPC_PATH, this.serverOrigin),
+      plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
+      fetch: this.fetch.bind(this),
+    });
+    return createORPCClient<RpcClient>(link);
+  }
+
+  private async attemptFetch(
+    input: string | URL | Request,
+    options: RequestInit & { signal: AbortSignal }
+  ): Promise<Response> {
+    try {
+      return await fetch(input, options);
+    } catch (error) {
+      throw this.toRequestError(error, options.signal);
+    }
+  }
+
+  private toRequestError(error: unknown, signal: AbortSignal): ServerRequestError {
+    signal.throwIfAborted();
+    return new ServerRequestError(error);
+  }
+
+  private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
+    const deadline = AbortSignal.timeout(this.requestTimeoutMilliseconds);
+
+    if (init?.signal) {
+      return AbortSignal.any([init.signal, deadline]);
+    }
+
+    if (input instanceof Request) {
+      return AbortSignal.any([input.signal, deadline]);
+    }
+
+    return deadline;
+  }
+}

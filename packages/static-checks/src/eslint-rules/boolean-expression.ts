@@ -30,7 +30,6 @@ export function readIdentifierName(node: ESTree.Node): string {
   if (node.type === 'Identifier') {
     return node.name;
   }
-
   return '';
 }
 
@@ -48,6 +47,7 @@ function isBooleanLogicalExpression(node: ESTree.LogicalExpression): boolean {
 function isBooleanCall(node: ESTree.CallExpression): boolean {
   const booleanMethodNames = ['includes', 'some', 'every', 'has', 'startsWith', 'endsWith', 'test'];
   const calleeName = readCalleeName(node.callee);
+
   const isBooleanMethod = booleanMethodNames.includes(calleeName);
   const isBooleanFunctionCall = BOOLEAN_NAME_PATTERN.test(calleeName);
   return isBooleanMethod || isBooleanFunctionCall;
@@ -57,6 +57,5 @@ function readCalleeName(callee: ESTree.Node): string {
   if (callee.type === 'MemberExpression') {
     return readIdentifierName(callee.property);
   }
-
   return readIdentifierName(callee);
 }

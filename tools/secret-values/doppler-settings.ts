@@ -8,9 +8,18 @@ const RETRY_LIMIT_ARGS = ['--attempts', '2', '--timeout', '10s'];
 
 export async function readDopplerSettings(check: SecretValueCheck): Promise<DopplerSetting[]> {
   const reads = DOPPLER_CONFIGS.map(config => readConfigSettings(check, config));
-  await Promise.allSettled(reads);
-  const settingsPerConfig = await Promise.all(reads);
-  return settingsPerConfig.flat();
+  const results = await Promise.allSettled(reads);
+
+  const settings: DopplerSetting[] = [];
+
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      throw result.reason;
+    }
+    settings.push(...result.value);
+  }
+
+  return settings;
 }
 
 async function readConfigSettings(
@@ -19,9 +28,10 @@ async function readConfigSettings(
 ): Promise<DopplerSetting[]> {
   try {
     const output = await fetchConfigOutput(check, config);
+
     return parseConfigOutput(output, config);
   } catch (error) {
-    throw buildDopplerReadError(error, config);
+    throw toDopplerReadError(error, config);
   }
 }
 
@@ -29,6 +39,7 @@ function fetchConfigOutput(check: SecretValueCheck, config: string): Promise<Buf
   const downloadArgs = ['secrets', 'download', '--no-file', '--format', 'json'];
   const configArgs = ['--project', DOPPLER_PROJECT, '--config', config];
   const programArgs = [...downloadArgs, ...configArgs, ...RETRY_LIMIT_ARGS];
+
   const { doppler: program, repositoryFolder: folder } = check;
   return runOutsideProgram({ program, programArgs, folder });
 }
@@ -46,18 +57,19 @@ function parseConfigOutput(output: Buffer, config: string): DopplerSetting[] {
 
 function parseJson(text: string): unknown {
   try {
-    return JSON.parse(text);
+    const parsed: unknown = JSON.parse(text);
+    return parsed;
   } catch {
     throw new CommitCheckError('the output is not a JSON object of text values');
   }
 }
 
 function isTextRecord(candidate: unknown): candidate is Record<string, string> {
-  const isObject = typeof candidate === 'object' && candidate !== null;
+  if (typeof candidate !== 'object' || candidate === null) {
+    return false;
+  }
 
-  const isList = Array.isArray(candidate);
-
-  if (!isObject || isList) {
+  if (Array.isArray(candidate)) {
     return false;
   }
 
@@ -65,7 +77,7 @@ function isTextRecord(candidate: unknown): candidate is Record<string, string> {
   return values.every(value => typeof value === 'string');
 }
 
-function buildDopplerReadError(error: unknown, config: string): unknown {
+function toDopplerReadError(error: unknown, config: string): unknown {
   if (!(error instanceof CommitCheckError)) {
     return error;
   }

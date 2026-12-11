@@ -19,7 +19,6 @@ export const layerClassConfigs: Linter.Config[] = fileAndClassSuffixPairs.map(
 
 function toLayerClassConfig({ fileSuffix, classSuffix }: LayerSuffixes): Linter.Config {
   const classSuffixConvention = { selector: 'class', format: null, suffix: [classSuffix] };
-
   return {
     files: [`apps/server/src/**/*.${fileSuffix}.ts`],
     rules: {

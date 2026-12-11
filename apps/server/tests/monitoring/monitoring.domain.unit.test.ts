@@ -18,6 +18,7 @@ describe('removeErrorEventDetails', () => {
       };
       const originalException = new TaskSaveError('Could not save "Stretch hips"');
       const cleanedEvent = removeErrorEventDetails(event, { originalException });
+
       expect(cleanedEvent).toEqual({
         type: undefined,
         exception: { values: [{ type: 'TaskSaveError', value: 'TaskSaveError ETASKSAVE' }] },

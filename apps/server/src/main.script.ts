@@ -1,19 +1,43 @@
 import 'varlock/auto-load';
 
+import type { AppConfig } from './app-config.domain';
 import { readAppConfig } from './app.config';
-import { createAppContainer } from './app.container';
+import { type AppContainer, createAppContainer } from './app.container';
 import { DatabaseRoleError } from './database/database.error';
 
-const config = readAppConfig();
-const container = createAppContainer(config);
-const { appRouter, backupMonitorService, databaseClient, loggerClient } = container.cradle;
+async function main(): Promise<void> {
+  const config = readAppConfig();
+  const container = createAppContainer(config);
+  await startServer(container, config);
+}
 
-function reportListening(error: Error | undefined): void {
+async function startServer(container: AppContainer, config: AppConfig): Promise<void> {
+  try {
+    await listenForRequests(container, config);
+  } catch (error) {
+    await stopAfterStartupFailure(container, error);
+  }
+}
+
+async function listenForRequests(container: AppContainer, config: AppConfig): Promise<void> {
+  const { appRouter, databaseClient } = container.cradle;
+  await databaseClient.checkAppRole();
+
+  const app = appRouter.createApp();
+  app.listen(config.port, error => reportListening(container, config, error));
+}
+
+function reportListening(
+  container: AppContainer,
+  config: AppConfig,
+  error: Error | undefined
+): void {
+  const { backupMonitorService, loggerClient } = container.cradle;
+
   if (error !== undefined) {
-    loggerClient.error(
-      error,
-      'Run My Day server could not listen on the PORT setting. Stop the other program on that port, or set PORT to a free port.'
-    );
+    loggerClient.error(error, 'Run My Day server could not listen on the PORT setting', {
+      remedy: 'Stop the other program on that port, or set PORT to a free port.',
+    });
     process.exitCode = 1;
     return;
   }
@@ -22,27 +46,26 @@ function reportListening(error: Error | undefined): void {
   loggerClient.info('Run My Day server listening', { port: config.port });
 }
 
-function reportDatabaseProblem(error: unknown): void {
-  if (error instanceof DatabaseRoleError) {
-    loggerClient.error(
-      error,
-      'Run My Day server signed in to the database as a superuser, a role that bypasses row security, or a role other than DATABASE_APP_USER. Set DATABASE_APP_USER and DATABASE_APP_PASSWORD to the login of the app role.'
-    );
-    return;
-  }
-
-  loggerClient.error(
-    error,
-    'Run My Day server could not reach the database. Start the database with npm run db:start, and check the DATABASE settings.'
-  );
-}
-
-try {
-  await databaseClient.checkAppRole();
-  const app = appRouter.createApp();
-  app.listen(config.port, reportListening);
-} catch (error) {
-  reportDatabaseProblem(error);
+async function stopAfterStartupFailure(container: AppContainer, error: unknown): Promise<void> {
+  reportDatabaseProblem(container, error);
   process.exitCode = 1;
   await container.dispose();
 }
+
+function reportDatabaseProblem(container: AppContainer, error: unknown): void {
+  const { loggerClient } = container.cradle;
+
+  if (error instanceof DatabaseRoleError) {
+    loggerClient.error(error, 'Run My Day server signed in to the database with the wrong role', {
+      cause: 'The role is a superuser, bypasses row security, or differs from DATABASE_APP_USER.',
+      remedy: 'Set DATABASE_APP_USER and DATABASE_APP_PASSWORD to the login of the app role.',
+    });
+    return;
+  }
+
+  loggerClient.error(error, 'Run My Day server could not reach the database', {
+    remedy: 'Start the database with npm run db:start, and check the DATABASE settings.',
+  });
+}
+
+await main();

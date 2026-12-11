@@ -24,10 +24,12 @@ describe('RequestLoggingMiddleware', () => {
       const response = createUnflushedResponse();
       const next = vi.fn();
       const [logRequest] = appFake.handlers;
+
       assert(logRequest);
       logRequest(request, response, next);
       response.emit('close');
       const messages = loggerClient.lines.map(line => line.message);
+
       expect(messages).toEqual(['Request aborted']);
     });
   });

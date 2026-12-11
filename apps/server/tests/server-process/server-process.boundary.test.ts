@@ -1,33 +1,22 @@
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 
 import rootPackage from '../../../../package.json' with { type: 'json' };
 import {
   runServerProcessWithoutSetting,
   runServerProcessWithSettings,
   startServerProcess,
-  stopServerProcess,
 } from '../_fixtures/server-process';
 import { findFreeServerAddress } from '../_fixtures/server-child';
-import type { ServerProcess } from '../_fixtures/server-process.domain';
-
-const SERVER_START_TIMEOUT_MILLISECONDS = 20_000;
-
-let serverProcess: ServerProcess;
-
-beforeAll(async () => {
-  const databaseSettings = inject('databaseSettings');
-  serverProcess = await startServerProcess(databaseSettings);
-}, SERVER_START_TIMEOUT_MILLISECONDS);
-
-afterAll(() => stopServerProcess(serverProcess));
 
 describe('server process', () => {
   describe('when the server process starts with the settings from environment variables', () => {
     it('reports ok and the version on the health route', async () => {
-      const response = await fetch(`${serverProcess.baseUrl}/api/health`);
+      const baseUrl = await startServerProcess(inject('databaseSettings'));
+      const response = await fetch(new URL('/api/health', baseUrl));
       const body = await response.json();
+
       expect(body).toEqual({ status: 'ok', version: rootPackage.version });
-    });
+    }, 20_000);
   });
 
   describe('when the server process starts without LOG_LEVEL', () => {
@@ -35,6 +24,7 @@ describe('server process', () => {
       const databaseSettings = inject('databaseSettings');
       const serverExit = await runServerProcessWithoutSetting(databaseSettings, 'LOG_LEVEL');
       const varlockReport = /Configuration is currently invalid[\s\S]*LOG_LEVEL/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(varlockReport) });
     });
   });
@@ -47,6 +37,7 @@ describe('server process', () => {
         DATABASE_APP_PASSWORD: databaseSettings.DATABASE_OWNER_PASSWORD,
       });
       const roleReport = /DatabaseRoleError[\s\S]*Set DATABASE_APP_USER and DATABASE_APP_PASSWORD/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(roleReport) });
     });
   });
@@ -59,6 +50,7 @@ describe('server process', () => {
         DATABASE_PORT: String(closedPort),
       });
       const databaseReport = /DrizzleQueryError[\s\S]*Start the database with npm run db:start/;
+
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(databaseReport) });
     });
   });

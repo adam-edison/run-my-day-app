@@ -8,15 +8,24 @@ import tseslint from 'typescript-eslint';
 
 import { colorValueConfigs } from './color-value-restrictions';
 import { localPlugin } from './eslint-rules/local-plugin';
+import { functionConfigs } from './function-restrictions';
 import { layerBoundaryConfigs } from './layer-boundaries';
 import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
+import { longStringLineConfigs } from './long-string-line-restrictions';
+import { machineConfigs } from './machine-restrictions';
+import { memberOrderingConfigs } from './member-ordering';
+import { nestedCallConfigs } from './nested-call-restrictions';
+import { nestedFunctionDeclarationConfigs } from './nested-function-declaration-restrictions';
+import { wrappedStringConfigs } from './wrapped-string-restrictions';
+import { switchConfigs } from './switch-restrictions';
 import { playwrightConfigs } from './playwright-configs';
 import { settingsRestrictionConfigs } from './settings-restrictions';
 
 const gitIgnorePath = resolve(import.meta.dirname, '..', '..', '..', '.gitignore');
+const gitIgnoreConfig = includeIgnoreFile(gitIgnorePath);
 
-export default defineConfig(
+const projectConfigs = defineConfig(
   {
     files: ['**/*.{js,cjs,mjs,ts,tsx}'],
     extends: [eslint.configs.recommended, tseslint.configs.recommended],
@@ -35,6 +44,7 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-deprecated': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -66,6 +76,10 @@ export default defineConfig(
   ...layerClassConfigs,
   ...layerFileConfigs,
   ...colorValueConfigs,
+  ...nestedCallConfigs,
+  ...switchConfigs,
+  ...machineConfigs,
+  ...memberOrderingConfigs,
   ...playwrightConfigs,
   {
     files: [
@@ -97,12 +111,25 @@ export default defineConfig(
       'local/no-helpers-in-test-files': 'error',
     },
   },
-  includeIgnoreFile(gitIgnorePath),
-  {
-    ignores: ['**/*.config.{js,cjs,mjs,ts,cts,mts}', '!apps/server/src/**/*.config.ts'],
-  },
+  prettier
+);
+
+export default defineConfig(
+  gitIgnoreConfig,
   {
     ignores: ['apps/server/settings.d.ts'],
   },
-  prettier
+  {
+    files: ['**/*'],
+    ignores: [
+      '**/*.config.{js,cjs,mjs,ts,cts,mts}',
+      '!apps/server/src/**/*.config.ts',
+      '!apps/client/src/**/*.config.ts',
+    ],
+    extends: projectConfigs,
+  },
+  ...functionConfigs,
+  ...nestedFunctionDeclarationConfigs,
+  ...wrappedStringConfigs,
+  ...longStringLineConfigs
 );

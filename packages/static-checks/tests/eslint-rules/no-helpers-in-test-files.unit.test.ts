@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createLocalRuleMessageLister } from '../_fixtures/lint-results';
 
 const HELPER_MESSAGE =
-  'Move the helper into a fixture file. A test file contains only imports, constants, hooks, and describe blocks.';
+  'Move the helper into a fixture file. ' +
+  'A test file contains only imports, constants, hooks, and describe blocks.';
 
 const listHelperMessages = createLocalRuleMessageLister('no-helpers-in-test-files');
 
@@ -27,6 +28,7 @@ describe('local/no-helpers-in-test-files', () => {
 
       for (const code of codes) {
         const messages = listHelperMessages(code);
+
         expect.soft(messages, code).toEqual([HELPER_MESSAGE]);
       }
     });
@@ -45,6 +47,7 @@ describe('local/no-helpers-in-test-files', () => {
 
       for (const code of codes) {
         const messages = listHelperMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -53,6 +56,7 @@ describe('local/no-helpers-in-test-files', () => {
   describe('when a function is inside a test', () => {
     it('reports nothing', () => {
       const code = "it('runs', () => { const run = () => start(); run(); });\n";
+
       const messages = listHelperMessages(code);
       expect(messages).toEqual([]);
     });

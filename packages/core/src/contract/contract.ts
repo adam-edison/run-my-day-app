@@ -1,7 +1,11 @@
 import { healthContract } from './health.contract';
+import { taskContract } from './task.contract';
 
 export type { HealthReport } from './health.domain';
 
+export const RPC_PATH = '/rpc';
+
 export const contract = {
   health: healthContract,
+  tasks: taskContract,
 };

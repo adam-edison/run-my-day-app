@@ -19,12 +19,21 @@ describe('layerClassConfigs', () => {
     it('reports more than one class in each file', () => {
       const codeByFilePath = {
         'apps/server/src/health/health.service.ts': 'class AService {}\nclass BService {}\n',
-        'apps/server/src/health/health.controller.ts':
-          'class AController {}\nclass BController {}\n',
-        'apps/server/src/health/health.repository.ts':
-          'class ARepository {}\nclass BRepository {}\n',
-        'apps/server/src/api/bad-request.middleware.ts':
-          'class AMiddleware {}\nclass BMiddleware {}\n',
+        'apps/server/src/health/health.controller.ts': [
+          'class AController {}',
+          'class BController {}',
+          '',
+        ].join('\n'),
+        'apps/server/src/health/health.repository.ts': [
+          'class ARepository {}',
+          'class BRepository {}',
+          '',
+        ].join('\n'),
+        'apps/server/src/api/bad-request.middleware.ts': [
+          'class AMiddleware {}',
+          'class BMiddleware {}',
+          '',
+        ].join('\n'),
         'apps/server/src/api/api.router.ts': 'class ARouter {}\nclass BRouter {}\n',
         'apps/server/src/database/database.client.ts': 'class AClient {}\nclass BClient {}\n',
       };
@@ -35,6 +44,7 @@ describe('layerClassConfigs', () => {
           ruleId: 'max-classes-per-file',
           message: 'File has too many classes (2). Maximum allowed is 1.',
         };
+
         expect.soft(messages, filePath).toEqual([classCountMessage]);
       }
     });
@@ -44,6 +54,7 @@ describe('layerClassConfigs', () => {
     it('reports the class name', () => {
       const code = 'export class AudioFolderScan {}\n';
       const filePath = 'apps/server/src/library-scan/audio-folder-scan.service.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([
         {
@@ -70,6 +81,7 @@ describe('layerClassConfigs', () => {
           ruleId: '@typescript-eslint/naming-convention',
           message: `Class name \`Health\` must have one of the following suffixes: ${suffix}`,
         };
+
         expect.soft(messages, filePath).toEqual([classNameMessage]);
       }
     });
@@ -79,6 +91,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class RequestIdMiddleware {}\n';
       const filePath = 'apps/server/src/request-context/request-id.middleware.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -88,6 +101,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class ApiRouter {}\nfunction respondWithNotFound(): void {}\n';
       const filePath = 'apps/server/src/api/api.router.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -111,9 +125,9 @@ describe('layerClassConfigs', () => {
         );
         const missingClassMessage = {
           ruleId: 'local/require-layer-class',
-          message:
-            'Add a class to the service, controller, repository, router, client, or middleware file.',
+          message: 'Add the class that matches the file name suffix, such as a service class.',
         };
+
         expect.soft(messages, filePath).toEqual([missingClassMessage]);
       }
     });
@@ -123,6 +137,7 @@ describe('layerClassConfigs', () => {
     it('reports nothing', () => {
       const code = 'export class AudioFolder {}\nexport class AudioFile {}\n';
       const filePath = 'apps/server/src/library-scan/library-scan.domain.ts';
+
       const messages = listLayerClassMessages(code, filePath);
       expect(messages).toEqual([]);
     });

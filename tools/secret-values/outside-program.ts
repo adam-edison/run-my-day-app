@@ -1,10 +1,11 @@
-import { execFile } from 'node:child_process';
+import { execFile, type ExecFileOptionsWithBufferEncoding } from 'node:child_process';
 import { promisify } from 'node:util';
 
 import { CommitCheckError } from './commit-check.error';
 import type { OutsideProgram, ProgramRun } from './secret-value-check.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
+const runFile = promisify(execFile);
 
 export async function runOutsideProgram({
   program,
@@ -12,27 +13,33 @@ export async function runOutsideProgram({
   folder,
   environment,
 }: ProgramRun): Promise<Buffer> {
-  const runFile = promisify(execFile);
   const timeLimit = { timeout: program.timeoutMilliseconds, killSignal: 'SIGKILL' as const };
   const output = { encoding: 'buffer' as const, maxBuffer: Infinity };
   const options = { cwd: folder, env: environment, ...timeLimit, ...output };
 
+  return await attemptProgram(program, programArgs, options);
+}
+
+async function attemptProgram(
+  program: OutsideProgram,
+  programArgs: string[],
+  options: ExecFileOptionsWithBufferEncoding
+): Promise<Buffer> {
   try {
     const { stdout } = await runFile(program.path, programArgs, options);
     return stdout;
   } catch (error) {
-    const reason = formatFailure(error, program);
-    throw new CommitCheckError(reason);
+    throw toProgramFailure(error, program);
   }
 }
 
-function formatFailure(error: unknown, program: OutsideProgram): string {
+function toProgramFailure(error: unknown, program: OutsideProgram): CommitCheckError {
   const isTimeout = error instanceof Error && 'killed' in error && error.killed === true;
 
   if (!isTimeout) {
-    return 'the command failed';
+    return new CommitCheckError('the command failed');
   }
 
   const seconds = program.timeoutMilliseconds / MILLISECONDS_PER_SECOND;
-  return `the command did not answer within ${seconds} seconds`;
+  return new CommitCheckError(`the command did not answer within ${seconds} seconds`);
 }

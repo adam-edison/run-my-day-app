@@ -4,7 +4,7 @@ import type { BackupServiceInterface } from '../../../src/backup/backup.domain';
 import type { ReadyFileClientInterface } from '../../../src/database-maintenance/database-maintenance.domain';
 import { DatabaseMaintenanceService } from '../../../src/database-maintenance/database-maintenance.service';
 import type { DatabaseReadinessClientInterface } from '../../../src/database/database.domain';
-import { BackupServiceFake, FAKE_BACKUP } from '../../_fakes/backup/backup-service.fake';
+import { BackupServiceFake } from '../../_fakes/backup/backup-service.fake';
 import { BackupStatusRepositoryFake } from '../../_fakes/backup/backup-status-repository.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { ReadyFileClientFake } from '../../_fakes/database-maintenance/ready-file-client.fake';
@@ -12,8 +12,6 @@ import { DatabaseMigrationClientFake } from '../../_fakes/database/database-migr
 import { DatabaseReadinessClientFake } from '../../_fakes/database/database-readiness-client.fake';
 import { LoggerClientFake } from '../../_fakes/logging/logger-client.fake';
 import type { LoggedLine } from '../../_fakes/logging/logging.domain';
-
-export const EARLIER_BACKUP_TIME = new Date('2026-12-02T14:00:00Z');
 
 export interface DatabaseMaintenanceRun {
   databaseReadinessClient?: DatabaseReadinessClientInterface & { checkCount: number };
@@ -40,11 +38,19 @@ export interface DatabaseWaitResult {
   logLines: LoggedLine[];
 }
 
+export function toSavedBackupLine(backupTime: string): LoggedLine {
+  return {
+    level: 'info',
+    message: 'Saved the backup',
+    details: {
+      backupName: `run-my-day-${backupTime}-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age`,
+    },
+  };
+}
+
 export function toFailedUpdateLine(error: Error): LoggedLine {
-  const message =
-    'The database update failed. Fix the cause, then run docker compose down, ' +
-    'and then docker compose up --detach --wait';
-  return { level: 'error', message, details: { error } };
+  const remedy = 'Fix the cause, run docker compose down, then docker compose up --detach --wait.';
+  return { level: 'error', message: 'The database update failed', details: { remedy, error } };
 }
 
 export async function runDatabaseMaintenance(
@@ -57,8 +63,10 @@ export async function runDatabaseMaintenance(
 export async function runDatabaseWait(
   databaseReadinessClient: DatabaseReadinessClientInterface & { checkCount: number }
 ): Promise<DatabaseWaitResult> {
-  const { result, clockClient } = await startDatabaseMaintenance({ databaseReadinessClient });
-  const waitedMilliseconds = clockClient.currentTime.getTime() - FAKE_BACKUP.createdAt.getTime();
+  const { result, clockClient, startTime } = await startDatabaseMaintenance({
+    databaseReadinessClient,
+  });
+  const waitedMilliseconds = clockClient.currentTime.getTime() - startTime.getTime();
   return {
     checkCount: databaseReadinessClient.checkCount,
     waitedMilliseconds,
@@ -76,8 +84,9 @@ async function startDatabaseMaintenance({
   passingHourCount = 0,
 }: DatabaseMaintenanceRun) {
   const backupStatusRepository = new BackupStatusRepositoryFake();
-  backupStatusRepository.backupTime = EARLIER_BACKUP_TIME;
-  const clockClient = new ClockClientFake(FAKE_BACKUP.createdAt, passingHourCount);
+  backupStatusRepository.backupTime = new Date('2026-12-02T14:00:00Z');
+  const startTime = new Date('2026-12-02T15:00:00Z');
+  const clockClient = new ClockClientFake(startTime, passingHourCount);
   const loggerClient = new LoggerClientFake();
   const databaseMaintenanceService = new DatabaseMaintenanceService({
     databaseReadinessClient,
@@ -99,5 +108,5 @@ async function startDatabaseMaintenance({
     hourWaitCount: clockClient.hourWaitCount,
     logLines: loggerClient.lines,
   };
-  return { result, clockClient };
+  return { result, clockClient, startTime };
 }

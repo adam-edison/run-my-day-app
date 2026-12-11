@@ -39,16 +39,24 @@ export class BackupMonitorService {
   private async reportOverdueBackup(): Promise<void> {
     const { backedUpAt } = await this.backupStatusRepository.readBackupStatus();
 
-    if (backedUpAt !== undefined && isBackupOverdue(backedUpAt, this.clockClient.now())) {
-      const timestamp = backedUpAt.getTime();
-
-      if (timestamp !== this.reportedBackupTime) {
-        this.reportedBackupTime = timestamp;
-        this.loggerClient.error(
-          new BackupOverdueError(),
-          'No database backup has been recorded for more than 2 hours'
-        );
-      }
+    if (backedUpAt === undefined) {
+      return;
     }
+
+    const now = this.clockClient.now();
+    if (!isBackupOverdue(backedUpAt, now)) {
+      return;
+    }
+
+    const timestamp = backedUpAt.getTime();
+    if (timestamp === this.reportedBackupTime) {
+      return;
+    }
+
+    this.reportedBackupTime = timestamp;
+    this.loggerClient.error(
+      new BackupOverdueError(),
+      'No database backup has been recorded for more than 2 hours'
+    );
   }
 }

@@ -20,8 +20,7 @@ const listColorValueMessages = createFileMessageLister([
 describe('colorValueConfigs', () => {
   describe('when a screen file sets a color value', () => {
     it('reports each color value', () => {
-      const message =
-        'Move the color value into the theme folder of the app: apps/client/src/theme.';
+      const message = 'Move the color value to apps/client/src/theme.';
       const examples = [
         { code: "const errorColor = '#b00020';\n", filePath: 'apps/client/src/player/player.tsx' },
         { code: "const border = '#CCC';\n", filePath: 'apps/client/src/app.tsx' },
@@ -40,6 +39,7 @@ describe('colorValueConfigs', () => {
 
       for (const { code, filePath } of examples) {
         const messages = listColorValueMessages(code, filePath);
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
@@ -49,6 +49,7 @@ describe('colorValueConfigs', () => {
     it('reports nothing', () => {
       const code = "const background = '#FBF7EF';\n";
       const filePath = 'apps/client/src/theme/colors.ts';
+
       const messages = listColorValueMessages(code, filePath);
       expect(messages).toEqual([]);
     });
@@ -65,6 +66,7 @@ describe('colorValueConfigs', () => {
 
       for (const code of codes) {
         const messages = listColorValueMessages(code, 'apps/client/src/app.tsx');
+
         expect.soft(messages, code).toEqual([]);
       }
     });

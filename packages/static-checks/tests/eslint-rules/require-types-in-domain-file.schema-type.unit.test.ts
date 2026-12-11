@@ -10,6 +10,7 @@ describe('local/require-types-in-domain-file schema types', () => {
         const taskSchema = z.object({ id: z.string() });
         export type Task = z.infer<typeof taskSchema>;
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -19,6 +20,7 @@ describe('local/require-types-in-domain-file schema types', () => {
         export const taskSchema = z.object({ id: z.string() });
         type TaskInput = z.input<typeof taskSchema>;
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -28,6 +30,7 @@ describe('local/require-types-in-domain-file schema types', () => {
         const taskSchema = z.object({ id: z.string() });
         type TaskOutput = z.output<typeof taskSchema>;
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -41,6 +44,7 @@ describe('local/require-types-in-domain-file schema types', () => {
           type Task = z.infer<typeof Task>;
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual([]);
     });
@@ -53,6 +57,7 @@ describe('local/require-types-in-domain-file schema types', () => {
           type Task = z.infer<typeof Task>;
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
@@ -64,6 +69,7 @@ describe('local/require-types-in-domain-file schema types', () => {
         import { taskSchema } from './task.schema';
         export type Task = z.infer<typeof taskSchema>;
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
@@ -75,6 +81,7 @@ describe('local/require-types-in-domain-file schema types', () => {
           type Task = z.infer<typeof taskSchema>;
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
@@ -87,6 +94,7 @@ describe('local/require-types-in-domain-file schema types', () => {
           type Task = z.infer<typeof taskSchema>;
         }
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });
@@ -96,6 +104,7 @@ describe('local/require-types-in-domain-file schema types', () => {
         const taskSchema = z.object({ id: z.string() });
         export type Task = Partial<typeof taskSchema>;
       `;
+
       const messages = listTypeLocationMessages(code, 'apps/server/src/task/task.service.ts');
       expect(messages).toEqual(['Declare "Task" in a .domain.ts file.']);
     });

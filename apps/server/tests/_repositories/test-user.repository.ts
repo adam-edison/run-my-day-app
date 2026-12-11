@@ -14,8 +14,16 @@ export class TestUserRepository {
     this.database = databaseClient.database;
   }
 
-  async createUser({ userId, name, email }: NewUser): Promise<void> {
-    await this.database.insert(user).values({ id: userId, name, email });
+  async createUser(newUser: NewUser): Promise<string> {
+    const [createdUser] = await this.database
+      .insert(user)
+      .values(newUser)
+      .returning({ id: user.id });
+
+    if (createdUser === undefined)
+      throw new Error('PostgreSQL returned no user after inserting it');
+
+    return createdUser.id;
   }
 
   async deleteUser(userId: string): Promise<void> {

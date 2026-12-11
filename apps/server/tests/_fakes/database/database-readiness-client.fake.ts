@@ -2,22 +2,20 @@ import assert from 'node:assert';
 
 import type { DatabaseReadinessClientInterface } from '../../../src/database/database.domain';
 
-export const UNREACHABLE_DATABASE = new Error('The database does not accept connections');
-
 export class DatabaseReadinessClientFake implements DatabaseReadinessClientInterface {
   checkCount = 0;
-  private readonly checks: Array<() => void>;
+  private readonly failedCheckCount: number;
 
   constructor(failedCheckCount = 0) {
-    const failedChecks = Array.from({ length: failedCheckCount }, () => throwUnreachable);
-    this.checks = [...failedChecks, runPassingCheck];
+    this.failedCheckCount = failedCheckCount;
   }
 
   checkAcceptingConnections(): void {
-    const check = this.checks[this.checkCount];
-    assert(check !== undefined);
+    assert(this.checkCount <= this.failedCheckCount);
     this.checkCount += 1;
-    check();
+    if (this.checkCount <= this.failedCheckCount) {
+      throwUnreachable();
+    }
   }
 }
 
@@ -30,8 +28,6 @@ export class UnreachableDatabaseReadinessClientFake implements DatabaseReadiness
   }
 }
 
-function runPassingCheck(): void {}
-
 function throwUnreachable(): never {
-  throw UNREACHABLE_DATABASE;
+  throw new Error('The database does not accept connections');
 }

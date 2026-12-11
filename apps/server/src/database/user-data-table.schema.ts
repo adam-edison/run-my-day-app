@@ -8,7 +8,7 @@ const signedInUserId = sql`signed_in_user_id()`;
 
 export function createSharedColumns() {
   return {
-    id: uuid('id').primaryKey(),
+    id: uuid('id').primaryKey().defaultRandom(),
     createdAt: createCreatedAtColumn(),
     updatedAt: createUpdatedAtColumn(),
     userId: uuid('user_id')

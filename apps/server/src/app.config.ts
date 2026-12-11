@@ -45,7 +45,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
   return {
     version: rootPackage.version,
     port: settings.PORT,
-    log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
+    log: toLogConfig(settings),
     sentry: toSentryConfig(settings),
     rateLimit: {
       windowMilliseconds: RATE_LIMIT_WINDOW_MILLISECONDS,
@@ -62,7 +62,8 @@ export function toAppConfig(settings: AppSettings): AppConfig {
 }
 
 export function toMigrationUrl(settings: MigrationSettings): string {
-  return createMigrationDatabaseUrl(toOwnerConnection(settings), {
+  const ownerConnection = toOwnerConnection(settings);
+  return createMigrationDatabaseUrl(ownerConnection, {
     appUser: settings.DATABASE_APP_USER,
     authUser: settings.DATABASE_AUTH_USER,
   });
@@ -97,10 +98,14 @@ export function readDatabaseMaintenanceConfig(): DatabaseMaintenanceConfig {
 
 function toRestoreConfig(settings: RestoreSettings): RestoreConfig {
   return {
-    log: { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT },
+    log: toLogConfig(settings),
     database: { owner: toOwnerConnection(settings) },
     backup: { directory: settings.BACKUP_DIRECTORY },
   };
+}
+
+function toLogConfig(settings: Pick<AppSettings, 'LOG_LEVEL' | 'LOG_FORMAT'>): AppConfig['log'] {
+  return { level: settings.LOG_LEVEL, format: settings.LOG_FORMAT };
 }
 
 function toOwnerConnection(settings: OwnerSettings): DatabaseConnection {
@@ -124,11 +129,13 @@ function toAppDatabaseConfig(settings: AppSettings): AppDatabaseConfig {
     port: settings.DATABASE_PORT,
     name: settings.DATABASE_NAME,
   };
+
   const appUrl = createDatabaseUrl({
     ...server,
     user: settings.DATABASE_APP_USER,
     password: settings.DATABASE_APP_PASSWORD,
   });
+
   const authUrl = createDatabaseUrl({
     ...server,
     user: settings.DATABASE_AUTH_USER,

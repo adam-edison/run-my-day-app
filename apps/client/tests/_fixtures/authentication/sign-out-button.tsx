@@ -1,11 +1,15 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { AuthenticationSendingProvider } from '../../../src/authentication/AuthenticationSendingProvider.component';
-import { SignOutButton } from '../../../src/authentication/SignOutButton.component';
+import { SignOutButton } from '../../../src/authentication/components/SignOutButton.component';
+import type { AppClients } from '../../../src/app.domain';
+import { createAppClientsWrapper } from '../app-clients-provider';
 
-export async function tapSignOut(): Promise<void> {
+export async function tapSignOut(clients: AppClients): Promise<void> {
   const user = userEvent.setup();
-  await render(<SignOutButton />, { wrapper: AuthenticationSendingProvider });
+  const wrapper = createAppClientsWrapper(clients);
+
+  await render(<SignOutButton />, { wrapper });
+
   const signOutButton = screen.getByRole('button', { name: 'Sign out' });
   await user.press(signOutButton);
 }

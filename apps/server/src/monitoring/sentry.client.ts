@@ -1,14 +1,14 @@
-import { init, type NodeOptions, pinoIntegration, setupExpressErrorHandler } from '@sentry/node';
-import type { Express } from 'express';
+import { init, type NodeOptions, pinoIntegration } from '@sentry/node';
 
 import type { AppConfig, SentryConfig } from '../app-config.domain';
 import {
   type EnabledSentryConfig,
+  type SentryClientInterface,
   removeBreadcrumbDetails,
   removeErrorEventDetails,
 } from './monitoring.domain';
 
-export class SentryClient {
+export class SentryClient implements SentryClientInterface {
   private readonly sentry: SentryConfig;
 
   constructor({ config }: { config: Pick<AppConfig, 'sentry'> }) {
@@ -22,28 +22,25 @@ export class SentryClient {
       return;
     }
 
-    init(toSentryOptions({ dsn, release }));
+    const options = this.toSentryOptions({ dsn, release });
+    init(options);
   }
 
-  registerErrorHandler(app: Express): void {
-    setupExpressErrorHandler(app);
+  private toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
+    return {
+      dsn,
+      release,
+      includeServerName: false,
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+      },
+      integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
+      beforeSend: removeErrorEventDetails,
+      beforeBreadcrumb: removeBreadcrumbDetails,
+    };
   }
-}
-
-function toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
-  return {
-    dsn,
-    release,
-    includeServerName: false,
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: false,
-      httpBodies: [],
-      urlQueryParams: false,
-    },
-    integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
-    beforeSend: removeErrorEventDetails,
-    beforeBreadcrumb: removeBreadcrumbDetails,
-  };
 }

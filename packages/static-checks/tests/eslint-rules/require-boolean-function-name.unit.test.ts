@@ -7,8 +7,7 @@ const listBooleanNameMessages = createLocalRuleMessageLister('require-boolean-fu
 describe('local/require-boolean-function-name', () => {
   describe('when a function returns true or false', () => {
     it('reports each true or false return', () => {
-      const message =
-        'A function that returns true or false must have a name that starts with is or has.';
+      const message = 'Name a function that returns true or false with is or has.';
       const codes = [
         'function readOnline() { return status === "online"; }\n',
         'function readClosed() { return !open; }\n',
@@ -25,12 +24,14 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([message]);
       }
     });
 
     it('reports a function once', () => {
       const code = 'function readReady() { if (a) { return true; } return false; }\n';
+
       const messages = listBooleanNameMessages(code);
       expect(messages).toHaveLength(1);
     });
@@ -46,6 +47,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -63,6 +65,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });
@@ -77,6 +80,7 @@ describe('local/require-boolean-function-name', () => {
 
       for (const code of codes) {
         const messages = listBooleanNameMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });

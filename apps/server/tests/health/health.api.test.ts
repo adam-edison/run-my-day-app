@@ -9,6 +9,7 @@ describe('health API', () => {
     it('reports ok with the server version', async () => {
       const app = createTestApp();
       const response = await request(app).get('/api/health');
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 200,
         body: { status: 'ok', version: TEST_CONFIG.version },
@@ -20,6 +21,7 @@ describe('health API', () => {
     it('reports ok with the server version', async () => {
       const app = createTestApp();
       const response = await request(app).post('/rpc/health').send({ json: {} });
+
       expect({ status: response.status, body: response.body }).toEqual({
         status: 200,
         body: { json: { status: 'ok', version: TEST_CONFIG.version } },
@@ -31,6 +33,7 @@ describe('health API', () => {
     it('answers 400', async () => {
       const app = createTestApp();
       const response = await request(app).get('/api/health?extra=1');
+
       expect(response.status).toBe(400);
     });
   });

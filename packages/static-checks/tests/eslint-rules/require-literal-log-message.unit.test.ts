@@ -5,7 +5,7 @@ import requireLiteralLogMessage from '../../src/eslint-rules/require-literal-log
 const ruleTester = new RuleTester();
 
 const literalMessageError = {
-  message: 'Write the log message as a string literal. Pass each changing value as a log detail.',
+  message: 'Use a string literal for the message. Pass changing values as log details.',
 };
 
 ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
@@ -33,6 +33,10 @@ ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
     {
       name: 'accepts an error with a string literal message of the server logger client',
       code: "this.loggerClient.error(error, 'Request failed');",
+    },
+    {
+      name: 'accepts a long message split into string literals joined with plus',
+      code: "loggerClient.error(error, 'The server could not start. ' + 'Check the settings.');",
     },
   ],
   invalid: [

@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createLocalRuleMessageLister } from '../_fixtures/lint-results';
 
-const EMPTY_RETURN_MESSAGE =
-  'Do not return null or undefined. Return an empty list, throw an error, or restructure the data.';
+const EMPTY_RETURN_MESSAGE = 'Do not return null or undefined. Return an empty list or throw.';
 
 const listRestrictedSyntaxMessages = createLocalRuleMessageLister('no-empty-returns');
 
@@ -22,6 +21,7 @@ describe('local/no-empty-returns', () => {
 
       for (const code of codes) {
         const messages = listRestrictedSyntaxMessages(code);
+
         expect.soft(messages, code).toEqual([EMPTY_RETURN_MESSAGE]);
       }
     });
@@ -38,6 +38,7 @@ describe('local/no-empty-returns', () => {
 
       for (const code of codes) {
         const messages = listRestrictedSyntaxMessages(code);
+
         expect.soft(messages, code).toEqual([]);
       }
     });

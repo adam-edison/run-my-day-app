@@ -54,14 +54,19 @@ export class DatabaseMaintenanceService {
     try {
       await this.waitForDatabase();
       await this.updateDatabase();
+
       await this.readyFileClient.writeReadyFile();
     } catch (error) {
-      this.loggerClient.error(
-        error,
-        'The database update failed. Fix the cause, then run docker compose down, and then docker compose up --detach --wait'
-      );
-      await this.waitWithoutRetrying();
+      await this.toFailedStartup(error);
     }
+  }
+
+  private toFailedStartup(error: unknown): Promise<never> {
+    this.loggerClient.error(error, 'The database update failed', {
+      remedy: 'Fix the cause, run docker compose down, then docker compose up --detach --wait.',
+    });
+
+    return this.waitWithoutRetrying();
   }
 
   private async waitForDatabase(): Promise<void> {
@@ -84,16 +89,15 @@ export class DatabaseMaintenanceService {
       this.databaseReadinessClient.checkAcceptingConnections();
       return true;
     } catch (error) {
-      this.throwAtDeadline(error, deadline);
-      return false;
+      return this.isDatabaseReadyAfterFailure(error, deadline);
     }
   }
 
-  private throwAtDeadline(error: unknown, deadline: number): void {
+  private isDatabaseReadyAfterFailure(error: unknown, deadline: number): false {
     const now = this.clockClient.now();
 
     if (now.getTime() < deadline) {
-      return;
+      return false;
     }
 
     throw error;
@@ -108,8 +112,10 @@ export class DatabaseMaintenanceService {
   private async updateDatabase(): Promise<void> {
     const backup = await this.backupService.createCheckedBackup();
     this.loggerClient.info('Saved the backup', { backupName: backup.name });
+
     await this.databaseMigrationClient.migrate();
     this.loggerClient.info('Migrated the database');
+
     await this.backupStatusRepository.upsertBackupTime(backup.createdAt);
     await this.deleteExpiredBackups();
   }

@@ -3,26 +3,26 @@ import {
   type AgeClientInterface,
   type BackupFolderClientInterface,
   isBackupName,
-  type PostgresDumpClientInterface,
+  type PostgresRestoreClientInterface,
   type Restore,
 } from './backup.domain';
 
 interface RestoreServiceInput {
   config: RestoreConfig;
-  postgresDumpClient: PostgresDumpClientInterface;
+  postgresRestoreClient: PostgresRestoreClientInterface;
   ageClient: AgeClientInterface;
   backupFolderClient: BackupFolderClientInterface;
 }
 
 export class RestoreService {
   private readonly folder: string;
-  private readonly postgresDumpClient: PostgresDumpClientInterface;
+  private readonly postgresRestoreClient: PostgresRestoreClientInterface;
   private readonly ageClient: AgeClientInterface;
   private readonly backupFolderClient: BackupFolderClientInterface;
 
   constructor(input: RestoreServiceInput) {
     this.folder = input.config.backup.directory;
-    this.postgresDumpClient = input.postgresDumpClient;
+    this.postgresRestoreClient = input.postgresRestoreClient;
     this.ageClient = input.ageClient;
     this.backupFolderClient = input.backupFolderClient;
   }
@@ -34,13 +34,22 @@ export class RestoreService {
 
     const privateFolder = await this.backupFolderClient.createPrivateFolder('run-my-day-restore-');
 
+    await this.restoreAndCleanUp({ backupName, privateKey }, privateFolder);
+  }
+
+  private async restoreAndCleanUp(
+    { backupName, privateKey }: Restore,
+    privateFolder: string
+  ): Promise<void> {
     try {
       const dumpPath = this.backupFolderClient.joinPath(privateFolder, 'database.dump');
       const scriptPath = this.backupFolderClient.joinPath(privateFolder, 'database.sql');
       const encryptedPath = this.backupFolderClient.joinPath(this.folder, backupName);
+
       this.ageClient.decrypt({ privateKey, encryptedPath, outputPath: dumpPath });
-      this.postgresDumpClient.writeRestoreScript(dumpPath, scriptPath);
-      this.postgresDumpClient.replaceDatabase(scriptPath);
+      this.postgresRestoreClient.writeRestoreScript(dumpPath, scriptPath);
+
+      this.postgresRestoreClient.replaceDatabase(scriptPath);
     } finally {
       await this.backupFolderClient.deleteFolder(privateFolder);
     }

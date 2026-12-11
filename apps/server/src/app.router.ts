@@ -1,11 +1,10 @@
 import express, { type Express } from 'express';
 
-import type { ApiHandlerMiddleware } from './api/api-handler.middleware';
-import type { AuthenticationHandlerMiddleware } from './authentication/authentication-handler.middleware';
+import type { ApiMiddleware } from './api/api.middleware';
+import type { AuthenticationMiddleware } from './authentication/authentication.middleware';
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import type { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
-import type { SentryClient } from './monitoring/sentry.client';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import type { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import type { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
@@ -15,11 +14,10 @@ interface AppRouterInput {
   requestScopeMiddleware: RequestScopeMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
-  authenticationHandlerMiddleware: AuthenticationHandlerMiddleware;
-  apiHandlerMiddleware: ApiHandlerMiddleware;
+  authenticationMiddleware: AuthenticationMiddleware;
+  apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
-  sentryClient: SentryClient;
   internalErrorMiddleware: InternalErrorMiddleware;
 }
 
@@ -33,9 +31,11 @@ export class AppRouter {
   createApp(): Express {
     const app = express();
     app.set('trust proxy', TRUSTED_PROXY);
+
     this.addRequestMiddlewares(app);
     this.addRoutes(app);
     this.addErrorHandlers(app);
+
     return app;
   }
 
@@ -48,20 +48,20 @@ export class AppRouter {
 
   private addRoutes(app: Express): void {
     const {
-      authenticationHandlerMiddleware,
-      apiHandlerMiddleware,
+      authenticationMiddleware,
+      apiMiddleware,
       unknownRouteMiddleware,
       webHostingMiddleware,
     } = this.input;
-    authenticationHandlerMiddleware.register(app);
-    apiHandlerMiddleware.register(app);
+
+    authenticationMiddleware.register(app);
+    apiMiddleware.register(app);
     unknownRouteMiddleware.register(app);
     webHostingMiddleware.register(app);
   }
 
   private addErrorHandlers(app: Express): void {
-    const { sentryClient, internalErrorMiddleware } = this.input;
-    sentryClient.registerErrorHandler(app);
+    const { internalErrorMiddleware } = this.input;
     internalErrorMiddleware.register(app);
   }
 }

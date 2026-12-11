@@ -1,0 +1,67 @@
+import type { AuthenticationOutcome } from '@run-my-day/core/authentication';
+
+import type {
+  BetterAuthInterface,
+  BetterAuthRequestResult,
+  BetterAuthSessionSnapshot,
+} from '../../../src/authentication/authentication.domain';
+import { AuthenticationFake } from './authentication.fake';
+
+export class BetterAuthFake implements BetterAuthInterface {
+  readonly client: BetterAuthInterface['client'];
+  private readonly session: { value: BetterAuthSessionSnapshot | undefined };
+  private readonly authentication = new AuthenticationFake();
+  private readonly listeners = new Set<() => void>();
+
+  constructor(snapshot: BetterAuthSessionSnapshot | undefined) {
+    const useSession: BetterAuthInterface['client']['useSession'] = {
+      value: snapshot,
+      listen: onChange => {
+        this.listeners.add(onChange);
+
+        return () => {
+          this.listeners.delete(onChange);
+        };
+      },
+    };
+    this.session = useSession;
+    this.client = {
+      signIn: {
+        email: (credentials, { signal }) =>
+          this.answerRequest(this.authentication.signIn(credentials, signal)),
+      },
+      signUp: {
+        email: (account, { signal }) =>
+          this.answerRequest(this.authentication.signUp(account, signal)),
+      },
+      signOut: ({ fetchOptions }) =>
+        this.answerRequest(this.authentication.signOut(fetchOptions.signal)),
+      useSession,
+    };
+  }
+
+  private async answerRequest(
+    request: Promise<AuthenticationOutcome>
+  ): Promise<BetterAuthRequestResult> {
+    const outcome = await request;
+    if (outcome.type === 'refused') {
+      const code = REFUSAL_CODES[outcome.reason];
+      return { error: { code } };
+    }
+
+    const { signedInEmail } = this.authentication;
+    const data = signedInEmail === null ? null : { user: { email: signedInEmail } };
+    this.session.value = { data, isPending: false, error: null };
+    for (const listener of this.listeners) {
+      listener();
+    }
+
+    return { error: null };
+  }
+}
+
+const REFUSAL_CODES = {
+  wrongCredentials: 'INVALID_EMAIL_OR_PASSWORD',
+  accountExists: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
+  other: undefined,
+};

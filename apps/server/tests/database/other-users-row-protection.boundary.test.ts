@@ -16,6 +16,7 @@ describe("database protection of another user's rows", () => {
       await appRows.updateLabelsAsUser({ label: 'Changed', queryUserId, rowOwnerId });
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
+
       expect(rowOwnerRows).toEqual([{ label: 'Pay rent' }]);
     });
   });
@@ -29,6 +30,7 @@ describe("database protection of another user's rows", () => {
       await appRows.deleteRowsAsUser({ queryUserId, rowOwnerId });
       const ownerRows = createOwnerTestRowRepository();
       const rowOwnerRows = await ownerRows.findRowOwnerLabels({ rowOwnerId });
+
       expect(rowOwnerRows).toEqual([{ label: 'Pay rent' }]);
     });
   });

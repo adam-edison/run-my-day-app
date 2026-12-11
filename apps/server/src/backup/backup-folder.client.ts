@@ -12,7 +12,8 @@ import {
 
 export class BackupFolderClient implements BackupFolderClientInterface {
   createBackupName(createdAt: Date): string {
-    return toBackupName(createdAt, randomUUID());
+    const uniqueId = randomUUID();
+    return toBackupName(createdAt, uniqueId);
   }
 
   joinPath(folder: string, name: string): string {
@@ -39,7 +40,8 @@ export class BackupFolderClient implements BackupFolderClientInterface {
   }
 
   async deleteBackups(folder: string, backups: Backup[]): Promise<void> {
-    const deletions = backups.map(({ name }) => rm(join(folder, name)));
+    const paths = backups.map(({ name }) => join(folder, name));
+    const deletions = paths.map(path => rm(path));
     await Promise.all(deletions);
   }
 

@@ -11,6 +11,7 @@ describe('request logging', () => {
       const app = appContainer.cradle.appRouter.createApp();
       const response = await request(app).get('/api/health?secret=query');
       const requestId = response.headers['x-request-id'];
+
       expect(loggerClient.lines).toEqual([
         {
           level: 'info',
@@ -36,6 +37,7 @@ describe('request logging', () => {
           () => true
         );
       const messages = loggerClient.lines.map(line => line.message);
+
       expect({ isConnectionClosed, messages }).toEqual({
         isConnectionClosed: true,
         messages: ['Request aborted'],

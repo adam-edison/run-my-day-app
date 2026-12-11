@@ -17,7 +17,8 @@ export function readBackupTables(install: SelfHostedInstall, backupName: string)
     'restore',
     'sh',
     '-ec',
-    `dump=$(mktemp); trap 'rm -f "$dump"' EXIT; age -d -i - -o "$dump" "/backups/$1"; pg_restore -l "$dump"`,
+    `dump=$(mktemp); trap 'rm -f "$dump"' EXIT; ` +
+      'age -d -i - -o "$dump" "/backups/$1"; pg_restore -l "$dump"',
     'list-backup',
     backupName,
   ];
@@ -33,7 +34,8 @@ export function listMigrationProbeTables(install: SelfHostedInstall): string {
     'postgres',
     'sh',
     '-ec',
-    `psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select to_regclass('public.self_hosting_update')"`,
+    'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc ' +
+      `"select to_regclass('public.self_hosting_update')"`,
   ];
   const result = runCompose(install, args);
   assert.equal(result.exitCode, 0, result.output);

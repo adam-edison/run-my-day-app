@@ -1,0 +1,98 @@
+import request from 'supertest';
+import { describe, expect, inject, it } from 'vitest';
+
+import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
+import {
+  createAppDatabaseClient,
+  createOwnerDatabaseClient,
+} from '../_fixtures/database/test-database';
+import { createTestUser } from '../_fixtures/database/test-users';
+import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+import { TaskRepository } from '../../src/task/task.repository';
+
+describe('tasks with PostgreSQL', () => {
+  it('reads back saved tasks oldest first', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.60' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const first = await client.post('/api/tasks').send({ title: 'Water plants' });
+    const second = await client.post('/api/tasks').send({ title: 'Call the dentist' });
+    const list = await client.get('/api/tasks');
+
+    expect([first.status, second.status, list.status]).toEqual([200, 200, 200]);
+    expect(list.body).toEqual([
+      { ...first.body, title: 'Water plants' },
+      { ...second.body, title: 'Call the dentist' },
+    ]);
+  });
+
+  it('shows each user only their own tasks', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const firstUser = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.61' } });
+    const secondUser = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.62' } });
+    const alice = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(firstUser) });
+    const bob = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(secondUser) });
+    const first = await alice.post('/api/tasks').send({ title: 'Buy groceries' });
+    const second = await bob.post('/api/tasks').send({ title: 'Prep slides' });
+    const aliceList = await alice.get('/api/tasks');
+    const bobList = await bob.get('/api/tasks');
+
+    expect([first.status, second.status, aliceList.status, bobList.status]).toEqual([
+      200, 200, 200, 200,
+    ]);
+    expect(aliceList.body).toEqual([{ ...first.body, title: 'Buy groceries' }]);
+    expect(bobList.body).toEqual([{ ...second.body, title: 'Prep slides' }]);
+  });
+
+  it('rejects a task insert for another user', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    await expect(
+      database.runAsUser({
+        userId,
+        run: transaction =>
+          new TaskRepository({ databaseTransaction: transaction }).createTask({
+            userId: otherUserId,
+            title: 'Pay rent',
+          }),
+      })
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
+  });
+
+  it('rejects an empty stored title', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    await expect(
+      database.runAsUser({
+        userId,
+        run: transaction =>
+          new TaskRepository({ databaseTransaction: transaction }).createTask({
+            userId,
+            title: '',
+          }),
+      })
+    ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
+  });
+
+  it('grants select, insert, update, and delete on tasks to the app role', async () => {
+    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
+    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
+
+    expect(await roles.findTableGrants(appRole, 'task')).toEqual([
+      { privilege: 'DELETE' },
+      { privilege: 'INSERT' },
+      { privilege: 'SELECT' },
+      { privilege: 'UPDATE' },
+    ]);
+  });
+});

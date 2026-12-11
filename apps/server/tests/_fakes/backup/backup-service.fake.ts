@@ -1,28 +1,19 @@
 import assert from 'node:assert';
 
-import type { Backup, BackupServiceInterface } from '../../../src/backup/backup.domain';
+import {
+  type Backup,
+  type BackupServiceInterface,
+  toBackupName,
+} from '../../../src/backup/backup.domain';
 import { createUnendingPromise } from '../unending-promise.fake';
-
-export const FAKE_BACKUP: Backup = {
-  name: 'run-my-day-2026-12-02T15-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age',
-  createdAt: new Date('2026-12-02T15:00:00Z'),
-};
-
-export const HOURLY_BACKUP: Backup = {
-  name: 'run-my-day-2026-12-02T16-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age',
-  createdAt: new Date('2026-12-02T16:00:00Z'),
-};
-
-export const BACKUP_FAILURE = new Error('The backup folder is full');
-
-export const DELETION_FAILURE = new Error('The backup folder is read-only');
 
 export class BackupServiceFake implements BackupServiceInterface {
   backupAttemptCount = 0;
 
   async createCheckedBackup(): Promise<Backup> {
     this.backupAttemptCount += 1;
-    return this.backupAttemptCount === 1 ? FAKE_BACKUP : HOURLY_BACKUP;
+    const date = this.backupAttemptCount === 1 ? '2026-12-02T15:00:00Z' : '2026-12-02T16:00:00Z';
+    return createBackup(date);
   }
 
   async deleteExpiredBackups(): Promise<void> {}
@@ -31,22 +22,22 @@ export class BackupServiceFake implements BackupServiceInterface {
 export class FailedBackupServiceFake extends BackupServiceFake {
   override async createCheckedBackup(): Promise<Backup> {
     await super.createCheckedBackup();
-    throw BACKUP_FAILURE;
+    throw new Error('The backup folder is full');
   }
 }
 
 export class FailedDeletionBackupServiceFake extends BackupServiceFake {
   override async deleteExpiredBackups(): Promise<void> {
-    throw DELETION_FAILURE;
+    throw new Error('The backup folder is read-only');
   }
 }
 
 export class SecondBackupFailsServiceFake implements BackupServiceInterface {
   backupAttemptCount = 0;
   private readonly attempts = [
-    async () => FAKE_BACKUP,
+    async () => createBackup('2026-12-02T15:00:00Z'),
     async () => {
-      throw BACKUP_FAILURE;
+      throw new Error('The backup folder is full');
     },
   ];
 
@@ -69,4 +60,10 @@ export class UnendingBackupServiceFake implements BackupServiceInterface {
   }
 
   async deleteExpiredBackups(): Promise<void> {}
+}
+
+function createBackup(date: string): Backup {
+  const createdAt = new Date(date);
+  const name = toBackupName(createdAt, '51c07f6a-47ff-4ef5-bc9b-8f114473f713');
+  return { name, createdAt };
 }

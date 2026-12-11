@@ -14,7 +14,8 @@ const noCodeInDescribeBody: Rule.RuleModule = {
     schema: [],
     messages: {
       codeInDescribe:
-        'A describe body contains only describe and it calls. Move setup into a helper or a hook at the top level of the file.',
+        'A describe body contains only describe and it calls. ' +
+        'Move setup into a helper or a hook at the top level of the file.',
     },
   },
 
@@ -29,11 +30,9 @@ export default noCodeInDescribeBody;
 
 function findDescribeCallbacks(call: ESTree.CallExpression): DescribeCallback[] {
   const name = getRootName(call.callee);
-
   if (name !== 'describe') {
     return [];
   }
-
   return call.arguments.filter(isFunction);
 }
 
@@ -41,7 +40,6 @@ function listBodyNodes(callback: DescribeCallback): ESTree.Node[] {
   if (callback.body.type === 'BlockStatement') {
     return callback.body.body.map(toBodyNode);
   }
-
   return [callback.body];
 }
 
@@ -53,7 +51,6 @@ function toBodyNode(statement: ESTree.Statement): ESTree.Node {
   if (statement.type === 'ExpressionStatement') {
     return statement.expression;
   }
-
   return statement;
 }
 
@@ -63,7 +60,8 @@ function isBodyCall(node: ESTree.Node): boolean {
   }
 
   const bodyCalls = new Set(['describe', 'it']);
-  return bodyCalls.has(getRootName(node.callee));
+  const rootName = getRootName(node.callee);
+  return bodyCalls.has(rootName);
 }
 
 function reportNode(context: Rule.RuleContext, node: ESTree.Node): void {

@@ -43,13 +43,14 @@ export class RequestLoggingMiddleware {
   private readRequestDetails(request: Request, response: Response, startedAt: Date): LogDetails {
     const closedAt = this.clockClient.now();
     const responseTime = closedAt.getTime() - startedAt.getTime();
-    const loggedRequest = toLoggedRequest(request);
+
+    const loggedRequest = this.toLoggedRequest(request);
     const loggedResponse = { statusCode: response.statusCode };
     return { request: loggedRequest, response: loggedResponse, responseTime };
   }
-}
 
-function toLoggedRequest(request: Request): { id: string; method: string; url: string } {
-  const [urlWithoutQuery = ''] = request.originalUrl.split('?');
-  return { id: request.scope.cradle.requestId, method: request.method, url: urlWithoutQuery };
+  private toLoggedRequest(request: Request): { id: string; method: string; url: string } {
+    const [urlWithoutQuery = ''] = request.originalUrl.split('?');
+    return { id: request.scope.cradle.requestId, method: request.method, url: urlWithoutQuery };
+  }
 }

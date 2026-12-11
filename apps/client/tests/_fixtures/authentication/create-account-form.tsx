@@ -1,18 +1,23 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
-import { AuthenticationSendingProvider } from '../../../src/authentication/AuthenticationSendingProvider.component';
-import { CreateAccountScreen } from '../../../src/authentication/CreateAccountScreen.screen';
-import type { NewAccount } from './authentication.domain';
+import type { AppClients } from '../../../src/app.domain';
+import { openAuthenticationForm } from './app-routes';
+import type { NewAccount } from '@run-my-day/core/authentication';
 
-export async function submitNewAccount(newAccount: NewAccount): Promise<void> {
+export async function submitNewAccount(clients: AppClients, newAccount: NewAccount): Promise<void> {
   const user = userEvent.setup();
-  await render(<CreateAccountScreen />, { wrapper: AuthenticationSendingProvider });
+
+  await openAuthenticationForm(clients, '/create-account');
+
   const nameField = screen.getByLabelText('Name (required)');
   await user.type(nameField, newAccount.name);
+
   const emailField = screen.getByLabelText('Email (required)');
   await user.type(emailField, newAccount.email);
+
   const passwordField = screen.getByLabelText('Password (required)');
   await user.type(passwordField, newAccount.password);
+
   await tapCreateAccount();
 }
 

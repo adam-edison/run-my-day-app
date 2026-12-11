@@ -5,8 +5,7 @@ const requireLayerClass = createSelectorRule(
   [
     {
       selector: 'Program:not(:has(ClassDeclaration))',
-      message:
-        'Add a class to the service, controller, repository, router, client, or middleware file.',
+      message: 'Add the class that matches the file name suffix, such as a service class.',
     },
   ]
 );

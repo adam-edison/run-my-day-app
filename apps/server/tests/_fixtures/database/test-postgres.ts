@@ -22,12 +22,12 @@ export async function startTestPostgres(): Promise<TestPostgres> {
     ])
     .start();
   const settings = toDatabaseTestSettings(container, roleSettings);
-
-  async function stop(): Promise<void> {
-    await container.stop();
-  }
-
+  const stop = stopTestPostgres.bind(undefined, container);
   return { settings, stop };
+}
+
+async function stopTestPostgres(container: StartedPostgreSqlContainer): Promise<void> {
+  await container.stop();
 }
 
 function createRoleSettings(): RoleSettings {

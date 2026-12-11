@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+
+import { createTaskRequestSchema, taskSchema, taskTitleSchema } from '../../src/task/task.domain';
+
+describe('task definition', () => {
+  it('trims spaces around a task title', () => {
+    expect(taskTitleSchema.parse('  Call the dentist  ')).toBe('Call the dentist');
+  });
+
+  it('refuses an empty title with a field message', () => {
+    const result = taskTitleSchema.safeParse('');
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
+  });
+
+  it('refuses a title made of spaces with a field message', () => {
+    const result = taskTitleSchema.safeParse('   ');
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
+  });
+
+  it('refuses a title containing a null character', () => {
+    const result = taskTitleSchema.safeParse('Call\0the dentist');
+
+    expect(result.success).toBe(false);
+  });
+
+  it('refuses an ID in a create request', () => {
+    const result = createTaskRequestSchema.safeParse({
+      title: 'Call the dentist',
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts a task with a UUID, title, and UTC creation time', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist',
+      createdAt: '2026-12-10T10:00:00.000Z',
+    };
+
+    expect(taskSchema.parse(task)).toEqual(task);
+  });
+
+  it('rejects a response with a title that has surrounding whitespace', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist\u00A0',
+      createdAt: '2026-12-10T10:00:00.000Z',
+    };
+
+    expect(taskSchema.safeParse(task).success).toBe(false);
+  });
+
+  it('refuses a task with an invalid creation time', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Call the dentist',
+      createdAt: 'December',
+    };
+
+    expect(taskSchema.safeParse(task).success).toBe(false);
+  });
+});

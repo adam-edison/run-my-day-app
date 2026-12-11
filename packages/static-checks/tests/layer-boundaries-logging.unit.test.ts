@@ -28,6 +28,7 @@ describe('layerBoundaryConfigs', () => {
     it('reports nothing', () => {
       const filePath = 'apps/server/src/logging/logger.client.ts';
       const messages = PINO_IMPORTS.flatMap(code => listLayerBoundaryMessages(code, filePath));
+
       expect(messages).toEqual([]);
     });
   });

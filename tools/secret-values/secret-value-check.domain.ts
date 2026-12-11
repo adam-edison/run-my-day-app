@@ -4,8 +4,6 @@ const COMMITTED_DOTENV_PATHS = ['.env.example', '.env.schema'];
 const DOTENV_NAME = '.env';
 const SHORTEST_BLOCKED_VALUE_LENGTH = 3;
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
-const RAW_DIFF_ENTRY_PATTERN = /:\d+ (\d+) [0-9a-f]+ ([0-9a-f]+) [A-Z]\0([^\0]+)\0/g;
-const SUBMODULE_MODE = '160000';
 
 export interface OutsideProgram {
   path: string;
@@ -57,12 +55,6 @@ interface SettingMatch {
   setting: DopplerSetting;
 }
 
-export function parseStagedEntries(rawDiff: string): StagedEntry[] {
-  const matches = [...rawDiff.matchAll(RAW_DIFF_ENTRY_PATTERN)];
-  const fileMatches = matches.filter(([, mode]) => mode !== SUBMODULE_MODE);
-  return fileMatches.map(([, , blobId = '', path = '']) => ({ path, blobId }));
-}
-
 export function isBlockedDotenvPath(path: string): boolean {
   if (COMMITTED_DOTENV_PATHS.includes(path)) {
     return false;
@@ -81,7 +73,9 @@ export function formatDotenvProblem(path: string): string {
 export function parseSafeValues(safeValuesText: string): Set<string> {
   const lines = safeValuesText.split('\n');
   const trimmedLines = lines.map(line => line.trim());
+
   const valueLines = trimmedLines.filter(isSafeValueLine);
+
   const lowerCaseValues = valueLines.map(line => line.toLowerCase());
   return new Set(lowerCaseValues);
 }
@@ -132,6 +126,7 @@ function formatSettingProblems({ file, setting }: SettingMatch): string[] {
 function findLineNumbers(text: string, value: string): number[] {
   const textsBetweenValues = text.split(value);
   const textsBeforeValues = textsBetweenValues.slice(0, -1);
+
   const newlinesInValue = countNewlines(value);
   let nextLineNumber = 1;
   const lineNumbers = textsBeforeValues.map(textBefore => {
@@ -139,6 +134,7 @@ function findLineNumbers(text: string, value: string): number[] {
     nextLineNumber = lineNumber + newlinesInValue;
     return lineNumber;
   });
+
   const uniqueLineNumbers = new Set(lineNumbers);
   return [...uniqueLineNumbers];
 }

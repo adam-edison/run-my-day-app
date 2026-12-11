@@ -22,6 +22,27 @@
       "when": 1796884222527,
       "tag": "0002_backup_status",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796886238802,
+      "tag": "0003_task",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796938330436,
+      "tag": "0004_task_title_and_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796982059426,
+      "tag": "0005_task_title_nonblank",
+      "breakpoints": true
     }
   ]
 }

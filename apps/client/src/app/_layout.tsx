@@ -1,10 +1,17 @@
-import { AuthenticationSendingProvider } from '../authentication/AuthenticationSendingProvider.component';
-import { ProtectedStack } from '../authentication/ProtectedStack.component';
+import { useState } from 'react';
+
+import { createAppClients } from '../app.container';
+import { AppClientsContext } from '../app.context';
+import { ProtectedStack } from '../authentication/components/ProtectedStack.component';
+
+export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
+  const [clients] = useState(createAppClients);
+
   return (
-    <AuthenticationSendingProvider>
+    <AppClientsContext value={clients}>
       <ProtectedStack />
-    </AuthenticationSendingProvider>
+    </AppClientsContext>
   );
 }

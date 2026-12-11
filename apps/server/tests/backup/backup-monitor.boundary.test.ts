@@ -24,11 +24,13 @@ describe('backup monitoring', () => {
     await owner.upsertBackupTime(new Date('2026-12-10T14:00:00Z'));
 
     await monitor.checkBackups();
+
     expect(loggerClient.lines).toEqual([]);
 
     clockClient.currentTime = new Date('2026-12-10T16:00:00.001Z');
     await monitor.checkBackups();
     await monitor.checkBackups();
+
     expect(loggerClient.lines).toEqual([
       {
         level: 'error',

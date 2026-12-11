@@ -114,10 +114,10 @@ One codebase serves Android, iOS, and web, with as close to feature parity as po
 
 ## Event-driven client state
 
-Client state changes only in response to events. Components only display state.
+Client behavior changes only in response to events. Components only display state and send events.
 
 - Applied by:
-  - XState actors change state only on events, and components only display state (DR-0005).
+  - XState actors hold the behavior and change only on events, and React state holds plain values such as a field's text (DR-0005).
 - Checked by:
-  - ESLint Boundaries rejects XState imports outside the core package (DR-0042).
+  - ESLint Boundaries rejects XState imports outside the core package, and XState React binding imports outside client hooks (DR-0042).
   - Component tests check the events each component sends (DR-0077).

@@ -1,25 +1,43 @@
-import { type Page, request } from '@playwright/test';
+import { type APIRequestContext, type Page, request } from '@playwright/test';
 
 import type { Account } from './account.domain';
 
 export async function fillNewAccount(page: Page, account: Account): Promise<void> {
   const form = page.getByRole('form', { name: 'Create an account' });
-  await form.getByLabel('Name (required)').fill(account.name);
-  await form.getByLabel('Email (required)').fill(account.email);
-  await form.getByLabel('Password (required)').fill(account.password);
+
+  const nameField = form.getByLabel('Name (required)');
+  await nameField.fill(account.name);
+
+  const emailField = form.getByLabel('Email (required)');
+  await emailField.fill(account.email);
+
+  const passwordField = form.getByLabel('Password (required)');
+  await passwordField.fill(account.password);
 }
 
 export async function fillSignIn(page: Page, { email, password }: Account): Promise<void> {
   const form = page.getByRole('form', { name: 'Sign in' });
-  await form.getByLabel('Email (required)').fill(email);
-  await form.getByLabel('Password (required)').fill(password);
+
+  const emailField = form.getByLabel('Email (required)');
+  await emailField.fill(email);
+
+  const passwordField = form.getByLabel('Password (required)');
+  await passwordField.fill(password);
 }
 
 export async function endAccountSessions(baseURL: string, account: Account): Promise<void> {
   const client = await request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
+  await revokeSessionsAndDispose(client, account);
+}
+
+async function revokeSessionsAndDispose(
+  client: APIRequestContext,
+  account: Account
+): Promise<void> {
   try {
     const credentials = { email: account.email, password: account.password };
     await client.post('/api/auth/sign-in/email', { data: credentials, failOnStatusCode: true });
+
     await client.post('/api/auth/revoke-sessions', { data: {}, failOnStatusCode: true });
   } finally {
     await client.dispose();

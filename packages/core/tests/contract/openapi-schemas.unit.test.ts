@@ -9,6 +9,7 @@ describe('OpenAPI schemas', () => {
   describe('with the API contract', () => {
     it('has request and response schemas', async () => {
       const problems = await listSchemaProblems(contract);
+
       expect(problems).toEqual([]);
     });
   });
@@ -22,6 +23,7 @@ describe('OpenAPI schemas', () => {
           archive: oc.route({ method: 'POST', path: '/tasks/archive' }).input(taskSchema),
         },
       };
+
       const problems = await listSchemaProblems(contractWithoutSchemas);
 
       expect(problems).toEqual([

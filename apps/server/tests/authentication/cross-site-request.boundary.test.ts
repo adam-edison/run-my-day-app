@@ -12,7 +12,9 @@ describe('cross-site requests to Better Auth', () => {
     it('accepts the sign-up', async () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.40', Origin: 'http://localhost:3100' };
+
       const response = await sendSignUp({ app, headers });
+
       expect(response.status).toBe(200);
     });
   });
@@ -21,7 +23,9 @@ describe('cross-site requests to Better Auth', () => {
     it('refuses the sign-up with 403', async () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.41', Origin: 'https://attacker.example' };
+
       const response = await sendSignUp({ app, headers });
+
       expect(response.status).toBe(403);
     });
   });
@@ -32,6 +36,7 @@ describe('cross-site requests to Better Auth', () => {
       const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.42' } });
       const cookie = readSessionCookie(signUp);
       const signOut = await sendSignOut({ app, cookie, origin: 'https://attacker.example' });
+
       expect(signOut.status).toBe(403);
     });
   });

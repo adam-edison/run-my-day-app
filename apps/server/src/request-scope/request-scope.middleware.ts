@@ -27,10 +27,13 @@ export class RequestScopeMiddleware {
 
   private createRequestScope(request: Request, response: Response, next: NextFunction): void {
     const requestId = randomUUID();
+
     const scope = this.appContainer.createScope();
     scope.register({ requestId: asValue(requestId) });
     request.scope = scope;
+
     response.set(REQUEST_ID_HEADER, requestId);
+
     next();
   }
 }

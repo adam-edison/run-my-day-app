@@ -14,14 +14,12 @@ const requireBooleanFunctionName: Rule.RuleModule = {
     },
     schema: [],
     messages: {
-      requireBooleanFunctionName:
-        'A function that returns true or false must have a name that starts with is or has.',
+      requireBooleanFunctionName: 'Name a function that returns true or false with is or has.',
     },
   },
 
   create(context) {
     const booleanReturnFunctions = new Set<Rule.Node>();
-
     return {
       ReturnStatement: (node: ReturnNode) => addBooleanReturnFunction(node, booleanReturnFunctions),
       ':function:exit': (node: FunctionNode) =>
@@ -36,9 +34,9 @@ function addBooleanReturnFunction(node: ReturnNode, booleanReturnFunctions: Set<
   if (!node.argument) {
     return;
   }
-
   if (isBooleanExpression(node.argument)) {
-    booleanReturnFunctions.add(findEnclosingFunction(node));
+    const enclosingFunction = findEnclosingFunction(node);
+    booleanReturnFunctions.add(enclosingFunction);
   }
 }
 

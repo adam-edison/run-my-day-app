@@ -25,34 +25,49 @@ export class WebHostingMiddleware {
       return;
     }
 
-    app.use(express.static(webDirectory, { setHeaders: setCrossOriginIsolationHeaders }));
+    const webFiles = express.static(webDirectory, {
+      setHeaders: this.setCrossOriginIsolationHeaders,
+    });
+    app.use(webFiles);
+
     app.get('/{*path}', (request, response, next) =>
-      sendWebAppPage(request, response, next, webDirectory)
+      this.sendWebAppPage({ request, response }, next, webDirectory)
     );
   }
-}
 
-function sendWebAppPage(
-  request: Request,
-  response: Response,
-  next: NextFunction,
-  webDirectory: string
-): void {
-  if (extname(request.path) !== '' || !request.accepts('html')) {
-    next();
-    return;
+  private sendWebAppPage(
+    { request, response }: { request: Request; response: Response },
+    next: NextFunction,
+    webDirectory: string
+  ): void {
+    if (extname(request.path) !== '') {
+      next();
+      return;
+    }
+
+    if (!request.accepts('html')) {
+      next();
+      return;
+    }
+
+    const options = { root: webDirectory, headers: CROSS_ORIGIN_ISOLATION_HEADERS };
+    response.sendFile('index.html', options, this.finishSendingPage.bind(this, next));
   }
 
-  const options = { root: webDirectory, headers: CROSS_ORIGIN_ISOLATION_HEADERS };
-  response.sendFile('index.html', options, error => {
-    if (error && 'status' in error && error.status === NOT_FOUND) {
-      next();
-    } else if (error) {
-      next(error);
-    }
-  });
-}
+  private setCrossOriginIsolationHeaders(response: Response): void {
+    response.set(CROSS_ORIGIN_ISOLATION_HEADERS);
+  }
 
-function setCrossOriginIsolationHeaders(response: Response): void {
-  response.set(CROSS_ORIGIN_ISOLATION_HEADERS);
+  private finishSendingPage(next: NextFunction, error?: Error): void {
+    if (error === undefined) {
+      return;
+    }
+
+    if ('status' in error && error.status === NOT_FOUND) {
+      next();
+      return;
+    }
+
+    next(error);
+  }
 }

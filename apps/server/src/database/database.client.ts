@@ -5,24 +5,29 @@ import type {
   ConnectedRole,
   Database,
   DatabaseClientInterface,
+  DatabaseHandle,
+  DatabasePoolClientInterface,
   UserTransaction,
 } from './database.domain';
 import { DatabaseRoleError } from './database.error';
-import type { DatabasePoolClient } from './database-pool.client';
 
 interface DatabaseClientInput {
   config: AppConfig;
-  databasePoolClient: DatabasePoolClient;
+  databasePoolClient: DatabasePoolClientInterface;
 }
 
 export class DatabaseClient implements DatabaseClientInterface {
-  readonly database: Database;
+  private readonly handle: DatabaseHandle;
   private readonly appUser: string;
 
   constructor({ config, databasePoolClient }: DatabaseClientInput) {
     const { appUrl, appUser, timeoutMilliseconds } = config.database;
-    this.database = databasePoolClient.openDatabase({ url: appUrl, timeoutMilliseconds });
+    this.handle = databasePoolClient.openDatabase({ url: appUrl, timeoutMilliseconds });
     this.appUser = appUser;
+  }
+
+  get database(): Database {
+    return this.handle.database;
   }
 
   async checkAppRole(): Promise<void> {
@@ -47,8 +52,8 @@ export class DatabaseClient implements DatabaseClientInterface {
     });
   }
 
-  async close(): Promise<void> {
-    await this.database.$client.end();
+  close(): Promise<void> {
+    return this.handle.close();
   }
 
   private isAppRole(connectedRole: ConnectedRole | undefined): boolean {
@@ -56,8 +61,14 @@ export class DatabaseClient implements DatabaseClientInterface {
       return false;
     }
 
-    const isExpectedRole = connectedRole.role_name === this.appUser;
-    const isPrivileged = connectedRole.is_superuser || connectedRole.can_bypass_row_security;
-    return isExpectedRole && !isPrivileged;
+    if (connectedRole.role_name !== this.appUser) {
+      return false;
+    }
+
+    if (connectedRole.is_superuser) {
+      return false;
+    }
+
+    return !connectedRole.can_bypass_row_security;
   }
 }
