@@ -77,7 +77,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const authentication = new AuthenticationClient({ betterAuth });
 
       await expect(
-        authentication.signIn({ email: account.email, password: 'secret-password' })
+        authentication.signIn({ email: account.email, password: 'a-wrong-password' })
       ).resolves.toEqual({ kind: 'refused', reason: 'wrongCredentials' });
     });
   });

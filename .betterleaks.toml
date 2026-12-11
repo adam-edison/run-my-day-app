@@ -1,6 +1,6 @@
 title = "Run My Day secret scan"
 
-filter = '''finding["secret"] in ["app_password", "auth_password", "app-password", "auth-password", "owner-password", "secret-password", "a-long-test-password", "p@ss/word"]'''
+filter = '''finding["secret"] in ["app_password", "auth_password", "app-password", "auth-password", "owner-password", "secret-password", "a-long-test-password", "a-wrong-password", "p@ss/word"]'''
 
 [extend]
 useDefault = true
