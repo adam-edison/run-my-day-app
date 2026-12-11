@@ -2,12 +2,13 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-28
+**Revised:** 2026-12-11
 
 ## Context
 
 The code is TypeScript in strict mode.
 
-Only the core package may import XState. A static boundary check must reject any other import of XState.
+Only the core package may import XState, and only client hooks may import the XState React bindings. A static boundary check must reject any other import of either.
 
 typescript-eslint runs type-aware rules. These rules use the TypeScript type checker to find bugs that plain syntax rules miss.
 
@@ -34,7 +35,7 @@ Example: a display component in the Expo app imports XState. ESLint Boundaries r
 - The linter is ESLint 10 with typescript-eslint 8 and ESLint Boundaries 7.
 - The type-aware lint runs on the staged files before each commit (DR-0045).
 - The full type-aware lint runs on each pull request.
-- ESLint Boundaries enforces every import rule: XState only in the core package, and the server layers (controller, service, repository, domain).
+- ESLint Boundaries enforces every import rule: XState only in the core package, the XState React bindings only in client hooks, and the server layers (controller, service, repository, domain).
 
 Example: a server file imports XState. ESLint Boundaries reports an error in the lint that runs before the commit and again in CI.
 
