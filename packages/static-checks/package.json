@@ -1,6 +1,6 @@
 {
   "name": "@run-my-day/static-checks",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared ESLint config and custom ESLint rules for Run My Day",
   "private": true,
   "license": "MIT",
