@@ -9,6 +9,7 @@ import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
+import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
@@ -19,14 +20,30 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
 };
 
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
-  save: 'The server did not confirm the new title. Save again to make sure it is kept.',
+  save: 'The server did not confirm your changes. Save again to make sure they are kept.',
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
-  const { state, retryLoad, changeTitle, saveTask, requestDelete, cancelDelete, confirmDelete } =
-    useTaskEditor(id, onDone);
-  const { phase, title, titleError, rejection, unconfirmedChange } = state;
+  const {
+    state,
+    hasChanges,
+    retryLoad,
+    changeTitle,
+    addStep,
+    renameStep,
+    changeStepEstimate,
+    moveStep,
+    deleteStep,
+    saveTask,
+    requestLeave,
+    cancelLeave,
+    discardChanges,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useTaskEditor(id, onDone);
+  const { phase, title, steps, titleError, stepsError, rejection, unconfirmedChange } = state;
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
@@ -48,36 +65,49 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
 
   const isSaving = phase === 'saving';
   const isDeleting = phase === 'deleting';
-  const showConfirmation = phase === 'confirmingDelete' || isDeleting;
-  const canEdit = !isSaving && !showConfirmation;
+  const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
+  const isLeaveOpen = phase === 'confirmingLeave';
+  const canEdit = !isSaving && !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
 
   return (
     <Card role="form" aria-label="Edit task">
       <TaskEditorForm
         title={title}
+        hasChanges={hasChanges}
         titleError={titleError}
         errorMessage={errorMessage}
         canEdit={canEdit}
         isSaving={isSaving}
         onChangeTitle={changeTitle}
         onSave={saveTask}
+        steps={steps}
+        stepsError={stepsError}
+        onAddStep={addStep}
+        onRenameStep={renameStep}
+        onChangeStepEstimate={changeStepEstimate}
+        onMoveStep={moveStep}
+        onDeleteStep={deleteStep}
       />
-      {showConfirmation ? (
-        <DeleteTaskConfirmation
-          isDeleting={isDeleting}
-          onConfirm={confirmDelete}
-          onCancel={cancelDelete}
-        />
-      ) : (
-        <Button
-          title="Delete task"
-          variant="destructive"
-          disabled={!canEdit}
-          onPress={requestDelete}
-        />
-      )}
-      <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
+      <Button
+        title="Delete task"
+        variant="destructive"
+        disabled={!canEdit}
+        onPress={requestDelete}
+      />
+      <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
+      <DeleteTaskConfirmation
+        isOpen={isDeleteOpen}
+        isDeleting={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
+      <LeaveTaskConfirmation
+        isOpen={isLeaveOpen}
+        onSave={saveTask}
+        onDiscard={discardChanges}
+        onCancel={cancelLeave}
+      />
     </Card>
   );
 }

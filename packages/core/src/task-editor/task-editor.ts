@@ -1,7 +1,10 @@
 export type {
   DeleteTaskResult,
+  DurationParts,
   LoadTaskResult,
-  RenameTaskResult,
+  SaveTaskResult,
+  StepDeletion,
+  StepDraft,
   TaskEditorApiInterface,
   TaskEditorRefusal,
   TaskEditorRejection,
@@ -9,3 +12,18 @@ export type {
   UnconfirmedTaskChange,
 } from './task-editor.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
+export {
+  appendDurationDigit,
+  deleteDurationDigit,
+  toDurationParts,
+  toDurationSeconds,
+} from './duration-entry.helpers';
+export {
+  addStepDraft,
+  changeStepEstimateDraft,
+  deleteStepDraft,
+  moveStepDraft,
+  renameStepDraft,
+  toStepDrafts,
+} from './step-draft.helpers';
+export { hasTaskChanges } from './task-changes.helpers';

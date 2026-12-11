@@ -9,7 +9,7 @@ import type {
 import type {
   DeleteTaskResult,
   LoadTaskResult,
-  RenameTaskResult,
+  SaveTaskResult,
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '@run-my-day/core/task-editor';
@@ -31,7 +31,7 @@ const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   FORBIDDEN: 'forbidden',
 };
 
-const RENAME_REJECTION_BY_CODE = { ...REJECTION_BY_CODE, ...TASK_REJECTION_BY_CODE };
+const SAVE_REJECTION_BY_CODE = { ...REJECTION_BY_CODE, ...TASK_REJECTION_BY_CODE };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
@@ -62,12 +62,12 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async renameTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<RenameTaskResult> {
+  async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     try {
       await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved' };
     } catch (error) {
-      return this.toRejection(error, RENAME_REJECTION_BY_CODE);
+      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 

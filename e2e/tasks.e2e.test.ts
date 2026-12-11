@@ -29,7 +29,7 @@ test.describe('task list', () => {
     await expect(task).toBeVisible();
   });
 
-  test('renames a task and removes it from the list after confirming deletion', async ({
+  test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({
     page,
   }) => {
     const account = {
@@ -56,6 +56,9 @@ test.describe('task list', () => {
     await expect(title).toHaveValue('Pay rent');
 
     await title.fill('Pay December rent');
+    await title.press('Enter');
+
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
@@ -74,5 +77,63 @@ test.describe('task list', () => {
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
     await expect(renamed).toHaveCount(0);
+  });
+
+  test('adds two steps, drags one to the top, types a length, saves with Ctrl+Enter, and sees both after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'steps@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Clean kitchen');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Add step' }).click();
+    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
+    await page.getByRole('button', { name: 'Add step' }).click();
+    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
+    await page.getByRole('textbox', { name: 'Step 3', exact: true }).press('Enter');
+
+    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Floor');
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+
+    const firstStep = page.getByRole('textbox', { name: 'Step 1', exact: true });
+    await page.getByLabel('Move Floor', { exact: true }).dragTo(firstStep, { steps: 20 });
+
+    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
+
+    await page.getByRole('button', { name: 'Change the length of Floor, 5 min' }).click();
+    await page.keyboard.type('130');
+
+    await expect(page.getByLabel('Length', { exact: true })).toHaveValue('00h 01m 30s');
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+
+    await page.getByRole('textbox', { name: 'Step 1', exact: true }).press('ControlOrMeta+Enter');
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
+
+    await expect(task).toContainText('11 min 30 s');
+
+    await page.reload();
+    await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
+
+    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
+    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveValue(
+      'Clean kitchen'
+    );
+    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue(
+      'Counters'
+    );
+    await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
   });
 });

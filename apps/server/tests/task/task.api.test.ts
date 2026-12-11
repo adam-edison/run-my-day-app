@@ -5,7 +5,7 @@ import { openTaskApi } from '../_fixtures/task/task-api';
 import { createTestApp } from '../_fixtures/test-app.container';
 
 describe('task API', () => {
-  it('lists a task created through RPC', async () => {
+  it('lists a task created through RPC with one step that has the task title', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
@@ -15,6 +15,7 @@ describe('task API', () => {
       id: expect.any(String),
       createdAt: expect.any(String),
       title: 'Pay rent',
+      steps: [{ id: expect.any(String), title: 'Pay rent', estimateSeconds: 300 }],
     });
     expect({ status: list.status, tasks: list.body.json }).toEqual({
       status: 200,
@@ -38,7 +39,7 @@ describe('task API', () => {
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
     const update = await client
       .post('/rpc/tasks/update')
-      .send({ json: { id, title: '  Pay December rent  ' } });
+      .send({ json: { id, title: '  Pay December rent  ', steps: create.body.json.steps } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
 
     const renamed = { ...create.body.json, title: 'Pay December rent' };
@@ -81,5 +82,40 @@ describe('task API', () => {
 
     expect([create.status, list.status, confirmed.status]).toEqual([403, 403, 200]);
     expect(confirmed.body.json).toEqual([]);
+  });
+
+  it('saves added and reordered steps and keeps the ID of each kept step', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Clean kitchen' } });
+    const { id, steps } = create.body.json;
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Clean kitchen',
+        steps: [{ title: 'Floor', estimateSeconds: 300 }, ...steps],
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([create.status, update.status, get.status]).toEqual([200, 200, 200]);
+    expect(get.body.json.steps).toEqual([
+      { id: expect.any(String), title: 'Floor', estimateSeconds: 300 },
+      { id: steps[0].id, title: 'Clean kitchen', estimateSeconds: 300 },
+    ]);
+  });
+
+  it('refuses to save a task with no steps and keeps its step', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
+    const id = create.body.json.id;
+    const update = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { id, title: 'Pay rent', steps: [] } });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([update.status, get.status]).toEqual([400, 200]);
+    expect(get.body.json.steps).toEqual(create.body.json.steps);
   });
 });

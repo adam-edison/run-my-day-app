@@ -1,4 +1,5 @@
 import type { Task } from '@run-my-day/core/task';
+import type { StepDraft } from '@run-my-day/core/task-editor';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -6,13 +7,13 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskTitle = Pick<Task, 'id' | 'title'>;
+type TaskSummary = Pick<Task, 'id' | 'title' | 'steps'>;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
-  tasks: TaskTitle[];
+  tasks: TaskSummary[];
   onRetry: () => void;
 }
 
@@ -21,7 +22,7 @@ export interface TaskLoadFailureProps {
 }
 
 export interface TaskItemsProps {
-  tasks: TaskTitle[];
+  tasks: TaskSummary[];
 }
 
 export interface TaskEditorScreenProps {
@@ -29,20 +30,57 @@ export interface TaskEditorScreenProps {
   onDone: () => void;
 }
 
-export interface TaskEditorFormProps {
+export interface TaskEditorFormProps extends StepListProps {
   title: string;
+  hasChanges: boolean;
   titleError: string | null;
   errorMessage: string | null;
-  canEdit: boolean;
   isSaving: boolean;
   onChangeTitle: (title: string) => void;
   onSave: () => void;
 }
 
+interface StepActions {
+  onAddStep: () => void;
+  onRenameStep: (key: string, title: string) => void;
+  onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
+  onMoveStep: (key: string, toIndex: number) => void;
+  onDeleteStep: (key: string) => void;
+}
+
+export interface StepListProps extends StepActions {
+  onSave: () => void;
+  steps: StepDraft[];
+  stepsError: string | null;
+  canEdit: boolean;
+}
+
+export interface StepRowProps extends Omit<StepActions, 'onAddStep' | 'onChangeStepEstimate'> {
+  onSave: () => void;
+  onOpenEstimate: (key: string) => void;
+  step: StepDraft;
+  index: number;
+  stepCount: number;
+  canEdit: boolean;
+}
+
 export interface DeleteTaskConfirmationProps {
+  isOpen: boolean;
   isDeleting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+}
+
+export interface LeaveTaskConfirmationProps {
+  isOpen: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+  onCancel: () => void;
+}
+
+export interface StepEstimateDialogProps {
+  onChoose: (estimateSeconds: number) => void;
+  onClose: () => void;
 }
 
 export interface AddTaskFormProps {

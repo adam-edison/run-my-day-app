@@ -3,6 +3,8 @@ import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
 import { useFonts } from 'expo-font';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { createAppClients } from '../app.container';
 import { AppClientsContext } from '../app.context';
@@ -23,8 +25,14 @@ export default function RootLayout() {
   }
 
   return (
-    <AppClientsContext value={clients}>
-      <ProtectedStack />
-    </AppClientsContext>
+    <GestureHandlerRootView style={styles.root}>
+      <AppClientsContext value={clients}>
+        <ProtectedStack />
+      </AppClientsContext>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

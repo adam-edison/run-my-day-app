@@ -1,0 +1,87 @@
+import { fromCallback } from 'xstate';
+
+import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import type {
+  AttemptTaskEditorRequest,
+  DeleteTaskResult,
+  LoadTaskResult,
+  SaveTaskResult,
+  TaskEditorApiInterface,
+  TaskEditorEvent,
+} from './task-editor.domain';
+
+export function createTaskEditorRequest<Request extends TaskIdRequest>(
+  taskApi: TaskEditorApiInterface,
+  attempt: AttemptTaskEditorRequest<Request>
+) {
+  return fromCallback<TaskEditorEvent, Request>(({ input, sendBack }) => {
+    const controller = new AbortController();
+    const answer = attempt(taskApi, input, controller.signal);
+    void answer.then(sendBack);
+
+    return () => controller.abort();
+  });
+}
+
+export async function attemptTaskLoad(
+  taskApi: TaskEditorApiInterface,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.getTask(request, signal);
+    return toLoadEvent(result);
+  } catch {
+    return { type: 'loadFailed' };
+  }
+}
+
+export async function attemptTaskSave(
+  taskApi: TaskEditorApiInterface,
+  request: UpdateTaskRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.saveTask(request, signal);
+    return toSaveEvent(result);
+  } catch {
+    return { type: 'saveUnconfirmed' };
+  }
+}
+
+export async function attemptTaskDelete(
+  taskApi: TaskEditorApiInterface,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.deleteTask(request, signal);
+    return toDeleteEvent(result);
+  } catch {
+    return { type: 'deleteUnconfirmed' };
+  }
+}
+
+function toLoadEvent(result: LoadTaskResult): TaskEditorEvent {
+  if (result.type === 'loaded') {
+    return { type: 'loaded', task: result.task };
+  }
+
+  return { type: 'loadRefused', rejection: result.rejection };
+}
+
+function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
+  if (result.type === 'saved') {
+    return { type: 'saved' };
+  }
+
+  return { type: 'saveRefused', rejection: result.rejection };
+}
+
+function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {
+  if (result.type === 'deleted') {
+    return { type: 'deleted' };
+  }
+
+  return { type: 'deleteRefused', rejection: result.rejection };
+}

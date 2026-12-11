@@ -1,20 +1,16 @@
-import { StyleSheet, View } from 'react-native';
-
-import { ThemedText } from '../../theme/components/ThemedText.component';
-
 import { Button } from '../../form/components/Button.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
-import { spacing } from '../../theme/theme.domain';
+import { Dialog } from '../../layout/components/Dialog.component';
 import type { DeleteTaskConfirmationProps } from '../task.domain';
 
 export function DeleteTaskConfirmation({
+  isOpen,
   isDeleting,
   onConfirm,
   onCancel,
 }: DeleteTaskConfirmationProps) {
   return (
-    <View style={styles.confirmation}>
-      <ThemedText aria-live="polite">Delete this task?</ThemedText>
+    <Dialog title="Delete this task?" isOpen={isOpen} onClose={onCancel}>
       <SubmitButton
         title="Delete"
         variant="destructive"
@@ -23,10 +19,6 @@ export function DeleteTaskConfirmation({
         onPress={onConfirm}
       />
       <Button title="Cancel" disabled={isDeleting} onPress={onCancel} />
-    </View>
+    </Dialog>
   );
 }
-
-const styles = StyleSheet.create({
-  confirmation: { gap: spacing.md },
-});

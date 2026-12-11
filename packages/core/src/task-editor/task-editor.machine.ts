@@ -1,15 +1,17 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, setup } from 'xstate';
 
-import { type TaskIdRequest, type UpdateTaskRequest, taskTitleSchema } from '../task/task.domain';
+import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
 import {
-  type AttemptTaskEditorRequest,
-  type DeleteTaskResult,
+  attemptTaskDelete,
+  attemptTaskLoad,
+  attemptTaskSave,
+  createTaskEditorRequest,
+} from './task-editor-requests.helpers';
+import { parseTaskChanges, toTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
+import {
   initialTaskEditorContents,
-  type LoadTaskResult,
-  type RenameTaskResult,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
-  type TaskEditorEvent,
   type TaskEditorMachineTypes,
   type TaskEditorPieceInput,
   type UnconfirmedTaskChange,
@@ -24,26 +26,27 @@ export function createTaskEditorMachine(
     types: {} as TaskEditorMachineTypes,
     actors: {
       loadTask: createTaskEditorRequest(taskApi, attemptTaskLoad),
-      renameTask: createTaskEditorRequest(taskApi, attemptTaskSave),
+      saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
-    guards: { titleInvalid: isSubmittedTitleInvalid },
+    guards: { requestInvalid: isSubmittedRequestInvalid, changesUnsaved: hasUnsavedChanges },
     actions: {
-      fillTitle: input => fillLoadedTitle(effects, input),
+      fillTask: input => fillLoadedTask(effects, input),
       clearErrors: assign(toClearedContents),
-      recordTitleError: assign(toTitleErrorContents),
+      recordRequestErrors: assign(toRequestErrorContents),
+      recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
       recordRequest: assign(toRequestContents),
       recordRefusal: assign(toRefusalContents),
       recordUnconfirmedChange: assign(toUnconfirmedContents),
     },
   }).createMachine({
-    context: { ...initialTaskEditorContents, request: { id: request.id, title: '' } },
+    context: { ...initialTaskEditorContents, request: { id: request.id, title: '', steps: [] } },
     initial: 'loading',
     states: {
       loading: {
         invoke: { src: 'loadTask', input: readTaskIdRequest },
         on: {
-          loaded: { target: 'ready', actions: 'fillTitle' },
+          loaded: { target: 'ready', actions: 'fillTask' },
           loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
           loadFailed: 'loadFailed',
         },
@@ -52,15 +55,28 @@ export function createTaskEditorMachine(
       ready: {
         on: {
           titleChanged: { actions: 'clearErrors' },
+          stepsChanged: { actions: 'clearErrors' },
+          stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
-            { guard: 'titleInvalid', actions: 'recordTitleError' },
+            { guard: 'requestInvalid', actions: 'recordRequestErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
           deleteRequested: { target: 'confirmingDelete', actions: 'clearErrors' },
+          leaveRequested: [{ guard: 'changesUnsaved', target: 'confirmingLeave' }, 'done'],
+        },
+      },
+      confirmingLeave: {
+        on: {
+          leaveCanceled: 'ready',
+          changesDiscarded: 'done',
+          submitted: [
+            { guard: 'requestInvalid', target: 'ready', actions: 'recordRequestErrors' },
+            { target: 'saving', actions: 'recordRequest' },
+          ],
         },
       },
       saving: {
-        invoke: { src: 'renameTask', input: readRequest },
+        invoke: { src: 'saveTask', input: readRequest },
         on: {
           saved: 'done',
           saveRefused: { target: 'ready', actions: 'recordRefusal' },
@@ -83,36 +99,41 @@ export function createTaskEditorMachine(
   });
 }
 
-function fillLoadedTitle(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
+function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
   assertEvent(event, 'loaded');
-  effects.fillTitle(event.task.title);
+  effects.fillTask(event.task);
 }
 
 function toClearedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'deleteRequested', 'retried']);
-  return { titleError: null, rejection: null, unconfirmedChange: null };
+  assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
+  return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
-function isSubmittedTitleInvalid({ event }: TaskEditorPieceInput): boolean {
-  assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  return !title.success;
+function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'leaveRequested');
+  return event.hasChanges;
 }
 
-function toTitleErrorContents({ event }: TaskEditorPieceInput) {
+function isSubmittedRequestInvalid({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  const message = title.error?.issues[0]?.message ?? 'Enter a valid title.';
+  const changes = parseTaskChanges(event.title, event.steps);
+  return !changes.success;
+}
 
-  return { titleError: message, rejection: null, unconfirmedChange: null };
+function toRequestErrorContents({ event }: TaskEditorPieceInput) {
+  assertEvent(event, 'submitted');
+  const changes = parseTaskChanges(event.title, event.steps);
+  const errors = toTaskChangeErrors(changes.error?.issues ?? []);
+
+  return { ...errors, rejection: null, unconfirmedChange: null };
 }
 
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.parse(event.title);
-  const request = { id: context.request.id, title };
+  const changes = toTaskChanges(event.title, event.steps);
+  const request = { id: context.request.id, ...changes };
 
-  return { request, titleError: null, rejection: null, unconfirmedChange: null };
+  return { request, titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
 }
 
 function toRefusalContents({ event }: TaskEditorPieceInput) {
@@ -134,80 +155,4 @@ function readRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
 
 function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.request.id };
-}
-
-function createTaskEditorRequest<Request extends TaskIdRequest>(
-  taskApi: TaskEditorApiInterface,
-  attempt: AttemptTaskEditorRequest<Request>
-) {
-  return fromCallback<TaskEditorEvent, Request>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attempt(taskApi, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptTaskLoad(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.getTask(request, signal);
-    return toLoadEvent(result);
-  } catch {
-    return { type: 'loadFailed' };
-  }
-}
-
-function toLoadEvent(result: LoadTaskResult): TaskEditorEvent {
-  if (result.type === 'loaded') {
-    return { type: 'loaded', task: result.task };
-  }
-
-  return { type: 'loadRefused', rejection: result.rejection };
-}
-
-async function attemptTaskSave(
-  taskApi: TaskEditorApiInterface,
-  request: UpdateTaskRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.renameTask(request, signal);
-    return toSaveEvent(result);
-  } catch {
-    return { type: 'saveUnconfirmed' };
-  }
-}
-
-function toSaveEvent(result: RenameTaskResult): TaskEditorEvent {
-  if (result.type === 'saved') {
-    return { type: 'saved' };
-  }
-
-  return { type: 'saveRefused', rejection: result.rejection };
-}
-
-async function attemptTaskDelete(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.deleteTask(request, signal);
-    return toDeleteEvent(result);
-  } catch {
-    return { type: 'deleteUnconfirmed' };
-  }
-}
-
-function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {
-  if (result.type === 'deleted') {
-    return { type: 'deleted' };
-  }
-
-  return { type: 'deleteRefused', rejection: result.rejection };
 }

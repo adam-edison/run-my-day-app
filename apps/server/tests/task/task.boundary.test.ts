@@ -9,6 +9,7 @@ import {
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+import { TestStepRepository } from '../_repositories/test-step.repository';
 import { TaskRepository } from '../../src/task/task.repository';
 
 describe('tasks with PostgreSQL', () => {
@@ -63,6 +64,7 @@ describe('tasks with PostgreSQL', () => {
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId: otherUserId,
             title: 'Pay rent',
+            steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
@@ -82,7 +84,9 @@ describe('tasks with PostgreSQL', () => {
     const path = '/api/tasks/' + create.body.id;
 
     const get = await other.get(path);
-    const update = await other.patch(path).send({ title: 'Pay someone else’s rent' });
+    const update = await other
+      .patch(path)
+      .send({ title: 'Pay someone else’s rent', steps: create.body.steps });
     const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
 
@@ -106,7 +110,9 @@ describe('tasks with PostgreSQL', () => {
     const create = await client.post('/api/tasks').send({ title: 'Pay rent' });
     const path = '/api/tasks/' + create.body.id;
 
-    const update = await client.patch(path).send({ title: '  Pay December rent  ' });
+    const update = await client
+      .patch(path)
+      .send({ title: '  Pay December rent  ', steps: create.body.steps });
     const get = await client.get(path);
     const deleted = await client.delete(path);
     const list = await client.get('/api/tasks');
@@ -116,6 +122,26 @@ describe('tasks with PostgreSQL', () => {
     ]);
     expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
     expect(list.body).toEqual([]);
+  });
+
+  it('rejects a step insert for another user', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const task = await database.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).createTask({
+          userId,
+          title: 'Pay rent',
+          steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
+        }),
+    });
+    const steps = new TestStepRepository({ databaseClient: database });
+
+    await expect(
+      steps.createStepAsUser({ queryUserId: userId, rowOwnerId: otherUserId, taskId: task.id })
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
   it('rejects an empty stored title', async () => {
@@ -129,6 +155,7 @@ describe('tasks with PostgreSQL', () => {
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId,
             title: '',
+            steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
@@ -143,6 +170,48 @@ describe('tasks with PostgreSQL', () => {
       { privilege: 'INSERT' },
       { privilege: 'SELECT' },
       { privilege: 'UPDATE' },
+    ]);
+  });
+
+  it('grants select, insert, update, and delete on steps to the app role', async () => {
+    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
+    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
+
+    expect(await roles.findTableGrants(appRole, 'step')).toEqual([
+      { privilege: 'DELETE' },
+      { privilege: 'INSERT' },
+      { privilege: 'SELECT' },
+      { privilege: 'UPDATE' },
+    ]);
+  });
+
+  it('saves a new task with one step and reads back reordered steps', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.66' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const create = await client.post('/api/tasks').send({ title: 'Clean kitchen' });
+    const path = '/api/tasks/' + create.body.id;
+    const [firstStep] = create.body.steps;
+    const update = await client.patch(path).send({
+      title: 'Clean kitchen',
+      steps: [
+        { title: 'Counters', estimateSeconds: 300 },
+        { title: 'Floor', estimateSeconds: 300 },
+        firstStep,
+      ],
+    });
+    const list = await client.get('/api/tasks');
+
+    expect([create.status, update.status, list.status]).toEqual([200, 200, 200]);
+    expect(create.body.steps).toEqual([
+      { id: expect.any(String), title: 'Clean kitchen', estimateSeconds: 300 },
+    ]);
+    expect(list.body[0].steps).toEqual([
+      { id: expect.any(String), title: 'Counters', estimateSeconds: 300 },
+      { id: expect.any(String), title: 'Floor', estimateSeconds: 300 },
+      firstStep,
     ]);
   });
 });

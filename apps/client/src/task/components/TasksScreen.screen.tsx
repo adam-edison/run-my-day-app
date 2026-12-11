@@ -1,6 +1,5 @@
 import type { TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
-import { useMemo } from 'react';
 
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -17,9 +16,7 @@ const saveErrors: Record<TaskRejection, string> = {
 
 export function TasksScreen() {
   const { state, changeTitle, submitTask, refreshTasks } = useTaskScreen();
-  const { tasks } = state;
 
-  const taskTitles = useMemo(() => tasks.map(({ id, title }) => ({ id, title })), [tasks]);
   const taskListView = toTaskListView(state);
 
   return (
@@ -38,7 +35,7 @@ export function TasksScreen() {
         onSubmitTask={submitTask}
         onRefreshTasks={refreshTasks}
       />
-      <TaskList view={taskListView} tasks={taskTitles} onRetry={refreshTasks} />
+      <TaskList view={taskListView} tasks={state.tasks} onRetry={refreshTasks} />
     </Card>
   );
 }

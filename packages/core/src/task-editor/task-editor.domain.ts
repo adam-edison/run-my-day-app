@@ -1,5 +1,20 @@
 import type { Task, TaskIdRequest, TaskRejection, UpdateTaskRequest } from '../task/task.domain';
 
+export interface StepDraft {
+  key: string;
+  id?: string;
+  title: string;
+  estimateSeconds: number;
+}
+
+export interface DurationParts {
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
+
 export type TaskEditorRejection = TaskRejection | 'notFound';
 
 export interface TaskEditorRefusal {
@@ -9,27 +24,35 @@ export interface TaskEditorRefusal {
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
-export type RenameTaskResult = { type: 'saved' } | TaskEditorRefusal;
+export type SaveTaskResult = { type: 'saved' } | TaskEditorRefusal;
 
 export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
-  renameTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<RenameTaskResult>;
+  saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
 export interface TaskEditorEffects {
-  fillTitle(title: string): void;
+  fillTask(task: Task): void;
 }
 
 type TaskEditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'saving' | 'confirmingDelete' | 'deleting' | 'done';
+  | 'loading'
+  | 'loadFailed'
+  | 'ready'
+  | 'saving'
+  | 'confirmingLeave'
+  | 'confirmingDelete'
+  | 'deleting'
+  | 'done';
 
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
 interface TaskEditorContents {
   titleError: string | null;
+  stepsError: string | null;
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
 }
@@ -37,6 +60,7 @@ interface TaskEditorContents {
 export interface TaskEditorState extends TaskEditorContents {
   phase: TaskEditorPhase;
   title: string;
+  steps: StepDraft[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
@@ -46,8 +70,13 @@ export interface TaskEditorContext extends TaskEditorContents {
 export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
-  | { type: 'submitted'; title: string }
+  | { type: 'stepsChanged' }
+  | { type: 'stepDeleteRefused' }
+  | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }
+  | { type: 'leaveRequested'; hasChanges: boolean }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
   | { type: 'loaded'; task: Task }
@@ -77,8 +106,9 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
 ) => Promise<TaskEditorEvent>;
 
 export const initialTaskEditorContents: TaskEditorContext = {
-  request: { id: '', title: '' },
+  request: { id: '', title: '', steps: [] },
   titleError: null,
+  stepsError: null,
   rejection: null,
   unconfirmedChange: null,
 };

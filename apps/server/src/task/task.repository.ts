@@ -1,12 +1,27 @@
-import type { Task, TaskIdRequest, UpdateTaskRequest } from '@run-my-day/core/task';
-import { and, eq } from 'drizzle-orm';
+import type {
+  Step,
+  StepRequest,
+  Task,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '@run-my-day/core/task';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { NewTask, TaskRepositoryInput, TaskRepositoryInterface } from './task.domain';
 import { TaskNotFoundError } from './task.error';
+import { step } from './step.schema';
 import { task } from './task.schema';
 
 const taskColumns = { id: task.id, title: task.title, createdAt: task.createdAt };
+
+const stepColumns = {
+  id: step.id,
+  taskId: step.taskId,
+  position: step.position,
+  title: step.title,
+  estimateSeconds: step.estimateSeconds,
+};
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
@@ -15,7 +30,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, userId }: NewTask): Promise<Task> {
+  async createTask({ title, steps, userId }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
       .values({ title, userId })
@@ -25,7 +40,8 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new Error('PostgreSQL returned no task after inserting it');
     }
 
-    return this.toTask(row);
+    const savedSteps = await this.insertSteps(row.id, steps, userId);
+    return this.toTask(row, savedSteps);
   }
 
   async findTasks(userId: string): Promise<Task[]> {
@@ -36,8 +52,10 @@ export class TaskRepository implements TaskRepositoryInterface {
       .from(task)
       .where(ownedByUser)
       .orderBy(task.createdAt, task.id);
+    const taskIds = rows.map(row => row.id);
+    const stepsByTask = await this.findStepsByTask(taskIds, userId);
 
-    return rows.map(this.toTask);
+    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
   }
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
@@ -48,10 +66,11 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new TaskNotFoundError();
     }
 
-    return this.toTask(row);
+    const stepsByTask = await this.findStepsByTask([row.id], userId);
+    return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
-  async updateTask({ id, title }: UpdateTaskRequest, userId: string): Promise<Task> {
+  async updateTask({ id, title, steps }: UpdateTaskRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
@@ -63,7 +82,10 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new TaskNotFoundError();
     }
 
-    return this.toTask(row);
+    const belongsToTask = ownedSteps([id], userId);
+    await this.transaction.delete(step).where(belongsToTask);
+    const savedSteps = await this.insertSteps(id, steps, userId);
+    return this.toTask(row, savedSteps);
   }
 
   async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
@@ -75,12 +97,54 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
   }
 
-  private toTask({
+  private async insertSteps(taskId: string, steps: StepRequest[], userId: string): Promise<Step[]> {
+    const rows = steps.map((stepRequest, position) => ({
+      ...stepRequest,
+      taskId,
+      position,
+      userId,
+    }));
+
+    const savedRows = await this.transaction.insert(step).values(rows).returning(stepColumns);
+    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
+    return orderedRows.map(this.toStep);
+  }
+
+  private async findStepsByTask(taskIds: string[], userId: string): Promise<Map<string, Step[]>> {
+    const stepsByTask = new Map<string, Step[]>();
+
+    if (taskIds.length === 0) {
+      return stepsByTask;
+    }
+
+    const belongsToTasks = ownedSteps(taskIds, userId);
+    const rows = await this.transaction
+      .select(stepColumns)
+      .from(step)
+      .where(belongsToTasks)
+      .orderBy(step.position);
+
+    for (const row of rows) {
+      const steps = stepsByTask.get(row.taskId) ?? [];
+      stepsByTask.set(row.taskId, [...steps, this.toStep(row)]);
+    }
+
+    return stepsByTask;
+  }
+
+  private toStep({
     id,
     title,
-    createdAt,
-  }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>): Task {
-    return { id, title, createdAt: createdAt.toISOString() };
+    estimateSeconds,
+  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+    return { id, title, estimateSeconds };
+  }
+
+  private toTask(
+    { id, title, createdAt }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    steps: Step[]
+  ): Task {
+    return { id, title, createdAt: createdAt.toISOString(), steps };
   }
 }
 
@@ -88,4 +152,10 @@ function ownedTask(id: string, userId: string) {
   const matchesId = eq(task.id, id);
   const ownedByUser = eq(task.userId, userId);
   return and(matchesId, ownedByUser);
+}
+
+function ownedSteps(taskIds: string[], userId: string) {
+  const belongsToTasks = inArray(step.taskId, taskIds);
+  const ownedByUser = eq(step.userId, userId);
+  return and(belongsToTasks, ownedByUser);
 }

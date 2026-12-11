@@ -23,7 +23,7 @@ export const taskContract = {
     .input(taskIdRequestSchema)
     .output(taskSchema),
   update: oc
-    .route({ method: 'PATCH', path: '/tasks/{id}', summary: 'Rename a task' })
+    .route({ method: 'PATCH', path: '/tasks/{id}', summary: "Save a task's title and steps" })
     .input(updateTaskRequestSchema)
     .output(taskSchema),
   delete: oc

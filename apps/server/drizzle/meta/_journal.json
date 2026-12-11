@@ -43,6 +43,13 @@
       "when": 1796982059426,
       "tag": "0005_task_title_nonblank",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797005294228,
+      "tag": "0006_step",
+      "breakpoints": true
     }
   ]
 }
