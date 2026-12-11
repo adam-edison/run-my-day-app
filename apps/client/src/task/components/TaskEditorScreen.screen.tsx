@@ -1,0 +1,103 @@
+import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '../../form/components/Button.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { useTaskEditor } from '../hooks/use-task-editor.hook';
+import type { TaskEditorScreenProps } from '../task.domain';
+import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
+import { TaskEditorForm } from './TaskEditorForm.component';
+
+const rejectionMessages: Record<TaskEditorRejection, string> = {
+  invalidTitle: 'The server rejected this title. Edit it and try again.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
+  forbidden: 'You do not have permission to edit this task.',
+  notFound: 'This task could not be found.',
+};
+
+const loadFailureMessage = 'Your task could not be loaded.';
+
+const loadErrors: Record<TaskEditorRejection, string> = {
+  ...rejectionMessages,
+  invalidTitle: loadFailureMessage,
+};
+
+const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
+  save: 'The server did not confirm the new title. Save again to make sure it is kept.',
+  delete: 'The server did not confirm the deletion. Go back to your tasks to check for it.',
+};
+
+export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
+  const { state, retryLoad, changeTitle, saveTask, requestDelete, cancelDelete, confirmDelete } =
+    useTaskEditor(id, onDone);
+  const { phase, title, titleError, rejection, unconfirmedChange } = state;
+
+  if (phase === 'loading') {
+    return <Text aria-live="polite">Loading your task…</Text>;
+  }
+
+  if (phase === 'loadFailed') {
+    return (
+      <View style={styles.form}>
+        <FormErrorMessage
+          message={rejection === null ? loadFailureMessage : loadErrors[rejection]}
+        />
+        <Button title="Try again" onPress={retryLoad} />
+        <Button title="Back to tasks" onPress={onDone} />
+      </View>
+    );
+  }
+
+  if (phase === 'done') {
+    return null;
+  }
+
+  const isSaving = phase === 'saving';
+  const isDeleting = phase === 'deleting';
+  const showConfirmation = phase === 'confirmingDelete' || isDeleting;
+  const canEdit = !isSaving && !showConfirmation;
+  const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+
+  return (
+    <View role="form" aria-label="Edit task" style={styles.form}>
+      <TaskEditorForm
+        title={title}
+        titleError={titleError}
+        errorMessage={errorMessage}
+        canEdit={canEdit}
+        isSaving={isSaving}
+        onChangeTitle={changeTitle}
+        onSave={saveTask}
+      />
+      {showConfirmation ? (
+        <DeleteTaskConfirmation
+          isDeleting={isDeleting}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
+      ) : (
+        <Button title="Delete task" disabled={!canEdit} onPress={requestDelete} />
+      )}
+      <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
+    </View>
+  );
+}
+
+function toErrorMessage(
+  rejection: TaskEditorRejection | null,
+  unconfirmedChange: UnconfirmedTaskChange | null
+): string | null {
+  if (rejection !== null) {
+    return rejectionMessages[rejection];
+  }
+
+  if (unconfirmedChange !== null) {
+    return unconfirmedErrors[unconfirmedChange];
+  }
+
+  return null;
+}
+
+const styles = StyleSheet.create({
+  form: { gap: 12 },
+});

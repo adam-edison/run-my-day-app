@@ -59,6 +59,81 @@ describe('client RPC adapters', () => {
     });
   });
 
+  it('loads, renames, and deletes a task through RPC with the CSRF header', async () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+    };
+    const receive = vi.fn();
+    const origin = await startHttpServer(async (request, response) => {
+      receive(request.url, request.headers['x-csrf-token'], await json(request));
+      const results = {
+        '/rpc/tasks/get': task,
+        '/rpc/tasks/update': { ...task, title: 'Pay December rent' },
+        '/rpc/tasks/delete': {},
+      };
+      const body = results[request.url as keyof typeof results];
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify({ json: body }));
+    });
+    const taskApi = new TaskApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+      }),
+    });
+    const { signal } = new AbortController();
+    const { id } = task;
+
+    await expect(taskApi.getTask({ id }, signal)).resolves.toEqual({ type: 'loaded', task });
+    await expect(taskApi.renameTask({ id, title: 'Pay December rent' }, signal)).resolves.toEqual({
+      type: 'saved',
+    });
+    await expect(taskApi.deleteTask({ id }, signal)).resolves.toEqual({ type: 'deleted' });
+    expect(receive.mock.calls).toEqual([
+      ['/rpc/tasks/get', 'orpc', { json: { id } }],
+      ['/rpc/tasks/update', 'orpc', { json: { id, title: 'Pay December rent' } }],
+      ['/rpc/tasks/delete', 'orpc', { json: { id } }],
+    ]);
+  });
+
+  it('reports known editor refusals from the server', async () => {
+    const failures = [
+      { code: 'NOT_FOUND', status: 404, rejection: 'notFound' },
+      { code: 'UNAUTHORIZED', status: 401, rejection: 'unauthorized' },
+      { code: 'FORBIDDEN', status: 403, rejection: 'forbidden' },
+      { code: 'BAD_REQUEST', status: 400, rejection: 'invalidTitle' },
+      { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'invalidTitle' },
+    ];
+    const replies = failures.values();
+    const origin = await startHttpServer((_request, response) => {
+      const failure = replies.next().value;
+      if (failure === undefined) {
+        response.writeHead(500).end();
+        return;
+      }
+      const { code, status } = failure;
+      response.writeHead(status, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ json: { defined: false, code, status, message: code } }));
+    });
+    const taskApi = new TaskApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+      }),
+    });
+    const { signal } = new AbortController();
+    const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+
+    for (const { rejection } of failures) {
+      await expect(taskApi.renameTask({ id, title: 'Pay rent' }, signal)).resolves.toEqual({
+        type: 'rejected',
+        rejection,
+      });
+    }
+  });
+
   it('returns an invalid title rejection when the server refuses the title', async () => {
     const origin = await startHttpServer((_request, response) => {
       response.writeHead(400, { 'Content-Type': 'application/json' });

@@ -1,11 +1,24 @@
 import { randomUUID } from 'node:crypto';
 
-import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
+import type {
+  CreateTaskRequest,
+  Task,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '@run-my-day/core/task';
+import type {
+  DeleteTaskResult,
+  LoadTaskResult,
+  RenameTaskResult,
+  TaskEditorApiInterface,
+} from '@run-my-day/core/task-editor';
 import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
 
-export class TaskApiFake implements TaskApiInterface {
+export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];
   readonly createSignals: AbortSignal[] = [];
+  readonly renamedTasks: UpdateTaskRequest[] = [];
+  readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
 
   constructor(tasks: readonly Task[] = []) {
@@ -26,5 +39,34 @@ export class TaskApiFake implements TaskApiInterface {
     const task = { id: randomUUID(), title, createdAt: new Date().toISOString() };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
+  }
+
+  async getTask({ id }: TaskIdRequest): Promise<LoadTaskResult> {
+    const task = this.tasks.find(task => task.id === id);
+    return task === undefined
+      ? { type: 'rejected', rejection: 'notFound' }
+      : { type: 'loaded', task };
+  }
+
+  async renameTask(request: UpdateTaskRequest): Promise<RenameTaskResult> {
+    this.renamedTasks.push(request);
+    const task = this.savedTasks.find(task => task.id === request.id);
+    if (task === undefined) {
+      return { type: 'rejected', rejection: 'notFound' };
+    }
+
+    task.title = request.title;
+    return { type: 'saved' };
+  }
+
+  async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {
+    this.deletedTasks.push(request);
+    const index = this.savedTasks.findIndex(task => task.id === request.id);
+    if (index === -1) {
+      return { type: 'rejected', rejection: 'notFound' };
+    }
+
+    this.savedTasks.splice(index, 1);
+    return { type: 'deleted' };
   }
 }

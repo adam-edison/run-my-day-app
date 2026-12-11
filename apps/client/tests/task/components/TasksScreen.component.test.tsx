@@ -1,46 +1,42 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
-import { TasksScreen } from '../../../src/task/components/TasksScreen.screen';
 import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.fake';
 import { RefusingTaskSaveApiFake } from '../../_fakes/task/refusing-task-save-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-save-api.fake';
 import { UnendingTaskListApiFake } from '../../_fakes/task/unending-task-list-api.fake';
-import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
 import { withWebPlatform } from '../../_fixtures/web-platform';
 
 describe('task screen', () => {
   it('shows that tasks are loading while waiting for the list', async () => {
     const taskApi = new UnendingTaskListApiFake();
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
 
     expect(screen.getByText('Loading your tasks…')).toBeOnTheScreen();
   });
 
   it('shows an empty list when the user has no tasks', async () => {
     const clients = createAppClientsFake();
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
 
     expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
   });
 
-  it('shows task titles in the order the server returns them', async () => {
+  it('shows task links in the order the server returns them', async () => {
     const taskApi = new TaskApiFake([
       { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' },
       { id: 'b', createdAt: '2026-12-10T11:00:00.000Z', title: 'Call the dentist' },
     ]);
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
 
-    const items = await screen.findAllByRole('listitem');
+    const items = await screen.findAllByRole('link');
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('Pay rent');
     expect(items[1]).toHaveTextContent('Call the dentist');
@@ -49,9 +45,8 @@ describe('task screen', () => {
   it('shows a message next to the title when it contains only spaces', async () => {
     const taskApi = new TaskApiFake();
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
     const user = userEvent.setup();
     await screen.findByText('No tasks yet.');
 
@@ -73,7 +68,7 @@ describe('task screen', () => {
     await withWebPlatform(async () => {
       const clients = createAppClientsFake();
 
-      await render(<TasksScreen />, { wrapper: createAppClientsWrapper(clients) });
+      await openTasks(clients);
       await screen.findByText('No tasks yet.');
 
       const user = userEvent.setup();
@@ -93,9 +88,8 @@ describe('task screen', () => {
   it('reloads the task list when the user retries after a loading error', async () => {
     const taskApi = new FailingTaskListApiFake(new Error('Request failed'));
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
 
     expect(await screen.findByText('Your tasks could not be loaded.')).toBeOnTheScreen();
 
@@ -107,9 +101,8 @@ describe('task screen', () => {
   it('clears the title and shows the saved task after adding it', async () => {
     const taskApi = new TaskApiFake();
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
     await screen.findByText('No tasks yet.');
 
     const title = screen.getByLabelText('Title (required)');
@@ -130,9 +123,8 @@ describe('task screen', () => {
   it('lets the user edit immediately after a rejected save', async () => {
     const taskApi = new RefusingTaskSaveApiFake('invalidTitle');
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
     await screen.findByText('No tasks yet.');
 
     const user = userEvent.setup();
@@ -155,9 +147,8 @@ describe('task screen', () => {
   it('refreshes the list without losing an unconfirmed title', async () => {
     const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
     const clients = createAppClientsFake({ taskApi });
-    const wrapper = createAppClientsWrapper(clients);
 
-    await render(<TasksScreen />, { wrapper });
+    await openTasks(clients);
     await screen.findByText('No tasks yet.');
 
     const title = screen.getByLabelText('Title (required)');

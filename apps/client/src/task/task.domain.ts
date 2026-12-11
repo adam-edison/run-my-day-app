@@ -24,6 +24,27 @@ export interface TaskItemsProps {
   tasks: TaskTitle[];
 }
 
+export interface TaskEditorScreenProps {
+  id: string;
+  onDone: () => void;
+}
+
+export interface TaskEditorFormProps {
+  title: string;
+  titleError: string | null;
+  errorMessage: string | null;
+  canEdit: boolean;
+  isSaving: boolean;
+  onChangeTitle: (title: string) => void;
+  onSave: () => void;
+}
+
+export interface DeleteTaskConfirmationProps {
+  isDeleting: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
 export interface AddTaskFormProps {
   title: string;
   titleError: string | null;

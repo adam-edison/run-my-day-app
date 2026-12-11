@@ -1,0 +1,138 @@
+import { userEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+
+import { FailingTaskRenameApiFake } from '../../_fakes/task/failing-task-rename-api.fake';
+import { RefusingTaskLoadApiFake } from '../../_fakes/task/refusing-task-load-api.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
+
+describe('task editor screen', () => {
+  it('opens a task from the list, saves the edited title, and reloads the list', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
+
+    const title = await screen.findByDisplayValue('Pay rent');
+    await user.clear(title);
+    await user.type(title, '  Pay December rent  ');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay December rent' })).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();
+    expect(taskApi.renamedTasks).toEqual([{ id: 'a', title: 'Pay December rent' }]);
+    expect(taskApi.listSignals).toHaveLength(2);
+  });
+
+  it('shows a title error and keeps a blank draft without saving it', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+
+    const user = userEvent.setup();
+    const title = await screen.findByDisplayValue('Pay rent');
+    await user.clear(title);
+    await user.type(title, '   ');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a title.');
+    expect(screen.getByLabelText('Title (required)')).toHaveDisplayValue('   ');
+    expect(taskApi.renamedTasks).toEqual([]);
+  });
+
+  it('shows a not-found message when the requested task is missing', async () => {
+    const taskApi = new RefusingTaskLoadApiFake('notFound');
+    const clients = createAppClientsFake({ taskApi });
+
+    await openTasks(clients, '/tasks/5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This task could not be found.');
+    expect(screen.queryByLabelText('Title (required)')).toBeNull();
+  });
+
+  it('shows a load error when the server refuses a malformed task ID', async () => {
+    const taskApi = new RefusingTaskLoadApiFake('invalidTitle');
+    const clients = createAppClientsFake({ taskApi });
+
+    await openTasks(clients, '/tasks/not-a-uuid');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your task could not be loaded.');
+    expect(screen.queryByLabelText('Title (required)')).toBeNull();
+  });
+
+  it('keeps the typed title after the server refuses a save', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new FailingTaskRenameApiFake(task, 'invalidTitle');
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+    const title = await screen.findByDisplayValue('Pay rent');
+
+    await user.type(title, ' Friday');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server rejected this title. Edit it and try again.'
+    );
+    expect(title).toHaveDisplayValue('Pay rent Friday');
+  });
+
+  it('keeps the typed title after an unconfirmed save', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new FailingTaskRenameApiFake(task, new Error('Offline'));
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+    const title = await screen.findByDisplayValue('Pay rent');
+
+    await user.type(title, ' Friday');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server did not confirm the new title. Save again to make sure it is kept.'
+    );
+    expect(title).toHaveDisplayValue('Pay rent Friday');
+  });
+
+  it('keeps the task on Cancel and deletes it only when confirmed', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
+    await user.press(await screen.findByRole('button', { name: 'Delete task' }));
+
+    expect(screen.getByText('Delete this task?')).toBeOnTheScreen();
+    expect(taskApi.deletedTasks).toEqual([]);
+
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByText('Delete this task?')).toBeNull();
+    expect(taskApi.tasks).toEqual([task]);
+
+    await user.press(screen.getByRole('button', { name: 'Delete task' }));
+    await user.press(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();
+    expect(taskApi.deletedTasks).toEqual([{ id: 'a' }]);
+  });
+
+  it('returns to the task list without saving the typed title', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
+
+    const title = await screen.findByDisplayValue('Pay rent');
+    await user.type(title, ' Friday');
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(taskApi.renamedTasks).toEqual([]);
+  });
+});
