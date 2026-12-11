@@ -1,28 +1,31 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent } from '@testing-library/react-native';
 
+import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
+import { HeldAuthenticationFake } from '../../_fakes/authentication/held-authentication.fake';
+import { UnreachableAuthenticationFake } from '../../_fakes/authentication/unreachable-authentication.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openAuthenticationForm } from '../../_fixtures/authentication/app-routes';
-import { holdAuthenticationAnswer } from '../../_fixtures/authentication/authentication-answer';
 import { submitSignIn, tapSignIn } from '../../_fixtures/authentication/sign-in-form';
 
 describe('SignInScreen', () => {
   describe('when the server accepts the sign-in', () => {
     it('sends the email and password', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'succeeded' });
+      const authentication = new AuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
-      expect(signIn).toHaveBeenCalledWith(credentials, expect.any(AbortSignal));
+      expect(authentication.signInRequests).toContainEqual({
+        credentials,
+        signal: expect.any(AbortSignal),
+      });
     });
 
     it('opens the home screen', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'succeeded' });
+      const authentication = new AuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
@@ -30,23 +33,21 @@ describe('SignInScreen', () => {
     });
 
     it('remembers the sign-in', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'succeeded' });
+      const authentication = new AuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
-      expect(clients.rememberedSignIn.save).toHaveBeenCalled();
+      const saved = clients.rememberedSignIn.isSaved();
+      expect(saved).toBe(true);
     });
   });
 
   describe('when the server refuses the sign-in', () => {
     it('shows the message of the server', async () => {
       const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
 
       await submitSignIn(clients, credentials);
 
@@ -56,9 +57,7 @@ describe('SignInScreen', () => {
 
     it('stays on the sign-in screen', async () => {
       const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
 
       await submitSignIn(clients, credentials);
 
@@ -67,20 +66,17 @@ describe('SignInScreen', () => {
 
     it('does not remember the sign-in', async () => {
       const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
 
       await submitSignIn(clients, credentials);
 
-      expect(clients.rememberedSignIn.save).not.toHaveBeenCalled();
+      const saved = clients.rememberedSignIn.isSaved();
+      expect(saved).toBe(false);
     });
 
     it('keeps the email and password after a rejected sign-in', async () => {
       const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ kind: 'refused', reason: 'wrongCredentials' });
 
       await submitSignIn(clients, credentials);
 
@@ -94,10 +90,9 @@ describe('SignInScreen', () => {
 
   describe('when the server does not answer', () => {
     it('shows that the server is unreachable', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
@@ -106,28 +101,26 @@ describe('SignInScreen', () => {
     });
 
     it('clears the message on a retry', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ kind: 'serverUnreachable' });
+      const authentication = new HeldAuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
+      await act(async () => authentication.releaseAnswers({ serverReachable: false }));
       await screen.findByText('The server cannot be reached.');
-      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
 
       await tapSignIn();
 
       const message = screen.queryByText('The server cannot be reached.');
       expect(message).toBeNull();
 
-      await answerRequest();
+      await act(async () => authentication.releaseAnswers());
     });
 
     it('shows the error and enables retry when the server is unreachable', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
@@ -139,26 +132,24 @@ describe('SignInScreen', () => {
 
   describe('when the first request is still running', () => {
     it('ignores Enter in the password field', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
+      const authentication = new HeldAuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
       const user = userEvent.setup();
       const passwordField = screen.getByLabelText('Password (required)');
       await user.type(passwordField, '', { submitEditing: true });
 
-      expect(signIn).toHaveBeenCalledTimes(1);
+      expect(authentication.signInRequests).toHaveLength(1);
 
-      await answerRequest();
+      await act(async () => authentication.releaseAnswers());
     });
 
     it('shows a busy and disabled button', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
+      const authentication = new HeldAuthenticationFake([credentials]);
+      const clients = createAppClientsFake({ authentication });
 
       await submitSignIn(clients, credentials);
 
@@ -169,7 +160,7 @@ describe('SignInScreen', () => {
       });
       expect(busyButton).toBeOnTheScreen();
 
-      await answerRequest();
+      await act(async () => authentication.releaseAnswers());
     });
   });
 
@@ -185,13 +176,13 @@ describe('SignInScreen', () => {
     });
 
     it('sends no request', async () => {
-      const clients = createAppClientsFake();
-      const { signIn } = clients.authentication;
+      const authentication = new AuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await openAuthenticationForm(clients, '/sign-in');
       await tapSignIn();
 
-      expect(signIn).not.toHaveBeenCalled();
+      expect(authentication.signInRequests).toEqual([]);
     });
   });
 });

@@ -1,8 +1,10 @@
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 
+import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
+import { HeldAuthenticationFake } from '../../_fakes/authentication/held-authentication.fake';
+import { UnreachableAuthenticationFake } from '../../_fakes/authentication/unreachable-authentication.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openAuthenticationForm } from '../../_fixtures/authentication/app-routes';
-import { holdAuthenticationAnswer } from '../../_fixtures/authentication/authentication-answer';
 import {
   submitNewAccount,
   tapCreateAccount,
@@ -23,9 +25,8 @@ describe('CreateAccountScreen', () => {
 
   describe('when the server creates the account', () => {
     it('sends the name, email, and password', async () => {
-      const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'succeeded' });
+      const authentication = new AuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await submitNewAccount(clients, {
         name: 'Ada',
@@ -33,16 +34,14 @@ describe('CreateAccountScreen', () => {
         password: 'a-long-test-password',
       });
 
-      expect(signUp).toHaveBeenCalledWith(
-        { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' },
-        expect.any(AbortSignal)
-      );
+      expect(authentication.signUpRequests).toContainEqual({
+        account: { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' },
+        signal: expect.any(AbortSignal),
+      });
     });
 
     it('opens the home screen', async () => {
       const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'succeeded' });
 
       await submitNewAccount(clients, {
         name: 'Ada',
@@ -55,8 +54,6 @@ describe('CreateAccountScreen', () => {
 
     it('remembers the sign-in', async () => {
       const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'succeeded' });
 
       await submitNewAccount(clients, {
         name: 'Ada',
@@ -64,15 +61,15 @@ describe('CreateAccountScreen', () => {
         password: 'a-long-test-password',
       });
 
-      expect(clients.rememberedSignIn.save).toHaveBeenCalled();
+      const saved = clients.rememberedSignIn.isSaved();
+      expect(saved).toBe(true);
     });
   });
 
   describe('when the request is still running', () => {
     it('shows that the account is being created', async () => {
-      const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      const answerRequest = holdAuthenticationAnswer(signUp, { kind: 'succeeded' });
+      const authentication = new HeldAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await submitNewAccount(clients, {
         name: 'Ada',
@@ -84,21 +81,17 @@ describe('CreateAccountScreen', () => {
         screen.getByRole('button', { name: 'Creating your account...', busy: true, disabled: true })
       ).toBeOnTheScreen();
 
-      await answerRequest();
+      await act(async () => authentication.releaseAnswers());
     });
   });
 
   describe('when the server refuses the account', () => {
     it('shows the server message and keeps the form fields', async () => {
-      const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'refused', reason: 'accountExists' });
+      const account = { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' };
+      const authentication = new AuthenticationFake([account]);
+      const clients = createAppClientsFake({ authentication });
 
-      await submitNewAccount(clients, {
-        name: 'Ada',
-        email: 'ada@example.com',
-        password: 'a-long-test-password',
-      });
+      await submitNewAccount(clients, account);
 
       const message = await screen.findByText('An account with this email already exists.');
       expect(message).toBeOnTheScreen();
@@ -110,25 +103,21 @@ describe('CreateAccountScreen', () => {
     });
 
     it('does not remember the sign-in', async () => {
-      const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'refused', reason: 'accountExists' });
+      const account = { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' };
+      const authentication = new AuthenticationFake([account]);
+      const clients = createAppClientsFake({ authentication });
 
-      await submitNewAccount(clients, {
-        name: 'Ada',
-        email: 'ada@example.com',
-        password: 'a-long-test-password',
-      });
+      await submitNewAccount(clients, account);
 
-      expect(clients.rememberedSignIn.save).not.toHaveBeenCalled();
+      const saved = clients.rememberedSignIn.isSaved();
+      expect(saved).toBe(false);
     });
   });
 
   describe('when the server does not answer', () => {
     it('explains that the account may exist', async () => {
-      const clients = createAppClientsFake();
-      const { signUp } = clients.authentication;
-      signUp.mockResolvedValue({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await submitNewAccount(clients, {
         name: 'Ada',

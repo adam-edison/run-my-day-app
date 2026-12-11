@@ -1,15 +1,20 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { TasksScreen } from '../../../src/task/components/TasksScreen.screen';
+import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.fake';
+import { RefusingTaskSaveApiFake } from '../../_fakes/task/refusing-task-save-api.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-save-api.fake';
+import { UnendingTaskListApiFake } from '../../_fakes/task/unending-task-list-api.fake';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { withWebPlatform } from '../../_fixtures/web-platform';
 
 describe('task screen', () => {
   it('shows that tasks are loading while waiting for the list', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new UnendingTaskListApiFake();
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockReturnValue(new Promise(() => {}));
 
     await render(<TasksScreen />, { wrapper });
 
@@ -19,7 +24,6 @@ describe('task screen', () => {
   it('shows an empty list when the user has no tasks', async () => {
     const clients = createAppClientsFake();
     const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockResolvedValue([]);
 
     await render(<TasksScreen />, { wrapper });
 
@@ -27,12 +31,12 @@ describe('task screen', () => {
   });
 
   it('shows task titles in the order the server returns them', async () => {
-    const clients = createAppClientsFake();
-    const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockResolvedValue([
+    const taskApi = new TaskApiFake([
       { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' },
       { id: 'b', createdAt: '2026-12-10T11:00:00.000Z', title: 'Call the dentist' },
     ]);
+    const clients = createAppClientsFake({ taskApi });
+    const wrapper = createAppClientsWrapper(clients);
 
     await render(<TasksScreen />, { wrapper });
 
@@ -43,9 +47,9 @@ describe('task screen', () => {
   });
 
   it('shows a message next to the title when it contains only spaces', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new TaskApiFake();
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockResolvedValue([]);
 
     await render(<TasksScreen />, { wrapper });
     const user = userEvent.setup();
@@ -62,13 +66,12 @@ describe('task screen', () => {
       'accessibilityHint',
       'Enter a title.'
     );
-    expect(clients.taskApi.createTask).not.toHaveBeenCalled();
+    expect(taskApi.createSignals).toEqual([]);
   });
 
   it('associates the validation message with the title on web', async () => {
     await withWebPlatform(async () => {
       const clients = createAppClientsFake();
-      clients.taskApi.listTasks.mockResolvedValue([]);
 
       await render(<TasksScreen />, { wrapper: createAppClientsWrapper(clients) });
       await screen.findByText('No tasks yet.');
@@ -88,10 +91,9 @@ describe('task screen', () => {
   });
 
   it('reloads the task list when the user retries after a loading error', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new FailingTaskListApiFake(new Error('Request failed'));
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockRejectedValueOnce(new Error('Request failed'));
-    clients.taskApi.listTasks.mockResolvedValueOnce([]);
 
     await render(<TasksScreen />, { wrapper });
 
@@ -103,11 +105,9 @@ describe('task screen', () => {
   });
 
   it('clears the title and shows the saved task after adding it', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new TaskApiFake();
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    const savedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
-    clients.taskApi.listTasks.mockResolvedValueOnce([]);
-    clients.taskApi.createTask.mockResolvedValue({ task: savedTask });
 
     await render(<TasksScreen />, { wrapper });
     await screen.findByText('No tasks yet.');
@@ -118,20 +118,19 @@ describe('task screen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    expect(clients.taskApi.createTask).toHaveBeenCalledWith(
-      { title: 'Pay rent' },
-      expect.anything()
-    );
-    expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
+    const savedTitle = await screen.findByText('Pay rent');
+    const storedTitles = taskApi.tasks.map(task => task.title);
+    expect(savedTitle).toBeOnTheScreen();
+    expect(storedTitles).toEqual(['Pay rent']);
+    expect(taskApi.createSignals).toContainEqual(expect.any(AbortSignal));
     expect(title).toHaveDisplayValue('');
-    expect(clients.taskApi.listTasks).toHaveBeenCalledTimes(1);
+    expect(taskApi.listSignals).toHaveLength(1);
   });
 
   it('lets the user edit immediately after a rejected save', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new RefusingTaskSaveApiFake('invalidTitle');
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    clients.taskApi.listTasks.mockResolvedValue([]);
-    clients.taskApi.createTask.mockResolvedValue({ rejection: 'invalidTitle' });
 
     await render(<TasksScreen />, { wrapper });
     await screen.findByText('No tasks yet.');
@@ -150,15 +149,13 @@ describe('task screen', () => {
     await user.type(title, ' on Friday');
 
     expect(title).toHaveDisplayValue('Pay rent on Friday');
-    expect(clients.taskApi.listTasks).toHaveBeenCalledTimes(1);
+    expect(taskApi.listSignals).toHaveLength(1);
   });
 
   it('refreshes the list without losing an unconfirmed title', async () => {
-    const clients = createAppClientsFake();
+    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
+    const clients = createAppClientsFake({ taskApi });
     const wrapper = createAppClientsWrapper(clients);
-    const savedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
-    clients.taskApi.listTasks.mockResolvedValueOnce([]).mockResolvedValueOnce([savedTask]);
-    clients.taskApi.createTask.mockRejectedValue(new Error('Request failed'));
 
     await render(<TasksScreen />, { wrapper });
     await screen.findByText('No tasks yet.');

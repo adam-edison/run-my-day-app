@@ -2,7 +2,6 @@ import { Slot } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
-import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
 import type { AppClients } from '../../../src/app.domain';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
 import { CreateAccountScreen } from '../../../src/authentication/components/CreateAccountScreen.screen';
@@ -31,9 +30,7 @@ export async function openAuthenticationForm(
 }
 
 export async function openProtectedApp(clients: AppClients, initialUrl = '/'): Promise<void> {
-  const { sessionState, rememberedSignIn } = clients;
-  const rememberedSession = new RememberedSessionStateClient(sessionState, rememberedSignIn);
-  const Wrapper = createAppClientsWrapper({ ...clients, sessionState: rememberedSession });
+  const Wrapper = createAppClientsWrapper(clients);
 
   await renderRouter(
     {

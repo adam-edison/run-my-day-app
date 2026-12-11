@@ -1,15 +1,17 @@
-import { screen } from '@testing-library/react-native';
+import { act, screen } from '@testing-library/react-native';
 
+import { HeldAuthenticationFake } from '../../_fakes/authentication/held-authentication.fake';
+import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
+import { SignInReloadFake } from '../../_fakes/authentication/sign-in-reload.fake';
+import { UnreachableAuthenticationFake } from '../../_fakes/authentication/unreachable-authentication.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { holdAuthenticationAnswer } from '../../_fixtures/authentication/authentication-answer';
 import { tapSignOut } from '../../_fixtures/authentication/sign-out-button';
 
 describe('SignOutButton', () => {
   describe('when the request is still running', () => {
     it('shows that sign-out is in progress', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      const answerRequest = holdAuthenticationAnswer(signOut, { kind: 'succeeded' });
+      const authentication = new HeldAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await tapSignOut(clients);
 
@@ -17,37 +19,35 @@ describe('SignOutButton', () => {
         screen.getByRole('button', { name: 'Signing out...', busy: true, disabled: true })
       ).toBeOnTheScreen();
 
-      await answerRequest();
+      await act(async () => authentication.releaseAnswers());
     });
   });
 
   describe('when the server ends the session', () => {
     it('removes the remembered sign-in', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      signOut.mockResolvedValue({ kind: 'succeeded' });
+      const rememberedSignIn = new RememberedSignInFake(true);
+      const clients = createAppClientsFake({ rememberedSignIn });
 
       await tapSignOut(clients);
 
-      expect(clients.rememberedSignIn.remove).toHaveBeenCalled();
+      const saved = rememberedSignIn.isSaved();
+      expect(saved).toBe(false);
     });
 
     it('requests a reload at the sign-in screen', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      signOut.mockResolvedValue({ kind: 'succeeded' });
+      const signInReload = new SignInReloadFake();
+      const clients = createAppClientsFake({ signInReload });
 
       await tapSignOut(clients);
 
-      expect(clients.signInReload.reloadSignIn).toHaveBeenCalled();
+      expect(signInReload.reloadCount).toBe(1);
     });
   });
 
   describe('when the server does not answer', () => {
     it('shows that the server is unreachable', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const clients = createAppClientsFake({ authentication });
 
       await tapSignOut(clients);
 
@@ -56,25 +56,26 @@ describe('SignOutButton', () => {
     });
 
     it('keeps the remembered sign-in', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const rememberedSignIn = new RememberedSignInFake(true);
+      const clients = createAppClientsFake({ authentication, rememberedSignIn });
 
       await tapSignOut(clients);
       await screen.findByText('The server cannot be reached.');
 
-      expect(clients.rememberedSignIn.remove).not.toHaveBeenCalled();
+      const saved = rememberedSignIn.isSaved();
+      expect(saved).toBe(true);
     });
 
     it('does not request a sign-in reload', async () => {
-      const clients = createAppClientsFake();
-      const { signOut } = clients.authentication;
-      signOut.mockResolvedValue({ kind: 'serverUnreachable' });
+      const authentication = new UnreachableAuthenticationFake();
+      const signInReload = new SignInReloadFake();
+      const clients = createAppClientsFake({ authentication, signInReload });
 
       await tapSignOut(clients);
       await screen.findByText('The server cannot be reached.');
 
-      expect(clients.signInReload.reloadSignIn).not.toHaveBeenCalled();
+      expect(signInReload.reloadCount).toBe(0);
     });
   });
 });

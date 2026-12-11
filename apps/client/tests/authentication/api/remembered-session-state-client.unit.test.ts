@@ -1,41 +1,41 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
-import { createSessionFake } from '../../_fixtures/authentication/session.fake';
+import type { SessionState } from '../../../src/authentication/authentication.domain';
+import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
+import { SessionFake } from '../../_fakes/authentication/session.fake';
 
 describe('remembered session state client', () => {
   it('persists confirmed changes before notifying subscribers', () => {
-    const session = createSessionFake('unconfirmed');
-    const rememberedSignIn = {
-      isSaved: vi.fn().mockReturnValue(false),
-      save: vi.fn(),
-      remove: vi.fn(),
-    };
+    const session = new SessionFake('unconfirmed');
+    const rememberedSignIn = new RememberedSignInFake();
     const client = new RememberedSessionStateClient(session, rememberedSignIn);
-    const onChange = vi.fn(() => {
-      if (client.getSnapshot() === 'signed-in') {
-        expect(rememberedSignIn.save).toHaveBeenCalledTimes(1);
-      }
-      if (client.getSnapshot() === 'signed-out') {
-        expect(rememberedSignIn.remove).toHaveBeenCalledTimes(1);
-      }
+    const observed: { state: SessionState; saved: boolean }[] = [];
+    const unsubscribe = client.subscribe(() => {
+      const state = client.getSnapshot();
+      const saved = rememberedSignIn.isSaved();
+      observed.push({ state, saved });
     });
-    const unsubscribe = client.subscribe(onChange);
     onTestFinished(unsubscribe);
 
-    expect(rememberedSignIn.save).not.toHaveBeenCalled();
-    expect(rememberedSignIn.remove).not.toHaveBeenCalled();
+    expect(rememberedSignIn.saveCount).toBe(0);
+    expect(rememberedSignIn.removeCount).toBe(0);
 
     session.publish('signed-in');
     session.publish('signed-in');
     session.publish('unconfirmed');
 
-    expect(rememberedSignIn.save).toHaveBeenCalledTimes(1);
-    expect(rememberedSignIn.remove).not.toHaveBeenCalled();
+    expect(rememberedSignIn.saveCount).toBe(1);
+    expect(rememberedSignIn.removeCount).toBe(0);
 
     session.publish('signed-out');
 
-    expect(rememberedSignIn.remove).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledTimes(4);
+    expect(rememberedSignIn.removeCount).toBe(1);
+    expect(observed).toEqual([
+      { state: 'signed-in', saved: true },
+      { state: 'signed-in', saved: true },
+      { state: 'unconfirmed', saved: true },
+      { state: 'signed-out', saved: false },
+    ]);
   });
 });

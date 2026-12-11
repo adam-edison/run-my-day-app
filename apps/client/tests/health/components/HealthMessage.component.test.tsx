@@ -2,13 +2,15 @@ import { render, screen } from '@testing-library/react-native';
 
 import { AppClientsContext } from '../../../src/app.context';
 import { HealthMessage } from '../../../src/health/components/HealthMessage.component';
+import { HealthApiFake } from '../../_fakes/health/health-api.fake';
+import { UnendingHealthApiFake } from '../../_fakes/health/unending-health-api.fake';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 
 describe('HealthMessage', () => {
   it('shows that it is getting the server version while waiting', async () => {
-    const clients = createAppClientsFake();
-    clients.healthApi.checkHealth.mockReturnValue(new Promise(() => {}));
+    const healthApi = new UnendingHealthApiFake();
+    const clients = createAppClientsFake({ healthApi });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
 
@@ -16,8 +18,8 @@ describe('HealthMessage', () => {
   });
 
   it('shows the version of the server', async () => {
-    const clients = createAppClientsFake();
-    clients.healthApi.checkHealth.mockResolvedValue({ kind: 'running', version: '1.2.3' });
+    const healthApi = new HealthApiFake({ kind: 'running', version: '1.2.3' });
+    const clients = createAppClientsFake({ healthApi });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
 
@@ -25,8 +27,8 @@ describe('HealthMessage', () => {
   });
 
   it('shows that the server is unreachable after a network error', async () => {
-    const clients = createAppClientsFake();
-    clients.healthApi.checkHealth.mockResolvedValue({ kind: 'unreachable' });
+    const healthApi = new HealthApiFake({ kind: 'unreachable' });
+    const clients = createAppClientsFake({ healthApi });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
 
@@ -34,10 +36,10 @@ describe('HealthMessage', () => {
   });
 
   it('shows that it is checking again when the health adapter changes', async () => {
-    const first = createAppClientsFake();
-    first.healthApi.checkHealth.mockResolvedValue({ kind: 'running', version: '1.2.3' });
-    const second = createAppClientsFake();
-    second.healthApi.checkHealth.mockReturnValue(new Promise(() => {}));
+    const runningHealthApi = new HealthApiFake({ kind: 'running', version: '1.2.3' });
+    const unendingHealthApi = new UnendingHealthApiFake();
+    const first = createAppClientsFake({ healthApi: runningHealthApi });
+    const second = createAppClientsFake({ healthApi: unendingHealthApi });
 
     const view = await render(
       <AppClientsContext value={first}>
