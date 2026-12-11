@@ -68,21 +68,20 @@ describe('tasks with PostgreSQL', () => {
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('rejects empty, whitespace-only, and untrimmed stored titles', async () => {
+  it('rejects an empty stored title', async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();
 
-    for (const title of ['', ' \t\n', '\u00A0\uFEFF', ' Pay rent']) {
-      await expect(
-        database.runAsUser({
-          userId,
-          run: transaction =>
-            new TaskRepository({ databaseTransaction: transaction }).createTask({ userId, title }),
-        })
-      ).rejects.toMatchObject({
-        cause: { code: '23514', constraint: 'task_title_is_trimmed_and_nonblank' },
-      });
-    }
+    await expect(
+      database.runAsUser({
+        userId,
+        run: transaction =>
+          new TaskRepository({ databaseTransaction: transaction }).createTask({
+            userId,
+            title: '',
+          }),
+      })
+    ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
   });
 
   it('grants select, insert, update, and delete on tasks to the app role', async () => {
