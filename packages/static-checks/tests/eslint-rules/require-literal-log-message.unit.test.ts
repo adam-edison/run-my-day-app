@@ -34,6 +34,10 @@ ruleTester.run('require-literal-log-message', requireLiteralLogMessage, {
       name: 'accepts an error with a string literal message of the server logger client',
       code: "this.loggerClient.error(error, 'Request failed');",
     },
+    {
+      name: 'accepts a long message split into string literals joined with plus',
+      code: "loggerClient.error(error, 'The server could not start. ' + 'Check the settings.');",
+    },
   ],
   invalid: [
     {
