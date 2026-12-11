@@ -4,6 +4,7 @@ import noComments from './no-comments';
 import noEmptyReturns from './no-empty-returns';
 import noHelpersInTestFiles from './no-helpers-in-test-files';
 import noNestedCalls from './no-nested-calls';
+import noSwitch from './no-switch';
 import privateFunctionsBelowExports from './private-functions-below-exports';
 import requireAssertFunctionName from './require-assert-function-name';
 import requireBooleanFunctionName from './require-boolean-function-name';
@@ -21,6 +22,7 @@ export const localPlugin = {
     'no-empty-returns': noEmptyReturns,
     'no-helpers-in-test-files': noHelpersInTestFiles,
     'no-nested-calls': noNestedCalls,
+    'no-switch': noSwitch,
     'private-functions-below-exports': privateFunctionsBelowExports,
     'require-assert-function-name': requireAssertFunctionName,
     'require-boolean-function-name': requireBooleanFunctionName,

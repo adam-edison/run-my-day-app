@@ -2,6 +2,7 @@ import {
   createAuthenticationStore,
   type AuthenticationInterface,
 } from '@run-my-day/core/authentication';
+import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -11,7 +12,6 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
-import type { HealthApiInterface } from '../../src/health/health.domain';
 import { createSessionFake } from './authentication/session.fake';
 
 export function createAppClientsFake() {

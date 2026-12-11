@@ -1,9 +1,20 @@
 import { ORPCError } from '@orpc/client';
 import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
-import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
+import type {
+  CreateTaskResult,
+  TaskApiInterface,
+  TaskRejection,
+} from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import type { TaskApiClientInput } from '../task.domain';
+
+const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
+  BAD_REQUEST: 'invalidTitle',
+  UNPROCESSABLE_CONTENT: 'invalidTitle',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+};
 
 export class TaskApiClient implements TaskApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
@@ -30,16 +41,12 @@ export class TaskApiClient implements TaskApiInterface {
       throw error;
     }
 
-    switch (error.code) {
-      case 'BAD_REQUEST':
-      case 'UNPROCESSABLE_CONTENT':
-        return { rejection: 'invalidTitle' };
-      case 'UNAUTHORIZED':
-        return { rejection: 'unauthorized' };
-      case 'FORBIDDEN':
-        return { rejection: 'forbidden' };
-      default:
-        throw error;
+    const rejection = REJECTION_BY_CODE[error.code];
+
+    if (rejection === undefined) {
+      throw error;
     }
+
+    return { rejection };
   }
 }

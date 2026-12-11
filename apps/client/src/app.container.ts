@@ -8,6 +8,7 @@ import { AuthenticationEffectsClient } from './authentication/api/authentication
 import { BetterAuthClient } from './authentication/api/better-auth.client';
 import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
+import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { TaskApiClient } from './task/api/task-api.client';
@@ -19,6 +20,8 @@ export function createAppClients(): AppClients {
 
   const authentication = new AuthenticationClient({ betterAuth });
   const rememberedSignIn = new RememberedSignInClient();
+  const session = new SessionStateClient({ betterAuth });
+  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
   const signInReload = new SignInReloadClient();
   const effects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
 
@@ -28,7 +31,7 @@ export function createAppClients(): AppClients {
     taskApi: new TaskApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     authenticationStore,
-    sessionState: new SessionStateClient({ betterAuth }),
+    sessionState,
     rememberedSignIn,
   };
 }

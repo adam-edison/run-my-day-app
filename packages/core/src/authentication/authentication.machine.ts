@@ -130,14 +130,15 @@ function sendRequest(
   request: AuthenticationRequest,
   signal: AbortSignal
 ) {
-  switch (request.kind) {
-    case 'signIn':
-      return authentication.signIn(request.credentials, signal);
-    case 'signUp':
-      return authentication.signUp(request.account, signal);
-    case 'signOut':
-      return authentication.signOut(signal);
+  if (request.kind === 'signIn') {
+    return authentication.signIn(request.credentials, signal);
   }
+
+  if (request.kind === 'signUp') {
+    return authentication.signUp(request.account, signal);
+  }
+
+  return authentication.signOut(signal);
 }
 
 function toRequiredFields(

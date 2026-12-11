@@ -8,6 +8,7 @@
   "exports": {
     "./authentication": "./src/authentication/authentication.ts",
     "./contract": "./src/contract/contract.ts",
+    "./health": "./src/health/health.ts",
     "./task": "./src/task/task.domain.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"
   },

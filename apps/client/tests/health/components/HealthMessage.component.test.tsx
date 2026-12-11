@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { ServerRequestError } from '../../../src/server-connection/server-connection.error';
 import { AppClientsContext } from '../../../src/app.context';
 import { HealthMessage } from '../../../src/health/components/HealthMessage.component';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
@@ -18,7 +17,7 @@ describe('HealthMessage', () => {
 
   it('shows the version of the server', async () => {
     const clients = createAppClientsFake();
-    clients.healthApi.checkHealth.mockResolvedValue({ status: 'ok', version: '1.2.3' });
+    clients.healthApi.checkHealth.mockResolvedValue({ kind: 'running', version: '1.2.3' });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
 
@@ -27,9 +26,7 @@ describe('HealthMessage', () => {
 
   it('shows that the server is unreachable after a network error', async () => {
     const clients = createAppClientsFake();
-    clients.healthApi.checkHealth.mockRejectedValue(
-      new ServerRequestError(new TypeError('Failed to fetch'))
-    );
+    clients.healthApi.checkHealth.mockResolvedValue({ kind: 'unreachable' });
 
     await render(<HealthMessage />, { wrapper: createAppClientsWrapper(clients) });
 
@@ -38,7 +35,7 @@ describe('HealthMessage', () => {
 
   it('shows that it is checking again when the health adapter changes', async () => {
     const first = createAppClientsFake();
-    first.healthApi.checkHealth.mockResolvedValue({ status: 'ok', version: '1.2.3' });
+    first.healthApi.checkHealth.mockResolvedValue({ kind: 'running', version: '1.2.3' });
     const second = createAppClientsFake();
     second.healthApi.checkHealth.mockReturnValue(new Promise(() => {}));
 

@@ -13,6 +13,7 @@ import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
 import { memberOrderingConfigs } from './member-ordering';
 import { nestedCallConfigs } from './nested-call-restrictions';
+import { switchConfigs } from './switch-restrictions';
 import { playwrightConfigs } from './playwright-configs';
 import { settingsRestrictionConfigs } from './settings-restrictions';
 
@@ -70,6 +71,7 @@ export default defineConfig(
   ...layerFileConfigs,
   ...colorValueConfigs,
   ...nestedCallConfigs,
+  ...switchConfigs,
   ...memberOrderingConfigs,
   ...playwrightConfigs,
   {

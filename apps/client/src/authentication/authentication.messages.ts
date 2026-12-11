@@ -17,6 +17,12 @@ const LOST_ANSWER_MESSAGE =
   'Your account may already exist. Try again. ' +
   'If the email is already used, sign in instead.';
 
+const UNREACHABLE_MESSAGES: Record<AuthenticationRequestKind, string> = {
+  signIn: `${SERVER_UNREACHABLE_MESSAGE}.`,
+  signUp: LOST_ANSWER_MESSAGE,
+  signOut: `${SERVER_UNREACHABLE_MESSAGE}.`,
+};
+
 export function toErrorMessage(
   failure: AuthenticationFailure | null,
   request: AuthenticationRequestKind
@@ -25,14 +31,14 @@ export function toErrorMessage(
     return null;
   }
 
-  switch (failure.kind) {
-    case 'refused':
-      return REFUSAL_MESSAGES[failure.reason];
-    case 'serverUnreachable':
-      return request === 'signUp' ? LOST_ANSWER_MESSAGE : `${SERVER_UNREACHABLE_MESSAGE}.`;
-    case 'emptyFields': {
-      const labels = failure.labels.join(', ');
-      return `Fill in: ${labels}`;
-    }
+  if (failure.kind === 'refused') {
+    return REFUSAL_MESSAGES[failure.reason];
   }
+
+  if (failure.kind === 'emptyFields') {
+    const labels = failure.labels.join(', ');
+    return `Fill in: ${labels}`;
+  }
+
+  return UNREACHABLE_MESSAGES[request];
 }

@@ -1,33 +1,30 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { SessionStateInterface } from '../authentication.domain';
+import type { SessionState, SessionStateInterface } from '../authentication.domain';
 
 export function useSignedInState(session: SessionStateInterface) {
   const { rememberedSignIn } = useAppClients();
-
-  function bindSessionState() {
-    return {
-      subscribe: session.subscribe.bind(session),
-      getSnapshot: session.getSnapshot.bind(session),
-    };
-  }
-
-  const { subscribe, getSnapshot } = useMemo(bindSessionState, [session]);
+  const { subscribe, getSnapshot } = useMemo(() => bindSessionState(session), [session]);
   const sessionState = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  function rememberSession(): void {
-    if (sessionState === 'signed-in') {
-      rememberedSignIn.save();
-    }
-    if (sessionState === 'signed-out') {
-      rememberedSignIn.remove();
-    }
+  const isSignInRemembered = sessionState === 'unconfirmed' && rememberedSignIn.isSaved();
+  const isSignedIn = isSessionSignedIn(sessionState, isSignInRemembered);
+
+  return { isSignedIn };
+}
+
+function bindSessionState(session: SessionStateInterface): SessionStateInterface {
+  return {
+    subscribe: session.subscribe.bind(session),
+    getSnapshot: session.getSnapshot.bind(session),
+  };
+}
+
+function isSessionSignedIn(state: SessionState, isSignInRemembered: boolean): boolean {
+  if (state === 'unconfirmed') {
+    return isSignInRemembered;
   }
 
-  useEffect(rememberSession, [rememberedSignIn, sessionState]);
-
-  const isSignedIn =
-    sessionState === 'unconfirmed' ? rememberedSignIn.isSaved() : sessionState === 'signed-in';
-  return { isSignedIn };
+  return state === 'signed-in';
 }

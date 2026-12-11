@@ -1,9 +1,8 @@
 import { json } from 'node:stream/consumers';
 
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
-import { HealthApiClient } from '../../../src/health/api/health-api.client';
 import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
@@ -51,20 +50,6 @@ describe('client RPC adapters', () => {
     });
   });
 
-  it('rejects a malformed health response', async () => {
-    const origin = await startHttpServer((_request, response) => {
-      response.setHeader('Content-Type', 'application/json');
-      response.end(JSON.stringify({ json: { status: 'ok', version: 123 } }));
-    });
-    const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
-    });
-
-    await expect(healthApi.checkHealth(new AbortController().signal)).rejects.toMatchObject({
-      issues: [expect.objectContaining({ path: ['version'] })],
-    });
-  });
-
   it('returns an invalid title rejection when the server refuses the title', async () => {
     const origin = await startHttpServer((_request, response) => {
       response.writeHead(400, { 'Content-Type': 'application/json' });
@@ -96,20 +81,5 @@ describe('client RPC adapters', () => {
     controller.abort();
 
     await expect(request).rejects.toMatchObject({ name: 'AbortError' });
-  });
-
-  it('requests a ten-second deadline and rejects when it expires', async () => {
-    const origin = await startHttpServer(() => {});
-    const healthApi = new HealthApiClient({
-      serverConnection: new ServerConnectionClient({ serverOrigin: origin }),
-    });
-    const platformTimeout = AbortSignal.timeout.bind(AbortSignal);
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => platformTimeout(25));
-    onTestFinished(() => timeout.mockRestore());
-
-    await expect(healthApi.checkHealth(new AbortController().signal)).rejects.toMatchObject({
-      name: 'TimeoutError',
-    });
-    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
   });
 });

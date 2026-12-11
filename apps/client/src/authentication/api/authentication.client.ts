@@ -14,6 +14,11 @@ import type {
   BetterAuthRequestResult,
 } from '../authentication.domain';
 
+const REFUSAL_BY_CODE = new Map<string, RefusalReason>([
+  ['INVALID_EMAIL_OR_PASSWORD' satisfies BetterAuthErrorCode, 'wrongCredentials'],
+  ['USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' satisfies BetterAuthErrorCode, 'accountExists'],
+]);
+
 export class AuthenticationClient implements AuthenticationInterface {
   private readonly betterAuth: BetterAuthInterface;
 
@@ -69,13 +74,10 @@ export class AuthenticationClient implements AuthenticationInterface {
   }
 
   private toRefusalReason(code: string | undefined): RefusalReason {
-    switch (code) {
-      case 'INVALID_EMAIL_OR_PASSWORD' satisfies BetterAuthErrorCode:
-        return 'wrongCredentials';
-      case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' satisfies BetterAuthErrorCode:
-        return 'accountExists';
-      default:
-        return 'other';
+    if (code === undefined) {
+      return 'other';
     }
+
+    return REFUSAL_BY_CODE.get(code) ?? 'other';
   }
 }
