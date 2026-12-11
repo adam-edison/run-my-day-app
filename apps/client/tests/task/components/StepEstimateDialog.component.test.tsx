@@ -18,6 +18,7 @@ describe('step length dialog', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -45,7 +46,12 @@ describe('step length dialog', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(taskApi.savedRequests[0]?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 90 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 90,
+        loopCount: 1,
+      },
     ]);
   });
 
@@ -61,6 +67,7 @@ describe('step length dialog', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

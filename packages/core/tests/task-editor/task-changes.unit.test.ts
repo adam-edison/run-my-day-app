@@ -16,13 +16,21 @@ describe('unsaved task changes', () => {
           id,
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: id, id, title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+      {
+        key: id,
+        id,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     expect(
@@ -43,13 +51,21 @@ describe('unsaved task changes', () => {
           id,
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: id, id, title: 'Dishes', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: id,
+        id,
+        title: 'Dishes',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     expect(
@@ -70,13 +86,21 @@ describe('unsaved task changes', () => {
           id,
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: id, id, title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+      {
+        key: id,
+        id,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     expect(
@@ -97,13 +121,21 @@ describe('unsaved task changes', () => {
           id,
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: id, id, title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+      {
+        key: id,
+        id,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     expect(
@@ -124,13 +156,21 @@ describe('unsaved task changes', () => {
           id,
           title: 'Fix sink',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: id, id, title: 'Fix sink', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: id,
+        id,
+        title: 'Fix sink',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     expect(

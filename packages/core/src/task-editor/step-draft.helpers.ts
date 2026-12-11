@@ -1,4 +1,9 @@
-import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
+import {
+  defaultStepEstimateSeconds,
+  defaultStepLoopCount,
+  type Step,
+  type StepRequest,
+} from '../task/task.domain';
 import type { StepDeletion, StepDraft, StepPasteInput } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
@@ -14,6 +19,7 @@ export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
     key,
     title,
     estimateSeconds: defaultStepEstimateSeconds,
+    loopCount: defaultStepLoopCount,
     status: 'ready' as const,
   };
   return [...steps, step];
@@ -30,6 +36,14 @@ export function changeStepEstimateDraft(
   estimateSeconds: number
 ): StepDraft[] {
   return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
+}
+
+export function changeStepLoopCountDraft(
+  steps: StepDraft[],
+  key: string,
+  loopCount: number
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, loopCount } : step));
 }
 
 export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
@@ -82,7 +96,9 @@ export function applyStepStatuses(drafts: StepDraft[], steps: Step[]): StepDraft
 }
 
 export function toStepRequests(steps: StepDraft[]): StepRequest[] {
-  return steps.map(({ id, title, estimateSeconds }) =>
-    id === undefined ? { title, estimateSeconds } : { id, title, estimateSeconds }
+  return steps.map(({ id, title, estimateSeconds, loopCount }) =>
+    id === undefined
+      ? { title, estimateSeconds, loopCount }
+      : { id, title, estimateSeconds, loopCount }
   );
 }

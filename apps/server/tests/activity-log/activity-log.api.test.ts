@@ -31,7 +31,10 @@ describe('activity log API', () => {
         eventType: 'added',
         changes: {
           title: { old: null, new: 'Pay rent' },
-          steps: { old: null, new: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }] },
+          steps: {
+            old: null,
+            new: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
+          },
         },
       },
       {
@@ -50,7 +53,10 @@ describe('activity log API', () => {
         eventType: 'deleted',
         changes: {
           title: { old: 'Pay December rent', new: null },
-          steps: { old: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }], new: null },
+          steps: {
+            old: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
+            new: null,
+          },
         },
       },
     ]);

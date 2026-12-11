@@ -11,6 +11,7 @@ import { spacing } from '../../theme/theme.domain';
 import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
+import { StepLoopCountDialog } from './StepLoopCountDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 
@@ -22,12 +23,14 @@ export function StepList({
   onRenameStep,
   onSave,
   onChangeStepEstimate,
+  onChangeStepLoopCount,
   onMoveStep,
   onDeleteStep,
   onPasteSteps,
   onMarkStepDone,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const [loopStepKey, setLoopStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const doneStep = steps.find(step => step.key === doneStepKey);
   const { selectedKeys, selectedSteps, copiedSteps, toggleSelected, copySelected } =
@@ -59,6 +62,7 @@ export function StepList({
               onRenameStep={onRenameStep}
               onSave={onSave}
               onOpenEstimate={setEstimateStepKey}
+              onOpenLoopCount={setLoopStepKey}
               onOpenTimeSpent={setDoneStepKey}
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}
@@ -92,6 +96,15 @@ export function StepList({
             setEstimateStepKey(null);
           }}
           onClose={() => setEstimateStepKey(null)}
+        />
+      )}
+      {loopStepKey !== null && (
+        <StepLoopCountDialog
+          onChoose={loopCount => {
+            onChangeStepLoopCount(loopStepKey, loopCount);
+            setLoopStepKey(null);
+          }}
+          onClose={() => setLoopStepKey(null)}
         />
       )}
       {doneStep !== undefined && (

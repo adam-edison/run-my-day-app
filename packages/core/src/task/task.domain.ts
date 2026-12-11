@@ -12,6 +12,8 @@ const storedTitleSchema = canonicalTitleSchema.refine(
 
 const estimateSecondsSchema = z.int().positive();
 
+const loopCountSchema = z.int().min(1);
+
 const timeSpentSecondsSchema = z.int().positive().nullable();
 
 export const taskStatusSchema = z.enum([
@@ -36,6 +38,8 @@ export const stepStatusSchema = z.enum([
 
 export const defaultStepEstimateSeconds = 300;
 
+export const defaultStepLoopCount = 1;
+
 export const taskTitleSchema = z.string().trim().pipe(canonicalTitleSchema);
 
 export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });
@@ -46,6 +50,7 @@ export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
   estimateSeconds: estimateSecondsSchema,
+  loopCount: loopCountSchema.optional(),
 });
 
 export const taskChangesSchema = z.strictObject({
@@ -66,6 +71,7 @@ export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
   estimateSeconds: estimateSecondsSchema,
+  loopCount: loopCountSchema,
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });
@@ -105,6 +111,7 @@ export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 
 export type Step = z.infer<typeof stepSchema>;
 
-export type StepUpdate = StepRequest & Pick<Step, 'status' | 'timeSpentSeconds'>;
+export type StepUpdate = Omit<StepRequest, 'loopCount'> &
+  Pick<Step, 'loopCount' | 'status' | 'timeSpentSeconds'>;
 
 export type Task = z.infer<typeof taskSchema>;

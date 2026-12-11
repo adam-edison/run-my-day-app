@@ -105,5 +105,10 @@ function toStepStatusChangedEvents(
 }
 
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+  return steps.map(({ id, title, estimateSeconds, loopCount }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+  }));
 }

@@ -7,6 +7,7 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  defaultStepLoopCount,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -48,6 +49,7 @@ export class TaskService implements TaskServiceInterface {
       {
         title,
         estimateSeconds: defaultStepEstimateSeconds,
+        loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

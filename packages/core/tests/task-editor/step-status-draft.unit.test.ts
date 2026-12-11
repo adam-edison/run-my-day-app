@@ -5,7 +5,13 @@ import { applyStepStatuses, pasteStepDrafts } from '../../src/task-editor/step-d
 describe('step statuses in the task editor', () => {
   it('pastes a copied done step as a new Ready step', () => {
     const steps = [
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+      {
+        key: 'floor',
+        title: 'Floor',
+        estimateSeconds: 900,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const copied = [
       {
@@ -13,6 +19,7 @@ describe('step statuses in the task editor', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
         status: 'done' as const,
       },
     ];
@@ -24,8 +31,8 @@ describe('step statuses in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' },
-      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
+      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ]);
   });
 
@@ -36,15 +43,23 @@ describe('step statuses in the task editor', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy 10 stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'ready' as const,
       },
-      { key: 'new-1', title: 'Post the letter', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: 'new-1',
+        title: 'Post the letter',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const savedSteps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done' as const,
         timeSpentSeconds: 2100,
       },
@@ -56,9 +71,16 @@ describe('step statuses in the task editor', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy 10 stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done',
       },
-      { key: 'new-1', title: 'Post the letter', estimateSeconds: 300, status: 'ready' },
+      {
+        key: 'new-1',
+        title: 'Post the letter',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready',
+      },
     ]);
   });
 });

@@ -6,6 +6,7 @@ const taskStepValueSchema = z.strictObject({
   id: z.uuid(),
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
+  loopCount: z.int().min(1),
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);

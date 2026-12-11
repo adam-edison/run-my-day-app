@@ -29,6 +29,7 @@ export function TaskEditorForm({
   onAddStep,
   onRenameStep,
   onChangeStepEstimate,
+  onChangeStepLoopCount,
   onMoveStep,
   onDeleteStep,
   onPasteSteps,
@@ -56,6 +57,7 @@ export function TaskEditorForm({
         onRenameStep={onRenameStep}
         onSave={onSave}
         onChangeStepEstimate={onChangeStepEstimate}
+        onChangeStepLoopCount={onChangeStepLoopCount}
         onMoveStep={onMoveStep}
         onDeleteStep={onDeleteStep}
         onPasteSteps={onPasteSteps}

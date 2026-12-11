@@ -14,6 +14,7 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -26,6 +27,7 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done',
         timeSpentSeconds: 2100,
       },
@@ -39,6 +41,7 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -49,6 +52,7 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done',
         timeSpentSeconds: null,
       },
@@ -92,6 +96,7 @@ describe('step progress on save', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done' as const,
         timeSpentSeconds: 2100,
       },
@@ -106,10 +111,49 @@ describe('step progress on save', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy 10 stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
         status: 'done',
         timeSpentSeconds: 2100,
       },
-      { title: 'Post the letter', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+      {
+        title: 'Post the letter',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
     ]);
+  });
+
+  it('saves a requested loop count and keeps the saved loop count when a request has none', () => {
+    const savedSteps = [
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: '10 push-ups',
+        estimateSeconds: 120,
+        loopCount: 3,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+      {
+        id: '0b9e8d7c-6a5b-4c3d-9e2f-1a0b9c8d7e6f',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 1,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const stepRequests = [
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: '10 push-ups', estimateSeconds: 120 },
+      {
+        id: '0b9e8d7c-6a5b-4c3d-9e2f-1a0b9c8d7e6f',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+      },
+    ];
+
+    expect(keepStepProgress(savedSteps, stepRequests).map(step => step.loopCount)).toEqual([3, 3]);
   });
 });

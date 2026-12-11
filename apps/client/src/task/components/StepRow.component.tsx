@@ -1,4 +1,3 @@
-import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
@@ -11,7 +10,6 @@ import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import {
@@ -24,6 +22,8 @@ import {
 } from '../../theme/theme.domain';
 import type { StepRowProps } from '../task.domain';
 import { StepDoneCheckbox } from './StepDoneCheckbox.component';
+import { StepLengthButton } from './StepLengthButton.component';
+import { StepLoopButton } from './StepLoopButton.component';
 
 const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING = 6;
@@ -37,6 +37,7 @@ export function StepRow({
   onRenameStep,
   onSave,
   onOpenEstimate,
+  onOpenLoopCount,
   onOpenTimeSpent,
   onMoveStep,
   onDeleteStep,
@@ -48,7 +49,6 @@ export function StepRow({
   const colors = useThemeColors();
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
-  const estimate = formatEstimate(step.estimateSeconds);
   const saveOnShortcut = useSaveShortcut(onSave);
   const SelectIcon = isSelected ? SquareCheck : Square;
   const isDone = step.status === 'done';
@@ -93,17 +93,13 @@ export function StepRow({
             onKeyPress={saveOnShortcut}
           />
         </View>
-        <Pressable
-          role="button"
-          aria-label={`Change the length of ${name}, ${estimate}`}
-          disabled={!canEdit}
-          style={styles.estimateButton}
+        <StepLengthButton
+          name={name}
+          estimateSeconds={step.estimateSeconds}
+          canEdit={canEdit}
+          height={FIRST_LINE_HEIGHT}
           onPress={() => onOpenEstimate(step.key)}
-        >
-          <ThemedText variant="muted" style={styles.estimate}>
-            {estimate}
-          </ThemedText>
-        </Pressable>
+        />
       </View>
       <View style={styles.actions}>
         <Pressable
@@ -121,6 +117,12 @@ export function StepRow({
             aria-hidden
           />
         </Pressable>
+        <StepLoopButton
+          name={name}
+          loopCount={step.loopCount}
+          canEdit={canEdit}
+          onPress={() => onOpenLoopCount(step.key)}
+        />
         <View style={styles.spacer} />
         {onPasteAfter !== null && (
           <IconButton
@@ -193,13 +195,4 @@ const useStyles = themedStyles(colors => ({
   },
   titleSizer: { opacity: 0 },
   doneTitle: { color: colors.mutedForeground, textDecorationLine: 'line-through' },
-  estimateButton: {
-    justifyContent: 'center',
-    height: FIRST_LINE_HEIGHT,
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.pill,
-  },
-  estimate: { fontSize: fontSize.caption },
 }));

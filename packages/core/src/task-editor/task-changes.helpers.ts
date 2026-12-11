@@ -15,10 +15,11 @@ export function toTaskChanges({ title, status, priority, steps }: TaskDraft) {
 }
 
 export function hasTaskChanges(task: Task, { title, status, priority, steps }: TaskDraft): boolean {
-  const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
+  const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds, loopCount }) => ({
     id,
     title: stepTitle,
     estimateSeconds,
+    loopCount,
   }));
   const draftSteps = toStepRequests(steps);
   const saved = JSON.stringify({

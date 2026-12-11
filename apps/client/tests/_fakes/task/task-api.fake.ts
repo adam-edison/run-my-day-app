@@ -49,6 +49,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
         id: randomUUID(),
         title,
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

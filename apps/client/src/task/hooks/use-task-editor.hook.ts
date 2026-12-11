@@ -3,6 +3,7 @@ import {
   addStepDraft,
   applyStepStatuses,
   changeStepEstimateDraft,
+  changeStepLoopCountDraft,
   createTaskEditorMachine,
   deleteStepDraft,
   hasTaskChanges,
@@ -133,6 +134,15 @@ export function useTaskEditor(id: string, onDone: () => void) {
 
       if (current.value === 'ready') {
         const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
+        setSteps(changed);
+        send({ type: 'stepsChanged' });
+      }
+    },
+    changeStepLoopCount(key: string, loopCount: number): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        const changed = changeStepLoopCountDraft(steps, key, loopCount);
         setSteps(changed);
         send({ type: 'stepsChanged' });
       }

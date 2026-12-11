@@ -62,6 +62,41 @@ describe('steps with PostgreSQL', () => {
     });
   });
 
+  it('saves a step looped 3 times and refuses a loop count of 0', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.84' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const create = await client.post('/api/tasks').send({ title: 'Workout' });
+    const path = '/api/tasks/' + create.body.id;
+    const stepId = create.body.steps[0].id;
+    const looped = await client.patch(path).send({
+      title: 'Workout',
+      steps: [{ id: stepId, title: '10 push-ups', estimateSeconds: 120, loopCount: 3 }],
+    });
+    const refused = await client.patch(path).send({
+      title: 'Workout',
+      steps: [{ id: stepId, title: '10 push-ups', estimateSeconds: 120, loopCount: 0 }],
+    });
+    const get = await client.get(path);
+
+    expect([create.status, looped.status, refused.status, get.status]).toEqual([
+      200, 200, 400, 200,
+    ]);
+    expect(create.body.steps[0].loopCount).toBe(1);
+    expect(get.body.steps).toEqual([
+      {
+        id: stepId,
+        title: '10 push-ups',
+        estimateSeconds: 120,
+        loopCount: 3,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
+    ]);
+  });
+
   it('saves a new task with one step and reads back reordered steps', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.66' } });
@@ -87,6 +122,7 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Clean kitchen',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -96,6 +132,7 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -103,6 +140,7 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Floor',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },

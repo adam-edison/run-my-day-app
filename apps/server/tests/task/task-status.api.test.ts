@@ -61,6 +61,7 @@ describe('task status API', () => {
           id: steps[0].id,
           title: 'Buy stamps',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'done',
           timeSpentSeconds: 2100,
         },

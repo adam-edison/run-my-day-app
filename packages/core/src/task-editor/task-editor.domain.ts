@@ -14,6 +14,7 @@ export interface StepDraft {
   id?: string;
   title: string;
   estimateSeconds: number;
+  loopCount: number;
   status: StepStatus;
 }
 

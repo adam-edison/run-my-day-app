@@ -18,6 +18,7 @@ describe('copying and pasting steps', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -25,6 +26,7 @@ describe('copying and pasting steps', () => {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
           title: 'Counters',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -32,6 +34,7 @@ describe('copying and pasting steps', () => {
           id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
           title: 'Floor',
           estimateSeconds: 900,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -66,11 +69,26 @@ describe('copying and pasting steps', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(taskApi.savedRequests[0]?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Counters', estimateSeconds: 300 },
-      { title: 'Dishes', estimateSeconds: 600 },
-      { title: 'Floor', estimateSeconds: 900 },
-      { id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071', title: 'Floor', estimateSeconds: 900 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+      },
+      {
+        id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+        title: 'Counters',
+        estimateSeconds: 300,
+        loopCount: 1,
+      },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Floor', estimateSeconds: 900, loopCount: 1 },
+      {
+        id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
+        title: 'Floor',
+        estimateSeconds: 900,
+        loopCount: 1,
+      },
     ]);
   });
 });

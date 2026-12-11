@@ -49,6 +49,7 @@ interface StepActions {
   onAddStep: () => void;
   onRenameStep: (key: string, title: string) => void;
   onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
+  onChangeStepLoopCount: (key: string, loopCount: number) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onDeleteStep: (key: string) => void;
   onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
@@ -64,10 +65,11 @@ export interface StepListProps extends StepActions {
 
 export interface StepRowProps extends Omit<
   StepActions,
-  'onAddStep' | 'onChangeStepEstimate' | 'onPasteSteps' | 'onMarkStepDone'
+  'onAddStep' | 'onChangeStepEstimate' | 'onChangeStepLoopCount' | 'onPasteSteps' | 'onMarkStepDone'
 > {
   onSave: () => void;
   onOpenEstimate: (key: string) => void;
+  onOpenLoopCount: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleSelected: (key: string) => void;
   onPasteAfter: ((key: string) => void) | null;
@@ -88,6 +90,43 @@ export interface LeaveTaskConfirmationProps {
 
 export interface StepEstimateDialogProps {
   onChoose: (estimateSeconds: number) => void;
+  onClose: () => void;
+}
+
+interface DigitEntry {
+  display: string;
+  hasDigits: boolean;
+  error: string | null;
+  typeDigit: (digit: string) => void;
+  deleteDigit: () => void;
+  choose: () => void;
+}
+
+export interface DigitEntryDialogProps {
+  title: string;
+  label: string;
+  placeholder?: string;
+  entry: DigitEntry;
+  onClose: () => void;
+}
+
+export interface StepLengthButtonProps {
+  name: string;
+  estimateSeconds: number;
+  canEdit: boolean;
+  height: number;
+  onPress: () => void;
+}
+
+export interface StepLoopButtonProps {
+  name: string;
+  loopCount: number;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface StepLoopCountDialogProps {
+  onChoose: (loopCount: number) => void;
   onClose: () => void;
 }
 

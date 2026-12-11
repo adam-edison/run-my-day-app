@@ -3,11 +3,13 @@ import type { Step } from './task.domain';
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
-export function toTaskEstimateSeconds(steps: Pick<Step, 'estimateSeconds'>[]): number {
-  return steps.reduce((total, step) => total + step.estimateSeconds, 0);
+export function toTaskEstimateSeconds(
+  steps: Pick<Step, 'estimateSeconds' | 'loopCount'>[]
+): number {
+  return steps.reduce((total, step) => total + step.estimateSeconds * step.loopCount, 0);
 }
 
-export function toTaskEstimateText(steps: Pick<Step, 'estimateSeconds'>[]): string {
+export function toTaskEstimateText(steps: Pick<Step, 'estimateSeconds' | 'loopCount'>[]): string {
   const seconds = toTaskEstimateSeconds(steps);
   return formatEstimate(seconds);
 }

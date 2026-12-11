@@ -21,10 +21,12 @@ export {
   toDurationParts,
   toDurationSeconds,
 } from './duration-entry.helpers';
+export { appendLoopCountDigit } from './loop-count-entry.helpers';
 export {
   addStepDraft,
   applyStepStatuses,
   changeStepEstimateDraft,
+  changeStepLoopCountDraft,
   toSelectedStepDrafts,
   deleteStepDraft,
   moveStepDraft,

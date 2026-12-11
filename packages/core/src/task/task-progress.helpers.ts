@@ -1,4 +1,11 @@
-import type { Step, StepRequest, StepUpdate, TaskOutcome, TaskStatus } from './task.domain';
+import {
+  defaultStepLoopCount,
+  type Step,
+  type StepRequest,
+  type StepUpdate,
+  type TaskOutcome,
+  type TaskStatus,
+} from './task.domain';
 
 export function markStepDone(
   steps: Step[],
@@ -30,7 +37,8 @@ export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]
     const saved = savedSteps.find(step => step.id === stepRequest.id);
     const status = saved?.status ?? 'ready';
     const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status, timeSpentSeconds };
+    const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
+    return { ...stepRequest, loopCount, status, timeSpentSeconds };
   });
 }
 

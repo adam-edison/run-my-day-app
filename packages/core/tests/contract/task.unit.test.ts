@@ -77,6 +77,7 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -98,6 +99,7 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -119,6 +121,7 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -159,6 +162,28 @@ describe('task definition', () => {
     };
 
     expect(taskSchema.safeParse(task).success).toBe(false);
+  });
+
+  it('accepts an update request that loops a step 3 times', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Workout',
+      steps: [{ title: '10 push-ups', estimateSeconds: 120, loopCount: 3 }],
+    });
+
+    expect(result.data?.steps).toEqual([
+      { title: '10 push-ups', estimateSeconds: 120, loopCount: 3 },
+    ]);
+  });
+
+  it('refuses an update request with a loop count of 0', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Workout',
+      steps: [{ title: '10 push-ups', estimateSeconds: 120, loopCount: 0 }],
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it('has the fixed priorities no priority, low, medium, high, and urgent', () => {

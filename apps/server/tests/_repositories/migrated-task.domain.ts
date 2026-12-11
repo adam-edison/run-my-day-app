@@ -18,3 +18,23 @@ export interface MigratedStatus extends Record<string, unknown> {
 export interface MigratedPriority extends Record<string, unknown> {
   priority: string;
 }
+
+export interface MigratedStepInsert {
+  userId: string;
+  taskId: string;
+  title: string;
+}
+
+export interface MigratedActivityEventInsert {
+  userId: string;
+  itemId: string;
+  changes: unknown;
+}
+
+export interface MigratedLoopCount extends Record<string, unknown> {
+  loopCount: number;
+}
+
+export interface MigratedActivityChanges extends Record<string, unknown> {
+  changes: unknown;
+}

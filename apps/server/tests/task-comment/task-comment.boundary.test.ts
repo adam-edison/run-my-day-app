@@ -77,7 +77,13 @@ describe('task comments with PostgreSQL', () => {
           status: 'ready',
           priority: 'none',
           steps: [
-            { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+            {
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              loopCount: 1,
+              status: 'ready',
+              timeSpentSeconds: null,
+            },
           ],
         });
         await taskComments.addComment({ userId, taskId: task.id, text: 'Rent is due Friday' });
@@ -104,7 +110,13 @@ describe('task comments with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           });
           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
@@ -131,7 +143,13 @@ describe('task comments with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           });
           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({

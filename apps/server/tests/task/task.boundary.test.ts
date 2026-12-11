@@ -67,7 +67,13 @@ describe('tasks with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           }),
       })
@@ -139,7 +145,13 @@ describe('tasks with PostgreSQL', () => {
           status: 'ready',
           priority: 'none',
           steps: [
-            { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+            {
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              loopCount: 1,
+              status: 'ready',
+              timeSpentSeconds: null,
+            },
           ],
         }),
     });
@@ -164,7 +176,13 @@ describe('tasks with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           }),
       })

@@ -78,6 +78,13 @@
       "when": 1797022743635,
       "tag": "0010_task_comment",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797024295543,
+      "tag": "0011_step_loop_count",
+      "breakpoints": true
     }
   ]
 }

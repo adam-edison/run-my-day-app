@@ -39,6 +39,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     addStep,
     renameStep,
     changeStepEstimate,
+    changeStepLoopCount,
     moveStep,
     deleteStep,
     pasteSteps,
@@ -109,6 +110,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onAddStep={addStep}
         onRenameStep={renameStep}
         onChangeStepEstimate={changeStepEstimate}
+        onChangeStepLoopCount={changeStepLoopCount}
         onMoveStep={moveStep}
         onDeleteStep={deleteStep}
         onPasteSteps={pasteSteps}
