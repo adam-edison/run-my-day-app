@@ -29,6 +29,7 @@ export interface TaskScreenState extends TaskScreenContents {
 
 export interface TaskScreenContext extends TaskScreenContents {
   request: CreateTaskRequest;
+  refreshPending: boolean;
 }
 
 export type TaskScreenEvent =
@@ -56,4 +57,5 @@ export const initialTaskScreenContents: TaskScreenContext = {
   request: { title: '' },
   titleError: null,
   saveRejection: null,
+  refreshPending: false,
 };

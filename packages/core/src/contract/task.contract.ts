@@ -1,7 +1,13 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { createTaskRequestSchema, taskListSchema, taskSchema } from '../task/task.domain';
+import {
+  createTaskRequestSchema,
+  taskIdRequestSchema,
+  taskListSchema,
+  taskSchema,
+  updateTaskRequestSchema,
+} from '../task/task.domain';
 
 export const taskContract = {
   create: oc
@@ -12,4 +18,16 @@ export const taskContract = {
     .route({ method: 'GET', path: '/tasks', summary: 'List the signed-in user’s tasks' })
     .input(z.strictObject({}))
     .output(taskListSchema),
+  get: oc
+    .route({ method: 'GET', path: '/tasks/{id}', summary: 'Get a task' })
+    .input(taskIdRequestSchema)
+    .output(taskSchema),
+  update: oc
+    .route({ method: 'PATCH', path: '/tasks/{id}', summary: 'Rename a task' })
+    .input(updateTaskRequestSchema)
+    .output(taskSchema),
+  delete: oc
+    .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
+    .input(taskIdRequestSchema)
+    .output(z.strictObject({})),
 };

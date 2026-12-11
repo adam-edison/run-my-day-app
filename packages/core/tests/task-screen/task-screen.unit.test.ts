@@ -151,6 +151,38 @@ describe('task screen machine', () => {
     );
   });
 
+  it('refreshes after a pending add settles when the list was refocused during the add', async () => {
+    const listedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const renamedTask = { ...listedTask, title: 'Pay December rent' };
+    const addedTask = { id: 'b', createdAt: '2026-12-10T11:00:00.000Z', title: 'Water plants' };
+    const createTask = vi.fn().mockResolvedValue({ type: 'created', task: addedTask });
+    const listTasks = vi
+      .fn()
+      .mockResolvedValueOnce([listedTask])
+      .mockResolvedValueOnce([renamedTask, addedTask]);
+    const machine = createTaskScreenMachine({ listTasks, createTask }, { clearTitle: vi.fn() });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
+
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
+    actor.send({ type: 'submitted', title: 'Water plants' });
+    actor.send({ type: 'refreshed' });
+
+    expect(actor.getSnapshot().value).toBe('saving');
+    expect(listTasks).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot()).toMatchObject({
+        value: 'ready',
+        context: { tasks: [renamedTask, addedTask] },
+      })
+    );
+    expect(listTasks).toHaveBeenCalledTimes(2);
+  });
+
   it('aborts loading when the actor stops and loads again when a new actor starts', async () => {
     const pending = new Promise<Task[]>(() => {});
     const listTasks = vi
