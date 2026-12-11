@@ -28,7 +28,7 @@ const dayLabels: Record<DayOfTheWeek, string> = {
 };
 
 const errorMessages: Record<DayAndTimeRejection | 'saveUnconfirmed', string> = {
-  invalidSettings: 'The server rejected these settings. Choose them again.',
+  invalidSettings: 'The server does not accept this time zone. Choose another time zone.',
   unauthorized: 'Your session has expired. Sign out and sign in again to save your settings.',
   forbidden: 'You do not have permission to change these settings.',
   saveUnconfirmed: 'The server did not confirm your change. Choose it again to keep it.',
@@ -119,7 +119,13 @@ function toTimeLabel(time: string): string {
 }
 
 function toDayOfTheWeek(value: string): DayOfTheWeek {
-  return daysOfTheWeek.find(day => day === value) ?? 'monday';
+  const day = daysOfTheWeek.find(dayOfTheWeek => dayOfTheWeek === value);
+
+  if (day === undefined) {
+    throw new Error('The chosen first day of the week is not a day of the week');
+  }
+
+  return day;
 }
 
 function toErrorMessage(

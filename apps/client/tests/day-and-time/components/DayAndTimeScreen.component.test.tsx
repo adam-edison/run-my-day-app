@@ -13,13 +13,11 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at' })).toHaveTextContent('4:00');
-    expect(screen.getByRole('button', { name: 'Time zone' })).toHaveTextContent(
-      'Eastern Time - New York City'
-    );
-    expect(screen.getByRole('button', { name: 'First day of the week' })).toHaveTextContent(
-      'Monday'
-    );
+    expect(await screen.findByRole('button', { name: 'Day starts at, 4:00' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Time zone, Eastern Time - New York City' })
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'First day of the week, Monday' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 
@@ -29,7 +27,9 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Time zone' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Time zone, Eastern European Time - Kyiv' })
+    );
 
     expect(screen.getByRole('radio', { name: 'Eastern European Time - Kyiv' })).toBeChecked();
   });
@@ -52,13 +52,11 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at' })).toHaveTextContent('5:00');
-    expect(screen.getByRole('button', { name: 'Time zone' })).toHaveTextContent(
-      'Pacific Time - Los Angeles'
-    );
-    expect(screen.getByRole('button', { name: 'First day of the week' })).toHaveTextContent(
-      'Sunday'
-    );
+    expect(await screen.findByRole('button', { name: 'Day starts at, 5:00' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' })
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'First day of the week, Sunday' })).toBeOnTheScreen();
   });
 
   it('saves 6:00 with the shown time zone and first day of the week when 6:00 is chosen', async () => {
@@ -67,10 +65,10 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Day starts at' }));
+    await user.press(await screen.findByRole('button', { name: 'Day starts at, 4:00' }));
     await user.press(screen.getByRole('radio', { name: '6:00' }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at' })).toHaveTextContent('6:00');
+    expect(await screen.findByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([
       { dayStartsAt: '06:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
     ]);
@@ -82,14 +80,14 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
-    expect(await screen.findByRole('button', { name: 'Time zone' })).toHaveTextContent(
-      'Choose a time zone'
-    );
-    await user.press(screen.getByRole('button', { name: 'Day starts at' }));
+    expect(
+      await screen.findByRole('button', { name: 'Time zone, Choose a time zone' })
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Day starts at, 4:00' }));
     await user.press(screen.getByRole('radio', { name: '6:00' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a time zone.');
-    expect(screen.getByRole('button', { name: 'Day starts at' })).toHaveTextContent('6:00');
+    expect(screen.getByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 });

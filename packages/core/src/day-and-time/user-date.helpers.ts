@@ -1,13 +1,24 @@
 import { Temporal } from 'temporal-polyfill';
 
-import type { DayAndTimeHistory, DayAndTimeSettings } from './day-and-time.domain';
+import {
+  type DayAndTimeHistory,
+  type DayAndTimeSettings,
+  defaultDayStartsAt,
+  defaultFirstDayOfWeek,
+} from './day-and-time.domain';
 import type { SettingsChain } from './user-date.domain';
 
 export function toUserDate(history: DayAndTimeHistory, moment: string): string {
   const instant = Temporal.Instant.from(moment);
-  const [first, ...later] = history;
-  const applyingVersions = later.filter(version => hasTakenEffect(version.effectiveFrom, instant));
-  const start: SettingsChain = { settings: first, earliestDate: null };
+  const defaults: DayAndTimeSettings = {
+    dayStartsAt: defaultDayStartsAt,
+    timeZone: history[0].timeZone,
+    firstDayOfWeek: defaultFirstDayOfWeek,
+  };
+  const applyingVersions = history.filter(version =>
+    hasTakenEffect(version.effectiveFrom, instant)
+  );
+  const start: SettingsChain = { settings: defaults, earliestDate: null };
   const chain = applyingVersions.reduce(
     (previous, version) => ({
       settings: version,
@@ -44,9 +55,7 @@ function toSettingsDate(
 ): Temporal.PlainDate {
   const clock = instant.toZonedDateTimeISO(settings.timeZone);
   const clockDate = clock.toPlainDate();
-  const candidates = [clockDate.add({ days: 1 }), clockDate];
-  const startedDate = candidates.find(date => hasDayStarted(settings, date, instant));
-  return startedDate ?? clockDate.subtract({ days: 1 });
+  return hasDayStarted(settings, clockDate, instant) ? clockDate : clockDate.subtract({ days: 1 });
 }
 
 function hasDayStarted(

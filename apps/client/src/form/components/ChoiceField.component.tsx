@@ -25,6 +25,7 @@ export function ChoiceField({
   const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
   const selected = choices.find(choice => choice.value === selectedValue);
+  const valueLabel = selected?.label ?? emptyLabel;
 
   return (
     <View style={styles.field}>
@@ -35,12 +36,12 @@ export function ChoiceField({
         </View>
         <Pressable
           role="button"
-          aria-label={label}
+          aria-label={`${label}, ${valueLabel}`}
           disabled={disabled}
           style={[styles.button, disabled && styles.disabledButton]}
           onPress={() => setIsOpen(true)}
         >
-          <Text style={styles.value}>{selected?.label ?? emptyLabel}</Text>
+          <Text style={styles.value}>{valueLabel}</Text>
           <ChevronDown
             size={15}
             color={colors.foreground}

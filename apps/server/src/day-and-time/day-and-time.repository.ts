@@ -1,4 +1,8 @@
-import { type DayAndTimeVersion, dayAndTimeVersionSchema } from '@run-my-day/core/day-and-time';
+import {
+  type DayAndTimeVersion,
+  dayAndTimeVersionSchema,
+  toPrimaryTimeZone,
+} from '@run-my-day/core/day-and-time';
 import { eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -53,12 +57,14 @@ export class DayAndTimeRepository implements DayAndTimeRepositoryInterface {
   private toVersion({
     effectiveFrom,
     dayStartsAt,
+    timeZone,
     ...row
   }: Pick<typeof dayAndTimeSettings.$inferSelect, keyof typeof versionColumns>): DayAndTimeVersion {
     return dayAndTimeVersionSchema.parse({
       ...row,
       effectiveFrom: effectiveFrom.toISOString(),
       dayStartsAt: dayStartsAt.slice(0, 5),
+      timeZone: toPrimaryTimeZone(timeZone),
     });
   }
 }

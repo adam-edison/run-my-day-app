@@ -38,7 +38,6 @@ export interface DayAndTimeScreenState extends DayAndTimeScreenContents {
 
 interface DayAndTimeScreenContext extends DayAndTimeScreenContents {
   deviceTimeZone: string;
-  request: SaveDayAndTimeRequest;
 }
 
 export type DayAndTimeScreenEvent =

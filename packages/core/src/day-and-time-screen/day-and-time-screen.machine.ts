@@ -36,7 +36,6 @@ export function createDayAndTimeScreenMachine(
     context: {
       deviceTimeZone,
       draft,
-      request: { ...draft, timeZone: draft.timeZone ?? '' },
       timeZoneError: null,
       rejection: null,
       saveUnconfirmed: false,
@@ -92,15 +91,13 @@ function toTimeZoneErrorContents({ context, event }: DayAndTimeScreenPieceInput)
 function toRequestContents({ context, event }: DayAndTimeScreenPieceInput) {
   assertEvent(event, 'chosen');
   const draft = toChosenDraft(context.draft, event.change);
-  const request = { ...draft, timeZone: draft.timeZone ?? '' };
-
-  return { draft, request, timeZoneError: null, rejection: null, saveUnconfirmed: false };
+  return { draft, timeZoneError: null, rejection: null, saveUnconfirmed: false };
 }
 
 function toSavedContents({ event }: DayAndTimeScreenPieceInput) {
   assertEvent(event, 'saved');
-  const draft = toDayAndTimeDraft([event.version], event.version.timeZone);
-  return { draft };
+  const { dayStartsAt, timeZone, firstDayOfWeek } = event.version;
+  return { draft: { dayStartsAt, timeZone, firstDayOfWeek } };
 }
 
 function toRefusalContents({ event }: DayAndTimeScreenPieceInput) {
@@ -109,7 +106,13 @@ function toRefusalContents({ event }: DayAndTimeScreenPieceInput) {
 }
 
 function readRequest({ context }: DayAndTimeScreenPieceInput): SaveDayAndTimeRequest {
-  return context.request;
+  const { timeZone, ...draft } = context.draft;
+
+  if (timeZone === null) {
+    throw new Error('A save needs a chosen time zone');
+  }
+
+  return { ...draft, timeZone };
 }
 
 function toChosenDraft(draft: DayAndTimeDraft, change: Partial<DayAndTimeDraft>): DayAndTimeDraft {

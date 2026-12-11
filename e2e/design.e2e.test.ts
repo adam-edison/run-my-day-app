@@ -2,6 +2,8 @@ import { fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
+test.use({ timezoneId: 'America/New_York' });
+
 test.describe('design screenshots', () => {
   test('follows the device theme on the sign-in card', async ({ page }) => {
     await page.goto('/sign-in');

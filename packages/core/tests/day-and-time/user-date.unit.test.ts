@@ -124,4 +124,20 @@ describe('user date', () => {
     expect(toUserDate(history, '2027-11-07T08:59:59.000Z')).toBe('2027-11-06');
     expect(toUserDate(history, '2027-11-07T09:00:00.000Z')).toBe('2027-11-07');
   });
+
+  it('keeps the default 4:00 boundary for days before the first saved change to 6:00', () => {
+    const history: DayAndTimeHistory = [
+      {
+        effectiveFrom: '2026-12-15T19:00:00.000Z',
+        dayStartsAt: '06:00',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    ];
+
+    expect(toUserDate(history, '2026-12-15T08:59:59.000Z')).toBe('2026-12-14');
+    expect(toUserDate(history, '2026-12-15T09:00:00.000Z')).toBe('2026-12-15');
+    expect(toUserDate(history, '2026-12-16T10:59:59.000Z')).toBe('2026-12-15');
+    expect(toUserDate(history, '2026-12-16T11:00:00.000Z')).toBe('2026-12-16');
+  });
 });

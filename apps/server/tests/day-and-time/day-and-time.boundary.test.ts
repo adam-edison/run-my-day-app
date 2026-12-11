@@ -41,6 +41,35 @@ describe('day and time settings with PostgreSQL', () => {
     expect(history).toEqual([earlier, later]);
   });
 
+  it('reads a stored Europe/Kiev back as Europe/Kyiv', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    const history = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const repository = new DayAndTimeRepository({ databaseTransaction: transaction });
+        await repository.addVersion({
+          effectiveFrom: '2026-12-15T19:00:00.000Z',
+          dayStartsAt: '04:00',
+          timeZone: 'Europe/Kiev',
+          firstDayOfWeek: 'monday',
+          userId,
+        });
+        return repository.findHistory(userId);
+      },
+    });
+
+    expect(history).toEqual([
+      {
+        effectiveFrom: '2026-12-15T19:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZone: 'Europe/Kyiv',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+  });
+
   it('shows each user only their own settings', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const firstUser = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.71' } });
