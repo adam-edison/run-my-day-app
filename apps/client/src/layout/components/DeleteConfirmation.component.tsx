@@ -1,16 +1,17 @@
 import { Button } from '../../form/components/Button.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
-import { Dialog } from '../../layout/components/Dialog.component';
-import type { DeleteTaskConfirmationProps } from '../task.domain';
+import type { DeleteConfirmationProps } from '../layout.domain';
+import { Dialog } from './Dialog.component';
 
-export function DeleteTaskConfirmation({
+export function DeleteConfirmation({
+  title,
   isOpen,
   isDeleting,
   onConfirm,
   onCancel,
-}: DeleteTaskConfirmationProps) {
+}: DeleteConfirmationProps) {
   return (
-    <Dialog title="Delete this task?" isOpen={isOpen} onClose={onCancel}>
+    <Dialog title={title} isOpen={isOpen} onClose={onCancel}>
       <SubmitButton
         title="Delete"
         variant="destructive"

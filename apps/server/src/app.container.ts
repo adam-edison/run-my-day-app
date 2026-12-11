@@ -54,6 +54,13 @@ import { TaskController } from './task/task.controller';
 import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
 import { TaskRepository } from './task/task.repository';
 import { TaskService } from './task/task.service';
+import { TaskCommentController } from './task-comment/task-comment.controller';
+import type {
+  TaskCommentRepositoryInterface,
+  TaskCommentServiceInterface,
+} from './task-comment/task-comment.domain';
+import { TaskCommentRepository } from './task-comment/task-comment.repository';
+import { TaskCommentService } from './task-comment/task-comment.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 
@@ -91,6 +98,9 @@ interface AppServices {
   taskController: TaskController;
   taskService: TaskServiceInterface;
   taskRepository: TaskRepositoryInterface;
+  taskCommentController: TaskCommentController;
+  taskCommentService: TaskCommentServiceInterface;
+  taskCommentRepository: TaskCommentRepositoryInterface;
   activityLogController: ActivityLogController;
   activityLogService: ActivityLogServiceInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
@@ -151,6 +161,7 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    taskCommentController: asClass(TaskCommentController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
@@ -161,6 +172,8 @@ function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
+    taskCommentService: asClass(TaskCommentService).scoped(),
+    taskCommentRepository: asClass(TaskCommentRepository).scoped(),
     activityLogService: asClass(ActivityLogService).scoped(),
     activityLogRepository: asClass(ActivityLogRepository).scoped(),
   });

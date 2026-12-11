@@ -1,5 +1,6 @@
 import { ORPCError } from '@orpc/server';
 
+import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
 import { DoneByHandError, StepNotFoundError, TaskNotFoundError } from './task.error';
 
@@ -19,41 +20,33 @@ export class TaskController {
       list: tasks.list.handler(({ context }) => context.scope.cradle.taskService.findTasks()),
       get: tasks.get.handler(({ context, input }) => {
         const result = context.scope.cradle.taskService.getTask(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toApiError);
       }),
       update: tasks.update.handler(({ context, input }) => {
         const result = context.scope.cradle.taskService.updateTask(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toApiError);
       }),
       markStepDone: tasks.markStepDone.handler(({ context, input }) => {
         const result = context.scope.cradle.taskService.markStepDone(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toApiError);
       }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
-        await this.resolveTask(result);
+        await resolveApiResult(result, toApiError);
         return {};
       }),
     };
   }
+}
 
-  private async resolveTask<T>(result: Promise<T>): Promise<T> {
-    try {
-      return await result;
-    } catch (error) {
-      throw this.toApiError(error);
-    }
+function toApiError(error: unknown): unknown {
+  if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
+    return new ORPCError('NOT_FOUND');
   }
 
-  private toApiError(error: unknown): unknown {
-    if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
-      return new ORPCError('NOT_FOUND');
-    }
-
-    if (error instanceof DoneByHandError) {
-      return new ORPCError('BAD_REQUEST', { message: error.message });
-    }
-
-    return error;
+  if (error instanceof DoneByHandError) {
+    return new ORPCError('BAD_REQUEST', { message: error.message });
   }
+
+  return error;
 }

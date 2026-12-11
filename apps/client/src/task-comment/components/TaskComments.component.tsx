@@ -1,0 +1,129 @@
+import type { TaskCommentRejection } from '@run-my-day/core/task-comment';
+import type { UnconfirmedCommentChange } from '@run-my-day/core/task-comment-list';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '../../form/components/Button.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { FormField } from '../../form/components/FormField.component';
+import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { spacing } from '../../theme/theme.domain';
+import { useTaskComments } from '../hooks/use-task-comments.hook';
+import type { TaskCommentsProps } from '../task-comment.domain';
+import { COMMENT_REJECTION_MESSAGES, UNCONFIRMED_COMMENT_MESSAGES } from '../task-comment.messages';
+import { TaskCommentEditForm } from './TaskCommentEditForm.component';
+import { TaskCommentRow } from './TaskCommentRow.component';
+
+export function TaskComments({ taskId }: TaskCommentsProps) {
+  const {
+    state,
+    retryLoad,
+    changeNewText,
+    addComment,
+    startEdit,
+    changeEditText,
+    saveEdit,
+    cancelEdit,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
+  } = useTaskComments(taskId);
+  const { phase, comments, newText, editText, textError, editTextError, editingCommentId } = state;
+  const errorMessage = toErrorMessage(state.rejection, state.unconfirmedChange);
+
+  if (phase === 'loading') {
+    return <ThemedText aria-live="polite">Loading comments…</ThemedText>;
+  }
+
+  if (phase === 'loadFailed') {
+    return (
+      <View style={styles.section}>
+        <FormErrorMessage message={errorMessage ?? 'The comments could not be loaded.'} />
+        {state.rejection === null && <Button title="Try again" onPress={retryLoad} />}
+      </View>
+    );
+  }
+
+  const isReady = phase === 'ready';
+  const isDeleting = phase === 'deleting';
+
+  return (
+    <View style={styles.section}>
+      <ThemedText variant="label">Comments</ThemedText>
+      <FormField
+        label="New comment"
+        isLabelShown={false}
+        placeholder="Add a comment"
+        value={newText}
+        errorMessage={textError}
+        editable={isReady}
+        onChangeText={changeNewText}
+        onSubmitEditing={addComment}
+      />
+      <SubmitButton
+        title="Add comment"
+        busyTitle="Adding…"
+        variant="secondary"
+        isBusy={phase === 'adding'}
+        disabled={!isReady}
+        onPress={addComment}
+      />
+      {comments.length === 0 ? (
+        <ThemedText variant="muted">No comments yet.</ThemedText>
+      ) : (
+        <View role="list" aria-label="Comments" style={styles.list}>
+          {comments.map(comment =>
+            comment.id === editingCommentId ? (
+              <TaskCommentEditForm
+                key={comment.id}
+                text={editText}
+                textError={editTextError}
+                isSaving={phase === 'savingEdit'}
+                onChangeText={changeEditText}
+                onSave={saveEdit}
+                onCancel={cancelEdit}
+              />
+            ) : (
+              <TaskCommentRow
+                key={comment.id}
+                comment={comment}
+                canEdit={isReady}
+                onEdit={startEdit}
+                onDelete={requestDelete}
+              />
+            )
+          )}
+        </View>
+      )}
+      <FormErrorMessage message={errorMessage} />
+      <DeleteConfirmation
+        title="Delete this comment?"
+        isOpen={phase === 'confirmingDelete' || isDeleting}
+        isDeleting={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
+    </View>
+  );
+}
+
+function toErrorMessage(
+  rejection: TaskCommentRejection | null,
+  unconfirmedChange: UnconfirmedCommentChange | null
+): string | null {
+  if (rejection !== null) {
+    return COMMENT_REJECTION_MESSAGES[rejection];
+  }
+
+  if (unconfirmedChange !== null) {
+    return UNCONFIRMED_COMMENT_MESSAGES[unconfirmedChange];
+  }
+
+  return null;
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.md },
+  list: { gap: spacing.sm },
+});

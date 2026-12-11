@@ -9,6 +9,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { TaskServiceInterface } from '../task/task.domain';
+import type { TaskCommentServiceInterface } from '../task-comment/task-comment.domain';
 
 interface ApiServices {
   signedInUser: SignedInUser;
@@ -16,6 +17,7 @@ interface ApiServices {
   databaseTransaction: DatabaseTransaction;
   healthService: HealthReaderInterface;
   taskService: TaskServiceInterface;
+  taskCommentService: TaskCommentServiceInterface;
   activityLogService: ActivityLogServiceInterface;
 }
 
@@ -27,6 +29,7 @@ export interface ApiContext {
 export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
+  taskCommentController: { routes: Router<typeof contract.taskComments, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
 }
 
@@ -35,3 +38,14 @@ export const api = implement(contract).$context<ApiContext>();
 export const REST_PATH = '/api';
 
 export const API_PATHS = [RPC_PATH, REST_PATH];
+
+export async function resolveApiResult<T>(
+  result: Promise<T>,
+  toApiError: (error: unknown) => unknown
+): Promise<T> {
+  try {
+    return await result;
+  } catch (error) {
+    throw toApiError(error);
+  }
+}

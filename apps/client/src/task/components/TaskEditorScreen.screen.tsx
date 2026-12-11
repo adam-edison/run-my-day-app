@@ -4,11 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
+import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
-import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 
@@ -111,6 +112,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onPasteSteps={pasteSteps}
         onMarkStepDone={markStepDone}
       />
+      <TaskComments taskId={id} />
       <Button
         title="Delete task"
         variant="destructive"
@@ -118,7 +120,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onPress={requestDelete}
       />
       <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
-      <DeleteTaskConfirmation
+      <DeleteConfirmation
+        title="Delete this task?"
         isOpen={isDeleteOpen}
         isDeleting={isDeleting}
         onConfirm={confirmDelete}

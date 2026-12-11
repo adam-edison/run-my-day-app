@@ -78,13 +78,6 @@ export interface StepRowProps extends Omit<
   canEdit: boolean;
 }
 
-export interface DeleteTaskConfirmationProps {
-  isOpen: boolean;
-  isDeleting: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
 export interface LeaveTaskConfirmationProps {
   isOpen: boolean;
   onSave: () => void;

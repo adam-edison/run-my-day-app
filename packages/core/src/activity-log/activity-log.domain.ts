@@ -25,6 +25,8 @@ const stepStatusValueSchema = z.enum([
 
 const timeSpentValueSchema = z.int().positive().nullable();
 
+const commentTextValueSchema = z.string().min(1);
+
 const eventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemType: z.literal('task'),
@@ -78,12 +80,30 @@ const stepStatusChangedEventSchema = eventFieldsSchema.extend({
   }),
 });
 
+const commentEditedEventSchema = eventFieldsSchema.extend({
+  itemType: z.literal('comment'),
+  eventType: z.literal('edited'),
+  changes: z.strictObject({
+    text: z.strictObject({ old: commentTextValueSchema, new: commentTextValueSchema }),
+  }),
+});
+
+const commentDeletedEventSchema = eventFieldsSchema.extend({
+  itemType: z.literal('comment'),
+  eventType: z.literal('deleted'),
+  changes: z.strictObject({
+    text: z.strictObject({ old: commentTextValueSchema, new: z.null() }),
+  }),
+});
+
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
   taskEditedEventSchema,
   taskStatusChangedEventSchema,
   stepStatusChangedEventSchema,
+  commentEditedEventSchema,
+  commentDeletedEventSchema,
 ]);
 
 export const activityEventSchema = z.union([
@@ -92,6 +112,8 @@ export const activityEventSchema = z.union([
   taskEditedEventSchema.extend({ id: z.uuid() }),
   taskStatusChangedEventSchema.extend({ id: z.uuid() }),
   stepStatusChangedEventSchema.extend({ id: z.uuid() }),
+  commentEditedEventSchema.extend({ id: z.uuid() }),
+  commentDeletedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const activityLogSchema = z.array(activityEventSchema);

@@ -10,6 +10,7 @@ import { RememberedSessionStateClient } from './authentication/api/remembered-se
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { TaskApiClient } from './task/api/task-api.client';
+import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -30,6 +31,7 @@ export function createAppClients(): AppClients {
 
   return {
     taskApi: new TaskApiClient({ serverConnection }),
+    taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     authentication,
     authenticationEffects,

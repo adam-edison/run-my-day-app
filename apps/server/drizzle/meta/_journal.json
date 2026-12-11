@@ -71,6 +71,13 @@
       "when": 1797021495771,
       "tag": "0009_task_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797022743635,
+      "tag": "0010_task_comment",
+      "breakpoints": true
     }
   ]
 }
