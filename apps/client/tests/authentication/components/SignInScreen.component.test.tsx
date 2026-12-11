@@ -11,7 +11,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: null });
+      signIn.mockResolvedValue({ kind: 'succeeded' });
       await submitSignIn(clients, credentials);
       expect(signIn).toHaveBeenCalledWith(credentials);
     });
@@ -20,7 +20,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: null });
+      signIn.mockResolvedValue({ kind: 'succeeded' });
       await submitSignIn(clients, credentials);
       expect(await screen.findByText('Home screen')).toBeOnTheScreen();
     });
@@ -29,7 +29,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: null });
+      signIn.mockResolvedValue({ kind: 'succeeded' });
       await submitSignIn(clients, credentials);
       expect(clients.rememberedSignIn.save).toHaveBeenCalled();
     });
@@ -40,9 +40,9 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: 'Invalid email or password' });
+      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
       await submitSignIn(clients, credentials);
-      const message = await screen.findByText('Invalid email or password');
+      const message = await screen.findByText('The email or password is wrong.');
       expect(message).toBeOnTheScreen();
     });
 
@@ -50,7 +50,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: 'Invalid email or password' });
+      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
       await submitSignIn(clients, credentials);
       expect(screen.getByRole('heading', { name: 'Sign in' })).toBeOnTheScreen();
     });
@@ -59,7 +59,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ errorMessage: 'Invalid email or password' });
+      signIn.mockResolvedValue({ kind: 'refused', reason: 'wrongCredentials' });
       await submitSignIn(clients, credentials);
       expect(clients.rememberedSignIn.save).not.toHaveBeenCalled();
     });
@@ -68,9 +68,9 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ errorMessage: 'Invalid email or password' });
+      signIn.mockResolvedValueOnce({ kind: 'refused', reason: 'wrongCredentials' });
       await submitSignIn(clients, credentials);
-      expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
+      expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is wrong.');
       expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
       expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(
         'a-long-test-password'
@@ -83,9 +83,9 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValue({ serverUnreachable: true });
+      signIn.mockResolvedValue({ kind: 'serverUnreachable' });
       await submitSignIn(clients, credentials);
-      const message = await screen.findByText('The server cannot be reached');
+      const message = await screen.findByText('The server cannot be reached.');
       expect(message).toBeOnTheScreen();
     });
 
@@ -93,12 +93,12 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ serverUnreachable: true });
+      signIn.mockResolvedValueOnce({ kind: 'serverUnreachable' });
       await submitSignIn(clients, credentials);
-      await screen.findByText('The server cannot be reached');
-      const answerRequest = holdAuthenticationAnswer(signIn, { errorMessage: null });
+      await screen.findByText('The server cannot be reached.');
+      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
       await tapSignIn();
-      const message = screen.queryByText('The server cannot be reached');
+      const message = screen.queryByText('The server cannot be reached.');
       expect(message).toBeNull();
       await answerRequest();
     });
@@ -107,9 +107,9 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      signIn.mockResolvedValueOnce({ serverUnreachable: true });
+      signIn.mockResolvedValueOnce({ kind: 'serverUnreachable' });
       await submitSignIn(clients, credentials);
-      expect(screen.getByRole('alert')).toHaveTextContent('The server cannot be reached');
+      expect(screen.getByRole('alert')).toHaveTextContent('The server cannot be reached.');
       expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
       expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
     });
@@ -120,7 +120,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      const answerRequest = holdAuthenticationAnswer(signIn, { errorMessage: null });
+      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
       await submitSignIn(clients, credentials);
       const user = userEvent.setup();
       const passwordField = screen.getByLabelText('Password (required)');
@@ -133,7 +133,7 @@ describe('SignInScreen', () => {
       const clients = createAppClientsFake();
       const { signIn } = clients.authentication;
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-      const answerRequest = holdAuthenticationAnswer(signIn, { errorMessage: null });
+      const answerRequest = holdAuthenticationAnswer(signIn, { kind: 'succeeded' });
       await submitSignIn(clients, credentials);
       const busyButton = screen.getByRole('button', {
         name: 'Authenticating...',

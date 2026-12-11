@@ -1,17 +1,7 @@
 import type { ReactNode } from 'react';
-import type { Href } from 'expo-router';
+import type { createAuthClient } from 'better-auth/client';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
-
-export interface AuthenticationLayoutProps {
-  title: string;
-  children: ReactNode;
-  alternateRoute: {
-    href: Href;
-    label: string;
-  };
-  isSending: boolean;
-}
 
 export interface AuthenticationSendingProviderProps {
   children: ReactNode;
@@ -29,10 +19,15 @@ export interface PasswordFieldProps {
   onSubmit: () => void;
 }
 
-export type AuthenticationResult = { errorMessage: string | null } | { serverUnreachable: true };
+export type RefusalReason = 'wrongCredentials' | 'accountExists' | 'other';
+
+export type AuthenticationOutcome =
+  | { kind: 'succeeded' }
+  | { kind: 'refused'; reason: RefusalReason }
+  | { kind: 'serverUnreachable' };
 
 export interface AuthenticationRequest {
-  send: () => Promise<AuthenticationResult>;
+  send: () => Promise<AuthenticationOutcome>;
   onSuccess: () => void;
   unreachableMessage?: string;
 }
@@ -58,8 +53,10 @@ export interface BetterAuthClientInput {
 }
 
 export interface BetterAuthRequestResult {
-  error: { message?: string; statusText: string } | null;
+  error: { code?: string } | null;
 }
+
+export type BetterAuthErrorCode = keyof ReturnType<typeof createAuthClient>['$ERROR_CODES'];
 
 export interface BetterAuthSessionSnapshot {
   data: object | null;
@@ -94,9 +91,9 @@ export interface BetterAuthAdapterInput {
 }
 
 export interface AuthenticationInterface {
-  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationResult>;
-  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationResult>;
-  signOut(signal?: AbortSignal): Promise<AuthenticationResult>;
+  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome>;
+  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome>;
+  signOut(signal?: AbortSignal): Promise<AuthenticationOutcome>;
 }
 
 export interface RememberedSignInInterface {

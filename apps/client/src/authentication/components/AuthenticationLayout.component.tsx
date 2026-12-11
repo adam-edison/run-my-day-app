@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import type { AuthenticationLayoutProps } from '../authentication.domain';
+import type { AuthenticationLayoutProps } from './authentication-layout.domain';
 
 export function AuthenticationLayout({
   title,

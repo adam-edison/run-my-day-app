@@ -1,29 +1,35 @@
 import { useState } from 'react';
 
 import { SERVER_UNREACHABLE_MESSAGE } from '../../server-connection/server-connection.domain';
-import type { AuthenticationRequest } from '../authentication.domain';
+import type { AuthenticationRequest, RefusalReason } from '../authentication.domain';
 import { useAuthenticationSending } from '../authentication-sending.context';
+
+const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
+  wrongCredentials: 'The email or password is wrong.',
+  accountExists: 'An account with this email already exists.',
+  other: 'The server could not complete the request.',
+};
 
 export function useAuthenticationRequest({
   send,
   onSuccess,
-  unreachableMessage = SERVER_UNREACHABLE_MESSAGE,
+  unreachableMessage = `${SERVER_UNREACHABLE_MESSAGE}.`,
 }: AuthenticationRequest) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [failure, setFailure] = useState<Error | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const { isSending, sendOnce } = useAuthenticationSending();
 
   async function sendRequest(): Promise<void> {
     setErrorMessage(null);
-    const result = await send();
+    const outcome = await send();
 
-    if ('serverUnreachable' in result) {
+    if (outcome.kind === 'serverUnreachable') {
       setErrorMessage(unreachableMessage);
       return;
     }
 
-    if (result.errorMessage !== null) {
-      setErrorMessage(result.errorMessage);
+    if (outcome.kind === 'refused') {
+      setErrorMessage(REFUSAL_MESSAGES[outcome.reason]);
       return;
     }
 
@@ -31,12 +37,7 @@ export function useAuthenticationRequest({
   }
 
   function recordFailure(error: unknown): void {
-    if (error instanceof Error) {
-      setFailure(error);
-      return;
-    }
-
-    setFailure(new Error('Authentication request failed', { cause: error }));
+    setFailure({ error });
   }
 
   function submit(): void {
@@ -44,7 +45,7 @@ export function useAuthenticationRequest({
   }
 
   if (failure !== null) {
-    throw failure;
+    throw failure.error;
   }
 
   return { errorMessage, setErrorMessage, isSending, submit };

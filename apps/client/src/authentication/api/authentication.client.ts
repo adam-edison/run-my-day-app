@@ -1,12 +1,14 @@
-import { isServerRequestFailure } from '../../server-connection/server-connection.error';
+import { ServerRequestError } from '../../server-connection/server-connection.error';
 
 import type {
   AuthenticationInterface,
-  AuthenticationResult,
+  AuthenticationOutcome,
   BetterAuthAdapterInput,
+  BetterAuthErrorCode,
   BetterAuthInterface,
   BetterAuthRequestResult,
   NewAccount,
+  RefusalReason,
   SignInCredentials,
 } from '../authentication.domain';
 
@@ -17,52 +19,51 @@ export class AuthenticationClient implements AuthenticationInterface {
     this.betterAuth = betterAuth;
   }
 
-  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationResult> {
-    return this.toAuthenticationResult(
-      this.betterAuth.client.signIn.email(credentials, { signal }),
-      signal
+  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome> {
+    return this.toAuthenticationOutcome(
+      this.betterAuth.client.signIn.email(credentials, { signal })
     );
   }
 
-  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationResult> {
-    return this.toAuthenticationResult(
-      this.betterAuth.client.signUp.email(account, { signal }),
-      signal
+  signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
+    return this.toAuthenticationOutcome(this.betterAuth.client.signUp.email(account, { signal }));
+  }
+
+  signOut(signal?: AbortSignal): Promise<AuthenticationOutcome> {
+    return this.toAuthenticationOutcome(
+      this.betterAuth.client.signOut({ fetchOptions: { signal } })
     );
   }
 
-  signOut(signal?: AbortSignal): Promise<AuthenticationResult> {
-    return this.toAuthenticationResult(
-      this.betterAuth.client.signOut({ fetchOptions: { signal } }),
-      signal
-    );
-  }
-
-  private async toAuthenticationResult(
-    request: Promise<BetterAuthRequestResult>,
-    signal?: AbortSignal
-  ): Promise<AuthenticationResult> {
+  private async toAuthenticationOutcome(
+    request: Promise<BetterAuthRequestResult>
+  ): Promise<AuthenticationOutcome> {
+    let result: BetterAuthRequestResult;
     try {
-      const { error } = await request;
-
-      if (error === null) {
-        return { errorMessage: null };
-      }
-
-      return {
-        errorMessage:
-          error.message || error.statusText || 'The server could not complete the request.',
-      };
+      result = await request;
     } catch (error) {
-      if (signal?.aborted && error === signal.reason) {
+      if (!(error instanceof ServerRequestError)) {
         throw error;
       }
 
-      if (isServerRequestFailure(error)) {
-        return { serverUnreachable: true };
-      }
+      return { kind: 'serverUnreachable' };
+    }
 
-      throw error;
+    if (result.error === null) {
+      return { kind: 'succeeded' };
+    }
+
+    return { kind: 'refused', reason: this.toRefusalReason(result.error.code) };
+  }
+
+  private toRefusalReason(code: string | undefined): RefusalReason {
+    switch (code) {
+      case 'INVALID_EMAIL_OR_PASSWORD' satisfies BetterAuthErrorCode:
+        return 'wrongCredentials';
+      case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' satisfies BetterAuthErrorCode:
+        return 'accountExists';
+      default:
+        return 'other';
     }
   }
 }

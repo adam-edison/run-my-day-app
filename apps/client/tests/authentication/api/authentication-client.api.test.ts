@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { json } from 'node:stream/consumers';
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -24,11 +25,11 @@ describe('authentication client', () => {
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
     const account = { ...credentials, name: 'Ada' };
 
-    await expect(authentication.signUp(account, signal)).resolves.toEqual({ errorMessage: null });
+    await expect(authentication.signUp(account, signal)).resolves.toEqual({ kind: 'succeeded' });
     await expect(authentication.signIn(credentials, signal)).resolves.toEqual({
-      errorMessage: null,
+      kind: 'succeeded',
     });
-    await expect(authentication.signOut(signal)).resolves.toEqual({ errorMessage: null });
+    await expect(authentication.signOut(signal)).resolves.toEqual({ kind: 'succeeded' });
     expect(receive.mock.calls).toEqual([
       ['/api/auth/sign-up/email', account],
       ['/api/auth/sign-in/email', credentials],
@@ -72,19 +73,23 @@ describe('authentication client', () => {
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-in'));
   });
 
-  it('uses the server message when sign-in is refused', async function () {
-    const origin = await startHttpServer(function refuseSignIn(_request, response) {
-      response.writeHead(401, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ message: 'Invalid email or password.' }));
-    });
+  it.each([
+    { code: 'INVALID_EMAIL_OR_PASSWORD', reason: 'wrongCredentials' },
+    { code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL', reason: 'accountExists' },
+    { code: 'UNRECOGNIZED_CODE', reason: 'other' },
+    { code: undefined, reason: 'other' },
+  ])('reports $reason when Better Auth returns code $code', async function ({ code, reason }) {
+    function refuseRequest(_request: IncomingMessage, response: ServerResponse): void {
+      response.writeHead(400, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ code, message: 'The request was refused' }));
+    }
+
+    const origin = await startHttpServer(refuseRequest);
     const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
-    const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
 
-    await expect(authentication.signIn(credentials)).resolves.toEqual({
-      errorMessage: 'Invalid email or password.',
-    });
+    await expect(authentication.signOut()).resolves.toEqual({ kind: 'refused', reason });
   });
 
   it('reports that the server is unreachable when the sign-out connection drops', async function () {
@@ -95,7 +100,7 @@ describe('authentication client', () => {
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
 
-    await expect(authentication.signOut()).resolves.toEqual({ serverUnreachable: true });
+    await expect(authentication.signOut()).resolves.toEqual({ kind: 'serverUnreachable' });
   });
 
   it('passes a sign-in cancellation through to fetch', async () => {
@@ -112,6 +117,17 @@ describe('authentication client', () => {
     controller.abort();
 
     await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(request).rejects.toBe(controller.signal.reason);
+  });
+
+  it('passes an unexpected sign-out error through unchanged', async function () {
+    const serverConnection = new ServerConnectionClient({ serverOrigin: 'http://127.0.0.1' });
+    const error = new Error('Unexpected failure');
+    vi.spyOn(serverConnection, 'fetch').mockRejectedValueOnce(error);
+    const betterAuth = new BetterAuthClient({ serverConnection });
+    const authentication = new AuthenticationClient({ betterAuth });
+
+    await expect(authentication.signOut()).rejects.toBe(error);
   });
 
   it('reports an unauthorized session check as signed out', async () => {

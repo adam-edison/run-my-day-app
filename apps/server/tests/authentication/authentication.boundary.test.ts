@@ -1,5 +1,11 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
 import { describe, expect, it } from 'vitest';
 
+import { AuthenticationClient } from '../../../client/src/authentication/api/authentication.client';
+import { BetterAuthClient } from '../../../client/src/authentication/api/better-auth.client';
+import { ServerConnectionClient } from '../../../client/src/server-connection/api/server-connection.client';
+import { startHttpServer } from '../../../client/tests/_fixtures/http-server';
 import {
   createAuthenticationApp,
   createSignUp,
@@ -9,6 +15,7 @@ import {
   sendSignOut,
   sendSignUp,
 } from '../_fixtures/authentication/authentication-app';
+import { TEST_CONFIG } from '../_fixtures/server-config';
 
 describe('sign-up, sign-in, and sign-out with Better Auth', () => {
   describe('when a user signs up with an email and a password', () => {
@@ -48,6 +55,30 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
         password: 'x'.repeat(16),
       });
       expect(signIn.status).toBe(401);
+    });
+
+    it('returns the wrong credentials reason to the client', async function () {
+      const app = createAuthenticationApp();
+      const account = createSignUp();
+      const signUp = await sendSignUp(
+        { app, headers: { 'X-Forwarded-For': '203.0.113.32' } },
+        account
+      );
+      expect(signUp.status).toBe(200);
+
+      function receiveBrowserRequest(request: IncomingMessage, response: ServerResponse): void {
+        request.headers.origin = new URL(TEST_CONFIG.authentication.baseUrl).origin;
+        app(request, response);
+      }
+
+      const serverOrigin = await startHttpServer(receiveBrowserRequest);
+      const serverConnection = new ServerConnectionClient({ serverOrigin });
+      const betterAuth = new BetterAuthClient({ serverConnection });
+      const authentication = new AuthenticationClient({ betterAuth });
+
+      await expect(
+        authentication.signIn({ email: account.email, password: 'secret-password' })
+      ).resolves.toEqual({ kind: 'refused', reason: 'wrongCredentials' });
     });
   });
 
