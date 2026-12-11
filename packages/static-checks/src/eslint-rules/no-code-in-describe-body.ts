@@ -63,7 +63,8 @@ function isBodyCall(node: ESTree.Node): boolean {
   }
 
   const bodyCalls = new Set(['describe', 'it']);
-  return bodyCalls.has(getRootName(node.callee));
+  const rootName = getRootName(node.callee);
+  return bodyCalls.has(rootName);
 }
 
 function reportNode(context: Rule.RuleContext, node: ESTree.Node): void {

@@ -11,10 +11,12 @@ import { localPlugin } from './eslint-rules/local-plugin';
 import { layerBoundaryConfigs } from './layer-boundaries';
 import { layerClassConfigs } from './layer-classes';
 import { layerFileConfigs } from './layer-files';
+import { nestedCallConfigs } from './nested-call-restrictions';
 import { playwrightConfigs } from './playwright-configs';
 import { settingsRestrictionConfigs } from './settings-restrictions';
 
 const gitIgnorePath = resolve(import.meta.dirname, '..', '..', '..', '.gitignore');
+const gitIgnoreConfig = includeIgnoreFile(gitIgnorePath);
 
 export default defineConfig(
   {
@@ -66,6 +68,7 @@ export default defineConfig(
   ...layerClassConfigs,
   ...layerFileConfigs,
   ...colorValueConfigs,
+  ...nestedCallConfigs,
   ...playwrightConfigs,
   {
     files: [
@@ -97,7 +100,7 @@ export default defineConfig(
       'local/no-helpers-in-test-files': 'error',
     },
   },
-  includeIgnoreFile(gitIgnorePath),
+  gitIgnoreConfig,
   {
     ignores: [
       '**/*.config.{js,cjs,mjs,ts,cts,mts}',

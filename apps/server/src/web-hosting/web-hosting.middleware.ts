@@ -25,7 +25,10 @@ export class WebHostingMiddleware {
       return;
     }
 
-    app.use(express.static(webDirectory, { setHeaders: this.setCrossOriginIsolationHeaders }));
+    const webFiles = express.static(webDirectory, {
+      setHeaders: this.setCrossOriginIsolationHeaders,
+    });
+    app.use(webFiles);
     app.get('/{*path}', (request, response, next) =>
       this.sendWebAppPage(request, response, next, webDirectory)
     );

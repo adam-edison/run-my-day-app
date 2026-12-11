@@ -15,7 +15,8 @@ export function createMoveFix({
 
   return fixer => {
     const removals = removalRanges.map(range => fixer.removeRange(range));
-    const insertion = fixer.insertTextAfter(lastExport, movedTexts.join(''));
+    const movedText = movedTexts.join('');
+    const insertion = fixer.insertTextAfter(lastExport, movedText);
     return [...removals, insertion];
   };
 }

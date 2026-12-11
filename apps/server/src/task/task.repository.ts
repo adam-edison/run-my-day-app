@@ -26,10 +26,11 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async findTasks(userId: string): Promise<Task[]> {
+    const ownedByUser = eq(task.userId, userId);
     const rows = await this.transaction
       .select(taskColumns)
       .from(task)
-      .where(eq(task.userId, userId))
+      .where(ownedByUser)
       .orderBy(task.createdAt, task.id);
     return rows.map(this.toTask);
   }

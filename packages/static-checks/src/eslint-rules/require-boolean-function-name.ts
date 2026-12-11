@@ -38,7 +38,8 @@ function addBooleanReturnFunction(node: ReturnNode, booleanReturnFunctions: Set<
   }
 
   if (isBooleanExpression(node.argument)) {
-    booleanReturnFunctions.add(findEnclosingFunction(node));
+    const enclosingFunction = findEnclosingFunction(node);
+    booleanReturnFunctions.add(enclosingFunction);
   }
 }
 
