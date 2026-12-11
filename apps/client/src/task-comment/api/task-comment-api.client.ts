@@ -18,11 +18,15 @@ import type { ServerConnectionInterface } from '../../server-connection/server-c
 import type { TaskCommentApiClientInput } from '../task-comment.domain';
 
 const REJECTION_BY_CODE: Partial<Record<string, TaskCommentRejection>> = {
-  BAD_REQUEST: 'invalidText',
-  UNPROCESSABLE_CONTENT: 'invalidText',
   NOT_FOUND: 'notFound',
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
+};
+
+const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskCommentRejection>> = {
+  ...REJECTION_BY_CODE,
+  BAD_REQUEST: 'invalidText',
+  UNPROCESSABLE_CONTENT: 'invalidText',
 };
 
 export class TaskCommentApiClient implements TaskCommentApiInterface {
@@ -40,7 +44,7 @@ export class TaskCommentApiClient implements TaskCommentApiInterface {
       const comments = await this.serverConnection.rpc.taskComments.list(request, { signal });
       return { type: 'loaded', comments };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, REJECTION_BY_CODE);
     }
   }
 
@@ -49,7 +53,7 @@ export class TaskCommentApiClient implements TaskCommentApiInterface {
       const comment = await this.serverConnection.rpc.taskComments.add(request, { signal });
       return { type: 'added', comment };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 
@@ -61,7 +65,7 @@ export class TaskCommentApiClient implements TaskCommentApiInterface {
       const comment = await this.serverConnection.rpc.taskComments.edit(request, { signal });
       return { type: 'edited', comment };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 
@@ -73,16 +77,19 @@ export class TaskCommentApiClient implements TaskCommentApiInterface {
       await this.serverConnection.rpc.taskComments.delete(request, { signal });
       return { type: 'deleted' };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, REJECTION_BY_CODE);
     }
   }
 
-  private toRejection(error: unknown): { type: 'rejected'; rejection: TaskCommentRejection } {
+  private toRejection(
+    error: unknown,
+    rejectionByCode: Partial<Record<string, TaskCommentRejection>>
+  ): { type: 'rejected'; rejection: TaskCommentRejection } {
     if (!(error instanceof ORPCError)) {
       throw error;
     }
 
-    const rejection = REJECTION_BY_CODE[error.code];
+    const rejection = rejectionByCode[error.code];
 
     if (rejection === undefined) {
       throw error;

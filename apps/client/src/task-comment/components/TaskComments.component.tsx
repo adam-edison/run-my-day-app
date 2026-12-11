@@ -11,9 +11,23 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskComments } from '../hooks/use-task-comments.hook';
 import type { TaskCommentsProps } from '../task-comment.domain';
-import { COMMENT_REJECTION_MESSAGES, UNCONFIRMED_COMMENT_MESSAGES } from '../task-comment.messages';
 import { TaskCommentEditForm } from './TaskCommentEditForm.component';
 import { TaskCommentRow } from './TaskCommentRow.component';
+
+const rejectionMessages: Record<TaskCommentRejection, string> = {
+  invalidText: 'The server rejected this comment. Edit it and try again.',
+  notFound: 'This comment or its task could not be found.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to change comments.',
+  forbidden: 'You do not have permission to change these comments.',
+};
+
+const unconfirmedErrors: Record<UnconfirmedCommentChange, string> = {
+  add:
+    'The server did not confirm the new comment. ' +
+    'Open the task again to see whether it was added.',
+  edit: 'The server did not confirm your edit. Save again to make sure it is kept.',
+  delete: 'The server did not confirm the deletion. Open the task again to see whether it is gone.',
+};
 
 export function TaskComments({ taskId }: TaskCommentsProps) {
   const {
@@ -113,11 +127,11 @@ function toErrorMessage(
   unconfirmedChange: UnconfirmedCommentChange | null
 ): string | null {
   if (rejection !== null) {
-    return COMMENT_REJECTION_MESSAGES[rejection];
+    return rejectionMessages[rejection];
   }
 
   if (unconfirmedChange !== null) {
-    return UNCONFIRMED_COMMENT_MESSAGES[unconfirmedChange];
+    return unconfirmedErrors[unconfirmedChange];
   }
 
   return null;

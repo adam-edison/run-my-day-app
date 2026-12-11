@@ -55,7 +55,7 @@ export function createTaskCommentListMachine(
       recordAddedComment: assign(toAddedContents),
       clearNewText: () => effects.clearNewText(),
       openEdit: assign(toOpenEditContents),
-      closeEdit: assign({ editingCommentId: null, editTextError: null }),
+      closeEdit: assign({ editingCommentId: null }),
       recordEditRequest: assign(toEditRequestContents),
       recordEditedComment: assign(toEditedContents),
       openDelete: assign(toOpenDeleteContents),

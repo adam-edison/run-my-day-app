@@ -7,7 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task comments in the task editor', () => {
-  it('shows the comments newest first, each with its date', async () => {
+  it('shows the comments in the order the server sends, each with its date', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
