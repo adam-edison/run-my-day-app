@@ -1,8 +1,9 @@
 import type { TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useMemo } from 'react';
-import { Text } from 'react-native';
 
+import { Card } from '../../layout/components/Card.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
 import type { TaskListView } from '../task.domain';
@@ -22,10 +23,10 @@ export function TasksScreen() {
   const taskListView = toTaskListView(state);
 
   return (
-    <>
-      <Text role="heading" aria-level={2}>
+    <Card>
+      <ThemedText role="heading" aria-level={2} variant="sectionTitle">
         Tasks
-      </Text>
+      </ThemedText>
       <AddTaskForm
         title={state.title}
         titleError={state.titleError}
@@ -38,7 +39,7 @@ export function TasksScreen() {
         onRefreshTasks={refreshTasks}
       />
       <TaskList view={taskListView} tasks={taskTitles} onRetry={refreshTasks} />
-    </>
+    </Card>
   );
 }
 

@@ -1,0 +1,62 @@
+import { fillNewAccount } from './_fixtures/account';
+import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
+import { expect, test } from './_fixtures/test-with-server';
+
+test.describe('design screenshots', () => {
+  test('follows the device theme on the sign-in card', async ({ page }) => {
+    await page.goto('/sign-in');
+    const signInCard = page.getByRole('form', { name: 'Sign in' });
+
+    await page.emulateMedia({ colorScheme: 'light' });
+
+    await expect(signInCard).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+
+    await expect(signInCard).toHaveCSS('background-color', 'rgb(57, 56, 52)');
+  });
+
+  test('saves the sign-in and create-account screens in both themes at both sizes', async ({
+    page,
+  }, testInfo) => {
+    for (const size of screenSizes) {
+      await page.setViewportSize(size);
+
+      await page.goto('/sign-in');
+      await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `sign-in-${size.name}`);
+
+      await page.goto('/create-account');
+      await expect(page.getByRole('form', { name: 'Create an account' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `create-account-${size.name}`);
+    }
+  });
+
+  test('saves the task list and the task editor in both themes at both sizes', async ({
+    page,
+  }, testInfo) => {
+    const account = { name: 'Ada', email: 'design@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    for (const title of ['Water the plants', 'Book car service']) {
+      await page.getByLabel('Task title').fill(title);
+      await page.getByLabel('Task title').press('Enter');
+      await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    }
+
+    for (const size of screenSizes) {
+      await page.setViewportSize(size);
+
+      await page.goto('/');
+      await expect(page.getByRole('list', { name: 'Tasks' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `tasks-${size.name}`);
+
+      await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
+      await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
+    }
+  });
+});

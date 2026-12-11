@@ -7,5 +7,9 @@ export default {
   preset: 'jest-expo',
   testMatch: ['<rootDir>/tests/**/*.component.test.tsx'],
   setupFilesAfterEnv: ['<rootDir>/tests/_setup/load-react-native.ts'],
+  moduleNameMapper: {
+    '^lucide-react-native/icons/(.*)$':
+      '<rootDir>/../../node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+  },
   ...(process.env.CI ? CI_SETTINGS : LOCAL_SETTINGS),
 };

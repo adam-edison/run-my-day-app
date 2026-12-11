@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
 
 import { useAppClients } from '../../app.context';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useHealthMessage } from '../hooks/use-health-message.hook';
 
 export function HealthMessage() {
@@ -17,5 +17,9 @@ export function HealthMessage() {
 
 function ServerHealthMessage() {
   const message = useHealthMessage();
-  return <Text aria-live="polite">{message}</Text>;
+  return (
+    <ThemedText aria-live="polite" variant="muted">
+      {message}
+    </ThemedText>
+  );
 }

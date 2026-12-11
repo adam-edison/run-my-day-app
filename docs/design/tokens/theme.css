@@ -1,0 +1,70 @@
+@import '@fontsource-variable/outfit';
+
+:root {
+  --background: oklch(0.977 0.011 84.6);
+  --foreground: oklch(0.255 0.024 72);
+  --card: oklch(0.994 0.007 88.6);
+  --card-foreground: oklch(0.255 0.024 72);
+  --popover: oklch(0.994 0.007 88.6);
+  --popover-foreground: oklch(0.255 0.024 72);
+  --primary: oklch(0.758 0.138 75.9);
+  --primary-foreground: oklch(0.255 0.024 72);
+  --secondary: oklch(0.951 0.021 85.9);
+  --secondary-foreground: oklch(0.255 0.024 72);
+  --muted: oklch(0.951 0.021 85.9);
+  --muted-foreground: oklch(0.484 0.037 76);
+  --accent: oklch(0.936 0.037 80.6);
+  --accent-foreground: oklch(0.486 0.108 66.8);
+  --destructive: oklch(0.493 0.157 31.8);
+  --border: oklch(0.907 0.032 84.6);
+  --input: oklch(0.907 0.032 84.6);
+  --ring: oklch(0.758 0.138 75.9);
+  --chart-1: oklch(0.626 0.123 72.2);
+  --new-badge: oklch(0.673 0.163 51.3);
+  --radius: 1.25rem;
+  --sidebar: oklch(0.994 0.007 88.6);
+  --sidebar-foreground: oklch(0.255 0.024 72);
+  --sidebar-primary: oklch(0.758 0.138 75.9);
+  --sidebar-primary-foreground: oklch(0.255 0.024 72);
+  --sidebar-accent: oklch(0.936 0.037 80.6);
+  --sidebar-accent-foreground: oklch(0.486 0.108 66.8);
+  --sidebar-border: oklch(0.907 0.032 84.6);
+  --sidebar-ring: oklch(0.758 0.138 75.9);
+}
+
+.dark {
+  --background: oklch(0.248 0.006 91.6);
+  --foreground: oklch(0.945 0.007 97.4);
+  --card: oklch(0.34 0.007 95.3);
+  --card-foreground: oklch(0.945 0.007 97.4);
+  --popover: oklch(0.375 0.007 95.2);
+  --popover-foreground: oklch(0.945 0.007 97.4);
+  --primary: oklch(0.813 0.101 87.1);
+  --primary-foreground: oklch(0.234 0.033 97.7);
+  --secondary: oklch(0.375 0.007 95.2);
+  --secondary-foreground: oklch(0.945 0.007 97.4);
+  --muted: oklch(0.375 0.007 95.2);
+  --muted-foreground: oklch(0.805 0.009 91.5);
+  --accent: oklch(0.401 0.008 97.5);
+  --accent-foreground: oklch(0.869 0.091 90.1);
+  --destructive: oklch(0.819 0.086 33.3);
+  --border: oklch(0.985 0.01 75 / 8%);
+  --input: oklch(0.452 0.008 97.5);
+  --ring: oklch(0.813 0.101 87.1);
+  --chart-1: oklch(0.813 0.101 87.1);
+  --new-badge: oklch(0.762 0.139 59.1);
+  --sidebar: oklch(0.34 0.007 95.3);
+  --sidebar-foreground: oklch(0.945 0.007 97.4);
+  --sidebar-primary: oklch(0.813 0.101 87.1);
+  --sidebar-primary-foreground: oklch(0.234 0.033 97.7);
+  --sidebar-accent: oklch(0.401 0.008 97.5);
+  --sidebar-accent-foreground: oklch(0.869 0.091 90.1);
+  --sidebar-border: oklch(0.985 0.01 75 / 8%);
+  --sidebar-ring: oklch(0.813 0.101 87.1);
+}
+
+@theme inline {
+  --font-sans: 'Outfit Variable', sans-serif;
+  --font-heading: 'Outfit Variable', sans-serif;
+  --color-new-badge: var(--new-badge);
+}

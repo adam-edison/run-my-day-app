@@ -1,10 +1,19 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
-import { colors } from '../../theme/theme.domain';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { ButtonProps } from '../form.domain';
 
-export function Button({ title, disabled, 'aria-busy': isBusy, onPress }: ButtonProps) {
-  const buttonStyle = [styles.button, disabled && styles.disabledButton];
+export function Button({
+  title,
+  variant = 'secondary',
+  disabled,
+  'aria-busy': isBusy,
+  onPress,
+}: ButtonProps) {
+  const styles = useStyles();
+  const buttonStyle = [styles.button, styles[variant], disabled && styles.disabledButton];
+  const titleStyle = styles[`${variant}Title`];
 
   return (
     <Pressable
@@ -14,18 +23,36 @@ export function Button({ title, disabled, 'aria-busy': isBusy, onPress }: Button
       style={buttonStyle}
       onPress={onPress}
     >
-      <Text style={styles.title}>{title}</Text>
+      <Text style={titleStyle}>{title}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors, sizes) => ({
   button: {
     alignItems: 'center',
-    padding: 12,
-    borderRadius: 4,
-    backgroundColor: colors.buttonBackground,
+    justifyContent: 'center',
+    minHeight: sizes.buttonHeight,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
   },
+  primary: { backgroundColor: colors.primary },
+  secondary: { borderWidth: 1, borderColor: colors.input, backgroundColor: colors.card },
+  destructive: { backgroundColor: 'transparent' },
   disabledButton: { opacity: 0.5 },
-  title: { color: colors.buttonText },
-});
+  primaryTitle: {
+    color: colors.primaryForeground,
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.button,
+  },
+  secondaryTitle: {
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.button,
+  },
+  destructiveTitle: {
+    color: colors.destructive,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.button,
+  },
+}));

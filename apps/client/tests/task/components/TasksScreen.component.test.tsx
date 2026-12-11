@@ -51,17 +51,11 @@ describe('task screen', () => {
     const user = userEvent.setup();
     await screen.findByText('No tasks yet.');
 
-    const title = screen.getByLabelText('Title (required)');
-    await user.type(title, '   ');
-
-    const addTaskButton = await screen.findByRole('button', { name: 'Add task' });
-    await user.press(addTaskButton);
+    const title = screen.getByLabelText('Task title');
+    await user.type(title, '   ', { submitEditing: true });
 
     expect(await screen.findByText('Enter a title.')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Title (required)')).toHaveProp(
-      'accessibilityHint',
-      'Enter a title.'
-    );
+    expect(screen.getByLabelText('Task title')).toHaveProp('accessibilityHint', 'Enter a title.');
     expect(taskApi.createSignals).toEqual([]);
   });
 
@@ -73,14 +67,13 @@ describe('task screen', () => {
       await screen.findByText('No tasks yet.');
 
       const user = userEvent.setup();
-      const addTaskButton = screen.getByRole('button', { name: 'Add task' });
-      await user.press(addTaskButton);
+      await user.type(screen.getByLabelText('Task title'), ' ', { submitEditing: true });
 
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('Enter a title.');
       expect(alert).toHaveProp('nativeID', expect.any(String));
 
-      const title = screen.getByLabelText('Title (required)');
+      const title = screen.getByLabelText('Task title');
       expect(title).toHaveProp('aria-invalid', true);
       expect(title).toHaveProp('aria-describedby', alert.props.nativeID);
     });
@@ -106,11 +99,9 @@ describe('task screen', () => {
     await openTasks(clients);
     await screen.findByText('No tasks yet.');
 
-    const title = screen.getByLabelText('Title (required)');
+    const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
-    await user.type(title, '  Pay rent  ');
-
-    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    await user.type(title, '  Pay rent  ', { submitEditing: true });
 
     const savedTitle = await screen.findByText('Pay rent');
     const storedTitles = taskApi.tasks.map(task => task.title);
@@ -129,15 +120,13 @@ describe('task screen', () => {
     await screen.findByText('No tasks yet.');
 
     const user = userEvent.setup();
-    const title = screen.getByLabelText('Title (required)');
-    await user.type(title, 'Pay rent');
-
-    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    const title = screen.getByLabelText('Task title');
+    await user.type(title, 'Pay rent', { submitEditing: true });
 
     expect(
       await screen.findByText('The server rejected this title. Edit it and try again.')
     ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add task' })).toBeEnabled();
+    expect(title).toBeEnabled();
 
     await user.type(title, ' on Friday');
 
@@ -152,15 +141,13 @@ describe('task screen', () => {
     await openTasks(clients);
     await screen.findByText('No tasks yet.');
 
-    const title = screen.getByLabelText('Title (required)');
+    const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
-    await user.type(title, 'Pay rent');
-
-    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    await user.type(title, 'Pay rent', { submitEditing: true });
 
     const message = 'The server did not confirm the task. Refresh to check whether it was added.';
     expect(await screen.findByText(message)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add task' })).toBeDisabled();
+    expect(title).toBeDisabled();
 
     await user.press(screen.getByRole('button', { name: 'Refresh tasks' }));
 
@@ -174,8 +161,9 @@ describe('task screen', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Title (required)'), 'Water plants');
-    await user.press(screen.getByRole('button', { name: 'Add task' }));
+    await user.type(await screen.findByLabelText('Task title'), 'Water plants', {
+      submitEditing: true,
+    });
     await user.press(screen.getByRole('link', { name: 'Pay rent' }));
     await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
 

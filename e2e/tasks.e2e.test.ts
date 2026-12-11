@@ -17,9 +17,9 @@ test.describe('task list', () => {
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByLabel('Title (required)').fill('Call the dentist');
+    await page.getByLabel('Task title').fill('Call the dentist');
 
-    await page.getByRole('button', { name: 'Add task' }).click();
+    await page.getByLabel('Task title').press('Enter');
 
     const task = page.getByRole('listitem').filter({ hasText: 'Call the dentist' });
     await expect(task).toBeVisible();
@@ -45,13 +45,13 @@ test.describe('task list', () => {
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByLabel('Title (required)').fill('Pay rent');
+    await page.getByLabel('Task title').fill('Pay rent');
 
-    await page.getByRole('button', { name: 'Add task' }).click();
+    await page.getByLabel('Task title').press('Enter');
 
     await page.getByRole('link', { name: 'Pay rent', exact: true }).click();
 
-    const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title (required)');
+    const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
 
     await expect(title).toHaveValue('Pay rent');
 

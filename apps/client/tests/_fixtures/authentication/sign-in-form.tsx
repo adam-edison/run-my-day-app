@@ -18,10 +18,10 @@ export async function submitSignIn(
 
   await openAuthenticationForm(clients, '/sign-in');
 
-  const emailField = screen.getByLabelText('Email (required)');
+  const emailField = screen.getByLabelText('Email');
   await user.type(emailField, credentials.email);
 
-  const passwordField = screen.getByLabelText('Password (required)');
+  const passwordField = screen.getByLabelText('Password');
   await user.type(passwordField, credentials.password);
 
   await tapSignIn();

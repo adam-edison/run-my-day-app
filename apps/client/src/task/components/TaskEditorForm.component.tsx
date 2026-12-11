@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 
 export function TaskEditorForm({
@@ -37,5 +38,5 @@ export function TaskEditorForm({
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 12 },
+  form: { gap: spacing.md },
 });

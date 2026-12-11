@@ -95,11 +95,9 @@ describe('CreateAccountScreen', () => {
 
       const message = await screen.findByText('An account with this email already exists.');
       expect(message).toBeOnTheScreen();
-      expect(screen.getByLabelText('Name (required)')).toHaveDisplayValue('Ada');
-      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
-      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(
-        'a-long-test-password'
-      );
+      expect(screen.getByLabelText('Name')).toHaveDisplayValue('Ada');
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue('ada@example.com');
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue('a-long-test-password');
     });
 
     it('does not remember the sign-in', async () => {
@@ -128,9 +126,9 @@ describe('CreateAccountScreen', () => {
           'If the email is already used, sign in instead.'
       );
       expect(message).toBeOnTheScreen();
-      expect(screen.getByLabelText('Name (required)')).toHaveDisplayValue(account.name);
-      expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue(account.email);
-      expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(account.password);
+      expect(screen.getByLabelText('Name')).toHaveDisplayValue(account.name);
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue(account.email);
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue(account.password);
     });
   });
 });

@@ -9,13 +9,13 @@ export async function submitNewAccount(clients: AppClients, newAccount: NewAccou
 
   await openAuthenticationForm(clients, '/create-account');
 
-  const nameField = screen.getByLabelText('Name (required)');
+  const nameField = screen.getByLabelText('Name');
   await user.type(nameField, newAccount.name);
 
-  const emailField = screen.getByLabelText('Email (required)');
+  const emailField = screen.getByLabelText('Email');
   await user.type(emailField, newAccount.email);
 
-  const passwordField = screen.getByLabelText('Password (required)');
+  const passwordField = screen.getByLabelText('Password');
   await user.type(passwordField, newAccount.password);
 
   await tapCreateAccount();

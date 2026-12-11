@@ -7,3 +7,4 @@ coverage
 package-lock.json
 **/drizzle/meta
 /apps/server/settings.d.ts
+/docs/design
