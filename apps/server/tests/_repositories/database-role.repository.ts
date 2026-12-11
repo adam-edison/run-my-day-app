@@ -1,13 +1,10 @@
-import { and, asc, eq, inArray, not, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
 import type { ColumnLocation, RoleBypassFlag, TableNameResult } from './database-role.domain';
-import { pgAttribute, pgClass, pgNamespace, pgRoles } from './postgres-catalog.schema';
-
-const TABLE_KINDS = ['r', 'p', 'v', 'm', 'f'];
 
 export class DatabaseRoleRepository {
   private readonly database: Database;
@@ -16,35 +13,25 @@ export class DatabaseRoleRepository {
     this.database = databaseClient.database;
   }
 
-  findTablesWithoutRls({ schemaName, columnName }: ColumnLocation): Promise<TableNameResult[]> {
-    const namespaceJoin = eq(pgNamespace.oid, pgClass.relnamespace);
-    const attributeJoin = eq(pgAttribute.attrelid, pgClass.oid);
-    const isInSchema = eq(pgNamespace.nspname, schemaName);
-    const isTable = inArray(pgClass.relkind, TABLE_KINDS);
-    const hasColumn = eq(pgAttribute.attname, columnName);
-    const isKept = eq(pgAttribute.attisdropped, false);
-    const lacksRowSecurity = not(pgClass.relrowsecurity);
-    const conditions = and(isInSchema, isTable, hasColumn, isKept, lacksRowSecurity);
-    const byTableName = asc(pgClass.relname);
-    return this.database
-      .select({ tableName: pgClass.relname })
-      .from(pgClass)
-      .innerJoin(pgNamespace, namespaceJoin)
-      .innerJoin(pgAttribute, attributeJoin)
-      .where(conditions)
-      .orderBy(byTableName);
+  async findTablesWithoutRls({ schemaName, columnName }: ColumnLocation) {
+    const result = await this.database.execute<TableNameResult>(sql`
+      SELECT tables.tablename AS "tableName"
+      FROM pg_tables AS tables
+      JOIN information_schema.columns AS columns
+        ON columns.table_schema = tables.schemaname AND columns.table_name = tables.tablename
+      WHERE tables.schemaname = ${schemaName}
+        AND columns.column_name = ${columnName}
+        AND NOT tables.rowsecurity
+      ORDER BY tables.tablename
+    `);
+    return result.rows;
   }
 
-  findOwnedTables(roleName: string): Promise<TableNameResult[]> {
-    const roleJoin = eq(pgRoles.oid, pgClass.relowner);
-    const isTable = inArray(pgClass.relkind, TABLE_KINDS);
-    const isOwnedByRole = eq(pgRoles.rolname, roleName);
-    const conditions = and(isTable, isOwnedByRole);
-    return this.database
-      .select({ tableName: pgClass.relname })
-      .from(pgClass)
-      .innerJoin(pgRoles, roleJoin)
-      .where(conditions);
+  async findOwnedTables(roleName: string) {
+    const result = await this.database.execute<TableNameResult>(sql`
+      SELECT tablename AS "tableName" FROM pg_tables WHERE tableowner = ${roleName}
+    `);
+    return result.rows;
   }
 
   async findTableGrants(role: string, table: string) {
@@ -57,11 +44,10 @@ export class DatabaseRoleRepository {
     return result.rows;
   }
 
-  findRoleBypassFlag(roleName: string): Promise<RoleBypassFlag[]> {
-    const isRole = eq(pgRoles.rolname, roleName);
-    return this.database
-      .select({ canBypassRowSecurity: pgRoles.rolbypassrls })
-      .from(pgRoles)
-      .where(isRole);
+  async findRoleBypassFlag(roleName: string) {
+    const result = await this.database.execute<RoleBypassFlag>(sql`
+      SELECT rolbypassrls AS "canBypassRowSecurity" FROM pg_roles WHERE rolname = ${roleName}
+    `);
+    return result.rows;
   }
 }

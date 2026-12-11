@@ -3,10 +3,10 @@ export interface ColumnLocation {
   columnName: string;
 }
 
-export interface TableNameResult {
+export interface TableNameResult extends Record<string, unknown> {
   tableName: string;
 }
 
-export interface RoleBypassFlag {
+export interface RoleBypassFlag extends Record<string, unknown> {
   canBypassRowSecurity: boolean;
 }
