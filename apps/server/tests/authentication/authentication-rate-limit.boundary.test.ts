@@ -60,7 +60,7 @@ describe('rate limits on sign-up and sign-in', () => {
       const signUp = createSignUp();
 
       await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.20' } }, signUp);
-      
+
       const signIn = { app, headers: { 'X-Forwarded-For': '203.0.113.21' }, ...signUp };
       await sendSignIn(signIn);
       await sendSignIn(signIn);

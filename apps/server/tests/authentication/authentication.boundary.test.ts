@@ -73,10 +73,12 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
         request.headers.origin = new URL(TEST_CONFIG.authentication.baseUrl).origin;
         app(request, response);
       });
+
       const serverConnection = new ServerConnectionClient({
         serverOrigin,
         requestTimeoutMilliseconds: 10_000,
       });
+
       const betterAuth = new BetterAuthClient({ serverConnection });
       const authentication = new AuthenticationClient({ betterAuth });
 

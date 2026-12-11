@@ -29,6 +29,7 @@ describe('signed-in API calls', () => {
       const signedInUser = { id: '0b7a3c52-1e4f-4f7e-9d0b-6d2f6f0f6a11' };
       const authenticationClient = new SignedInAuthenticationClientFake(signedInUser);
       const { app, databaseClient } = createSignedInHealthTestApp(authenticationClient);
+
       const response = await request(app)
         .post('/rpc/health')
         .set('X-CSRF-Token', 'orpc')
@@ -46,6 +47,7 @@ describe('signed-in API calls', () => {
       const signedInUser = { id: '0b7a3c52-1e4f-4f7e-9d0b-6d2f6f0f6a11' };
       const authenticationClient = new SignedInAuthenticationClientFake(signedInUser);
       const { app, databaseClient } = createSignedInHealthTestApp(authenticationClient);
+
       const response = await request(app).post('/rpc/health').send({ json: {} });
 
       expect({ status: response.status, userIds: databaseClient.userIds }).toEqual({
@@ -60,6 +62,7 @@ describe('signed-in API calls', () => {
       const signedInUser = { id: '0b7a3c52-1e4f-4f7e-9d0b-6d2f6f0f6a11' };
       const authenticationClient = new SignedInAuthenticationClientFake(signedInUser);
       const { app } = createSignedInHealthTestApp(authenticationClient);
+
       const response = await request(app).get('/api/health');
 
       expect(response.status).toBe(403);
