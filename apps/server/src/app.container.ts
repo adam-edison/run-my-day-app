@@ -7,6 +7,13 @@ import {
   InjectionMode,
 } from 'awilix';
 
+import { ActivityLogController } from './activity-log/activity-log.controller';
+import type {
+  ActivityLogRepositoryInterface,
+  ActivityLogServiceInterface,
+} from './activity-log/activity-log.domain';
+import { ActivityLogRepository } from './activity-log/activity-log.repository';
+import { ActivityLogService } from './activity-log/activity-log.service';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
 import { OrpcClient } from './api/orpc.client';
@@ -84,6 +91,9 @@ interface AppServices {
   taskController: TaskController;
   taskService: TaskServiceInterface;
   taskRepository: TaskRepositoryInterface;
+  activityLogController: ActivityLogController;
+  activityLogService: ActivityLogServiceInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
 }
 
 type DefinedServices<Services extends Record<keyof Services, NonNullable<unknown>>> = Services;
@@ -141,6 +151,7 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    activityLogController: asClass(ActivityLogController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
   });
@@ -150,6 +161,8 @@ function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
+    activityLogService: asClass(ActivityLogService).scoped(),
+    activityLogRepository: asClass(ActivityLogRepository).scoped(),
   });
 }
 

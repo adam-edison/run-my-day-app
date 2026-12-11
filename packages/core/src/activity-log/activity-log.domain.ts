@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+import { stepSchema, taskSchema } from '../task/task.domain';
+
+const taskTitleValueSchema = taskSchema.shape.title;
+
+const taskStepsValueSchema = z.array(stepSchema).min(1);
+
+const eventFieldsSchema = z.strictObject({
+  occurredAt: z.iso.datetime(),
+  itemType: z.literal('task'),
+  itemId: z.uuid(),
+});
+
+const taskAddedEventSchema = eventFieldsSchema.extend({
+  eventType: z.literal('added'),
+  changes: z.strictObject({
+    title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
+    steps: z.strictObject({ old: z.null(), new: taskStepsValueSchema }),
+  }),
+});
+
+const taskDeletedEventSchema = eventFieldsSchema.extend({
+  eventType: z.literal('deleted'),
+  changes: z.strictObject({
+    title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
+    steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
+  }),
+});
+
+const taskEditedEventSchema = eventFieldsSchema.extend({
+  eventType: z.literal('edited'),
+  changes: z
+    .strictObject({
+      title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
+      steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
+    })
+    .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
+});
+
+export const newActivityEventSchema = z.discriminatedUnion('eventType', [
+  taskAddedEventSchema,
+  taskDeletedEventSchema,
+  taskEditedEventSchema,
+]);
+
+export const activityEventSchema = z.discriminatedUnion('eventType', [
+  taskAddedEventSchema.extend({ id: z.uuid() }),
+  taskDeletedEventSchema.extend({ id: z.uuid() }),
+  taskEditedEventSchema.extend({ id: z.uuid() }),
+]);
+
+export const activityLogSchema = z.array(activityEventSchema);
+
+export type NewActivityEvent = z.infer<typeof newActivityEventSchema>;
+
+export type ActivityEvent = z.infer<typeof activityEventSchema>;

@@ -1,0 +1,19 @@
+import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
+
+export const activityLog = pgTable(
+  'activity_log',
+  {
+    ...createSharedColumns(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    itemType: text('item_type').notNull(),
+    itemId: uuid('item_id').notNull(),
+    eventType: text('event_type').notNull(),
+    changes: jsonb('changes').notNull(),
+  },
+  table => [
+    index('activity_log_user_id_occurred_at_id_index').on(table.userId, table.occurredAt, table.id),
+    createSignedInUserPolicy(table.userId),
+  ]
+).enableRLS();
