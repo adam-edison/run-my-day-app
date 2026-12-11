@@ -1,4 +1,9 @@
-import type { CreateTaskRequest, Task } from '@run-my-day/core/task';
+import type {
+  CreateTaskRequest,
+  Task,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '@run-my-day/core/task';
 
 import type {
   TaskRepositoryInterface,
@@ -21,5 +26,17 @@ export class TaskService implements TaskServiceInterface {
 
   findTasks(): Promise<Task[]> {
     return this.taskRepository.findTasks(this.userId);
+  }
+
+  getTask(request: TaskIdRequest): Promise<Task> {
+    return this.taskRepository.getTask(request, this.userId);
+  }
+
+  updateTask(request: UpdateTaskRequest): Promise<Task> {
+    return this.taskRepository.updateTask(request, this.userId);
+  }
+
+  deleteTask(request: TaskIdRequest): Promise<void> {
+    return this.taskRepository.deleteTask(request, this.userId);
   }
 }

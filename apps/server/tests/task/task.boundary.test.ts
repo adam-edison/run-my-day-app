@@ -68,6 +68,56 @@ describe('tasks with PostgreSQL', () => {
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
+  it('refuses to read, rename, or delete another user’s task and leaves it unchanged', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const ownerSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.63' } });
+    const otherSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.64' } });
+    const owner = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(ownerSession) });
+    const other = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(otherSession) });
+    const create = await owner.post('/api/tasks').send({ title: 'Pay rent' });
+    const path = '/api/tasks/' + create.body.id;
+
+    const get = await other.get(path);
+    const update = await other.patch(path).send({ title: 'Pay someone else’s rent' });
+    const deleted = await other.delete(path);
+    const list = await owner.get('/api/tasks');
+
+    expect([create.status, get.status, update.status, deleted.status, list.status]).toEqual([
+      200, 404, 404, 404, 200,
+    ]);
+    expect([get.body.code, update.body.code, deleted.body.code]).toEqual([
+      'NOT_FOUND',
+      'NOT_FOUND',
+      'NOT_FOUND',
+    ]);
+    expect(list.body).toEqual([{ ...create.body, title: 'Pay rent' }]);
+  });
+
+  it('lets the owner rename and delete a task', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.65' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const create = await client.post('/api/tasks').send({ title: 'Pay rent' });
+    const path = '/api/tasks/' + create.body.id;
+
+    const update = await client.patch(path).send({ title: '  Pay December rent  ' });
+    const get = await client.get(path);
+    const deleted = await client.delete(path);
+    const list = await client.get('/api/tasks');
+
+    expect([create.status, update.status, get.status, deleted.status, list.status]).toEqual([
+      200, 200, 200, 200, 200,
+    ]);
+    expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
+    expect(list.body).toEqual([]);
+  });
+
   it('rejects an empty stored title', async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();

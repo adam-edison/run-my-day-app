@@ -1,4 +1,7 @@
+import { ORPCError } from '@orpc/server';
+
 import type { TaskControllerInput } from './task.domain';
+import { TaskNotFoundError } from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -14,6 +17,35 @@ export class TaskController {
         context.scope.cradle.taskService.createTask(input)
       ),
       list: tasks.list.handler(({ context }) => context.scope.cradle.taskService.findTasks()),
+      get: tasks.get.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskService.getTask(input);
+        return this.resolveTask(result);
+      }),
+      update: tasks.update.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskService.updateTask(input);
+        return this.resolveTask(result);
+      }),
+      delete: tasks.delete.handler(async ({ context, input }) => {
+        const result = context.scope.cradle.taskService.deleteTask(input);
+        await this.resolveTask(result);
+        return {};
+      }),
     };
+  }
+
+  private async resolveTask<T>(result: Promise<T>): Promise<T> {
+    try {
+      return await result;
+    } catch (error) {
+      throw this.toApiError(error);
+    }
+  }
+
+  private toApiError(error: unknown): unknown {
+    if (error instanceof TaskNotFoundError) {
+      return new ORPCError('NOT_FOUND');
+    }
+
+    return error;
   }
 }

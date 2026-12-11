@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Task } from '@run-my-day/core/task';
+import type { Task, TaskIdRequest, UpdateTaskRequest } from '@run-my-day/core/task';
 
 import type { NewTask, TaskRepositoryInterface } from '../../../src/task/task.domain';
+import { TaskNotFoundError } from '../../../src/task/task.error';
 
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
@@ -16,5 +17,32 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 
   async findTasks(userId: string): Promise<Task[]> {
     return (this.tasksByUser.get(userId) ?? []).map(task => ({ ...task }));
+  }
+
+  async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
+    const task = this.requireTask(id, userId);
+    return { ...task };
+  }
+
+  async updateTask({ id, title }: UpdateTaskRequest, userId: string): Promise<Task> {
+    const task = this.requireTask(id, userId);
+    task.title = title;
+    return { ...task };
+  }
+
+  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
+    this.requireTask(id, userId);
+    const tasks = this.tasksByUser.get(userId) ?? [];
+    const remaining = tasks.filter(task => task.id !== id);
+    this.tasksByUser.set(userId, remaining);
+  }
+
+  private requireTask(id: string, userId: string): Task {
+    const task = this.tasksByUser.get(userId)?.find(task => task.id === id);
+    if (task === undefined) {
+      throw new TaskNotFoundError();
+    }
+
+    return task;
   }
 }
