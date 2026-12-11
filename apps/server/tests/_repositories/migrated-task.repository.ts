@@ -4,7 +4,12 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedStatus, MigratedStep, MigratedTask } from './migrated-task.domain';
+import type {
+  MigratedPriority,
+  MigratedStatus,
+  MigratedStep,
+  MigratedTask,
+} from './migrated-task.domain';
 
 export class MigratedTaskRepository {
   private readonly database: Database;
@@ -43,10 +48,10 @@ export class MigratedTaskRepository {
     return result.rows;
   }
 
-  async findPriority(taskId: string): Promise<string | undefined> {
-    const result = await this.database.execute<{ priority: string }>(
+  async findPriorities(taskId: string): Promise<MigratedPriority[]> {
+    const result = await this.database.execute<MigratedPriority>(
       sql`select "priority" from "task" where "id" = ${taskId}`
     );
-    return result.rows[0]?.priority;
+    return result.rows;
   }
 }

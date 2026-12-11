@@ -24,7 +24,7 @@ describe('task priority migration', () => {
       const taskId = await tasks.insertTask({ userId, title: 'Water plants' });
       await migrateTestDatabase(settings);
 
-      expect(await tasks.findPriority(taskId)).toBe('none');
+      expect(await tasks.findPriorities(taskId)).toEqual([{ priority: 'none' }]);
     } finally {
       await databaseClient.close();
     }

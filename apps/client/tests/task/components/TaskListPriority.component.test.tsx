@@ -5,7 +5,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task list priorities', () => {
-  it("shows each task's priority in list order", async () => {
+  it('shows each set priority in list order and nothing for a task with no priority', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -100,8 +100,8 @@ describe('task list priorities', () => {
       'Call bank',
       'Fix sink',
     ]);
+    expect(screen.queryByText('No priority')).toBeNull();
     expect(priorities.map(priority => priority.props.children)).toEqual([
-      'No priority',
       'Low',
       'Medium',
       'High',

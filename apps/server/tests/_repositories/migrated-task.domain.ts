@@ -14,3 +14,7 @@ export interface MigratedStatus extends Record<string, unknown> {
   item: 'task' | 'step';
   status: string;
 }
+
+export interface MigratedPriority extends Record<string, unknown> {
+  priority: string;
+}

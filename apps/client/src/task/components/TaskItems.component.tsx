@@ -1,6 +1,6 @@
 import { toTaskEstimateText } from '@run-my-day/core/task';
 import { Link } from 'expo-router';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -25,9 +25,9 @@ export function TaskItems({ tasks }: TaskItemsProps) {
           <ThemedText variant="muted" style={styles.caption}>
             {TASK_STATUS_LABELS[task.status]}
           </ThemedText>
-          <ThemedText variant="muted" style={styles.caption}>
-            {TASK_PRIORITY_LABELS[task.priority]}
-          </ThemedText>
+          {task.priority !== 'none' && (
+            <Text style={styles.priority}>{TASK_PRIORITY_LABELS[task.priority]}</Text>
+          )}
           <ThemedText variant="muted" style={styles.caption}>
             {toTaskEstimateText(task.steps)}
           </ThemedText>
@@ -59,4 +59,14 @@ const useStyles = themedStyles(colors => ({
     fontSize: fontSize.body,
   },
   caption: { fontSize: fontSize.caption },
+  priority: {
+    height: 26,
+    paddingHorizontal: 10,
+    borderRadius: radius.pill,
+    backgroundColor: colors.muted,
+    color: colors.mutedForeground,
+    fontFamily: fontFamily.medium,
+    fontSize: 12.5,
+    lineHeight: 26,
+  },
 }));

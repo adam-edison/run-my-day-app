@@ -250,7 +250,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Fix sink' });
 
-    await expect(task).toContainText('No priority');
+    await expect(task).not.toContainText('Urgent');
 
     await task.getByRole('link', { name: 'Fix sink', exact: true }).click();
 
