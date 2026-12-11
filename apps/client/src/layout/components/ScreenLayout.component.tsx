@@ -1,14 +1,17 @@
 import type { PropsWithChildren } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { spacing } from '../../theme/theme.domain';
 
 export function ScreenLayout({ title, children }: PropsWithChildren<{ title: string }>) {
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>
-          <Text role="heading" style={styles.title}>
+          <ThemedText role="heading" variant="pageTitle">
             {title}
-          </Text>
+          </ThemedText>
           {children}
         </View>
       </ScrollView>
@@ -18,7 +21,6 @@ export function ScreenLayout({ title, children }: PropsWithChildren<{ title: str
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { alignItems: 'center', padding: 16 },
-  column: { width: '100%', maxWidth: 480, gap: 16 },
-  title: { fontSize: 24, fontWeight: 'bold' },
+  content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.xxxl },
+  column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
 });

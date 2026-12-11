@@ -1,8 +1,10 @@
 import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { Card } from '../../layout/components/Card.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
@@ -26,7 +28,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const { phase, title, titleError, rejection, unconfirmedChange } = state;
 
   if (phase === 'loading') {
-    return <Text aria-live="polite">Loading your task…</Text>;
+    return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
   }
 
   if (phase === 'loadFailed') {
@@ -50,7 +52,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
 
   return (
-    <View role="form" aria-label="Edit task" style={styles.form}>
+    <Card role="form" aria-label="Edit task">
       <TaskEditorForm
         title={title}
         titleError={titleError}
@@ -70,7 +72,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         <Button title="Delete task" disabled={!canEdit} onPress={requestDelete} />
       )}
       <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
-    </View>
+    </Card>
   );
 }
 

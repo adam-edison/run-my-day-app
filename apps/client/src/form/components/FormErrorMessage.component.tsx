@@ -1,6 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
-
-import { colors } from '../../theme/theme.domain';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { FormErrorMessageProps } from '../form.domain';
 
 export function FormErrorMessage({ message, nativeID }: FormErrorMessageProps) {
@@ -9,12 +7,8 @@ export function FormErrorMessage({ message, nativeID }: FormErrorMessageProps) {
   }
 
   return (
-    <Text nativeID={nativeID} role="alert" style={styles.message}>
+    <ThemedText nativeID={nativeID} role="alert" variant="error">
       {message}
-    </Text>
+    </ThemedText>
   );
 }
-
-const styles = StyleSheet.create({
-  message: { color: colors.errorText },
-});

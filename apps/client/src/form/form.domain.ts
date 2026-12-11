@@ -10,8 +10,11 @@ export interface FormFieldProps extends TextInputProps {
   errorMessage?: string | null;
 }
 
+type ButtonVariant = 'primary' | 'secondary';
+
 export interface ButtonProps {
   title: string;
+  variant?: ButtonVariant;
   disabled?: boolean;
   'aria-busy'?: boolean;
   onPress: () => void;
@@ -20,6 +23,7 @@ export interface ButtonProps {
 export interface SubmitButtonProps {
   title: string;
   busyTitle: string;
+  variant?: ButtonVariant;
   isBusy: boolean;
   disabled?: boolean;
   onPress: () => void;

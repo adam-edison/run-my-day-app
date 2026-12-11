@@ -1,6 +1,10 @@
 import { Link } from 'expo-router';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
+import { Card } from '../../layout/components/Card.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { themedStyles } from '../../theme/themed-styles';
+import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import type { AuthenticationLayoutProps } from './authentication-layout.domain';
 
 export function AuthenticationLayout({
@@ -9,18 +13,27 @@ export function AuthenticationLayout({
   alternateRoute,
   isSending,
 }: AuthenticationLayoutProps) {
+  const styles = useStyles();
+
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View role="form" aria-label={title} style={styles.form}>
-          <Text role="heading">{title}</Text>
+        <ThemedText style={styles.brand}>Run My Day</ThemedText>
+        <Card role="form" aria-label={title} style={styles.form}>
+          <ThemedText role="heading" style={styles.title}>
+            {title}
+          </ThemedText>
           {children}
+        </Card>
+        <View>
           {isSending ? (
-            <Text role="link" aria-disabled>
+            <ThemedText role="link" aria-disabled style={styles.disabledLink}>
               {alternateRoute.label}
-            </Text>
+            </ThemedText>
           ) : (
-            <Link href={alternateRoute.href}>{alternateRoute.label}</Link>
+            <Link href={alternateRoute.href} style={styles.link}>
+              {alternateRoute.label}
+            </Link>
           )}
         </View>
       </ScrollView>
@@ -28,8 +41,23 @@ export function AuthenticationLayout({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors => ({
   screen: { flex: 1 },
-  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
-  form: { width: '100%', maxWidth: 400, gap: 16 },
-});
+  content: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 28,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: 48,
+  },
+  brand: { fontFamily: fontFamily.semibold, fontSize: 26, letterSpacing: -0.25 },
+  form: { width: '100%', maxWidth: 420, gap: spacing.xl, padding: 36 },
+  title: { fontFamily: fontFamily.semibold, fontSize: 32, letterSpacing: -0.6 },
+  link: {
+    color: colors.accentForeground,
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.body,
+  },
+  disabledLink: { color: colors.mutedForeground, fontFamily: fontFamily.semibold },
+}));
