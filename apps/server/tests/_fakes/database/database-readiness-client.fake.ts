@@ -4,18 +4,18 @@ import type { DatabaseReadinessClientInterface } from '../../../src/database/dat
 
 export class DatabaseReadinessClientFake implements DatabaseReadinessClientInterface {
   checkCount = 0;
-  private readonly checks: Array<() => void>;
+  private readonly failedCheckCount: number;
 
   constructor(failedCheckCount = 0) {
-    const failedChecks = Array.from({ length: failedCheckCount }, () => throwUnreachable);
-    this.checks = [...failedChecks, runPassingCheck];
+    this.failedCheckCount = failedCheckCount;
   }
 
   checkAcceptingConnections(): void {
-    const check = this.checks[this.checkCount];
-    assert(check !== undefined);
+    assert(this.checkCount <= this.failedCheckCount);
     this.checkCount += 1;
-    check();
+    if (this.checkCount <= this.failedCheckCount) {
+      throwUnreachable();
+    }
   }
 }
 
@@ -27,8 +27,6 @@ export class UnreachableDatabaseReadinessClientFake implements DatabaseReadiness
     throwUnreachable();
   }
 }
-
-function runPassingCheck(): void {}
 
 function throwUnreachable(): never {
   throw new Error('The database does not accept connections');

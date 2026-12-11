@@ -61,8 +61,14 @@ export class DatabaseClient implements DatabaseClientInterface {
       return false;
     }
 
-    const isExpectedRole = connectedRole.role_name === this.appUser;
-    const isPrivileged = connectedRole.is_superuser || connectedRole.can_bypass_row_security;
-    return isExpectedRole && !isPrivileged;
+    if (connectedRole.role_name !== this.appUser) {
+      return false;
+    }
+
+    if (connectedRole.is_superuser) {
+      return false;
+    }
+
+    return !connectedRole.can_bypass_row_security;
   }
 }

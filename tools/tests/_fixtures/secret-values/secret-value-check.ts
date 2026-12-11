@@ -12,7 +12,10 @@ import type {
   SettingsPerConfig,
 } from './secret-value-check.domain';
 
-const ENTRY_PATH = resolve(import.meta.dirname, '../../../secret-values/run-secret-value-check.ts');
+const ENTRY_PATH = resolve(
+  import.meta.dirname,
+  '../../../secret-values/run-secret-value-check.script.ts'
+);
 const TSX_PATH = resolve(import.meta.dirname, '../../../../node_modules/.bin/tsx');
 const HOOK_PATH = resolve(import.meta.dirname, '../../../../.husky/pre-commit');
 const VARLOCK_PATH = resolve(import.meta.dirname, '../../../../node_modules/.bin/varlock');

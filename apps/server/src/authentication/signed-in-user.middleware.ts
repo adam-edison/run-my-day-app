@@ -5,7 +5,7 @@ import { asValue } from 'awilix';
 
 import { api } from '../api/api.domain';
 import type { AuthenticationClientInterface, SignedInUser } from './authentication.domain';
-import { assertUnauthorizedError } from './authentication.error';
+import { UnauthorizedError } from './authentication.error';
 
 export class SignedInUserMiddleware {
   private readonly authenticationClient: AuthenticationClientInterface;
@@ -24,8 +24,11 @@ export class SignedInUserMiddleware {
     try {
       return await this.authenticationClient.findSignedInUserOrThrow(headers);
     } catch (error) {
-      assertUnauthorizedError(error);
-      throw new ORPCError('UNAUTHORIZED');
+      if (error instanceof UnauthorizedError) {
+        throw new ORPCError('UNAUTHORIZED');
+      }
+
+      throw error;
     }
   }
 }

@@ -21,23 +21,25 @@ export class TaskApiClient implements TaskApiInterface {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { task };
     } catch (error) {
-      return toRejection(error);
+      return this.toRejection(error);
     }
   }
-}
 
-function toRejection(error: unknown): CreateTaskResult {
-  if (!(error instanceof ORPCError)) throw error;
-
-  switch (error.code) {
-    case 'BAD_REQUEST':
-    case 'UNPROCESSABLE_CONTENT':
-      return { rejection: 'invalidTitle' };
-    case 'UNAUTHORIZED':
-      return { rejection: 'unauthorized' };
-    case 'FORBIDDEN':
-      return { rejection: 'forbidden' };
-    default:
+  private toRejection(error: unknown): CreateTaskResult {
+    if (!(error instanceof ORPCError)) {
       throw error;
+    }
+
+    switch (error.code) {
+      case 'BAD_REQUEST':
+      case 'UNPROCESSABLE_CONTENT':
+        return { rejection: 'invalidTitle' };
+      case 'UNAUTHORIZED':
+        return { rejection: 'unauthorized' };
+      case 'FORBIDDEN':
+        return { rejection: 'forbidden' };
+      default:
+        throw error;
+    }
   }
 }

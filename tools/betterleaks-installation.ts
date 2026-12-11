@@ -1,4 +1,4 @@
-import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 const VERSION = '1.10.1';
 const TOOL_FOLDER = resolve(import.meta.dirname, `../node_modules/.cache/betterleaks-${VERSION}`);
-const PROGRAM_PATH = resolve(TOOL_FOLDER, 'betterleaks');
+export const BETTERLEAKS_PATH = resolve(TOOL_FOLDER, 'betterleaks');
 const DOWNLOAD_URL = `https://github.com/betterleaks/betterleaks/releases/download/v${VERSION}`;
 
 const CHECKSUMS: Record<string, string> = {
@@ -17,7 +17,7 @@ const CHECKSUMS: Record<string, string> = {
 };
 
 export async function installBetterleaks(): Promise<void> {
-  if (existsSync(PROGRAM_PATH)) {
+  if (existsSync(BETTERLEAKS_PATH)) {
     return;
   }
 
@@ -25,10 +25,6 @@ export async function installBetterleaks(): Promise<void> {
   const archive = await fetchArchive(platform);
   validateChecksum(platform, archive);
   await installArchive(archive);
-}
-
-export function runBetterleaks(commandArgs: string[]): SpawnSyncReturns<string> {
-  return spawnSync(PROGRAM_PATH, commandArgs, { encoding: 'utf8' });
 }
 
 async function fetchArchive(platform: string): Promise<Buffer> {

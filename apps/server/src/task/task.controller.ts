@@ -3,9 +3,13 @@ import type { TaskControllerInput } from './task.domain';
 export class TaskController {
   readonly routes;
 
-  constructor({ userTransactionMiddleware }: TaskControllerInput) {
+  constructor(input: TaskControllerInput) {
+    this.routes = this.createRoutes(input);
+  }
+
+  private createRoutes({ userTransactionMiddleware }: TaskControllerInput) {
     const { tasks } = userTransactionMiddleware.signedInApi;
-    this.routes = {
+    return {
       create: tasks.create.handler(({ context, input }) =>
         context.scope.cradle.taskService.createTask(input)
       ),

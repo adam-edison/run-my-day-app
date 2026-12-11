@@ -1,4 +1,4 @@
-import { assertEvent, assign, createActor, enqueueActions, fromPromise, setup } from 'xstate';
+import { assertEvent, assign, enqueueActions, fromPromise, setup } from 'xstate';
 
 import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task.domain';
 import {
@@ -6,8 +6,6 @@ import {
   initialTaskScreenContents,
   type TaskApiInterface,
   type TaskScreenMachineTypes,
-  type TaskScreenState,
-  type TaskScreenStore,
 } from './task-screen.domain';
 
 const taskScreenMachine = setup({
@@ -79,49 +77,13 @@ const taskScreenMachine = setup({
   },
 });
 
-export function createTaskScreenStore(taskApi: TaskApiInterface): TaskScreenStore {
-  const machine = taskScreenMachine.provide({
+export function createTaskScreenMachine(taskApi: TaskApiInterface) {
+  return taskScreenMachine.provide({
     actors: {
       loadTasks: fromPromise(({ signal }) => taskApi.listTasks(signal)),
       createTask: fromPromise(({ input, signal }) => taskApi.createTask(input, signal)),
     },
   });
-  let actor = createActor(machine);
-  let subscriberCount = 0;
-  let previous = actor.getSnapshot();
-  let snapshot: TaskScreenState = { phase: previous.value, ...previous.context };
-
-  return {
-    send(event) {
-      actor.send(event);
-    },
-    getSnapshot() {
-      const current = actor.getSnapshot();
-      if (current !== previous) {
-        previous = current;
-        snapshot = { phase: current.value, ...current.context };
-      }
-
-      return snapshot;
-    },
-    subscribe(listener) {
-      const subscription = actor.subscribe(listener);
-      subscriberCount += 1;
-      if (subscriberCount === 1) actor.start();
-
-      let subscribed = true;
-      return function unsubscribe(): void {
-        if (!subscribed) return;
-        subscribed = false;
-        subscription.unsubscribe();
-        subscriberCount -= 1;
-        if (subscriberCount === 0) {
-          actor.stop();
-          actor = createActor(machine);
-        }
-      };
-    },
-  };
 }
 
 function missingImplementation(): never {

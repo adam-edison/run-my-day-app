@@ -22,7 +22,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     if (row === undefined) {
       throw new Error('PostgreSQL returned no task after inserting it');
     }
-    return toTask(row);
+    return this.toTask(row);
   }
 
   async findTasks(userId: string): Promise<Task[]> {
@@ -31,14 +31,14 @@ export class TaskRepository implements TaskRepositoryInterface {
       .from(task)
       .where(eq(task.userId, userId))
       .orderBy(task.createdAt, task.id);
-    return rows.map(toTask);
+    return rows.map(this.toTask);
   }
-}
 
-function toTask({
-  id,
-  title,
-  createdAt,
-}: Pick<typeof task.$inferSelect, keyof typeof taskColumns>): Task {
-  return { id, title, createdAt: createdAt.toISOString() };
+  private toTask({
+    id,
+    title,
+    createdAt,
+  }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>): Task {
+    return { id, title, createdAt: createdAt.toISOString() };
+  }
 }

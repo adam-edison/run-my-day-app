@@ -8,9 +8,17 @@ const RETRY_LIMIT_ARGS = ['--attempts', '2', '--timeout', '10s'];
 
 export async function readDopplerSettings(check: SecretValueCheck): Promise<DopplerSetting[]> {
   const reads = DOPPLER_CONFIGS.map(config => readConfigSettings(check, config));
-  await Promise.allSettled(reads);
-  const settingsPerConfig = await Promise.all(reads);
-  return settingsPerConfig.flat();
+  const results = await Promise.allSettled(reads);
+  const settings: DopplerSetting[] = [];
+
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      throw result.reason;
+    }
+    settings.push(...result.value);
+  }
+
+  return settings;
 }
 
 async function readConfigSettings(
@@ -53,11 +61,11 @@ function parseJson(text: string): unknown {
 }
 
 function isTextRecord(candidate: unknown): candidate is Record<string, string> {
-  const isObject = typeof candidate === 'object' && candidate !== null;
+  if (typeof candidate !== 'object' || candidate === null) {
+    return false;
+  }
 
-  const isList = Array.isArray(candidate);
-
-  if (!isObject || isList) {
+  if (Array.isArray(candidate)) {
     return false;
   }
 

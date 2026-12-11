@@ -23,28 +23,28 @@ export class SentryClient implements SentryClientInterface {
       return;
     }
 
-    init(toSentryOptions({ dsn, release }));
+    init(this.toSentryOptions({ dsn, release }));
   }
 
   registerErrorHandler(app: Express): void {
     setupExpressErrorHandler(app);
   }
-}
 
-function toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
-  return {
-    dsn,
-    release,
-    includeServerName: false,
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: false,
-      httpBodies: [],
-      urlQueryParams: false,
-    },
-    integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
-    beforeSend: removeErrorEventDetails,
-    beforeBreadcrumb: removeBreadcrumbDetails,
-  };
+  private toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
+    return {
+      dsn,
+      release,
+      includeServerName: false,
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+      },
+      integrations: [pinoIntegration({ log: { levels: [] }, error: { levels: ['error'] } })],
+      beforeSend: removeErrorEventDetails,
+      beforeBreadcrumb: removeBreadcrumbDetails,
+    };
+  }
 }

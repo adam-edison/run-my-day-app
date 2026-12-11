@@ -1,11 +1,13 @@
 import { CommitCheckError } from './commit-check.error';
 import { runOutsideProgram } from './outside-program';
 import {
-  parseStagedEntries,
   type SecretValueCheck,
   type StagedEntry,
   type StagedFile,
 } from './secret-value-check.domain';
+
+const RAW_DIFF_ENTRY_PATTERN = /:\d+ (\d+) [0-9a-f]+ ([0-9a-f]+) [A-Z]\0([^\0]+)\0/g;
+const SUBMODULE_MODE = '160000';
 
 export async function listStagedEntries(check: SecretValueCheck): Promise<StagedEntry[]> {
   const diffArgs = ['diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev'];
@@ -53,4 +55,10 @@ function buildGitReadError(error: unknown, [subcommand]: string[]): unknown {
 
   const message = `Cannot read the staged files with git ${subcommand}: ${error.message}`;
   return new CommitCheckError(message);
+}
+
+function parseStagedEntries(rawDiff: string): StagedEntry[] {
+  const matches = [...rawDiff.matchAll(RAW_DIFF_ENTRY_PATTERN)];
+  const fileMatches = matches.filter(([, mode]) => mode !== SUBMODULE_MODE);
+  return fileMatches.map(([, , blobId = '', path = '']) => ({ path, blobId }));
 }

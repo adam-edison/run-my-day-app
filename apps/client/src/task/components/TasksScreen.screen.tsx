@@ -1,4 +1,5 @@
 import type { TaskRejection } from '@run-my-day/core/task-screen';
+import { useMemo } from 'react';
 import { Text } from 'react-native';
 
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
@@ -13,6 +14,9 @@ const saveErrors: Record<TaskRejection, string> = {
 
 export function TasksScreen() {
   const { state, changeTitle, submitTask, refreshTasks } = useTaskScreen();
+  const { tasks } = state;
+
+  const taskTitles = useMemo(() => tasks.map(({ id, title }) => ({ id, title })), [tasks]);
 
   return (
     <>
@@ -31,7 +35,7 @@ export function TasksScreen() {
         onRefreshTasks={refreshTasks}
       />
       <TaskList
-        tasks={state.tasks}
+        tasks={taskTitles}
         isLoading={state.phase === 'loading'}
         loadFailed={state.phase === 'loadFailed'}
         onRetry={refreshTasks}

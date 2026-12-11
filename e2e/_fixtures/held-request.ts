@@ -4,8 +4,10 @@ export async function holdNextRequest(page: Page, url: string): Promise<() => Pr
   const heldRequest = Promise.withResolvers<Route>();
   await page.route(url, heldRequest.resolve, { times: 1 });
 
-  return async function releaseRequest(): Promise<void> {
+  async function releaseRequest(): Promise<void> {
     const route = await heldRequest.promise;
     await route.continue();
-  };
+  }
+
+  return releaseRequest;
 }

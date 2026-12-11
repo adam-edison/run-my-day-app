@@ -4,8 +4,6 @@ const COMMITTED_DOTENV_PATHS = ['.env.example', '.env.schema'];
 const DOTENV_NAME = '.env';
 const SHORTEST_BLOCKED_VALUE_LENGTH = 3;
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
-const RAW_DIFF_ENTRY_PATTERN = /:\d+ (\d+) [0-9a-f]+ ([0-9a-f]+) [A-Z]\0([^\0]+)\0/g;
-const SUBMODULE_MODE = '160000';
 
 export interface OutsideProgram {
   path: string;
@@ -55,12 +53,6 @@ export interface SerializedSetting {
 interface SettingMatch {
   file: StagedFile;
   setting: DopplerSetting;
-}
-
-export function parseStagedEntries(rawDiff: string): StagedEntry[] {
-  const matches = [...rawDiff.matchAll(RAW_DIFF_ENTRY_PATTERN)];
-  const fileMatches = matches.filter(([, mode]) => mode !== SUBMODULE_MODE);
-  return fileMatches.map(([, , blobId = '', path = '']) => ({ path, blobId }));
 }
 
 export function isBlockedDotenvPath(path: string): boolean {

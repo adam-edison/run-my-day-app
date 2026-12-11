@@ -4,11 +4,3 @@ export class UnauthorizedError extends Error {
     this.name = 'UnauthorizedError';
   }
 }
-
-export function assertUnauthorizedError(error: unknown): asserts error is UnauthorizedError {
-  if (error instanceof UnauthorizedError) {
-    return;
-  }
-
-  throw error;
-}

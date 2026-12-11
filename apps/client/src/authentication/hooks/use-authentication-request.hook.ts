@@ -13,28 +13,39 @@ export function useAuthenticationRequest({
   const [failure, setFailure] = useState<Error | null>(null);
   const { isSending, sendOnce } = useAuthenticationSending();
 
-  function submit(): void {
-    void sendOnce(async function sendRequest() {
-      setErrorMessage(null);
-      const result = await send();
-      const message = 'serverUnreachable' in result ? unreachableMessage : result.errorMessage;
+  async function sendRequest(): Promise<void> {
+    setErrorMessage(null);
+    const result = await send();
 
-      if (message !== null) {
-        setErrorMessage(message);
-        return;
-      }
+    if ('serverUnreachable' in result) {
+      setErrorMessage(unreachableMessage);
+      return;
+    }
 
-      onSuccess();
-    }).catch((error: unknown) => {
-      const failure =
-        error instanceof Error
-          ? error
-          : new Error('Authentication request failed', { cause: error });
-      setFailure(failure);
-    });
+    if (result.errorMessage !== null) {
+      setErrorMessage(result.errorMessage);
+      return;
+    }
+
+    onSuccess();
   }
 
-  if (failure !== null) throw failure;
+  function recordFailure(error: unknown): void {
+    if (error instanceof Error) {
+      setFailure(error);
+      return;
+    }
+
+    setFailure(new Error('Authentication request failed', { cause: error }));
+  }
+
+  function submit(): void {
+    void sendOnce(sendRequest).catch(recordFailure);
+  }
+
+  if (failure !== null) {
+    throw failure;
+  }
 
   return { errorMessage, setErrorMessage, isSending, submit };
 }

@@ -12,18 +12,18 @@ export class RememberedSignInClient implements RememberedSignInInterface {
   }
 
   save(): void {
-    runStorageChange(() => localStorage.setItem(REMEMBERED_SIGN_IN_KEY, 'true'));
+    this.runStorageChange(() => localStorage.setItem(REMEMBERED_SIGN_IN_KEY, 'true'));
   }
 
   remove(): void {
-    runStorageChange(() => localStorage.removeItem(REMEMBERED_SIGN_IN_KEY));
+    this.runStorageChange(() => localStorage.removeItem(REMEMBERED_SIGN_IN_KEY));
   }
-}
 
-function runStorageChange(change: () => void): void {
-  try {
-    change();
-  } catch {
-    return;
+  private runStorageChange(change: () => void): void {
+    try {
+      change();
+    } catch {
+      return;
+    }
   }
 }

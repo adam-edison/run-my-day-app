@@ -13,13 +13,17 @@ export function createSessionFake(initialState: SessionState) {
     },
     subscribe(listener) {
       listeners.add(listener);
-      return function unsubscribe(): void {
+      function unsubscribe(): void {
         listeners.delete(listener);
-      };
+      }
+
+      return unsubscribe;
     },
     publish(nextState: SessionState) {
       state = nextState;
-      for (const listener of listeners) listener();
+      for (const listener of listeners) {
+        listener();
+      }
     },
   } satisfies SessionStateInterface & { publish(state: SessionState): void };
 

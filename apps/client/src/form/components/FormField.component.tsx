@@ -8,12 +8,7 @@ import { FormErrorMessage } from './FormErrorMessage.component';
 export function FormField({ label, errorMessage = null, ...inputProps }: FormFieldProps) {
   const requiredLabel = `${label} (required)`;
   const errorId = useId();
-  const description =
-    errorMessage === null
-      ? {}
-      : Platform.OS === 'web'
-        ? { 'aria-invalid': true, 'aria-describedby': errorId }
-        : { accessibilityHint: errorMessage };
+  const description = describeError(errorMessage, errorId);
 
   return (
     <View style={styles.field}>
@@ -22,6 +17,18 @@ export function FormField({ label, errorMessage = null, ...inputProps }: FormFie
       <FormErrorMessage message={errorMessage} nativeID={errorId} />
     </View>
   );
+}
+
+function describeError(message: string | null, id: string) {
+  if (message === null) {
+    return {};
+  }
+
+  if (Platform.OS === 'web') {
+    return { 'aria-invalid': true, 'aria-describedby': id };
+  }
+
+  return { accessibilityHint: message };
 }
 
 const styles = StyleSheet.create({

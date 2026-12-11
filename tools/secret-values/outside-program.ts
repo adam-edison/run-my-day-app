@@ -5,6 +5,7 @@ import { CommitCheckError } from './commit-check.error';
 import type { OutsideProgram, ProgramRun } from './secret-value-check.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
+const runFile = promisify(execFile);
 
 export async function runOutsideProgram({
   program,
@@ -12,7 +13,6 @@ export async function runOutsideProgram({
   folder,
   environment,
 }: ProgramRun): Promise<Buffer> {
-  const runFile = promisify(execFile);
   const timeLimit = { timeout: program.timeoutMilliseconds, killSignal: 'SIGKILL' as const };
   const output = { encoding: 'buffer' as const, maxBuffer: Infinity };
   const options = { cwd: folder, env: environment, ...timeLimit, ...output };

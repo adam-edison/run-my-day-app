@@ -4,13 +4,11 @@ import { createUnendingPromise } from '../unending-promise.fake';
 export class ClockClientFake implements MaintenanceClockClientInterface {
   currentTime: Date;
   hourWaitCount = 0;
-  private readonly hours: Promise<void>[];
+  private readonly passingHourCount: number;
 
   constructor(currentTime: Date, passingHourCount = 0) {
     this.currentTime = currentTime;
-    const passingHours = Array.from({ length: passingHourCount }, () => Promise.resolve());
-    const unendingHour = createUnendingPromise();
-    this.hours = [...passingHours, unendingHour];
+    this.passingHourCount = passingHourCount;
   }
 
   now(): Date {
@@ -22,8 +20,9 @@ export class ClockClientFake implements MaintenanceClockClientInterface {
   }
 
   async waitForNextHour(): Promise<void> {
-    const hour = this.hours[this.hourWaitCount];
     this.hourWaitCount += 1;
-    await hour;
+    if (this.hourWaitCount > this.passingHourCount) {
+      await createUnendingPromise();
+    }
   }
 }

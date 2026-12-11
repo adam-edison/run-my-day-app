@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { installBetterleaks, runBetterleaks } from '../betterleaks';
+import { installBetterleaks } from '../betterleaks-installation';
+import { BetterleaksClient } from '../betterleaks.client';
 import {
   createFakeGitHubToken,
   createFolderWithFile,
@@ -21,8 +22,9 @@ describe('Betterleaks secret scan', () => {
     it('reports a leak', async () => {
       const token = createFakeGitHubToken();
       const folder = await createFolderWithFile(`export const token = '${token}';\n`);
-      const { status } = runBetterleaks(['dir', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(1);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(1);
     });
   });
 
@@ -33,8 +35,9 @@ describe('Betterleaks secret scan', () => {
       const folder = await createFolderWithFile(
         `export const login = { password: '${password}' };\n`
       );
-      const { status } = runBetterleaks(['dir', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(1);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(1);
     });
   });
 
@@ -43,8 +46,9 @@ describe('Betterleaks secret scan', () => {
       const folder = await createFolderWithFile(
         "export const login = { password: 'app-password' };\n"
       );
-      const { status } = runBetterleaks(['dir', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(0);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(0);
     });
   });
 
@@ -55,24 +59,27 @@ describe('Betterleaks secret scan', () => {
       const folder = await createRepositoryWithDeletedText(
         `export const login = { password: '${password}' };\n`
       );
-      const { status } = runBetterleaks(['git', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(1);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['git', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(1);
     });
   });
 
   describe('when the Git history contains no secret', () => {
     it('reports no leak', async () => {
       const folder = await createRepositoryWithDeletedText("export const title = 'Morning';\n");
-      const { status } = runBetterleaks(['git', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(0);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['git', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(0);
     });
   });
 
   describe('when a file contains no secret', () => {
     it('reports no leak', async () => {
       const folder = await createFolderWithFile("export const title = 'Morning';\n");
-      const { status } = runBetterleaks(['dir', folder, ...SCAN_OPTIONS]);
-      expect(status).toBe(0);
+      const client = new BetterleaksClient();
+      const { exitCode } = client.scan(['dir', folder, ...SCAN_OPTIONS]);
+      expect(exitCode).toBe(0);
     });
   });
 });

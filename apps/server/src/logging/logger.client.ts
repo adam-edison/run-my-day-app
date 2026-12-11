@@ -6,11 +6,32 @@ import {
   type LogDestination,
   type LogDestinationInput,
   type LogDetails,
+  type LoggedError,
   type LoggerClientInterface,
-  redactedLogPaths,
-  toError,
-  toLoggedError,
+  readErrorClass,
+  toErrorSummary,
 } from './logging.domain';
+
+const secretFieldNames = [
+  'authorization',
+  'cookie',
+  'password',
+  'token',
+  'sessionToken',
+  'accessToken',
+  'refreshToken',
+  'idToken',
+];
+
+const headerPaths = [
+  'request.headers.authorization',
+  'request.headers.cookie',
+  'response.headers["set-cookie"]',
+];
+
+const fieldPaths = secretFieldNames.flatMap(toFieldPaths);
+
+const redactedLogPaths = [...headerPaths, ...fieldPaths];
 
 interface LoggerClientInput {
   config: Pick<AppConfig, 'log'>;
@@ -21,10 +42,15 @@ export class LoggerClient implements LoggerClientInterface {
   private readonly logger: Logger;
 
   constructor({ config, logDestination }: LoggerClientInput) {
-    const serializers = { error: toLoggedError };
-    const redact = { paths: redactedLogPaths, remove: true };
-    const options = { level: config.log.level, errorKey: 'error', serializers, redact };
-    this.logger = pino(options, logDestination);
+    this.logger = pino(
+      {
+        level: config.log.level,
+        errorKey: 'error',
+        serializers: { error: this.#toLoggedError.bind(this) },
+        redact: { paths: redactedLogPaths, remove: true },
+      },
+      logDestination
+    );
   }
 
   static createDestination({ config }: LogDestinationInput): LogDestination {
@@ -49,6 +75,31 @@ export class LoggerClient implements LoggerClientInterface {
   }
 
   error(error: unknown, message: string): void {
-    this.logger.error({ error: toError(error) }, message);
+    this.logger.error({ error: this.#toError(error) }, message);
   }
+
+  #toError(thrownValue: unknown): Error {
+    if (thrownValue instanceof Error) {
+      return thrownValue;
+    }
+
+    return new Error('A value that is not an Error was thrown');
+  }
+
+  #toLoggedError(error: Error): LoggedError {
+    const type = readErrorClass(error);
+    const summary = toErrorSummary(error);
+    const stackFrames = this.#readStackFrames(error);
+    const stack = [summary, ...stackFrames].join('\n');
+    return { type, summary, stack };
+  }
+
+  #readStackFrames(error: Error): string[] {
+    const stackLines = (error.stack ?? '').split('\n');
+    return stackLines.filter(line => line.trimStart().startsWith('at '));
+  }
+}
+
+function toFieldPaths(fieldName: string): string[] {
+  return [fieldName, `*.${fieldName}`];
 }

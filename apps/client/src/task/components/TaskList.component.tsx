@@ -4,6 +4,8 @@ import { SubmitButton } from '../../form/components/SubmitButton.component';
 import type { TaskListProps } from '../task.domain';
 
 export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProps) {
+  const isEmpty = !isLoading && !loadFailed && tasks.length === 0;
+
   return (
     <View style={styles.list}>
       {isLoading && <Text aria-live="polite">Loading your tasks…</Text>}
@@ -13,9 +15,7 @@ export function TaskList({ tasks, isLoading, loadFailed, onRetry }: TaskListProp
           <SubmitButton title="Try again" onPress={onRetry} />
         </>
       )}
-      {!isLoading && !loadFailed && tasks.length === 0 && (
-        <Text aria-live="polite">No tasks yet.</Text>
-      )}
+      {isEmpty && <Text aria-live="polite">No tasks yet.</Text>}
       {tasks.length > 0 && (
         <View role="list" aria-label="Tasks" style={styles.list}>
           {tasks.map(task => (

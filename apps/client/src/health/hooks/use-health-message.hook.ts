@@ -25,7 +25,9 @@ export function useHealthMessage(): string {
           setResult({ api: healthApi, message: `The server is running version ${report.version}` });
         }
       } catch (error) {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          return;
+        }
         if (isServerRequestFailure(error)) {
           setResult({ api: healthApi, message: SERVER_UNREACHABLE_MESSAGE });
           return;
@@ -44,6 +46,8 @@ export function useHealthMessage(): string {
     setResult({ api: healthApi, message: CHECKING_MESSAGE });
     return CHECKING_MESSAGE;
   }
-  if ('failure' in result) throw result.failure;
+  if ('failure' in result) {
+    throw result.failure;
+  }
   return result.message;
 }

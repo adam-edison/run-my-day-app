@@ -20,23 +20,38 @@ export class ServerConnectionClient implements ServerConnectionInterface {
 
   constructor({ serverOrigin }: ServerConnectionClientInput) {
     this.serverOrigin = serverOrigin;
+    this.rpc = this.createRpcClient();
+  }
+
+  private createRpcClient(): RpcClient {
     const link = new RPCLink({
-      url: new URL(RPC_PATH, serverOrigin),
+      url: new URL(RPC_PATH, this.serverOrigin),
       plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
       fetch: this.fetch.bind(this),
     });
-    this.rpc = createORPCClient(link);
+    return createORPCClient(link);
   }
 
   async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
-    const deadline = AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS);
-    const callerSignal = init?.signal ?? (input instanceof Request ? input.signal : null);
-    const signal = callerSignal ? AbortSignal.any([callerSignal, deadline]) : deadline;
+    const signal = this.withDeadline(input, init);
     try {
       return await fetch(input, { ...init, signal });
     } catch (error) {
       signal.throwIfAborted();
       throw new ServerRequestError(error);
     }
+  }
+
+  private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
+    const deadline = AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS);
+    if (init?.signal) {
+      return AbortSignal.any([init.signal, deadline]);
+    }
+
+    if (input instanceof Request) {
+      return AbortSignal.any([input.signal, deadline]);
+    }
+
+    return deadline;
   }
 }

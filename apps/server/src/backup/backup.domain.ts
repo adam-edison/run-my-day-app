@@ -6,7 +6,8 @@ const WEEKLY_LIMIT = 4;
 const DAYS_PER_WEEK = 7;
 const MILLISECONDS_PER_DAY = 86_400_000;
 const FIRST_MONDAY_OFFSET_DAYS = 3;
-const OLDEST_BACKUP_MILLISECONDS = 7_200_000;
+export const BACKUP_OVERDUE_HOURS = 2;
+const OLDEST_BACKUP_MILLISECONDS = BACKUP_OVERDUE_HOURS * 60 * 60 * 1000;
 
 export interface Backup {
   name: string;
@@ -48,6 +49,9 @@ export interface AgeClientInterface {
 export interface PostgresDumpClientInterface {
   writeDump(dumpPath: string): void;
   checkDump(dumpPath: string): void;
+}
+
+export interface PostgresRestoreClientInterface {
   writeRestoreScript(dumpPath: string, scriptPath: string): void;
   replaceDatabase(scriptPath: string): void;
 }

@@ -2,7 +2,7 @@ import type { Express } from 'express';
 
 import { AUTHENTICATION_PATH, type AuthenticationClientInterface } from './authentication.domain';
 
-export class AuthenticationHandlerMiddleware {
+export class AuthenticationMiddleware {
   private readonly authenticationClient: AuthenticationClientInterface;
 
   constructor({ authenticationClient }: { authenticationClient: AuthenticationClientInterface }) {

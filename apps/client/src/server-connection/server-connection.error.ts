@@ -5,12 +5,25 @@ export class ServerRequestError extends Error {
 }
 
 export function isServerRequestFailure(error: unknown): boolean {
-  return isTransportFailure(error) || (error instanceof Error && isTransportFailure(error.cause));
+  if (isTransportFailure(error)) {
+    return true;
+  }
+
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  return isTransportFailure(error.cause);
 }
 
 function isTransportFailure(error: unknown): boolean {
-  return (
-    error instanceof ServerRequestError ||
-    (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'))
-  );
+  if (error instanceof ServerRequestError) {
+    return true;
+  }
+
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  return error.name === 'TimeoutError' || error.name === 'AbortError';
 }

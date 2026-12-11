@@ -7,13 +7,14 @@ import {
   InjectionMode,
 } from 'awilix';
 
-import { ApiHandlerMiddleware } from './api/api-handler.middleware';
+import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
+import { OrpcClient } from './api/orpc.client';
 import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
 import { BackupMonitorService } from './backup/backup-monitor.service';
 import { BackupStatusRepository } from './backup/backup-status.repository';
-import { AuthenticationHandlerMiddleware } from './authentication/authentication-handler.middleware';
+import { AuthenticationMiddleware } from './authentication/authentication.middleware';
 import type {
   AuthenticationClientInterface,
   SignedInUser,
@@ -67,13 +68,14 @@ interface AppServices {
   backupMonitorService: BackupMonitorService;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
+  orpcClient: OrpcClient;
   appRouter: AppRouter;
   requestScopeMiddleware: RequestScopeMiddleware;
   signedInUserMiddleware: SignedInUserMiddleware;
-  authenticationHandlerMiddleware: AuthenticationHandlerMiddleware;
+  authenticationMiddleware: AuthenticationMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
-  apiHandlerMiddleware: ApiHandlerMiddleware;
+  apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
   internalErrorMiddleware: InternalErrorMiddleware;
@@ -113,6 +115,7 @@ function addClients(container: AppContainer): void {
     logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
     sentryClient: asClass(SentryClient).singleton(),
+    orpcClient: asClass(OrpcClient).singleton(),
     clientAddressClient: asClass(ClientAddressClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
     databasePoolClient: asClass(DatabasePoolClient).singleton(),
@@ -157,10 +160,10 @@ function addMiddlewares(container: AppContainer): void {
   container.register({
     requestScopeMiddleware: asClass(RequestScopeMiddleware).singleton(),
     signedInUserMiddleware: asClass(SignedInUserMiddleware).singleton(),
-    authenticationHandlerMiddleware: asClass(AuthenticationHandlerMiddleware).singleton(),
+    authenticationMiddleware: asClass(AuthenticationMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),
     rateLimitMiddleware: asClass(RateLimitMiddleware).singleton(),
-    apiHandlerMiddleware: asClass(ApiHandlerMiddleware).singleton(),
+    apiMiddleware: asClass(ApiMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
     webHostingMiddleware: asClass(WebHostingMiddleware).singleton(),
     internalErrorMiddleware: asClass(InternalErrorMiddleware).singleton(),

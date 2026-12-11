@@ -6,6 +6,7 @@ import { AuthenticationClient } from '../../../src/authentication/api/authentica
 import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
 import { SessionStateClient } from '../../../src/authentication/api/session-state.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
+import { installBrowserWindow } from '../../_fixtures/authentication/browser-window';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('authentication client', () => {
@@ -36,18 +37,21 @@ describe('authentication client', () => {
   });
 
   it('publishes signed out before sign-in and signed in afterward', async () => {
-    vi.stubGlobal('window', {});
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
+    installBrowserWindow();
     const session = { user: { id: 'ada' }, session: { id: 'session' } };
     let signedIn = false;
     const origin = await startHttpServer((request, response) => {
-      if (request.url === '/api/auth/sign-in/email') signedIn = true;
+      if (request.url === '/api/auth/sign-in/email') {
+        signedIn = true;
+      }
+
       response.setHeader('Content-Type', 'application/json');
-      response.end(
-        JSON.stringify(request.url === '/api/auth/get-session' ? (signedIn ? session : null) : {})
-      );
+      if (request.url === '/api/auth/get-session') {
+        response.end(JSON.stringify(signedIn ? session : null));
+        return;
+      }
+
+      response.end('{}');
     });
     const serverConnection = new ServerConnectionClient({ serverOrigin: origin });
     const betterAuth = new BetterAuthClient({ serverConnection });
@@ -83,7 +87,7 @@ describe('authentication client', () => {
     });
   });
 
-  it('reports that the server is unreachable when the connection drops', async function () {
+  it('reports that the server is unreachable when the sign-out connection drops', async function () {
     const origin = await startHttpServer(function dropConnection(request) {
       request.socket.destroy();
     });
@@ -110,11 +114,8 @@ describe('authentication client', () => {
     await expect(request).rejects.toMatchObject({ name: 'AbortError' });
   });
 
-  it('reports an expired session as signed out', async () => {
-    vi.stubGlobal('window', {});
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
+  it('reports an unauthorized session check as signed out', async () => {
+    installBrowserWindow();
     const origin = await startHttpServer((_request, response) => {
       response.writeHead(401, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ message: 'Unauthorized' }));
@@ -134,14 +135,13 @@ describe('authentication client', () => {
   });
 
   it('reports an unconfirmed session when a refresh fails after sign-in', async () => {
-    vi.stubGlobal('window', {});
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
+    installBrowserWindow();
     let signInCount = 0;
     const origin = await startHttpServer((request, response) => {
       response.setHeader('Content-Type', 'application/json');
-      if (request.url === '/api/auth/sign-in/email') signInCount += 1;
+      if (request.url === '/api/auth/sign-in/email') {
+        signInCount += 1;
+      }
       if (request.url === '/api/auth/get-session' && signInCount === 2) {
         response.writeHead(503);
         response.end(JSON.stringify({ message: 'Service unavailable' }));
@@ -171,10 +171,7 @@ describe('authentication client', () => {
   });
 
   it('marks a confirmed session unconfirmed when a refresh reaches the deadline', async () => {
-    vi.stubGlobal('window', {});
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
+    installBrowserWindow();
     let holdSessionRequest = false;
     const closed = Promise.withResolvers<void>();
     const session = { user: { id: 'ada' }, session: { id: 'session' } };
@@ -183,7 +180,9 @@ describe('authentication client', () => {
         response.once('close', closed.resolve);
         return;
       }
-      if (request.url === '/api/auth/sign-in/email') holdSessionRequest = true;
+      if (request.url === '/api/auth/sign-in/email') {
+        holdSessionRequest = true;
+      }
       response.setHeader('Content-Type', 'application/json');
       response.end(JSON.stringify(session));
     });

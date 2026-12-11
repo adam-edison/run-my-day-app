@@ -25,34 +25,46 @@ export class WebHostingMiddleware {
       return;
     }
 
-    app.use(express.static(webDirectory, { setHeaders: setCrossOriginIsolationHeaders }));
+    app.use(express.static(webDirectory, { setHeaders: this.setCrossOriginIsolationHeaders }));
     app.get('/{*path}', (request, response, next) =>
-      sendWebAppPage(request, response, next, webDirectory)
+      this.sendWebAppPage(request, response, next, webDirectory)
     );
   }
-}
 
-function sendWebAppPage(
-  request: Request,
-  response: Response,
-  next: NextFunction,
-  webDirectory: string
-): void {
-  if (extname(request.path) !== '' || !request.accepts('html')) {
-    next();
-    return;
-  }
-
-  const options = { root: webDirectory, headers: CROSS_ORIGIN_ISOLATION_HEADERS };
-  response.sendFile('index.html', options, error => {
-    if (error && 'status' in error && error.status === NOT_FOUND) {
+  private sendWebAppPage(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+    webDirectory: string
+  ): void {
+    if (extname(request.path) !== '') {
       next();
-    } else if (error) {
+      return;
+    }
+
+    if (!request.accepts('html')) {
+      next();
+      return;
+    }
+
+    function finishSendingPage(error?: Error): void {
+      if (error === undefined) {
+        return;
+      }
+
+      if ('status' in error && error.status === NOT_FOUND) {
+        next();
+        return;
+      }
+
       next(error);
     }
-  });
-}
 
-function setCrossOriginIsolationHeaders(response: Response): void {
-  response.set(CROSS_ORIGIN_ISOLATION_HEADERS);
+    const options = { root: webDirectory, headers: CROSS_ORIGIN_ISOLATION_HEADERS };
+    response.sendFile('index.html', options, finishSendingPage);
+  }
+
+  private setCrossOriginIsolationHeaders(response: Response): void {
+    response.set(CROSS_ORIGIN_ISOLATION_HEADERS);
+  }
 }

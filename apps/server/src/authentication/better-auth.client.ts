@@ -35,10 +35,9 @@ export class BetterAuthClient implements AuthenticationClientInterface {
   private readonly clientAddressClient: ClientAddressClientInterface;
 
   constructor(input: BetterAuthClientInput) {
-    const { clientAddressClient } = input;
-    this.betterAuth = createBetterAuth(input);
+    this.betterAuth = this.createBetterAuth(input);
     this.nodeHandler = toNodeHandler(this.betterAuth);
-    this.clientAddressClient = clientAddressClient;
+    this.clientAddressClient = input.clientAddressClient;
   }
 
   async handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -56,43 +55,43 @@ export class BetterAuthClient implements AuthenticationClientInterface {
 
     return { id: session.user.id };
   }
-}
 
-function createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
-  const { secret, baseUrl, signUpsPerHour } = config.authentication;
-  const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
+  private createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
+    const { secret, baseUrl, signUpsPerHour } = config.authentication;
+    const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
 
-  return betterAuth({
-    secret,
-    baseURL: baseUrl,
-    basePath: AUTHENTICATION_PATH,
-    logger: createBetterAuthLogger(loggerClient),
-    database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
-    emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
-    session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
-    rateLimit: {
-      enabled: true,
-      storage: 'memory',
-      customRules: { '/sign-up/email': signUpRule },
-    },
-    advanced: {
-      disableOriginCheck: false,
-      ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
-      database: { generateId: 'uuid' },
-    },
-  });
-}
+    return betterAuth({
+      secret,
+      baseURL: baseUrl,
+      basePath: AUTHENTICATION_PATH,
+      logger: this.createBetterAuthLogger(loggerClient),
+      database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
+      emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
+      session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
+      rateLimit: {
+        enabled: true,
+        storage: 'memory',
+        customRules: { '/sign-up/email': signUpRule },
+      },
+      advanced: {
+        disableOriginCheck: false,
+        ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
+        database: { generateId: 'uuid' },
+      },
+    });
+  }
 
-function createBetterAuthLogger(loggerClient: LoggerClientInterface) {
-  return {
-    log(level: string, message: string, ...details: unknown[]): void {
-      if (level === 'error') {
-        const [cause] = details;
-        loggerClient.error(new Error(message, { cause }), 'Better Auth request failed');
-        return;
-      }
+  private createBetterAuthLogger(loggerClient: LoggerClientInterface) {
+    return {
+      log(level: string, message: string, ...details: unknown[]): void {
+        if (level === 'error') {
+          const [cause] = details;
+          loggerClient.error(new Error(message, { cause }), 'Better Auth request failed');
+          return;
+        }
 
-      loggerClient.warn('Better Auth reported a problem', { level, betterAuthMessage: message });
-    },
-  };
+        loggerClient.warn('Better Auth reported a problem', { level, betterAuthMessage: message });
+      },
+    };
+  }
 }

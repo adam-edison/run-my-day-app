@@ -7,7 +7,7 @@ export interface TaskApiClientInput {
 }
 
 export interface TaskListProps {
-  tasks: Task[];
+  tasks: Pick<Task, 'id' | 'title'>[];
   isLoading: boolean;
   loadFailed: boolean;
   onRetry: () => void;

@@ -9,7 +9,11 @@ export class SignedInHealthApiRouter {
   }: {
     userTransactionMiddleware: UserTransactionMiddleware;
   }) {
-    this.router = {
+    this.router = this.createRouter(userTransactionMiddleware);
+  }
+
+  private createRouter(userTransactionMiddleware: UserTransactionMiddleware) {
+    return {
       health: userTransactionMiddleware.signedInApi.health.handler(({ context }) =>
         context.scope.cradle.healthService.readHealth()
       ),
