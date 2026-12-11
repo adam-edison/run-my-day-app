@@ -83,7 +83,7 @@ describe('step list in the task editor', () => {
     ]);
   });
 
-  it('selects two steps, copies them, pastes them after another step, and saves them as new steps', async () => {
+  it('shows checkboxes in select mode, copies two steps, pastes them after another step, and saves them as new steps', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -99,8 +99,10 @@ describe('step list in the task editor', () => {
     const user = userEvent.setup();
     await screen.findByDisplayValue('Dishes');
 
+    expect(screen.queryByRole('checkbox', { name: 'Select Floor' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Paste after Counters' })).toBeNull();
 
+    await user.press(screen.getByRole('button', { name: 'Select steps' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Floor' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
 
@@ -109,7 +111,7 @@ describe('step list in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Copy 2 steps' }));
 
     expect(screen.getByText('2 steps copied')).toBeOnTheScreen();
-    expect(screen.getByRole('checkbox', { name: 'Select Floor' })).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: 'Select Floor' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Paste after Counters' }));
 

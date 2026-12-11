@@ -96,21 +96,23 @@ export function StepRow({
         </Pressable>
       </View>
       <View style={styles.actions}>
-        <Pressable
-          role="checkbox"
-          aria-label={`Select ${name}`}
-          aria-checked={isSelected}
-          disabled={!canEdit}
-          style={styles.select}
-          onPress={() => onToggleSelected(step.key)}
-        >
-          <SelectIcon
-            size={18}
-            color={isSelected ? colors.foreground : colors.mutedForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
-        </Pressable>
+        {onToggleSelected !== null && (
+          <Pressable
+            role="checkbox"
+            aria-label={`Select ${name}`}
+            aria-checked={isSelected}
+            disabled={!canEdit}
+            style={styles.select}
+            onPress={() => onToggleSelected(step.key)}
+          >
+            <SelectIcon
+              size={18}
+              color={isSelected ? colors.foreground : colors.mutedForeground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          </Pressable>
+        )}
         <View style={styles.spacer} />
         {onPasteAfter !== null && (
           <IconButton

@@ -62,7 +62,7 @@ export interface StepRowProps extends Omit<
 > {
   onSave: () => void;
   onOpenEstimate: (key: string) => void;
-  onToggleSelected: (key: string) => void;
+  onToggleSelected: ((key: string) => void) | null;
   onPasteAfter: ((key: string) => void) | null;
   isSelected: boolean;
   step: StepDraft;

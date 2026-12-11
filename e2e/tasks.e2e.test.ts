@@ -157,6 +157,7 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Add step' }).click();
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
 
+    await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
     await page.getByRole('checkbox', { name: 'Select Counters' }).click();
     await page.getByRole('button', { name: 'Copy 2 steps' }).click();

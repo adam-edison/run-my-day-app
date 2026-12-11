@@ -26,8 +26,16 @@ export function StepList({
   onPasteSteps,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
-  const { selectedKeys, selectedSteps, copiedSteps, toggleSelected, copySelected } =
-    useStepSelection(steps);
+  const {
+    isSelecting,
+    selectedKeys,
+    selectedSteps,
+    copiedSteps,
+    startSelecting,
+    stopSelecting,
+    toggleSelected,
+    copySelected,
+  } = useStepSelection(steps);
   const estimate = toTaskEstimateText(steps);
   const stepCount = toStepCount(steps.length);
 
@@ -37,6 +45,12 @@ export function StepList({
         <ThemedText variant="label">Steps</ThemedText>
         <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
       </View>
+      <Button
+        title={isSelecting ? 'Done selecting' : 'Select steps'}
+        variant="secondary"
+        disabled={!canEdit}
+        onPress={isSelecting ? stopSelecting : startSelecting}
+      />
       <View role="list" aria-label="Steps">
         <Sortable.Grid
           columns={1}
@@ -58,7 +72,7 @@ export function StepList({
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}
               isSelected={selectedKeys.includes(item.key)}
-              onToggleSelected={toggleSelected}
+              onToggleSelected={isSelecting ? toggleSelected : null}
               onPasteAfter={copiedSteps.length === 0 ? null : key => onPasteSteps(key, copiedSteps)}
             />
           )}
