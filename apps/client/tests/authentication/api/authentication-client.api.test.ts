@@ -1,4 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { json } from 'node:stream/consumers';
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -66,11 +65,12 @@ describe('authentication client', () => {
     const sessionState = new SessionStateClient({ betterAuth });
     const observed = vi.fn();
 
-    function observeSession(): void {
-      observed(sessionState.getSnapshot());
-    }
+    const unsubscribe = sessionState.subscribe(() => {
+      const session = sessionState.getSnapshot();
+      observed(session);
+    });
 
-    onTestFinished(sessionState.subscribe(observeSession));
+    onTestFinished(unsubscribe);
 
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
 
@@ -86,12 +86,11 @@ describe('authentication client', () => {
     { code: 'UNRECOGNIZED_CODE', reason: 'other' },
     { code: undefined, reason: 'other' },
   ])('reports $reason when Better Auth returns code $code', async function ({ code, reason }) {
-    function refuseRequest(_request: IncomingMessage, response: ServerResponse): void {
+    const origin = await startHttpServer((_request, response) => {
       response.writeHead(400, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ code, message: 'The request was refused' }));
-    }
-
-    const origin = await startHttpServer(refuseRequest);
+      const body = JSON.stringify({ code, message: 'The request was refused' });
+      response.end(body);
+    });
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
@@ -163,11 +162,12 @@ describe('authentication client', () => {
     const sessionState = new SessionStateClient({ betterAuth });
     const observed = vi.fn();
 
-    function observeSession(): void {
-      observed(sessionState.getSnapshot());
-    }
+    const unsubscribe = sessionState.subscribe(() => {
+      const session = sessionState.getSnapshot();
+      observed(session);
+    });
 
-    onTestFinished(sessionState.subscribe(observeSession));
+    onTestFinished(unsubscribe);
 
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
   });
@@ -197,11 +197,12 @@ describe('authentication client', () => {
     const sessionState = new SessionStateClient({ betterAuth });
     const observed = vi.fn();
 
-    function observeSession(): void {
-      observed(sessionState.getSnapshot());
-    }
+    const unsubscribe = sessionState.subscribe(() => {
+      const session = sessionState.getSnapshot();
+      observed(session);
+    });
 
-    onTestFinished(sessionState.subscribe(observeSession));
+    onTestFinished(unsubscribe);
 
     await vi.waitFor(() => expect(observed).toHaveBeenCalledWith('signed-out'));
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };

@@ -52,29 +52,29 @@ export async function runServerProcessWithoutSetting(
 
 function runServerUntilExit(env: NodeJS.ProcessEnv): Promise<ServerExit> {
   const child = startServerChild(env, ['ignore', 'pipe', 'pipe']);
-
-  function stopChild(): void {
-    child.kill('SIGTERM');
-  }
-
-  onTestFinished(stopChild);
+  onTestFinished(stopChild.bind(undefined, child));
   return readServerExit(child);
+}
+
+function stopChild(child: ChildProcess): void {
+  child.kill('SIGTERM');
 }
 
 async function readServerExit(child: ChildProcess): Promise<ServerExit> {
   const outputChunks: string[] = [];
+  const collectChunk = addOutputChunk.bind(undefined, outputChunks);
 
-  function addOutputChunk(chunk: Buffer): void {
-    const text = chunk.toString();
-    outputChunks.push(text);
-  }
-
-  child.stdout?.on('data', addOutputChunk);
-  child.stderr?.on('data', addOutputChunk);
+  child.stdout?.on('data', collectChunk);
+  child.stderr?.on('data', collectChunk);
   await once(child, 'close');
   const { exitCode } = child;
   const output = outputChunks.join('');
   return { exitCode, output };
+}
+
+function addOutputChunk(outputChunks: string[], chunk: Buffer): void {
+  const text = chunk.toString();
+  outputChunks.push(text);
 }
 
 async function waitForHealth(baseUrl: string): Promise<void> {

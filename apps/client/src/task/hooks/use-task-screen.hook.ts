@@ -15,22 +15,21 @@ export function useTaskScreen() {
   const { tasks, titleError, saveRejection } = snapshot.context;
   const state: TaskScreenState = { phase: snapshot.value, tasks, title, titleError, saveRejection };
 
-  function changeTitle(value: string): void {
-    const current = actor.getSnapshot();
+  return {
+    state,
+    changeTitle(value: string): void {
+      const current = actor.getSnapshot();
 
-    if (current.value === 'ready') {
-      setTitle(value);
-      send({ type: 'titleChanged' });
-    }
-  }
-
-  function submitTask(): void {
-    send({ type: 'submitted', title });
-  }
-
-  function refreshTasks(): void {
-    send({ type: 'refreshed' });
-  }
-
-  return { state, changeTitle, submitTask, refreshTasks };
+      if (current.value === 'ready') {
+        setTitle(value);
+        send({ type: 'titleChanged' });
+      }
+    },
+    submitTask(): void {
+      send({ type: 'submitted', title });
+    },
+    refreshTasks(): void {
+      send({ type: 'refreshed' });
+    },
+  };
 }

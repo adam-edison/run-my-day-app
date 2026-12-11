@@ -72,14 +72,14 @@ function findPrivateFunctionsAbove({
 
   const functionStatements = statementsAbove.filter(isFunctionStatement);
 
-  function isExported(statement: FunctionStatement): boolean {
-    const functionName = readFunctionName(statement);
-    return exportedNames.has(functionName);
-  }
-
-  const unexported = functionStatements.filter(statement => !isExported(statement));
+  const unexported = functionStatements.filter(statement => !isExported(statement, exportedNames));
 
   return unexported.filter(statement => !isReadWhileLoading(context.sourceCode, statement));
+}
+
+function isExported(statement: FunctionStatement, exportedNames: ReadonlySet<string>): boolean {
+  const functionName = readFunctionName(statement);
+  return exportedNames.has(functionName);
 }
 
 function reportPrivateFunction({ context, statement, fix }: ReportTarget): void {

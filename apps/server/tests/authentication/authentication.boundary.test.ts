@@ -1,5 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-
 import { describe, expect, it } from 'vitest';
 
 import { AuthenticationClient } from '../../../client/src/authentication/api/authentication.client';
@@ -71,12 +69,10 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
 
       expect(signUp.status).toBe(200);
 
-      function receiveBrowserRequest(request: IncomingMessage, response: ServerResponse): void {
+      const serverOrigin = await startHttpServer((request, response) => {
         request.headers.origin = new URL(TEST_CONFIG.authentication.baseUrl).origin;
         app(request, response);
-      }
-
-      const serverOrigin = await startHttpServer(receiveBrowserRequest);
+      });
       const serverConnection = new ServerConnectionClient({
         serverOrigin,
         requestTimeoutMilliseconds: 10_000,

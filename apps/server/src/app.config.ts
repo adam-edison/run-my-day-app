@@ -129,11 +129,13 @@ function toAppDatabaseConfig(settings: AppSettings): AppDatabaseConfig {
     port: settings.DATABASE_PORT,
     name: settings.DATABASE_NAME,
   };
+
   const appUrl = createDatabaseUrl({
     ...server,
     user: settings.DATABASE_APP_USER,
     password: settings.DATABASE_APP_PASSWORD,
   });
+
   const authUrl = createDatabaseUrl({
     ...server,
     user: settings.DATABASE_AUTH_USER,

@@ -53,6 +53,7 @@ export class AppRouter {
       unknownRouteMiddleware,
       webHostingMiddleware,
     } = this.input;
+
     authenticationMiddleware.register(app);
     apiMiddleware.register(app);
     unknownRouteMiddleware.register(app);

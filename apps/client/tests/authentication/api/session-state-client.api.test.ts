@@ -33,11 +33,12 @@ describe('session state client', () => {
     const sessionState = new SessionStateClient({ betterAuth });
     const observed = vi.fn();
 
-    function observeSession(): void {
-      observed(sessionState.getSnapshot());
-    }
+    const unsubscribe = sessionState.subscribe(() => {
+      const session = sessionState.getSnapshot();
+      observed(session);
+    });
 
-    onTestFinished(sessionState.subscribe(observeSession));
+    onTestFinished(unsubscribe);
 
     await vi.waitFor(() => expect(observed).toHaveBeenLastCalledWith('signed-in'));
 

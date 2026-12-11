@@ -18,13 +18,11 @@ export function useSignOut() {
   const errorMessage = toErrorMessage(failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
   const isSending = snapshot.value === 'signingOut';
 
-  function submit(): void {
-    send({ type: 'submitted' });
-  }
-
   return {
     errorMessage,
     isSending,
-    submit,
+    submit(): void {
+      send({ type: 'submitted' });
+    },
   };
 }

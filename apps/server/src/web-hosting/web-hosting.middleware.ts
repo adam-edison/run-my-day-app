@@ -31,13 +31,12 @@ export class WebHostingMiddleware {
     app.use(webFiles);
 
     app.get('/{*path}', (request, response, next) =>
-      this.sendWebAppPage(request, response, next, webDirectory)
+      this.sendWebAppPage({ request, response }, next, webDirectory)
     );
   }
 
   private sendWebAppPage(
-    request: Request,
-    response: Response,
+    { request, response }: { request: Request; response: Response },
     next: NextFunction,
     webDirectory: string
   ): void {
@@ -51,24 +50,24 @@ export class WebHostingMiddleware {
       return;
     }
 
-    function finishSendingPage(error?: Error): void {
-      if (error === undefined) {
-        return;
-      }
-
-      if ('status' in error && error.status === NOT_FOUND) {
-        next();
-        return;
-      }
-
-      next(error);
-    }
-
     const options = { root: webDirectory, headers: CROSS_ORIGIN_ISOLATION_HEADERS };
-    response.sendFile('index.html', options, finishSendingPage);
+    response.sendFile('index.html', options, this.finishSendingPage.bind(this, next));
   }
 
   private setCrossOriginIsolationHeaders(response: Response): void {
     response.set(CROSS_ORIGIN_ISOLATION_HEADERS);
+  }
+
+  private finishSendingPage(next: NextFunction, error?: Error): void {
+    if (error === undefined) {
+      return;
+    }
+
+    if ('status' in error && error.status === NOT_FOUND) {
+      next();
+      return;
+    }
+
+    next(error);
   }
 }

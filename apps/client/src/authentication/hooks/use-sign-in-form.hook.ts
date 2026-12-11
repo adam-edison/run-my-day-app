@@ -22,9 +22,14 @@ export function useSignInForm() {
   const errorMessage = toErrorMessage(failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
   const isSending = snapshot.value === 'signingIn';
 
-  function submit(): void {
-    send({ type: 'submitted', credentials });
-  }
-
-  return { credentials, errorMessage, isSending, changeEmail, changePassword, submit };
+  return {
+    credentials,
+    errorMessage,
+    isSending,
+    changeEmail,
+    changePassword,
+    submit(): void {
+      send({ type: 'submitted', credentials });
+    },
+  };
 }

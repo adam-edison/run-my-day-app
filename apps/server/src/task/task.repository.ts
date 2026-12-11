@@ -19,9 +19,11 @@ export class TaskRepository implements TaskRepositoryInterface {
       .insert(task)
       .values({ title, userId })
       .returning(taskColumns);
+
     if (row === undefined) {
       throw new Error('PostgreSQL returned no task after inserting it');
     }
+
     return this.toTask(row);
   }
 

@@ -25,10 +25,6 @@ export function useCreateAccountForm() {
   const errorMessage = toErrorMessage(failure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
   const isSending = snapshot.value === 'creatingAccount';
 
-  function submit(): void {
-    send({ type: 'submitted', account });
-  }
-
   return {
     account,
     errorMessage,
@@ -36,6 +32,8 @@ export function useCreateAccountForm() {
     changeName,
     changeEmail,
     changePassword,
-    submit,
+    submit(): void {
+      send({ type: 'submitted', account });
+    },
   };
 }
