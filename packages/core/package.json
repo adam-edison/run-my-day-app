@@ -10,6 +10,7 @@
     "./contract": "./src/contract/contract.ts",
     "./create-account": "./src/create-account/create-account.ts",
     "./health": "./src/health/health.ts",
+    "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.domain.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"

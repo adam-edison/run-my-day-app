@@ -24,9 +24,3 @@ export interface SubmitButtonProps {
   disabled?: boolean;
   onPress: () => void;
 }
-
-export function findEmptyLabels(fields: Record<string, string>): string[] {
-  const labels = Object.keys(fields);
-
-  return labels.filter(label => fields[label] === '');
-}
