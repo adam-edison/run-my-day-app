@@ -19,8 +19,10 @@ export class TestUserRepository {
       .insert(user)
       .values(newUser)
       .returning({ id: user.id });
+
     if (createdUser === undefined)
       throw new Error('PostgreSQL returned no user after inserting it');
+
     return createdUser.id;
   }
 

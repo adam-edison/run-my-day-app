@@ -29,6 +29,7 @@ function createTempFolder(): string {
 function writeTempFile({ tempFolder, relativePath, content }: TempFile): void {
   const filePath = join(tempFolder, relativePath);
   const parentFolder = dirname(filePath);
+
   mkdirSync(parentFolder, { recursive: true });
   writeFileSync(filePath, content);
 }
