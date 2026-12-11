@@ -1,6 +1,4 @@
-import type { CreateTaskRequest, Task } from '../task/task.domain';
-
-export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
+import type { CreateTaskRequest, Task, TaskRejection } from '../task/task.domain';
 
 export type CreateTaskResult =
   { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };

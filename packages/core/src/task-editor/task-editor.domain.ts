@@ -1,5 +1,4 @@
-import type { Task, TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
-import type { TaskRejection } from '../task-screen/task-screen.domain';
+import type { Task, TaskIdRequest, TaskRejection, UpdateTaskRequest } from '../task/task.domain';
 
 export type TaskEditorRejection = TaskRejection | 'notFound';
 

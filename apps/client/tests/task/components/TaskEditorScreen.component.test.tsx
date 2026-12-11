@@ -1,6 +1,7 @@
 import { userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { FailingTaskLoadApiFake } from '../../_fakes/task/failing-task-load-api.fake';
 import { FailingTaskRenameApiFake } from '../../_fakes/task/failing-task-rename-api.fake';
 import { RefusingTaskLoadApiFake } from '../../_fakes/task/refusing-task-load-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -51,16 +52,20 @@ describe('task editor screen', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('This task could not be found.');
     expect(screen.queryByLabelText('Title (required)')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
   });
 
-  it('shows a load error when the server refuses a malformed task ID', async () => {
-    const taskApi = new RefusingTaskLoadApiFake('invalidTitle');
-    const clients = createAppClientsFake({ taskApi });
-
-    await openTasks(clients, '/tasks/not-a-uuid');
+  it('loads the task when the user retries after a loading error', async () => {
+    const task = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const taskApi = new FailingTaskLoadApiFake(task, new Error('Request failed'));
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Your task could not be loaded.');
-    expect(screen.queryByLabelText('Title (required)')).toBeNull();
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByDisplayValue('Pay rent')).toBeOnTheScreen();
   });
 
   it('keeps the typed title after the server refuses a save', async () => {

@@ -24,6 +24,8 @@ export const taskSchema = z.strictObject({
 
 export const taskListSchema = z.array(taskSchema);
 
+export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
+
 export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;

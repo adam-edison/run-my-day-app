@@ -3,6 +3,7 @@ import type {
   CreateTaskRequest,
   Task,
   TaskIdRequest,
+  TaskRejection,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
@@ -10,13 +11,9 @@ import type {
   LoadTaskResult,
   RenameTaskResult,
   TaskEditorApiInterface,
-  TaskEditorRefusal,
+  TaskEditorRejection,
 } from '@run-my-day/core/task-editor';
-import type {
-  CreateTaskResult,
-  TaskApiInterface,
-  TaskRejection,
-} from '@run-my-day/core/task-screen';
+import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import type { TaskApiClientInput } from '../task.domain';
@@ -27,6 +24,14 @@ const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
 };
+
+const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  NOT_FOUND: 'notFound',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+};
+
+const RENAME_REJECTION_BY_CODE = { ...REJECTION_BY_CODE, ...TASK_REJECTION_BY_CODE };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
@@ -44,7 +49,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };
     } catch (error) {
-      return this.toRejection(error);
+      return this.toRejection(error, REJECTION_BY_CODE);
     }
   }
 
@@ -53,7 +58,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.get(request, { signal });
       return { type: 'loaded', task };
     } catch (error) {
-      return this.toEditorRejection(error);
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -62,7 +67,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved' };
     } catch (error) {
-      return this.toEditorRejection(error);
+      return this.toRejection(error, RENAME_REJECTION_BY_CODE);
     }
   }
 
@@ -71,24 +76,19 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       await this.serverConnection.rpc.tasks.delete(request, { signal });
       return { type: 'deleted' };
     } catch (error) {
-      return this.toEditorRejection(error);
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
-  private toEditorRejection(error: unknown): TaskEditorRefusal {
-    if (error instanceof ORPCError && error.code === 'NOT_FOUND') {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    return this.toRejection(error);
-  }
-
-  private toRejection(error: unknown): Extract<CreateTaskResult, { type: 'rejected' }> {
+  private toRejection<Rejection>(
+    error: unknown,
+    rejectionByCode: Partial<Record<string, Rejection>>
+  ): { type: 'rejected'; rejection: Rejection } {
     if (!(error instanceof ORPCError)) {
       throw error;
     }
 
-    const rejection = REJECTION_BY_CODE[error.code];
+    const rejection = rejectionByCode[error.code];
 
     if (rejection === undefined) {
       throw error;

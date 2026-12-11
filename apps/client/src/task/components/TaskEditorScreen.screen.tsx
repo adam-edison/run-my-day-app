@@ -15,16 +15,9 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   notFound: 'This task could not be found.',
 };
 
-const loadFailureMessage = 'Your task could not be loaded.';
-
-const loadErrors: Record<TaskEditorRejection, string> = {
-  ...rejectionMessages,
-  invalidTitle: loadFailureMessage,
-};
-
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
   save: 'The server did not confirm the new title. Save again to make sure it is kept.',
-  delete: 'The server did not confirm the deletion. Go back to your tasks to check for it.',
+  delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
@@ -39,10 +32,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   if (phase === 'loadFailed') {
     return (
       <View style={styles.form}>
-        <FormErrorMessage
-          message={rejection === null ? loadFailureMessage : loadErrors[rejection]}
-        />
-        <Button title="Try again" onPress={retryLoad} />
+        <FormErrorMessage message={toLoadErrorMessage(rejection)} />
+        {rejection === null && <Button title="Try again" onPress={retryLoad} />}
         <Button title="Back to tasks" onPress={onDone} />
       </View>
     );
@@ -81,6 +72,14 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
     </View>
   );
+}
+
+function toLoadErrorMessage(rejection: TaskEditorRejection | null): string {
+  if (rejection === null) {
+    return 'Your task could not be loaded.';
+  }
+
+  return rejectionMessages[rejection];
 }
 
 function toErrorMessage(
