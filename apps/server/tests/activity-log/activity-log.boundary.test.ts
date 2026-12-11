@@ -81,6 +81,40 @@ describe('activity log with PostgreSQL', () => {
     expect(events).toEqual([{ ...event, id: expect.any(String) }]);
   });
 
+  it('reads back events with the same time in the order they were written', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const titles = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+    const events = titles.slice(1).map((title, index) => ({
+      occurredAt: '2026-12-10T10:05:00.000Z',
+      itemType: 'task' as const,
+      itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      eventType: 'edited' as const,
+      changes: { title: { old: titles[index] ?? '', new: title } },
+    }));
+
+    const savedEvents = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
+        await activityLog.addEvents(events, userId);
+        return activityLog.findEvents(userId);
+      },
+    });
+
+    expect(savedEvents.map(event => event.changes.title?.new)).toEqual([
+      'B',
+      'C',
+      'D',
+      'E',
+      'F',
+      'G',
+      'H',
+      'I',
+      'J',
+    ]);
+  });
+
   it('rejects an activity log insert for another user', async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();

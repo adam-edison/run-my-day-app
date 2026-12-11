@@ -1,5 +1,5 @@
 {
-  "id": "c641bdda-e656-41cc-906e-51dbac2f6378",
+  "id": "746f0ace-0095-472e-933e-15437dddd7d3",
   "prevId": "cb8b2ac8-0c50-4c11-b928-0c87bd6317b2",
   "version": "7",
   "dialect": "postgresql",
@@ -35,6 +35,23 @@
           "primaryKey": false,
           "notNull": true
         },
+        "sequence": {
+          "name": "sequence",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "activity_log_sequence_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "occurred_at": {
           "name": "occurred_at",
           "type": "timestamp with time zone",
@@ -67,8 +84,8 @@
         }
       },
       "indexes": {
-        "activity_log_user_id_occurred_at_id_index": {
-          "name": "activity_log_user_id_occurred_at_id_index",
+        "activity_log_user_id_occurred_at_sequence_index": {
+          "name": "activity_log_user_id_occurred_at_sequence_index",
           "columns": [
             {
               "expression": "user_id",
@@ -83,7 +100,7 @@
               "nulls": "last"
             },
             {
-              "expression": "id",
+              "expression": "sequence",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
