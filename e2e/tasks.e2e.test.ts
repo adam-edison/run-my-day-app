@@ -76,7 +76,7 @@ test.describe('task list', () => {
     await expect(renamed).toHaveCount(0);
   });
 
-  test('adds two steps, drags the last step to the top, and sees the order after reloading', async ({
+  test('adds two steps, drags one to the top, types a length, and sees both after reloading', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'steps@example.com', password: 'a-long-test-password' };
@@ -102,11 +102,20 @@ test.describe('task list', () => {
 
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
 
+    await page.getByRole('button', { name: 'Change the length of Floor, 5 min' }).click();
+    await page.keyboard.type('130');
+
+    await expect(page.getByLabel('Length', { exact: true })).toHaveValue('00h 01m 30s');
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
-    await expect(task).toContainText('15 min');
+    await expect(task).toContainText('11 min 30 s');
 
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
@@ -118,6 +127,6 @@ test.describe('task list', () => {
     await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue(
       'Counters'
     );
-    await expect(page.getByText('3 steps · 15 min')).toBeVisible();
+    await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
   });
 });

@@ -32,6 +32,7 @@ export interface TaskEditorScreenProps {
 
 export interface TaskEditorFormProps extends StepListProps {
   title: string;
+  hasChanges: boolean;
   titleError: string | null;
   errorMessage: string | null;
   isSaving: boolean;
@@ -42,6 +43,7 @@ export interface TaskEditorFormProps extends StepListProps {
 interface StepActions {
   onAddStep: () => void;
   onRenameStep: (key: string, title: string) => void;
+  onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onDeleteStep: (key: string) => void;
 }
@@ -52,7 +54,8 @@ export interface StepListProps extends StepActions {
   canEdit: boolean;
 }
 
-export interface StepRowProps extends Omit<StepActions, 'onAddStep'> {
+export interface StepRowProps extends Omit<StepActions, 'onAddStep' | 'onChangeStepEstimate'> {
+  onOpenEstimate: (key: string) => void;
   step: StepDraft;
   index: number;
   stepCount: number;
@@ -60,9 +63,22 @@ export interface StepRowProps extends Omit<StepActions, 'onAddStep'> {
 }
 
 export interface DeleteTaskConfirmationProps {
+  isOpen: boolean;
   isDeleting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+}
+
+export interface LeaveTaskConfirmationProps {
+  isOpen: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+  onCancel: () => void;
+}
+
+export interface StepEstimateDialogProps {
+  onChoose: (estimateSeconds: number) => void;
+  onClose: () => void;
 }
 
 export interface AddTaskFormProps {

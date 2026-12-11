@@ -1,8 +1,10 @@
 import type { Task } from '@run-my-day/core/task';
 import {
   addStepDraft,
+  changeStepEstimateDraft,
   createTaskEditorMachine,
   deleteStepDraft,
+  hasTaskChanges,
   moveStepDraft,
   renameStepDraft,
   type StepDraft,
@@ -17,6 +19,7 @@ import { useAppClients } from '../../app.context';
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
   const [steps, setSteps] = useState<StepDraft[]>([]);
+  const [savedTask, setSavedTask] = useState<Task | null>(null);
   const addedStepCount = useRef(0);
 
   const { taskApi } = useAppClients();
@@ -26,6 +29,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
       {
         fillTask: (task: Task) => {
           const drafts = toStepDrafts(task.steps);
+          setSavedTask(task);
           setTitle(task.title);
           setSteps(drafts);
         },
@@ -52,8 +56,11 @@ export function useTaskEditor(id: string, onDone: () => void) {
     }
   }, [phase, onDone]);
 
+  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, title, steps);
+
   return {
     state,
+    hasChanges,
     retryLoad(): void {
       send({ type: 'retried' });
     },
@@ -84,6 +91,15 @@ export function useTaskEditor(id: string, onDone: () => void) {
         send({ type: 'stepsChanged' });
       }
     },
+    changeStepEstimate(key: string, estimateSeconds: number): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
+        setSteps(changed);
+        send({ type: 'stepsChanged' });
+      }
+    },
     moveStep(key: string, toIndex: number): void {
       const current = actor.getSnapshot();
 
@@ -106,6 +122,15 @@ export function useTaskEditor(id: string, onDone: () => void) {
     },
     saveTask(): void {
       send({ type: 'submitted', title, steps });
+    },
+    requestLeave(): void {
+      send({ type: 'leaveRequested', hasChanges });
+    },
+    cancelLeave(): void {
+      send({ type: 'leaveCanceled' });
+    },
+    discardChanges(): void {
+      send({ type: 'changesDiscarded' });
     },
     requestDelete(): void {
       send({ type: 'deleteRequested' });

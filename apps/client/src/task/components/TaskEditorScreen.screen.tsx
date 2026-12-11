@@ -9,6 +9,7 @@ import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
+import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
@@ -26,13 +27,18 @@ const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const {
     state,
+    hasChanges,
     retryLoad,
     changeTitle,
     addStep,
     renameStep,
+    changeStepEstimate,
     moveStep,
     deleteStep,
     saveTask,
+    requestLeave,
+    cancelLeave,
+    discardChanges,
     requestDelete,
     cancelDelete,
     confirmDelete,
@@ -59,14 +65,16 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
 
   const isSaving = phase === 'saving';
   const isDeleting = phase === 'deleting';
-  const showConfirmation = phase === 'confirmingDelete' || isDeleting;
-  const canEdit = !isSaving && !showConfirmation;
+  const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
+  const isLeaveOpen = phase === 'confirmingLeave';
+  const canEdit = !isSaving && !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
 
   return (
     <Card role="form" aria-label="Edit task">
       <TaskEditorForm
         title={title}
+        hasChanges={hasChanges}
         titleError={titleError}
         errorMessage={errorMessage}
         canEdit={canEdit}
@@ -77,24 +85,29 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         stepsError={stepsError}
         onAddStep={addStep}
         onRenameStep={renameStep}
+        onChangeStepEstimate={changeStepEstimate}
         onMoveStep={moveStep}
         onDeleteStep={deleteStep}
       />
-      {showConfirmation ? (
-        <DeleteTaskConfirmation
-          isDeleting={isDeleting}
-          onConfirm={confirmDelete}
-          onCancel={cancelDelete}
-        />
-      ) : (
-        <Button
-          title="Delete task"
-          variant="destructive"
-          disabled={!canEdit}
-          onPress={requestDelete}
-        />
-      )}
-      <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
+      <Button
+        title="Delete task"
+        variant="destructive"
+        disabled={!canEdit}
+        onPress={requestDelete}
+      />
+      <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
+      <DeleteTaskConfirmation
+        isOpen={isDeleteOpen}
+        isDeleting={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
+      <LeaveTaskConfirmation
+        isOpen={isLeaveOpen}
+        onSave={saveTask}
+        onDiscard={discardChanges}
+        onCancel={cancelLeave}
+      />
     </Card>
   );
 }

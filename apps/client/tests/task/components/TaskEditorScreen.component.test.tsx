@@ -168,33 +168,6 @@ describe('task editor screen', () => {
     expect(title).toHaveDisplayValue('Pay rent Friday');
   });
 
-  it('returns to the task list without saving the typed title', async () => {
-    const task = {
-      id: 'a',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Pay rent',
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Transfer money',
-          estimateSeconds: 300,
-        },
-      ],
-    };
-    const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
-
-    await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
-
-    const title = await screen.findByDisplayValue('Pay rent');
-    await user.type(title, ' Friday');
-    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
-
-    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
-    expect(taskApi.savedRequests).toEqual([]);
-  });
-
   it('cancels loading the task when the user leaves the editor', async () => {
     const taskApi = new UnendingTaskLoadApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

@@ -3,7 +3,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import Trash2 from 'lucide-react-native/icons/trash-2';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
@@ -26,6 +26,7 @@ export function StepRow({
   stepCount,
   canEdit,
   onRenameStep,
+  onOpenEstimate,
   onMoveStep,
   onDeleteStep,
 }: StepRowProps) {
@@ -33,6 +34,7 @@ export function StepRow({
   const colors = useThemeColors();
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
+  const estimate = formatEstimate(step.estimateSeconds);
 
   return (
     <View role="listitem" style={styles.row}>
@@ -46,6 +48,9 @@ export function StepRow({
           />
         </View>
       </Sortable.Handle>
+      <ThemedText variant="muted" aria-hidden style={styles.number}>
+        {position}
+      </ThemedText>
       <TextInput
         aria-label={`Step ${position}`}
         placeholder="Step title"
@@ -55,9 +60,17 @@ export function StepRow({
         style={styles.title}
         onChangeText={title => onRenameStep(step.key, title)}
       />
-      <ThemedText variant="muted" style={styles.estimate}>
-        {formatEstimate(step.estimateSeconds)}
-      </ThemedText>
+      <Pressable
+        role="button"
+        aria-label={`Change the length of ${name}, ${estimate}`}
+        disabled={!canEdit}
+        style={styles.estimateButton}
+        onPress={() => onOpenEstimate(step.key)}
+      >
+        <ThemedText variant="muted" style={styles.estimate}>
+          {estimate}
+        </ThemedText>
+      </Pressable>
       <IconButton
         label={`Move ${name} up`}
         icon={ChevronUp}
@@ -106,6 +119,15 @@ const useStyles = themedStyles(colors => ({
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
+  },
+  number: { minWidth: 16, fontSize: fontSize.caption, textAlign: 'right' },
+  estimateButton: {
+    justifyContent: 'center',
+    minHeight: 32,
+    paddingHorizontal: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.input,
+    borderRadius: radius.pill,
   },
   estimate: { fontSize: fontSize.caption },
 }));

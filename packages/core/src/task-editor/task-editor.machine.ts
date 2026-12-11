@@ -1,16 +1,17 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, setup } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import {
+  attemptTaskDelete,
+  attemptTaskLoad,
+  attemptTaskSave,
+  createTaskEditorRequest,
+} from './task-editor-requests.helpers';
 import { parseTaskChanges, toTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
 import {
-  type AttemptTaskEditorRequest,
-  type DeleteTaskResult,
   initialTaskEditorContents,
-  type LoadTaskResult,
-  type SaveTaskResult,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
-  type TaskEditorEvent,
   type TaskEditorMachineTypes,
   type TaskEditorPieceInput,
   type UnconfirmedTaskChange,
@@ -28,7 +29,7 @@ export function createTaskEditorMachine(
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
-    guards: { requestInvalid: isSubmittedRequestInvalid },
+    guards: { requestInvalid: isSubmittedRequestInvalid, changesUnsaved: hasUnsavedChanges },
     actions: {
       fillTask: input => fillLoadedTask(effects, input),
       clearErrors: assign(toClearedContents),
@@ -61,6 +62,17 @@ export function createTaskEditorMachine(
             { target: 'saving', actions: 'recordRequest' },
           ],
           deleteRequested: { target: 'confirmingDelete', actions: 'clearErrors' },
+          leaveRequested: [{ guard: 'changesUnsaved', target: 'confirmingLeave' }, 'done'],
+        },
+      },
+      confirmingLeave: {
+        on: {
+          leaveCanceled: 'ready',
+          changesDiscarded: 'done',
+          submitted: [
+            { guard: 'requestInvalid', target: 'ready', actions: 'recordRequestErrors' },
+            { target: 'saving', actions: 'recordRequest' },
+          ],
         },
       },
       saving: {
@@ -95,6 +107,11 @@ function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceIn
 function toClearedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
   return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
+}
+
+function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'leaveRequested');
+  return event.hasChanges;
 }
 
 function isSubmittedRequestInvalid({ event }: TaskEditorPieceInput): boolean {
@@ -138,80 +155,4 @@ function readRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
 
 function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.request.id };
-}
-
-function createTaskEditorRequest<Request extends TaskIdRequest>(
-  taskApi: TaskEditorApiInterface,
-  attempt: AttemptTaskEditorRequest<Request>
-) {
-  return fromCallback<TaskEditorEvent, Request>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attempt(taskApi, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptTaskLoad(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.getTask(request, signal);
-    return toLoadEvent(result);
-  } catch {
-    return { type: 'loadFailed' };
-  }
-}
-
-function toLoadEvent(result: LoadTaskResult): TaskEditorEvent {
-  if (result.type === 'loaded') {
-    return { type: 'loaded', task: result.task };
-  }
-
-  return { type: 'loadRefused', rejection: result.rejection };
-}
-
-async function attemptTaskSave(
-  taskApi: TaskEditorApiInterface,
-  request: UpdateTaskRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.saveTask(request, signal);
-    return toSaveEvent(result);
-  } catch {
-    return { type: 'saveUnconfirmed' };
-  }
-}
-
-function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
-  if (result.type === 'saved') {
-    return { type: 'saved' };
-  }
-
-  return { type: 'saveRefused', rejection: result.rejection };
-}
-
-async function attemptTaskDelete(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.deleteTask(request, signal);
-    return toDeleteEvent(result);
-  } catch {
-    return { type: 'deleteUnconfirmed' };
-  }
-}
-
-function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {
-  if (result.type === 'deleted') {
-    return { type: 'deleted' };
-  }
-
-  return { type: 'deleteRefused', rejection: result.rejection };
 }

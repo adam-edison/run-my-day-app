@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { taskChangesSchema } from '../task/task.domain';
+import { type Task, taskChangesSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { StepDraft } from './task-editor.domain';
 
@@ -12,6 +12,19 @@ export function parseTaskChanges(title: string, steps: StepDraft[]) {
 export function toTaskChanges(title: string, steps: StepDraft[]) {
   const stepRequests = toStepRequests(steps);
   return taskChangesSchema.parse({ title, steps: stepRequests });
+}
+
+export function hasTaskChanges(task: Task, title: string, steps: StepDraft[]): boolean {
+  const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
+    id,
+    title: stepTitle,
+    estimateSeconds,
+  }));
+  const draftSteps = toStepRequests(steps);
+  const saved = JSON.stringify({ title: task.title, steps: savedSteps });
+  const draft = JSON.stringify({ title, steps: draftSteps });
+
+  return saved !== draft;
 }
 
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {

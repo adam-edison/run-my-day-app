@@ -11,6 +11,7 @@ export interface ThemeColors {
   foreground: string;
   card: string;
   cardShadow: string;
+  scrim: string;
   popover: string;
   primary: string;
   primaryForeground: string;
@@ -43,6 +44,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     foreground: '#2A2116',
     card: '#FFFDF8',
     cardShadow: '0 30px 80px -40px rgba(42, 33, 22, 0.28)',
+    scrim: 'rgba(0, 0, 0, 0.24)',
     popover: '#FFFDF8',
     primary: '#E2A33B',
     primaryForeground: '#2A2116',
@@ -57,6 +59,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     foreground: '#EEEDE8',
     card: '#393834',
     cardShadow: 'inset 0 1px 0 rgba(255, 248, 238, 0.04)',
+    scrim: 'rgba(0, 0, 0, 0.5)',
     popover: '#42413D',
     primary: '#DEBE73',
     primaryForeground: '#221E0B',

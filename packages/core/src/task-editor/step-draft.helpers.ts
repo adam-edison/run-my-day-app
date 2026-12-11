@@ -14,6 +14,14 @@ export function renameStepDraft(steps: StepDraft[], key: string, title: string):
   return steps.map(step => (step.key === key ? { ...step, title } : step));
 }
 
+export function changeStepEstimateDraft(
+  steps: StepDraft[],
+  key: string,
+  estimateSeconds: number
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
+}
+
 export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
   const step = steps.find(candidate => candidate.key === key);
   const isInRange = toIndex >= 0 && toIndex < steps.length;

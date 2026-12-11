@@ -7,6 +7,12 @@ export interface StepDraft {
   estimateSeconds: number;
 }
 
+export interface DurationParts {
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
 export type TaskEditorRejection = TaskRejection | 'notFound';
@@ -33,7 +39,14 @@ export interface TaskEditorEffects {
 }
 
 type TaskEditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'saving' | 'confirmingDelete' | 'deleting' | 'done';
+  | 'loading'
+  | 'loadFailed'
+  | 'ready'
+  | 'saving'
+  | 'confirmingLeave'
+  | 'confirmingDelete'
+  | 'deleting'
+  | 'done';
 
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
@@ -61,6 +74,9 @@ export type TaskEditorEvent =
   | { type: 'stepDeleteRefused' }
   | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }
+  | { type: 'leaveRequested'; hasChanges: boolean }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
   | { type: 'loaded'; task: Task }

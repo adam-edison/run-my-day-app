@@ -26,6 +26,7 @@ describe('step list in the task editor', () => {
     await user.type(screen.getByLabelText('Step 3'), 'Floor');
 
     expect(screen.getByText('3 steps · 20 min')).toBeOnTheScreen();
+    expect(screen.getByText('3', { includeHiddenElements: true })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Save' }));
 

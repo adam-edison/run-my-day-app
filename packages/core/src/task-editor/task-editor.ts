@@ -1,5 +1,6 @@
 export type {
   DeleteTaskResult,
+  DurationParts,
   LoadTaskResult,
   SaveTaskResult,
   StepDeletion,
@@ -12,9 +13,17 @@ export type {
 } from './task-editor.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export {
+  appendDurationDigit,
+  deleteDurationDigit,
+  toDurationParts,
+  toDurationSeconds,
+} from './duration-entry.helpers';
+export {
   addStepDraft,
+  changeStepEstimateDraft,
   deleteStepDraft,
   moveStepDraft,
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
+export { hasTaskChanges } from './task-changes.helpers';

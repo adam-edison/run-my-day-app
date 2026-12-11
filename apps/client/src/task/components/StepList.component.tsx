@@ -1,5 +1,6 @@
 import type { StepDraft } from '@run-my-day/core/task-editor';
 import { toTaskEstimateText } from '@run-my-day/core/task';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
@@ -8,6 +9,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepListProps } from '../task.domain';
+import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
 
 export function StepList({
@@ -16,9 +18,11 @@ export function StepList({
   canEdit,
   onAddStep,
   onRenameStep,
+  onChangeStepEstimate,
   onMoveStep,
   onDeleteStep,
 }: StepListProps) {
+  const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
   const estimate = toTaskEstimateText(steps);
   const stepCount = steps.length === 1 ? '1 step' : `${steps.length} steps`;
 
@@ -44,6 +48,7 @@ export function StepList({
               stepCount={steps.length}
               canEdit={canEdit}
               onRenameStep={onRenameStep}
+              onOpenEstimate={setEstimateStepKey}
               onMoveStep={onMoveStep}
               onDeleteStep={onDeleteStep}
             />
@@ -53,6 +58,15 @@ export function StepList({
       </View>
       <FormErrorMessage message={stepsError} />
       <Button title="Add step" disabled={!canEdit} onPress={onAddStep} />
+      {estimateStepKey !== null && (
+        <StepEstimateDialog
+          onChoose={estimateSeconds => {
+            onChangeStepEstimate(estimateStepKey, estimateSeconds);
+            setEstimateStepKey(null);
+          }}
+          onClose={() => setEstimateStepKey(null)}
+        />
+      )}
     </View>
   );
 }

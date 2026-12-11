@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addStepDraft,
+  changeStepEstimateDraft,
   deleteStepDraft,
   moveStepDraft,
   renameStepDraft,
@@ -34,6 +35,18 @@ describe('step drafts in the task editor', () => {
     expect(renameStepDraft(steps, 'floor', 'Mop floor')).toEqual([
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'floor', title: 'Mop floor', estimateSeconds: 600 },
+    ]);
+  });
+
+  it('changes only the estimate of the chosen step', () => {
+    const steps = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600 },
+    ];
+
+    expect(changeStepEstimateDraft(steps, 'floor', 90)).toEqual([
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 90 },
     ]);
   });
 
