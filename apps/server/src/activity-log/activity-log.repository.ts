@@ -44,7 +44,7 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
       .select(eventColumns)
       .from(activityLog)
       .where(ownedByUser)
-      .orderBy(activityLog.occurredAt, activityLog.id);
+      .orderBy(activityLog.occurredAt, activityLog.sequence);
 
     return rows.map(this.toEvent);
   }
