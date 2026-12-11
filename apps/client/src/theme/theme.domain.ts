@@ -10,6 +10,8 @@ export interface ThemeColors {
   background: string;
   foreground: string;
   card: string;
+  cardShadow: string;
+  popover: string;
   primary: string;
   primaryForeground: string;
   mutedForeground: string;
@@ -19,7 +21,18 @@ export interface ThemeColors {
   input: string;
 }
 
+export interface ScreenSizes {
+  pageTitle: number;
+  brand: number;
+  authenticationTitle: number;
+  authenticationCardPadding: number;
+  inputHeight: number;
+  buttonHeight: number;
+}
+
 export type ColorSchemeName = 'light' | 'dark';
+
+export type ScreenSizeName = 'desktop' | 'phone';
 
 export type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
@@ -28,6 +41,8 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     background: '#FBF7EF',
     foreground: '#2A2116',
     card: '#FFFDF8',
+    cardShadow: '0 30px 80px -40px rgba(42, 33, 22, 0.28)',
+    popover: '#FFFDF8',
     primary: '#E2A33B',
     primaryForeground: '#2A2116',
     mutedForeground: '#6B5C47',
@@ -40,6 +55,8 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     background: '#22211E',
     foreground: '#EEEDE8',
     card: '#393834',
+    cardShadow: 'inset 0 1px 0 rgba(255, 248, 238, 0.04)',
+    popover: '#42413D',
     primary: '#DEBE73',
     primaryForeground: '#221E0B',
     mutedForeground: '#C1BFB9',
@@ -50,6 +67,27 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
   },
 };
 
+export const phoneWidthLimit = 600;
+
+export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
+  desktop: {
+    pageTitle: 34,
+    brand: 26,
+    authenticationTitle: 32,
+    authenticationCardPadding: 36,
+    inputHeight: 48,
+    buttonHeight: 52,
+  },
+  phone: {
+    pageTitle: 26,
+    brand: 24,
+    authenticationTitle: 28,
+    authenticationCardPadding: 22,
+    inputHeight: 52,
+    buttonHeight: 56,
+  },
+};
+
 export const fontFamily = {
   regular: 'Outfit_400Regular',
   medium: 'Outfit_500Medium',
@@ -57,7 +95,6 @@ export const fontFamily = {
 };
 
 export const fontSize = {
-  pageTitle: 34,
   sectionTitle: 22,
   body: 15,
   label: 14,
@@ -71,7 +108,6 @@ export const radius = {
 };
 
 export const spacing = {
-  xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
@@ -80,7 +116,4 @@ export const spacing = {
   xxxl: 32,
 };
 
-export const controlHeight = {
-  input: 48,
-  button: 52,
-};
+export const rowMinHeight = 60;

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 
 import { Button } from '../../form/components/Button.component';
+import { spacing } from '../../theme/theme.domain';
 import type { TaskLoadFailureProps } from '../task.domain';
 
 export function TaskLoadFailure({ onRetry }: TaskLoadFailureProps) {
@@ -15,5 +16,5 @@ export function TaskLoadFailure({ onRetry }: TaskLoadFailureProps) {
 }
 
 const styles = StyleSheet.create({
-  failure: { gap: 8 },
+  failure: { gap: spacing.sm },
 });

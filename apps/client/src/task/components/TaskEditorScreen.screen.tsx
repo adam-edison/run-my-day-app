@@ -6,6 +6,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
+import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
@@ -69,7 +70,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
           onCancel={cancelDelete}
         />
       ) : (
-        <Button title="Delete task" disabled={!canEdit} onPress={requestDelete} />
+        <Button
+          title="Delete task"
+          variant="destructive"
+          disabled={!canEdit}
+          onPress={requestDelete}
+        />
       )}
       <Button title="Back to tasks" disabled={!canEdit} onPress={onDone} />
     </Card>
@@ -100,5 +106,5 @@ function toErrorMessage(
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 12 },
+  form: { gap: spacing.md },
 });

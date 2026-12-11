@@ -10,7 +10,7 @@ export interface FormFieldProps extends TextInputProps {
   errorMessage?: string | null;
 }
 
-type ButtonVariant = 'primary' | 'secondary';
+type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 
 export interface ButtonProps {
   title: string;

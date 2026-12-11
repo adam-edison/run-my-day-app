@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
 
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles';
+import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import type { AuthenticationLayoutProps } from './authentication-layout.domain';
 
@@ -25,23 +25,21 @@ export function AuthenticationLayout({
           </ThemedText>
           {children}
         </Card>
-        <View>
-          {isSending ? (
-            <ThemedText role="link" aria-disabled style={styles.disabledLink}>
-              {alternateRoute.label}
-            </ThemedText>
-          ) : (
-            <Link href={alternateRoute.href} style={styles.link}>
-              {alternateRoute.label}
-            </Link>
-          )}
-        </View>
+        {isSending ? (
+          <ThemedText role="link" aria-disabled style={styles.disabledLink}>
+            {alternateRoute.label}
+          </ThemedText>
+        ) : (
+          <Link href={alternateRoute.href} style={styles.link}>
+            {alternateRoute.label}
+          </Link>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const useStyles = themedStyles(colors => ({
+const useStyles = themedStyles((colors, sizes) => ({
   screen: { flex: 1 },
   content: {
     flexGrow: 1,
@@ -51,9 +49,13 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.xl,
     paddingVertical: 48,
   },
-  brand: { fontFamily: fontFamily.semibold, fontSize: 26, letterSpacing: -0.25 },
-  form: { width: '100%', maxWidth: 420, gap: spacing.xl, padding: 36 },
-  title: { fontFamily: fontFamily.semibold, fontSize: 32, letterSpacing: -0.6 },
+  brand: { fontFamily: fontFamily.semibold, fontSize: sizes.brand, letterSpacing: -0.25 },
+  form: { width: '100%', maxWidth: 420, gap: spacing.xl, padding: sizes.authenticationCardPadding },
+  title: {
+    fontFamily: fontFamily.semibold,
+    fontSize: sizes.authenticationTitle,
+    letterSpacing: -0.6,
+  },
   link: {
     color: colors.accentForeground,
     fontFamily: fontFamily.semibold,

@@ -1,8 +1,8 @@
 import { Link } from 'expo-router';
 import { View } from 'react-native';
 
-import { themedStyles } from '../../theme/themed-styles';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
@@ -28,14 +28,16 @@ export function TaskItems({ tasks }: TaskItemsProps) {
 const useStyles = themedStyles(colors => ({
   list: { gap: spacing.sm },
   row: {
+    justifyContent: 'center',
+    minHeight: rowMinHeight,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.row,
-    backgroundColor: colors.card,
+    backgroundColor: colors.popover,
   },
   title: {
     paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
+    paddingVertical: 6,
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,

@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import { themedStyles } from '../themed-styles';
+import { themedStyles } from '../themed-styles.hook';
 import { fontFamily, fontSize } from '../theme.domain';
 import type { ThemedTextProps } from '../theme.domain';
 
@@ -9,7 +9,7 @@ export function ThemedText({ variant = 'body', style, ...textProps }: ThemedText
   return <Text {...textProps} style={[styles[variant], style]} />;
 }
 
-const useStyles = themedStyles(colors => ({
+const useStyles = themedStyles((colors, sizes) => ({
   body: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
   muted: { color: colors.mutedForeground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
   label: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
@@ -21,7 +21,7 @@ const useStyles = themedStyles(colors => ({
   pageTitle: {
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
-    fontSize: fontSize.pageTitle,
+    fontSize: sizes.pageTitle,
     letterSpacing: -0.5,
   },
   error: { color: colors.destructive, fontFamily: fontFamily.regular, fontSize: fontSize.body },

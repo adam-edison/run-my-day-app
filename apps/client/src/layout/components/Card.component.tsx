@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { View, type ViewProps } from 'react-native';
 
-import { themedStyles } from '../../theme/themed-styles';
+import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 
 export function Card({ style, children, ...viewProps }: PropsWithChildren<ViewProps>) {
@@ -22,5 +22,6 @@ const useStyles = themedStyles(colors => ({
     borderColor: colors.border,
     borderRadius: radius.card,
     backgroundColor: colors.card,
+    boxShadow: colors.cardShadow,
   },
 }));

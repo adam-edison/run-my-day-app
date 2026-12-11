@@ -7,6 +7,11 @@ export const screenSizes: ScreenSize[] = [
   { name: 'android', width: 412, height: 915 },
 ];
 
+const pageBackgrounds = {
+  light: 'rgb(251, 247, 239)',
+  dark: 'rgb(34, 33, 30)',
+};
+
 export async function saveThemeScreenshots(
   page: Page,
   testInfo: TestInfo,
@@ -14,6 +19,7 @@ export async function saveThemeScreenshots(
 ): Promise<void> {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
+    await page.waitForFunction(hasPageBackground, pageBackgrounds[colorScheme]);
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
@@ -21,4 +27,9 @@ export async function saveThemeScreenshots(
     const path = testInfo.outputPath(`${screenName}-${colorScheme}.png`);
     await page.screenshot({ path, fullPage: true });
   }
+}
+
+function hasPageBackground(background: string): boolean {
+  const elements = Array.from(document.querySelectorAll('div'));
+  return elements.some(element => getComputedStyle(element).backgroundColor === background);
 }

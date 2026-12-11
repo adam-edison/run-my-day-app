@@ -4,6 +4,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { FormField } from '../../form/components/FormField.component';
 import { Button } from '../../form/components/Button.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { spacing } from '../../theme/theme.domain';
 import type { AddTaskFormProps } from '../task.domain';
 
 export function AddTaskForm({
@@ -48,5 +49,5 @@ export function AddTaskForm({
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 12 },
+  form: { gap: spacing.md },
 });
