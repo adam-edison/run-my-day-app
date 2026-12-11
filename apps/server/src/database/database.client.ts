@@ -39,6 +39,7 @@ export class DatabaseClient implements DatabaseClientInterface {
       where rolname = current_user
     `);
     const [connectedRole] = result.rows;
+
     if (!this.isAppRole(connectedRole)) {
       throw new DatabaseRoleError(connectedRole?.role_name ?? 'unknown', this.appUser);
     }

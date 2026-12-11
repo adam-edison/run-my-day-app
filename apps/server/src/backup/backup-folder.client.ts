@@ -47,6 +47,7 @@ export class BackupFolderClient implements BackupFolderClientInterface {
 
   async checkNotEmpty(path: string): Promise<void> {
     const { size } = await stat(path);
+
     if (size === 0) {
       throw new Error('The backup file is empty');
     }

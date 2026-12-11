@@ -27,6 +27,7 @@ export function readErrorClass(error: unknown): string {
   if (!(error instanceof Error)) {
     return 'Error';
   }
+
   return error.constructor.name;
 }
 

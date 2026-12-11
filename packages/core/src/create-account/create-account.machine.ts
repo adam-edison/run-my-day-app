@@ -119,6 +119,7 @@ function toAccountAnswerEvent(outcome: AuthenticationOutcome): CreateAccountEven
   if (outcome.type === 'succeeded') {
     return { type: 'accepted' };
   }
+
   return { type: 'refused', rejection: outcome };
 }
 

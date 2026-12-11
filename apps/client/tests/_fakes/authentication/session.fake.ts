@@ -17,6 +17,7 @@ export class SessionFake implements SessionStateInterface {
 
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
+
     return () => {
       this.listeners.delete(listener);
     };

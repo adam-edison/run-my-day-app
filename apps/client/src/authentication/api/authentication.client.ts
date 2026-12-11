@@ -57,6 +57,7 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (result.error === null) {
       return { type: 'succeeded' };
     }
+
     const reason = this.toRefusalReason(result.error.code);
     return { type: 'refused', reason };
   }
@@ -65,6 +66,7 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (error instanceof ServerRequestError) {
       return { type: 'serverUnreachable' };
     }
+
     throw error;
   }
 
@@ -72,6 +74,7 @@ export class AuthenticationClient implements AuthenticationInterface {
     if (code === undefined) {
       return 'other';
     }
+
     return REFUSAL_BY_CODE.get(code) ?? 'other';
   }
 }

@@ -8,6 +8,7 @@ export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   const [clients] = useState(createAppClients);
+
   return (
     <AppClientsContext value={clients}>
       <ProtectedStack />

@@ -34,6 +34,7 @@ export class DatabaseMigrationClient implements DatabaseMigrationClientInterface
       url: this.migrationUrl,
       timeoutMilliseconds: this.timeoutMilliseconds,
     });
+
     await this.migrateAndClose(handle);
   }
 

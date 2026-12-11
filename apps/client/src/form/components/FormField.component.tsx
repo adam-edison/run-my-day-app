@@ -24,9 +24,11 @@ function describeError(message: string | null, id: string) {
   if (message === null) {
     return {};
   }
+
   if (Platform.OS === 'web') {
     return { 'aria-invalid': true, 'aria-describedby': id };
   }
+
   return { accessibilityHint: message };
 }
 

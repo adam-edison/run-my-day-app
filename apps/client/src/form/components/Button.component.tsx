@@ -5,6 +5,7 @@ import type { ButtonProps } from '../form.domain';
 
 export function Button({ title, disabled, 'aria-busy': isBusy, onPress }: ButtonProps) {
   const buttonStyle = [styles.button, disabled && styles.disabledButton];
+
   return (
     <Pressable
       role="button"

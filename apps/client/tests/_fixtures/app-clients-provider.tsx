@@ -7,5 +7,6 @@ export function createAppClientsWrapper(clients: AppClients) {
   function FakeAppLayout({ children }: PropsWithChildren): ReactElement {
     return <AppClientsContext value={clients}>{children}</AppClientsContext>;
   }
+
   return FakeAppLayout;
 }

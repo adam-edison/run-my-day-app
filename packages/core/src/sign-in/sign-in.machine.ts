@@ -115,6 +115,7 @@ function toAnswerEvent(outcome: AuthenticationOutcome): SignInEvent {
   if (outcome.type === 'succeeded') {
     return { type: 'accepted' };
   }
+
   return { type: 'refused', rejection: outcome };
 }
 

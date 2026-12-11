@@ -19,6 +19,7 @@ export class RateLimitMiddleware {
       legacyHeaders: false,
       message: { error: 'Too many requests' },
     });
+
     app.use(API_PATHS, limiter);
   }
 }

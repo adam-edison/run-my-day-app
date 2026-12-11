@@ -17,6 +17,7 @@ export function useTaskScreen() {
 
   function changeTitle(value: string): void {
     const current = actor.getSnapshot();
+
     if (current.value === 'ready') {
       setTitle(value);
       send({ type: 'titleChanged' });

@@ -6,6 +6,7 @@ import { useSignedInState } from '../hooks/use-signed-in-state.hook';
 export function ProtectedStack() {
   const { sessionState } = useAppClients();
   const { isSignedIn } = useSignedInState(sessionState);
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={isSignedIn}>

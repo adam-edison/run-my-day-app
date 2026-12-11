@@ -55,6 +55,7 @@ async function stopAfterStartupFailure(container: AppContainer, error: unknown):
 
 function reportDatabaseProblem(container: AppContainer, error: unknown): void {
   const { loggerClient } = container.cradle;
+
   if (error instanceof DatabaseRoleError) {
     loggerClient.error(
       error,
@@ -62,6 +63,7 @@ function reportDatabaseProblem(container: AppContainer, error: unknown): void {
     );
     return;
   }
+
   loggerClient.error(
     error,
     'Run My Day server could not reach the database. Start the database with npm run db:start, and check the DATABASE settings.'

@@ -14,27 +14,27 @@ describe('no-blank-lines-in-short-functions', () => {
       'const arrow = () => {\n  first();\n\n  second();\n};',
       'class Example {\n  method() {\n    first();\n\n    second();\n  }\n}',
     ].join('\n');
-    const message = 'Remove the blank lines from this function with at most three statements.';
+    const message = 'Remove the blank lines from this function with at most three lines.';
 
     const messages = listMessages(code, 'packages/core/src/example.ts');
 
     expect(messages).toEqual([message, message, message, message]);
   });
 
-  it('allows blank lines in a function with four statements, even inside a short function', () => {
+  it('allows blank lines in a function longer than three lines, even with two statements', () => {
     const code = [
-      'function outer() {',
-      '  return () => {',
-      '    first();',
+      'function Screen() {',
+      '  const form = useForm();',
       '',
-      '    second();',
-      '    third();',
-      '    fourth();',
-      '  };',
+      '  return (',
+      '    <Form',
+      '      title={form.title}',
+      '    />',
+      '  );',
       '}',
     ].join('\n');
 
-    const messages = listMessages(code, 'packages/core/src/example.ts');
+    const messages = listMessages(code, 'apps/client/src/example.tsx');
 
     expect(messages).toEqual([]);
   });

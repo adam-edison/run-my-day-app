@@ -7,6 +7,7 @@ import { useSignInForm } from '../hooks/use-sign-in-form.hook';
 
 export function SignInScreen() {
   const form = useSignInForm();
+
   return (
     <AuthenticationLayout
       title="Sign in"

@@ -160,13 +160,16 @@ function toSaveEvent(result: CreateTaskResult): TaskScreenEvent {
   if (result.type === 'created') {
     return { type: 'saved', task: result.task };
   }
+
   return { type: 'saveRefused', rejection: result.rejection };
 }
 
 function mergeTask(tasks: Task[], savedTask: Task): Task[] {
   const alreadySaved = tasks.some(task => task.id === savedTask.id);
+
   if (alreadySaved) {
     return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
   }
+
   return [...tasks, savedTask];
 }

@@ -92,5 +92,6 @@ function toSignOutAnswerEvent(outcome: AuthenticationOutcome): SignOutEvent {
   if (outcome.type === 'succeeded') {
     return { type: 'accepted' };
   }
+
   return { type: 'refused', rejection: outcome };
 }

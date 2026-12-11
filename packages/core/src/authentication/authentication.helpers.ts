@@ -17,6 +17,7 @@ export function toFailureContents(outcome: AuthenticationOutcome) {
   if (outcome.type === 'succeeded') {
     return {};
   }
+
   return { failure: outcome };
 }
 

@@ -1,7 +1,7 @@
 import type { Rule } from 'eslint';
 import type { BlockStatement, Node } from 'estree';
 
-const MAX_SHORT_STATEMENTS = 3;
+const MAX_SHORT_LINES = 3;
 const TEST_FUNCTIONS = new Set(['describe', 'it', 'test']);
 const BLANK_LINES = /\n[^\S\n]*\n(?:[^\S\n]*\n)*/u;
 
@@ -9,19 +9,20 @@ const noBlankLinesInShortFunctions: Rule.RuleModule = {
   meta: {
     type: 'layout',
     docs: {
-      description: 'Disallows blank lines in functions with at most three statements',
+      description: 'Disallows blank lines in functions with at most three lines',
       recommended: false,
     },
     fixable: 'whitespace',
     schema: [],
     messages: {
-      blankLine: 'Remove the blank lines from this function with at most three statements.',
+      blankLine: 'Remove the blank lines from this function with at most three lines.',
     },
   },
   create(context) {
     return {
       ':function > BlockStatement.body'(body: BlockStatement & Rule.NodeParentExtension) {
-        const isShort = body.body.length <= MAX_SHORT_STATEMENTS;
+        const lineCount = countFilledLines(context, body);
+        const isShort = lineCount <= MAX_SHORT_LINES;
         const isTestCallback = isTestFunctionArgument(body.parent);
         if (isShort && !isTestCallback) {
           reportGapsBetweenStatements(context, body);
@@ -84,4 +85,11 @@ function toTestCalleeName(callee: Node): string {
   }
 
   return '';
+}
+
+function countFilledLines(context: Rule.RuleContext, body: BlockStatement): number {
+  const [start, end] = context.sourceCode.getRange(body);
+  const inside = context.sourceCode.text.slice(start + 1, end - 1);
+  const lines = inside.split('\n');
+  return lines.filter(line => line.trim() !== '').length;
 }

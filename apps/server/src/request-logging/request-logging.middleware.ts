@@ -31,10 +31,12 @@ export class RequestLoggingMiddleware {
 
   private logClosedRequest(request: Request, response: Response, startedAt: Date): void {
     const details = this.readRequestDetails(request, response, startedAt);
+
     if (!response.writableFinished) {
       this.loggerClient.info('Request aborted', details);
       return;
     }
+
     this.loggerClient.info('Request completed', details);
   }
 

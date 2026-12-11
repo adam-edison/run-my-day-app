@@ -45,8 +45,10 @@ function toTaskListView({ phase, tasks }: TaskScreenState): TaskListView {
   if (phase === 'loading' || phase === 'loadFailed') {
     return phase;
   }
+
   if (tasks.length === 0) {
     return 'empty';
   }
+
   return 'tasks';
 }

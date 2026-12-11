@@ -55,6 +55,7 @@ function toGitReadError(error: unknown, [subcommand]: string[]): unknown {
   if (!(error instanceof CommitCheckError)) {
     return error;
   }
+
   const message = `Cannot read the staged files with git ${subcommand}: ${error.message}`;
   return new CommitCheckError(message);
 }

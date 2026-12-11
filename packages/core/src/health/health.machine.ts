@@ -72,5 +72,6 @@ function toHealthEvent(result: HealthCheckResult): HealthEvent {
   if (result.type === 'running') {
     return { type: 'serverRunning', version: result.version };
   }
+
   return { type: 'serverUnreachable' };
 }

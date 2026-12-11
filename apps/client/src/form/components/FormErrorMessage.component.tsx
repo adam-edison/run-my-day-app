@@ -7,6 +7,7 @@ export function FormErrorMessage({ message, nativeID }: FormErrorMessageProps) {
   if (message === null || message === '') {
     return null;
   }
+
   return (
     <Text nativeID={nativeID} role="alert" style={styles.message}>
       {message}

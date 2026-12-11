@@ -55,10 +55,12 @@ export class WebHostingMiddleware {
       if (error === undefined) {
         return;
       }
+
       if ('status' in error && error.status === NOT_FOUND) {
         next();
         return;
       }
+
       next(error);
     }
 

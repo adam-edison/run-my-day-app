@@ -8,6 +8,7 @@ import { useCreateAccountForm } from '../hooks/use-create-account-form.hook';
 
 export function CreateAccountScreen() {
   const form = useCreateAccountForm();
+
   return (
     <AuthenticationLayout
       title="Create an account"
