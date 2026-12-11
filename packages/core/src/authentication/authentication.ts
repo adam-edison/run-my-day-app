@@ -4,4 +4,5 @@ export type {
   NewAccount,
   RefusalReason,
   SignInCredentials,
+  SignInEffects,
 } from './authentication.domain';

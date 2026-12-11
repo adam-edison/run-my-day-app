@@ -15,7 +15,11 @@ export interface NewAccount extends SignInCredentials {
 }
 
 export interface AuthenticationInterface {
-  signIn(credentials: SignInCredentials, signal: AbortSignal): Promise<AuthenticationOutcome>;
+  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome>;
   signUp(account: NewAccount, signal: AbortSignal): Promise<AuthenticationOutcome>;
   signOut(signal: AbortSignal): Promise<AuthenticationOutcome>;
+}
+
+export interface SignInEffects {
+  afterSignIn(): void;
 }

@@ -11,7 +11,7 @@ import {
   toFailureContents,
   toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
-import type { SignInEffects } from '../sign-in/sign-in';
+import type { SignInEffects } from '../authentication/authentication';
 import {
   initialCreateAccountContents,
   type CreateAccountMachineTypes,

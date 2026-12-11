@@ -1,4 +1,4 @@
-import type { SignInEffects } from '@run-my-day/core/sign-in';
+import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import { router } from 'expo-router';
 

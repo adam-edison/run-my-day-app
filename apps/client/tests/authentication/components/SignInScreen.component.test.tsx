@@ -16,10 +16,9 @@ describe('SignInScreen', () => {
 
       await submitSignIn(clients, credentials);
 
-      expect(authentication.signInRequests).toContainEqual({
-        credentials,
-        signal: expect.any(AbortSignal),
-      });
+      expect(authentication.signInRequests).toContainEqual(
+        expect.objectContaining({ credentials })
+      );
     });
 
     it('opens the home screen', async () => {
@@ -137,7 +136,7 @@ describe('SignInScreen', () => {
 
       await submitSignIn(clients, credentials);
 
-      expect(screen.getByRole('alert')).toHaveTextContent('The server cannot be reached.');
+      expect(await screen.findByRole('alert')).toHaveTextContent('The server cannot be reached.');
       expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
       expect(screen.getByLabelText('Email (required)')).toHaveDisplayValue('ada@example.com');
       expect(screen.getByLabelText('Password (required)')).toHaveDisplayValue(credentials.password);
@@ -185,7 +184,7 @@ describe('SignInScreen', () => {
       await openAuthenticationForm(clients, '/sign-in');
       await tapSignIn();
 
-      const message = screen.getByText('Fill in: Email, Password');
+      const message = await screen.findByText('Fill in: Email, Password');
       expect(message).toBeOnTheScreen();
     });
 

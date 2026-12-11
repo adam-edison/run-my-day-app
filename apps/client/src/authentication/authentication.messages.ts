@@ -1,6 +1,6 @@
 import type { RefusalReason } from '@run-my-day/core/authentication';
 import type { CreateAccountFailure } from '@run-my-day/core/create-account';
-import type { SignInFailure } from '@run-my-day/core/sign-in';
+import type { SignInFailure } from './authentication.domain';
 import type { SignOutFailure } from '@run-my-day/core/sign-out';
 
 import { SERVER_UNREACHABLE_MESSAGE } from '../server-connection/server-connection.domain';

@@ -1,4 +1,10 @@
-import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
+import type {
+  AuthenticationInterface,
+  AuthenticationOutcome,
+  NewAccount,
+  SignInCredentials,
+  SignInEffects,
+} from '@run-my-day/core/authentication';
 import type { createAuthClient } from 'better-auth/client';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -72,4 +78,18 @@ export interface RememberedSignInInterface {
 
 export interface SignInReloadInterface {
   reloadSignIn(): void;
+}
+
+export type SignInFailure =
+  Exclude<AuthenticationOutcome, { kind: 'succeeded' }> | { kind: 'emptyFields'; labels: string[] };
+
+export interface SignInResult {
+  isSignedIn: boolean;
+  failure: SignInFailure | null;
+}
+
+export interface SignInRequest {
+  credentials: SignInCredentials;
+  authentication: AuthenticationInterface;
+  effects: SignInEffects;
 }

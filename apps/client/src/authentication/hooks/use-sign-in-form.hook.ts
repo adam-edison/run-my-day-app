@@ -1,26 +1,21 @@
-import { createSignInMachine } from '@run-my-day/core/sign-in';
-import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { findEmptyLabels } from '../../form/form.domain';
+import type { SignInRequest, SignInResult } from '../authentication.domain';
 import { AUTHENTICATION_UNREACHABLE_MESSAGE, toErrorMessage } from '../authentication.messages';
+
+const NOT_SUBMITTED: SignInResult = { isSignedIn: false, failure: null };
 
 export function useSignInForm() {
   const [email, changeEmail] = useState('');
   const [password, changePassword] = useState('');
-
+  const [result, dispatchSignIn, isSending] = useActionState(signIn, NOT_SUBMITTED);
   const { authentication, authenticationEffects } = useAppClients();
-  const [machine] = useState(() => createSignInMachine(authentication, authenticationEffects));
-  const [snapshot, send] = useMachine(machine);
-  const { failure, unexpectedError } = snapshot.context;
-
-  if (unexpectedError !== null) {
-    throw unexpectedError.error;
-  }
 
   const credentials = { email, password };
-  const errorMessage = toErrorMessage(failure, AUTHENTICATION_UNREACHABLE_MESSAGE);
-  const isSending = snapshot.value === 'signingIn';
+  const shownFailure = isSending ? null : result.failure;
+  const errorMessage = toErrorMessage(shownFailure, AUTHENTICATION_UNREACHABLE_MESSAGE);
 
   return {
     credentials,
@@ -29,7 +24,32 @@ export function useSignInForm() {
     changeEmail,
     changePassword,
     submit(): void {
-      send({ type: 'submitted', credentials });
+      const request = { credentials, authentication, effects: authenticationEffects };
+
+      startTransition(() => dispatchSignIn(request));
     },
   };
+}
+
+async function signIn(previous: SignInResult, request: SignInRequest): Promise<SignInResult> {
+  const { credentials, authentication, effects } = request;
+
+  if (previous.isSignedIn) {
+    return previous;
+  }
+
+  const emptyLabels = findEmptyLabels({ Email: credentials.email, Password: credentials.password });
+
+  if (emptyLabels.length > 0) {
+    return { isSignedIn: false, failure: { kind: 'emptyFields', labels: emptyLabels } };
+  }
+
+  const outcome = await authentication.signIn(credentials);
+
+  if (outcome.kind !== 'succeeded') {
+    return { isSignedIn: false, failure: outcome };
+  }
+
+  effects.afterSignIn();
+  return { isSignedIn: true, failure: null };
 }
