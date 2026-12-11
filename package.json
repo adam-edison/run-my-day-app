@@ -1,6 +1,6 @@
 {
   "name": "run-my-day",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "An audio-guided assistant that runs your whole day from your calendar",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@run-my-day/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared contract and domain code for Run My Day",
   "private": true,
   "license": "MIT",
