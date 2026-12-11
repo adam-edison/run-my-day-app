@@ -24,7 +24,10 @@ describe('client RPC adapters', () => {
     });
     const { signal } = new AbortController();
 
-    await expect(taskApi.createTask({ title: 'Pay rent' }, signal)).resolves.toEqual({ task });
+    await expect(taskApi.createTask({ title: 'Pay rent' }, signal)).resolves.toEqual({
+      type: 'created',
+      task,
+    });
     await expect(taskApi.listTasks(signal)).resolves.toEqual([task]);
     expect(receive.mock.calls).toEqual([
       ['/rpc/tasks/create', 'orpc', { json: { title: 'Pay rent' } }],
@@ -65,7 +68,7 @@ describe('client RPC adapters', () => {
 
     await expect(
       taskApi.createTask({ title: 'Pay rent' }, new AbortController().signal)
-    ).resolves.toEqual({ rejection: 'invalidTitle' });
+    ).resolves.toEqual({ type: 'rejected', rejection: 'invalidTitle' });
   });
 
   it('cancels a pending task list request when the caller aborts', async () => {

@@ -1,32 +1,33 @@
-import type {
-  AuthenticationOutcome,
-  SignInCredentials,
-} from '../authentication/authentication.domain';
+import type { AuthenticationOutcome, SignInCredentials } from '../authentication/authentication';
 
-export type SignInFailure =
-  Exclude<AuthenticationOutcome, { type: 'succeeded' }> | { type: 'emptyFields'; labels: string[] };
+type SignInRejection = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
 
-export type SignInState =
-  | { type: 'editing'; failure: SignInFailure | null }
-  | { type: 'signingIn' }
-  | { type: 'signedIn' }
-  | { type: 'crashed'; error: unknown }
-  | { type: 'left' };
+export type SignInFailure = SignInRejection | { type: 'emptyFields'; labels: string[] };
+
+export interface SignInContents {
+  credentials: SignInCredentials;
+  failure: SignInFailure | null;
+  unexpectedError: { error: unknown } | null;
+}
 
 export type SignInEvent =
   | { type: 'submitted'; credentials: SignInCredentials }
-  | { type: 'answered'; outcome: AuthenticationOutcome }
-  | { type: 'failedUnexpectedly'; error: unknown }
-  | { type: 'left' };
+  | { type: 'accepted' }
+  | { type: 'refused'; rejection: SignInRejection }
+  | { type: 'crashed'; error: unknown };
 
-export type SignInEffect =
-  | { type: 'none' }
-  | { type: 'sendSignIn'; credentials: SignInCredentials }
-  | { type: 'finishSignIn' };
-
-export interface SignInStep {
-  state: SignInState;
-  effect: SignInEffect;
+export interface SignInMachineTypes {
+  context: SignInContents;
+  events: SignInEvent;
 }
 
-export const initialSignInState: SignInState = { type: 'editing', failure: null };
+export interface SignInPieceInput {
+  context: SignInContents;
+  event: SignInEvent;
+}
+
+export const initialSignInContents: SignInContents = {
+  credentials: { email: '', password: '' },
+  failure: null,
+  unexpectedError: null,
+};

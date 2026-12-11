@@ -2,37 +2,58 @@ import type { CreateTaskRequest, Task } from '../task/task.domain';
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
-export type CreateTaskResult = { task: Task } | { rejection: TaskRejection };
+export type CreateTaskResult =
+  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
 
 export interface TaskApiInterface {
   listTasks(signal: AbortSignal): Promise<Task[]>;
   createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
 }
 
+export interface TaskScreenEffects {
+  clearTitle(): void;
+}
+
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
 
 interface TaskScreenContents {
   tasks: Task[];
-  title: string;
   titleError: string | null;
   saveRejection: TaskRejection | null;
 }
 
 export interface TaskScreenState extends TaskScreenContents {
   phase: TaskScreenPhase;
+  title: string;
 }
 
-type TaskScreenEvent =
-  { type: 'titleChanged'; title: string } | { type: 'submitted' } | { type: 'refreshed' };
+export interface TaskScreenContext extends TaskScreenContents {
+  request: CreateTaskRequest;
+}
+
+export type TaskScreenEvent =
+  | { type: 'titleChanged' }
+  | { type: 'submitted'; title: string }
+  | { type: 'refreshed' }
+  | { type: 'loaded'; tasks: Task[] }
+  | { type: 'loadFailed' }
+  | { type: 'saved'; task: Task }
+  | { type: 'saveRefused'; rejection: TaskRejection }
+  | { type: 'saveUnconfirmed' };
 
 export interface TaskScreenMachineTypes {
-  context: TaskScreenContents;
-  events: TaskScreenEvent | { type: 'titleValidated'; request: CreateTaskRequest };
+  context: TaskScreenContext;
+  events: TaskScreenEvent;
 }
 
-export const initialTaskScreenContents: TaskScreenContents = {
+export interface TaskScreenPieceInput {
+  context: TaskScreenContext;
+  event: TaskScreenEvent;
+}
+
+export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
-  title: '',
+  request: { title: '' },
   titleError: null,
   saveRejection: null,
 };

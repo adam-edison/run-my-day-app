@@ -11,11 +11,20 @@ interface SignOutContents {
   unexpectedError: { error: unknown } | null;
 }
 
-type SignOutEvent = { type: 'submitted' };
+export type SignOutEvent =
+  | { type: 'submitted' }
+  | { type: 'accepted' }
+  | { type: 'refused'; rejection: SignOutFailure }
+  | { type: 'crashed'; error: unknown };
 
 export interface SignOutMachineTypes {
   context: SignOutContents;
   events: SignOutEvent;
+}
+
+export interface SignOutPieceInput {
+  context: SignOutContents;
+  event: SignOutEvent;
 }
 
 export const initialSignOutContents: SignOutContents = {

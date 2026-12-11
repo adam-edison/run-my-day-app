@@ -1,7 +1,9 @@
 import type { AuthenticationOutcome, NewAccount } from '../authentication/authentication';
 
+type CreateAccountRejection = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
+
 export type CreateAccountFailure =
-  Exclude<AuthenticationOutcome, { type: 'succeeded' }> | { type: 'emptyFields'; labels: string[] };
+  CreateAccountRejection | { type: 'emptyFields'; labels: string[] };
 
 interface CreateAccountContents {
   account: NewAccount;
@@ -9,11 +11,20 @@ interface CreateAccountContents {
   unexpectedError: { error: unknown } | null;
 }
 
-type CreateAccountEvent = { type: 'submitted'; account: NewAccount };
+export type CreateAccountEvent =
+  | { type: 'submitted'; account: NewAccount }
+  | { type: 'accepted' }
+  | { type: 'refused'; rejection: CreateAccountRejection }
+  | { type: 'crashed'; error: unknown };
 
 export interface CreateAccountMachineTypes {
   context: CreateAccountContents;
   events: CreateAccountEvent;
+}
+
+export interface CreateAccountPieceInput {
+  context: CreateAccountContents;
+  event: CreateAccountEvent;
 }
 
 export const initialCreateAccountContents: CreateAccountContents = {

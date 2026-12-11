@@ -1,9 +1,10 @@
-import { assign, fromPromise, setup } from 'xstate';
+import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
 import type {
   AuthenticationInterface,
   AuthenticationOutcome,
   NewAccount,
+  SignInEffects,
 } from '../authentication/authentication';
 import {
   hasEmptyFields,
@@ -11,10 +12,11 @@ import {
   toFailureContents,
   toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
-import type { SignInEffects } from '../authentication/authentication';
 import {
   initialCreateAccountContents,
+  type CreateAccountEvent,
   type CreateAccountMachineTypes,
+  type CreateAccountPieceInput,
 } from './create-account.domain';
 
 export function createCreateAccountMachine(
@@ -23,35 +25,14 @@ export function createCreateAccountMachine(
 ) {
   return setup({
     types: {} as CreateAccountMachineTypes,
-    actors: {
-      signUp: fromPromise<AuthenticationOutcome, NewAccount>(({ input, signal }) =>
-        authentication.signUp(input, signal)
-      ),
-    },
-    guards: {
-      fieldsEmpty: ({ event }) => {
-        const fields = toLabeledFields(event.account);
-
-        return hasEmptyFields(fields);
-      },
-    },
+    actors: { signUp: createCreateAccountRequest(authentication) },
+    guards: { accountEmpty: hasEmptySubmittedAccount },
     actions: {
-      recordEmptyAccountFields: assign({
-        failure: ({ event }) => {
-          const fields = toLabeledFields(event.account);
-
-          return toEmptyFieldsFailure(fields);
-        },
-      }),
-      recordAccount: assign({
-        account: ({ event }) => event.account,
-        failure: null,
-        unexpectedError: null,
-      }),
-      recordAccountFailure: assign((_, outcome: AuthenticationOutcome) =>
-        toFailureContents(outcome)
-      ),
-      afterAccountCreated: () => effects.afterSignIn(),
+      recordEmptyAccount: assign(toEmptyAccountContents),
+      recordAccount: assign(toAccountContents),
+      recordRefusal: assign(toRefusalContents),
+      recordCrash: assign(toCrashContents),
+      afterSignIn: () => effects.afterSignIn(),
     },
   }).createMachine({
     context: initialCreateAccountContents,
@@ -60,35 +41,95 @@ export function createCreateAccountMachine(
       editing: {
         on: {
           submitted: [
-            { guard: 'fieldsEmpty', actions: 'recordEmptyAccountFields' },
+            { guard: 'accountEmpty', actions: 'recordEmptyAccount' },
             { target: 'creatingAccount', actions: 'recordAccount' },
           ],
         },
       },
       creatingAccount: {
-        invoke: {
-          src: 'signUp',
-          input: ({ context }) => context.account,
-          onDone: [
-            {
-              guard: ({ event }) => event.output.type === 'succeeded',
-              target: 'accountCreated',
-              actions: 'afterAccountCreated',
-            },
-            {
-              target: 'editing',
-              actions: { type: 'recordAccountFailure', params: ({ event }) => event.output },
-            },
-          ],
-          onError: {
-            target: 'editing',
-            actions: assign(({ event }) => toUnexpectedErrorContents(event.error)),
-          },
+        invoke: { src: 'signUp', input: readAccount },
+        on: {
+          accepted: { target: 'accountCreated', actions: 'afterSignIn' },
+          refused: { target: 'editing', actions: 'recordRefusal' },
+          crashed: { target: 'editing', actions: 'recordCrash' },
         },
       },
       accountCreated: { type: 'final' },
     },
   });
+}
+
+function hasEmptySubmittedAccount({ event }: CreateAccountPieceInput): boolean {
+  assertEvent(event, 'submitted');
+  const fields = toLabeledFields(event.account);
+  const empty = hasEmptyFields(fields);
+
+  return empty;
+}
+
+function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
+  assertEvent(event, 'submitted');
+  const fields = toLabeledFields(event.account);
+  const failure = toEmptyFieldsFailure(fields);
+
+  return { failure };
+}
+
+function toAccountContents({ event }: CreateAccountPieceInput) {
+  assertEvent(event, 'submitted');
+
+  return { account: event.account, failure: null, unexpectedError: null };
+}
+
+function toRefusalContents({ event }: CreateAccountPieceInput) {
+  assertEvent(event, 'refused');
+  const contents = toFailureContents(event.rejection);
+
+  return contents;
+}
+
+function toCrashContents({ event }: CreateAccountPieceInput) {
+  assertEvent(event, 'crashed');
+  const contents = toUnexpectedErrorContents(event.error);
+
+  return contents;
+}
+
+function readAccount({ context }: CreateAccountPieceInput): NewAccount {
+  return context.account;
+}
+
+function createCreateAccountRequest(authentication: AuthenticationInterface) {
+  return fromCallback<CreateAccountEvent, NewAccount>(({ input, sendBack }) => {
+    const controller = new AbortController();
+    const answer = attemptCreateAccount(authentication, input, controller.signal);
+    void answer.then(sendBack);
+
+    return () => controller.abort();
+  });
+}
+
+async function attemptCreateAccount(
+  authentication: AuthenticationInterface,
+  account: NewAccount,
+  signal: AbortSignal
+): Promise<CreateAccountEvent> {
+  try {
+    const outcome = await authentication.signUp(account, signal);
+    const event = toAccountAnswerEvent(outcome);
+
+    return event;
+  } catch (error) {
+    return { type: 'crashed', error };
+  }
+}
+
+function toAccountAnswerEvent(outcome: AuthenticationOutcome): CreateAccountEvent {
+  if (outcome.type === 'succeeded') {
+    return { type: 'accepted' };
+  }
+
+  return { type: 'refused', rejection: outcome };
 }
 
 function toLabeledFields({ name, email, password }: NewAccount) {

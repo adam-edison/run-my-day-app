@@ -1,2 +1,2 @@
-export type { SignInFailure, SignInState } from './sign-in.domain';
-export { SignInFlow } from './sign-in.flow';
+export type { SignInFailure } from './sign-in.domain';
+export { createSignInMachine } from './sign-in.machine';

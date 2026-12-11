@@ -25,6 +25,6 @@ export class TaskApiFake implements TaskApiInterface {
     this.createSignals.push(signal);
     const task = { id: randomUUID(), title, createdAt: new Date().toISOString() };
     this.savedTasks.push(task);
-    return { task: { ...task } };
+    return { type: 'created', task: { ...task } };
   }
 }

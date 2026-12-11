@@ -3,11 +3,12 @@ import { createActor } from 'xstate';
 
 import { createHealthMachine, type HealthCheckResult } from '../../src/health/health';
 
-describe('health store', () => {
-  it('checks on subscription and exposes the running server version', async () => {
+describe('health machine', () => {
+  it('checks when the actor starts and exposes the running server version', async () => {
     const checkHealth = vi.fn().mockResolvedValue({ type: 'running', version: '1.2.3' });
     const machine = createHealthMachine({ checkHealth });
-    const actor = createActor(machine);
+    const inspect = vi.fn();
+    const actor = createActor(machine, { inspect });
 
     expect(actor.getSnapshot().value).toBe('checking');
     expect(checkHealth).not.toHaveBeenCalled();
@@ -21,25 +22,41 @@ describe('health store', () => {
     await vi.waitFor(() =>
       expect(actor.getSnapshot()).toMatchObject({ value: 'running', context: { version: '1.2.3' } })
     );
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'serverRunning', version: '1.2.3' },
+      })
+    );
   });
 
-  it('reports an unreachable server when the request fails', async () => {
+  it('reports an unreachable server when the check returns unreachable', async () => {
     const checkHealth = vi.fn().mockResolvedValue({ type: 'unreachable' });
     const machine = createHealthMachine({ checkHealth });
-    const actor = createActor(machine);
+    const inspect = vi.fn();
+    const actor = createActor(machine, { inspect });
     actor.start();
     onTestFinished(() => {
       actor.stop();
     });
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('unreachable'));
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'serverUnreachable' },
+      })
+    );
   });
 
   it('exposes the original unexpected error', async () => {
     const error = new Error('Invalid health response');
     const checkHealth = vi.fn().mockRejectedValue(error);
     const machine = createHealthMachine({ checkHealth });
-    const actor = createActor(machine);
+    const inspect = vi.fn();
+    const actor = createActor(machine, { inspect });
     actor.start();
     onTestFinished(() => {
       actor.stop();
@@ -47,9 +64,16 @@ describe('health store', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('failed'));
     expect(actor.getSnapshot().context.error).toBe(error);
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'checkFailed', error },
+      })
+    );
   });
 
-  it('aborts when the last subscriber leaves and ignores that result after a remount', async () => {
+  it('aborts when the actor stops and ignores its late result after a new actor starts', async () => {
     let answerFirst!: (result: HealthCheckResult) => void;
     const first = new Promise<HealthCheckResult>(resolve => {
       answerFirst = resolve;
@@ -73,7 +97,6 @@ describe('health store', () => {
 
     const [call] = checkHealth.mock.calls;
     const signal = call?.[0];
-    firstSubscription.unsubscribe();
     firstSubscription.unsubscribe();
 
     expect(signal?.aborted).toBe(false);

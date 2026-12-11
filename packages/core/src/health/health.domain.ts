@@ -9,8 +9,19 @@ export interface HealthContents {
   error: unknown;
 }
 
+export type HealthEvent =
+  | { type: 'serverRunning'; version: string }
+  | { type: 'serverUnreachable' }
+  | { type: 'checkFailed'; error: unknown };
+
 export interface HealthMachineTypes {
   context: HealthContents;
+  events: HealthEvent;
+}
+
+export interface HealthPieceInput {
+  context: HealthContents;
+  event: HealthEvent;
 }
 
 export const initialHealthContents: HealthContents = {

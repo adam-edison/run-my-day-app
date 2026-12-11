@@ -4,13 +4,13 @@ import { createActor } from 'xstate';
 import { type Task } from '../../src/task/task.domain';
 import { createTaskScreenMachine } from '../../src/task-screen/task-screen';
 
-describe('task screen store', () => {
-  it('keeps a blank title in the form and shows the validation message', async () => {
+describe('task screen machine', () => {
+  it('records a validation message without saving a blank title', async () => {
     const createTask = vi.fn();
-    const machine = createTaskScreenMachine({
-      listTasks: vi.fn().mockResolvedValue([]),
-      createTask,
-    });
+    const machine = createTaskScreenMachine(
+      { listTasks: vi.fn().mockResolvedValue([]), createTask },
+      { clearTitle: vi.fn() }
+    );
     const actor = createActor(machine);
     actor.start();
     onTestFinished(() => {
@@ -19,23 +19,24 @@ describe('task screen store', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    actor.send({ type: 'titleChanged', title: '   ' });
-    actor.send({ type: 'submitted' });
+    actor.send({ type: 'submitted', title: '   ' });
 
     expect(actor.getSnapshot()).toMatchObject({
       value: 'ready',
-      context: { title: '   ', titleError: 'Enter a title.', tasks: [] },
+      context: { titleError: 'Enter a title.', tasks: [] },
     });
     expect(createTask).not.toHaveBeenCalled();
   });
 
-  it('submits a trimmed title once and shows the created task without reloading', async () => {
+  it('saves a trimmed title once, clears the form, and adds the task without reloading', async () => {
     const savedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
     const listTasks = vi.fn().mockResolvedValueOnce([]);
-    const createTask = vi.fn().mockResolvedValue({ task: savedTask });
+    const createTask = vi.fn().mockResolvedValue({ type: 'created', task: savedTask });
 
-    const machine = createTaskScreenMachine({ listTasks, createTask });
-    const actor = createActor(machine);
+    const clearTitle = vi.fn();
+    const machine = createTaskScreenMachine({ listTasks, createTask }, { clearTitle });
+    const inspect = vi.fn();
+    const actor = createActor(machine, { inspect });
     actor.start();
     onTestFinished(() => {
       actor.stop();
@@ -43,9 +44,8 @@ describe('task screen store', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    actor.send({ type: 'titleChanged', title: '  Pay rent  ' });
-    actor.send({ type: 'submitted' });
-    actor.send({ type: 'submitted' });
+    actor.send({ type: 'submitted', title: '  Pay rent  ' });
+    actor.send({ type: 'submitted', title: 'Call the dentist' });
 
     expect(createTask).toHaveBeenCalledExactlyOnceWith(
       { title: 'Pay rent' },
@@ -54,10 +54,18 @@ describe('task screen store', () => {
     await vi.waitFor(() =>
       expect(actor.getSnapshot()).toMatchObject({
         value: 'ready',
-        context: { title: '', tasks: [savedTask] },
+        context: { tasks: [savedTask] },
       })
     );
     expect(listTasks).toHaveBeenCalledTimes(1);
+    expect(clearTitle).toHaveBeenCalledTimes(1);
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'saved', task: savedTask },
+      })
+    );
   });
 
   it('keeps a confirmed task visible after a later refresh fails', async () => {
@@ -65,11 +73,12 @@ describe('task screen store', () => {
     const listTasks = vi.fn().mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('Offline'));
     const createTask = vi
       .fn()
-      .mockResolvedValueOnce({ task: savedTask })
+      .mockResolvedValueOnce({ type: 'created', task: savedTask })
       .mockRejectedValueOnce(new Error('Offline'));
 
-    const machine = createTaskScreenMachine({ listTasks, createTask });
-    const actor = createActor(machine);
+    const machine = createTaskScreenMachine({ listTasks, createTask }, { clearTitle: vi.fn() });
+    const inspect = vi.fn();
+    const actor = createActor(machine, { inspect });
     actor.start();
     onTestFinished(() => {
       actor.stop();
@@ -77,15 +86,20 @@ describe('task screen store', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
 
-    actor.send({ type: 'titleChanged', title: 'Pay rent' });
-    actor.send({ type: 'submitted' });
+    actor.send({ type: 'submitted', title: 'Pay rent' });
 
     await vi.waitFor(() => expect(actor.getSnapshot().context.tasks).toEqual([savedTask]));
 
-    actor.send({ type: 'titleChanged', title: 'Call the dentist' });
-    actor.send({ type: 'submitted' });
+    actor.send({ type: 'submitted', title: 'Call the dentist' });
 
     await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('saveUnconfirmed'));
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'saveUnconfirmed' },
+      })
+    );
 
     actor.send({ type: 'refreshed' });
 
@@ -96,19 +110,58 @@ describe('task screen store', () => {
     await vi.waitFor(() =>
       expect(actor.getSnapshot()).toMatchObject({
         value: 'loadFailed',
-        context: { tasks: [savedTask], title: 'Call the dentist' },
+        context: { tasks: [savedTask] },
+      })
+    );
+    expect(inspect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: '@xstate.event',
+        actorRef: actor,
+        event: { type: 'loadFailed' },
       })
     );
   });
 
-  it('cancels the list when the last subscriber leaves and loads on resubscribe', async () => {
+  it('replaces the listed task when a save returns the same task ID', async () => {
+    const listedTask = { id: 'a', createdAt: '2026-12-10T10:00:00.000Z', title: 'Pay rent' };
+    const savedTask = { ...listedTask, title: 'Pay December rent' };
+    const listTasks = vi.fn().mockResolvedValue([listedTask]);
+    const createTask = vi.fn().mockResolvedValue({ type: 'created', task: savedTask });
+    const machine = createTaskScreenMachine({ listTasks, createTask }, { clearTitle: vi.fn() });
+    const actor = createActor(machine);
+    actor.start();
+    onTestFinished(() => {
+      actor.stop();
+    });
+
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot()).toMatchObject({
+        value: 'ready',
+        context: { tasks: [listedTask] },
+      })
+    );
+
+    actor.send({ type: 'submitted', title: savedTask.title });
+
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot()).toMatchObject({
+        value: 'ready',
+        context: { tasks: [savedTask] },
+      })
+    );
+  });
+
+  it('aborts loading when the actor stops and loads again when a new actor starts', async () => {
     const pending = new Promise<Task[]>(() => {});
     const listTasks = vi
       .fn<(signal: AbortSignal) => Promise<Task[]>>()
       .mockReturnValueOnce(pending)
       .mockResolvedValueOnce([]);
 
-    const machine = createTaskScreenMachine({ listTasks, createTask: vi.fn() });
+    const machine = createTaskScreenMachine(
+      { listTasks, createTask: vi.fn() },
+      { clearTitle: vi.fn() }
+    );
     const actor = createActor(machine);
     const firstSubscription = actor.subscribe(vi.fn<() => void>());
     const lastSubscription = actor.subscribe(vi.fn<() => void>());
@@ -119,7 +172,6 @@ describe('task screen store', () => {
 
     const [call] = listTasks.mock.calls;
     const signal = call?.[0];
-    firstSubscription.unsubscribe();
     firstSubscription.unsubscribe();
 
     expect(signal?.aborted).toBe(false);

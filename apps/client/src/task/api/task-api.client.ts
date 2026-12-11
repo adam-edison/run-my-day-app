@@ -30,7 +30,7 @@ export class TaskApiClient implements TaskApiInterface {
   async createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
-      return { task };
+      return { type: 'created', task };
     } catch (error) {
       return this.toRejection(error);
     }
@@ -47,6 +47,6 @@ export class TaskApiClient implements TaskApiInterface {
       throw error;
     }
 
-    return { rejection };
+    return { type: 'rejected', rejection };
   }
 }

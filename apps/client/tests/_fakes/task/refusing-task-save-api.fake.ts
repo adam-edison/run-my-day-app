@@ -20,6 +20,6 @@ export class RefusingTaskSaveApiFake extends TaskApiFake implements TaskApiInter
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
-    return { rejection: this.rejection };
+    return { type: 'rejected', rejection: this.rejection };
   }
 }
