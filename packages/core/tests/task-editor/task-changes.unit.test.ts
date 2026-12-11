@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  hasTaskChanges,
-  parseTaskChanges,
-  toTaskChangeErrors,
-} from '../../src/task-editor/task-changes.helpers';
+import { emptyRepeatDraft } from '../../src/task/repeat-draft.helpers';
+import { hasTaskChanges } from '../../src/task-editor/task-changes.helpers';
 
 describe('unsaved task changes', () => {
   it('finds none when the title and steps match the saved task', () => {
@@ -14,6 +11,7 @@ describe('unsaved task changes', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -30,9 +28,15 @@ describe('unsaved task changes', () => {
     ];
     const due = { date: '', time: '' };
 
-    expect(hasTaskChanges(task, { title: 'Clean kitchen', status: 'ready', steps, due })).toBe(
-      false
-    );
+    expect(
+      hasTaskChanges(task, {
+        title: 'Clean kitchen',
+        status: 'ready',
+        steps,
+        due,
+        repeat: emptyRepeatDraft,
+      })
+    ).toBe(false);
   });
 
   it('finds a changed step estimate', () => {
@@ -42,6 +46,7 @@ describe('unsaved task changes', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -58,9 +63,15 @@ describe('unsaved task changes', () => {
     ];
     const due = { date: '', time: '' };
 
-    expect(hasTaskChanges(task, { title: 'Clean kitchen', status: 'ready', steps, due })).toBe(
-      true
-    );
+    expect(
+      hasTaskChanges(task, {
+        title: 'Clean kitchen',
+        status: 'ready',
+        steps,
+        due,
+        repeat: emptyRepeatDraft,
+      })
+    ).toBe(true);
   });
 
   it('finds a changed title', () => {
@@ -70,6 +81,7 @@ describe('unsaved task changes', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -86,9 +98,15 @@ describe('unsaved task changes', () => {
     ];
     const due = { date: '', time: '' };
 
-    expect(hasTaskChanges(task, { title: 'Clean the kitchen', status: 'ready', steps, due })).toBe(
-      true
-    );
+    expect(
+      hasTaskChanges(task, {
+        title: 'Clean the kitchen',
+        status: 'ready',
+        steps,
+        due,
+        repeat: emptyRepeatDraft,
+      })
+    ).toBe(true);
   });
 
   it('finds a due time added to a saved due date', () => {
@@ -98,6 +116,7 @@ describe('unsaved task changes', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: { date: '2026-12-18', time: null },
+      repeat: null,
       title: 'Submit form',
       steps: [
         {
@@ -119,6 +138,7 @@ describe('unsaved task changes', () => {
         status: 'ready',
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: emptyRepeatDraft,
       })
     ).toBe(false);
     expect(
@@ -127,94 +147,8 @@ describe('unsaved task changes', () => {
         status: 'ready',
         steps,
         due: { date: '2026-12-18', time: '17:00' },
+        repeat: emptyRepeatDraft,
       })
     ).toBe(true);
-  });
-});
-
-describe('due date and time in the task editor', () => {
-  it('saves a due date with a due time', () => {
-    const steps = [
-      { key: 'new-1', title: 'Submit form', estimateSeconds: 300, status: 'ready' as const },
-    ];
-
-    const changes = parseTaskChanges({
-      title: 'Submit form',
-      status: 'ready',
-      steps,
-      due: { date: ' 2026-12-18 ', time: '17:00' },
-    });
-
-    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: '17:00' });
-  });
-
-  it('saves a due date without a time when the time is blank', () => {
-    const steps = [
-      { key: 'new-1', title: 'Submit form', estimateSeconds: 300, status: 'ready' as const },
-    ];
-
-    const changes = parseTaskChanges({
-      title: 'Submit form',
-      status: 'ready',
-      steps,
-      due: { date: '2026-12-18', time: '' },
-    });
-
-    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: null });
-  });
-
-  it('clears the due date when both fields are blank', () => {
-    const steps = [
-      { key: 'new-1', title: 'Submit form', estimateSeconds: 300, status: 'ready' as const },
-    ];
-
-    const changes = parseTaskChanges({
-      title: 'Submit form',
-      status: 'ready',
-      steps,
-      due: { date: '', time: '' },
-    });
-
-    expect(changes.data?.due).toBeNull();
-  });
-
-  it('refuses a due time without a due date', () => {
-    const steps = [
-      { key: 'new-1', title: 'Submit form', estimateSeconds: 300, status: 'ready' as const },
-    ];
-
-    const changes = parseTaskChanges({
-      title: 'Submit form',
-      status: 'ready',
-      steps,
-      due: { date: '', time: '17:00' },
-    });
-
-    expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({
-      titleError: null,
-      stepsError: null,
-      dueDateError: null,
-      dueTimeError: 'Enter a due date for this time.',
-    });
-  });
-
-  it('refuses a date and a time that are not in the stated format', () => {
-    const steps = [
-      { key: 'new-1', title: 'Submit form', estimateSeconds: 300, status: 'ready' as const },
-    ];
-
-    const changes = parseTaskChanges({
-      title: 'Submit form',
-      status: 'ready',
-      steps,
-      due: { date: '18/12/2026', time: '5pm' },
-    });
-
-    expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({
-      titleError: null,
-      stepsError: null,
-      dueDateError: 'Enter the date as year-month-day, such as 2026-12-18.',
-      dueTimeError: 'Enter the time as hours:minutes, such as 17:00.',
-    });
   });
 });

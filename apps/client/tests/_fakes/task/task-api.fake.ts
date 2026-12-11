@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
+import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   type CreateTaskRequest,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
+  restartRecurringTask,
   type Task,
   type TaskIdRequest,
   toStatusAfterSteps,
@@ -27,9 +29,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
+  private readonly now: string;
 
-  constructor(tasks: readonly Task[] = []) {
+  constructor(tasks: readonly Task[] = [], now = '2026-12-18T06:00:00.000Z') {
     this.savedTasks = tasks.map(task => ({ ...task }));
+    this.now = now;
   }
 
   get tasks(): Task[] {
@@ -53,7 +57,15 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
         timeSpentSeconds: null,
       },
     ];
-    const task = { id: randomUUID(), title, status: 'ready' as const, createdAt, steps, due: null };
+    const task = {
+      id: randomUUID(),
+      title,
+      status: 'ready' as const,
+      createdAt,
+      steps,
+      due: null,
+      repeat: null,
+    };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -76,6 +88,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.title = request.title;
     task.status = request.status ?? task.status;
     task.due = request.due;
+    task.repeat = request.repeat;
     const steps = keepStepProgress(task.steps, request.steps);
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     return { type: 'saved' };
@@ -90,6 +103,9 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
     task.status = toStatusAfterSteps(task.steps, task.status);
+    const history = toDayAndTimeHistory([], request.deviceTimeZone);
+    const restarted = restartRecurringTask(task, { history, now: this.now });
+    Object.assign(task, restarted);
     return { type: 'markedDone', task: { ...task } };
   }
 

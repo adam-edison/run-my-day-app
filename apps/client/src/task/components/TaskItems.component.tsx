@@ -1,16 +1,26 @@
 import { toTaskEstimateText } from '@run-my-day/core/task';
 import { Link } from 'expo-router';
+import Repeat from 'lucide-react-native/icons/repeat';
 import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
+import {
+  fontFamily,
+  fontSize,
+  iconStrokeWidth,
+  radius,
+  rowMinHeight,
+  spacing,
+} from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
 import { DueLabel } from './DueLabel.component';
 import { TASK_STATUS_LABELS } from '../task.messages';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
   const styles = useStyles();
+  const colors = useThemeColors();
 
   return (
     <View role="list" aria-label="Tasks" style={styles.list}>
@@ -26,6 +36,16 @@ export function TaskItems({ tasks }: TaskItemsProps) {
             </Link>
             {task.dueText !== null && (
               <View style={styles.due}>
+                {task.repeatText !== null && (
+                  <View role="img" aria-label={`Repeats ${task.repeatText}`}>
+                    <Repeat
+                      size={14}
+                      color={colors.mutedForeground}
+                      strokeWidth={iconStrokeWidth}
+                      aria-hidden
+                    />
+                  </View>
+                )}
                 <DueLabel task={task} />
               </View>
             )}
@@ -56,7 +76,13 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   details: { flex: 1 },
-  due: { alignItems: 'flex-start', paddingHorizontal: spacing.lg, paddingBottom: 6 },
+  due: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: 6,
+  },
   title: {
     paddingHorizontal: spacing.lg,
     paddingVertical: 6,

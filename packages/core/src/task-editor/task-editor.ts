@@ -8,7 +8,9 @@ export type {
   StepDraft,
   TaskDraft,
   TaskEditorApiInterface,
+  TaskEditorEffects,
   TaskEditorRefusal,
+  TaskEditorInput,
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,
@@ -33,4 +35,4 @@ export {
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
-export { hasTaskChanges, toDueDraft } from './task-changes.helpers';
+export { hasTaskChanges, keepUnsavedChange, toDueDraft } from './task-changes.helpers';

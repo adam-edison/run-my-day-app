@@ -12,11 +12,24 @@ describe('status events in the activity log API', () => {
     const { id, steps } = create.body.json;
     const stepRequests = [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }];
     const update = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Buy stamps', status: 'started', steps: stepRequests, due: null },
+      json: {
+        id,
+        title: 'Buy stamps',
+        status: 'started',
+        steps: stepRequests,
+        due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
+      },
     });
-    const marked = await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 2100 } });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: steps[0].id,
+        timeSpentSeconds: 2100,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
     expect([create.status, update.status, marked.status, list.status]).toEqual([

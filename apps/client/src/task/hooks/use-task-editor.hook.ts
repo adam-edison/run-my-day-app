@@ -1,7 +1,6 @@
-import type { ChosenTaskStatus, DueDraft, Task, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, RepeatDraft } from '@run-my-day/core/task';
 import {
   addStepDraft,
-  applyStepStatuses,
   changeStepEstimateDraft,
   createTaskEditorMachine,
   deleteStepDraft,
@@ -11,50 +10,37 @@ import {
   renameStepDraft,
   type StepDraft,
   type TaskEditorState,
-  toDueDraft,
-  toStepDrafts,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useTaskDraft } from './use-task-draft.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
-  const [title, setTitle] = useState('');
-  const [status, setStatus] = useState<TaskStatus>('ready');
-  const [steps, setSteps] = useState<StepDraft[]>([]);
-  const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
-  const [savedTask, setSavedTask] = useState<Task | null>(null);
+  const { draft, savedTask, effects, setTitle, setStatus, setSteps, setDue, setRepeat } =
+    useTaskDraft();
+  const { steps } = draft;
   const addedStepCount = useRef(0);
 
-  const { taskApi } = useAppClients();
+  const { taskApi, deviceTimeZone } = useAppClients();
   const [machine] = useState(() =>
-    createTaskEditorMachine(
-      taskApi,
-      {
-        fillTask: (task: Task) => {
-          const drafts = toStepDrafts(task.steps);
-          setSavedTask(task);
-          setTitle(task.title);
-          setStatus(task.status);
-          setSteps(drafts);
-          const dueDraft = toDueDraft(task.due);
-          setDue(dueDraft);
-        },
-        applyStepDone: (task: Task) => {
-          setSavedTask(task);
-          setSteps(drafts => applyStepStatuses(drafts, task.steps));
-          setStatus(current => (task.status === 'done' ? 'done' : current));
-        },
-      },
-      { id }
-    )
+    createTaskEditorMachine(taskApi, effects, {
+      id,
+      deviceTimeZone: deviceTimeZone.readTimeZone(),
+    })
   );
   const [snapshot, send, actor] = useMachine(machine);
   const phase = snapshot.value;
-  const { titleError, stepsError, dueDateError, dueTimeError, rejection, unconfirmedChange } =
-    snapshot.context;
-  const draft = { title, status, steps, due };
+  const {
+    titleError,
+    stepsError,
+    dueDateError,
+    dueTimeError,
+    repeatError,
+    rejection,
+    unconfirmedChange,
+  } = snapshot.context;
   const state: TaskEditorState = {
     phase,
     ...draft,
@@ -62,6 +48,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     stepsError,
     dueDateError,
     dueTimeError,
+    repeatError,
     rejection,
     unconfirmedChange,
   };
@@ -94,6 +81,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setDue(value);
         send({ type: 'dueChanged' });
+      }
+    },
+    changeRepeat(value: RepeatDraft): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setRepeat(value);
+        send({ type: 'repeatChanged' });
       }
     },
     changeStatus(value: ChosenTaskStatus): void {

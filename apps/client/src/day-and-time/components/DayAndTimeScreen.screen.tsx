@@ -11,21 +11,12 @@ import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import type { Choice } from '../../form/form.domain';
 import { Card } from '../../layout/components/Card.component';
+import { DAY_LABELS } from '../day-and-time.messages';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useDayAndTimeScreen } from '../hooks/use-day-and-time-screen.hook';
 
 const HOURS_PER_DAY = 24;
-
-const dayLabels: Record<DayOfTheWeek, string> = {
-  monday: 'Monday',
-  tuesday: 'Tuesday',
-  wednesday: 'Wednesday',
-  thursday: 'Thursday',
-  friday: 'Friday',
-  saturday: 'Saturday',
-  sunday: 'Sunday',
-};
 
 const errorMessages: Record<DayAndTimeRejection | 'saveUnconfirmed', string> = {
   invalidSettings: 'The server does not accept this time zone. Choose another time zone.',
@@ -39,7 +30,10 @@ const timeZoneChoices: Choice[] = listTimeZoneChoices().map(({ timeZone, label }
   label,
 }));
 
-const firstDayChoices: Choice[] = daysOfTheWeek.map(day => ({ value: day, label: dayLabels[day] }));
+const firstDayChoices: Choice[] = daysOfTheWeek.map(day => ({
+  value: day,
+  label: DAY_LABELS[day],
+}));
 
 export function DayAndTimeScreen() {
   const { state, retryLoad, choose } = useDayAndTimeScreen();

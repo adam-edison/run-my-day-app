@@ -1,24 +1,32 @@
 import type { z } from 'zod';
 
+import { toRepeatDraft } from '../task/repeat-draft.helpers';
 import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, steps, due }: TaskDraft) {
+export function parseTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due });
+  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due, repeat });
 }
 
-export function toTaskChanges({ title, status, steps, due }: TaskDraft) {
+export function toTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({ title, status, steps: stepRequests, due });
+  return taskDraftSchema.parse({ title, status, steps: stepRequests, due, repeat });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
   return { date: due?.date ?? '', time: due?.time ?? '' };
 }
 
-export function hasTaskChanges(task: Task, { title, status, steps, due }: TaskDraft): boolean {
+export function keepUnsavedChange<Value>(draftValue: Value, savedValue: Value, newValue: Value) {
+  return JSON.stringify(draftValue) === JSON.stringify(savedValue) ? newValue : draftValue;
+}
+
+export function hasTaskChanges(
+  task: Task,
+  { title, status, steps, due, repeat }: TaskDraft
+): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
     title: stepTitle,
@@ -26,13 +34,15 @@ export function hasTaskChanges(task: Task, { title, status, steps, due }: TaskDr
   }));
   const draftSteps = toStepRequests(steps);
   const savedDue = toDueDraft(task.due);
+  const savedRepeat = toRepeatDraft(task.repeat);
   const saved = JSON.stringify({
     title: task.title,
     status: task.status,
     steps: savedSteps,
     due: savedDue,
+    repeat: savedRepeat,
   });
-  const draft = JSON.stringify({ title, status, steps: draftSteps, due });
+  const draft = JSON.stringify({ title, status, steps: draftSteps, due, repeat });
 
   return saved !== draft;
 }
@@ -43,12 +53,14 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const stepMessages = stepIssues.map(toStepMessage);
   const dueDateIssue = issues.find(issue => isDueIssue(issue, 'date'));
   const dueTimeIssue = issues.find(issue => isDueIssue(issue, 'time'));
+  const repeatIssue = issues.find(issue => issue.path[0] === 'repeat');
 
   return {
     titleError: titleIssue?.message ?? null,
     stepsError: stepMessages[0] ?? null,
     dueDateError: dueDateIssue?.message ?? null,
     dueTimeError: dueTimeIssue?.message ?? null,
+    repeatError: repeatIssue?.message ?? null,
   };
 }
 

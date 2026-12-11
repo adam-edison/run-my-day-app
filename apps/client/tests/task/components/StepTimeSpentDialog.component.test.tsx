@@ -12,6 +12,7 @@ describe('time spent question', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Buy stamps',
       steps: [
         {
@@ -42,7 +43,12 @@ describe('time spent question', () => {
     expect(screen.getByRole('radio', { name: 'Done' })).toBeChecked();
     expect(screen.queryByText('Unsaved changes')).toBeNull();
     expect(taskApi.stepDoneRequests).toEqual([
-      { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 1200 },
+      {
+        id: 'a',
+        stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        timeSpentSeconds: 1200,
+        deviceTimeZone: 'America/New_York',
+      },
     ]);
   });
 
@@ -52,6 +58,7 @@ describe('time spent question', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Buy stamps',
       steps: [
         {
@@ -82,7 +89,12 @@ describe('time spent question', () => {
       await screen.findByRole('checkbox', { name: 'Mark Buy stamps done', checked: true })
     ).toBeOnTheScreen();
     expect(taskApi.stepDoneRequests).toEqual([
-      { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 2100 },
+      {
+        id: 'a',
+        stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        timeSpentSeconds: 2100,
+        deviceTimeZone: 'America/New_York',
+      },
     ]);
   });
 
@@ -92,6 +104,7 @@ describe('time spent question', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -129,7 +142,12 @@ describe('time spent question', () => {
     expect(screen.getByRole('checkbox', { name: 'Mark Floor done', checked: false })).toBeEnabled();
     expect(screen.getByRole('radio', { name: 'Ready' })).toBeChecked();
     expect(taskApi.stepDoneRequests).toEqual([
-      { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: null },
+      {
+        id: 'a',
+        stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        timeSpentSeconds: null,
+        deviceTimeZone: 'America/New_York',
+      },
     ]);
   });
 
@@ -139,6 +157,7 @@ describe('time spent question', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Buy stamps',
       steps: [
         {

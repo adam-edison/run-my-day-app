@@ -1,6 +1,6 @@
-import { type TaskStatus, taskStatusSchema } from '@run-my-day/core/task';
+import { type Repeat, type TaskStatus, taskStatusSchema } from '@run-my-day/core/task';
 import { sql } from 'drizzle-orm';
-import { check, date, index, pgTable, text, time } from 'drizzle-orm/pg-core';
+import { check, date, index, jsonb, pgTable, text, time } from 'drizzle-orm/pg-core';
 
 import {
   createKnownValueCheck,
@@ -16,6 +16,7 @@ export const task = pgTable(
     status: text('status').$type<TaskStatus>().notNull(),
     dueDate: date('due_date', { mode: 'string' }),
     dueTime: time('due_time', { precision: 0 }),
+    repeat: jsonb('repeat').$type<Repeat>(),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
@@ -23,6 +24,10 @@ export const task = pgTable(
     check(
       'task_due_time_has_a_due_date',
       sql`${table.dueTime} is null or ${table.dueDate} is not null`
+    ),
+    check(
+      'task_repeat_has_a_due_date',
+      sql`${table.repeat} is null or ${table.dueDate} is not null`
     ),
     index('task_user_id_created_at_id_index').on(table.userId, table.createdAt, table.id),
     createSignedInUserPolicy(table.userId),

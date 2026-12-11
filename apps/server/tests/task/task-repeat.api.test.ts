@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+
+import { openTaskApi } from '../_fixtures/task/task-api';
+
+describe('task repeat API', () => {
+  it('completes "Water plants" late on Thursday the 4th and moves it to Monday the 8th by due date', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [
+          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 },
+          { title: 'Water', estimateSeconds: 300 },
+        ],
+        due: { date: '2026-06-01', time: '08:00' },
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+    const [fillStep, waterStep] = update.body.json.steps;
+    const first = await client.post('/rpc/tasks/markStepDone').send({
+      json: { id, stepId: fillStep.id, timeSpentSeconds: 180, deviceTimeZone: 'America/New_York' },
+    });
+    const second = await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: waterStep.id,
+        timeSpentSeconds: null,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([update.status, first.status, second.status, get.status]).toEqual([200, 200, 200, 200]);
+    expect(second.body.json).toEqual(get.body.json);
+    expect(get.body.json).toEqual({
+      ...update.body.json,
+      status: 'ready',
+      due: { date: '2026-06-08', time: '08:00' },
+      steps: [
+        {
+          id: fillStep.id,
+          title: 'Fill the can',
+          estimateSeconds: 120,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+        {
+          id: waterStep.id,
+          title: 'Water',
+          estimateSeconds: 300,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+      ],
+    });
+  });
+
+  it('completes "Water plants" late on Thursday the 4th and moves it to Thursday the 11th by completion date', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        due: { date: '2026-06-01', time: null },
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 300, deviceTimeZone: 'America/New_York' },
+    });
+
+    expect(marked.status).toBe(200);
+    expect(marked.body.json).toMatchObject({
+      status: 'ready',
+      due: { date: '2026-06-11', time: null },
+      steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
+    });
+  });
+
+  it('uses the saved time zone in place of the device time zone to find the completion date', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const settings = await client.post('/rpc/dayAndTime/save').send({
+      json: { dayStartsAt: '04:00', timeZone: 'Pacific/Kiritimati', firstDayOfWeek: 'monday' },
+    });
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        due: { date: '2026-06-01', time: null },
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 300, deviceTimeZone: 'America/New_York' },
+    });
+
+    expect([settings.status, marked.status]).toEqual([200, 200]);
+    expect(marked.body.json.due).toEqual({ date: '2026-06-12', time: null });
+  });
+
+  it('refuses a repeat on a task without a due date and keeps the task one-time', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        due: null,
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        deviceTimeZone: 'America/New_York',
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([update.status, get.status]).toEqual([400, 200]);
+    expect(get.body.json.repeat).toBeNull();
+  });
+});

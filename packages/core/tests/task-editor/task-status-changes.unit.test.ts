@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { emptyRepeatDraft } from '../../src/task/repeat-draft.helpers';
 import { hasTaskChanges } from '../../src/task-editor/task-changes.helpers';
 
 describe('unsaved status changes', () => {
@@ -10,6 +11,7 @@ describe('unsaved status changes', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -26,8 +28,14 @@ describe('unsaved status changes', () => {
     ];
     const due = { date: '', time: '' };
 
-    expect(hasTaskChanges(task, { title: 'Clean kitchen', status: 'backlog', steps, due })).toBe(
-      true
-    );
+    expect(
+      hasTaskChanges(task, {
+        title: 'Clean kitchen',
+        status: 'backlog',
+        steps,
+        due,
+        repeat: emptyRepeatDraft,
+      })
+    ).toBe(true);
   });
 });

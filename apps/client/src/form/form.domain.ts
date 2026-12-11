@@ -46,6 +46,15 @@ export interface Choice {
   label: string;
 }
 
+export interface ChoicePillProps {
+  role: 'radio' | 'checkbox';
+  label: string;
+  text: string;
+  isChosen: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
 export interface ChoiceFieldProps {
   label: string;
   description?: string;

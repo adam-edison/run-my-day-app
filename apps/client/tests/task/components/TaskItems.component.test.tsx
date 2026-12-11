@@ -12,6 +12,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'backlog' as const,
         due: null,
+        repeat: null,
         title: 'Paint the bedroom',
         steps: [
           {
@@ -28,6 +29,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T11:00:00.000Z',
         status: 'done' as const,
         due: null,
+        repeat: null,
         title: 'Buy stamps',
         steps: [
           {
@@ -44,6 +46,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T12:00:00.000Z',
         status: 'canceled' as const,
         due: null,
+        repeat: null,
         title: 'Book car service',
         steps: [
           {
@@ -86,6 +89,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T11:00:00.000Z',
         status: 'done' as const,
         due: null,
+        repeat: null,
         title: 'Buy stamps',
         steps: [
           {
@@ -111,6 +115,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
         due: null,
+        repeat: null,
         title: 'Pay rent',
         steps: [
           {
@@ -127,6 +132,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T11:00:00.000Z',
         status: 'ready' as const,
         due: null,
+        repeat: null,
         title: 'Call the dentist',
         steps: [
           {
@@ -156,6 +162,7 @@ describe('task list rows', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
         due: null,
+        repeat: null,
         title: 'Clean kitchen',
         steps: [
           {

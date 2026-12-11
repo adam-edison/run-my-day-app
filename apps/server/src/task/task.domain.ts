@@ -2,6 +2,7 @@ import type {
   CreateTaskRequest,
   Due,
   MarkStepDoneRequest,
+  Repeat,
   StepUpdate,
   Task,
   TaskIdRequest,
@@ -13,6 +14,7 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
@@ -26,6 +28,7 @@ export interface TaskUpdate extends TaskIdRequest {
   status: TaskStatus;
   steps: StepUpdate[];
   due: Due | null;
+  repeat: Repeat | null;
 }
 
 export interface TaskRepositoryInterface {
@@ -53,9 +56,15 @@ export interface TaskServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
+  dayAndTimeRepository: DayAndTimeRepositoryInterface;
   clockClient: ClockClientInterface;
 }
 
 export interface TaskControllerInput {
   userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
+}
+
+export interface RestartMoment {
+  deviceTimeZone: string;
+  occurredAt: string;
 }

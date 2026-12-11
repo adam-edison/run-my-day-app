@@ -8,6 +8,7 @@ import type {
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { RepeatDraft } from '../task/repeat.domain';
 
 export interface StepDraft {
   key: string;
@@ -22,6 +23,7 @@ export interface TaskDraft {
   status: TaskStatus;
   steps: StepDraft[];
   due: DueDraft;
+  repeat: RepeatDraft;
 }
 
 export interface DurationParts {
@@ -85,6 +87,7 @@ interface TaskEditorContents {
   stepsError: string | null;
   dueDateError: string | null;
   dueTimeError: string | null;
+  repeatError: string | null;
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
 }
@@ -103,6 +106,7 @@ export type TaskEditorEvent =
   | { type: 'statusChanged' }
   | { type: 'stepsChanged' }
   | { type: 'dueChanged' }
+  | { type: 'repeatChanged' }
   | { type: 'stepDeleteRefused' }
   | { type: 'submitted'; draft: TaskDraft }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
@@ -141,12 +145,17 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
   signal: AbortSignal
 ) => Promise<TaskEditorEvent>;
 
+export interface TaskEditorInput extends TaskIdRequest {
+  deviceTimeZone: string;
+}
+
 export const initialTaskEditorContents: TaskEditorContext = {
-  request: { id: '', title: '', steps: [], due: null },
+  request: { id: '', title: '', steps: [], due: null, repeat: null, deviceTimeZone: '' },
   titleError: null,
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
+  repeatError: null,
   rejection: null,
   unconfirmedChange: null,
 };

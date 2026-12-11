@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { repeatSchema } from '../task/repeat.domain';
 import { dueSchema } from '../task/task.domain';
 
 const taskTitleValueSchema = z.string().min(1);
@@ -13,6 +14,8 @@ const taskStepValueSchema = z.strictObject({
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
 
 const taskDueValueSchema = dueSchema.nullable();
+
+const taskRepeatValueSchema = repeatSchema.nullable();
 const taskStatusValueSchema = z.enum(['inbox', 'backlog', 'ready', 'started', 'done', 'canceled']);
 
 const stepStatusValueSchema = z.enum([
@@ -55,6 +58,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
+      repeat: z.strictObject({ old: taskRepeatValueSchema, new: taskRepeatValueSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });

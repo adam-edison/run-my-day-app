@@ -19,6 +19,7 @@ const taskColumns = {
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
+  repeat: task.repeat,
 };
 
 const stepColumns = {
@@ -78,11 +79,14 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
-  async updateTask({ id, title, status, steps, due }: TaskUpdate, userId: string): Promise<Task> {
+  async updateTask(
+    { id, title, status, steps, due, repeat }: TaskUpdate,
+    userId: string
+  ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, dueDate: due?.date ?? null, dueTime: due?.time ?? null })
+      .set({ title, status, dueDate: due?.date ?? null, dueTime: due?.time ?? null, repeat })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -158,12 +162,13 @@ export class TaskRepository implements TaskRepositoryInterface {
       createdAt,
       dueDate,
       dueTime,
+      repeat,
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
-    return { id, title, status, createdAt: createdAt.toISOString(), steps, due };
+    return { id, title, status, createdAt: createdAt.toISOString(), steps, due, repeat };
   }
 }
 

@@ -11,6 +11,7 @@ describe('status events in the activity log', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
+      repeat: null,
       title: 'Paint the bedroom',
       status: 'ready' as const,
       steps: [
@@ -42,6 +43,7 @@ describe('status events in the activity log', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
+      repeat: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       steps: [
@@ -94,6 +96,7 @@ describe('status events in the activity log', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       steps: [

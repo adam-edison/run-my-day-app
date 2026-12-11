@@ -19,6 +19,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -28,7 +29,9 @@ describe('task list items', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'due today' }]);
+    expect(items).toEqual([
+      { ...task, dueStatus: 'dueToday', dueText: 'due today', repeatText: null },
+    ]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {
@@ -47,6 +50,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -75,6 +79,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -110,6 +115,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: '09:00' },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -142,6 +148,7 @@ describe('task list items', () => {
         title: 'Pay rent',
         steps,
         due: { date: '2026-12-16', time: '17:00' },
+        repeat: null,
       },
       {
         id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
@@ -150,6 +157,7 @@ describe('task list items', () => {
         title: 'Renew passport',
         steps,
         due: { date: '2027-01-04', time: null },
+        repeat: null,
       },
       {
         id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
@@ -158,6 +166,7 @@ describe('task list items', () => {
         title: 'Water plants',
         steps,
         due: null,
+        repeat: null,
       },
     ];
 

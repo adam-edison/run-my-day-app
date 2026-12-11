@@ -32,6 +32,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     retryLoad,
     changeTitle,
     changeDue,
+    changeRepeat,
     changeStatus,
     markStepDone,
     addStep,
@@ -54,10 +55,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     status,
     steps,
     due,
+    repeat,
     titleError,
     stepsError,
     dueDateError,
     dueTimeError,
+    repeatError,
     rejection,
     unconfirmedChange,
   } = state;
@@ -103,6 +106,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         dueDateError={dueDateError}
         dueTimeError={dueTimeError}
         onChangeDue={changeDue}
+        repeat={repeat}
+        repeatError={repeatError}
+        onChangeRepeat={changeRepeat}
         status={status}
         onChangeStatus={changeStatus}
         steps={steps}

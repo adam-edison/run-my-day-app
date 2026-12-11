@@ -13,6 +13,7 @@ describe('task editor RPC adapter', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -55,10 +56,21 @@ describe('task editor RPC adapter', () => {
 
     await expect(taskApi.getTask({ id }, signal)).resolves.toEqual({ type: 'loaded', task });
     const steps = [{ id: doneStep.id, title: 'Pay rent', estimateSeconds: 300 }];
-    const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
-    await expect(
-      taskApi.saveTask({ id, title: 'Pay December rent', steps, due: null }, signal)
-    ).resolves.toEqual({ type: 'saved' });
+    const stepDone = {
+      id,
+      stepId: doneStep.id,
+      timeSpentSeconds: 2100,
+      deviceTimeZone: 'America/New_York',
+    };
+    const update = {
+      id,
+      title: 'Pay December rent',
+      steps,
+      due: null,
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
+    };
+    await expect(taskApi.saveTask(update, signal)).resolves.toEqual({ type: 'saved' });
     await expect(taskApi.markStepDone(stepDone, signal)).resolves.toEqual({
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
@@ -66,7 +78,7 @@ describe('task editor RPC adapter', () => {
     await expect(taskApi.deleteTask({ id }, signal)).resolves.toEqual({ type: 'deleted' });
     expect(receive.mock.calls).toEqual([
       ['/rpc/tasks/get', 'orpc', { json: { id } }],
-      ['/rpc/tasks/update', 'orpc', { json: { id, title: 'Pay December rent', steps, due: null } }],
+      ['/rpc/tasks/update', 'orpc', { json: update }],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);

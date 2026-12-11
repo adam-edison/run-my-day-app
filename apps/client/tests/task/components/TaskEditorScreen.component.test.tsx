@@ -16,6 +16,7 @@ describe('task editor screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -53,6 +54,8 @@ describe('task editor screen', () => {
           },
         ],
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
       },
     ]);
     expect(taskApi.listSignals).toHaveLength(2);
@@ -64,6 +67,7 @@ describe('task editor screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -107,6 +111,7 @@ describe('task editor screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -134,6 +139,7 @@ describe('task editor screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -165,6 +171,7 @@ describe('task editor screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {

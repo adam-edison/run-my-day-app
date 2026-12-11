@@ -19,13 +19,21 @@ describe('task due dates with PostgreSQL', () => {
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
 
-    const withTime = await client
-      .patch(path)
-      .send({ title: 'Submit form', steps, due: { date: '2026-12-18', time: '17:00' } });
+    const withTime = await client.patch(path).send({
+      title: 'Submit form',
+      steps,
+      due: { date: '2026-12-18', time: '17:00' },
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
+    });
     const readWithTime = await client.get(path);
-    const withoutTime = await client
-      .patch(path)
-      .send({ title: 'Submit form', steps, due: { date: '2026-12-18', time: null } });
+    const withoutTime = await client.patch(path).send({
+      title: 'Submit form',
+      steps,
+      due: { date: '2026-12-18', time: null },
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
+    });
     const list = await client.get('/api/tasks');
 
     expect([withTime.status, readWithTime.status, withoutTime.status, list.status]).toEqual([

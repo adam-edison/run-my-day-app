@@ -46,8 +46,22 @@ describe('task definition', () => {
     const steps = [{ title: 'Dial', estimateSeconds: 300 }];
 
     expect(
-      updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028', steps, due: null })
-    ).toEqual({ id, title: 'Call the dentist', steps, due: null });
+      updateTaskRequestSchema.parse({
+        id,
+        title: '\u00A0Call the dentist\u2028',
+        steps,
+        due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
+      })
+    ).toEqual({
+      id,
+      title: 'Call the dentist',
+      steps,
+      due: null,
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
+    });
   });
 
   it('refuses a blank title in an update request', () => {
@@ -56,6 +70,8 @@ describe('task definition', () => {
       title: '\u00A0\u2028',
       steps: [{ title: 'Dial', estimateSeconds: 300 }],
       due: null,
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -72,6 +88,7 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -93,6 +110,7 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -114,6 +132,7 @@ describe('task definition', () => {
       createdAt: 'December',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -134,6 +153,8 @@ describe('task definition', () => {
       title: 'Call the dentist',
       steps: [],
       due: null,
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.success).toBe(false);
@@ -145,6 +166,8 @@ describe('task definition', () => {
       title: 'Call the dentist',
       steps: [{ title: ' ', estimateSeconds: 300 }],
       due: null,
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -156,6 +179,8 @@ describe('task definition', () => {
       title: 'Submit form',
       steps: [{ title: 'Submit form', estimateSeconds: 300 }],
       due: { date: '2026-12-18', time: '17:00' },
+      repeat: null,
+      deviceTimeZone: 'America/New_York',
     };
 
     expect(updateTaskRequestSchema.parse(request)).toEqual(request);
@@ -179,6 +204,7 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [],
     };
 

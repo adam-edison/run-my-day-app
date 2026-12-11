@@ -78,6 +78,13 @@
       "when": 1797024394537,
       "tag": "0010_task_status",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797025429009,
+      "tag": "0011_repeat_rules",
+      "breakpoints": true
     }
   ]
 }

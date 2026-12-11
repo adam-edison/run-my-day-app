@@ -13,6 +13,7 @@ describe('client RPC adapters', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {
@@ -60,6 +61,7 @@ describe('client RPC adapters', () => {
               createdAt: '2026-12-10T10:00:00.000Z',
               status: 'ready' as const,
               due: null,
+              repeat: null,
               title: 'Pay rent',
               steps: [
                 {
@@ -118,7 +120,17 @@ describe('client RPC adapters', () => {
     for (const { rejection } of failures) {
       const steps = [{ title: 'Pay rent', estimateSeconds: 300 }];
       await expect(
-        taskApi.saveTask({ id, title: 'Pay rent', steps, due: null }, signal)
+        taskApi.saveTask(
+          {
+            id,
+            title: 'Pay rent',
+            steps,
+            due: null,
+            repeat: null,
+            deviceTimeZone: 'America/New_York',
+          },
+          signal
+        )
       ).resolves.toEqual({
         type: 'rejected',
         rejection,

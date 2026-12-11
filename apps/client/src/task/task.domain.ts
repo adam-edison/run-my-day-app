@@ -1,4 +1,5 @@
-import type { ChosenTaskStatus, DueDraft, TaskStatus } from '@run-my-day/core/task';
+import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
+import type { ChosenTaskStatus, DueDraft, RepeatDraft, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
@@ -10,7 +11,7 @@ export interface TaskApiClientInput {
 
 type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText'
+  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
@@ -52,8 +53,26 @@ export interface DueFieldsProps {
   onSave: () => void;
 }
 
+export interface RepeatFieldsProps {
+  repeat: RepeatDraft;
+  repeatError: string | null;
+  canEdit: boolean;
+  onChangeRepeat: (repeat: RepeatDraft) => void;
+  onSave: () => void;
+}
+
+export interface RepeatDaysProps {
+  days: DayOfTheWeek[];
+  canEdit: boolean;
+  onChangeDays: (days: DayOfTheWeek[]) => void;
+}
+
 export interface TaskEditorFormProps
-  extends StepListProps, StatusChoiceProps, Omit<DueFieldsProps, 'canEdit' | 'onSave'> {
+  extends
+    StepListProps,
+    StatusChoiceProps,
+    Omit<DueFieldsProps, 'canEdit' | 'onSave'>,
+    Omit<RepeatFieldsProps, 'canEdit' | 'onSave'> {
   title: string;
   hasChanges: boolean;
   titleError: string | null;

@@ -13,6 +13,7 @@ import {
   initialTaskEditorContents,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
+  type TaskEditorInput,
   type TaskEditorMachineTypes,
   type TaskEditorPieceInput,
   type UnconfirmedEventType,
@@ -24,6 +25,7 @@ const noFieldErrors = {
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
+  repeatError: null,
 };
 
 const unconfirmedChangeByEvent: Record<UnconfirmedEventType, UnconfirmedTaskChange> = {
@@ -35,7 +37,7 @@ const unconfirmedChangeByEvent: Record<UnconfirmedEventType, UnconfirmedTaskChan
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
   effects: TaskEditorEffects,
-  request: TaskIdRequest
+  { id, deviceTimeZone }: TaskEditorInput
 ) {
   return setup({
     types: {} as TaskEditorMachineTypes,
@@ -59,7 +61,7 @@ export function createTaskEditorMachine(
   }).createMachine({
     context: {
       ...initialTaskEditorContents,
-      request: { id: request.id, title: '', steps: [], due: null },
+      request: { id, title: '', steps: [], due: null, repeat: null, deviceTimeZone },
     },
     initial: 'loading',
     states: {
@@ -78,6 +80,7 @@ export function createTaskEditorMachine(
           statusChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
           dueChanged: { actions: 'clearErrors' },
+          repeatChanged: { actions: 'clearErrors' },
           stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
             { guard: 'requestInvalid', actions: 'recordRequestErrors' },
@@ -146,6 +149,7 @@ function toClearedContents({ event }: TaskEditorPieceInput) {
     'statusChanged',
     'stepsChanged',
     'dueChanged',
+    'repeatChanged',
     'stepDoneConfirmed',
     'deleteRequested',
     'retried',
@@ -175,7 +179,8 @@ function toRequestErrorContents({ event }: TaskEditorPieceInput) {
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
   const changes = toTaskChanges(event.draft);
-  const request = { id: context.request.id, ...changes };
+  const { id, deviceTimeZone } = context.request;
+  const request = { id, deviceTimeZone, ...changes };
 
   return { request, ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
@@ -197,7 +202,8 @@ function readRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
 function readStepDoneRequest({ context, event }: TaskEditorPieceInput): MarkStepDoneRequest {
   assertEvent(event, 'stepDoneConfirmed');
   const { stepId, timeSpentSeconds } = event;
-  return { id: context.request.id, stepId, timeSpentSeconds };
+  const { id, deviceTimeZone } = context.request;
+  return { id, stepId, timeSpentSeconds, deviceTimeZone };
 }
 
 function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {

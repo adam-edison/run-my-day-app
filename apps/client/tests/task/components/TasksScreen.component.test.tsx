@@ -146,6 +146,7 @@ describe('task screen', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Pay rent',
       steps: [
         {

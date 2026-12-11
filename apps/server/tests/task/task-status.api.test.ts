@@ -11,6 +11,8 @@ describe('task status API', () => {
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Paint walls',
         status: 'backlog',
         steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
@@ -34,6 +36,8 @@ describe('task status API', () => {
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Paint walls',
         status: 'done',
         steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
@@ -49,9 +53,14 @@ describe('task status API', () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
-    const marked = await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 2100 } });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: steps[0].id,
+        timeSpentSeconds: 2100,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([marked.status, get.status]).toEqual([200, 200]);
@@ -80,6 +89,8 @@ describe('task status API', () => {
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         steps: [
           { id: steps[0].id, title: 'Dishes', estimateSeconds: 600 },
@@ -87,9 +98,14 @@ describe('task status API', () => {
         ],
       },
     });
-    const marked = await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: null } });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: steps[0].id,
+        timeSpentSeconds: null,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
 
     expect([update.status, marked.status]).toEqual([200, 200]);
     expect(marked.body.json.status).toBe('ready');
@@ -115,6 +131,7 @@ describe('task status API', () => {
         id: create.body.json.id,
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         timeSpentSeconds: 2100,
+        deviceTimeZone: 'America/New_York',
       },
     });
 
@@ -125,13 +142,20 @@ describe('task status API', () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
-    await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 2100 } });
+    await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: steps[0].id,
+        timeSpentSeconds: 2100,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
     const update = await client.post('/rpc/tasks/update').send({
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Buy 10 stamps',
         status: 'done',
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
@@ -152,6 +176,8 @@ describe('task status API', () => {
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         status: 'ready',
         steps: [
@@ -160,13 +186,20 @@ describe('task status API', () => {
         ],
       },
     });
-    await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 540 } });
+    await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId: steps[0].id,
+        timeSpentSeconds: 540,
+        deviceTimeZone: 'America/New_York',
+      },
+    });
     const oneStep = await client.post('/rpc/tasks/update').send({
       json: {
         id,
         due: null,
+        repeat: null,
+        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         status: 'ready',
         steps: [{ id: steps[0].id, title: 'Dishes', estimateSeconds: 600 }],

@@ -4,6 +4,7 @@ import request from 'supertest';
 import { ActivityLogRepositoryFake } from '../../_fakes/activity-log/activity-log-repository.fake';
 import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/authentication-client.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
+import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
 import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
 import { createTestAppContainer } from '../test-app.container';
 
@@ -13,6 +14,7 @@ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T1
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
     taskRepository: asValue(new TaskRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
+    dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),
     clockClient: asValue(new ClockClientFake(currentTime)),
   });
   const app = appContainer.cradle.appRouter.createApp();
