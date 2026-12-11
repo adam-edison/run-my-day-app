@@ -1,12 +1,10 @@
 import type { Breadcrumb, ErrorEvent, EventHint } from '@sentry/node';
-import type { Express } from 'express';
 
 import type { SentryConfig } from '../app-config.domain';
 import { toErrorSummary } from '../logging/logging.domain';
 
 export interface SentryClientInterface {
   start(): void;
-  registerErrorHandler(app: Express): void;
 }
 
 export interface EnabledSentryConfig extends SentryConfig {

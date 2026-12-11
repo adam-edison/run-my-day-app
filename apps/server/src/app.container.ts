@@ -40,8 +40,6 @@ import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
 import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
-import type { SentryClientInterface } from './monitoring/monitoring.domain';
-import { SentryClient } from './monitoring/sentry.client';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
@@ -57,7 +55,6 @@ interface AppServices {
   config: AppConfig;
   logDestination: LogDestination;
   loggerClient: LoggerClientInterface;
-  sentryClient: SentryClientInterface;
   clientAddressClient: ClientAddressClientInterface;
   clockClient: ClockClientInterface;
   databasePoolClient: DatabasePoolClientInterface;
@@ -115,7 +112,6 @@ function addClients(container: AppContainer): void {
   container.register({
     logDestination: asFunction(LoggerClient.createDestination).singleton(),
     loggerClient: asClass(LoggerClient).singleton(),
-    sentryClient: asClass(SentryClient).singleton(),
     orpcClient: asClass(OrpcClient).singleton(),
     clientAddressClient: asClass(ClientAddressClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),

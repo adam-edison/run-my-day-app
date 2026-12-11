@@ -5,7 +5,6 @@ import type { AuthenticationMiddleware } from './authentication/authentication.m
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import type { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
-import type { SentryClientInterface } from './monitoring/monitoring.domain';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import type { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import type { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
@@ -19,7 +18,6 @@ interface AppRouterInput {
   apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
-  sentryClient: SentryClientInterface;
   internalErrorMiddleware: InternalErrorMiddleware;
 }
 
@@ -62,8 +60,7 @@ export class AppRouter {
   }
 
   private addErrorHandlers(app: Express): void {
-    const { sentryClient, internalErrorMiddleware } = this.input;
-    sentryClient.registerErrorHandler(app);
+    const { internalErrorMiddleware } = this.input;
     internalErrorMiddleware.register(app);
   }
 }

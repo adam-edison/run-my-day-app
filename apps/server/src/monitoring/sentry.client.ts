@@ -1,5 +1,4 @@
-import { init, type NodeOptions, pinoIntegration, setupExpressErrorHandler } from '@sentry/node';
-import type { Express } from 'express';
+import { init, type NodeOptions, pinoIntegration } from '@sentry/node';
 
 import type { AppConfig, SentryConfig } from '../app-config.domain';
 import {
@@ -25,10 +24,6 @@ export class SentryClient implements SentryClientInterface {
 
     const options = this.toSentryOptions({ dsn, release });
     init(options);
-  }
-
-  registerErrorHandler(app: Express): void {
-    setupExpressErrorHandler(app);
   }
 
   private toSentryOptions({ dsn, release }: EnabledSentryConfig): NodeOptions {
