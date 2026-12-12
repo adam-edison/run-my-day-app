@@ -15,8 +15,7 @@ export interface RoutineDraft {
   entries: EntryDraft[];
 }
 
-export type RoutineEditorRejection =
-  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself';
+export type RoutineEditorRejection = RoutineRejection | 'notFound' | 'entryMissing';
 
 interface RoutineEditorRefusal {
   type: 'rejected';
@@ -25,7 +24,8 @@ interface RoutineEditorRefusal {
 
 export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEditorRefusal;
 
-export type SaveRoutineResult = { type: 'saved' } | RoutineEditorRefusal;
+export type SaveRoutineResult =
+  { type: 'saved' } | { type: 'containsItself'; message: string } | RoutineEditorRefusal;
 
 export interface RoutineEditorApiInterface {
   listRoutines(signal: AbortSignal): Promise<Routine[]>;
@@ -76,6 +76,7 @@ export type RoutineEditorEvent =
   | { type: 'loadFailed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; rejection: RoutineEditorRejection }
+  | { type: 'containsItself'; message: string }
   | { type: 'saveUnconfirmed' };
 
 export interface RoutineEditorMachineTypes {

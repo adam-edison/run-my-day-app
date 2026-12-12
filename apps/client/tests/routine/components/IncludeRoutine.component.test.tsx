@@ -94,14 +94,18 @@ describe('routine editor with an included routine', () => {
     expect(routineApi.savedRequests).toEqual([]);
   });
 
-  it('shows the contains-itself message when the server refuses the save', async () => {
+  it('shows the server’s message naming the routines when it refuses the save', async () => {
     const routine = {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning routine',
       entries: [],
     };
-    const routineApi = new FailingRoutineSaveApiFake([routine], 'containsItself');
+    const message = 'Morning would contain itself: Morning → Cleaning → Morning.';
+    const routineApi = new FailingRoutineSaveApiFake([routine], {
+      type: 'containsItself',
+      message,
+    });
     await openRoutines(createAppClientsFake({ routineApi }), '/routines/morning');
     const user = userEvent.setup();
     await screen.findByDisplayValue('Morning routine');
@@ -109,10 +113,7 @@ describe('routine editor with an included routine', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByText(
-        'A routine in this routine was changed elsewhere and now contains this routine. ' +
-          'Remove that routine and save again.'
-      )
+      await screen.findByText('Morning would contain itself: Morning → Cleaning → Morning.')
     ).toBeOnTheScreen();
   });
 });

@@ -46,6 +46,7 @@ export function createRoutineEditorMachine(
       recordRequestErrors: assign(toRequestErrorContents),
       recordRequest: assign(toRequestContents),
       recordRefusal: assign(toRefusalContents),
+      recordCycle: assign(toCycleContents),
       recordSaveUnconfirmed: assign({ isSaveUnconfirmed: true }),
     },
   }).createMachine({
@@ -78,6 +79,7 @@ export function createRoutineEditorMachine(
         on: {
           saved: 'done',
           saveRefused: { target: 'ready', actions: 'recordRefusal' },
+          containsItself: { target: 'ready', actions: 'recordCycle' },
           saveUnconfirmed: { target: 'ready', actions: 'recordSaveUnconfirmed' },
         },
       },
@@ -127,6 +129,11 @@ function toRequestContents({ context, event }: RoutineEditorPieceInput) {
 function toRefusalContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, ['loadRefused', 'saveRefused']);
   return { rejection: event.rejection };
+}
+
+function toCycleContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'containsItself');
+  return { entriesError: event.message };
 }
 
 function readRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
@@ -193,15 +200,17 @@ function toLoadEvent(
   routines: Routine[]
 ): RoutineEditorEvent {
   if (result.type === 'loaded') {
-    return { type: 'loaded', routine: result.routine, tasks, routines };
+    const { routine } = result;
+    const otherRoutines = routines.filter(other => other.id !== routine.id);
+    return { type: 'loaded', routine, tasks, routines: otherRoutines };
   }
 
   return { type: 'loadRefused', rejection: result.rejection };
 }
 
 function toSaveEvent(result: SaveRoutineResult): RoutineEditorEvent {
-  if (result.type === 'saved') {
-    return { type: 'saved' };
+  if (result.type === 'saved' || result.type === 'containsItself') {
+    return result;
   }
 
   return { type: 'saveRefused', rejection: result.rejection };

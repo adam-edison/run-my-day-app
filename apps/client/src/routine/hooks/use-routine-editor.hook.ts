@@ -35,8 +35,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
           const drafts = toEntryDrafts(routine.entries);
           setEntries(drafts);
           setTasks(loadedTasks);
-          const otherRoutines = loadedRoutines.filter(other => other.id !== routine.id);
-          setRoutines(otherRoutines);
+          setRoutines(loadedRoutines);
         },
       },
       { id }

@@ -4,12 +4,12 @@ import type {
   RoutineIdRequest,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
+import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
-import type { Task } from '@run-my-day/core/task';
 
 export interface NewRoutine extends CreateRoutineRequest {
   userId: string;

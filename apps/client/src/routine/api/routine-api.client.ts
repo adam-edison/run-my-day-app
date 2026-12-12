@@ -1,3 +1,4 @@
+import { ORPCError } from '@orpc/client';
 import type {
   CreateRoutineRequest,
   Routine,
@@ -34,7 +35,6 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
   ...REJECTION_BY_CODE,
   ...ROUTINE_REJECTION_BY_CODE,
   CONFLICT: 'entryMissing',
-  ROUTINE_CONTAINS_ITSELF: 'containsItself',
 };
 
 export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {
@@ -77,6 +77,10 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       await this.serverConnection.rpc.routines.update(request, { signal });
       return { type: 'saved' };
     } catch (error) {
+      if (error instanceof ORPCError && error.code === 'ROUTINE_CONTAINS_ITSELF') {
+        return { type: 'containsItself', message: error.message };
+      }
+
       return toRequestRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }

@@ -183,7 +183,7 @@ describe('routine editor screen', () => {
     expect(screen.getByText('Shower')).toBeOnTheScreen();
   });
 
-  it('shows the deleted-entry message when the server refuses the save', async () => {
+  it('shows the deleted-task message when the server refuses the save', async () => {
     const routine = {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -198,9 +198,7 @@ describe('routine editor screen', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByText(
-        'A task or routine in this routine was deleted. Remove it and save again.'
-      )
+      await screen.findByText('A task in this routine was deleted. Remove it and save again.')
     ).toBeOnTheScreen();
   });
 

@@ -19,10 +19,7 @@ const rejectionMessages: Record<RoutineEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
   forbidden: 'You do not have permission to edit this routine.',
   notFound: 'This routine could not be found.',
-  entryMissing: 'A task or routine in this routine was deleted. Remove it and save again.',
-  containsItself:
-    'A routine in this routine was changed elsewhere and now contains this routine. ' +
-    'Remove that routine and save again.',
+  entryMissing: 'A task in this routine was deleted. Remove it and save again.',
 };
 
 export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {

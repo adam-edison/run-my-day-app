@@ -101,12 +101,11 @@ function hasSavedEntry(entry: RoutineEntryRequest, { tasksById, routinesById }: 
 }
 
 function toRoutine(routine: SavedRoutine, saved: SavedEntries): Routine {
-  const entries = routine.entries.map(entry => toEntry(entry, saved));
+  const entries = routine.entries.map(entry => ({
+    id: entry.id,
+    ...toEntryContent(entry, saved),
+  }));
   return { ...routine, entries };
-}
-
-function toEntry(entry: SavedRoutineEntry, saved: SavedEntries): Routine['entries'][number] {
-  return { id: entry.id, ...toEntryContent(entry, saved) };
 }
 
 function toEntryContent(entry: RoutineEntryRequest, saved: SavedEntries) {
