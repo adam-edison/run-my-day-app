@@ -49,13 +49,6 @@ export interface EntryRowProps extends EntryActions {
   onOpenLoopCount: (key: string) => void;
 }
 
-export interface EntryLoopButtonProps {
-  title: string;
-  loopCount: number;
-  canEdit: boolean;
-  onPress: () => void;
-}
-
 export interface EntryLoopCountDialogProps {
   onChoose: (loopCount: number) => void;
   onClose: () => void;

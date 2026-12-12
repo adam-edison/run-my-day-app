@@ -5,9 +5,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { EntryLoopButtonProps } from '../routine.domain';
+import type { LoopCountButtonProps } from '../task.domain';
 
-export function EntryLoopButton({ title, loopCount, canEdit, onPress }: EntryLoopButtonProps) {
+export function LoopCountButton({ name, loopCount, canEdit, onPress }: LoopCountButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const loopText = loopCount === 1 ? '1 loop' : `${loopCount} loops`;
@@ -15,7 +15,7 @@ export function EntryLoopButton({ title, loopCount, canEdit, onPress }: EntryLoo
   return (
     <Pressable
       role="button"
-      aria-label={`Change the loop count of ${title}, ${loopText}`}
+      aria-label={`Change the loop count of ${name}, ${loopText}`}
       disabled={!canEdit}
       style={[styles.button, !canEdit && styles.disabledButton]}
       onPress={onPress}

@@ -9,6 +9,7 @@ import { Text, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
+import { LoopCountButton } from '../../task/components/LoopCountButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -22,7 +23,6 @@ import {
 } from '../../theme/theme.domain';
 import type { EntryRowProps } from '../routine.domain';
 import { toEntrySummaryText } from '../routine.messages';
-import { EntryLoopButton } from './EntryLoopButton.component';
 
 export function EntryRow({
   entry,
@@ -79,8 +79,8 @@ export function EntryRow({
           </ThemedText>
         </>
       )}
-      <EntryLoopButton
-        title={title}
+      <LoopCountButton
+        name={title}
         loopCount={entry.loopCount}
         canEdit={canEdit}
         onPress={() => onOpenLoopCount(entry.key)}

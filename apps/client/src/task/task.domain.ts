@@ -92,6 +92,13 @@ interface DigitEntry {
   choose: () => void;
 }
 
+export interface LoopCountButtonProps {
+  name: string;
+  loopCount: number;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
 export interface DigitEntryDialogProps {
   title: string;
   label: string;
