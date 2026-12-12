@@ -34,6 +34,7 @@ export function StepList({
       <StepSelectionBar
         undoControls={undoControls}
         selectedSteps={selectedSteps}
+        stepCount={steps.length}
         copiedStepCount={stepActions.copiedStepCount}
         canEdit={canEdit}
         onSelectAll={stepActions.selectAll}

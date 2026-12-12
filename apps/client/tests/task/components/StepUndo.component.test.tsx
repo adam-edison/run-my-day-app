@@ -38,6 +38,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
+    await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 

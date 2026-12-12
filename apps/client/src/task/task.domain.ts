@@ -7,7 +7,6 @@ import type {
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
-import type { IconProps } from '../form/form.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface TaskApiClientInput {
@@ -91,6 +90,7 @@ export interface UndoControls {
 export interface StepSelectionBarProps {
   undoControls: UndoControls;
   selectedSteps: StepDraft[];
+  stepCount: number;
   copiedStepCount: number;
   canEdit: boolean;
   onSelectAll: () => void;
@@ -101,8 +101,12 @@ export interface StepSelectionBarProps {
   onDone: () => void;
 }
 
-export interface PasteRowsIconProps extends IconProps {
-  filledRow: number;
+export interface PasteMenuProps {
+  isOpen: boolean;
+  firstStep: StepDraft | undefined;
+  lastStep: StepDraft | undefined;
+  onPaste: (position: StepPastePosition) => void;
+  onClose: () => void;
 }
 
 export interface TaskEditorHeaderActionsProps {

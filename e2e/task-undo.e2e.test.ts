@@ -25,6 +25,7 @@ test.describe('undo in the task editor', () => {
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
     await page.getByRole('button', { name: 'Copy', exact: true }).click();
+    await page.getByRole('button', { name: 'Paste', exact: true }).click();
     await page.getByRole('button', { name: 'Paste at the end' }).click();
 
     await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Dishes');
