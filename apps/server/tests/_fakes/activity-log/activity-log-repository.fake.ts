@@ -23,7 +23,7 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     const isTaken = allEvents.some(saved => saved.id === id);
 
     if (isTaken) {
-      return this.addEvents([event], userId);
+      return [];
     }
 
     const savedEvents = this.eventsByUser.get(userId) ?? [];

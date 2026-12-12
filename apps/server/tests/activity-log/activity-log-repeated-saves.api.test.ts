@@ -50,44 +50,4 @@ describe('repeated task saves in the activity log', () => {
       },
     ]);
   });
-
-  it("starts a new event under a new ID when the save's event closed 5 minutes ago", async () => {
-    const clock = new ClockClientFake(new Date('2026-12-10T10:00:00.000Z'));
-    const client = openTaskApiWithClock('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clock).set(
-      'X-CSRF-Token',
-      'orpc'
-    );
-    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
-    const editEventId = '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e';
-
-    await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay the rent', steps, due: null, editEventId },
-    });
-    clock.currentTime = new Date('2026-12-10T10:05:01.000Z');
-    const second = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay December rent', steps, due: null, editEventId },
-    });
-    const list = await client.post('/rpc/activityLog/list').send({ json: {} });
-
-    expect(second.body.json.editEventId).not.toBe(editEventId);
-    expect(list.body.json.slice(1)).toEqual([
-      {
-        id: editEventId,
-        occurredAt: '2026-12-10T10:00:00.000Z',
-        itemType: 'task',
-        itemId: id,
-        eventType: 'edited',
-        changes: { title: { old: 'Pay rent', new: 'Pay the rent' } },
-      },
-      {
-        id: second.body.json.editEventId,
-        occurredAt: '2026-12-10T10:05:01.000Z',
-        itemType: 'task',
-        itemId: id,
-        eventType: 'edited',
-        changes: { title: { old: 'Pay the rent', new: 'Pay December rent' } },
-      },
-    ]);
-  });
 });

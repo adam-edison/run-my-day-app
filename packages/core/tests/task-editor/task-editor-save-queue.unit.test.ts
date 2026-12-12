@@ -57,7 +57,7 @@ describe('queued and retried saves in the task editor machine', () => {
     });
   });
 
-  it('retries a save whose first attempt the server stored, and the task keeps one copy of each new step', async () => {
+  it('sends the same step IDs and edit event ID when it retries a save that the server stored', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const addedStepId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
     const task = {

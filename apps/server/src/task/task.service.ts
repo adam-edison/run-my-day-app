@@ -112,12 +112,20 @@ export class TaskService implements TaskServiceInterface {
     return action.type === 'keep' ? [action.id] : [];
   }
 
-  private addEditEvent(event: NewActivityEvent, editEventId: string | null): Promise<string[]> {
-    if (editEventId === null) {
-      return this.activityLogRepository.addEvents([event], this.userId);
+  private async addEditEvent(
+    event: NewActivityEvent,
+    editEventId: string | null
+  ): Promise<string[]> {
+    const added =
+      editEventId === null
+        ? []
+        : await this.activityLogRepository.addEventWithId(event, editEventId, this.userId);
+
+    if (added.length > 0) {
+      return added;
     }
 
-    return this.activityLogRepository.addEventWithId(event, editEventId, this.userId);
+    return this.activityLogRepository.addEvents([event], this.userId);
   }
 
   private readTime(): string {

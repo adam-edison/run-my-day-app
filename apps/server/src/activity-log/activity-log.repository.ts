@@ -51,11 +51,6 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
       .values({ ...row, id })
       .onConflictDoNothing({ target: activityLog.id })
       .returning({ id: activityLog.id });
-
-    if (added.length === 0) {
-      return this.addEvents([event], userId);
-    }
-
     return added.map(({ id: addedId }) => addedId);
   }
 

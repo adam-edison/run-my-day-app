@@ -36,7 +36,7 @@ describe('event IDs that the app chooses, in the activity log with PostgreSQL', 
     });
   });
 
-  it("adds an event under a new ID when another user's event already has the given ID", async () => {
+  it("adds no event when another user's event already has the given ID", async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
@@ -71,7 +71,6 @@ describe('event IDs that the app chooses, in the activity log with PostgreSQL', 
       },
     });
 
-    expect(result.ids).not.toEqual(['4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f']);
-    expect(result.events).toEqual([{ ...event, id: result.ids[0] }]);
+    expect(result).toEqual({ ids: [], events: [] });
   });
 });
