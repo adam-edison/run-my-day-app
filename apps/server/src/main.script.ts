@@ -32,7 +32,7 @@ function reportListening(
   config: AppConfig,
   error: Error | undefined
 ): void {
-  const { backupMonitorService, loggerClient } = container.cradle;
+  const { backupMonitorService, dayEndService, loggerClient } = container.cradle;
 
   if (error !== undefined) {
     loggerClient.error(error, 'Run My Day server could not listen on the PORT setting', {
@@ -43,6 +43,7 @@ function reportListening(
   }
 
   backupMonitorService.start();
+  dayEndService.start();
   loggerClient.info('Run My Day server listening', {
     port: config.port,
     webAddress: config.authentication.baseUrl,

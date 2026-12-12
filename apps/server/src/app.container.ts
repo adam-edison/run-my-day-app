@@ -47,6 +47,10 @@ import type {
 } from './day-and-time/day-and-time.domain';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
+import type { UserTaskRunnerInterface } from './day-end/day-end.domain';
+import { DayEndRepository } from './day-end/day-end.repository';
+import { DayEndService } from './day-end/day-end.service';
+import { createUserTaskRunner } from './day-end/user-task-runner.container';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -77,6 +81,9 @@ interface AppServices {
   authenticationClient: AuthenticationClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
+  dayEndRepository: DayEndRepository;
+  dayEndService: DayEndService;
+  userTaskRunner: UserTaskRunnerInterface;
   healthService: HealthReaderInterface;
   apiRouter: ApiRouter;
   orpcClient: OrpcClient;
@@ -158,6 +165,9 @@ function addServices(container: AppContainer): void {
   container.register({
     backupStatusRepository: asClass(BackupStatusRepository).singleton(),
     backupMonitorService: asClass(BackupMonitorService).singleton(),
+    dayEndRepository: asClass(DayEndRepository).singleton(),
+    dayEndService: asClass(DayEndService).singleton(),
+    userTaskRunner: asFunction(createUserTaskRunner).singleton(),
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),

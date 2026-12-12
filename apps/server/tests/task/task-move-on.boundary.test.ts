@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
-import { moveOnMissedTasks } from '../_fixtures/task/day-end';
 import { toStepRequests } from '../_fixtures/task/step-requests';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
@@ -15,7 +14,6 @@ describe('move on at the end of the day with PostgreSQL', () => {
     appContainer.register({ clockClient: asValue(clockClient) });
     const app = appContainer.cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.69' } });
-    const userId = signUp.body.user.id;
     const client = request
       .agent(app)
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
@@ -38,10 +36,10 @@ describe('move on at the end of the day with PostgreSQL', () => {
     });
 
     clockClient.currentTime = new Date('2026-06-02T07:00:00.000Z');
-    await moveOnMissedTasks(appContainer, userId);
+    await appContainer.cradle.dayEndService.moveOnMissedTasks();
     const beforeDayEnd = await client.get(path);
     clockClient.currentTime = new Date('2026-06-02T09:00:00.000Z');
-    await moveOnMissedTasks(appContainer, userId);
+    await appContainer.cradle.dayEndService.moveOnMissedTasks();
     const afterDayEnd = await client.get(path);
 
     expect(beforeDayEnd.body.due).toEqual({ date: '2026-06-01', time: null });
