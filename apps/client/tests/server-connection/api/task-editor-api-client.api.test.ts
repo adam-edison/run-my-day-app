@@ -7,7 +7,7 @@ import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('client RPC adapters for the task editor', () => {
-  it('loads, saves, marks a step done, and deletes a task through RPC with the CSRF header', async () => {
+  it('loads, saves, marks a step done, completes, and deletes a task through RPC with the CSRF header', async () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -41,6 +41,7 @@ describe('client RPC adapters for the task editor', () => {
           editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         },
         '/rpc/tasks/markStepDone': { ...task, status: 'done', steps: [doneStep] },
+        '/rpc/tasks/complete': { ...task, status: 'done', steps: [doneStep] },
         '/rpc/tasks/delete': {},
       };
       const body = results[request.url as keyof typeof results];
@@ -73,6 +74,10 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
+    await expect(taskApi.completeTask({ id }, signal)).resolves.toEqual({
+      type: 'completed',
+      task: { ...task, status: 'done', steps: [doneStep] },
+    });
     await expect(taskApi.deleteTask({ id }, signal)).resolves.toEqual({ type: 'deleted' });
     expect(receive.mock.calls).toEqual([
       ['/rpc/tasks/get', 'orpc', { json: { id } }],
@@ -82,6 +87,7 @@ describe('client RPC adapters for the task editor', () => {
         { json: { id, title: 'Pay December rent', steps, due, editEventId: null } },
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
+      ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);
   });

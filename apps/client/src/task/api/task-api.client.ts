@@ -9,6 +9,7 @@ import type {
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
+  CompleteTaskResult,
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -81,6 +82,15 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     try {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
+      return { type: 'completed', task };
     } catch (error) {
       return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }

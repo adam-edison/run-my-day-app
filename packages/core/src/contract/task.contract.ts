@@ -40,6 +40,14 @@ export const taskContract = {
     })
     .input(markStepDoneRequestSchema)
     .output(taskSchema),
+  complete: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/complete',
+      summary: 'Complete a task by hand, marking each open step done at its estimate',
+    })
+    .input(taskIdRequestSchema)
+    .output(taskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
     .input(taskIdRequestSchema)

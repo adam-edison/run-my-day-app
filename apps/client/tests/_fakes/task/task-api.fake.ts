@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  completeAllSteps,
   type CreateTaskRequest,
   type CreateTaskResult,
   keepStepProgress,
@@ -12,6 +13,7 @@ import {
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
+  CompleteTaskResult,
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -26,6 +28,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly loadSignals: AbortSignal[] = [];
   readonly savedRequests: UpdateTaskRequest[] = [];
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
+  readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
 
@@ -86,6 +89,18 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
     task.status = toStatusAfterSteps(task.steps, task.status);
     return { type: 'markedDone', task: { ...task } };
+  }
+
+  async completeTask(request: TaskIdRequest): Promise<CompleteTaskResult> {
+    this.completedTasks.push(request);
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return { type: 'rejected', rejection: 'notFound' };
+    }
+
+    task.steps = completeAllSteps(task.steps);
+    task.status = toStatusAfterSteps(task.steps, task.status);
+    return { type: 'completed', task: { ...task } };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {

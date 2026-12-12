@@ -29,6 +29,10 @@ export class TaskController {
         const result = context.scope.cradle.taskService.markStepDone(input);
         return this.resolveTask(result);
       }),
+      complete: tasks.complete.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskService.completeTask(input);
+        return this.resolveTask(result);
+      }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
         await this.resolveTask(result);

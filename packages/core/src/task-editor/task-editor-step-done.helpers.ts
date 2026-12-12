@@ -1,10 +1,10 @@
 import { assertEvent } from 'xstate';
 
-import type { MarkStepDoneRequest, StepStatus, Task } from '../task/task.domain';
+import type { MarkStepDoneRequest, StepStatus, Task, TaskIdRequest } from '../task/task.domain';
 import type { TaskDraft, TaskEditorContext, TaskEditorPieceInput } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, 'stepMarkedDone');
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
   const { task } = event;
   const draft = toDraftWithSavedProgress(context, task);
   return { draft, savedStatus: task.status, rejection: null };
@@ -31,6 +31,7 @@ export const stepDoneRegion = {
     idle: {
       on: {
         stepDoneConfirmed: { guard: 'isSaved', target: 'marking', actions: 'clearErrors' },
+        taskCompleteConfirmed: { guard: 'isSaved', target: 'completing', actions: 'clearErrors' },
       },
     },
     marking: {
@@ -39,6 +40,14 @@ export const stepDoneRegion = {
         stepMarkedDone: { target: 'idle', actions: 'recordStepMarkedDone' },
         markRefused: { target: 'idle', actions: 'recordRefusal' },
         markUnconfirmed: { target: 'idle', actions: 'recordStepDoneUnconfirmed' },
+      },
+    },
+    completing: {
+      invoke: { src: 'completeTask', input: readCompleteRequest },
+      on: {
+        taskCompleted: { target: 'idle', actions: 'recordStepMarkedDone' },
+        completeRefused: { target: 'idle', actions: 'recordRefusal' },
+        completeUnconfirmed: { target: 'idle', actions: 'recordCompleteUnconfirmed' },
       },
     },
   },
@@ -56,4 +65,8 @@ function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): 
     status: statuses.get(step.key) ?? step.status,
   }));
   return { ...draft, steps };
+}
+
+function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
+  return { id: context.taskId };
 }

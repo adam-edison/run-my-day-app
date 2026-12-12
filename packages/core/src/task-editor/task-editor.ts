@@ -1,4 +1,5 @@
 export type {
+  CompleteTaskResult,
   DeleteTaskResult,
   DurationParts,
   LoadTaskResult,

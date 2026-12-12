@@ -63,6 +63,21 @@ export async function attemptStepDone(
   }
 }
 
+export async function attemptTaskComplete(
+  taskApi: TaskEditorApiInterface,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.completeTask(request, signal);
+    return result.type === 'completed'
+      ? { type: 'taskCompleted', task: result.task }
+      : { type: 'completeRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'completeUnconfirmed' };
+  }
+}
+
 export async function attemptTaskDelete(
   taskApi: TaskEditorApiInterface,
   request: TaskIdRequest,

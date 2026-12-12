@@ -166,7 +166,15 @@ export interface TaskStatusIconProps {
 export interface StatusMenuProps {
   status: TaskStatus;
   canEdit: boolean;
+  canComplete: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
+  onCompleteTask: () => void;
+}
+
+export interface CompleteTaskConfirmationProps {
+  isOpen: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
 export interface DeleteTaskConfirmationProps {

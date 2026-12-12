@@ -56,10 +56,13 @@ export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
+export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
+  completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
@@ -78,7 +81,7 @@ type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'delete';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -99,7 +102,7 @@ export interface TaskEditorStatus {
   isLeaveBlocked: boolean;
   canUndo: boolean;
   canRedo: boolean;
-  isMarkingStepDone: boolean;
+  isSavingProgress: boolean;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -156,6 +159,10 @@ export type TaskEditorEvent =
   | { type: 'stepMarkedDone'; task: Task }
   | { type: 'markRefused'; rejection: TaskEditorRejection }
   | { type: 'markUnconfirmed' }
+  | { type: 'taskCompleteConfirmed' }
+  | { type: 'taskCompleted'; task: Task }
+  | { type: 'completeRefused'; rejection: TaskEditorRejection }
+  | { type: 'completeUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };

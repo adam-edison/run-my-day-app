@@ -1,5 +1,6 @@
 import { taskStatusLabels, taskStatusSchema } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Menu } from '../../layout/components/Menu.component';
@@ -10,14 +11,22 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { StatusMenuProps } from '../task.domain';
+import { CompleteTaskConfirmation } from './CompleteTaskConfirmation.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
-export function StatusMenu({ status, canEdit, onChangeStatus }: StatusMenuProps) {
+export function StatusMenu({
+  status,
+  canEdit,
+  canComplete,
+  onChangeStatus,
+  onCompleteTask,
+}: StatusMenuProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const menu = useMenuAnchor();
   const label = taskStatusLabels[status];
   const canChoose = canEdit && status !== 'done';
+  const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
 
   return (
     <View style={styles.row}>
@@ -59,17 +68,27 @@ export function StatusMenu({ status, canEdit, onChangeStatus }: StatusMenuProps)
             label={taskStatusLabels[option]}
             leading={<TaskStatusIcon status={option} />}
             isChosen={option === status}
-            isDisabled={option === 'done'}
+            isDisabled={option === 'done' && !canComplete}
             onPress={() => {
               menu.close();
 
-              if (option !== 'done' && option !== status) {
+              if (option === 'done') {
+                setIsConfirmingComplete(true);
+              } else if (option !== status) {
                 onChangeStatus(option);
               }
             }}
           />
         ))}
       </Menu>
+      <CompleteTaskConfirmation
+        isOpen={isConfirmingComplete}
+        onConfirm={() => {
+          setIsConfirmingComplete(false);
+          onCompleteTask();
+        }}
+        onCancel={() => setIsConfirmingComplete(false)}
+      />
     </View>
   );
 }

@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('task status choice', () => {
-  it('opens a menu of every status but Done, and saves Backlog as the chosen status', async () => {
+  it('opens a menu of every status, and saves Backlog as the chosen status', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -41,7 +41,7 @@ describe('task status choice', () => {
     expect(screen.getByRole('menuitem', { name: 'Inbox' })).toBeEnabled();
     expect(screen.getByRole('menuitem', { name: 'Started' })).toBeEnabled();
     expect(screen.getByRole('menuitem', { name: 'Canceled' })).toBeEnabled();
-    expect(screen.getByRole('menuitem', { name: 'Done' })).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: 'Done' })).toBeEnabled();
 
     await user.press(screen.getByRole('menuitem', { name: 'Backlog' }));
 

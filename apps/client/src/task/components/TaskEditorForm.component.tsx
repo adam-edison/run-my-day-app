@@ -18,6 +18,8 @@ export function TaskEditorForm({
   onChangeTitle,
   status,
   onChangeStatus,
+  canComplete,
+  onCompleteTask,
   due,
   dueDateError,
   dueTimeError,
@@ -42,7 +44,13 @@ export function TaskEditorForm({
         onChangeText={onChangeTitle}
         editable={canEdit}
       />
-      <StatusMenu status={status} canEdit={canEdit} onChangeStatus={onChangeStatus} />
+      <StatusMenu
+        status={status}
+        canEdit={canEdit}
+        canComplete={canComplete}
+        onChangeStatus={onChangeStatus}
+        onCompleteTask={onCompleteTask}
+      />
       <DueFields
         due={due}
         dueDateError={dueDateError}

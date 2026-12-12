@@ -86,7 +86,13 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
 }
 
 export function toRefusalContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused', 'markRefused', 'deleteRefused']);
+  assertEvent(event, [
+    'loadRefused',
+    'saveRefused',
+    'markRefused',
+    'completeRefused',
+    'deleteRefused',
+  ]);
   return { rejection: event.rejection };
 }
 

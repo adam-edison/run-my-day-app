@@ -9,12 +9,14 @@ import {
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
+  completeAllSteps,
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
   type SavedTask,
+  type Step,
   type Task,
   type TaskIdRequest,
   toStatusAfterSteps,
@@ -108,13 +110,13 @@ export class TaskService implements TaskServiceInterface {
     }
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
-    const status = toStatusAfterSteps(steps, before.status);
-    const update = { id, title: before.title, status, steps, due: before.due };
-    const after = await this.taskRepository.updateTask(update, this.userId);
-    const occurredAt = this.readTime();
-    const events = toStatusChangedEvents(before, after, occurredAt);
-    await this.activityLogRepository.addEvents(events, this.userId);
-    return after;
+    return this.saveProgress(before, steps);
+  }
+
+  async completeTask({ id }: TaskIdRequest): Promise<Task> {
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const steps = completeAllSteps(before.steps);
+    return this.saveProgress(before, steps);
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
@@ -174,6 +176,19 @@ export class TaskService implements TaskServiceInterface {
     }
 
     return this.activityLogRepository.addEvents([event], this.userId);
+  }
+
+  private async saveProgress(before: Task, steps: Step[]): Promise<Task> {
+    const { id, title, due } = before;
+    const status = toStatusAfterSteps(steps, before.status);
+    const after = await this.taskRepository.updateTask(
+      { id, title, status, steps, due },
+      this.userId
+    );
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
+    await this.activityLogRepository.addEvents(events, this.userId);
+    return after;
   }
 
   private readTime(): string {

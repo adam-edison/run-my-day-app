@@ -66,6 +66,9 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'statusChanged', draft: { ...latest, status } });
     },
+    completeTask(): void {
+      send({ type: 'taskCompleteConfirmed' });
+    },
     changeDue(due: DueDraft): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'dueChanged', draft: { ...latest, due } });

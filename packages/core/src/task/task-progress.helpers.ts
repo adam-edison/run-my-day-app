@@ -10,6 +10,12 @@ export function markStepDone(
   );
 }
 
+export function completeAllSteps(steps: Step[]): Step[] {
+  return steps.map(step =>
+    isStepEnded(step) ? step : { ...step, status: 'done', timeSpentSeconds: step.estimateSeconds }
+  );
+}
+
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
   const isEveryStepEnded = steps.every(isStepEnded);
 

@@ -42,6 +42,7 @@ const unsavedReasons: Record<SaveStatus, string> = {
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
+  complete: 'The server did not confirm that the task is done. Open the task again to check.',
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
@@ -85,7 +86,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
   const isLeaveOpen = phase === 'confirmingLeave';
   const canEdit = !isDeleteOpen && !isLeaveOpen;
-  const canMarkStepDone = canEdit && saveStatus === 'saved' && !state.isMarkingStepDone;
+  const canMarkStepDone = canEdit && saveStatus === 'saved' && !state.isSavingProgress;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
   const undoControls = {
     canUndo: state.canUndo,
@@ -106,6 +107,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangeTitle={editor.changeTitle}
         status={state.status}
         onChangeStatus={editor.changeStatus}
+        canComplete={canMarkStepDone}
+        onCompleteTask={editor.completeTask}
         due={state.due}
         dueDateError={state.dueDateError}
         dueTimeError={state.dueTimeError}
