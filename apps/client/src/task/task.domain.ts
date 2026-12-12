@@ -61,9 +61,7 @@ interface StepActions {
   selectNone: () => void;
   copySteps: () => void;
   pasteSteps: (position: StepPastePosition) => void;
-  requestStepsDelete: () => void;
-  cancelStepsDelete: () => void;
-  confirmStepsDelete: () => void;
+  deleteSelectedSteps: () => void;
 }
 
 export interface StepActionsInput {
@@ -92,13 +90,6 @@ export interface StepSelectionBarProps {
 
 export interface PasteRowsIconProps extends IconProps {
   filledRow: number;
-}
-
-export interface DeleteStepsConfirmationProps {
-  stepCount: number;
-  isOpen: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
 }
 
 export interface TaskEditorBarProps {

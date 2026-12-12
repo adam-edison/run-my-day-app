@@ -83,14 +83,8 @@ export function useStepActions({ steps, setSteps, actor }: StepActionsInput) {
         actor.send({ type: 'pasted' });
       }
     },
-    requestStepsDelete(): void {
-      actor.send({ type: 'stepsDeleteRequested' });
-    },
-    cancelStepsDelete(): void {
-      actor.send({ type: 'stepsDeleteCanceled' });
-    },
-    confirmStepsDelete(): void {
-      if (isInMode(actor, 'confirmingStepDelete')) {
+    deleteSelectedSteps(): void {
+      if (isInMode(actor, 'selecting')) {
         const { selectedKeys } = actor.getSnapshot().context;
         const deletion = deleteStepDrafts(steps, selectedKeys);
         applyDeletion(actor, setSteps, deletion);

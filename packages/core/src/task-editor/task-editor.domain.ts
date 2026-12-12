@@ -58,7 +58,7 @@ type TaskEditorPhase =
   | 'deleting'
   | 'done';
 
-export type StepMode = 'editing' | 'dragging' | 'selecting' | 'confirmingStepDelete';
+export type StepMode = 'editing' | 'dragging' | 'selecting';
 
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
@@ -96,8 +96,6 @@ export type TaskEditorEvent =
   | { type: 'noneSelected' }
   | { type: 'copied'; steps: StepDraft[] }
   | { type: 'pasted' }
-  | { type: 'stepsDeleteRequested' }
-  | { type: 'stepsDeleteCanceled' }
   | { type: 'stepsDeleted' }
   | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }

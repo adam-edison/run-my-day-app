@@ -8,11 +8,7 @@ import {
   createTaskEditorRequest,
 } from './task-editor-requests.helpers';
 import { parseTaskChanges, toTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
-import {
-  hasSelectedSteps,
-  toAllSelected,
-  toToggledSelection,
-} from './task-editor-selection.helpers';
+import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
   initialTaskEditorContents,
   type TaskEditorApiInterface,
@@ -37,7 +33,6 @@ export function createTaskEditorMachine(
     guards: {
       requestInvalid: isSubmittedRequestInvalid,
       changesUnsaved: hasUnsavedChanges,
-      stepsSelected: hasSelectedSteps,
     },
     actions: {
       fillTask: input => fillLoadedTask(effects, input),
@@ -92,15 +87,9 @@ export function createTaskEditorMachine(
               noneSelected: { actions: 'clearSelection' },
               copied: { actions: 'copySteps' },
               pasted: { actions: 'clearErrors' },
-              stepsDeleteRequested: { guard: 'stepsSelected', target: 'confirmingStepDelete' },
+              stepsDeleted: { actions: ['clearSelection', 'clearErrors'] },
+              stepDeleteRefused: { actions: 'recordLastStepKept' },
               selectEnded: { target: 'editing', actions: 'clearSelection' },
-            },
-          },
-          confirmingStepDelete: {
-            on: {
-              stepsDeleted: { target: 'selecting', actions: ['clearSelection', 'clearErrors'] },
-              stepDeleteRefused: { target: 'selecting', actions: 'recordLastStepKept' },
-              stepsDeleteCanceled: 'selecting',
             },
           },
         },

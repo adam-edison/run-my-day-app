@@ -83,7 +83,7 @@ describe('step list in the task editor', () => {
     ]);
   });
 
-  it('deletes selected steps after confirming, and refuses to delete every step', async () => {
+  it('deletes selected steps at once, and refuses to delete every step', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -102,16 +102,11 @@ describe('step list in the task editor', () => {
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
 
-    expect(screen.getByText('Delete 1 step?')).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Delete' }));
-
     expect(screen.queryByDisplayValue('Counters')).toBeNull();
     expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Select all' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
-    await user.press(screen.getByRole('button', { name: 'Delete' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent('A task needs at least one step.');
     expect(screen.getByDisplayValue('Dishes')).toBeOnTheScreen();

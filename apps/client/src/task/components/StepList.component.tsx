@@ -9,7 +9,6 @@ import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepListProps } from '../task.domain';
-import { DeleteStepsConfirmation } from './DeleteStepsConfirmation.component';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
@@ -26,7 +25,7 @@ export function StepList({
   stepActions,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
-  const isSelecting = stepMode === 'selecting' || stepMode === 'confirmingStepDelete';
+  const isSelecting = stepMode === 'selecting';
   const canEditSteps = canEdit && stepMode === 'editing';
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
   const estimate = toTaskEstimateText(steps);
@@ -40,7 +39,7 @@ export function StepList({
         onSelectAll={stepActions.selectAll}
         onSelectNone={stepActions.selectNone}
         onCopy={stepActions.copySteps}
-        onDelete={stepActions.requestStepsDelete}
+        onDelete={stepActions.deleteSelectedSteps}
         onPaste={stepActions.pasteSteps}
         onDone={stepActions.stopSelecting}
       />
@@ -89,12 +88,6 @@ export function StepList({
         />
       </View>
       <FormErrorMessage message={stepsError} />
-      <DeleteStepsConfirmation
-        stepCount={selectedSteps.length}
-        isOpen={stepMode === 'confirmingStepDelete'}
-        onConfirm={stepActions.confirmStepsDelete}
-        onCancel={stepActions.cancelStepsDelete}
-      />
       {estimateStepKey !== null && (
         <StepEstimateDialog
           onChoose={estimateSeconds => {

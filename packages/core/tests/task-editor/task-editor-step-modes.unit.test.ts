@@ -54,19 +54,13 @@ describe('step modes in the task editor machine', () => {
     expect(actor.getSnapshot().context.selectedKeys).toEqual([]);
   });
 
-  it('asks before deleting selected steps, then returns to selecting with nothing selected', async () => {
+  it('deletes selected steps only while selecting, and clears the selection after', async () => {
     const actor = await startReadyEditor();
 
+    expect(actor.getSnapshot().can({ type: 'stepsDeleted' })).toBe(false);
+
     actor.send({ type: 'selectStarted' });
-
-    expect(actor.getSnapshot().can({ type: 'stepsDeleteRequested' })).toBe(false);
-
     actor.send({ type: 'stepToggled', key: 'dishes' });
-    actor.send({ type: 'stepsDeleteRequested' });
-
-    expect(actor.getSnapshot().matches({ ready: 'confirmingStepDelete' })).toBe(true);
-    expect(actor.getSnapshot().can({ type: 'stepToggled', key: 'counters' })).toBe(false);
-
     actor.send({ type: 'stepsDeleted' });
 
     expect(actor.getSnapshot().matches({ ready: 'selecting' })).toBe(true);
@@ -78,7 +72,6 @@ describe('step modes in the task editor machine', () => {
 
     actor.send({ type: 'selectStarted' });
     actor.send({ type: 'allSelected', keys: ['dishes', 'counters'] });
-    actor.send({ type: 'stepsDeleteRequested' });
     actor.send({ type: 'stepDeleteRefused' });
 
     expect(actor.getSnapshot().matches({ ready: 'selecting' })).toBe(true);
