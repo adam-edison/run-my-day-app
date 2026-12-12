@@ -24,7 +24,7 @@ describe('due date and due time in the task editor', () => {
     await user.type(screen.getByLabelText('Due time'), '17:00');
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('due 19 Dec 17:00')).toBeOnTheScreen();
+    expect(await screen.findByText('due tomorrow 17:00')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '17:00' },
     ]);

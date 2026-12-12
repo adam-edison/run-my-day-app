@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
 
 describe('task list items', () => {
-  it('uses 4:00 and the device time zone before the first saved settings', () => {
+  it('keeps a task due yesterday due today until 4:00, and labels it by its calendar date', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -21,7 +21,7 @@ describe('task list items', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'due today' }]);
+    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'due 17 Dec' }]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {
@@ -137,5 +137,57 @@ describe('task list items', () => {
       { dueStatus: 'dueLater', dueText: 'due 4 Jan 2027' },
       { dueStatus: null, dueText: null },
     ]);
+  });
+
+  it('says today for a task due at 01:01 today after a day start of 2:00, and marks it overdue', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Sample overdue task',
+      steps: [
+        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Sample', estimateSeconds: 300 },
+      ],
+      due: { date: '2026-12-12', time: '01:01' },
+    };
+
+    const items = toTaskListItems({
+      tasks: [task],
+      dayAndTimeHistory: [
+        {
+          effectiveFrom: '2026-12-01T00:00:00.000Z',
+          dayStartsAt: '02:00',
+          timeZoneMode: 'automatic',
+          timeZone: 'America/New_York',
+          firstDayOfWeek: 'monday',
+        },
+      ],
+      deviceTimeZone: 'America/New_York',
+      now: '2026-12-12T08:14:00.000Z',
+    });
+
+    expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
+      { dueStatus: 'overdue', dueText: 'due today 01:01' },
+    ]);
+  });
+
+  it('says tomorrow for a task due on the next calendar date', () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      steps: [
+        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+      ],
+      due: { date: '2026-12-19', time: '08:00' },
+    };
+
+    const items = toTaskListItems({
+      tasks: [task],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'America/New_York',
+      now: '2026-12-18T15:00:00.000Z',
+    });
+
+    expect(items.map(item => item.dueText)).toEqual(['due tomorrow 08:00']);
   });
 });

@@ -23,18 +23,6 @@ export function toDueStatus(input: DueStatusInput): DueStatus {
   return dueDay === today ? 'dueToday' : 'dueLater';
 }
 
-export function toDueDay(input: DueStatusInput): string {
-  const { due, history } = input;
-
-  if (due.time === null) {
-    return due.date;
-  }
-
-  const dueMoment = toDueMoment(input, due.time);
-  const dueMomentText = dueMoment.toString();
-  return toUserDate(history, dueMomentText);
-}
-
 function toDateStatus(dueDate: string, today: string): DueStatus {
   const order = Temporal.PlainDate.compare(dueDate, today);
 

@@ -55,6 +55,13 @@ export function toDayAndTimeHistory(
   return [defaultVersion];
 }
 
+export function toCalendarDate(history: DayAndTimeHistory, moment: string): string {
+  const instant = Temporal.Instant.from(moment);
+  const timeZone = toTimeZoneAt(history, moment);
+  const zoned = instant.toZonedDateTimeISO(timeZone);
+  return zoned.toPlainDate().toString();
+}
+
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {
   const instant = Temporal.Instant.from(moment);
   const applyingVersions = history.filter(version =>

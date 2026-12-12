@@ -24,7 +24,7 @@ export interface TaskListItemsInput {
 export interface TaskListMoment {
   history: DayAndTimeHistory;
   now: string;
-  today: string;
+  calendarToday: string;
 }
 
 export interface TaskScreenEffects {

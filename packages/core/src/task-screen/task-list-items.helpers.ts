@@ -1,5 +1,5 @@
-import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
-import { toDueDay, toDueStatus } from '../task/due-status.helpers';
+import { toCalendarDate, toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toDueStatus } from '../task/due-status.helpers';
 import { toDueText } from '../task/due-text.helpers';
 import type { Task } from '../task/task.domain';
 import type { TaskListItem, TaskListItemsInput, TaskListMoment } from './task-screen.domain';
@@ -11,18 +11,17 @@ export function toTaskListItems({
   now,
 }: TaskListItemsInput): TaskListItem[] {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const today = toUserDate(history, now);
-  return tasks.map(task => toTaskListItem(task, { history, now, today }));
+  const calendarToday = toCalendarDate(history, now);
+  return tasks.map(task => toTaskListItem(task, { history, now, calendarToday }));
 }
 
-function toTaskListItem(task: Task, { history, now, today }: TaskListMoment): TaskListItem {
+function toTaskListItem(task: Task, { history, now, calendarToday }: TaskListMoment): TaskListItem {
   if (task.due === null) {
     return { ...task, dueStatus: null, dueText: null };
   }
 
   const dueInput = { due: task.due, history, now };
   const dueStatus = toDueStatus(dueInput);
-  const dueDay = toDueDay(dueInput);
-  const dueText = toDueText({ due: task.due, dueDay, today });
+  const dueText = toDueText({ due: task.due, calendarToday });
   return { ...task, dueStatus, dueText };
 }

@@ -17,10 +17,25 @@ const monthNames = [
   'Dec',
 ];
 
-export function toDueText({ due, dueDay, today }: DueTextInput): string {
-  const day = dueDay === today ? 'today' : toDayText(due.date, today);
+export function toDueText({ due, calendarToday }: DueTextInput): string {
+  const day = toDayWord(due.date, calendarToday);
   const time = due.time === null ? '' : ` ${due.time}`;
   return `due ${day}${time}`;
+}
+
+function toDayWord(dueDate: string, calendarToday: string): string {
+  const today = Temporal.PlainDate.from(calendarToday);
+  const tomorrow = today.add({ days: 1 }).toString();
+
+  if (dueDate === calendarToday) {
+    return 'today';
+  }
+
+  if (dueDate === tomorrow) {
+    return 'tomorrow';
+  }
+
+  return toDayText(dueDate, calendarToday);
 }
 
 function toDayText(dueDate: string, today: string): string {
