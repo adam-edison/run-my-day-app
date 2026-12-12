@@ -1,0 +1,53 @@
+import {
+  type ActivityEvent,
+  editEventWindowMilliseconds,
+  type EditEventAction,
+  type NewActivityEvent,
+  type OpenEditEventInput,
+  type TaskEditedEvent,
+} from './activity-log.domain';
+import { mergeTaskEditedChanges } from './task-events.helpers';
+
+export function toOpenEditEvents({
+  latestEvents,
+  editEventId,
+  now,
+}: OpenEditEventInput): TaskEditedEvent[] {
+  const since = Date.parse(now) - editEventWindowMilliseconds;
+  return latestEvents.filter(
+    (event): event is TaskEditedEvent =>
+      event.id === editEventId &&
+      event.eventType === 'edited' &&
+      Date.parse(event.occurredAt) >= since
+  );
+}
+
+export function toEditEventAction(
+  openEvents: TaskEditedEvent[],
+  edits: NewActivityEvent[]
+): EditEventAction {
+  const [openEvent] = openEvents;
+  const [edit] = edits.filter(isEditedEvent);
+
+  if (openEvent === undefined) {
+    return edit === undefined ? { type: 'none' } : { type: 'add', event: edit };
+  }
+
+  if (edit === undefined) {
+    return { type: 'keep', id: openEvent.id };
+  }
+
+  const changes = mergeTaskEditedChanges(openEvent.changes, edit.changes);
+
+  if (Object.keys(changes).length === 0) {
+    return { type: 'delete', id: openEvent.id };
+  }
+
+  return { type: 'replace', event: { ...openEvent, occurredAt: edit.occurredAt, changes } };
+}
+
+function isEditedEvent(
+  event: NewActivityEvent | ActivityEvent
+): event is Extract<NewActivityEvent, { eventType: 'edited' }> {
+  return event.eventType === 'edited';
+}

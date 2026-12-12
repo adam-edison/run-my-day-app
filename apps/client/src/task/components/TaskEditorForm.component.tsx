@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
-import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
@@ -26,7 +25,6 @@ export function TaskEditorForm({
   selectedKeys,
   stepActions,
 }: TaskEditorFormProps) {
-  const ignoreEnter = useEnterIgnored();
   return (
     <View style={styles.form}>
       <ThemedText variant="muted" aria-live="polite">
@@ -38,7 +36,6 @@ export function TaskEditorForm({
         errorMessage={titleError}
         onChangeText={onChangeTitle}
         editable={canEdit}
-        onKeyPress={ignoreEnter}
       />
       <DueFields
         due={due}

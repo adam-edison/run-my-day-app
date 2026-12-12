@@ -1,7 +1,12 @@
 import { and } from 'xstate';
 
 import type { TaskIdRequest } from '../task/task.domain';
-import { isUnsaved, readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
+import {
+  isSaved,
+  isUnsaved,
+  readTaskIdRequest,
+  toSaveRequest,
+} from './task-editor-autosave.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import {
   createTaskEditorContext,
@@ -71,8 +76,8 @@ export function createTaskEditorMachine(
                 { target: '.saving', actions: 'recordDraft' },
               ],
               deleteConfirmed: '.stopped',
-              deleteRefused: '.resuming',
-              deleteUnconfirmed: '.resuming',
+              deleteRefused: '.beforeDelete',
+              deleteUnconfirmed: '.beforeDelete',
             },
             states: {
               saved: {
@@ -104,6 +109,7 @@ export function createTaskEditorMachine(
               retrying: { after: { retryDelay: 'resuming' }, exit: 'countRetry' },
               refused: {},
               stopped: { on: { draftChanged: {}, leaveRequested: {} } },
+              beforeDelete: { type: 'history' },
             },
           },
           dialog: {
@@ -121,6 +127,7 @@ export function createTaskEditorMachine(
                 },
               },
               confirmingLeave: {
+                always: { guard: isSaved, target: '#taskEditor.done' },
                 on: { leaveCanceled: 'closed', changesDiscarded: '#taskEditor.done' },
               },
               confirmingDelete: {

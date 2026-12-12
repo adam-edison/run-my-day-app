@@ -87,6 +87,7 @@ export interface TaskEditorStatus {
   phase: TaskEditorPhase;
   stepMode: StepMode;
   saveStatus: SaveStatus;
+  isLeaveBlocked: boolean;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {

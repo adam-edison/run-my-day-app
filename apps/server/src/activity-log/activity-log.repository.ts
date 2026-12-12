@@ -3,16 +3,15 @@ import {
   activityEventSchema,
   type NewActivityEvent,
   newActivityEventSchema,
+  type TaskEditedEvent,
   taskEditedActivityEventSchema,
 } from '@run-my-day/core/activity-log';
-import { and, eq, gte } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   ActivityLogRepositoryInput,
   ActivityLogRepositoryInterface,
-  OpenEditEventQuery,
-  TaskEditedEvent,
 } from './activity-log.domain';
 import { activityLog } from './activity-log.schema';
 
@@ -45,19 +44,18 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return added.map(({ id }) => id);
   }
 
-  async findOpenEditEvents(
-    { id, itemId, since }: OpenEditEventQuery,
-    userId: string
-  ): Promise<TaskEditedEvent[]> {
-    const ownedEvent = toOwnedEventCondition(id, userId);
+  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
     const matchesItem = eq(activityLog.itemId, itemId);
-    const isEdit = eq(activityLog.eventType, 'edited');
-    const sinceDate = new Date(since);
-    const changedSince = gte(activityLog.occurredAt, sinceDate);
-    const isOpenEdit = and(ownedEvent, matchesItem, isEdit, changedSince);
-    const rows = await this.transaction.select(eventColumns).from(activityLog).where(isOpenEdit);
-    const events = rows.map(this.toEvent);
-    return events.filter(event => event.eventType === 'edited');
+    const ownedByUser = eq(activityLog.userId, userId);
+    const ownedItem = and(matchesItem, ownedByUser);
+    const latestFirst = [desc(activityLog.occurredAt), desc(activityLog.sequence)];
+    const rows = await this.transaction
+      .select(eventColumns)
+      .from(activityLog)
+      .where(ownedItem)
+      .orderBy(...latestFirst)
+      .limit(1);
+    return rows.map(this.toEvent);
   }
 
   async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {

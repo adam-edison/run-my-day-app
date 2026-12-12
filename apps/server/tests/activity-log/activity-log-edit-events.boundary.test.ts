@@ -5,32 +5,51 @@ import { createTestUser } from '../_fixtures/database/test-users';
 import { ActivityLogRepository } from '../../src/activity-log/activity-log.repository';
 
 describe('edited events in the activity log with PostgreSQL', () => {
-  it('finds an edited event only when it changed at or after the given time', async () => {
+  it("finds only the task's latest event, by time and then by write order", async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();
-    const event = {
-      occurredAt: '2026-12-10T10:05:00.000Z',
-      itemType: 'task' as const,
-      itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      eventType: 'edited' as const,
-      changes: { title: { old: 'Pay rent', new: 'Pay the rent' } },
-    };
+    const itemId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const events = [
+      {
+        occurredAt: '2026-12-10T10:05:00.000Z',
+        itemType: 'task' as const,
+        itemId,
+        eventType: 'edited' as const,
+        changes: { title: { old: 'Pay rent', new: 'Pay the rent' } },
+      },
+      {
+        occurredAt: '2026-12-10T10:06:00.000Z',
+        itemType: 'task' as const,
+        itemId,
+        eventType: 'edited' as const,
+        changes: { title: { old: 'Pay the rent', new: 'Pay December rent' } },
+      },
+      {
+        occurredAt: '2026-12-10T10:06:00.000Z',
+        itemType: 'task' as const,
+        itemId,
+        eventType: 'edited' as const,
+        changes: { title: { old: 'Pay December rent', new: 'Pay January rent' } },
+      },
+      {
+        occurredAt: '2026-12-10T10:07:00.000Z',
+        itemType: 'task' as const,
+        itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        eventType: 'edited' as const,
+        changes: { title: { old: 'Call the dentist', new: 'Call the doctor' } },
+      },
+    ];
 
-    const [recent, stale] = await database.runAsUser({
+    const latest = await database.runAsUser({
       userId,
       run: async transaction => {
         const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
-        const [id = ''] = await activityLog.addEvents([event], userId);
-        const query = { id, itemId: event.itemId };
-        return Promise.all([
-          activityLog.findOpenEditEvents({ ...query, since: '2026-12-10T10:05:00.000Z' }, userId),
-          activityLog.findOpenEditEvents({ ...query, since: '2026-12-10T10:05:01.000Z' }, userId),
-        ]);
+        await activityLog.addEvents(events, userId);
+        return activityLog.findLatestEvents(itemId, userId);
       },
     });
 
-    expect(recent).toEqual([{ ...event, id: expect.any(String) }]);
-    expect(stale).toEqual([]);
+    expect(latest).toEqual([{ ...events[2], id: expect.any(String) }]);
   });
 
   it('replaces an edited event with merged changes and a later time', async () => {

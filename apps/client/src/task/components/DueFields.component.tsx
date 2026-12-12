@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
-import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { DueFieldsProps } from '../task.domain';
 
@@ -12,7 +11,6 @@ export function DueFields({
   canEdit,
   onChangeDue,
 }: DueFieldsProps) {
-  const ignoreEnter = useEnterIgnored();
   return (
     <View style={styles.fields}>
       <View style={styles.field}>
@@ -24,7 +22,6 @@ export function DueFields({
           isRequired={false}
           editable={canEdit}
           onChangeText={date => onChangeDue({ ...due, date })}
-          onKeyPress={ignoreEnter}
         />
       </View>
       <View style={styles.field}>
@@ -36,7 +33,6 @@ export function DueFields({
           isRequired={false}
           editable={canEdit}
           onChangeText={time => onChangeDue({ ...due, time })}
-          onKeyPress={ignoreEnter}
         />
       </View>
     </View>

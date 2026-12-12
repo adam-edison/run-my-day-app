@@ -46,7 +46,7 @@ describe('task editor screen', () => {
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(await screen.findByText('Saved')).toBeOnTheScreen();
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([
       {
         id: 'a',
@@ -94,7 +94,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a title.');
-    expect(screen.getByText('Not saved. Fix the errors above to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Title')).toHaveDisplayValue('   ');
     expect(taskApi.savedRequests).toEqual([]);
   });
@@ -191,7 +191,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(
-      await screen.findByText('Not saved. The server did not answer, so the app keeps trying.')
+      await screen.findByText('Not saved yet. The app keeps trying to reach the server.')
     ).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
   });

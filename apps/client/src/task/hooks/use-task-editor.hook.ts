@@ -23,13 +23,21 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, ...contents } = snapshot.context;
+  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { rejection, unconfirmedChange, selectedKeys } = snapshot.context;
   const stepActions = useStepActions(actor);
   const blockedLeave = useRef<(() => void) | null>(null);
-  const isLeaveBlocked = status.phase !== 'done' && status.saveStatus !== 'saved';
-  const state: TaskEditorState = { ...contents, ...draft, ...status };
+  const errors = { titleError, stepsError, dueDateError, dueTimeError };
+  const state: TaskEditorState = {
+    ...draft,
+    ...errors,
+    ...status,
+    rejection,
+    unconfirmedChange,
+    selectedKeys,
+  };
 
-  usePreventRemove(isLeaveBlocked, ({ repeat }) => {
+  usePreventRemove(status.isLeaveBlocked, ({ repeat }) => {
     blockedLeave.current = repeat;
     send({ type: 'leaveRequested' });
   });

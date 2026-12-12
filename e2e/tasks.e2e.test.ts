@@ -73,7 +73,7 @@ test.describe('task list', () => {
     await page.getByLabel('Due time').fill('17:00');
 
     await expect(page.getByText('Saving…')).toBeVisible();
-    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 

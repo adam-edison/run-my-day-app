@@ -37,7 +37,7 @@ export function toDraftContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'draftChanged');
   const changes = parseTaskChanges(event.draft);
   const errors = toTaskChangeErrors(changes.error?.issues ?? []);
-  return { draft: event.draft, ...errors, rejection: null, retryCount: 0 };
+  return { draft: event.draft, ...errors, rejection: null, unconfirmedChange: null, retryCount: 0 };
 }
 
 export function toSavingContents({ context }: TaskEditorPieceInput) {
@@ -100,6 +100,8 @@ export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditor
 export function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.taskId };
 }
+
+export const isSaved = stateIn('#taskEditor.open.autosave.saved');
 
 export const isUnsaved = or([
   stateIn('#taskEditor.open.autosave.invalid'),

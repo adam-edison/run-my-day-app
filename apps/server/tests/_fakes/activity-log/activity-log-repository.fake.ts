@@ -6,10 +6,7 @@ import type {
   TaskEditedEvent,
 } from '@run-my-day/core/activity-log';
 
-import type {
-  ActivityLogRepositoryInterface,
-  OpenEditEventQuery,
-} from '../../../src/activity-log/activity-log.domain';
+import type { ActivityLogRepositoryInterface } from '../../../src/activity-log/activity-log.domain';
 
 export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface {
   private readonly eventsByUser = new Map<string, ActivityEvent[]>();
@@ -25,18 +22,10 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     return [...(this.eventsByUser.get(userId) ?? [])];
   }
 
-  async findOpenEditEvents(
-    { id, itemId, since }: OpenEditEventQuery,
-    userId: string
-  ): Promise<TaskEditedEvent[]> {
+  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
     const events = await this.findEvents(userId);
-    return events.filter(
-      (event): event is TaskEditedEvent =>
-        event.id === id &&
-        event.itemId === itemId &&
-        event.eventType === 'edited' &&
-        event.occurredAt >= since
-    );
+    const itemEvents = events.filter(event => event.itemId === itemId);
+    return itemEvents.slice(-1);
   }
 
   async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {

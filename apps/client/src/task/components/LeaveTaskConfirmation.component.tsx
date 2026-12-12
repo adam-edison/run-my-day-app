@@ -10,10 +10,10 @@ export function LeaveTaskConfirmation({
   onCancel,
 }: LeaveTaskConfirmationProps) {
   return (
-    <Dialog title="Leave without your last change?" isOpen={isOpen} onClose={onCancel}>
+    <Dialog title="Leave without your unsaved changes?" isOpen={isOpen} onClose={onCancel}>
       <ThemedText>{reason}</ThemedText>
       <Button title="Keep editing" variant="primary" onPress={onCancel} />
-      <Button title="Leave without it" variant="destructive" onPress={onLeave} />
+      <Button title="Leave without them" variant="destructive" onPress={onLeave} />
     </Dialog>
   );
 }

@@ -25,19 +25,19 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
-  saved: 'Saved',
+  saved: 'All changes saved',
   saving: 'Saving…',
-  invalid: 'Not saved. Fix the errors above to save.',
-  retrying: 'Not saved. The server did not answer, so the app keeps trying.',
+  invalid: 'Not saved. Fix the errors below to save.',
+  retrying: 'Not saved yet. The app keeps trying to reach the server.',
   refused: 'Not saved.',
 };
 
 const unsavedReasons: Record<SaveStatus, string> = {
   saved: '',
   saving: '',
-  invalid: 'A field has an error, so your last change is not saved.',
-  retrying: 'The server did not answer, so your last change is not saved.',
-  refused: 'The server refused your last change, so it is not saved.',
+  invalid: 'A field has an error, so your changes are not saved.',
+  retrying: 'The app could not reach the server, so your changes are not saved.',
+  refused: 'The server refused your changes, so they are not saved.',
 };
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {

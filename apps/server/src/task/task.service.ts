@@ -1,7 +1,8 @@
 import {
-  editEventWindowMilliseconds,
-  mergeTaskEditedChanges,
+  type EditEventAction,
   type NewActivityEvent,
+  toEditEventAction,
+  toOpenEditEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
   toTaskEditedEvents,
@@ -63,7 +64,7 @@ export class TaskService implements TaskServiceInterface {
     const task = await this.taskRepository.updateTask(request, this.userId);
     const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
-    const editEventIds = await this.recordEdits(request, edits);
+    const editEventIds = await this.recordEdits(request, edits, occurredAt);
     const [editEventId = null] = editEventIds;
     return { task, editEventId };
   }
@@ -78,44 +79,34 @@ export class TaskService implements TaskServiceInterface {
 
   private async recordEdits(
     { id, editEventId }: UpdateTaskRequest,
-    edits: NewActivityEvent[]
+    edits: NewActivityEvent[],
+    now: string
   ): Promise<string[]> {
-    const [edit] = edits;
-    const openEvents = await this.findOpenEditEvents(id, editEventId);
-    const [openEvent] = openEvents;
+    const latestEvents =
+      editEventId === null
+        ? []
+        : await this.activityLogRepository.findLatestEvents(id, this.userId);
+    const openEvents = toOpenEditEvents({ latestEvents, editEventId, now });
+    const action = toEditEventAction(openEvents, edits);
+    return this.applyEditAction(action);
+  }
 
-    if (openEvent === undefined) {
-      return this.activityLogRepository.addEvents(edits, this.userId);
+  private async applyEditAction(action: EditEventAction): Promise<string[]> {
+    if (action.type === 'add') {
+      return this.activityLogRepository.addEvents([action.event], this.userId);
     }
 
-    if (edit?.eventType !== 'edited') {
-      return [openEvent.id];
+    if (action.type === 'replace') {
+      await this.activityLogRepository.replaceEditedEvent(action.event, this.userId);
+      return [action.event.id];
     }
 
-    const changes = mergeTaskEditedChanges(openEvent.changes, edit.changes);
-
-    if (Object.keys(changes).length === 0) {
-      await this.activityLogRepository.deleteEvent(openEvent.id, this.userId);
+    if (action.type === 'delete') {
+      await this.activityLogRepository.deleteEvent(action.id, this.userId);
       return [];
     }
 
-    const merged = { ...openEvent, occurredAt: edit.occurredAt, changes };
-    await this.activityLogRepository.replaceEditedEvent(merged, this.userId);
-    return [openEvent.id];
-  }
-
-  private findOpenEditEvents(itemId: string, editEventId: string | null) {
-    if (editEventId === null) {
-      return Promise.resolve([]);
-    }
-
-    const time = this.readTime();
-    const now = Date.parse(time);
-    const since = new Date(now - editEventWindowMilliseconds).toISOString();
-    return this.activityLogRepository.findOpenEditEvents(
-      { id: editEventId, itemId, since },
-      this.userId
-    );
+    return action.type === 'keep' ? [action.id] : [];
   }
 
   private readTime(): string {

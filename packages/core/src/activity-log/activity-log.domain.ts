@@ -77,3 +77,16 @@ export interface FieldChange<Value> {
 }
 
 export type TaskEditedEvent = z.infer<typeof taskEditedActivityEventSchema>;
+
+export type EditEventAction =
+  | { type: 'none' }
+  | { type: 'add'; event: NewActivityEvent }
+  | { type: 'keep'; id: string }
+  | { type: 'replace'; event: TaskEditedEvent }
+  | { type: 'delete'; id: string };
+
+export interface OpenEditEventInput {
+  latestEvents: ActivityEvent[];
+  editEventId: string | null;
+  now: string;
+}

@@ -15,11 +15,10 @@ const saveStatuses = [
 ] as const;
 
 export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStatus {
-  return {
-    phase: toPhase(snapshot),
-    stepMode: toStepMode(snapshot),
-    saveStatus: toSaveStatus(snapshot),
-  };
+  const phase = toPhase(snapshot);
+  const saveStatus = toSaveStatus(snapshot);
+  const isLeaveBlocked = phase !== 'done' && saveStatus !== 'saved';
+  return { phase, stepMode: toStepMode(snapshot), saveStatus, isLeaveBlocked };
 }
 
 function toPhase(snapshot: TaskEditorSnapshot): TaskEditorPhase {

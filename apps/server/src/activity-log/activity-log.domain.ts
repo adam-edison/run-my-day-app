@@ -11,7 +11,7 @@ import type { DatabaseTransaction } from '../database/database.domain';
 export interface ActivityLogRepositoryInterface {
   addEvents(events: NewActivityEvent[], userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
-  findOpenEditEvents(query: OpenEditEventQuery, userId: string): Promise<TaskEditedEvent[]>;
+  findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
   replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void>;
   deleteEvent(id: string, userId: string): Promise<void>;
 }
@@ -32,11 +32,3 @@ export interface ActivityLogServiceInput {
 export interface ActivityLogControllerInput {
   userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
 }
-
-export interface OpenEditEventQuery {
-  id: string;
-  itemId: string;
-  since: string;
-}
-
-export type { TaskEditedEvent };

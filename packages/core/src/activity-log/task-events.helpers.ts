@@ -80,7 +80,21 @@ function mergeFieldChange<Value>(
   }
 
   const change = { old: first.old, new: last.new };
-  const oldText = JSON.stringify(change.old);
-  const newText = JSON.stringify(change.new);
+  const oldText = toSortedJson(change.old);
+  const newText = toSortedJson(change.new);
   return oldText === newText ? [] : [change];
+}
+
+function toSortedJson(value: unknown): string {
+  return JSON.stringify(value, (_key, part: unknown) => sortObjectKeys(part));
+}
+
+function sortObjectKeys(part: unknown): unknown {
+  if (part === null || typeof part !== 'object' || Array.isArray(part)) {
+    return part;
+  }
+
+  const entries = Object.entries(part);
+  const sorted = entries.sort(([first], [second]) => first.localeCompare(second));
+  return Object.fromEntries(sorted);
 }
