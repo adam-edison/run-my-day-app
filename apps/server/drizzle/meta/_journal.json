@@ -85,6 +85,13 @@
       "when": 1797024379509,
       "tag": "0011_routine",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797044293259,
+      "tag": "0012_routine_inside_routine",
+      "breakpoints": true
     }
   ]
 }

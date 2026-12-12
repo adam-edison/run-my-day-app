@@ -2,6 +2,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import {
   addEntryDraft,
   createRoutineEditorMachine,
+  type EntryContent,
   type EntryDraft,
   hasRoutineChanges,
   moveEntryDraft,
@@ -19,6 +20,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const [name, setName] = useState('');
   const [entries, setEntries] = useState<EntryDraft[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [routines, setRoutines] = useState<Routine[]>([]);
   const [savedRoutine, setSavedRoutine] = useState<Routine | null>(null);
   const addedEntryCount = useRef(0);
 
@@ -27,12 +29,14 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     createRoutineEditorMachine(
       { routineApi, taskApi },
       {
-        fillRoutine: (routine: Routine, loadedTasks: Task[]) => {
+        fillRoutine: (routine: Routine, loadedTasks: Task[], loadedRoutines: Routine[]) => {
           setSavedRoutine(routine);
           setName(routine.name);
           const drafts = toEntryDrafts(routine.entries);
           setEntries(drafts);
           setTasks(loadedTasks);
+          const otherRoutines = loadedRoutines.filter(other => other.id !== routine.id);
+          setRoutines(otherRoutines);
         },
       },
       { id }
@@ -40,13 +44,15 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const phase = snapshot.value;
-  const { nameError, rejection, isSaveUnconfirmed } = snapshot.context;
+  const { nameError, entriesError, rejection, isSaveUnconfirmed } = snapshot.context;
   const state: RoutineEditorState = {
     phase,
     name,
     entries,
     tasks,
+    routines,
     nameError,
+    entriesError,
     rejection,
     isSaveUnconfirmed,
   };
@@ -73,12 +79,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
         send({ type: 'nameChanged' });
       }
     },
-    addEntry(task: Task): void {
+    addEntry(content: EntryContent): void {
       const current = actor.getSnapshot();
 
       if (current.value === 'ready') {
         addedEntryCount.current += 1;
-        const added = addEntryDraft(entries, task, `new-${addedEntryCount.current}`);
+        const added = addEntryDraft(entries, content, `new-${addedEntryCount.current}`);
         setEntries(added);
         send({ type: 'entriesChanged' });
       }

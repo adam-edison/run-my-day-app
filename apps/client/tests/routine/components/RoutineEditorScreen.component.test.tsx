@@ -53,7 +53,7 @@ describe('routine editor screen', () => {
     const user = userEvent.setup();
     await screen.findByDisplayValue('Morning routine');
 
-    expect(screen.getByText('No tasks in this routine yet.')).toBeOnTheScreen();
+    expect(screen.getByText('No entries in this routine yet.')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Add a task' }));
     await user.press(screen.getByRole('button', { name: 'Shower' }));
@@ -183,14 +183,14 @@ describe('routine editor screen', () => {
     expect(screen.getByText('Shower')).toBeOnTheScreen();
   });
 
-  it('shows the deleted-task message when the server refuses the save', async () => {
+  it('shows the deleted-entry message when the server refuses the save', async () => {
     const routine = {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning routine',
       entries: [],
     };
-    const routineApi = new FailingRoutineSaveApiFake([routine], 'taskMissing');
+    const routineApi = new FailingRoutineSaveApiFake([routine], 'entryMissing');
     await openRoutines(createAppClientsFake({ routineApi }), '/routines/morning');
     const user = userEvent.setup();
     await screen.findByDisplayValue('Morning routine');
@@ -198,7 +198,9 @@ describe('routine editor screen', () => {
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(
-      await screen.findByText('A task in this routine was deleted. Remove it and save again.')
+      await screen.findByText(
+        'A task or routine in this routine was deleted. Remove it and save again.'
+      )
     ).toBeOnTheScreen();
   });
 

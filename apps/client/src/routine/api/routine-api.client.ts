@@ -33,7 +33,8 @@ const ROUTINE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>>
 const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
   ...REJECTION_BY_CODE,
   ...ROUTINE_REJECTION_BY_CODE,
-  CONFLICT: 'taskMissing',
+  CONFLICT: 'entryMissing',
+  ROUTINE_CONTAINS_ITSELF: 'containsItself',
 };
 
 export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {

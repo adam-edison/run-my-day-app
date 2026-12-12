@@ -1,7 +1,9 @@
+import type { EntryDraft } from '@run-my-day/core/routine-editor';
 import { toTaskEstimateText } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import X from 'lucide-react-native/icons/x';
 import { Text, View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -19,6 +21,7 @@ import {
   spacing,
 } from '../../theme/theme.domain';
 import type { EntryRowProps } from '../routine.domain';
+import { toEntrySummaryText } from '../routine.messages';
 
 export function EntryRow({
   entry,
@@ -31,11 +34,11 @@ export function EntryRow({
   const styles = useStyles();
   const colors = useThemeColors();
   const position = index + 1;
-  const { title, steps } = entry.task;
-  const estimate = toTaskEstimateText(steps);
+  const title = toEntryTitle(entry);
+  const isRoutine = 'routine' in entry;
 
   return (
-    <View role="listitem" style={styles.row}>
+    <View role="listitem" style={[styles.row, isRoutine && styles.routineRow]}>
       <Sortable.Handle>
         <View aria-label={`Move ${title}`} style={styles.handle}>
           <GripVertical
@@ -49,10 +52,31 @@ export function EntryRow({
       <Text aria-hidden style={styles.number}>
         {position}
       </Text>
-      <Text style={styles.title}>{title}</Text>
-      <ThemedText variant="muted" style={styles.estimate}>
-        {estimate}
-      </ThemedText>
+      {isRoutine ? (
+        <>
+          <View aria-hidden style={styles.routineBadge}>
+            <RefreshCw
+              size={16}
+              color={colors.accentForeground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          </View>
+          <View style={styles.routineText}>
+            <Text style={styles.routineTitle}>{title}</Text>
+            <ThemedText variant="muted" style={styles.caption}>
+              {`Included routine · ${toEntrySummaryText(entry.routine.entries)}`}
+            </ThemedText>
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={styles.title}>{title}</Text>
+          <ThemedText variant="muted" style={styles.estimate}>
+            {toTaskEstimateText(entry.task.steps)}
+          </ThemedText>
+        </>
+      )}
       <IconButton
         label={`Move ${title} up`}
         icon={ChevronUp}
@@ -75,6 +99,10 @@ export function EntryRow({
   );
 }
 
+function toEntryTitle(entry: EntryDraft): string {
+  return 'routine' in entry ? entry.routine.name : entry.task.title;
+}
+
 const useStyles = themedStyles(colors => ({
   row: {
     flexDirection: 'row',
@@ -87,17 +115,34 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
+  routineRow: { backgroundColor: colors.muted },
   handle: { alignItems: 'center', justifyContent: 'center', width: 28, height: 34 },
   number: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
+  routineBadge: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 32,
+    height: 32,
+    marginHorizontal: spacing.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+  },
+  routineText: { flex: 1, gap: 2, paddingVertical: spacing.sm },
   title: {
     flex: 1,
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
+  routineTitle: {
+    color: colors.foreground,
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.body,
+  },
+  caption: { fontSize: fontSize.caption },
   estimate: { paddingHorizontal: spacing.sm, fontSize: fontSize.caption },
 }));

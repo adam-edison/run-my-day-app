@@ -36,7 +36,7 @@ describe('entry drafts in the routine editor', () => {
     const vitamins = { ...shower, id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Vitamins' };
     const entries = [{ key: 'shower', id: 'shower', task: shower }];
 
-    expect(addEntryDraft(entries, vitamins, 'new-1')).toEqual([
+    expect(addEntryDraft(entries, { task: vitamins }, 'new-1')).toEqual([
       { key: 'shower', id: 'shower', task: shower },
       { key: 'new-1', task: vitamins },
     ]);
@@ -123,6 +123,22 @@ describe('entry drafts in the routine editor', () => {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         taskId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
       },
+    ]);
+  });
+
+  it('adds a routine as a new entry and sends its routine ID', () => {
+    const cleaning = {
+      id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Cleaning routine',
+      entries: [],
+    };
+
+    const entries = addEntryDraft([], { routine: cleaning }, 'new-1');
+
+    expect(entries).toEqual([{ key: 'new-1', routine: cleaning }]);
+    expect(toEntryRequests(entries)).toEqual([
+      { routineId: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071' },
     ]);
   });
 });

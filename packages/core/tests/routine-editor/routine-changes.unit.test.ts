@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  findDraftCycle,
   hasRoutineChanges,
   parseRoutineChanges,
 } from '../../src/routine-editor/routine-changes.helpers';
@@ -57,6 +58,23 @@ describe('routine changes', () => {
     ];
 
     expect(hasRoutineChanges(routine, { name: 'Morning routine', entries })).toBe(true);
+  });
+
+  it('finds Morning routine inside its own draft, named without surrounding spaces', () => {
+    const morning = {
+      id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Morning routine',
+      entries: [],
+    };
+    const entries = [{ key: 'new-1', routine: morning }];
+
+    const cycle = findDraftCycle('9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071', {
+      name: '  Morning  ',
+      entries,
+    });
+
+    expect(cycle).toEqual(['Morning', 'Morning routine']);
   });
 
   it('refuses a name with only spaces', () => {

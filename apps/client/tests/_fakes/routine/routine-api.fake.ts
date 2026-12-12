@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import type {
   CreateRoutineRequest,
   Routine,
+  RoutineEntry,
+  RoutineEntryRequest,
   RoutineIdRequest,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
@@ -61,17 +63,28 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const entries = request.entries.map(entry => ({
-      id: entry.id ?? randomUUID(),
-      task: this.tasks.find(task => task.id === entry.taskId),
-    }));
+    const entries = request.entries.flatMap(entry => this.toEntries(entry));
 
-    if (entries.some(entry => entry.task === undefined)) {
-      return { type: 'rejected', rejection: 'taskMissing' };
+    if (entries.length < request.entries.length) {
+      return { type: 'rejected', rejection: 'entryMissing' };
     }
 
     routine.name = request.name;
-    routine.entries = entries.flatMap(({ id, task }) => (task === undefined ? [] : [{ id, task }]));
+    routine.entries = entries;
     return { type: 'saved' };
+  }
+
+  private toEntries(entry: RoutineEntryRequest): RoutineEntry[] {
+    const id = entry.id ?? randomUUID();
+    const task =
+      'taskId' in entry ? this.tasks.find(saved => saved.id === entry.taskId) : undefined;
+    const routine =
+      'routineId' in entry ? this.routines.find(saved => saved.id === entry.routineId) : undefined;
+
+    if (task !== undefined) {
+      return [{ id, task }];
+    }
+
+    return routine === undefined ? [] : [{ id, routine }];
   }
 }

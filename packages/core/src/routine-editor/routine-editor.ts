@@ -1,4 +1,5 @@
 export type {
+  EntryContent,
   EntryDraft,
   LoadRoutineResult,
   RoutineEditorApiInterface,

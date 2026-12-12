@@ -18,10 +18,12 @@ export const createRoutineRequestSchema = z.strictObject({ name: routineNameSche
 
 export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 
-export const routineEntryRequestSchema = z.strictObject({
-  id: z.uuid().optional(),
-  taskId: z.uuid(),
-});
+const entryRequestIdSchema = z.uuid().optional();
+
+export const routineEntryRequestSchema = z.union([
+  z.strictObject({ id: entryRequestIdSchema, taskId: z.uuid() }),
+  z.strictObject({ id: entryRequestIdSchema, routineId: z.uuid() }),
+]);
 
 export const routineChangesSchema = z.strictObject({
   name: routineNameSchema,
@@ -30,13 +32,24 @@ export const routineChangesSchema = z.strictObject({
 
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend(routineChangesSchema.shape);
 
-export const routineEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+const taskEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+
+const innerRoutineEntrySchema = z.strictObject({
+  id: z.uuid(),
+  get routine() {
+    return routineSchema;
+  },
+});
+
+export const routineEntrySchema = z.union([taskEntrySchema, innerRoutineEntrySchema]);
 
 export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: storedNameSchema,
-  entries: z.array(routineEntrySchema),
+  get entries(): z.ZodArray<typeof routineEntrySchema> {
+    return z.array(routineEntrySchema);
+  },
 });
 
 export const routineListSchema = z.array(routineSchema);
@@ -55,6 +68,13 @@ export type RoutineEntry = z.infer<typeof routineEntrySchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 
-export interface EstimatedEntry {
-  task: { steps: Pick<Step, 'estimateSeconds'>[] };
+export type EstimatedEntry =
+  { task: { steps: Pick<Step, 'estimateSeconds'>[] } } | { routine: { entries: EstimatedEntry[] } };
+
+export type NestedEntry = { task: object } | { routine: NestedRoutine };
+
+export interface NestedRoutine {
+  id: string;
+  name: string;
+  entries: NestedEntry[];
 }

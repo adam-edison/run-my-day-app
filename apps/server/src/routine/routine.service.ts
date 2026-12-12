@@ -1,21 +1,27 @@
-import type {
-  CreateRoutineRequest,
-  Routine,
-  RoutineEntryRequest,
-  RoutineIdRequest,
-  UpdateRoutineRequest,
+import {
+  type CreateRoutineRequest,
+  findRoutineCycle,
+  type Routine,
+  type RoutineEntryRequest,
+  type RoutineIdRequest,
+  toRoutineCycleMessage,
+  type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
-import type { Task } from '@run-my-day/core/task';
 
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
   RoutineServiceInterface,
+  SavedEntries,
   SavedRoutine,
   SavedRoutineEntry,
 } from './routine.domain';
-import { RoutineTaskMissingError } from './routine.error';
+import {
+  RoutineContainsItselfError,
+  RoutineEntryMissingError,
+  RoutineNotFoundError,
+} from './routine.error';
 
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
@@ -34,55 +40,93 @@ export class RoutineService implements RoutineServiceInterface {
   }
 
   async findRoutines(): Promise<Routine[]> {
-    const saved = await this.routineRepository.findRoutines(this.userId);
-    const entries = saved.flatMap(routine => routine.entries);
-    const tasksById = await this.findTasks(entries);
-    return saved.map(routine => toRoutine(routine, tasksById));
+    const saved = await this.findSavedEntries([]);
+    const routines = [...saved.routinesById.values()];
+    return routines.map(routine => toRoutine(routine, saved));
   }
 
-  async getRoutine(request: RoutineIdRequest): Promise<Routine> {
-    const saved = await this.routineRepository.getRoutine(request, this.userId);
-    const tasksById = await this.findTasks(saved.entries);
-    return toRoutine(saved, tasksById);
+  async getRoutine({ id }: RoutineIdRequest): Promise<Routine> {
+    const saved = await this.findSavedEntries([]);
+    const routine = requireRoutine(id, saved);
+    return toRoutine(routine, saved);
   }
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
-    const tasksById = await this.findTasks(request.entries);
-    const hasEveryTask = request.entries.every(entry => tasksById.has(entry.taskId));
+    const saved = await this.findSavedEntries(request.entries);
+    const hasEveryEntry = request.entries.every(entry => hasSavedEntry(entry, saved));
 
-    if (!hasEveryTask) {
-      throw new RoutineTaskMissingError();
+    if (!hasEveryEntry) {
+      throw new RoutineEntryMissingError();
     }
 
-    const before = await this.routineRepository.getRoutine(request, this.userId);
+    const before = requireRoutine(request.id, saved);
     const entries = keepSavedEntryIds(before.entries, request.entries);
+    const draftEntries = entries.map(entry => toEntryContent(entry, saved));
+    const cycle = findRoutineCycle({ ...before, name: request.name, entries: draftEntries });
+
+    if (cycle.length > 0) {
+      const message = toRoutineCycleMessage(cycle);
+      throw new RoutineContainsItselfError(message);
+    }
+
     const update = { ...request, entries };
-    const saved = await this.routineRepository.updateRoutine(update, this.userId);
-    return toRoutine(saved, tasksById);
+    const updated = await this.routineRepository.updateRoutine(update, this.userId);
+    return toRoutine(updated, saved);
   }
 
-  private async findTasks(
-    entries: Pick<SavedRoutineEntry, 'taskId'>[]
-  ): Promise<Map<string, Task>> {
-    const taskIds = entries.map(entry => entry.taskId);
+  private async findSavedEntries(requestedEntries: RoutineEntryRequest[]): Promise<SavedEntries> {
+    const routines = await this.routineRepository.findRoutines(this.userId);
+    const routineEntries = routines.map(routine => [routine.id, routine] as const);
+    const entries = [...routines.flatMap(routine => routine.entries), ...requestedEntries];
+    const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];
     const tasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
     const taskEntries = tasks.map(task => [task.id, task] as const);
-    return new Map(taskEntries);
+    return { tasksById: new Map(taskEntries), routinesById: new Map(routineEntries) };
   }
 }
 
-function toRoutine(routine: SavedRoutine, tasksById: Map<string, Task>): Routine {
-  const entries = routine.entries.map(entry => {
-    const task = tasksById.get(entry.taskId);
+function requireRoutine(id: string, { routinesById }: SavedEntries): SavedRoutine {
+  const routine = routinesById.get(id);
+
+  if (routine === undefined) {
+    throw new RoutineNotFoundError();
+  }
+
+  return routine;
+}
+
+function hasSavedEntry(entry: RoutineEntryRequest, { tasksById, routinesById }: SavedEntries) {
+  return 'taskId' in entry ? tasksById.has(entry.taskId) : routinesById.has(entry.routineId);
+}
+
+function toRoutine(routine: SavedRoutine, saved: SavedEntries): Routine {
+  const entries = routine.entries.map(entry => toEntry(entry, saved));
+  return { ...routine, entries };
+}
+
+function toEntry(entry: SavedRoutineEntry, saved: SavedEntries): Routine['entries'][number] {
+  return { id: entry.id, ...toEntryContent(entry, saved) };
+}
+
+function toEntryContent(entry: RoutineEntryRequest, saved: SavedEntries) {
+  if ('taskId' in entry) {
+    const task = saved.tasksById.get(entry.taskId);
 
     if (task === undefined) {
       throw new Error('A routine entry names a task that the signed-in user does not have');
     }
 
-    return { id: entry.id, task };
-  });
-  return { ...routine, entries };
+    return { task };
+  }
+
+  const routine = saved.routinesById.get(entry.routineId);
+
+  if (routine === undefined) {
+    throw new Error('A routine entry names a routine that the signed-in user does not have');
+  }
+
+  return { routine: toRoutine(routine, saved) };
 }
 
 function keepSavedEntryIds(
@@ -92,12 +136,14 @@ function keepSavedEntryIds(
   const savedIds = savedEntries.map(entry => entry.id);
   const unusedIds = new Set(savedIds);
 
-  return entries.map(({ id, taskId }) => {
+  return entries.map(entry => {
+    const { id, ...content } = entry;
+
     if (id === undefined || !unusedIds.has(id)) {
-      return { taskId };
+      return content;
     }
 
     unusedIds.delete(id);
-    return { id, taskId };
+    return entry;
   });
 }

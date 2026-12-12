@@ -2,7 +2,11 @@ import { ORPCError } from '@orpc/server';
 
 import { resolveApiResult } from '../api/api.domain';
 import type { RoutineControllerInput } from './routine.domain';
-import { RoutineNotFoundError, RoutineTaskMissingError } from './routine.error';
+import {
+  RoutineContainsItselfError,
+  RoutineEntryMissingError,
+  RoutineNotFoundError,
+} from './routine.error';
 
 export class RoutineController {
   readonly routes;
@@ -37,8 +41,12 @@ function toApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof RoutineTaskMissingError) {
+  if (error instanceof RoutineEntryMissingError) {
     return new ORPCError('CONFLICT', { message: error.message });
+  }
+
+  if (error instanceof RoutineContainsItselfError) {
+    return new ORPCError('ROUTINE_CONTAINS_ITSELF', { status: 409, message: error.message });
   }
 
   return error;

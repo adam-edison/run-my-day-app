@@ -9,24 +9,26 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
+import type { Task } from '@run-my-day/core/task';
 
 export interface NewRoutine extends CreateRoutineRequest {
   userId: string;
 }
 
-export interface SavedRoutineEntry {
-  id: string;
-  taskId: string;
-}
+export type SavedRoutineEntry = { id: string; taskId: string } | { id: string; routineId: string };
 
 export interface SavedRoutine extends Omit<Routine, 'entries'> {
   entries: SavedRoutineEntry[];
 }
 
+export interface SavedEntries {
+  tasksById: Map<string, Task>;
+  routinesById: Map<string, SavedRoutine>;
+}
+
 export interface RoutineRepositoryInterface {
   createRoutine(routine: NewRoutine): Promise<SavedRoutine>;
   findRoutines(userId: string): Promise<SavedRoutine[]>;
-  getRoutine(request: RoutineIdRequest, userId: string): Promise<SavedRoutine>;
   updateRoutine(update: UpdateRoutineRequest, userId: string): Promise<SavedRoutine>;
 }
 

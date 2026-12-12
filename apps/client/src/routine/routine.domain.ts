@@ -1,5 +1,5 @@
 import type { Routine } from '@run-my-day/core/routine';
-import type { EntryDraft } from '@run-my-day/core/routine-editor';
+import type { EntryContent, EntryDraft } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -7,6 +7,8 @@ import type { ServerConnectionInterface } from '../server-connection/server-conn
 export interface RoutineApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
+
+export type OpenChoice = 'task' | 'routine' | null;
 
 export type RoutineListView = 'loading' | 'loadFailed' | 'empty' | 'routines';
 
@@ -33,8 +35,9 @@ interface EntryActions {
 export interface EntryListProps extends EntryActions {
   entries: EntryDraft[];
   tasks: Task[];
+  routines: Routine[];
   canEdit: boolean;
-  onAddEntry: (task: Task) => void;
+  onAddEntry: (content: EntryContent) => void;
 }
 
 export interface EntryRowProps extends EntryActions {
@@ -44,8 +47,12 @@ export interface EntryRowProps extends EntryActions {
   canEdit: boolean;
 }
 
-export interface TaskChoiceDialogProps {
-  tasks: Task[];
-  onChoose: (task: Task) => void;
+export interface ChoiceDialogProps<Choice> {
+  title: string;
+  emptyMessage: string;
+  listLabel: string;
+  choices: Choice[];
+  toChoiceTitle: (choice: Choice) => string;
+  onChoose: (choice: Choice) => void;
   onClose: () => void;
 }

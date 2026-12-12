@@ -1,8 +1,4 @@
-import type {
-  RoutineEntryRequest,
-  RoutineIdRequest,
-  UpdateRoutineRequest,
-} from '@run-my-day/core/routine';
+import type { RoutineEntryRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -28,6 +24,7 @@ const entryColumns = {
   routineId: routineEntry.routineId,
   position: routineEntry.position,
   taskId: routineEntry.taskId,
+  innerRoutineId: routineEntry.innerRoutineId,
 };
 
 type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
@@ -67,18 +64,6 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return rows.map(row => this.toRoutine(row, entriesByRoutine.get(row.id) ?? []));
   }
 
-  async getRoutine({ id }: RoutineIdRequest, userId: string): Promise<SavedRoutine> {
-    const matchesRoutine = ownedRoutine(id, userId);
-    const [row] = await this.transaction.select(routineColumns).from(routine).where(matchesRoutine);
-
-    if (row === undefined) {
-      throw new RoutineNotFoundError();
-    }
-
-    const entriesByRoutine = await this.findEntriesByRoutine([row.id], userId);
-    return this.toRoutine(row, entriesByRoutine.get(row.id) ?? []);
-  }
-
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string
@@ -109,7 +94,12 @@ export class RoutineRepository implements RoutineRepositoryInterface {
       return [];
     }
 
-    const rows = entries.map((entry, position) => ({ ...entry, routineId, position, userId }));
+    const rows = entries.map((entry, position) => ({
+      ...toEntryColumns(entry),
+      routineId,
+      position,
+      userId,
+    }));
     const savedRows = await this.transaction
       .insert(routineEntry)
       .values(rows)
@@ -143,13 +133,29 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return entriesByRoutine;
   }
 
-  private toEntry({ id, taskId }: EntryRow): SavedRoutineEntry {
-    return { id, taskId };
+  private toEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEntry {
+    if (taskId !== null) {
+      return { id, taskId };
+    }
+
+    if (innerRoutineId !== null) {
+      return { id, routineId: innerRoutineId };
+    }
+
+    throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
   }
 
   private toRoutine({ id, createdAt, name }: RoutineRow, entries: SavedRoutineEntry[]) {
     return { id, createdAt: createdAt.toISOString(), name, entries };
   }
+}
+
+function toEntryColumns(entry: RoutineEntryRequest) {
+  if ('taskId' in entry) {
+    return { id: entry.id, taskId: entry.taskId };
+  }
+
+  return { id: entry.id, innerRoutineId: entry.routineId };
 }
 
 function ownedRoutine(id: string, userId: string) {

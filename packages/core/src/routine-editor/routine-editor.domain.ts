@@ -6,18 +6,17 @@ import type {
 } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
-export interface EntryDraft {
-  key: string;
-  id?: string;
-  task: Task;
-}
+export type EntryContent = { task: Task } | { routine: Routine };
+
+export type EntryDraft = EntryContent & { key: string; id?: string };
 
 export interface RoutineDraft {
   name: string;
   entries: EntryDraft[];
 }
 
-export type RoutineEditorRejection = RoutineRejection | 'notFound' | 'taskMissing';
+export type RoutineEditorRejection =
+  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself';
 
 interface RoutineEditorRefusal {
   type: 'rejected';
@@ -29,6 +28,7 @@ export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEd
 export type SaveRoutineResult = { type: 'saved' } | RoutineEditorRefusal;
 
 export interface RoutineEditorApiInterface {
+  listRoutines(signal: AbortSignal): Promise<Routine[]>;
   getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult>;
   saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
 }
@@ -38,7 +38,7 @@ interface RoutineTaskApiInterface {
 }
 
 export interface RoutineEditorEffects {
-  fillRoutine(routine: Routine, tasks: Task[]): void;
+  fillRoutine(routine: Routine, tasks: Task[], routines: Routine[]): void;
 }
 
 type RoutineEditorPhase =
@@ -46,6 +46,7 @@ type RoutineEditorPhase =
 
 interface RoutineEditorContents {
   nameError: string | null;
+  entriesError: string | null;
   rejection: RoutineEditorRejection | null;
   isSaveUnconfirmed: boolean;
 }
@@ -55,6 +56,7 @@ export interface RoutineEditorState extends RoutineEditorContents {
   name: string;
   entries: EntryDraft[];
   tasks: Task[];
+  routines: Routine[];
 }
 
 export interface RoutineEditorContext extends RoutineEditorContents {
@@ -69,7 +71,7 @@ export type RoutineEditorEvent =
   | { type: 'leaveRequested'; hasChanges: boolean }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
-  | { type: 'loaded'; routine: Routine; tasks: Task[] }
+  | { type: 'loaded'; routine: Routine; tasks: Task[]; routines: Routine[] }
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved' }

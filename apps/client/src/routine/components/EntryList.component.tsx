@@ -6,31 +6,32 @@ import Sortable from 'react-native-sortables';
 import { Button } from '../../form/components/Button.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { EntryListProps } from '../routine.domain';
+import type { EntryListProps, OpenChoice } from '../routine.domain';
 import { toEntrySummaryText } from '../routine.messages';
+import { ChoiceDialog } from './ChoiceDialog.component';
 import { EntryRow } from './EntryRow.component';
-import { TaskChoiceDialog } from './TaskChoiceDialog.component';
 
 export function EntryList({
   entries,
   tasks,
+  routines,
   canEdit,
   onAddEntry,
   onMoveEntry,
   onRemoveEntry,
 }: EntryListProps) {
-  const [isChoosingTask, setChoosingTask] = useState(false);
+  const [openChoice, setOpenChoice] = useState<OpenChoice>(null);
 
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <ThemedText variant="label">Tasks</ThemedText>
+        <ThemedText variant="label">Entries</ThemedText>
         <ThemedText variant="muted">{toEntrySummaryText(entries)}</ThemedText>
       </View>
       {entries.length === 0 && (
-        <ThemedText variant="muted">No tasks in this routine yet.</ThemedText>
+        <ThemedText variant="muted">No entries in this routine yet.</ThemedText>
       )}
-      <View role="list" aria-label="Tasks in this routine">
+      <View role="list" aria-label="Entries in this routine">
         <Sortable.Grid
           columns={1}
           rowGap={spacing.sm}
@@ -52,15 +53,40 @@ export function EntryList({
           onDragEnd={({ key, toIndex }) => onMoveEntry(key, toIndex)}
         />
       </View>
-      <Button title="Add a task" disabled={!canEdit} onPress={() => setChoosingTask(true)} />
-      {isChoosingTask && (
-        <TaskChoiceDialog
-          tasks={tasks}
+      <View style={styles.actions}>
+        <Button title="Add a task" disabled={!canEdit} onPress={() => setOpenChoice('task')} />
+        <Button
+          title="Include a routine"
+          disabled={!canEdit}
+          onPress={() => setOpenChoice('routine')}
+        />
+      </View>
+      {openChoice === 'task' && (
+        <ChoiceDialog
+          title="Add a task"
+          emptyMessage="You have no tasks yet. Add tasks on the task list first."
+          listLabel="Your tasks"
+          choices={tasks}
+          toChoiceTitle={task => task.title}
           onChoose={task => {
-            onAddEntry(task);
-            setChoosingTask(false);
+            onAddEntry({ task });
+            setOpenChoice(null);
           }}
-          onClose={() => setChoosingTask(false)}
+          onClose={() => setOpenChoice(null)}
+        />
+      )}
+      {openChoice === 'routine' && (
+        <ChoiceDialog
+          title="Include a routine"
+          emptyMessage="You have no other routines yet. Add them on the routines list first."
+          listLabel="Your routines"
+          choices={routines}
+          toChoiceTitle={routine => routine.name}
+          onChoose={routine => {
+            onAddEntry({ routine });
+            setOpenChoice(null);
+          }}
+          onClose={() => setOpenChoice(null)}
         />
       )}
     </View>
@@ -70,4 +96,5 @@ export function EntryList({
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
   header: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

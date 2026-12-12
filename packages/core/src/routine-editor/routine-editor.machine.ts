@@ -1,9 +1,10 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
+import type { Routine, RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 import { confirmingLeaveState } from '../editor-leave/editor-leave.machine';
-import { parseRoutineChanges, toRoutineChanges } from './routine-changes.helpers';
+import { toRoutineCycleMessage } from '../routine/routine-cycle.helpers';
+import { findDraftCycle, parseRoutineChanges, toRoutineChanges } from './routine-changes.helpers';
 import type {
   LoadRoutineResult,
   RoutineEditorApis,
@@ -15,7 +16,12 @@ import type {
   SaveRoutineResult,
 } from './routine-editor.domain';
 
-const clearedContents = { nameError: null, rejection: null, isSaveUnconfirmed: false };
+const clearedContents = {
+  nameError: null,
+  entriesError: null,
+  rejection: null,
+  isSaveUnconfirmed: false,
+};
 
 export function createRoutineEditorMachine(
   apis: RoutineEditorApis,
@@ -82,7 +88,7 @@ export function createRoutineEditorMachine(
 
 function fillLoadedRoutine(effects: RoutineEditorEffects, { event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
-  effects.fillRoutine(event.routine, event.tasks);
+  effects.fillRoutine(event.routine, event.tasks, event.routines);
 }
 
 function hasUnsavedChanges({ event }: RoutineEditorPieceInput): boolean {
@@ -90,18 +96,24 @@ function hasUnsavedChanges({ event }: RoutineEditorPieceInput): boolean {
   return event.hasChanges;
 }
 
-function isSubmittedRequestInvalid({ event }: RoutineEditorPieceInput): boolean {
+function isSubmittedRequestInvalid({ context, event }: RoutineEditorPieceInput): boolean {
   assertEvent(event, 'submitted');
   const changes = parseRoutineChanges(event);
-  return !changes.success;
+  const cycle = findDraftCycle(context.request.id, event);
+  return !changes.success || cycle.length > 0;
 }
 
-function toRequestErrorContents({ event }: RoutineEditorPieceInput) {
+function toRequestErrorContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'submitted');
   const changes = parseRoutineChanges(event);
   const nameIssue = changes.error?.issues.find(issue => issue.path[0] === 'name');
+  const cycle = findDraftCycle(context.request.id, event);
 
-  return { ...clearedContents, nameError: nameIssue?.message ?? null };
+  return {
+    ...clearedContents,
+    nameError: nameIssue?.message ?? null,
+    entriesError: cycle.length === 0 ? null : toRoutineCycleMessage(cycle),
+  };
 }
 
 function toRequestContents({ context, event }: RoutineEditorPieceInput) {
@@ -151,11 +163,12 @@ async function attemptRoutineLoad(
   signal: AbortSignal
 ): Promise<RoutineEditorEvent> {
   try {
-    const [result, tasks] = await Promise.all([
+    const [result, tasks, routines] = await Promise.all([
       routineApi.getRoutine(request, signal),
       taskApi.listTasks(signal),
+      routineApi.listRoutines(signal),
     ]);
-    return toLoadEvent(result, tasks);
+    return toLoadEvent(result, tasks, routines);
   } catch {
     return { type: 'loadFailed' };
   }
@@ -174,9 +187,13 @@ async function attemptRoutineSave(
   }
 }
 
-function toLoadEvent(result: LoadRoutineResult, tasks: Task[]): RoutineEditorEvent {
+function toLoadEvent(
+  result: LoadRoutineResult,
+  tasks: Task[],
+  routines: Routine[]
+): RoutineEditorEvent {
   if (result.type === 'loaded') {
-    return { type: 'loaded', routine: result.routine, tasks };
+    return { type: 'loaded', routine: result.routine, tasks, routines };
   }
 
   return { type: 'loadRefused', rejection: result.rejection };

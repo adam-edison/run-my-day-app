@@ -17,6 +17,7 @@ export interface ThemeColors {
   primaryForeground: string;
   muted: string;
   mutedForeground: string;
+  accent: string;
   accentForeground: string;
   destructive: string;
   border: string;
@@ -51,6 +52,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     primaryForeground: '#2A2116',
     muted: '#F5EEDF',
     mutedForeground: '#6B5C47',
+    accent: '#F7E8CF',
     accentForeground: '#875100',
     destructive: '#A8321F',
     border: '#EADFC9',
@@ -67,6 +69,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     primaryForeground: '#221E0B',
     muted: '#42413D',
     mutedForeground: '#C1BFB9',
+    accent: '#494843',
     accentForeground: '#EBD28E',
     destructive: '#F6B0A0',
     border: 'rgba(255, 248, 238, 0.08)',

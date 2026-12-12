@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRoutineEstimateSeconds } from '../../src/routine/routine-estimate.helpers';
+import {
+  countRoutineTasks,
+  toRoutineEstimateSeconds,
+} from '../../src/routine/routine-estimate.helpers';
 
 describe('routine estimate', () => {
   it('is the sum of the estimates of the tasks of Morning routine', () => {
@@ -26,6 +29,22 @@ describe('routine estimate', () => {
     const entries = [{ task: water }, { task: water }];
 
     expect(toRoutineEstimateSeconds(entries)).toBe(120);
+  });
+
+  it('adds the estimate and the tasks of Cleaning routine inside Morning routine', () => {
+    const cleaning = {
+      entries: [
+        { task: { title: 'Wipe counter', steps: [{ title: 'Wipe', estimateSeconds: 120 }] } },
+        { task: { title: 'Sweep', steps: [{ title: 'Sweep', estimateSeconds: 300 }] } },
+      ],
+    };
+    const entries = [
+      { task: { title: 'Shower', steps: [{ title: 'Shower', estimateSeconds: 600 }] } },
+      { routine: cleaning },
+    ];
+
+    expect(toRoutineEstimateSeconds(entries)).toBe(1020);
+    expect(countRoutineTasks(entries)).toBe(3);
   });
 
   it('is zero for a routine with no entries', () => {

@@ -19,7 +19,10 @@ const rejectionMessages: Record<RoutineEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
   forbidden: 'You do not have permission to edit this routine.',
   notFound: 'This routine could not be found.',
-  taskMissing: 'A task in this routine was deleted. Remove it and save again.',
+  entryMissing: 'A task or routine in this routine was deleted. Remove it and save again.',
+  containsItself:
+    'A routine in this routine was changed elsewhere and now contains this routine. ' +
+    'Remove that routine and save again.',
 };
 
 export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
@@ -37,7 +40,8 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     discardChanges,
   } = useRoutineEditor(id, onDone);
   const saveOnShortcut = useSaveShortcut(saveRoutine);
-  const { phase, name, entries, tasks, nameError, rejection, isSaveUnconfirmed } = state;
+  const { phase, name, entries, tasks, routines, nameError, entriesError } = state;
+  const { rejection, isSaveUnconfirmed } = state;
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your routine…</ThemedText>;
@@ -64,7 +68,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const isSaving = phase === 'saving';
   const isLeaveOpen = phase === 'confirmingLeave';
   const canEdit = !isSaving && !isLeaveOpen;
-  const errorMessage = toErrorMessage(rejection, isSaveUnconfirmed);
+  const errorMessage = entriesError ?? toErrorMessage(rejection, isSaveUnconfirmed);
 
   return (
     <Card role="form" aria-label="Edit routine">
@@ -79,6 +83,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <EntryList
         entries={entries}
         tasks={tasks}
+        routines={routines}
         canEdit={canEdit}
         onAddEntry={addEntry}
         onMoveEntry={moveEntry}

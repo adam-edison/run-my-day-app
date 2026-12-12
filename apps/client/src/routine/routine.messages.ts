@@ -1,10 +1,15 @@
-import { type RoutineEntry, toRoutineEstimateSeconds } from '@run-my-day/core/routine';
+import {
+  countRoutineTasks,
+  type EstimatedEntry,
+  toRoutineEstimateSeconds,
+} from '@run-my-day/core/routine';
 import { formatEstimate } from '@run-my-day/core/task';
 
 import type { AddFormTexts } from '../form/form.domain';
 
-export function toEntrySummaryText(entries: Pick<RoutineEntry, 'task'>[]): string {
-  const taskCount = entries.length === 1 ? '1 task' : `${entries.length} tasks`;
+export function toEntrySummaryText(entries: EstimatedEntry[]): string {
+  const count = countRoutineTasks(entries);
+  const taskCount = count === 1 ? '1 task' : `${count} tasks`;
   const estimateSeconds = toRoutineEstimateSeconds(entries);
   const estimate = formatEstimate(estimateSeconds);
   return `${taskCount} · ${estimate}`;

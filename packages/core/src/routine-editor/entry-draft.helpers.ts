@@ -1,13 +1,16 @@
 import type { RoutineEntry, RoutineEntryRequest } from '../routine/routine.domain';
-import type { Task } from '../task/task.domain';
-import type { EntryDraft } from './routine-editor.domain';
+import type { EntryContent, EntryDraft } from './routine-editor.domain';
 
 export function toEntryDrafts(entries: RoutineEntry[]): EntryDraft[] {
   return entries.map(entry => ({ key: entry.id, ...entry }));
 }
 
-export function addEntryDraft(entries: EntryDraft[], task: Task, key: string): EntryDraft[] {
-  return [...entries, { key, task }];
+export function addEntryDraft(
+  entries: EntryDraft[],
+  content: EntryContent,
+  key: string
+): EntryDraft[] {
+  return [...entries, { key, ...content }];
 }
 
 export function moveEntryDraft(entries: EntryDraft[], key: string, toIndex: number): EntryDraft[] {
@@ -26,8 +29,18 @@ export function removeEntryDraft(entries: EntryDraft[], key: string): EntryDraft
   return entries.filter(entry => entry.key !== key);
 }
 
-export function toEntryRequests(entries: EntryDraft[]): RoutineEntryRequest[] {
-  return entries.map(({ id, task }) =>
-    id === undefined ? { taskId: task.id } : { id, taskId: task.id }
-  );
+export function toEntryRequests(
+  entries: (EntryContent & { id?: string })[]
+): RoutineEntryRequest[] {
+  return entries.map(toEntryRequest);
+}
+
+function toEntryRequest(entry: EntryContent & { id?: string }): RoutineEntryRequest {
+  const idPart = entry.id === undefined ? {} : { id: entry.id };
+
+  if ('task' in entry) {
+    return { ...idPart, taskId: entry.task.id };
+  }
+
+  return { ...idPart, routineId: entry.routine.id };
 }

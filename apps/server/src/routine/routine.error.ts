@@ -5,9 +5,16 @@ export class RoutineNotFoundError extends Error {
   }
 }
 
-export class RoutineTaskMissingError extends Error {
+export class RoutineEntryMissingError extends Error {
   constructor() {
-    super('A task in this routine no longer exists.');
-    this.name = 'RoutineTaskMissingError';
+    super('A task or routine in this routine no longer exists.');
+    this.name = 'RoutineEntryMissingError';
+  }
+}
+
+export class RoutineContainsItselfError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RoutineContainsItselfError';
   }
 }
