@@ -73,9 +73,11 @@ export const IF_MISSED_CHOICES: Choice[] = [
 ];
 
 export const IF_MISSED_DESCRIPTION =
-  'Stay overdue moves the due date to the next date after today. ' +
-  'Owe all moves it to the next date after the old due date, so every missed date is owed. ' +
-  'Move on never makes the task overdue: when your day ends, the due date moves to the next date.';
+  'When you finish late, stay overdue moves the due date to the next repeat date after today. ' +
+  'Owe all moves it to the next repeat date after the old due date, ' +
+  'so every missed date is owed. ' +
+  'Move on never makes the task overdue: when your day ends without a completion, ' +
+  'the due date moves to the next repeat date.';
 
 export const REPEAT_ENDS_CHOICES: Choice[] = [
   { value: 'never', label: 'Never' },
@@ -85,4 +87,4 @@ export const REPEAT_ENDS_CHOICES: Choice[] = [
 
 export const REPEAT_ENDS_DESCRIPTION =
   'After the end, completing the task leaves it Done. ' +
-  'A number of repeats counts the current due date and each due date after it.';
+  'Repeats left counts down by one each time the due date moves.';

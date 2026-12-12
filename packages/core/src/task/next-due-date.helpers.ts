@@ -6,7 +6,6 @@ import type {
   MonthlyOn,
   NextDueDate,
   NextDueDateInput,
-  Repeat,
   RepeatEnds,
   RepeatRule,
   RuleParts,
@@ -43,15 +42,6 @@ export function toNextDueDate({
 
   const date = toRuleDateAfter(repeat.rule, { start, after, firstDayOfWeek });
   return isBeforeEnd(repeat.ends, date) ? { type: 'next', date } : { type: 'ended' };
-}
-
-export function toRepeatAfterMove(repeat: Repeat): Repeat {
-  if (repeat.type === 'dates' || repeat.ends.type !== 'afterRepeats') {
-    return repeat;
-  }
-
-  const ends = { ...repeat.ends, repeats: repeat.ends.repeats - 1 };
-  return { ...repeat, ends };
 }
 
 function toRuleDateAfter(rule: RepeatRule, { start, after, firstDayOfWeek }: RuleSearch): string {

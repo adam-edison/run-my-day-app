@@ -41,7 +41,7 @@ export function RepeatEnds({
       )}
       {repeat.ends === 'afterRepeats' && (
         <FormField
-          label="Number of repeats"
+          label="Repeats left"
           value={repeat.endRepeats}
           errorMessage={repeatEndsError}
           keyboardType="number-pad"

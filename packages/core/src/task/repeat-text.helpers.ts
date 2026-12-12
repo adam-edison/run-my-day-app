@@ -47,7 +47,7 @@ const everyNames: Record<RepeatRule['frequency'], { one: string; many: string }>
 
 export function toRepeatText(repeat: Repeat): string {
   if (repeat.type === 'dates') {
-    return 'On set dates';
+    return `On ${repeat.dates.length} set dates`;
   }
 
   return `${toRuleText(repeat.rule)} · ${basisNames[repeat.basis]}`;

@@ -49,6 +49,7 @@ test.describe('task repeats', () => {
     await expect(task).toContainText('due 22 Jan 2099');
     await expect(task).toContainText('Ready');
   });
+
   test('sets owe all on a monthly task and finds it after a reload', async ({ page }) => {
     const account = { name: 'Ada', email: 'owe-all@example.com', password: 'a-long-test-password' };
 

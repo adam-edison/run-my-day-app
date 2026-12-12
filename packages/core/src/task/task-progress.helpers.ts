@@ -1,5 +1,6 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
-import { toNextDueDate, toRepeatAfterMove } from './next-due-date.helpers';
+import { toNextDueDate } from './next-due-date.helpers';
+import type { Repeat } from './repeat.domain';
 import type {
   CompletionMoment,
   Step,
@@ -93,6 +94,15 @@ export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]
 
 function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
   return status === 'done' || status === 'skipped';
+}
+
+function toRepeatAfterMove(repeat: Repeat): Repeat {
+  if (repeat.type === 'dates' || repeat.ends.type !== 'afterRepeats') {
+    return repeat;
+  }
+
+  const ends = { ...repeat.ends, repeats: repeat.ends.repeats - 1 };
+  return { ...repeat, ends };
 }
 
 function isMovedOnAtDayEnd({ status, repeat }: Task): boolean {

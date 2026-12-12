@@ -34,17 +34,18 @@ describe('repeat dates, if missed, and ends in the task editor', () => {
 
     expect(
       await screen.findByText(
-        'Stay overdue moves the due date to the next date after today. ' +
-          'Owe all moves it to the next date after the old due date, ' +
+        'When you finish late, ' +
+          'stay overdue moves the due date to the next repeat date after today. ' +
+          'Owe all moves it to the next repeat date after the old due date, ' +
           'so every missed date is owed. ' +
-          'Move on never makes the task overdue: ' +
-          'when your day ends, the due date moves to the next date.'
+          'Move on never makes the task overdue: when your day ends without a completion, ' +
+          'the due date moves to the next repeat date.'
       )
     ).toBeOnTheScreen();
     expect(
       screen.getByText(
         'After the end, completing the task leaves it Done. ' +
-          'A number of repeats counts the current due date and each due date after it.'
+          'Repeats left counts down by one each time the due date moves.'
       )
     ).toBeOnTheScreen();
   });
@@ -108,13 +109,13 @@ describe('repeat dates, if missed, and ends in the task editor', () => {
     await user.press(screen.getByRole('radio', { name: 'Owe all' }));
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByLabelText('Repeats On set dates')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Repeats On 3 set dates')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       { type: 'dates', dates: ['2027-03-03', '2027-04-19', '2027-06-02'], ifMissed: 'oweAll' },
     ]);
   });
 
-  it('keeps a typed number of repeats and shows its error next to it', async () => {
+  it('keeps typed repeats left and shows their error next to them', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -140,11 +141,11 @@ describe('repeat dates, if missed, and ends in the task editor', () => {
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(screen.getByRole('button', { name: 'Ends, Never' }));
     await user.press(screen.getByRole('radio', { name: 'After a number of repeats' }));
-    await user.type(screen.getByLabelText('Number of repeats'), '1000');
+    await user.type(screen.getByLabelText('Repeats left'), '1000');
     await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Enter a number from 1 to 999.')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Number of repeats')).toHaveDisplayValue('1000');
+    expect(screen.getByLabelText('Repeats left')).toHaveDisplayValue('1000');
     expect(taskApi.savedRequests).toEqual([]);
   });
 });
