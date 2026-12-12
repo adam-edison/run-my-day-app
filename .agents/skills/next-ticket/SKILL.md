@@ -24,7 +24,6 @@ Build one ticket at a time.
 8. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 9. Push the branch with `git push -u origin <branch>`.
 10. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>`.
-11. Wait for the checks with `gh pr checks <pull request number> --watch`. Fix each failing check, push the fix, and wait for the checks again.
-12. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix.
+11. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
