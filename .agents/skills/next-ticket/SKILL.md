@@ -8,11 +8,12 @@ description: Build the next ticket of this repository, from choosing the ticket 
 Build one ticket at a time.
 
 1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
-2. Remove the worktrees of finished pull requests. First switch to `main` and pull the latest commits. Then, for each worktree in `git worktree list` under `.claude/worktrees/`:
-   - Find the pull request of its branch with `gh pr list --state all --head <branch> --json state,headRefOid`. Skip the worktree when the branch has no pull request, or when its pull request is still open.
-   - Check that `git -C <worktree> status --porcelain` lists nothing, and that the worktree's `HEAD` is the pull request's `headRefOid`. When either check fails, tell the developer which worktree holds work that is not on GitHub, and stop.
-   - Remove the worktree with `git worktree unlock <worktree>` and `git worktree remove <worktree>`, then delete its branch with `git branch -d <branch>`.
-   - When git refuses to delete a branch because its pull request closed without merging, show the developer the command `git branch -D <branch>` to run with `!`.
+2. Remove every finished branch. First run `git switch main` and `git pull --prune`.
+   - For each local branch other than `main`, skip it when `gh pr list --state open --head <branch>` lists a pull request.
+   - Otherwise, check that its worktree, if it has one, has no uncommitted changes with `git -C <worktree> status --porcelain`. Also check that `git branch -r --contains <branch>` lists at least one branch. When a check fails, tell the developer which branch holds work that is not on GitHub, and stop.
+   - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
+   - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
+   - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
 3. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
 
    ```bash
