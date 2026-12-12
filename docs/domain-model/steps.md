@@ -478,7 +478,7 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 ## Groups
 
-A task or a session can put consecutive steps into a group. A group contains only steps and other groups, nested to any depth. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
+A task or a session can put consecutive steps into a group. A group contains only steps and other groups. Groups nest at most 3 levels deep. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
 
 ```text
 Tabata task
@@ -494,10 +494,13 @@ estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
 
 ## Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is at least 1, where 1 means no loop, with no maximum. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+
+Every task, group, and routine has a total length of at most 24 hours. The total counts every loop and every routine inside a routine. A save that would make a total longer than 24 hours is refused.
 
 ```text
-Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
+Step "10 push-ups", estimate 2 min, x 3 loops   -> counts as 6 min, saved
+Step "Stretch", estimate 2 min, x 999 loops     -> counts as 33 h 18 min, refused
 ```
 
 Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.

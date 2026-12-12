@@ -1,6 +1,6 @@
 # Routine
 
-A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
+A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Routines inside routines nest at most 3 levels deep. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
 
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
@@ -55,6 +55,17 @@ run order:  round 1: push-ups, push-ups
             round 2: push-ups, push-ups
             round 3: push-ups, push-ups   -> step runs 6 times
 estimate:   step estimate x 2 x 3
+```
+
+A routine has a total length of at most 24 hours. The total counts every loop and every routine inside it. A save that would make a routine's total longer than 24 hours is refused.
+
+```text
+Workout routine
+  Circuit routine            x 3 loops
+    Push-up task
+      Step "10 push-ups", 2 min   x 3 loops   -> 2 min x 3 x 3 = 18 min, saved
+
+Circuit routine changed to x 999 loops        -> 2 min x 3 x 999 = 99 h 54 min, refused
 ```
 
 A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:
