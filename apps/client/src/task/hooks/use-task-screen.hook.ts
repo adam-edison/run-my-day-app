@@ -4,10 +4,10 @@ import {
   toTaskListItems,
 } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useTaskScreen() {
   const [title, setTitle] = useState('');
@@ -17,15 +17,8 @@ export function useTaskScreen() {
     createTaskScreenMachine(taskApi, dayAndTimeApi, { clearTitle: () => setTitle('') })
   );
   const [snapshot, send, actor] = useMachine(machine);
-  const hasFocused = useRef(false);
-
-  const refreshOnReturn = useCallback(() => {
-    if (hasFocused.current) {
-      send({ type: 'refreshed' });
-    }
-    hasFocused.current = true;
-  }, [send]);
-  useFocusEffect(refreshOnReturn);
+  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
+  useRefreshOnReturn(refresh);
 
   const { tasks, dayAndTimeHistory, titleError, saveRejection } = snapshot.context;
   const state: TaskScreenState = {

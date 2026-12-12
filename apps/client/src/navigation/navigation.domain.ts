@@ -1,4 +1,6 @@
 import Calendar from 'lucide-react-native/icons/calendar';
+import ChartLine from 'lucide-react-native/icons/chart-line';
+import History from 'lucide-react-native/icons/history';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { ComponentType, PropsWithChildren } from 'react';
 
@@ -7,7 +9,7 @@ import type { ScreenHeaderActions } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
-  path: '/tasks';
+  path: '/tasks' | '/history';
   icon: ComponentType<IconProps>;
 }
 
@@ -28,11 +30,16 @@ export const navigationAreas: NavigationArea[] = [
     icon: Calendar,
     pages: [{ name: 'Tasks', path: '/tasks', icon: SquareCheck }],
   },
+  {
+    name: 'Progress',
+    icon: ChartLine,
+    pages: [{ name: 'History', path: '/history', icon: History }],
+  },
 ];
 
 export type AppNavigationProps = PropsWithChildren<{ isShown: boolean }>;
 
-export type ScreenLayoutProps = PropsWithChildren<{ title: string }>;
+export type ScreenLayoutProps = PropsWithChildren<{ title: string; isWide?: boolean }>;
 
 export interface ScreenHeaderProps {
   title: string;

@@ -18,6 +18,7 @@
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
+    "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"
   },
   "dependencies": {
