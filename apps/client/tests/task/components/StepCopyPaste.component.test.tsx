@@ -120,9 +120,13 @@ describe('copying and pasting steps in the task editor', () => {
     expect(screen.getByRole('checkbox', { name: 'Select Dishes' })).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Select all' })).not.toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(screen.getByRole('button', { name: 'Paste' })).toBeEnabled();
+
     await user.press(screen.getByRole('button', { name: 'Select none' }));
 
-    expect(screen.getByText('0 selected')).toBeOnTheScreen();
+    expect(screen.getByText('0 selected · 2 steps copied')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Counters' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Select all' })).toBeOnTheScreen();
   });
