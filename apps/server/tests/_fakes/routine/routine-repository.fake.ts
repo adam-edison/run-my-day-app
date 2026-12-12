@@ -28,6 +28,8 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return owned.map(toSavedRoutine);
   }
 
+  async lockRoutines(): Promise<void> {}
+
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string

@@ -52,6 +52,7 @@ export class RoutineService implements RoutineServiceInterface {
   }
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
+    await this.routineRepository.lockRoutines(this.userId);
     const saved = await this.findSavedEntries(request.entries);
     const hasEveryEntry = request.entries.every(entry => hasSavedEntry(entry, saved));
 

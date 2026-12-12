@@ -64,6 +64,16 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return rows.map(row => this.toRoutine(row, entriesByRoutine.get(row.id) ?? []));
   }
 
+  async lockRoutines(userId: string): Promise<void> {
+    const ownedByUser = eq(routine.userId, userId);
+    await this.transaction
+      .select({ id: routine.id })
+      .from(routine)
+      .where(ownedByUser)
+      .orderBy(routine.id)
+      .for('update');
+  }
+
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string

@@ -1,9 +1,11 @@
+import { sql } from 'drizzle-orm';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
+import { openRoutineService } from '../_fixtures/routine/routine-service';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { RoutineRepository } from '../../src/routine/routine.repository';
 import { routineEntry } from '../../src/routine/routine-entry.schema';
@@ -78,5 +80,60 @@ describe('routines inside routines with PostgreSQL', () => {
         },
       })
     ).rejects.toMatchObject({ cause: { code: '23514' } });
+  });
+
+  it('makes a save wait for one in progress, refuses the loop, and keeps routines readable', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const [morning, cleaning] = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const routines = new RoutineRepository({ databaseTransaction: transaction });
+        const first = await routines.createRoutine({ userId, name: 'Morning routine' });
+        const second = await routines.createRoutine({ userId, name: 'Cleaning routine' });
+        return [first, second];
+      },
+    });
+
+    const firstSave = database.runAsUser({
+      userId,
+      run: async transaction => {
+        const saved = await openRoutineService(transaction, userId).updateRoutine({
+          id: morning.id,
+          name: 'Morning routine',
+          entries: [{ routineId: cleaning.id }],
+        });
+        await transaction.execute(sql`select pg_sleep(0.5)`);
+        return saved;
+      },
+    });
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const secondSave = database.runAsUser({
+      userId,
+      run: transaction =>
+        openRoutineService(transaction, userId).updateRoutine({
+          id: cleaning.id,
+          name: 'Cleaning routine',
+          entries: [{ routineId: morning.id }],
+        }),
+    });
+    const results = await Promise.allSettled([firstSave, secondSave]);
+    const routines = await database.runAsUser({
+      userId,
+      run: transaction => openRoutineService(transaction, userId).findRoutines(),
+    });
+
+    expect(results.map(result => result.status)).toEqual(['fulfilled', 'rejected']);
+    expect(results[1]).toMatchObject({
+      reason: {
+        message:
+          'Cleaning routine would contain itself: ' +
+          'Cleaning routine → Morning routine → Cleaning routine.',
+      },
+    });
+    expect(routines.map(routine => [routine.name, routine.entries.length])).toEqual([
+      ['Morning routine', 1],
+      ['Cleaning routine', 0],
+    ]);
   });
 });
