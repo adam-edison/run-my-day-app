@@ -12,6 +12,7 @@ import type {
 } from './authentication/authentication.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
+import type { IdClientInterface } from './id/id.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
 
 export interface AppClients {
@@ -21,6 +22,7 @@ export interface AppClients {
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;
+  ids: IdClientInterface;
   authentication: AuthenticationInterface;
   authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;

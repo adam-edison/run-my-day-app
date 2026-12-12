@@ -10,6 +10,7 @@ import type { DatabaseTransaction } from '../database/database.domain';
 
 export interface ActivityLogRepositoryInterface {
   addEvents(events: NewActivityEvent[], userId: string): Promise<string[]>;
+  addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
   findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
   replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void>;

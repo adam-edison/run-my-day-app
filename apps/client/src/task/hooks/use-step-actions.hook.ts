@@ -12,21 +12,20 @@ import {
   type TaskEditorActor,
   toSelectedStepDrafts,
 } from '@run-my-day/core/task-editor';
-import { useRef, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
 
 export function useStepActions(actor: TaskEditorActor) {
-  const addedStepCount = useRef(0);
-  const { copiedSteps: copiedStepsStore } = useAppClients();
+  const { copiedSteps: copiedStepsStore, ids } = useAppClients();
   const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
 
   return {
     copiedStepCount: copiedSteps.length,
     addStep(): void {
-      addedStepCount.current += 1;
       const steps = readSteps(actor);
-      const added = addStepDraft(steps, `new-${addedStepCount.current}`);
+      const key = ids.createId();
+      const added = addStepDraft(steps, key);
       changeSteps(actor, added, 'tapped');
     },
     renameStep(key: string, value: string): void {
@@ -77,13 +76,11 @@ export function useStepActions(actor: TaskEditorActor) {
       actor.send({ type: 'copied', steps: selected });
     },
     pasteSteps(position: StepPastePosition): void {
-      const firstKeyNumber = addedStepCount.current + 1;
-      addedStepCount.current += copiedSteps.length;
       const steps = readSteps(actor);
       const pasted = pasteStepDrafts(steps, {
         position,
         copiedSteps,
-        toKey: index => `new-${firstKeyNumber + index}`,
+        toKey: () => ids.createId(),
       });
       const draft = { ...actor.getSnapshot().context.draft, steps: pasted };
       actor.send({ type: 'pasted', draft });

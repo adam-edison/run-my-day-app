@@ -54,7 +54,13 @@ describe('merging task edits in the activity log', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const { id, steps } = create.body.json;
     const first = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay the rent', steps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Pay the rent',
+        steps,
+        due: null,
+        editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      },
     });
     clock.currentTime = new Date('2026-12-10T10:05:01.000Z');
     const second = await client.post('/rpc/tasks/update').send({
@@ -98,10 +104,22 @@ describe('merging task edits in the activity log', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const { id, steps } = create.body.json;
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay the rent', steps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Pay the rent',
+        steps,
+        due: null,
+        editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      },
     });
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay December rent', steps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Pay December rent',
+        steps,
+        due: null,
+        editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+      },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
@@ -142,10 +160,22 @@ describe('merging task edits in the activity log', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const { id, steps } = create.body.json;
     const first = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay the rent', steps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Pay the rent',
+        steps,
+        due: null,
+        editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      },
     });
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Pay December rent', steps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Pay December rent',
+        steps,
+        due: null,
+        editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+      },
     });
     const third = await client.post('/rpc/tasks/update').send({
       json: {

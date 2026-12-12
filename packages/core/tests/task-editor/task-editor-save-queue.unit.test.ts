@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { UpdateTaskRequest } from '../../src/task/task';
 import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 
@@ -13,12 +14,13 @@ afterEach(() => {
 
 describe('queued and retried saves in the task editor machine', () => {
   it('saves a change made during a save once that save finishes, with the edit event it started', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
     const pendingSaves: ((result: unknown) => void)[] = [];
     const saveTask = vi
@@ -29,14 +31,7 @@ describe('queued and retried saves in the task editor machine', () => {
         savedTask: { task, editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' },
       });
     const { actor } = await startReadyEditor({ task, saveTask });
-    const steps = [
-      {
-        key: 'pay',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Pay',
-        estimateSeconds: 300,
-      },
-    ];
+    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
 
     actor.send({ type: 'selectStarted' });
 
@@ -62,70 +57,67 @@ describe('queued and retried saves in the task editor machine', () => {
     });
   });
 
-  it('sends the step ID the server gave a new step with each later save', async () => {
+  it('sends the same step IDs and edit event ID when it retries a save that the server stored', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const addedStepId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
-    const savedTask = {
-      ...task,
-      steps: [
-        ...task.steps,
-        { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Step 2', estimateSeconds: 300 },
+    const editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f';
+    const storedSteps: { id?: string; title: string }[][] = [];
+    const saveTask = vi.fn(async (request: UpdateTaskRequest) => {
+      const steps = request.steps.map(({ id, title }) => ({ id, title }));
+      storedSteps.push(steps);
+
+      if (storedSteps.length === 1) {
+        throw new Error('The answer did not arrive');
+      }
+
+      return { type: 'saved' as const, savedTask: { task, editEventId: request.editEventId } };
+    });
+    const { actor } = await startReadyEditor({ task, saveTask, editEventId });
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300 },
+      { key: addedStepId, title: 'Step 2', estimateSeconds: 300 },
+    ];
+
+    actor.send({
+      type: 'stepsChanged',
+      draft: { title: 'Pay rent', steps, due: { date: '', time: '' } },
+      timing: 'tapped',
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(storedSteps).toEqual([
+      [
+        { id: payStepId, title: 'Pay' },
+        { id: addedStepId, title: 'Step 2' },
       ],
-    };
-    const saveTask = vi
-      .fn()
-      .mockResolvedValue({ type: 'saved', savedTask: { task: savedTask, editEventId: null } });
-    const { actor } = await startReadyEditor({ task, saveTask });
-    const first = {
-      key: 'pay',
-      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      title: 'Pay',
-      estimateSeconds: 300,
-    };
-    const added = { key: 'new-1', title: 'Step 2', estimateSeconds: 300 };
-
-    actor.send({
-      type: 'stepsChanged',
-      draft: { title: 'Pay rent', steps: [first, added], due: { date: '', time: '' } },
-      timing: 'tapped',
-    });
-    await vi.advanceTimersByTimeAsync(0);
-    actor.send({
-      type: 'stepsChanged',
-      draft: { title: 'Pay rent', steps: [added, first], due: { date: '', time: '' } },
-      timing: 'tapped',
-    });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(saveTask.mock.calls[1]?.[0].steps).toEqual([
-      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Step 2', estimateSeconds: 300 },
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      [
+        { id: payStepId, title: 'Pay' },
+        { id: addedStepId, title: 'Step 2' },
+      ],
     ]);
+    expect(saveTask.mock.calls[1]?.[0].editEventId).toBe(editEventId);
+    expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('saved');
   });
 
   it('retries an unconfirmed save after 1 second, then after 2 seconds', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });
-    const steps = [
-      {
-        key: 'pay',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Pay',
-        estimateSeconds: 300,
-      },
-    ];
+    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
 
     actor.send({ type: 'selectStarted' });
 

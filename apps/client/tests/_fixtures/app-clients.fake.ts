@@ -13,6 +13,7 @@ import type {
 } from '../../src/authentication/authentication.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
+import type { IdClientInterface } from '../../src/id/id.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../_fakes/authentication/session.fake';
@@ -21,6 +22,7 @@ import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
+import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 
 interface AppClientFakes {
@@ -29,6 +31,7 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
+  ids?: IdClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
@@ -47,9 +50,10 @@ function createDataClientsFake({
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+  ids = new IdClientFake(),
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
-  return { taskApi, copiedSteps, healthApi, dayAndTimeApi, deviceTimeZone, clock };
+  return { taskApi, copiedSteps, healthApi, dayAndTimeApi, deviceTimeZone, clock, ids };
 }
 
 function createAuthenticationClientsFake({

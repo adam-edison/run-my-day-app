@@ -32,4 +32,39 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     expect(second.body.editEventId).toBeNull();
     expect(log.body.map((event: { eventType: string }) => event.eventType)).toEqual(['added']);
   });
+
+  it('keeps one copy of a new step and one edited event when the same save arrives twice', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.70' } });
+    const client = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const create = await client.post('/api/tasks').send({ title: 'Submit form' });
+    const path = '/api/tasks/' + create.body.id;
+    const { steps } = create.body;
+    const addedStep = {
+      id: '1a3c5e7f-9b2d-4f6a-8c0e-2b4d6f8a0c1e',
+      title: 'Attach the receipt',
+      estimateSeconds: 300,
+    };
+    const save = {
+      title: 'Submit form',
+      steps: [...steps, addedStep],
+      due: null,
+      editEventId: '2b4d6f8a-0c1e-4a3c-9e5f-7a9b1c3d5e6f',
+    };
+
+    const first = await client.patch(path).send(save);
+    const second = await client.patch(path).send(save);
+    const task = await client.get(path);
+    const log = await client.get('/api/activity-log');
+
+    expect([first.status, second.status, task.status, log.status]).toEqual([200, 200, 200, 200]);
+    expect(task.body.steps).toEqual([...steps, addedStep]);
+    expect(log.body.map((event: { id: string; eventType: string }) => event.eventType)).toEqual([
+      'added',
+      'edited',
+    ]);
+    expect(log.body[1].id).toBe('2b4d6f8a-0c1e-4a3c-9e5f-7a9b1c3d5e6f');
+  });
 });

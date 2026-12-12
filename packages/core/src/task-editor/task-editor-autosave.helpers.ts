@@ -40,20 +40,10 @@ export function toDraftContents({ event }: TaskEditorPieceInput) {
   return { draft: event.draft, ...errors, rejection: null, unconfirmedChange: null, retryCount: 0 };
 }
 
-export function toSavingContents({ context }: TaskEditorPieceInput) {
-  const savingKeys = context.draft.steps.map(step => step.key);
-  return { savingKeys, hasPendingChange: false };
-}
-
 export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'saved');
-  const { task, editEventId } = event.savedTask;
-  const savedIds = context.savingKeys.flatMap((key, index) => {
-    const step = task.steps[index];
-    return step === undefined ? [] : [[key, step.id] as const];
-  });
-  const stepIds = { ...context.stepIds, ...Object.fromEntries(savedIds) };
-  return { editEventId, stepIds, retryCount: 0, rejection: null };
+  const editEventId = event.savedTask.editEventId ?? context.editEventId;
+  return { editEventId, retryCount: 0, rejection: null };
 }
 
 export function toRetryDelay({ context }: TaskEditorPieceInput): number {
@@ -62,11 +52,7 @@ export function toRetryDelay({ context }: TaskEditorPieceInput): number {
 }
 
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
-  const steps = context.draft.steps.map(step => ({
-    ...step,
-    id: step.id ?? context.stepIds[step.key],
-  }));
-  const changes = toTaskChanges({ ...context.draft, steps });
+  const changes = toTaskChanges(context.draft);
   return { id: context.taskId, ...changes, editEventId: context.editEventId };
 }
 
