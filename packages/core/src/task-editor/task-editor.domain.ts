@@ -66,6 +66,8 @@ export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused'
 
 export type SaveTiming = 'typed' | 'tapped';
 
+type DraftChangeOrigin = 'edit' | 'history';
+
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
 export type UnconfirmedTaskChange = 'delete';
@@ -87,6 +89,8 @@ export interface TaskEditorStatus {
   stepMode: StepMode;
   saveStatus: SaveStatus;
   isLeaveBlocked: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -101,6 +105,9 @@ export interface TaskEditorContext extends TaskEditorContents {
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];
+  undoDrafts: TaskDraft[];
+  redoDrafts: TaskDraft[];
+  typingField: string | null;
 }
 
 export type TaskEditorEvent =
@@ -108,7 +115,9 @@ export type TaskEditorEvent =
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
-  | { type: 'draftChanged'; draft: TaskDraft; timing: SaveTiming }
+  | DraftChangedEvent
+  | { type: 'undoRequested' }
+  | { type: 'redoRequested' }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }
   | { type: 'dragEnded' }
@@ -135,6 +144,14 @@ export type TaskEditorEvent =
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };
+
+interface DraftChangedEvent {
+  type: 'draftChanged';
+  draft: TaskDraft;
+  previous: TaskDraft;
+  timing: SaveTiming;
+  origin: DraftChangeOrigin;
+}
 
 export interface TaskEditorInput extends TaskIdRequest {
   editEventId: string;
@@ -166,18 +183,3 @@ export const noFieldErrors: TaskEditorFieldErrors = {
 export const typedChangeSaveDelayMilliseconds = 1000;
 
 export const longestRetryDelayMilliseconds = 30_000;
-
-export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): TaskEditorContext {
-  return {
-    ...noFieldErrors,
-    taskId: id,
-    draft: { title: '', steps: [], due: { date: '', time: '' } },
-    editEventId,
-    hasPendingChange: false,
-    isLeaving: false,
-    retryCount: 0,
-    rejection: null,
-    unconfirmedChange: null,
-    selectedKeys: [],
-  };
-}

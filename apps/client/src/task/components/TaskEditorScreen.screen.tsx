@@ -85,6 +85,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const isLeaveOpen = phase === 'confirmingLeave';
   const canEdit = !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+  const undoControls = {
+    canUndo: canEdit && state.canUndo,
+    canRedo: canEdit && state.canRedo,
+    onUndo: editor.undo,
+    onRedo: editor.redo,
+  };
 
   return (
     <Card role="form" aria-label="Edit task">
@@ -105,6 +111,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         stepMode={state.stepMode}
         selectedKeys={state.selectedKeys}
         stepActions={stepActions}
+        undoControls={undoControls}
       />
       <DeleteTaskConfirmation
         isOpen={isDeleteOpen}

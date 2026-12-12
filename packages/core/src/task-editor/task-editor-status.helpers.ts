@@ -17,8 +17,13 @@ const saveStatuses = [
 export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStatus {
   const phase = toPhase(snapshot);
   const saveStatus = toSaveStatus(snapshot);
+  const stepMode = toStepMode(snapshot);
   const isLeaveBlocked = phase !== 'done' && saveStatus !== 'saved';
-  return { phase, stepMode: toStepMode(snapshot), saveStatus, isLeaveBlocked };
+  const canChange = phase === 'ready' && stepMode !== 'dragging';
+  const { undoDrafts, redoDrafts } = snapshot.context;
+  const canUndo = canChange && undoDrafts.length > 0;
+  const canRedo = canChange && redoDrafts.length > 0;
+  return { phase, stepMode, saveStatus, isLeaveBlocked, canUndo, canRedo };
 }
 
 function toPhase(snapshot: TaskEditorSnapshot): TaskEditorPhase {

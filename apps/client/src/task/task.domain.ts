@@ -81,7 +81,15 @@ export interface CopiedStepsInterface {
   copy(steps: StepDraft[]): void;
 }
 
+export interface UndoControls {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+}
+
 export interface StepSelectionBarProps {
+  undoControls: UndoControls;
   selectedSteps: StepDraft[];
   copiedStepCount: number;
   canEdit: boolean;
@@ -105,6 +113,7 @@ export interface TaskEditorHeaderActionsProps {
 }
 
 export interface TaskEditorBarProps {
+  undoControls: UndoControls;
   canEdit: boolean;
   onAddStep: () => void;
   onSelect: () => void;
@@ -117,6 +126,7 @@ export interface StepListProps {
   stepMode: StepMode | null;
   selectedKeys: string[];
   stepActions: StepActions;
+  undoControls: UndoControls;
 }
 
 export interface StepRowProps {

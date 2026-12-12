@@ -12,8 +12,10 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
 import { PasteAfterIcon, PasteBeforeIcon } from './PasteRowsIcon.component';
+import { UndoRedoButtons } from './UndoRedoButtons.component';
 
 export function StepSelectionBar({
+  undoControls,
   selectedSteps,
   copiedStepCount,
   canEdit,
@@ -85,6 +87,7 @@ export function StepSelectionBar({
           disabled={!canEdit || selectedSteps.length === 0}
           onPress={onDelete}
         />
+        <UndoRedoButtons {...undoControls} />
         <LabeledIconButton label="Done" shortLabel="Done" icon={X} onPress={onDone} />
       </View>
     </View>

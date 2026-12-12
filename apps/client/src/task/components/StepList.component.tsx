@@ -21,6 +21,7 @@ export function StepList({
   stepMode,
   selectedKeys,
   stepActions,
+  undoControls,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
   const isSelecting = stepMode === 'selecting';
@@ -31,6 +32,7 @@ export function StepList({
   useScreenFooter(
     isSelecting ? (
       <StepSelectionBar
+        undoControls={undoControls}
         selectedSteps={selectedSteps}
         copiedStepCount={stepActions.copiedStepCount}
         canEdit={canEdit}
@@ -43,6 +45,7 @@ export function StepList({
       />
     ) : (
       <TaskEditorBar
+        undoControls={undoControls}
         canEdit={canEditSteps}
         onAddStep={stepActions.addStep}
         onSelect={stepActions.startSelecting}
