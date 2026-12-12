@@ -52,6 +52,7 @@ describe('History days', () => {
       ],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
     expect(days).toEqual([
@@ -125,6 +126,7 @@ describe('History days', () => {
       ],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
     expect(days).toEqual([
@@ -188,6 +190,7 @@ describe('History days', () => {
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
       now: '2026-12-12T15:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
     expect(days[0]?.entries.map(({ title, change }) => ({ title, change }))).toEqual([

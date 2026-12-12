@@ -6,24 +6,32 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useHistoryScreen } from '../hooks/use-history-screen.hook';
 import { HistoryDays } from './HistoryDays.component';
+import { HistoryFilters } from './HistoryFilters.component';
 
 export function HistoryScreen() {
-  const { phase, days, retry } = useHistoryScreen();
+  const history = useHistoryScreen();
+  const { phase, days, hasEvents } = history;
 
   return (
     <Card>
-      <ThemedText role="heading" aria-level={2} variant="sectionTitle">
-        History
-      </ThemedText>
+      <HistoryFilters
+        filter={history.filter}
+        onSearch={history.search}
+        onChooseKind={history.chooseKind}
+        onChooseRange={history.chooseRange}
+      />
       {phase === 'loading' && <ThemedText aria-live="polite">Loading your history…</ThemedText>}
       {phase === 'loadFailed' && (
         <View style={styles.failure}>
           <ThemedText role="alert">Your history could not be loaded.</ThemedText>
-          <Button title="Try again" onPress={retry} />
+          <Button title="Try again" onPress={history.retry} />
         </View>
       )}
-      {phase === 'ready' && days.length === 0 && (
+      {phase === 'ready' && !hasEvents && (
         <ThemedText aria-live="polite">Nothing has happened yet.</ThemedText>
+      )}
+      {phase === 'ready' && hasEvents && days.length === 0 && (
+        <ThemedText aria-live="polite">Nothing matches the search and filters.</ThemedText>
       )}
       {phase === 'ready' && <HistoryDays days={days} />}
     </Card>

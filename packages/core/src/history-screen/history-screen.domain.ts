@@ -18,6 +18,31 @@ export interface HistoryScreenApis {
 
 type HistoryItemKind = 'task';
 
+export type HistoryKindFilter = 'all' | 'routine' | 'step' | 'task' | 'metric';
+
+export type HistoryRange = 'today' | 'last7Days' | 'last30Days' | 'allTime';
+
+export interface HistoryFilter {
+  search: string;
+  kind: HistoryKindFilter;
+  range: HistoryRange;
+}
+
+export const historyKindChoices: { value: HistoryKindFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'routine', label: 'Routines' },
+  { value: 'step', label: 'Steps' },
+  { value: 'task', label: 'Tasks' },
+  { value: 'metric', label: 'Metrics' },
+];
+
+export const historyRangeChoices: { value: HistoryRange; label: string }[] = [
+  { value: 'today', label: 'Today' },
+  { value: 'last7Days', label: 'Last 7 days' },
+  { value: 'last30Days', label: 'Last 30 days' },
+  { value: 'allTime', label: 'All time' },
+];
+
 export interface HistoryEntry {
   id: string;
   time: string;
@@ -38,6 +63,7 @@ export interface HistoryDaysInput {
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;
+  filter: HistoryFilter;
 }
 
 export interface HistoryMoment {
@@ -49,10 +75,14 @@ export interface HistoryScreenContext {
   events: ActivityEvent[];
   tasks: Task[];
   dayAndTimeHistory: DayAndTimeVersion[];
+  filter: HistoryFilter;
 }
 
 export type HistoryScreenEvent =
   | { type: 'refreshed' }
+  | { type: 'searched'; search: string }
+  | { type: 'kindChosen'; kind: HistoryKindFilter }
+  | { type: 'rangeChosen'; range: HistoryRange }
   | {
       type: 'loaded';
       events: ActivityEvent[];
@@ -70,4 +100,5 @@ export const initialHistoryScreenContext: HistoryScreenContext = {
   events: [],
   tasks: [],
   dayAndTimeHistory: [],
+  filter: { search: '', kind: 'all', range: 'last7Days' },
 };

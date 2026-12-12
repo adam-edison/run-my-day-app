@@ -8,7 +8,7 @@ import type { ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, children }: ScreenLayoutProps) {
+export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -26,7 +26,7 @@ export function ScreenLayout({ title, children }: ScreenLayoutProps) {
         scrollEventThrottle={16}
         onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
       >
-        <View style={styles.column}>
+        <View style={[styles.column, isWide && styles.wideColumn]}>
           <ScreenHeader title={title} count={count} actions={headerActions} />
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
         </View>
@@ -36,7 +36,7 @@ export function ScreenLayout({ title, children }: ScreenLayoutProps) {
           style={styles.footer}
           onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}
         >
-          <View style={styles.column}>{footer}</View>
+          <View style={[styles.column, isWide && styles.wideColumn]}>{footer}</View>
         </View>
       )}
     </KeyboardAvoidingView>
@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
   column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
+  wideColumn: { maxWidth: 1000 },
   footer: {
     position: 'absolute',
     left: 0,

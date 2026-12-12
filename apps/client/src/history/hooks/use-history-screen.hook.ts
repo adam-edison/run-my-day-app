@@ -1,4 +1,9 @@
-import { createHistoryScreenMachine, toHistoryDays } from '@run-my-day/core/history-screen';
+import {
+  createHistoryScreenMachine,
+  type HistoryKindFilter,
+  type HistoryRange,
+  toHistoryDays,
+} from '@run-my-day/core/history-screen';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -14,18 +19,30 @@ export function useHistoryScreen() {
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
-  const { events, tasks, dayAndTimeHistory } = snapshot.context;
+  const { events, tasks, dayAndTimeHistory, filter } = snapshot.context;
   const days = toHistoryDays({
     events,
     tasks,
     dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),
+    filter,
   });
 
   return {
     phase: snapshot.value,
     days,
+    filter,
+    hasEvents: events.length > 0,
     retry: refresh,
+    search(search: string): void {
+      send({ type: 'searched', search });
+    },
+    chooseKind(kind: HistoryKindFilter): void {
+      send({ type: 'kindChosen', kind });
+    },
+    chooseRange(range: HistoryRange): void {
+      send({ type: 'rangeChosen', range });
+    },
   };
 }

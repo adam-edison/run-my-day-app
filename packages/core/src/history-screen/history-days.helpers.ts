@@ -13,12 +13,15 @@ import type {
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
+
 export function toHistoryDays({
   events,
   tasks,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
+  filter,
 }: HistoryDaysInput): HistoryDay[] {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
@@ -33,6 +36,10 @@ export function toHistoryDays({
     const date = toUserDate(history, event.occurredAt);
     const lastDay = days.at(-1);
 
+    if (!isShown(entry, date, { filter, today })) {
+      continue;
+    }
+
     if (lastDay?.date === date) {
       lastDay.entries.push(entry);
     } else {
@@ -41,6 +48,32 @@ export function toHistoryDays({
   }
 
   return days;
+}
+
+function isShown(
+  entry: HistoryEntry,
+  date: string,
+  { filter, today }: { filter: HistoryDaysInput['filter']; today: string }
+): boolean {
+  const search = filter.search.trim().toLowerCase();
+  const matchesSearch = search === '' || entry.title.toLowerCase().includes(search);
+  const matchesKind = filter.kind === 'all' || filter.kind === entry.kind;
+  return matchesSearch && matchesKind && isInRange(date, filter.range, today);
+}
+
+function isInRange(
+  date: string,
+  range: HistoryDaysInput['filter']['range'],
+  today: string
+): boolean {
+  if (range === 'allTime') {
+    return true;
+  }
+
+  const days = rangeDays[range];
+  const firstDay = Temporal.PlainDate.from(today).subtract({ days: days - 1 });
+  const day = Temporal.PlainDate.from(date);
+  return Temporal.PlainDate.compare(day, firstDay) >= 0;
 }
 
 function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {

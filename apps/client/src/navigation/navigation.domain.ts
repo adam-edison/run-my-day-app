@@ -39,7 +39,7 @@ export const navigationAreas: NavigationArea[] = [
 
 export type AppNavigationProps = PropsWithChildren<{ isShown: boolean }>;
 
-export type ScreenLayoutProps = PropsWithChildren<{ title: string }>;
+export type ScreenLayoutProps = PropsWithChildren<{ title: string; isWide?: boolean }>;
 
 export interface ScreenHeaderProps {
   title: string;

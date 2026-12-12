@@ -17,10 +17,27 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
         const { events, tasks, dayAndTimeHistory } = event;
         return { events, tasks, dayAndTimeHistory };
       }),
+      recordSearch: assign(({ context, event }) => {
+        assertEvent(event, 'searched');
+        return { filter: { ...context.filter, search: event.search } };
+      }),
+      recordKind: assign(({ context, event }) => {
+        assertEvent(event, 'kindChosen');
+        return { filter: { ...context.filter, kind: event.kind } };
+      }),
+      recordRange: assign(({ context, event }) => {
+        assertEvent(event, 'rangeChosen');
+        return { filter: { ...context.filter, range: event.range } };
+      }),
     },
   }).createMachine({
     context: initialHistoryScreenContext,
     initial: 'loading',
+    on: {
+      searched: { actions: 'recordSearch' },
+      kindChosen: { actions: 'recordKind' },
+      rangeChosen: { actions: 'recordRange' },
+    },
     states: {
       loading: {
         invoke: { src: 'loadHistory' },

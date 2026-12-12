@@ -25,7 +25,7 @@ test.describe('History', () => {
       .getByRole('tab', { name: 'Progress' })
       .click();
 
-    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+    await expect(page.getByLabel('Search history')).toBeVisible();
     const rename = page.getByRole('listitem').filter({ hasText: 'Renamed from Pay rent' });
     const add = page.getByRole('listitem').filter({ hasText: 'Added' });
 

@@ -3,7 +3,7 @@ import { ScreenLayout } from '../../navigation/components/ScreenLayout.component
 
 export default function History() {
   return (
-    <ScreenLayout title="History">
+    <ScreenLayout title="History" isWide>
       <HistoryScreen />
     </ScreenLayout>
   );
