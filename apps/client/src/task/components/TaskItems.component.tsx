@@ -1,6 +1,6 @@
 import { toTaskEstimateText } from '@run-my-day/core/task';
 import { Link } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -14,24 +14,22 @@ export function TaskItems({ tasks }: TaskItemsProps) {
   return (
     <View role="list" aria-label="Tasks" style={styles.list}>
       {tasks.map(task => (
-        <View key={task.id} role="listitem" style={styles.row}>
-          <View style={styles.details}>
-            <Link
-              href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
-              role="link"
-              style={styles.title}
-            >
-              {task.title}
-            </Link>
-            {task.dueText !== null && (
-              <View style={styles.due}>
-                <DueLabel task={task} />
+        <View key={task.id} role="listitem">
+          <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
+            <Pressable aria-label={task.title} style={styles.row}>
+              <View style={styles.details}>
+                <ThemedText style={styles.title}>{task.title}</ThemedText>
+                {task.dueText !== null && (
+                  <View style={styles.due}>
+                    <DueLabel task={task} />
+                  </View>
+                )}
               </View>
-            )}
-          </View>
-          <ThemedText variant="muted" style={styles.estimate}>
-            {toTaskEstimateText(task.steps)}
-          </ThemedText>
+              <ThemedText variant="muted" style={styles.estimate}>
+                {toTaskEstimateText(task.steps)}
+              </ThemedText>
+            </Pressable>
+          </Link>
         </View>
       ))}
     </View>
