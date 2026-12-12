@@ -15,7 +15,7 @@ export function StatusChoice({ status, canEdit, onChangeStatus }: StatusChoicePr
       <View role="radiogroup" aria-label="Status" style={styles.options}>
         {taskStatusSchema.options.map(option => {
           const isChosen = option === status;
-          const isDisabled = !canEdit || option === 'done';
+          const isDisabled = !canEdit || status === 'done' || option === 'done';
 
           return (
             <Pressable
