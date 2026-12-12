@@ -17,3 +17,29 @@ export type DialogProps = PropsWithChildren<{
   isDismissible?: boolean;
   onClose: () => void;
 }>;
+
+export interface MenuItemProps {
+  label: string;
+  isBusy?: boolean;
+  onPress: () => void;
+}
+
+export interface MenuTriggerBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface MenuAnchor {
+  top: number;
+  right: number;
+}
+
+export type MenuProps = PropsWithChildren<{
+  label: string;
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  footer: ReactNode;
+  onClose: () => void;
+}>;

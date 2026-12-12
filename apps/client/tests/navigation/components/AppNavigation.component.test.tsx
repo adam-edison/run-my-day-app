@@ -56,7 +56,7 @@ describe('app navigation', () => {
       expect(screen.queryByLabelText('Areas')).toBeNull();
 
       await user.press(screen.getByRole('button', { name: 'Account' }));
-      await user.press(screen.getByRole('button', { name: 'Settings' }));
+      await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
 
       expect(await screen.findByRole('heading', { name: 'Settings' })).toBeOnTheScreen();
       expect(screen.queryByLabelText('Areas')).toBeNull();
@@ -163,7 +163,7 @@ describe('app navigation', () => {
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Account' }));
-    await user.press(screen.getByRole('button', { name: 'Settings' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
 
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Plan pages')).toBeNull();
@@ -171,18 +171,6 @@ describe('app navigation', () => {
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
     expect(await screen.findByLabelText('Plan pages')).toBeOnTheScreen();
-  });
-
-  it('closes the account menu with its X button', async () => {
-    await openTasks(createAppClientsFake());
-    const user = userEvent.setup();
-
-    await user.press(await screen.findByRole('button', { name: 'Account' }));
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Close' }));
-
-    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   });
 
   it("shows the first letter of the user's name on the account button", async () => {
