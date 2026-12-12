@@ -50,6 +50,18 @@ Open http://localhost:3100 to create an account or sign in. The same server repo
 
 To run two worktrees at the same time, create a file called `.env.local` in the second worktree with the line `WORKTREE=2`. The second worktree then uses port 3200 and its own database.
 
+### Open the web app on a phone
+
+A phone opens the server through [Tailscale Serve](https://tailscale.com/kb/1312/serve), which gives the computer an HTTPS address that only your tailnet can open. Install Tailscale on the computer and the phone, and sign in to the same account on both. Make the `tailscale` command work in Terminal, as the [Tailscale CLI guide](https://tailscale.com/kb/1080/cli) shows. Turn on MagicDNS and HTTPS Certificates in the DNS page of the Tailscale admin console.
+
+The dev settings require `TAILSCALE_HOST`, the Tailscale host of the computer, such as `my-machine.my-tailnet.ts.net`. Put it in Doppler. On a second computer, put that computer's host in the `.env.local` file of each worktree. Start the server, then share it in a second terminal:
+
+```sh
+npm run share:start
+```
+
+Open the printed address on the phone, such as `https://my-machine.my-tailnet.ts.net:4143` in worktree 1. Each worktree shares on its own port, such as 4243 in worktree 2. `npm run share:stop` removes only the share of the worktree.
+
 ## Check the code
 
 Run the static checks and the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.

@@ -32,6 +32,19 @@ export type CoercedEnvSchema = {
   PORT?: number;
   
   /**
+   * **TAILSCALE_HOST**  
+   * Tailscale host of this computer, such as my-machine.my-tailnet.ts.net. A phone opens the app at this host.  
+   * The Machines page of the Tailscale admin console shows the host.  
+   */
+  TAILSCALE_HOST?: string;
+  
+  /**
+   * **TAILSCALE_HTTPS_PORT**  
+   * HTTPS port of the Tailscale share of the server, such as 4243 for the server of worktree 2.  
+   */
+  TAILSCALE_HTTPS_PORT?: number;
+  
+  /**
    * **COMPOSE_PROJECT_NAME**  
    * Docker Compose project of the development database, such as run-my-day-dev-2 for worktree 2.  
    */
@@ -153,11 +166,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_dd592060 = CoercedEnvSchema;
+type _CoercedEnvSchema_01a5a4bb = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_dd592060> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_dd592060, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_01a5a4bb> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_01a5a4bb, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -167,4 +180,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_dd592060 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_01a5a4bb = EnvSchemaAsStrings;
