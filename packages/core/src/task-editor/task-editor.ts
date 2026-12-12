@@ -10,7 +10,6 @@ export type {
   TaskEditorApiInterface,
   TaskEditorEffects,
   TaskEditorRefusal,
-  TaskEditorInput,
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,

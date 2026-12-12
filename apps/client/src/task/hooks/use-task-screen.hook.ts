@@ -16,7 +16,10 @@ export function useTaskScreen() {
 
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
   const [machine] = useState(() =>
-    createTaskScreenMachine(taskApi, dayAndTimeApi, { clearTitle: () => setTitle('') })
+    createTaskScreenMachine(
+      { taskApi, dayAndTimeApi, deviceTimeZone: deviceTimeZone.readTimeZone() },
+      { clearTitle: () => setTitle('') }
+    )
   );
   const [snapshot, send, actor] = useMachine(machine);
   const hasFocused = useRef(false);

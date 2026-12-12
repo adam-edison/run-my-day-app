@@ -19,7 +19,6 @@ describe('status events in the activity log API', () => {
         steps: stepRequests,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
@@ -27,7 +26,6 @@ describe('status events in the activity log API', () => {
         id,
         stepId: steps[0].id,
         timeSpentSeconds: 2100,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });

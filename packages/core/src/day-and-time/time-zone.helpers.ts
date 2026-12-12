@@ -1,5 +1,4 @@
 import { rawTimeZones } from '@vvo/tzdb';
-import { Temporal } from 'temporal-polyfill';
 
 import type { TimeZoneChoice } from './day-and-time.domain';
 
@@ -40,15 +39,6 @@ export function toPrimaryTimeZoneOr<Fallback>(
   fallback: Fallback
 ): string | Fallback {
   return primaryTimeZoneByName.get(timeZone) ?? fallback;
-}
-
-export function isSupportedTimeZone(timeZone: string): boolean {
-  try {
-    Temporal.ZonedDateTime.from({ year: 2000, month: 1, day: 1, timeZone });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export function listTimeZoneChoices(): TimeZoneChoice[] {

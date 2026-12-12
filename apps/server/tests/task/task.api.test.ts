@@ -56,7 +56,6 @@ describe('task API', () => {
         steps: toStepRequests(create.body.json.steps),
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
@@ -117,7 +116,6 @@ describe('task API', () => {
         steps: [{ title: 'Floor', estimateSeconds: 300 }, ...steps],
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -152,7 +150,6 @@ describe('task API', () => {
         steps: [],
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });

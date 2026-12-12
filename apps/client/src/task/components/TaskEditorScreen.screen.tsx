@@ -17,6 +17,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
+  settingsMissing: 'Choose your time zone in Settings, then complete this task again.',
 };
 
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {

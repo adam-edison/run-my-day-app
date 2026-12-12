@@ -1,4 +1,5 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
 import type { CreateTaskRequest, DueStatus, Task, TaskRejection } from '../task/task.domain';
 
 export type CreateTaskResult =
@@ -79,3 +80,9 @@ export const initialTaskScreenContents: TaskScreenContext = {
   saveRejection: null,
   refreshPending: false,
 };
+
+export interface TaskScreenInput {
+  taskApi: TaskApiInterface;
+  dayAndTimeApi: DayAndTimeApiInterface;
+  deviceTimeZone: string;
+}

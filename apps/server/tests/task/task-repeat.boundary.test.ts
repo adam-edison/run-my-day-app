@@ -20,6 +20,9 @@ describe('task repeats with PostgreSQL', () => {
     const client = request
       .agent(app)
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
+    const settings = await client
+      .put('/api/settings/day-and-time')
+      .send({ dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' });
     const create = await client.post('/api/tasks').send({ title: 'Take out recycling' });
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
@@ -33,14 +36,13 @@ describe('task repeats with PostgreSQL', () => {
       steps,
       due: { date: '2026-06-02', time: null },
       repeat,
-      deviceTimeZone: 'America/New_York',
     });
     const done = await client
       .post(`${path}/steps/${create.body.steps[0].id}/done`)
-      .send({ timeSpentSeconds: null, deviceTimeZone: 'America/New_York' });
+      .send({ timeSpentSeconds: null });
     const read = await client.get(path);
 
-    expect([save.status, done.status, read.status]).toEqual([200, 200, 200]);
+    expect([settings.status, save.status, done.status, read.status]).toEqual([200, 200, 200, 200]);
     expect(read.body).toMatchObject({
       status: 'ready',
       due: { date: '2026-06-09', time: null },

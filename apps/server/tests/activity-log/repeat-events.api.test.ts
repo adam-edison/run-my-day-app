@@ -8,6 +8,9 @@ describe('recurring task events in the activity log API', () => {
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
+    await client.post('/rpc/dayAndTime/save').send({
+      json: { dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+    });
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
     const { id, steps } = create.body.json;
     await client.post('/rpc/tasks/update').send({
@@ -17,11 +20,10 @@ describe('recurring task events in the activity log API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
-      json: { id, stepId: steps[0].id, timeSpentSeconds: 240, deviceTimeZone: 'America/New_York' },
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 240 },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 

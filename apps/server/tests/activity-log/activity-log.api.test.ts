@@ -21,7 +21,6 @@ describe('activity log API', () => {
         steps,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
@@ -85,7 +84,6 @@ describe('activity log API', () => {
         steps,
         due: { date: '2026-12-18', time: null },
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const secondMove = await client.post('/rpc/tasks/update').send({
@@ -95,7 +93,6 @@ describe('activity log API', () => {
         steps,
         due: { date: '2026-12-19', time: '17:00' },
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -141,7 +138,6 @@ describe('activity log API', () => {
         steps,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -164,7 +160,6 @@ describe('activity log API', () => {
         steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });

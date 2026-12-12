@@ -12,7 +12,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Paint walls',
         status: 'backlog',
         steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
@@ -37,7 +36,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Paint walls',
         status: 'done',
         steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
@@ -58,7 +56,6 @@ describe('task status API', () => {
         id,
         stepId: steps[0].id,
         timeSpentSeconds: 2100,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -90,7 +87,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         steps: [
           { id: steps[0].id, title: 'Dishes', estimateSeconds: 600 },
@@ -103,7 +99,6 @@ describe('task status API', () => {
         id,
         stepId: steps[0].id,
         timeSpentSeconds: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
 
@@ -131,7 +126,6 @@ describe('task status API', () => {
         id: create.body.json.id,
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         timeSpentSeconds: 2100,
-        deviceTimeZone: 'America/New_York',
       },
     });
 
@@ -147,7 +141,6 @@ describe('task status API', () => {
         id,
         stepId: steps[0].id,
         timeSpentSeconds: 2100,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const update = await client.post('/rpc/tasks/update').send({
@@ -155,7 +148,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Buy 10 stamps',
         status: 'done',
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
@@ -177,7 +169,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         status: 'ready',
         steps: [
@@ -191,7 +182,6 @@ describe('task status API', () => {
         id,
         stepId: steps[0].id,
         timeSpentSeconds: 540,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const oneStep = await client.post('/rpc/tasks/update').send({
@@ -199,7 +189,6 @@ describe('task status API', () => {
         id,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
         title: 'Clean kitchen',
         status: 'ready',
         steps: [{ id: steps[0].id, title: 'Dishes', estimateSeconds: 600 }],

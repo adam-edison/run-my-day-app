@@ -55,7 +55,6 @@ describe('task editor screen', () => {
         ],
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     ]);
     expect(taskApi.listSignals).toHaveLength(2);

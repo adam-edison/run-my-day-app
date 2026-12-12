@@ -1,6 +1,8 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
+test.use({ timezoneId: 'America/New_York' });
+
 test.describe('task repeats', () => {
   test('creates a weekly task, completes it, and finds its next due date a week later', async ({
     page,

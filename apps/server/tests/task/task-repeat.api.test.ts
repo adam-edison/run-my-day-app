@@ -8,6 +8,9 @@ describe('task repeat API', () => {
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
+    await client.post('/rpc/dayAndTime/save').send({
+      json: { dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+    });
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
     const { id, steps } = create.body.json;
     const update = await client.post('/rpc/tasks/update').send({
@@ -20,19 +23,17 @@ describe('task repeat API', () => {
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
     const [fillStep, waterStep] = update.body.json.steps;
     const first = await client.post('/rpc/tasks/markStepDone').send({
-      json: { id, stepId: fillStep.id, timeSpentSeconds: 180, deviceTimeZone: 'America/New_York' },
+      json: { id, stepId: fillStep.id, timeSpentSeconds: 180 },
     });
     const second = await client.post('/rpc/tasks/markStepDone').send({
       json: {
         id,
         stepId: waterStep.id,
         timeSpentSeconds: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -67,6 +68,9 @@ describe('task repeat API', () => {
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
+    await client.post('/rpc/dayAndTime/save').send({
+      json: { dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+    });
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
     const { id, steps } = create.body.json;
     await client.post('/rpc/tasks/update').send({
@@ -76,11 +80,10 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
-      json: { id, stepId: steps[0].id, timeSpentSeconds: 300, deviceTimeZone: 'America/New_York' },
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 300 },
     });
 
     expect(marked.status).toBe(200);
@@ -91,7 +94,7 @@ describe('task repeat API', () => {
     });
   });
 
-  it('uses the saved time zone in place of the device time zone to find the completion date', async () => {
+  it('uses the saved time zone to find the completion date, a day later in Kiritimati', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
@@ -108,11 +111,10 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
-      json: { id, stepId: steps[0].id, timeSpentSeconds: 300, deviceTimeZone: 'America/New_York' },
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 300 },
     });
 
     expect([settings.status, marked.status]).toEqual([200, 200]);
@@ -130,7 +132,6 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: null,
         repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -147,7 +148,7 @@ describe('task repeat API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
     await client.post('/rpc/tasks/markStepDone').send({
-      json: { id, stepId: steps[0].id, timeSpentSeconds: 600, deviceTimeZone: 'America/New_York' },
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 600 },
     });
     const update = await client.post('/rpc/tasks/update').send({
       json: {
@@ -156,7 +157,6 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
         due: { date: '2026-06-20', time: null },
         repeat: { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' },
-        deviceTimeZone: 'America/New_York',
       },
     });
 
@@ -166,5 +166,31 @@ describe('task repeat API', () => {
       due: { date: '2026-06-20', time: null },
       steps: [{ status: 'done', timeSpentSeconds: 600 }],
     });
+  });
+
+  it('refuses to complete a recurring task before any day and time settings are saved', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        due: { date: '2026-06-01', time: null },
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+      },
+    });
+    const marked = await client
+      .post('/rpc/tasks/markStepDone')
+      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 300 } });
+
+    expect(marked.status).toBe(412);
+    expect(marked.body.json.message).toBe(
+      'Save your day and time settings in Settings, then complete the task again.'
+    );
   });
 });

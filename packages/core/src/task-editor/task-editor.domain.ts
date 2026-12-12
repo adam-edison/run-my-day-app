@@ -40,7 +40,7 @@ export interface StepPasteInput {
 
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
-export type TaskEditorRejection = TaskRejection | 'notFound';
+export type TaskEditorRejection = TaskRejection | 'notFound' | 'settingsMissing';
 
 export interface TaskEditorRefusal {
   type: 'rejected';
@@ -145,12 +145,8 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
   signal: AbortSignal
 ) => Promise<TaskEditorEvent>;
 
-export interface TaskEditorInput extends TaskIdRequest {
-  deviceTimeZone: string;
-}
-
 export const initialTaskEditorContents: TaskEditorContext = {
-  request: { id: '', title: '', steps: [], due: null, repeat: null, deviceTimeZone: '' },
+  request: { id: '', title: '', steps: [], due: null, repeat: null },
   titleError: null,
   stepsError: null,
   dueDateError: null,

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
+import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   type CreateTaskRequest,
   keepStepProgress,
@@ -103,7 +103,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
     task.status = toStatusAfterSteps(task.steps, task.status);
-    const history = toDayAndTimeHistory([], request.deviceTimeZone);
+    const history: DayAndTimeHistory = [
+      {
+        effectiveFrom: '2026-01-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    ];
     const restarted = restartRecurringTask(task, { history, now: this.now });
     Object.assign(task, restarted);
     return { type: 'markedDone', task: { ...task } };

@@ -1,7 +1,12 @@
 import { ORPCError } from '@orpc/server';
 
 import type { TaskControllerInput } from './task.domain';
-import { DoneByHandError, StepNotFoundError, TaskNotFoundError } from './task.error';
+import {
+  DayAndTimeSettingsMissingError,
+  DoneByHandError,
+  StepNotFoundError,
+  TaskNotFoundError,
+} from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -52,6 +57,10 @@ export class TaskController {
 
     if (error instanceof DoneByHandError) {
       return new ORPCError('BAD_REQUEST', { message: error.message });
+    }
+
+    if (error instanceof DayAndTimeSettingsMissingError) {
+      return new ORPCError('PRECONDITION_FAILED', { message: error.message });
     }
 
     return error;

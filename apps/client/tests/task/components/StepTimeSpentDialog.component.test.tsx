@@ -47,7 +47,6 @@ describe('time spent question', () => {
         id: 'a',
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         timeSpentSeconds: 1200,
-        deviceTimeZone: 'America/New_York',
       },
     ]);
   });
@@ -93,7 +92,6 @@ describe('time spent question', () => {
         id: 'a',
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         timeSpentSeconds: 2100,
-        deviceTimeZone: 'America/New_York',
       },
     ]);
   });
@@ -146,7 +144,6 @@ describe('time spent question', () => {
         id: 'a',
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         timeSpentSeconds: null,
-        deviceTimeZone: 'America/New_York',
       },
     ]);
   });

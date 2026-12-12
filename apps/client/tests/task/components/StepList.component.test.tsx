@@ -56,7 +56,6 @@ describe('step list in the task editor', () => {
         ],
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     ]);
   });

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { isSupportedTimeZone } from '../day-and-time/time-zone.helpers';
 import { hasDueForRepeat } from './task-due.helpers';
 import { optionalRepeatSchema, repeatDraftSchema } from './repeat.domain';
 
@@ -87,18 +86,13 @@ export const taskDraftSchema = z
   .strictObject({ ...taskChangesShape, due: dueDraftSchema, repeat: repeatDraftSchema })
   .refine(hasDueForRepeat, repeatNeedsDue);
 
-const deviceTimeZoneSchema = z
-  .string()
-  .refine(isSupportedTimeZone, 'Send a time zone that the time zone database knows.');
-
 export const updateTaskRequestSchema = taskIdRequestSchema
-  .extend({ ...taskChangesShape, deviceTimeZone: deviceTimeZoneSchema })
+  .extend(taskChangesShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
-  deviceTimeZone: deviceTimeZoneSchema,
 });
 
 export const stepSchema = z.strictObject({

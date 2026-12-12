@@ -23,13 +23,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const { steps } = draft;
   const addedStepCount = useRef(0);
 
-  const { taskApi, deviceTimeZone } = useAppClients();
-  const [machine] = useState(() =>
-    createTaskEditorMachine(taskApi, effects, {
-      id,
-      deviceTimeZone: deviceTimeZone.readTimeZone(),
-    })
-  );
+  const { taskApi } = useAppClients();
+  const [machine] = useState(() => createTaskEditorMachine(taskApi, effects, { id }));
   const [snapshot, send, actor] = useMachine(machine);
   const phase = snapshot.value;
   const {

@@ -93,7 +93,6 @@ describe('tasks with PostgreSQL', () => {
       steps: toStepRequests(create.body.steps),
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
     const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
@@ -123,7 +122,6 @@ describe('tasks with PostgreSQL', () => {
       steps: toStepRequests(create.body.steps),
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
     const get = await client.get(path);
     const deleted = await client.delete(path);

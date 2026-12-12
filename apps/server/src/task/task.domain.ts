@@ -63,8 +63,3 @@ export interface TaskServiceInput {
 export interface TaskControllerInput {
   userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
 }
-
-export interface RestartMoment {
-  deviceTimeZone: string;
-  occurredAt: string;
-}

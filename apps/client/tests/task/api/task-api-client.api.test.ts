@@ -60,7 +60,6 @@ describe('task editor RPC adapter', () => {
       id,
       stepId: doneStep.id,
       timeSpentSeconds: 2100,
-      deviceTimeZone: 'America/New_York',
     };
     const update = {
       id,
@@ -68,7 +67,6 @@ describe('task editor RPC adapter', () => {
       steps,
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     };
     await expect(taskApi.saveTask(update, signal)).resolves.toEqual({ type: 'saved' });
     await expect(taskApi.markStepDone(stepDone, signal)).resolves.toEqual({

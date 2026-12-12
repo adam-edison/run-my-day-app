@@ -13,7 +13,6 @@ import {
   initialTaskEditorContents,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
-  type TaskEditorInput,
   type TaskEditorMachineTypes,
   type TaskEditorPieceInput,
   type UnconfirmedEventType,
@@ -37,7 +36,7 @@ const unconfirmedChangeByEvent: Record<UnconfirmedEventType, UnconfirmedTaskChan
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
   effects: TaskEditorEffects,
-  { id, deviceTimeZone }: TaskEditorInput
+  { id }: TaskIdRequest
 ) {
   return setup({
     types: {} as TaskEditorMachineTypes,
@@ -61,7 +60,7 @@ export function createTaskEditorMachine(
   }).createMachine({
     context: {
       ...initialTaskEditorContents,
-      request: { id, title: '', steps: [], due: null, repeat: null, deviceTimeZone },
+      request: { id, title: '', steps: [], due: null, repeat: null },
     },
     initial: 'loading',
     states: {
@@ -179,8 +178,7 @@ function toRequestErrorContents({ event }: TaskEditorPieceInput) {
 function toRequestContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'submitted');
   const changes = toTaskChanges(event.draft);
-  const { id, deviceTimeZone } = context.request;
-  const request = { id, deviceTimeZone, ...changes };
+  const request = { id: context.request.id, ...changes };
 
   return { request, ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
@@ -202,8 +200,7 @@ function readRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
 function readStepDoneRequest({ context, event }: TaskEditorPieceInput): MarkStepDoneRequest {
   assertEvent(event, 'stepDoneConfirmed');
   const { stepId, timeSpentSeconds } = event;
-  const { id, deviceTimeZone } = context.request;
-  return { id, stepId, timeSpentSeconds, deviceTimeZone };
+  return { id: context.request.id, stepId, timeSpentSeconds };
 }
 
 function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {

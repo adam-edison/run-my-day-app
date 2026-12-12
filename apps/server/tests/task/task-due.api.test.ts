@@ -16,7 +16,6 @@ describe('task due date API', () => {
         steps,
         due: { date: '2026-12-18', time: '17:00' },
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -41,7 +40,6 @@ describe('task due date API', () => {
         steps,
         due: { date: '2026-12-18', time: null },
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const cleared = await client.post('/rpc/tasks/update').send({
@@ -51,7 +49,6 @@ describe('task due date API', () => {
         steps,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -72,7 +69,6 @@ describe('task due date API', () => {
         steps,
         due: { date: '2026-02-30', time: null },
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });

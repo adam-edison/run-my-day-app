@@ -4,7 +4,7 @@ import {
   toTaskDeletedEvent,
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
-import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
+import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
@@ -22,12 +22,11 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type {
-  RestartMoment,
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneByHandError, StepNotFoundError } from './task.error';
+import { DayAndTimeSettingsMissingError, DoneByHandError, StepNotFoundError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -80,7 +79,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<Task> {
-    const { id, title, status, steps, due, repeat, deviceTimeZone } = request;
+    const { id, title, status, steps, due, repeat } = request;
     const before = await this.taskRepository.getTask({ id }, this.userId);
 
     if (status === 'done' && before.status !== 'done') {
@@ -108,11 +107,11 @@ export class TaskService implements TaskServiceInterface {
       return saved;
     }
 
-    return this.restartIfRecurring(saved, { deviceTimeZone, occurredAt });
+    return this.restartIfRecurring(saved, occurredAt);
   }
 
   async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
-    const { id, stepId, timeSpentSeconds, deviceTimeZone } = request;
+    const { id, stepId, timeSpentSeconds } = request;
     const before = await this.taskRepository.getTask({ id }, this.userId);
     const hasStep = before.steps.some(step => step.id === stepId);
 
@@ -128,7 +127,7 @@ export class TaskService implements TaskServiceInterface {
     const occurredAt = this.readTime();
     const events = toStatusChangedEvents(before, saved, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
-    return this.restartIfRecurring(saved, { deviceTimeZone, occurredAt });
+    return this.restartIfRecurring(saved, occurredAt);
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
@@ -139,16 +138,20 @@ export class TaskService implements TaskServiceInterface {
     await this.activityLogRepository.addEvents([event], this.userId);
   }
 
-  private async restartIfRecurring(
-    completed: Task,
-    { deviceTimeZone, occurredAt }: RestartMoment
-  ): Promise<Task> {
+  private async restartIfRecurring(completed: Task, occurredAt: string): Promise<Task> {
     if (completed.status !== 'done' || completed.repeat === null) {
       return completed;
     }
 
-    const versions = await this.dayAndTimeRepository.findHistory(this.userId);
-    const history = toDayAndTimeHistory(versions, deviceTimeZone);
+    const [firstVersion, ...laterVersions] = await this.dayAndTimeRepository.findHistory(
+      this.userId
+    );
+
+    if (firstVersion === undefined) {
+      throw new DayAndTimeSettingsMissingError();
+    }
+
+    const history: DayAndTimeHistory = [firstVersion, ...laterVersions];
     const restarted = restartRecurringTask(completed, { history, now: occurredAt });
     const after = await this.taskRepository.updateTask(restarted, this.userId);
     const events = [

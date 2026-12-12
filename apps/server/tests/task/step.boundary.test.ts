@@ -18,7 +18,6 @@ describe('steps with PostgreSQL', () => {
       title: 'Clean kitchen',
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
       steps: [
         { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
         { title: 'Floor', estimateSeconds: 600 },
@@ -27,12 +26,11 @@ describe('steps with PostgreSQL', () => {
     const floorId = twoSteps.body.steps[1].id;
     const dishesDone = await client
       .post(`${path}/steps/${dishesId}/done`)
-      .send({ timeSpentSeconds: 540, deviceTimeZone: 'America/New_York' });
+      .send({ timeSpentSeconds: 540 });
     const renamed = await client.patch(path).send({
       title: 'Clean kitchen',
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
       steps: [
         { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
         { id: floorId, title: 'Mop floor', estimateSeconds: 600 },
@@ -41,7 +39,7 @@ describe('steps with PostgreSQL', () => {
     const afterRename = await client.get(path);
     const floorDone = await client
       .post(`${path}/steps/${floorId}/done`)
-      .send({ timeSpentSeconds: null, deviceTimeZone: 'America/New_York' });
+      .send({ timeSpentSeconds: null });
     const afterFloor = await client.get(path);
 
     expect([
@@ -81,7 +79,6 @@ describe('steps with PostgreSQL', () => {
       title: 'Clean kitchen',
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
       steps: [
         { title: 'Counters', estimateSeconds: 300 },
         { title: 'Floor', estimateSeconds: 300 },

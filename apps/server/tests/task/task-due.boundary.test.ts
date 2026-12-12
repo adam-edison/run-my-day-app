@@ -24,7 +24,6 @@ describe('task due dates with PostgreSQL', () => {
       steps,
       due: { date: '2026-12-18', time: '17:00' },
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
     const readWithTime = await client.get(path);
     const withoutTime = await client.patch(path).send({
@@ -32,7 +31,6 @@ describe('task due dates with PostgreSQL', () => {
       steps,
       due: { date: '2026-12-18', time: null },
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
     const list = await client.get('/api/tasks');
 

@@ -127,7 +127,6 @@ describe('client RPC adapters', () => {
             steps,
             due: null,
             repeat: null,
-            deviceTimeZone: 'America/New_York',
           },
           signal
         )

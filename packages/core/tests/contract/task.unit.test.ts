@@ -52,7 +52,6 @@ describe('task definition', () => {
         steps,
         due: null,
         repeat: null,
-        deviceTimeZone: 'America/New_York',
       })
     ).toEqual({
       id,
@@ -60,7 +59,6 @@ describe('task definition', () => {
       steps,
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
   });
 
@@ -71,7 +69,6 @@ describe('task definition', () => {
       steps: [{ title: 'Dial', estimateSeconds: 300 }],
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -154,7 +151,6 @@ describe('task definition', () => {
       steps: [],
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.success).toBe(false);
@@ -167,7 +163,6 @@ describe('task definition', () => {
       steps: [{ title: ' ', estimateSeconds: 300 }],
       due: null,
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -180,7 +175,6 @@ describe('task definition', () => {
       steps: [{ title: 'Submit form', estimateSeconds: 300 }],
       due: { date: '2026-12-18', time: '17:00' },
       repeat: null,
-      deviceTimeZone: 'America/New_York',
     };
 
     expect(updateTaskRequestSchema.parse(request)).toEqual(request);

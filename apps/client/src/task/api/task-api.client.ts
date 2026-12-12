@@ -29,6 +29,7 @@ const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
 
 const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   NOT_FOUND: 'notFound',
+  PRECONDITION_FAILED: 'settingsMissing',
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
 };
