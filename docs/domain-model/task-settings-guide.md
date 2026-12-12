@@ -29,7 +29,7 @@ Example: "Water plants", every 7 days, due Monday the 1st.
 | By completion date | next: Monday the 8th             | next: Thursday the 11th, 7 days later | next: Saturday the 6th, 7 days later |
 
 - **By due date keeps the rhythm.** Mondays stay Mondays. A late finish shortens the gap before the next one.
-- **By completion date keeps the gap.** There are always 7 days between waterings. A late finish moves everything later.
+- **By completion date keeps the gap.** There are always 7 days between waterings. A late finish moves everything later. This holds even far ahead of the due date: due Wednesday the 30th and watered Saturday the 12th, the next due date is Saturday the 19th.
 
 | Rhythm matters: by due date                             | Gap matters: by completion date                                 |
 | ------------------------------------------------------- | --------------------------------------------------------------- |

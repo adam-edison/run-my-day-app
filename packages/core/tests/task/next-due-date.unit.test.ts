@@ -92,4 +92,19 @@ describe('"Water plants", every 7 days, due Monday the 1st', () => {
 
     expect(next).toBe('2026-06-06');
   });
+
+  it('moves to Saturday the 19th, 7 days later, when watered on Saturday the 12th while due Wednesday the 30th by completion date', () => {
+    const next = toNextDueDate({
+      repeat: {
+        rule: { frequency: 'daily', interval: 7 },
+        basis: 'completionDate',
+        startDate: '2026-12-02',
+      },
+      dueDate: '2026-12-30',
+      today: '2026-12-12',
+      firstDayOfWeek: 'monday',
+    });
+
+    expect(next).toBe('2026-12-19');
+  });
 });
