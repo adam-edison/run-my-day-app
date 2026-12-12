@@ -1,11 +1,8 @@
 import type {
   DueDraft,
   MarkStepDoneRequest,
-  ChosenTaskStatus,
-  ReopenTaskRequest,
   RestoreProgressRequest,
   SavedTask,
-  StepIdRequest,
   StepStatus,
   Task,
   TaskIdRequest,
@@ -63,10 +60,6 @@ export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditor
 
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
 
-export type ReopenStepResult = { type: 'reopened'; task: Task } | TaskEditorRefusal;
-
-export type ReopenTaskResult = { type: 'taskReopened'; task: Task } | TaskEditorRefusal;
-
 export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
 
 export interface TaskEditorApiInterface {
@@ -74,8 +67,6 @@ export interface TaskEditorApiInterface {
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
   completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
-  reopenStep(request: StepIdRequest, signal: AbortSignal): Promise<ReopenStepResult>;
-  reopenTask(request: ReopenTaskRequest, signal: AbortSignal): Promise<ReopenTaskResult>;
   restoreProgress(
     request: RestoreProgressRequest,
     signal: AbortSignal
@@ -98,7 +89,7 @@ type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'reopen' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -185,14 +176,10 @@ export type TaskEditorEvent =
   | { type: 'taskCompleted'; task: Task }
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }
-  | { type: 'stepReopenRequested'; stepId: string }
-  | { type: 'stepReopened'; task: Task }
-  | { type: 'reopenRefused'; rejection: TaskEditorRejection }
-  | { type: 'reopenUnconfirmed' }
-  | { type: 'taskReopenRequested'; status: ChosenTaskStatus }
-  | { type: 'taskReopened'; task: Task }
   | { type: 'progressRestoreRequested'; progress: TaskProgress }
   | { type: 'progressRestored'; task: Task }
+  | { type: 'restoreRefused'; rejection: TaskEditorRejection }
+  | { type: 'restoreUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };

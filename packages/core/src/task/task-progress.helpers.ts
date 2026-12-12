@@ -24,26 +24,6 @@ export function completeAllSteps(steps: Step[]): Step[] {
   );
 }
 
-export function reopenSteps<Progress extends StepUpdate>(
-  steps: Progress[],
-  stepIds: string[]
-): Progress[] {
-  return steps.map(step =>
-    step.id !== undefined && stepIds.includes(step.id) && step.status === 'done'
-      ? { ...step, status: 'ready', timeSpentSeconds: null }
-      : step
-  );
-}
-
-export function toStatusAfterReopen(
-  steps: Pick<Step, 'status'>[],
-  status: TaskStatus,
-  statusBeforeDone: TaskStatus
-): TaskStatus {
-  const isStillComplete = toTaskOutcome(steps) === 'complete';
-  return status === 'done' && !isStillComplete ? statusBeforeDone : status;
-}
-
 export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']): Step[] {
   return steps.map(step => {
     const restored = progress.find(stepProgress => stepProgress.id === step.id);

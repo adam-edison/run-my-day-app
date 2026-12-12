@@ -82,7 +82,6 @@ interface StepActions {
   pasteSteps: (position: StepPastePosition) => void;
   deleteSelectedSteps: () => void;
   markStepDone: (key: string, timeSpentSeconds: number | null) => void;
-  reopenStep: (key: string) => void;
 }
 
 export interface CopiedStepsInterface {
@@ -170,7 +169,6 @@ export interface StatusMenuProps {
   canComplete: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
   onCompleteTask: () => void;
-  onReopenTask: (status: ChosenTaskStatus) => void;
 }
 
 export interface CompleteTaskConfirmationProps {

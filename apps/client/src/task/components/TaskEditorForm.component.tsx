@@ -20,7 +20,6 @@ export function TaskEditorForm({
   onChangeStatus,
   canComplete,
   onCompleteTask,
-  onReopenTask,
   due,
   dueDateError,
   dueTimeError,
@@ -51,7 +50,6 @@ export function TaskEditorForm({
         canComplete={canComplete}
         onChangeStatus={onChangeStatus}
         onCompleteTask={onCompleteTask}
-        onReopenTask={onReopenTask}
       />
       <DueFields
         due={due}

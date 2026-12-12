@@ -88,9 +88,6 @@ export function useStepActions(actor: TaskEditorActor) {
     markStepDone(key: string, timeSpentSeconds: number | null): void {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
     },
-    reopenStep(key: string): void {
-      actor.send({ type: 'stepReopenRequested', stepId: key });
-    },
     deleteSelectedSteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
       const steps = readSteps(actor);

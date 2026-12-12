@@ -74,7 +74,7 @@ describe('task status choice', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const title = await screen.findByLabelText('Title');
 
-    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeDisabled();
 
     await user.type(title, ' at the post office');
     await act(() => jest.advanceTimersByTimeAsync(1000));

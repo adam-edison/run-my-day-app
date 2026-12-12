@@ -7,7 +7,7 @@ import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('client RPC adapters for the task editor', () => {
-  it('loads, saves, marks a step done, reopens it, completes, and deletes a task through RPC', async () => {
+  it('loads, saves, marks a step done, restores progress, completes, and deletes a task through RPC', async () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -41,8 +41,6 @@ describe('client RPC adapters for the task editor', () => {
           editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         },
         '/rpc/tasks/markStepDone': { ...task, status: 'done', steps: [doneStep] },
-        '/rpc/tasks/reopenStep': task,
-        '/rpc/tasks/reopen': task,
         '/rpc/tasks/restoreProgress': task,
         '/rpc/tasks/complete': { ...task, status: 'done', steps: [doneStep] },
         '/rpc/tasks/delete': {},
@@ -77,14 +75,6 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
-    await expect(taskApi.reopenStep({ id, stepId: doneStep.id }, signal)).resolves.toEqual({
-      type: 'reopened',
-      task,
-    });
-    await expect(taskApi.reopenTask({ id, status: 'ready' }, signal)).resolves.toEqual({
-      type: 'taskReopened',
-      task,
-    });
     const progress = { status: 'ready' as const, steps: [] };
     await expect(taskApi.restoreProgress({ id, ...progress }, signal)).resolves.toEqual({
       type: 'restored',
@@ -103,8 +93,6 @@ describe('client RPC adapters for the task editor', () => {
         { json: { id, title: 'Pay December rent', steps, due, editEventId: null } },
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
-      ['/rpc/tasks/reopenStep', 'orpc', { json: { id, stepId: doneStep.id } }],
-      ['/rpc/tasks/reopen', 'orpc', { json: { id, status: 'ready' } }],
       ['/rpc/tasks/restoreProgress', 'orpc', { json: { id, status: 'ready', steps: [] } }],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],

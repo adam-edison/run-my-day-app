@@ -117,8 +117,3 @@ export interface OpenEditEventInput {
   editEventId: string | null;
   now: string;
 }
-
-export interface TaskCompletion {
-  statusBeforeDone: z.infer<typeof taskStatusSchema>;
-  stepIds: string[];
-}

@@ -5,8 +5,6 @@ export {
   completeAllSteps,
   keepStepProgress,
   markStepDone,
-  reopenSteps,
-  toStatusAfterReopen,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';

@@ -29,14 +29,6 @@ export class TaskController {
         const result = context.scope.cradle.taskProgressService.markStepDone(input);
         return this.resolveTask(result);
       }),
-      reopenStep: tasks.reopenStep.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.reopenStep(input);
-        return this.resolveTask(result);
-      }),
-      reopen: tasks.reopen.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.reopenTask(input);
-        return this.resolveTask(result);
-      }),
       restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
         const result = context.scope.cradle.taskProgressService.restoreProgress(input);
         return this.resolveTask(result);

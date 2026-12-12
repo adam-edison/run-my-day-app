@@ -103,53 +103,6 @@ describe('completing a task in the task editor machine', () => {
     expect(actor.getSnapshot().context.draft.status).toBe('ready');
   });
 
-  it('shows the step not done and the task Ready again after the server reopens the step', async () => {
-    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Buy stamps',
-      status: 'done' as const,
-      due: null,
-      steps: [
-        {
-          id: stepId,
-          title: 'Buy stamps',
-          estimateSeconds: 1200,
-          status: 'done' as const,
-          timeSpentSeconds: 2100,
-        },
-      ],
-    };
-    const reopenedTask = {
-      ...task,
-      status: 'ready' as const,
-      steps: [
-        {
-          id: stepId,
-          title: 'Buy stamps',
-          estimateSeconds: 1200,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const reopenStep = vi
-      .fn<TaskEditorApiInterface['reopenStep']>()
-      .mockResolvedValue({ type: 'reopened', task: reopenedTask });
-    const { actor } = await startReadyEditor({ task, reopenStep });
-
-    actor.send({ type: 'stepReopenRequested', stepId });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(reopenStep).toHaveBeenCalledExactlyOnceWith(
-      { id: task.id, stepId },
-      expect.any(AbortSignal)
-    );
-    expect(actor.getSnapshot().context.draft.status).toBe('ready');
-    expect(actor.getSnapshot().context.draft.steps[0]?.status).toBe('ready');
-  });
-
   it('undoes a completion back to the progress before it, and redoes it', async () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {

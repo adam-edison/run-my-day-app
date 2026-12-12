@@ -100,7 +100,7 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'saveRefused',
     'markRefused',
     'completeRefused',
-    'reopenRefused',
+    'restoreRefused',
     'deleteRefused',
   ]);
   return { rejection: event.rejection };

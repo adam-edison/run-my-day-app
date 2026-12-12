@@ -8,15 +8,10 @@ import {
   markStepDone,
   type MarkStepDoneRequest,
   applyStepProgress,
-  type ReopenTaskRequest,
-  reopenSteps,
   type RestoreProgressRequest,
   type Step,
-  type StepIdRequest,
   type Task,
   type TaskIdRequest,
-  type TaskStatus,
-  toStatusAfterReopen,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -25,8 +20,6 @@ import type {
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
-  ReopenStepResult,
-  ReopenTaskResult,
   RestoreProgressResult,
   SaveTaskResult,
   TaskEditorApiInterface,
@@ -44,7 +37,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
-  private readonly completions = new Map<string, { statusBefore: TaskStatus; stepIds: string[] }>();
 
   constructor(tasks: readonly Task[] = []) {
     this.savedTasks = tasks.map(task => ({ ...task }));
@@ -107,30 +99,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return task === null ? notFound : { type: 'completed', task };
   }
 
-  async reopenStep(request: StepIdRequest): Promise<ReopenStepResult> {
-    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
-    if (task === undefined) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    const statusBefore = this.completions.get(task.id)?.statusBefore ?? 'ready';
-    task.steps = reopenSteps(task.steps, [request.stepId]);
-    task.status = toStatusAfterReopen(task.steps, task.status, statusBefore);
-    return { type: 'reopened', task: { ...task } };
-  }
-
-  async reopenTask(request: ReopenTaskRequest): Promise<ReopenTaskResult> {
-    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
-    if (task === undefined) {
-      return notFound;
-    }
-
-    const stepIds = task.status === 'done' ? (this.completions.get(task.id)?.stepIds ?? []) : [];
-    task.steps = reopenSteps(task.steps, stepIds);
-    task.status = toStatusAfterSteps(task.steps, request.status);
-    return { type: 'taskReopened', task: { ...task } };
-  }
-
   async restoreProgress(request: RestoreProgressRequest): Promise<RestoreProgressResult> {
     const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
     if (task === undefined) {
@@ -164,14 +132,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   }
 
   private saveProgress(task: Task, steps: Step[]): void {
-    const statusBefore = task.status;
-    const newlyDone = steps.filter((step, index) => step.status !== task.steps[index]?.status);
     task.steps = steps;
-    task.status = toStatusAfterSteps(steps, statusBefore);
-
-    if (statusBefore !== 'done' && task.status === 'done') {
-      const stepIds = newlyDone.map(step => step.id);
-      this.completions.set(task.id, { statusBefore, stepIds });
-    }
+    task.status = toStatusAfterSteps(steps, task.status);
   }
 }

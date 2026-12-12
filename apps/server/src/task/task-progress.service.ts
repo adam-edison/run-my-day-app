@@ -1,22 +1,14 @@
-import {
-  type TaskCompletion,
-  toLastCompletion,
-  toStatusChangedEvents,
-} from '@run-my-day/core/activity-log';
+import { toStatusChangedEvents } from '@run-my-day/core/activity-log';
 import {
   applyStepProgress,
   completeAllSteps,
   markStepDone,
   type MarkStepDoneRequest,
-  type ReopenTaskRequest,
-  reopenSteps,
   type RestoreProgressRequest,
   type Step,
-  type StepIdRequest,
   type Task,
   type TaskIdRequest,
   type TaskStatus,
-  toStatusAfterReopen,
   toStatusAfterSteps,
 } from '@run-my-day/core/task';
 
@@ -57,24 +49,6 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, steps, status);
   }
 
-  async reopenStep({ id, stepId }: StepIdRequest): Promise<Task> {
-    const before = await this.lockTaskWithStep(id, stepId);
-
-    const steps = reopenSteps(before.steps, [stepId]);
-    const completion = await this.readLastCompletion(before);
-    const status = toStatusAfterReopen(steps, before.status, completion.statusBeforeDone);
-    return this.saveProgress(before, steps, status);
-  }
-
-  async reopenTask({ id, status }: ReopenTaskRequest): Promise<Task> {
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const completion = await this.readLastCompletion(before);
-    const isDone = before.status === 'done';
-    const steps = isDone ? reopenSteps(before.steps, completion.stepIds) : before.steps;
-    const nextStatus = toStatusAfterSteps(steps, status);
-    return this.saveProgress(before, steps, nextStatus);
-  }
-
   async restoreProgress({ id, status, steps }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const restoredSteps = applyStepProgress(before.steps, steps);
@@ -90,12 +64,6 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     }
 
     return task;
-  }
-
-  private async readLastCompletion(task: Task): Promise<TaskCompletion> {
-    const itemIds = [task.id, ...task.steps.map(step => step.id)];
-    const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
-    return toLastCompletion(events, task.id);
   }
 
   private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {

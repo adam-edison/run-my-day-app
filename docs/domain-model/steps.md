@@ -281,25 +281,7 @@ Clean kitchen
                     Dishes keeps 12 min -> task complete
 ```
 
-You can undo a completion. Unchecking a done step makes it Ready again and removes its time spent. If the task was Done, it gets back the status it had before it became Done.
-
-```text
-Buy stamps                     task Ready
-  [x] Buy stamps  done, 35 min -> task Done
-  you uncheck Buy stamps       -> step Ready, no time spent -> task Ready
-```
-
-Moving a Done task to another status also undoes its completion. Each step that became done when the task completed is Ready again, without its time spent. A step that was done earlier stays done. The task gets the status you chose.
-
-```text
-Clean kitchen                  task Started
-  [x] Dishes     done at 09:00 with 12 min
-  [ ] Counters
-  [ ] Floor
-18:00  you complete the task by hand -> Counters and Floor done -> task Done
-18:05  you move the task to Started  -> Counters and Floor Ready again
-                                        Dishes stays done -> task Started
-```
+A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses and the times spent that the steps and the task had before.
 
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
 

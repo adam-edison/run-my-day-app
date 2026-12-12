@@ -2,10 +2,8 @@ import type {
   CreateTaskRequest,
   Due,
   MarkStepDoneRequest,
-  ReopenTaskRequest,
   RestoreProgressRequest,
   SavedTask,
-  StepIdRequest,
   StepUpdate,
   Task,
   TaskIdRequest,
@@ -52,8 +50,6 @@ export interface TaskServiceInterface {
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   completeTask(request: TaskIdRequest): Promise<Task>;
-  reopenStep(request: StepIdRequest): Promise<Task>;
-  reopenTask(request: ReopenTaskRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }
 

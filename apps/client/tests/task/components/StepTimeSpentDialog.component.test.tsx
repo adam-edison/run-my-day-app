@@ -38,7 +38,7 @@ describe('time spent question', () => {
 
     expect(
       await screen.findByRole('checkbox', { name: 'Buy stamps done', checked: true })
-    ).toBeOnTheScreen();
+    ).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
     expect(screen.queryByText('Unsaved changes')).toBeNull();
     expect(taskApi.stepDoneRequests).toEqual([

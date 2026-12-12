@@ -21,7 +21,7 @@ export function StepDoneCheckbox({
       role="checkbox"
       aria-label={isDone ? `${name} done` : `Mark ${name} done`}
       aria-checked={isDone}
-      disabled={!canMarkDone}
+      disabled={!canMarkDone || isDone}
       style={[styles.checkbox, { height }]}
       onPress={onPress}
     >

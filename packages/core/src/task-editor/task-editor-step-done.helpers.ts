@@ -2,9 +2,7 @@ import { assertEvent } from 'xstate';
 
 import type {
   MarkStepDoneRequest,
-  ReopenTaskRequest,
   RestoreProgressRequest,
-  StepIdRequest,
   StepStatus,
   Task,
   TaskIdRequest,
@@ -18,13 +16,7 @@ import type {
 } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, [
-    'stepMarkedDone',
-    'taskCompleted',
-    'stepReopened',
-    'taskReopened',
-    'progressRestored',
-  ]);
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'progressRestored']);
   const { task } = event;
   const draft = toDraftWithSavedProgress(context, task);
   const savedProgress = toTaskProgress(task);
@@ -32,7 +24,7 @@ export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInpu
 }
 
 export function toRecordedProgress({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'stepReopened', 'taskReopened']);
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
   const after = toTaskProgress(event.task);
   const entry: HistoryEntry = { kind: 'progress', before: context.savedProgress, after };
   return { undoEntries: [...context.undoEntries, entry], redoEntries: [] };
@@ -60,8 +52,6 @@ export const progressRegion = {
       on: {
         stepDoneConfirmed: { guard: 'isSaved', target: 'marking', actions: 'clearErrors' },
         taskCompleteConfirmed: { guard: 'isSaved', target: 'completing', actions: 'clearErrors' },
-        stepReopenRequested: { guard: 'isSaved', target: 'reopening', actions: 'clearErrors' },
-        taskReopenRequested: { guard: 'isSaved', target: 'reopeningTask', actions: 'clearErrors' },
         progressRestoreRequested: { target: 'restoring', actions: 'clearErrors' },
       },
     },
@@ -76,34 +66,12 @@ export const progressRegion = {
         markUnconfirmed: { target: 'idle', actions: 'recordStepDoneUnconfirmed' },
       },
     },
-    reopening: {
-      invoke: { src: 'reopenStep', input: readReopenRequest },
-      on: {
-        stepReopened: {
-          target: 'idle',
-          actions: ['recordProgressHistory', 'recordStepMarkedDone'],
-        },
-        reopenRefused: { target: 'idle', actions: 'recordRefusal' },
-        reopenUnconfirmed: { target: 'idle', actions: 'recordReopenUnconfirmed' },
-      },
-    },
-    reopeningTask: {
-      invoke: { src: 'reopenTask', input: readReopenTaskRequest },
-      on: {
-        taskReopened: {
-          target: 'idle',
-          actions: ['recordProgressHistory', 'recordStepMarkedDone'],
-        },
-        reopenRefused: { target: 'idle', actions: 'recordRefusal' },
-        reopenUnconfirmed: { target: 'idle', actions: 'recordReopenUnconfirmed' },
-      },
-    },
     restoring: {
       invoke: { src: 'restoreProgress', input: readRestoreRequest },
       on: {
         progressRestored: { target: 'idle', actions: 'recordStepMarkedDone' },
-        reopenRefused: { target: 'idle', actions: 'recordRefusal' },
-        reopenUnconfirmed: { target: 'idle', actions: 'recordReopenUnconfirmed' },
+        restoreRefused: { target: 'idle', actions: 'recordRefusal' },
+        restoreUnconfirmed: { target: 'idle', actions: 'recordRestoreUnconfirmed' },
       },
     },
     completing: {
@@ -132,16 +100,6 @@ function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): 
     status: statuses.get(step.key) ?? step.status,
   }));
   return { ...draft, steps };
-}
-
-function readReopenRequest({ context, event }: TaskEditorPieceInput): StepIdRequest {
-  assertEvent(event, 'stepReopenRequested');
-  return { id: context.taskId, stepId: event.stepId };
-}
-
-function readReopenTaskRequest({ context, event }: TaskEditorPieceInput): ReopenTaskRequest {
-  assertEvent(event, 'taskReopenRequested');
-  return { id: context.taskId, status: event.status };
 }
 
 function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestoreProgressRequest {
