@@ -8,7 +8,9 @@ import type { Task } from '../task/task.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
 
-export type EntryDraft = EntryContent & { key: string; id?: string };
+export type SavableEntry = EntryContent & { id?: string; loopCount: number };
+
+export type EntryDraft = SavableEntry & { key: string };
 
 export interface RoutineDraft {
   name: string;

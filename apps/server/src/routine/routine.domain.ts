@@ -15,7 +15,9 @@ export interface NewRoutine extends CreateRoutineRequest {
   userId: string;
 }
 
-export type SavedRoutineEntry = { id: string; taskId: string } | { id: string; routineId: string };
+export type SavedRoutineEntry = { id: string; loopCount: number } & (
+  { taskId: string } | { routineId: string }
+);
 
 export interface SavedRoutine extends Omit<Routine, 'entries'> {
   entries: SavedRoutineEntry[];

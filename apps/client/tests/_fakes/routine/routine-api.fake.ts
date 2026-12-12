@@ -76,15 +76,16 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
 
   private toEntries(entry: RoutineEntryRequest): RoutineEntry[] {
     const id = entry.id ?? randomUUID();
+    const { loopCount } = entry;
     const task =
       'taskId' in entry ? this.tasks.find(saved => saved.id === entry.taskId) : undefined;
     const routine =
       'routineId' in entry ? this.routines.find(saved => saved.id === entry.routineId) : undefined;
 
     if (task !== undefined) {
-      return [{ id, task }];
+      return [{ id, loopCount, task }];
     }
 
-    return routine === undefined ? [] : [{ id, routine }];
+    return routine === undefined ? [] : [{ id, loopCount, routine }];
   }
 }

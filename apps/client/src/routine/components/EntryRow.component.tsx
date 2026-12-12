@@ -22,6 +22,7 @@ import {
 } from '../../theme/theme.domain';
 import type { EntryRowProps } from '../routine.domain';
 import { toEntrySummaryText } from '../routine.messages';
+import { EntryLoopButton } from './EntryLoopButton.component';
 
 export function EntryRow({
   entry,
@@ -29,6 +30,7 @@ export function EntryRow({
   entryCount,
   canEdit,
   onMoveEntry,
+  onOpenLoopCount,
   onRemoveEntry,
 }: EntryRowProps) {
   const styles = useStyles();
@@ -77,6 +79,12 @@ export function EntryRow({
           </ThemedText>
         </>
       )}
+      <EntryLoopButton
+        title={title}
+        loopCount={entry.loopCount}
+        canEdit={canEdit}
+        onPress={() => onOpenLoopCount(entry.key)}
+      />
       <IconButton
         label={`Move ${title} up`}
         icon={ChevronUp}

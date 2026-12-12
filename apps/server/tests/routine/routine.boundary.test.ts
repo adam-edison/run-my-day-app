@@ -25,14 +25,17 @@ describe('routines with PostgreSQL', () => {
 
     const firstSave = await client.patch(path).send({
       name: 'Morning routine',
-      entries: [{ taskId: shower.body.id }, { taskId: vitamins.body.id }],
+      entries: [
+        { loopCount: 1, taskId: shower.body.id },
+        { loopCount: 1, taskId: vitamins.body.id },
+      ],
     });
     const [showerEntry, vitaminsEntry] = firstSave.body.entries;
     const reorder = await client.patch(path).send({
       name: 'Morning routine',
       entries: [
-        { id: vitaminsEntry.id, taskId: vitamins.body.id },
-        { id: showerEntry.id, taskId: shower.body.id },
+        { id: vitaminsEntry.id, loopCount: 1, taskId: vitamins.body.id },
+        { id: showerEntry.id, loopCount: 1, taskId: shower.body.id },
       ],
     });
     const get = await client.get(path);
@@ -43,8 +46,8 @@ describe('routines with PostgreSQL', () => {
     expect(get.body).toEqual({
       ...create.body,
       entries: [
-        { id: vitaminsEntry.id, task: vitamins.body },
-        { id: showerEntry.id, task: shower.body },
+        { id: vitaminsEntry.id, loopCount: 1, task: vitamins.body },
+        { id: showerEntry.id, loopCount: 1, task: shower.body },
       ],
     });
   });
@@ -64,7 +67,7 @@ describe('routines with PostgreSQL', () => {
     const path = '/api/routines/' + create.body.id;
     const saved = await owner
       .patch(path)
-      .send({ name: 'Morning routine', entries: [{ taskId: shower.body.id }] });
+      .send({ name: 'Morning routine', entries: [{ loopCount: 1, taskId: shower.body.id }] });
 
     const get = await other.get(path);
     const update = await other.patch(path).send({ name: 'Taken over', entries: [] });
@@ -92,7 +95,7 @@ describe('routines with PostgreSQL', () => {
 
     const update = await other
       .patch(path)
-      .send({ name: 'Morning routine', entries: [{ taskId: ownerTask.body.id }] });
+      .send({ name: 'Morning routine', entries: [{ loopCount: 1, taskId: ownerTask.body.id }] });
     const get = await other.get(path);
 
     expect(update.status).toBe(409);
@@ -111,14 +114,19 @@ describe('routines with PostgreSQL', () => {
     const path = '/api/routines/' + create.body.id;
     await client.patch(path).send({
       name: 'Morning routine',
-      entries: [{ taskId: shower.body.id }, { taskId: vitamins.body.id }],
+      entries: [
+        { loopCount: 1, taskId: shower.body.id },
+        { loopCount: 1, taskId: vitamins.body.id },
+      ],
     });
 
     const deleted = await client.delete('/api/tasks/' + shower.body.id);
     const get = await client.get(path);
 
     expect([deleted.status, get.status]).toEqual([200, 200]);
-    expect(get.body.entries).toEqual([{ id: expect.any(String), task: vitamins.body }]);
+    expect(get.body.entries).toEqual([
+      { id: expect.any(String), loopCount: 1, task: vitamins.body },
+    ]);
   });
 
   it('rejects a routine insert for another user', async () => {

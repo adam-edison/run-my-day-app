@@ -49,8 +49,8 @@ describe('routines screen', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Morning routine',
         entries: [
-          { id: 'first', task: shower },
-          { id: 'second', task: vitamins },
+          { id: 'first', loopCount: 1, task: shower },
+          { id: 'second', loopCount: 1, task: vitamins },
         ],
       },
       { id: 'evening', createdAt: '2026-12-10T10:00:00.000Z', name: 'Evening', entries: [] },

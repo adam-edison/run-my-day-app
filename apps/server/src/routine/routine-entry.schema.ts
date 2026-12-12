@@ -13,6 +13,7 @@ export const routineEntry = pgTable(
       .notNull()
       .references(() => routine.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
+    loopCount: integer('loop_count').notNull(),
     taskId: uuid('task_id').references(() => task.id, { onDelete: 'cascade' }),
     innerRoutineId: uuid('inner_routine_id').references(() => routine.id, {
       onDelete: 'cascade',
@@ -20,6 +21,7 @@ export const routineEntry = pgTable(
   },
   table => [
     unique('routine_entry_routine_id_position_unique').on(table.routineId, table.position),
+    check('routine_entry_loop_count_is_positive', sql`${table.loopCount} > 0`),
     check(
       'routine_entry_is_task_or_routine',
       sql`num_nonnulls(${table.taskId}, ${table.innerRoutineId}) = 1`

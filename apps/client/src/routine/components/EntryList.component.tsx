@@ -9,6 +9,7 @@ import { spacing } from '../../theme/theme.domain';
 import type { EntryListProps, OpenChoice } from '../routine.domain';
 import { toEntrySummaryText } from '../routine.messages';
 import { ChoiceDialog } from './ChoiceDialog.component';
+import { EntryLoopCountDialog } from './EntryLoopCountDialog.component';
 import { EntryRow } from './EntryRow.component';
 
 export function EntryList({
@@ -18,9 +19,11 @@ export function EntryList({
   canEdit,
   onAddEntry,
   onMoveEntry,
+  onChangeEntryLoopCount,
   onRemoveEntry,
 }: EntryListProps) {
   const [openChoice, setOpenChoice] = useState<OpenChoice>(null);
+  const [loopEntryKey, setLoopEntryKey] = useState<string | null>(null);
 
   return (
     <View style={styles.section}>
@@ -47,6 +50,7 @@ export function EntryList({
               entryCount={entries.length}
               canEdit={canEdit}
               onMoveEntry={onMoveEntry}
+              onOpenLoopCount={setLoopEntryKey}
               onRemoveEntry={onRemoveEntry}
             />
           )}
@@ -87,6 +91,15 @@ export function EntryList({
             setOpenChoice(null);
           }}
           onClose={() => setOpenChoice(null)}
+        />
+      )}
+      {loopEntryKey !== null && (
+        <EntryLoopCountDialog
+          onChoose={loopCount => {
+            onChangeEntryLoopCount(loopEntryKey, loopCount);
+            setLoopEntryKey(null);
+          }}
+          onClose={() => setLoopEntryKey(null)}
         />
       )}
     </View>

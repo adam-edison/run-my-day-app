@@ -10,6 +10,10 @@ export function countRoutineTasks(entries: EstimatedEntry[]): number {
 }
 
 function toEntryEstimateSeconds(entry: EstimatedEntry): number {
+  return toLoopEstimateSeconds(entry) * entry.loopCount;
+}
+
+function toLoopEstimateSeconds(entry: EstimatedEntry): number {
   if ('task' in entry) {
     return toTaskEstimateSeconds(entry.task.steps);
   }

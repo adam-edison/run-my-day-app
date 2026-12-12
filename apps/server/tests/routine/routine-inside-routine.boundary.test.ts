@@ -22,17 +22,17 @@ describe('routines inside routines with PostgreSQL', () => {
     const morning = await client.post('/api/routines').send({ name: 'Morning routine' });
     const cleaningSave = await client
       .patch('/api/routines/' + cleaning.body.id)
-      .send({ name: 'Cleaning routine', entries: [{ taskId: wipe.body.id }] });
+      .send({ name: 'Cleaning routine', entries: [{ loopCount: 1, taskId: wipe.body.id }] });
 
     const morningSave = await client
       .patch('/api/routines/' + morning.body.id)
-      .send({ name: 'Morning routine', entries: [{ routineId: cleaning.body.id }] });
+      .send({ name: 'Morning routine', entries: [{ loopCount: 1, routineId: cleaning.body.id }] });
     const get = await client.get('/api/routines/' + morning.body.id);
 
     expect([morningSave.status, get.status]).toEqual([200, 200]);
     expect(get.body).toEqual({
       ...morning.body,
-      entries: [{ id: morningSave.body.entries[0].id, routine: cleaningSave.body }],
+      entries: [{ id: morningSave.body.entries[0].id, loopCount: 1, routine: cleaningSave.body }],
     });
   });
 
@@ -50,9 +50,10 @@ describe('routines inside routines with PostgreSQL', () => {
     const create = await other.post('/api/routines').send({ name: 'Morning routine' });
     const path = '/api/routines/' + create.body.id;
 
-    const update = await other
-      .patch(path)
-      .send({ name: 'Morning routine', entries: [{ routineId: ownerRoutine.body.id }] });
+    const update = await other.patch(path).send({
+      name: 'Morning routine',
+      entries: [{ loopCount: 1, routineId: ownerRoutine.body.id }],
+    });
     const get = await other.get(path);
 
     expect(update.status).toBe(409);
@@ -74,6 +75,7 @@ describe('routines inside routines with PostgreSQL', () => {
             userId,
             routineId: morning.id,
             position: 0,
+            loopCount: 1,
             taskId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
             innerRoutineId: cleaning.id,
           });
@@ -101,7 +103,7 @@ describe('routines inside routines with PostgreSQL', () => {
         const saved = await openRoutineService(transaction, userId).updateRoutine({
           id: morning.id,
           name: 'Morning routine',
-          entries: [{ routineId: cleaning.id }],
+          entries: [{ loopCount: 1, routineId: cleaning.id }],
         });
         await transaction.execute(sql`select pg_sleep(0.5)`);
         return saved;
@@ -114,7 +116,7 @@ describe('routines inside routines with PostgreSQL', () => {
         openRoutineService(transaction, userId).updateRoutine({
           id: cleaning.id,
           name: 'Cleaning routine',
-          entries: [{ routineId: morning.id }],
+          entries: [{ loopCount: 1, routineId: morning.id }],
         }),
     });
     const results = await Promise.allSettled([firstSave, secondSave]);
@@ -131,9 +133,10 @@ describe('routines inside routines with PostgreSQL', () => {
           'Cleaning routine → Morning routine → Cleaning routine.',
       },
     });
-    expect(routines.map(routine => [routine.name, routine.entries.length])).toEqual([
-      ['Morning routine', 1],
-      ['Cleaning routine', 0],
-    ]);
+    const entryCounts = routines.map(routine => [routine.name, routine.entries.length]);
+    expect(Object.fromEntries(entryCounts)).toEqual({
+      'Morning routine': 1,
+      'Cleaning routine': 0,
+    });
   });
 });

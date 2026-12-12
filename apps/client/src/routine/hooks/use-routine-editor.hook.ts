@@ -1,6 +1,7 @@
 import type { Routine } from '@run-my-day/core/routine';
 import {
   addEntryDraft,
+  changeEntryLoopCountDraft,
   createRoutineEditorMachine,
   type EntryContent,
   type EntryDraft,
@@ -94,6 +95,15 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         const moved = moveEntryDraft(entries, key, toIndex);
         setEntries(moved);
+        send({ type: 'entriesChanged' });
+      }
+    },
+    changeEntryLoopCount(key: string, loopCount: number): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        const looped = changeEntryLoopCountDraft(entries, key, loopCount);
+        setEntries(looped);
         send({ type: 'entriesChanged' });
       }
     },

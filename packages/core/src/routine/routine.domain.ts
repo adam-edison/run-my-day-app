@@ -12,6 +12,10 @@ const storedNameSchema = canonicalNameSchema.refine(
   'Remove surrounding whitespace.'
 );
 
+const loopCountSchema = z.int32().min(1);
+
+export const defaultEntryLoopCount = 1;
+
 export const routineNameSchema = z.string().trim().pipe(canonicalNameSchema);
 
 export const createRoutineRequestSchema = z.strictObject({ name: routineNameSchema });
@@ -21,8 +25,8 @@ export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 const entryRequestIdSchema = z.uuid().optional();
 
 export const routineEntryRequestSchema = z.union([
-  z.strictObject({ id: entryRequestIdSchema, taskId: z.uuid() }),
-  z.strictObject({ id: entryRequestIdSchema, routineId: z.uuid() }),
+  z.strictObject({ id: entryRequestIdSchema, loopCount: loopCountSchema, taskId: z.uuid() }),
+  z.strictObject({ id: entryRequestIdSchema, loopCount: loopCountSchema, routineId: z.uuid() }),
 ]);
 
 export const routineChangesSchema = z.strictObject({
@@ -32,10 +36,15 @@ export const routineChangesSchema = z.strictObject({
 
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend(routineChangesSchema.shape);
 
-const taskEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+const taskEntrySchema = z.strictObject({
+  id: z.uuid(),
+  loopCount: loopCountSchema,
+  task: taskSchema,
+});
 
 const innerRoutineEntrySchema = z.strictObject({
   id: z.uuid(),
+  loopCount: loopCountSchema,
   get routine() {
     return routineSchema;
   },
@@ -68,8 +77,9 @@ export type RoutineEntry = z.infer<typeof routineEntrySchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 
-export type EstimatedEntry =
-  { task: { steps: Pick<Step, 'estimateSeconds'>[] } } | { routine: { entries: EstimatedEntry[] } };
+export type EstimatedEntry = { loopCount: number } & (
+  { task: { steps: Pick<Step, 'estimateSeconds'>[] } } | { routine: { entries: EstimatedEntry[] } }
+);
 
 export type NestedEntry = { task: object } | { routine: NestedRoutine };
 

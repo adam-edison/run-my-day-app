@@ -30,6 +30,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     changeName,
     addEntry,
     moveEntry,
+    changeEntryLoopCount,
     removeEntry,
     saveRoutine,
     requestLeave,
@@ -84,6 +85,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         canEdit={canEdit}
         onAddEntry={addEntry}
         onMoveEntry={moveEntry}
+        onChangeEntryLoopCount={changeEntryLoopCount}
         onRemoveEntry={removeEntry}
       />
       <SaveControls

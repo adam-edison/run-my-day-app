@@ -113,4 +113,60 @@ test.describe('routines', () => {
 
     await expect(entries).toHaveText([/Cleaning routine.*Included routine · 1 task · 5 min/]);
   });
+
+  test('loops a task entry 3 times, sees the routine estimate tripled, and finds the loops after reloading', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'routine-loops@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Push-ups');
+    await page.getByLabel('Task title').press('Enter');
+    await expect(page.getByRole('link', { name: 'Push-ups', exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Routines' }).click();
+
+    await page.getByLabel('Routine name').fill('Circuit routine');
+    await page.getByLabel('Routine name').press('Enter');
+
+    await page.getByRole('link', { name: 'Circuit routine', exact: true }).click();
+    await page.getByRole('button', { name: 'Add a task' }).click();
+    await page.getByRole('button', { name: 'Push-ups', exact: true }).click();
+
+    await expect(page.getByText('1 task · 5 min')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Change the loop count of Push-ups, 1 loop' }).click();
+    await page.keyboard.type('3');
+
+    await expect(page.getByLabel('Loops', { exact: true })).toHaveValue('3');
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByText('1 task · 15 min')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const routine = page.getByRole('listitem').filter({ hasText: 'Circuit routine' });
+
+    await expect(routine).toContainText('1 task · 15 min');
+
+    await page.reload();
+    await routine.getByRole('link', { name: 'Circuit routine', exact: true }).click();
+
+    await expect(
+      page.getByRole('button', { name: 'Change the loop count of Push-ups, 3 loops' })
+    ).toBeVisible();
+    const editor = page.getByRole('form', { name: 'Edit routine' });
+
+    await expect(editor.getByText('× 3')).toBeVisible();
+    await expect(editor.getByText('1 task · 15 min')).toBeVisible();
+  });
 });

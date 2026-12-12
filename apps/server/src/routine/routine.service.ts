@@ -104,6 +104,7 @@ function hasSavedEntry(entry: RoutineEntryRequest, { tasksById, routinesById }: 
 function toRoutine(routine: SavedRoutine, saved: SavedEntries): Routine {
   const entries = routine.entries.map(entry => ({
     id: entry.id,
+    loopCount: entry.loopCount,
     ...toEntryContent(entry, saved),
   }));
   return { ...routine, entries };

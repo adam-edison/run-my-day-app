@@ -23,6 +23,7 @@ const entryColumns = {
   id: routineEntry.id,
   routineId: routineEntry.routineId,
   position: routineEntry.position,
+  loopCount: routineEntry.loopCount,
   taskId: routineEntry.taskId,
   innerRoutineId: routineEntry.innerRoutineId,
 };
@@ -143,13 +144,13 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return entriesByRoutine;
   }
 
-  private toEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEntry {
+  private toEntry({ id, loopCount, taskId, innerRoutineId }: EntryRow): SavedRoutineEntry {
     if (taskId !== null) {
-      return { id, taskId };
+      return { id, loopCount, taskId };
     }
 
     if (innerRoutineId !== null) {
-      return { id, routineId: innerRoutineId };
+      return { id, loopCount, routineId: innerRoutineId };
     }
 
     throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
@@ -161,11 +162,13 @@ export class RoutineRepository implements RoutineRepositoryInterface {
 }
 
 function toEntryColumns(entry: RoutineEntryRequest) {
+  const { id, loopCount } = entry;
+
   if ('taskId' in entry) {
-    return { id: entry.id, taskId: entry.taskId };
+    return { id, loopCount, taskId: entry.taskId };
   }
 
-  return { id: entry.id, innerRoutineId: entry.routineId };
+  return { id, loopCount, innerRoutineId: entry.routineId };
 }
 
 function ownedRoutine(id: string, userId: string) {

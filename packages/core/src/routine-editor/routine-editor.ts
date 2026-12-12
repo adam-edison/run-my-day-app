@@ -10,6 +10,7 @@ export type {
 export { createRoutineEditorMachine } from './routine-editor.machine';
 export {
   addEntryDraft,
+  changeEntryLoopCountDraft,
   moveEntryDraft,
   removeEntryDraft,
   toEntryDrafts,

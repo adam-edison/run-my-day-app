@@ -32,7 +32,10 @@ describe('routine API', () => {
       json: {
         id,
         name: 'Morning routine',
-        entries: [{ taskId: shower.body.json.id }, { taskId: vitamins.body.json.id }],
+        entries: [
+          { loopCount: 1, taskId: shower.body.json.id },
+          { loopCount: 1, taskId: vitamins.body.json.id },
+        ],
       },
     });
     const [showerEntry, vitaminsEntry] = firstSave.body.json.entries;
@@ -41,8 +44,8 @@ describe('routine API', () => {
         id,
         name: 'Morning routine',
         entries: [
-          { id: vitaminsEntry.id, taskId: vitamins.body.json.id },
-          { id: showerEntry.id, taskId: shower.body.json.id },
+          { id: vitaminsEntry.id, loopCount: 1, taskId: vitamins.body.json.id },
+          { id: showerEntry.id, loopCount: 1, taskId: shower.body.json.id },
         ],
       },
     });
@@ -52,8 +55,8 @@ describe('routine API', () => {
     expect(get.body.json).toEqual({
       ...create.body.json,
       entries: [
-        { id: vitaminsEntry.id, task: vitamins.body.json },
-        { id: showerEntry.id, task: shower.body.json },
+        { id: vitaminsEntry.id, loopCount: 1, task: vitamins.body.json },
+        { id: showerEntry.id, loopCount: 1, task: shower.body.json },
       ],
     });
   });
@@ -64,17 +67,17 @@ describe('routine API', () => {
     const taskId = water.body.json.id;
     const morning = await client.post('/rpc/routines/create').send({ json: { name: 'Morning' } });
     const evening = await client.post('/rpc/routines/create').send({ json: { name: 'Evening' } });
-    const morningSave = await client
-      .post('/rpc/routines/update')
-      .send({ json: { id: morning.body.json.id, name: 'Morning', entries: [{ taskId }] } });
+    const morningSave = await client.post('/rpc/routines/update').send({
+      json: { id: morning.body.json.id, name: 'Morning', entries: [{ loopCount: 1, taskId }] },
+    });
     const [morningEntry] = morningSave.body.json.entries;
     const sameIdTwice = await client.post('/rpc/routines/update').send({
       json: {
         id: morning.body.json.id,
         name: 'Morning',
         entries: [
-          { id: morningEntry.id, taskId },
-          { id: morningEntry.id, taskId },
+          { id: morningEntry.id, loopCount: 1, taskId },
+          { id: morningEntry.id, loopCount: 1, taskId },
         ],
       },
     });
@@ -82,7 +85,7 @@ describe('routine API', () => {
       json: {
         id: evening.body.json.id,
         name: 'Evening',
-        entries: [{ id: morningEntry.id, taskId }],
+        entries: [{ id: morningEntry.id, loopCount: 1, taskId }],
       },
     });
 
@@ -99,12 +102,12 @@ describe('routine API', () => {
     const taskId = water.body.json.id;
     const morning = await client.post('/rpc/routines/create').send({ json: { name: 'Morning' } });
     const evening = await client.post('/rpc/routines/create').send({ json: { name: 'Evening' } });
-    await client
-      .post('/rpc/routines/update')
-      .send({ json: { id: morning.body.json.id, name: 'Morning', entries: [{ taskId }] } });
-    await client
-      .post('/rpc/routines/update')
-      .send({ json: { id: evening.body.json.id, name: 'Evening', entries: [{ taskId }] } });
+    await client.post('/rpc/routines/update').send({
+      json: { id: morning.body.json.id, name: 'Morning', entries: [{ loopCount: 1, taskId }] },
+    });
+    await client.post('/rpc/routines/update').send({
+      json: { id: evening.body.json.id, name: 'Evening', entries: [{ loopCount: 1, taskId }] },
+    });
     const list = await client.post('/rpc/routines/list').send({ json: {} });
 
     const entryTitles = list.body.json.map(
@@ -138,7 +141,7 @@ describe('routine API', () => {
       json: {
         id,
         name: 'Morning routine',
-        entries: [{ taskId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' }],
+        entries: [{ loopCount: 1, taskId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' }],
       },
     });
     const get = await client.post('/rpc/routines/get').send({ json: { id } });

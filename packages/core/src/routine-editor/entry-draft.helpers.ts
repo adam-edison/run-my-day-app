@@ -1,5 +1,9 @@
-import type { RoutineEntry, RoutineEntryRequest } from '../routine/routine.domain';
-import type { EntryContent, EntryDraft } from './routine-editor.domain';
+import {
+  defaultEntryLoopCount,
+  type RoutineEntry,
+  type RoutineEntryRequest,
+} from '../routine/routine.domain';
+import type { EntryContent, EntryDraft, SavableEntry } from './routine-editor.domain';
 
 export function toEntryDrafts(entries: RoutineEntry[]): EntryDraft[] {
   return entries.map(entry => ({ key: entry.id, ...entry }));
@@ -10,7 +14,7 @@ export function addEntryDraft(
   content: EntryContent,
   key: string
 ): EntryDraft[] {
-  return [...entries, { key, ...content }];
+  return [...entries, { key, loopCount: defaultEntryLoopCount, ...content }];
 }
 
 export function moveEntryDraft(entries: EntryDraft[], key: string, toIndex: number): EntryDraft[] {
@@ -25,22 +29,29 @@ export function moveEntryDraft(entries: EntryDraft[], key: string, toIndex: numb
   return [...remaining.slice(0, toIndex), entry, ...remaining.slice(toIndex)];
 }
 
+export function changeEntryLoopCountDraft(
+  entries: EntryDraft[],
+  key: string,
+  loopCount: number
+): EntryDraft[] {
+  return entries.map(entry => (entry.key === key ? { ...entry, loopCount } : entry));
+}
+
 export function removeEntryDraft(entries: EntryDraft[], key: string): EntryDraft[] {
   return entries.filter(entry => entry.key !== key);
 }
 
-export function toEntryRequests(
-  entries: (EntryContent & { id?: string })[]
-): RoutineEntryRequest[] {
+export function toEntryRequests(entries: SavableEntry[]): RoutineEntryRequest[] {
   return entries.map(toEntryRequest);
 }
 
-function toEntryRequest(entry: EntryContent & { id?: string }): RoutineEntryRequest {
+function toEntryRequest(entry: SavableEntry): RoutineEntryRequest {
   const idPart = entry.id === undefined ? {} : { id: entry.id };
+  const { loopCount } = entry;
 
   if ('task' in entry) {
-    return { ...idPart, taskId: entry.task.id };
+    return { ...idPart, loopCount, taskId: entry.task.id };
   }
 
-  return { ...idPart, routineId: entry.routine.id };
+  return { ...idPart, loopCount, routineId: entry.routine.id };
 }

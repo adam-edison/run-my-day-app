@@ -38,6 +38,7 @@ export interface EntryListProps extends EntryActions {
   routines: Routine[];
   canEdit: boolean;
   onAddEntry: (content: EntryContent) => void;
+  onChangeEntryLoopCount: (key: string, loopCount: number) => void;
 }
 
 export interface EntryRowProps extends EntryActions {
@@ -45,6 +46,19 @@ export interface EntryRowProps extends EntryActions {
   index: number;
   entryCount: number;
   canEdit: boolean;
+  onOpenLoopCount: (key: string) => void;
+}
+
+export interface EntryLoopButtonProps {
+  title: string;
+  loopCount: number;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface EntryLoopCountDialogProps {
+  onChoose: (loopCount: number) => void;
+  onClose: () => void;
 }
 
 export interface ChoiceDialogProps<Choice> {

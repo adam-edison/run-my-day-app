@@ -13,16 +13,16 @@ describe('routine API with routines inside routines', () => {
       json: {
         id: cleaning.body.json.id,
         name: 'Cleaning',
-        entries: [{ taskId: wipe.body.json.id }],
+        entries: [{ loopCount: 1, taskId: wipe.body.json.id }],
       },
     });
     const routineId = cleaning.body.json.id;
-    await client
-      .post('/rpc/routines/update')
-      .send({ json: { id: morning.body.json.id, name: 'Morning', entries: [{ routineId }] } });
-    await client
-      .post('/rpc/routines/update')
-      .send({ json: { id: evening.body.json.id, name: 'Evening', entries: [{ routineId }] } });
+    await client.post('/rpc/routines/update').send({
+      json: { id: morning.body.json.id, name: 'Morning', entries: [{ loopCount: 1, routineId }] },
+    });
+    await client.post('/rpc/routines/update').send({
+      json: { id: evening.body.json.id, name: 'Evening', entries: [{ loopCount: 1, routineId }] },
+    });
     const list = await client.post('/rpc/routines/list').send({ json: {} });
 
     expect(list.status).toBe(200);
@@ -30,11 +30,11 @@ describe('routine API with routines inside routines', () => {
       cleaningSave.body.json,
       {
         ...morning.body.json,
-        entries: [{ id: expect.any(String), routine: cleaningSave.body.json }],
+        entries: [{ id: expect.any(String), loopCount: 1, routine: cleaningSave.body.json }],
       },
       {
         ...evening.body.json,
-        entries: [{ id: expect.any(String), routine: cleaningSave.body.json }],
+        entries: [{ id: expect.any(String), loopCount: 1, routine: cleaningSave.body.json }],
       },
     ]);
   });
@@ -45,7 +45,7 @@ describe('routine API with routines inside routines', () => {
     const { id } = morning.body.json;
     const update = await client
       .post('/rpc/routines/update')
-      .send({ json: { id, name: 'Morning', entries: [{ routineId: id }] } });
+      .send({ json: { id, name: 'Morning', entries: [{ loopCount: 1, routineId: id }] } });
     const get = await client.post('/rpc/routines/get').send({ json: { id } });
 
     expect(update.status).toBe(409);
@@ -64,14 +64,14 @@ describe('routine API with routines inside routines', () => {
       json: {
         id: morning.body.json.id,
         name: 'Morning',
-        entries: [{ routineId: cleaning.body.json.id }],
+        entries: [{ loopCount: 1, routineId: cleaning.body.json.id }],
       },
     });
     const update = await client.post('/rpc/routines/update').send({
       json: {
         id: cleaning.body.json.id,
         name: 'Cleaning',
-        entries: [{ routineId: morning.body.json.id }],
+        entries: [{ loopCount: 1, routineId: morning.body.json.id }],
       },
     });
     const get = await client
@@ -93,7 +93,7 @@ describe('routine API with routines inside routines', () => {
       json: {
         id: morning.body.json.id,
         name: 'Morning',
-        entries: [{ routineId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' }],
+        entries: [{ loopCount: 1, routineId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' }],
       },
     });
 

@@ -28,7 +28,7 @@ describe('routine editor with an included routine', () => {
       id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Cleaning routine',
-      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', task: wipe }],
+      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', loopCount: 1, task: wipe }],
     };
     const morning = {
       id: 'morning',
@@ -57,7 +57,7 @@ describe('routine editor with an included routine', () => {
       {
         id: 'morning',
         name: 'Morning routine',
-        entries: [{ routineId: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071' }],
+        entries: [{ loopCount: 1, routineId: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071' }],
       },
     ]);
   });
@@ -73,7 +73,7 @@ describe('routine editor with an included routine', () => {
       id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning routine',
-      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', routine: cleaning }],
+      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', loopCount: 1, routine: cleaning }],
     };
     const routineApi = new RoutineApiFake([morning, cleaning]);
     await openRoutines(createAppClientsFake({ routineApi }), '/routines/cleaning');

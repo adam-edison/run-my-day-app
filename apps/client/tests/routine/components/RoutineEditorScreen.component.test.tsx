@@ -76,7 +76,10 @@ describe('routine editor screen', () => {
       {
         id: 'morning',
         name: 'Morning routine',
-        entries: [{ taskId: vitamins.id }, { taskId: shower.id }],
+        entries: [
+          { loopCount: 1, taskId: vitamins.id },
+          { loopCount: 1, taskId: shower.id },
+        ],
       },
     ]);
     expect(screen.getByText('2 tasks · 11 min')).toBeOnTheScreen();
@@ -103,7 +106,7 @@ describe('routine editor screen', () => {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning routine',
-      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', task: shower }],
+      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', loopCount: 1, task: shower }],
     };
     const routineApi = new RoutineApiFake([routine], [shower]);
     await openRoutines(createAppClientsFake({ routineApi }), '/routines/morning');
@@ -164,7 +167,7 @@ describe('routine editor screen', () => {
       id: 'morning',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning routine',
-      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', task: shower }],
+      entries: [{ id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', loopCount: 1, task: shower }],
     };
     const routineApi = new FailingRoutineSaveApiFake([routine], new Error('Request failed'));
     await openRoutines(createAppClientsFake({ routineApi }), '/routines/morning');
