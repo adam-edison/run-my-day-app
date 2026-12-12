@@ -87,4 +87,43 @@ describe('task repeat API edge cases', () => {
       'Save your day and time settings in Settings, then complete the task again.'
     );
   });
+
+  it('keeps a canceled recurring task Canceled on its due date', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-06-04T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    await client.post('/rpc/dayAndTime/save').send({
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    });
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        status: 'canceled',
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        due: { date: '2026-06-01', time: null },
+        repeat: {
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          startDate: '2026-06-01',
+        },
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect(update.status).toBe(200);
+    expect(get.body.json).toMatchObject({
+      status: 'canceled',
+      due: { date: '2026-06-01', time: null },
+    });
+  });
 });

@@ -53,6 +53,8 @@ A repeat by due date sets the next due date from the old due date. A repeat by c
 
 The due date and the repeat rule are independent of each other. A repeat rule starts on the due date the task has when you set the rule. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. To repeat on another day, you change the repeat rule.
 
+Canceling a recurring task ends its repeat. The task stays Canceled, and its due date does not move.
+
 A repeat by due date has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A repeat ends never, on a date, or after a number of repeats.
