@@ -17,12 +17,13 @@ Build one ticket at a time.
 3. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to.
 4. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
 5. Build everything that the ticket's scope lists. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
-6. Run `npm run check` until every check passes.
+6. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
+   - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
+   - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
 7. Follow the review skill.
 8. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 9. Push the branch with `git push -u origin <branch>`.
 10. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>`.
-11. Wait for the checks with `gh pr checks <pull request number> --watch`. Fix each failing check, push the fix, and wait for the checks again.
-12. Report to the developer: the pull request link, what the branch adds, what `npm run check` reported, and each finding from the review with its fix.
+11. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
