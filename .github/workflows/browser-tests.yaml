@@ -1,0 +1,51 @@
+name: Browser tests
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    name: Browser tests on ${{ matrix.branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [main, develop]
+    steps:
+      - name: Check for a commit in the last 30 minutes
+        id: recent-commit
+        env:
+          BRANCH: ${{ matrix.branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! committed_at=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .commit.committer.date); then
+            echo "The branch $BRANCH does not exist."
+            exit 0
+          fi
+          age_seconds=$(( $(date +%s) - $(date -d "$committed_at" +%s) ))
+          if [ "$age_seconds" -le 1800 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The last commit on $BRANCH is older than 30 minutes."
+          fi
+      - if: steps.recent-commit.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.branch }}
+          persist-credentials: false
+      - if: steps.recent-commit.outputs.run == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.recent-commit.outputs.run == 'true'
+        run: npm ci
+      - if: steps.recent-commit.outputs.run == 'true'
+        run: npm run test:e2e:install -- --with-deps
+      - if: steps.recent-commit.outputs.run == 'true'
+        run: npm run test:e2e
