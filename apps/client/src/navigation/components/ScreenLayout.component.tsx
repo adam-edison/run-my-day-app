@@ -1,10 +1,11 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useContext, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
+import { PageScrollContext } from '../page-scroll.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
 export function ScreenLayout({ title, children }: ScreenLayoutProps) {
@@ -13,6 +14,7 @@ export function ScreenLayout({ title, children }: ScreenLayoutProps) {
   const [count, setCount] = useState<number | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
+  const reportScroll = useContext(PageScrollContext);
   const hasFooter = footer !== null;
   const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
 
@@ -21,6 +23,8 @@ export function ScreenLayout({ title, children }: ScreenLayoutProps) {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
       >
         <View style={styles.column}>
           <ScreenHeader title={title} count={count} actions={headerActions} />

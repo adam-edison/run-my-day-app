@@ -58,4 +58,56 @@ test.describe('app navigation', () => {
     await expect(tasksTab).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
   });
+
+  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and keeps it hidden at the bottom', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'bottom-bar@example.com',
+      password: 'a-long-test-password',
+    };
+    await page.setViewportSize({ width: 412, height: 915 });
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    const titleField = page.getByLabel('Task title');
+    for (const title of [
+      'One',
+      'Two',
+      'Three',
+      'Four',
+      'Five',
+      'Six',
+      'Seven',
+      'Eight',
+      'Nine',
+      'Ten',
+      'Eleven',
+      'Twelve',
+    ]) {
+      await titleField.fill(title);
+      await titleField.press('Enter');
+      await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    }
+
+    const areas = page.getByRole('tablist', { name: 'Areas' });
+    await expect(areas).toBeVisible();
+
+    await page.mouse.move(200, 400);
+    await page.mouse.wheel(0, 400);
+
+    await expect(areas).toHaveCount(0);
+
+    await page.mouse.wheel(0, -200);
+
+    await expect(areas).toBeVisible();
+
+    await page.mouse.wheel(0, 5000);
+
+    await expect(areas).toHaveCount(0);
+  });
 });

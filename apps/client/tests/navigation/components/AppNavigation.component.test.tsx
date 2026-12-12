@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -31,6 +31,37 @@ describe('app navigation', () => {
 
       expect(await screen.findByRole('tab', { name: 'Tasks 0' })).toBeSelected();
       expect(screen.getByRole('heading', { name: 'Plan' })).toBeOnTheScreen();
+    });
+  });
+
+  it('hides the bottom bar while the page scrolls down and shows it on a scroll up', async () => {
+    await withPhoneScreen(async () => {
+      await openTasks(createAppClientsFake());
+      const page = await screen.findByText('No tasks yet.');
+
+      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 120 } } });
+
+      expect(screen.queryByLabelText('Areas')).toBeNull();
+
+      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 116 } } });
+
+      expect(screen.queryByLabelText('Areas')).toBeNull();
+
+      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 60 } } });
+
+      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
+    });
+  });
+
+  it('shows the bottom bar again at the top of the page', async () => {
+    await withPhoneScreen(async () => {
+      await openTasks(createAppClientsFake());
+      const page = await screen.findByText('No tasks yet.');
+
+      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 120 } } });
+      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 0 } } });
+
+      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
     });
   });
 
