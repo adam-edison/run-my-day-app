@@ -1,4 +1,4 @@
-import { assign, raise, setup } from 'xstate';
+import { and, assign, not, or, raise, setup } from 'xstate';
 
 import {
   copyEventSteps,
@@ -13,6 +13,19 @@ import {
   toRetryDelay,
   toSavedContents,
 } from './task-editor-autosave.helpers';
+import {
+  hasRedo,
+  hasUndo,
+  isEditingOpen,
+  isHistoryChange,
+  isSameTypedField,
+  isUnchangedDraft,
+  toRecordedHistory,
+  toRedoChangeEvent,
+  toRedoneContents,
+  toUndoChangeEvent,
+  toUndoneContents,
+} from './task-editor-history.helpers';
 import {
   attemptTaskDelete,
   attemptTaskLoad,
@@ -40,8 +53,13 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       isDraftInvalid,
       isEventDraftInvalid,
       isTypedChange,
+      isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
+      canUndo: and([hasUndo, isEditingOpen]),
+      canRedo: and([hasRedo, isEditingOpen]),
+      isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
+      isSameTypedField,
     },
     actions: {
       copySteps: input => copyEventSteps(effects, input),
@@ -61,6 +79,11 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       clearSelection: assign({ selectedKeys: [] }),
       toggleSelection: assign(toToggledSelection),
       selectAll: assign(toAllSelected),
+      recordHistory: assign(toRecordedHistory),
+      raiseUndo: raise(toUndoChangeEvent),
+      recordUndo: assign(toUndoneContents),
+      raiseRedo: raise(toRedoChangeEvent),
+      recordRedo: assign(toRedoneContents),
     },
   });
 }

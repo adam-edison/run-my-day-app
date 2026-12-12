@@ -6,8 +6,9 @@ import { LabeledIconButton } from '../../form/components/LabeledIconButton.compo
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { TaskEditorBarProps } from '../task.domain';
+import { UndoRedoButtons } from './UndoRedoButtons.component';
 
-export function TaskEditorBar({ canEdit, onAddStep, onSelect }: TaskEditorBarProps) {
+export function TaskEditorBar({ undoControls, canEdit, onAddStep, onSelect }: TaskEditorBarProps) {
   const styles = useStyles();
 
   return (
@@ -26,6 +27,7 @@ export function TaskEditorBar({ canEdit, onAddStep, onSelect }: TaskEditorBarPro
         disabled={!canEdit}
         onPress={onSelect}
       />
+      <UndoRedoButtons {...undoControls} />
     </View>
   );
 }

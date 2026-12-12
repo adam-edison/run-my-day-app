@@ -24,6 +24,7 @@ export function TaskEditorForm({
   stepMode,
   selectedKeys,
   stepActions,
+  undoControls,
 }: TaskEditorFormProps) {
   return (
     <View style={styles.form}>
@@ -51,6 +52,7 @@ export function TaskEditorForm({
         stepMode={stepMode}
         selectedKeys={selectedKeys}
         stepActions={stepActions}
+        undoControls={undoControls}
       />
       <FormErrorMessage message={errorMessage} />
     </View>

@@ -66,6 +66,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'dueChanged', draft: { ...latest, due } });
     },
+    undo(): void {
+      send({ type: 'undoRequested' });
+    },
+    redo(): void {
+      send({ type: 'redoRequested' });
+    },
     requestLeave(): void {
       blockedLeave.current = null;
       send({ type: 'leaveRequested' });

@@ -60,10 +60,17 @@ export function toClearedContents() {
   return { ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
 
-export function toDraftChangedEvent({ event }: TaskEditorPieceInput) {
+export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, ['titleChanged', 'dueChanged', 'stepsChanged', 'pasted', 'stepsDeleted']);
   const timing = toSaveTiming(event);
-  return { type: 'draftChanged' as const, draft: event.draft, timing };
+  const { draft } = event;
+  return {
+    type: 'draftChanged' as const,
+    draft,
+    previous: context.draft,
+    timing,
+    origin: 'edit' as const,
+  };
 }
 
 export function toRefusalContents({ event }: TaskEditorPieceInput) {

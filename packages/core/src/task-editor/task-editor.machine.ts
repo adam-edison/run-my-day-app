@@ -7,11 +7,11 @@ import {
   toSaveRequest,
 } from './task-editor-autosave.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
-import {
-  createTaskEditorContext,
-  type TaskEditorApiInterface,
-  type TaskEditorEffects,
-  type TaskEditorInput,
+import { createTaskEditorContext } from './task-editor-context.helpers';
+import type {
+  TaskEditorApiInterface,
+  TaskEditorEffects,
+  TaskEditorInput,
 } from './task-editor.domain';
 
 export function createTaskEditorMachine(
@@ -67,12 +67,7 @@ export function createTaskEditorMachine(
             on: {
               draftChanged: [
                 { guard: 'isEventDraftInvalid', target: '.invalid', actions: 'recordDraft' },
-                {
-                  guard: 'isTypedChange',
-                  target: '.waiting',
-                  reenter: true,
-                  actions: 'recordDraft',
-                },
+                { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
                 { target: '.saving', actions: 'recordDraft' },
               ],
               deleteConfirmed: '.stopped',
@@ -86,7 +81,15 @@ export function createTaskEditorMachine(
               },
               waiting: {
                 after: { typedChangeSaveDelay: 'saving' },
-                on: { leaveRequested: { target: 'saving', actions: 'markLeaving' } },
+                on: {
+                  draftChanged: {
+                    guard: 'isValidTypedChange',
+                    target: 'waiting',
+                    reenter: true,
+                    actions: 'recordDraft',
+                  },
+                  leaveRequested: { target: 'saving', actions: 'markLeaving' },
+                },
               },
               saving: {
                 entry: 'recordSaving',
@@ -110,6 +113,48 @@ export function createTaskEditorMachine(
               refused: {},
               stopped: { on: { draftChanged: {}, leaveRequested: {} } },
               beforeDelete: { type: 'history' },
+            },
+          },
+          history: {
+            initial: 'settled',
+            on: {
+              undoRequested: {
+                guard: 'canUndo',
+                target: '.settled',
+                actions: ['raiseUndo', 'recordUndo'],
+              },
+              redoRequested: {
+                guard: 'canRedo',
+                target: '.settled',
+                actions: ['raiseRedo', 'recordRedo'],
+              },
+            },
+            states: {
+              settled: {
+                on: {
+                  draftChanged: [
+                    { guard: 'isIgnoredChange' },
+                    { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
+                    { actions: 'recordHistory' },
+                  ],
+                },
+              },
+              typing: {
+                after: { typedChangeSaveDelay: 'settled' },
+                on: {
+                  draftChanged: [
+                    { guard: 'isIgnoredChange' },
+                    { guard: 'isSameTypedField', target: 'typing', reenter: true },
+                    {
+                      guard: 'isTypedChange',
+                      target: 'typing',
+                      reenter: true,
+                      actions: 'recordHistory',
+                    },
+                    { target: 'settled', actions: 'recordHistory' },
+                  ],
+                },
+              },
             },
           },
           dialog: {

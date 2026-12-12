@@ -1,0 +1,95 @@
+import { userEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+
+import { IdClientFake } from '../../_fakes/id/id-client.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('undoing and redoing step changes in the task editor', () => {
+  it('undoes a paste and redoes it, saving each time', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
+      title: 'Clean kitchen',
+      steps: [
+        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    const ids = new IdClientFake([
+      '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+    ]);
+    await openTasks(createAppClientsFake({ taskApi, ids }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByDisplayValue('Dishes');
+
+    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
+    await user.press(screen.getByRole('button', { name: 'Copy' }));
+    await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.queryByLabelText('Step 3')).not.toBeOnTheScreen();
+    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+    ]);
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
+    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+      { id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f', title: 'Dishes', estimateSeconds: 600 },
+    ]);
+  });
+
+  it('undoes a delete and redoes it, saving each time', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
+      title: 'Clean kitchen',
+      steps: [
+        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByDisplayValue('Dishes');
+
+    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Select Floor' }));
+    await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Floor');
+    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+    ]);
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(screen.queryByLabelText('Step 2')).not.toBeOnTheScreen();
+    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+    ]);
+  });
+});
