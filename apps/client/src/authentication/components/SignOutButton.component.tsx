@@ -1,5 +1,5 @@
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useSignOut } from '../hooks/use-sign-out.hook';
 
 export function SignOutButton() {
@@ -7,14 +7,12 @@ export function SignOutButton() {
 
   return (
     <>
-      <FormErrorMessage message={signOut.errorMessage} />
-      <SubmitButton
-        title="Sign out"
-        variant="secondary"
-        busyTitle="Signing out..."
+      <MenuItem
+        label={signOut.isSending ? 'Signing out...' : 'Sign out'}
         isBusy={signOut.isSending}
         onPress={signOut.submit}
       />
+      <FormErrorMessage message={signOut.errorMessage} />
     </>
   );
 }

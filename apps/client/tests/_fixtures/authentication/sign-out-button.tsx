@@ -10,6 +10,6 @@ export async function tapSignOut(clients: AppClients): Promise<void> {
 
   await render(<SignOutButton />, { wrapper });
 
-  const signOutButton = screen.getByRole('button', { name: 'Sign out' });
+  const signOutButton = screen.getByRole('menuitem', { name: 'Sign out' });
   await user.press(signOutButton);
 }

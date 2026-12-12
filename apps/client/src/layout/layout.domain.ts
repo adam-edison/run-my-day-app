@@ -17,3 +17,9 @@ export type DialogProps = PropsWithChildren<{
   isDismissible?: boolean;
   onClose: () => void;
 }>;
+
+export interface MenuItemProps {
+  label: string;
+  isBusy?: boolean;
+  onPress: () => void;
+}

@@ -16,7 +16,7 @@ describe('SignOutButton', () => {
       await tapSignOut(clients);
 
       expect(
-        screen.getByRole('button', { name: 'Signing out...', busy: true, disabled: true })
+        screen.getByRole('menuitem', { name: 'Signing out...', busy: true, disabled: true })
       ).toBeOnTheScreen();
 
       await act(async () => authentication.releaseAnswers());

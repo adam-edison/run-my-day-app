@@ -24,9 +24,15 @@ test.describe('app navigation', () => {
     const tasksTab = page.getByRole('tab', { name: 'Tasks 1' });
     await expect(tasksTab).toHaveAttribute('aria-selected', 'true');
 
-    await page.getByRole('button', { name: 'Account', exact: true }).click();
-    const accountMenu = page.getByRole('dialog', { name: 'Account' });
+    const accountButton = page.getByRole('button', { name: 'Account', exact: true });
+    await accountButton.click();
+    const accountMenu = page.getByRole('menu', { name: 'Account' });
     await expect(accountMenu).toBeVisible();
+    const buttonBox = (await accountButton.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+    const menuBox = (await accountMenu.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    expect(menuBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+    expect(menuBox.x + menuBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
 
     await page.mouse.click(5, 5);
 
