@@ -41,7 +41,7 @@ const useStyles = themedStyles(colors => ({
     flex: 1,
     alignItems: 'center',
     gap: 2,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.md,
     borderRadius: radius.row,
   },
   primary: { backgroundColor: colors.primary },

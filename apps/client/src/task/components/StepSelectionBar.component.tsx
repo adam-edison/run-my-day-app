@@ -36,7 +36,7 @@ export function StepSelectionBar({
 
   return (
     <View role="toolbar" aria-label="Selected steps" style={styles.bar}>
-      <ThemedText variant="muted" aria-live="polite">
+      <ThemedText variant="muted" aria-live="polite" style={styles.status}>
         {`${selectedSteps.length} selected${copiedText}`}
       </ThemedText>
       <View style={styles.actions}>
@@ -100,12 +100,12 @@ function toStepCount(count: number): string {
 
 const useStyles = themedStyles(colors => ({
   bar: {
-    gap: spacing.xs,
-    padding: spacing.md,
+    paddingTop: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
-  actions: { flexDirection: 'row', gap: spacing.xs },
+  status: { paddingHorizontal: spacing.md },
+  actions: { flexDirection: 'row' },
 }));
