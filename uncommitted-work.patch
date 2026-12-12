@@ -1,0 +1,4436 @@
+diff --git a/apps/client/src/app.container.ts b/apps/client/src/app.container.ts
+index 1a07f45..24dd143 100644
+--- a/apps/client/src/app.container.ts
++++ b/apps/client/src/app.container.ts
+@@ -13,6 +13,7 @@ import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client'
+ import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
+ import { HealthApiClient } from './health/api/health-api.client';
+ import { TaskApiClient } from './task/api/task-api.client';
++import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
+ 
+ const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
+ 
+@@ -33,6 +34,7 @@ export function createAppClients(): AppClients {
+ 
+   return {
+     taskApi: new TaskApiClient({ serverConnection }),
++    taskCommentApi: new TaskCommentApiClient({ serverConnection }),
+     healthApi: new HealthApiClient({ serverConnection }),
+     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+     deviceTimeZone: new DeviceTimeZoneClient(),
+diff --git a/apps/client/src/app.domain.ts b/apps/client/src/app.domain.ts
+index 2d656c7..6aba9d6 100644
+--- a/apps/client/src/app.domain.ts
++++ b/apps/client/src/app.domain.ts
+@@ -5,6 +5,7 @@ import type { SignInEffects } from '@run-my-day/core/authentication';
+ import type { SignOutEffects } from '@run-my-day/core/sign-out';
+ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+ import type { TaskApiInterface } from '@run-my-day/core/task-screen';
++import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
+ 
+ import type {
+   RememberedSignInInterface,
+@@ -15,6 +16,7 @@ import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain
+ 
+ export interface AppClients {
+   taskApi: TaskApiInterface & TaskEditorApiInterface;
++  taskCommentApi: TaskCommentApiInterface;
+   healthApi: HealthApiInterface;
+   dayAndTimeApi: DayAndTimeApiInterface;
+   deviceTimeZone: DeviceTimeZoneInterface;
+diff --git a/apps/client/src/task/components/DeleteTaskConfirmation.component.tsx b/apps/client/src/layout/components/DeleteConfirmation.component.tsx
+similarity index 62%
+rename from apps/client/src/task/components/DeleteTaskConfirmation.component.tsx
+rename to apps/client/src/layout/components/DeleteConfirmation.component.tsx
+index a53a963..a7eb424 100644
+--- a/apps/client/src/task/components/DeleteTaskConfirmation.component.tsx
++++ b/apps/client/src/layout/components/DeleteConfirmation.component.tsx
+@@ -1,16 +1,17 @@
+ import { Button } from '../../form/components/Button.component';
+ import { SubmitButton } from '../../form/components/SubmitButton.component';
+-import { Dialog } from '../../layout/components/Dialog.component';
+-import type { DeleteTaskConfirmationProps } from '../task.domain';
++import type { DeleteConfirmationProps } from '../layout.domain';
++import { Dialog } from './Dialog.component';
+ 
+-export function DeleteTaskConfirmation({
++export function DeleteConfirmation({
++  title,
+   isOpen,
+   isDeleting,
+   onConfirm,
+   onCancel,
+-}: DeleteTaskConfirmationProps) {
++}: DeleteConfirmationProps) {
+   return (
+-    <Dialog title="Delete this task?" isOpen={isOpen} onClose={onCancel}>
++    <Dialog title={title} isOpen={isOpen} onClose={onCancel}>
+       <SubmitButton
+         title="Delete"
+         variant="destructive"
+diff --git a/apps/client/src/layout/layout.domain.ts b/apps/client/src/layout/layout.domain.ts
+new file mode 100644
+index 0000000..1fbdc1e
+--- /dev/null
++++ b/apps/client/src/layout/layout.domain.ts
+@@ -0,0 +1,7 @@
++export interface DeleteConfirmationProps {
++  title: string;
++  isOpen: boolean;
++  isDeleting: boolean;
++  onConfirm: () => void;
++  onCancel: () => void;
++}
+diff --git a/apps/client/src/task-comment/api/task-comment-api.client.ts b/apps/client/src/task-comment/api/task-comment-api.client.ts
+new file mode 100644
+index 0000000..393cbf0
+--- /dev/null
++++ b/apps/client/src/task-comment/api/task-comment-api.client.ts
+@@ -0,0 +1,100 @@
++import { ORPCError } from '@orpc/client';
++import type {
++  AddTaskCommentRequest,
++  TaskCommentIdRequest,
++  TaskCommentRejection,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++import type {
++  AddCommentResult,
++  DeleteCommentResult,
++  EditCommentResult,
++  LoadCommentsResult,
++  TaskCommentApiInterface,
++} from '@run-my-day/core/task-comment-list';
++
++import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
++import type { TaskCommentApiClientInput } from '../task-comment.domain';
++
++const REJECTION_BY_CODE: Partial<Record<string, TaskCommentRejection>> = {
++  NOT_FOUND: 'notFound',
++  UNAUTHORIZED: 'unauthorized',
++  FORBIDDEN: 'forbidden',
++};
++
++const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskCommentRejection>> = {
++  ...REJECTION_BY_CODE,
++  BAD_REQUEST: 'invalidText',
++  UNPROCESSABLE_CONTENT: 'invalidText',
++};
++
++export class TaskCommentApiClient implements TaskCommentApiInterface {
++  private readonly serverConnection: ServerConnectionInterface;
++
++  constructor({ serverConnection }: TaskCommentApiClientInput) {
++    this.serverConnection = serverConnection;
++  }
++
++  async listComments(
++    request: TaskCommentsRequest,
++    signal: AbortSignal
++  ): Promise<LoadCommentsResult> {
++    try {
++      const comments = await this.serverConnection.rpc.taskComments.list(request, { signal });
++      return { type: 'loaded', comments };
++    } catch (error) {
++      return this.toRejection(error, REJECTION_BY_CODE);
++    }
++  }
++
++  async addComment(request: AddTaskCommentRequest, signal: AbortSignal): Promise<AddCommentResult> {
++    try {
++      const comment = await this.serverConnection.rpc.taskComments.add(request, { signal });
++      return { type: 'added', comment };
++    } catch (error) {
++      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
++    }
++  }
++
++  async editComment(
++    request: UpdateTaskCommentRequest,
++    signal: AbortSignal
++  ): Promise<EditCommentResult> {
++    try {
++      const comment = await this.serverConnection.rpc.taskComments.edit(request, { signal });
++      return { type: 'edited', comment };
++    } catch (error) {
++      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
++    }
++  }
++
++  async deleteComment(
++    request: TaskCommentIdRequest,
++    signal: AbortSignal
++  ): Promise<DeleteCommentResult> {
++    try {
++      await this.serverConnection.rpc.taskComments.delete(request, { signal });
++      return { type: 'deleted' };
++    } catch (error) {
++      return this.toRejection(error, REJECTION_BY_CODE);
++    }
++  }
++
++  private toRejection(
++    error: unknown,
++    rejectionByCode: Partial<Record<string, TaskCommentRejection>>
++  ): { type: 'rejected'; rejection: TaskCommentRejection } {
++    if (!(error instanceof ORPCError)) {
++      throw error;
++    }
++
++    const rejection = rejectionByCode[error.code];
++
++    if (rejection === undefined) {
++      throw error;
++    }
++
++    return { type: 'rejected', rejection };
++  }
++}
+diff --git a/apps/client/src/task-comment/components/TaskCommentEditForm.component.tsx b/apps/client/src/task-comment/components/TaskCommentEditForm.component.tsx
+new file mode 100644
+index 0000000..37b86b5
+--- /dev/null
++++ b/apps/client/src/task-comment/components/TaskCommentEditForm.component.tsx
+@@ -0,0 +1,40 @@
++import { StyleSheet, View } from 'react-native';
++
++import { Button } from '../../form/components/Button.component';
++import { FormField } from '../../form/components/FormField.component';
++import { SubmitButton } from '../../form/components/SubmitButton.component';
++import { spacing } from '../../theme/theme.domain';
++import type { TaskCommentEditFormProps } from '../task-comment.domain';
++
++export function TaskCommentEditForm({
++  text,
++  textError,
++  isSaving,
++  onChangeText,
++  onSave,
++  onCancel,
++}: TaskCommentEditFormProps) {
++  return (
++    <View role="listitem" style={styles.form}>
++      <FormField
++        label="Edit comment"
++        isLabelShown={false}
++        value={text}
++        errorMessage={textError}
++        editable={!isSaving}
++        autoFocus
++        onChangeText={onChangeText}
++        onSubmitEditing={onSave}
++      />
++      <View style={styles.actions}>
++        <SubmitButton title="Save comment" busyTitle="Saving…" isBusy={isSaving} onPress={onSave} />
++        <Button title="Cancel" disabled={isSaving} onPress={onCancel} />
++      </View>
++    </View>
++  );
++}
++
++const styles = StyleSheet.create({
++  form: { gap: spacing.sm },
++  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
++});
+diff --git a/apps/client/src/task-comment/components/TaskCommentRow.component.tsx b/apps/client/src/task-comment/components/TaskCommentRow.component.tsx
+new file mode 100644
+index 0000000..fd05269
+--- /dev/null
++++ b/apps/client/src/task-comment/components/TaskCommentRow.component.tsx
+@@ -0,0 +1,52 @@
++import { toCommentDateText } from '@run-my-day/core/task-comment';
++import Pencil from 'lucide-react-native/icons/pencil';
++import Trash2 from 'lucide-react-native/icons/trash-2';
++import { View } from 'react-native';
++
++import { IconButton } from '../../form/components/IconButton.component';
++import { ThemedText } from '../../theme/components/ThemedText.component';
++import { themedStyles } from '../../theme/themed-styles.hook';
++import { radius, spacing } from '../../theme/theme.domain';
++import type { TaskCommentRowProps } from '../task-comment.domain';
++
++export function TaskCommentRow({ comment, canEdit, onEdit, onDelete }: TaskCommentRowProps) {
++  const styles = useStyles();
++  const date = toCommentDateText(comment.createdAt);
++
++  return (
++    <View role="listitem" style={styles.row}>
++      <View style={styles.header}>
++        <ThemedText variant="muted" style={styles.date}>
++          {date}
++        </ThemedText>
++        <IconButton
++          label={`Edit comment “${comment.text}”`}
++          icon={Pencil}
++          disabled={!canEdit}
++          onPress={() => onEdit(comment.id)}
++        />
++        <IconButton
++          label={`Delete comment “${comment.text}”`}
++          icon={Trash2}
++          disabled={!canEdit}
++          onPress={() => onDelete(comment.id)}
++        />
++      </View>
++      <ThemedText>{comment.text}</ThemedText>
++    </View>
++  );
++}
++
++const useStyles = themedStyles(colors => ({
++  row: {
++    gap: spacing.xs,
++    paddingHorizontal: spacing.md,
++    paddingVertical: spacing.sm,
++    borderWidth: 1,
++    borderColor: colors.border,
++    borderRadius: radius.row,
++    backgroundColor: colors.popover,
++  },
++  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
++  date: { flex: 1 },
++}));
+diff --git a/apps/client/src/task-comment/components/TaskComments.component.tsx b/apps/client/src/task-comment/components/TaskComments.component.tsx
+new file mode 100644
+index 0000000..babeb6d
+--- /dev/null
++++ b/apps/client/src/task-comment/components/TaskComments.component.tsx
+@@ -0,0 +1,149 @@
++import type { TaskCommentRejection } from '@run-my-day/core/task-comment';
++import type { UnconfirmedCommentChange } from '@run-my-day/core/task-comment-list';
++import { useEffect } from 'react';
++import { StyleSheet, View } from 'react-native';
++
++import { Button } from '../../form/components/Button.component';
++import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
++import { FormField } from '../../form/components/FormField.component';
++import { SubmitButton } from '../../form/components/SubmitButton.component';
++import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
++import { ThemedText } from '../../theme/components/ThemedText.component';
++import { spacing } from '../../theme/theme.domain';
++import { useTaskComments } from '../hooks/use-task-comments.hook';
++import type { TaskCommentsProps } from '../task-comment.domain';
++import { TaskCommentEditForm } from './TaskCommentEditForm.component';
++import { TaskCommentRow } from './TaskCommentRow.component';
++
++const rejectionMessages: Record<TaskCommentRejection, string> = {
++  invalidText: 'The server rejected this comment. Edit it and try again.',
++  notFound: 'This comment or its task could not be found.',
++  unauthorized: 'Your session has expired. Sign out and sign in again to change comments.',
++  forbidden: 'You do not have permission to change these comments.',
++};
++
++const unconfirmedErrors: Record<UnconfirmedCommentChange, string> = {
++  add:
++    'The server did not confirm the new comment. ' +
++    'Open the task again to see whether it was added.',
++  edit: 'The server did not confirm your edit. Save again to make sure it is kept.',
++  delete: 'The server did not confirm the deletion. Open the task again to see whether it is gone.',
++};
++
++export function TaskComments({ taskId, onDraftChange }: TaskCommentsProps) {
++  const {
++    state,
++    hasDraft,
++    retryLoad,
++    changeNewText,
++    addComment,
++    startEdit,
++    changeEditText,
++    saveEdit,
++    cancelEdit,
++    requestDelete,
++    cancelDelete,
++    confirmDelete,
++  } = useTaskComments(taskId);
++  const { phase, comments, newText, editText, textError, editTextError, editingCommentId } = state;
++  const errorMessage = toErrorMessage(state.rejection, state.unconfirmedChange);
++
++  useEffect(() => {
++    onDraftChange(hasDraft);
++  }, [hasDraft, onDraftChange]);
++
++  if (phase === 'loading') {
++    return <ThemedText aria-live="polite">Loading comments…</ThemedText>;
++  }
++
++  if (phase === 'loadFailed') {
++    return (
++      <View style={styles.section}>
++        <FormErrorMessage message={errorMessage ?? 'The comments could not be loaded.'} />
++        {state.rejection === null && <Button title="Try again" onPress={retryLoad} />}
++      </View>
++    );
++  }
++
++  const isReady = phase === 'ready';
++  const isDeleting = phase === 'deleting';
++
++  return (
++    <View style={styles.section}>
++      <ThemedText variant="label">Comments</ThemedText>
++      <FormField
++        label="New comment"
++        isLabelShown={false}
++        placeholder="Add a comment"
++        value={newText}
++        errorMessage={textError}
++        editable={isReady}
++        onChangeText={changeNewText}
++        onSubmitEditing={addComment}
++      />
++      <SubmitButton
++        title="Add comment"
++        busyTitle="Adding…"
++        variant="secondary"
++        isBusy={phase === 'adding'}
++        disabled={!isReady}
++        onPress={addComment}
++      />
++      {comments.length === 0 ? (
++        <ThemedText variant="muted">No comments yet.</ThemedText>
++      ) : (
++        <View role="list" aria-label="Comments" style={styles.list}>
++          {comments.map(comment =>
++            comment.id === editingCommentId ? (
++              <TaskCommentEditForm
++                key={comment.id}
++                text={editText}
++                textError={editTextError}
++                isSaving={phase === 'savingEdit'}
++                onChangeText={changeEditText}
++                onSave={saveEdit}
++                onCancel={cancelEdit}
++              />
++            ) : (
++              <TaskCommentRow
++                key={comment.id}
++                comment={comment}
++                canEdit={isReady}
++                onEdit={startEdit}
++                onDelete={requestDelete}
++              />
++            )
++          )}
++        </View>
++      )}
++      <FormErrorMessage message={errorMessage} />
++      <DeleteConfirmation
++        title="Delete this comment?"
++        isOpen={phase === 'confirmingDelete' || isDeleting}
++        isDeleting={isDeleting}
++        onConfirm={confirmDelete}
++        onCancel={cancelDelete}
++      />
++    </View>
++  );
++}
++
++function toErrorMessage(
++  rejection: TaskCommentRejection | null,
++  unconfirmedChange: UnconfirmedCommentChange | null
++): string | null {
++  if (rejection !== null) {
++    return rejectionMessages[rejection];
++  }
++
++  if (unconfirmedChange !== null) {
++    return unconfirmedErrors[unconfirmedChange];
++  }
++
++  return null;
++}
++
++const styles = StyleSheet.create({
++  section: { gap: spacing.md },
++  list: { gap: spacing.sm },
++});
+diff --git a/apps/client/src/task-comment/hooks/use-task-comments.hook.ts b/apps/client/src/task-comment/hooks/use-task-comments.hook.ts
+new file mode 100644
+index 0000000..6f27a6b
+--- /dev/null
++++ b/apps/client/src/task-comment/hooks/use-task-comments.hook.ts
+@@ -0,0 +1,72 @@
++import {
++  createTaskCommentListMachine,
++  hasCommentDraft,
++  type TaskCommentListState,
++} from '@run-my-day/core/task-comment-list';
++import { useMachine } from '@xstate/react';
++import { useState } from 'react';
++
++import { useAppClients } from '../../app.context';
++
++export function useTaskComments(taskId: string) {
++  const [newText, setNewText] = useState('');
++  const [editText, setEditText] = useState('');
++
++  const { taskCommentApi } = useAppClients();
++  const [machine] = useState(() =>
++    createTaskCommentListMachine(taskCommentApi, { clearNewText: () => setNewText('') }, { taskId })
++  );
++  const [snapshot, send, actor] = useMachine(machine);
++  const state: TaskCommentListState = {
++    ...snapshot.context,
++    phase: snapshot.value,
++    newText,
++    editText,
++  };
++
++  return {
++    state,
++    hasDraft: hasCommentDraft(state),
++    retryLoad(): void {
++      send({ type: 'retried' });
++    },
++    changeNewText(value: string): void {
++      if (actor.getSnapshot().value === 'ready') {
++        setNewText(value);
++        send({ type: 'newTextChanged' });
++      }
++    },
++    addComment(): void {
++      send({ type: 'submitted', text: newText });
++    },
++    startEdit(commentId: string): void {
++      const comment = snapshot.context.comments.find(saved => saved.id === commentId);
++
++      if (actor.getSnapshot().value === 'ready' && comment !== undefined) {
++        setEditText(comment.text);
++        send({ type: 'editRequested', commentId });
++      }
++    },
++    changeEditText(value: string): void {
++      if (actor.getSnapshot().value === 'editing') {
++        setEditText(value);
++        send({ type: 'editTextChanged' });
++      }
++    },
++    saveEdit(): void {
++      send({ type: 'editSubmitted', text: editText });
++    },
++    cancelEdit(): void {
++      send({ type: 'editCanceled' });
++    },
++    requestDelete(commentId: string): void {
++      send({ type: 'deleteRequested', commentId });
++    },
++    cancelDelete(): void {
++      send({ type: 'deleteCanceled' });
++    },
++    confirmDelete(): void {
++      send({ type: 'deleteConfirmed' });
++    },
++  };
++}
+diff --git a/apps/client/src/task-comment/task-comment.domain.ts b/apps/client/src/task-comment/task-comment.domain.ts
+new file mode 100644
+index 0000000..5bbc545
+--- /dev/null
++++ b/apps/client/src/task-comment/task-comment.domain.ts
+@@ -0,0 +1,28 @@
++import type { TaskComment } from '@run-my-day/core/task-comment';
++
++import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
++
++export interface TaskCommentApiClientInput {
++  serverConnection: ServerConnectionInterface;
++}
++
++export interface TaskCommentsProps {
++  taskId: string;
++  onDraftChange: (hasDraft: boolean) => void;
++}
++
++export interface TaskCommentRowProps {
++  comment: TaskComment;
++  canEdit: boolean;
++  onEdit: (commentId: string) => void;
++  onDelete: (commentId: string) => void;
++}
++
++export interface TaskCommentEditFormProps {
++  text: string;
++  textError: string | null;
++  isSaving: boolean;
++  onChangeText: (text: string) => void;
++  onSave: () => void;
++  onCancel: () => void;
++}
+diff --git a/apps/client/src/task/components/LeaveTaskConfirmation.component.tsx b/apps/client/src/task/components/LeaveTaskConfirmation.component.tsx
+index dfa1663..31cbd87 100644
+--- a/apps/client/src/task/components/LeaveTaskConfirmation.component.tsx
++++ b/apps/client/src/task/components/LeaveTaskConfirmation.component.tsx
+@@ -4,13 +4,16 @@ import type { LeaveTaskConfirmationProps } from '../task.domain';
+ 
+ export function LeaveTaskConfirmation({
+   isOpen,
++  canSave,
+   onSave,
+   onDiscard,
+   onCancel,
+ }: LeaveTaskConfirmationProps) {
++  const title = canSave ? 'Save your changes?' : 'Discard your changes?';
++
+   return (
+-    <Dialog title="Save your changes?" isOpen={isOpen} onClose={onCancel}>
+-      <Button title="Save changes" variant="primary" onPress={onSave} />
++    <Dialog title={title} isOpen={isOpen} onClose={onCancel}>
++      {canSave && <Button title="Save changes" variant="primary" onPress={onSave} />}
+       <Button title="Discard changes" variant="destructive" onPress={onDiscard} />
+       <Button title="Keep editing" onPress={onCancel} />
+     </Dialog>
+diff --git a/apps/client/src/task/components/TaskEditorScreen.screen.tsx b/apps/client/src/task/components/TaskEditorScreen.screen.tsx
+index 3bed133..9e6dae3 100644
+--- a/apps/client/src/task/components/TaskEditorScreen.screen.tsx
++++ b/apps/client/src/task/components/TaskEditorScreen.screen.tsx
+@@ -1,14 +1,16 @@
+ import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
++import { useState } from 'react';
+ import { StyleSheet, View } from 'react-native';
+ 
+ import { Button } from '../../form/components/Button.component';
+ import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+ import { Card } from '../../layout/components/Card.component';
++import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
+ import { ThemedText } from '../../theme/components/ThemedText.component';
++import { TaskComments } from '../../task-comment/components/TaskComments.component';
+ import { useTaskEditor } from '../hooks/use-task-editor.hook';
+ import { spacing } from '../../theme/theme.domain';
+ import type { TaskEditorScreenProps } from '../task.domain';
+-import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
+ import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
+ import { TaskEditorForm } from './TaskEditorForm.component';
+ 
+@@ -52,6 +54,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
+     cancelDelete,
+     confirmDelete,
+   } = useTaskEditor(id, onDone);
++  const [hasCommentDraft, setHasCommentDraft] = useState(false);
+   const {
+     phase,
+     title,
+@@ -134,14 +137,20 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
+         onPasteSteps={pasteSteps}
+         onMarkStepDone={markStepDone}
+       />
++      <TaskComments taskId={id} onDraftChange={setHasCommentDraft} />
+       <Button
+         title="Delete task"
+         variant="destructive"
+         disabled={!canEdit}
+         onPress={requestDelete}
+       />
+-      <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
+-      <DeleteTaskConfirmation
++      <Button
++        title="Back to tasks"
++        disabled={!canEdit}
++        onPress={() => requestLeave(hasCommentDraft)}
++      />
++      <DeleteConfirmation
++        title="Delete this task?"
+         isOpen={isDeleteOpen}
+         isDeleting={isDeleting}
+         onConfirm={confirmDelete}
+@@ -149,6 +158,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
+       />
+       <LeaveTaskConfirmation
+         isOpen={isLeaveOpen}
++        canSave={!hasCommentDraft}
+         onSave={saveTask}
+         onDiscard={discardChanges}
+         onCancel={cancelLeave}
+diff --git a/apps/client/src/task/hooks/use-task-editor.hook.ts b/apps/client/src/task/hooks/use-task-editor.hook.ts
+index b72d3af..4e1a929 100644
+--- a/apps/client/src/task/hooks/use-task-editor.hook.ts
++++ b/apps/client/src/task/hooks/use-task-editor.hook.ts
+@@ -197,8 +197,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
+     saveTask(): void {
+       send({ type: 'submitted', draft });
+     },
+-    requestLeave(): void {
+-      send({ type: 'leaveRequested', hasChanges });
++    requestLeave(hasCommentDraft: boolean): void {
++      send({ type: 'leaveRequested', hasChanges: hasChanges || hasCommentDraft });
+     },
+     cancelLeave(): void {
+       send({ type: 'leaveCanceled' });
+diff --git a/apps/client/src/task/task.domain.ts b/apps/client/src/task/task.domain.ts
+index fdc54be..f8343f3 100644
+--- a/apps/client/src/task/task.domain.ts
++++ b/apps/client/src/task/task.domain.ts
+@@ -133,15 +133,9 @@ export interface StepRowProps extends Omit<
+   canEdit: boolean;
+ }
+ 
+-export interface DeleteTaskConfirmationProps {
+-  isOpen: boolean;
+-  isDeleting: boolean;
+-  onConfirm: () => void;
+-  onCancel: () => void;
+-}
+-
+ export interface LeaveTaskConfirmationProps {
+   isOpen: boolean;
++  canSave: boolean;
+   onSave: () => void;
+   onDiscard: () => void;
+   onCancel: () => void;
+diff --git a/apps/client/tests/_fakes/task-comment/failing-task-comment-add-api.fake.ts b/apps/client/tests/_fakes/task-comment/failing-task-comment-add-api.fake.ts
+new file mode 100644
+index 0000000..f0f9f08
+--- /dev/null
++++ b/apps/client/tests/_fakes/task-comment/failing-task-comment-add-api.fake.ts
+@@ -0,0 +1,18 @@
++import type { AddTaskCommentRequest } from '@run-my-day/core/task-comment';
++import type { AddCommentResult } from '@run-my-day/core/task-comment-list';
++
++import { TaskCommentApiFake } from './task-comment-api.fake';
++
++export class FailingTaskCommentAddApiFake extends TaskCommentApiFake {
++  private readonly failure: Error;
++
++  constructor(failure: Error) {
++    super();
++    this.failure = failure;
++  }
++
++  override async addComment(request: AddTaskCommentRequest): Promise<AddCommentResult> {
++    this.addedRequests.push(request);
++    throw this.failure;
++  }
++}
+diff --git a/apps/client/tests/_fakes/task-comment/task-comment-api.fake.ts b/apps/client/tests/_fakes/task-comment/task-comment-api.fake.ts
+new file mode 100644
+index 0000000..44b2685
+--- /dev/null
++++ b/apps/client/tests/_fakes/task-comment/task-comment-api.fake.ts
+@@ -0,0 +1,66 @@
++import { randomUUID } from 'node:crypto';
++
++import type {
++  AddTaskCommentRequest,
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++import type {
++  AddCommentResult,
++  DeleteCommentResult,
++  EditCommentResult,
++  LoadCommentsResult,
++  TaskCommentApiInterface,
++} from '@run-my-day/core/task-comment-list';
++
++export class TaskCommentApiFake implements TaskCommentApiInterface {
++  readonly addedRequests: AddTaskCommentRequest[] = [];
++  readonly editedRequests: UpdateTaskCommentRequest[] = [];
++  readonly deletedRequests: TaskCommentIdRequest[] = [];
++  private readonly savedComments: TaskComment[];
++
++  constructor(comments: readonly TaskComment[] = []) {
++    this.savedComments = comments.map(comment => ({ ...comment }));
++  }
++
++  get comments(): TaskComment[] {
++    return this.savedComments.map(comment => ({ ...comment }));
++  }
++
++  async listComments(_request: TaskCommentsRequest): Promise<LoadCommentsResult> {
++    return { type: 'loaded', comments: this.comments };
++  }
++
++  async addComment(request: AddTaskCommentRequest): Promise<AddCommentResult> {
++    this.addedRequests.push(request);
++    const comment = { id: randomUUID(), createdAt: '2026-12-11T12:00:00.000Z', text: request.text };
++    this.savedComments.unshift(comment);
++    return { type: 'added', comment: { ...comment } };
++  }
++
++  async editComment(request: UpdateTaskCommentRequest): Promise<EditCommentResult> {
++    this.editedRequests.push(request);
++    const comment = this.savedComments.find(saved => saved.id === request.id);
++
++    if (comment === undefined) {
++      return { type: 'rejected', rejection: 'notFound' };
++    }
++
++    comment.text = request.text;
++    return { type: 'edited', comment: { ...comment } };
++  }
++
++  async deleteComment(request: TaskCommentIdRequest): Promise<DeleteCommentResult> {
++    this.deletedRequests.push(request);
++    const index = this.savedComments.findIndex(saved => saved.id === request.id);
++
++    if (index === -1) {
++      return { type: 'rejected', rejection: 'notFound' };
++    }
++
++    this.savedComments.splice(index, 1);
++    return { type: 'deleted' };
++  }
++}
+diff --git a/apps/client/tests/_fixtures/app-clients.fake.ts b/apps/client/tests/_fixtures/app-clients.fake.ts
+index f7e46f7..593a494 100644
+--- a/apps/client/tests/_fixtures/app-clients.fake.ts
++++ b/apps/client/tests/_fixtures/app-clients.fake.ts
+@@ -21,9 +21,11 @@ import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake'
+ import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
+ import { HealthApiFake } from '../_fakes/health/health-api.fake';
+ import { TaskApiFake } from '../_fakes/task/task-api.fake';
++import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
+ 
+ interface AppClientFakes {
+   taskApi?: AppClients['taskApi'];
++  taskCommentApi?: AppClients['taskCommentApi'];
+   healthApi?: HealthApiInterface;
+   dayAndTimeApi?: DayAndTimeApiInterface;
+   deviceTimeZone?: DeviceTimeZoneInterface;
+@@ -42,12 +44,13 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
+ 
+ function createDataClientsFake({
+   taskApi = new TaskApiFake(),
++  taskCommentApi = new TaskCommentApiFake(),
+   healthApi = new HealthApiFake(),
+   dayAndTimeApi = new DayAndTimeApiFake(),
+   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
+   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+ }: AppClientFakes) {
+-  return { taskApi, healthApi, dayAndTimeApi, deviceTimeZone, clock };
++  return { taskApi, taskCommentApi, healthApi, dayAndTimeApi, deviceTimeZone, clock };
+ }
+ 
+ function createAuthenticationClientsFake({
+diff --git a/apps/client/tests/task-comment/api/task-comment-api-client.api.test.ts b/apps/client/tests/task-comment/api/task-comment-api-client.api.test.ts
+new file mode 100644
+index 0000000..9c8a4e9
+--- /dev/null
++++ b/apps/client/tests/task-comment/api/task-comment-api-client.api.test.ts
+@@ -0,0 +1,88 @@
++import { json } from 'node:stream/consumers';
++
++import { describe, expect, it, vi } from 'vitest';
++
++import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
++import { TaskCommentApiClient } from '../../../src/task-comment/api/task-comment-api.client';
++import { startHttpServer } from '../../_fixtures/http-server';
++
++describe('task comment RPC adapter', () => {
++  it('lists, adds, edits, and deletes comments through RPC with the CSRF header', async () => {
++    const comment = {
++      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      text: 'Plumber comes Friday',
++    };
++    const receive = vi.fn();
++    const origin = await startHttpServer(async (request, response) => {
++      receive(request.url, request.headers['x-csrf-token'], await json(request));
++      const results = {
++        '/rpc/taskComments/list': [comment],
++        '/rpc/taskComments/add': comment,
++        '/rpc/taskComments/edit': { ...comment, text: 'Plumber comes Monday' },
++        '/rpc/taskComments/delete': {},
++      };
++      const body = results[request.url as keyof typeof results];
++      response.setHeader('Content-Type', 'application/json');
++      response.end(JSON.stringify({ json: body }));
++    });
++    const commentApi = new TaskCommentApiClient({
++      serverConnection: new ServerConnectionClient({
++        serverOrigin: origin,
++        requestTimeoutMilliseconds: 10_000,
++      }),
++    });
++    const { signal } = new AbortController();
++    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
++    const { id } = comment;
++
++    await expect(commentApi.listComments({ taskId }, signal)).resolves.toEqual({
++      type: 'loaded',
++      comments: [comment],
++    });
++    await expect(
++      commentApi.addComment({ taskId, text: 'Plumber comes Friday' }, signal)
++    ).resolves.toEqual({ type: 'added', comment });
++    await expect(
++      commentApi.editComment({ taskId, id, text: 'Plumber comes Monday' }, signal)
++    ).resolves.toEqual({ type: 'edited', comment: { ...comment, text: 'Plumber comes Monday' } });
++    await expect(commentApi.deleteComment({ taskId, id }, signal)).resolves.toEqual({
++      type: 'deleted',
++    });
++    expect(receive.mock.calls).toEqual([
++      ['/rpc/taskComments/list', 'orpc', { json: { taskId } }],
++      ['/rpc/taskComments/add', 'orpc', { json: { taskId, text: 'Plumber comes Friday' } }],
++      ['/rpc/taskComments/edit', 'orpc', { json: { taskId, id, text: 'Plumber comes Monday' } }],
++      ['/rpc/taskComments/delete', 'orpc', { json: { taskId, id } }],
++    ]);
++  });
++
++  it('turns a missing comment into a not-found rejection', async () => {
++    const origin = await startHttpServer((_request, response) => {
++      response.statusCode = 404;
++      response.setHeader('Content-Type', 'application/json');
++      response.end(
++        JSON.stringify({
++          json: { defined: false, code: 'NOT_FOUND', status: 404, message: 'Not found' },
++        })
++      );
++    });
++    const commentApi = new TaskCommentApiClient({
++      serverConnection: new ServerConnectionClient({
++        serverOrigin: origin,
++        requestTimeoutMilliseconds: 10_000,
++      }),
++    });
++    const { signal } = new AbortController();
++
++    await expect(
++      commentApi.deleteComment(
++        {
++          taskId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++        },
++        signal
++      )
++    ).resolves.toEqual({ type: 'rejected', rejection: 'notFound' });
++  });
++});
+diff --git a/apps/client/tests/task-comment/components/TaskCommentChanges.component.test.tsx b/apps/client/tests/task-comment/components/TaskCommentChanges.component.test.tsx
+new file mode 100644
+index 0000000..68c0bc2
+--- /dev/null
++++ b/apps/client/tests/task-comment/components/TaskCommentChanges.component.test.tsx
+@@ -0,0 +1,132 @@
++import { userEvent } from '@testing-library/react-native';
++import { screen } from 'expo-router/testing-library';
++
++import { TaskApiFake } from '../../_fakes/task/task-api.fake';
++import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
++import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
++import { openTasks } from '../../_fixtures/task/task-routes';
++
++describe('editing and deleting task comments', () => {
++  it('edits a comment in its form and shows the new text', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Plumber comes Friday' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.press(
++      await screen.findByRole('button', { name: 'Edit comment “Plumber comes Friday”' })
++    );
++    const field = screen.getByLabelText('Edit comment');
++    expect(field).toHaveDisplayValue('Plumber comes Friday');
++    await user.clear(field);
++    await user.type(field, 'Plumber comes Monday');
++    await user.press(screen.getByRole('button', { name: 'Save comment' }));
++
++    expect(await screen.findByText('Plumber comes Monday')).toBeOnTheScreen();
++    expect(screen.queryByLabelText('Edit comment')).toBeNull();
++    expect(taskCommentApi.editedRequests).toEqual([
++      { taskId: 'a', id: 'c1', text: 'Plumber comes Monday' },
++    ]);
++  });
++
++  it('keeps the comment text when an edit is canceled', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Plumber comes Friday' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.press(
++      await screen.findByRole('button', { name: 'Edit comment “Plumber comes Friday”' })
++    );
++    await user.clear(screen.getByLabelText('Edit comment'));
++    await user.type(screen.getByLabelText('Edit comment'), 'Plumber comes Monday');
++    await user.press(screen.getByRole('button', { name: 'Cancel' }));
++
++    expect(screen.getByText('Plumber comes Friday')).toBeOnTheScreen();
++    expect(screen.queryByLabelText('Edit comment')).toBeNull();
++    expect(taskCommentApi.editedRequests).toEqual([]);
++  });
++
++  it('keeps the comment on Cancel and deletes it only when confirmed', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c2', createdAt: '2026-12-10T12:00:00.000Z', text: 'Wrong number' },
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Called the plumber' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.press(await screen.findByRole('button', { name: 'Delete comment “Wrong number”' }));
++
++    expect(screen.getByText('Delete this comment?')).toBeOnTheScreen();
++
++    await user.press(screen.getByRole('button', { name: 'Cancel' }));
++
++    expect(screen.queryByText('Delete this comment?')).toBeNull();
++    expect(screen.getByText('Wrong number')).toBeOnTheScreen();
++    expect(taskCommentApi.deletedRequests).toEqual([]);
++
++    await user.press(screen.getByRole('button', { name: 'Delete comment “Wrong number”' }));
++    await user.press(screen.getByRole('button', { name: 'Delete' }));
++
++    expect(await screen.findByText('Called the plumber')).toBeOnTheScreen();
++    expect(screen.queryByText('Wrong number')).toBeNull();
++    expect(screen.queryByText('Delete this comment?')).toBeNull();
++    expect(taskCommentApi.deletedRequests).toEqual([{ taskId: 'a', id: 'c2' }]);
++  });
++});
+diff --git a/apps/client/tests/task-comment/components/TaskCommentDrafts.component.test.tsx b/apps/client/tests/task-comment/components/TaskCommentDrafts.component.test.tsx
+new file mode 100644
+index 0000000..a5c6826
+--- /dev/null
++++ b/apps/client/tests/task-comment/components/TaskCommentDrafts.component.test.tsx
+@@ -0,0 +1,112 @@
++import { userEvent } from '@testing-library/react-native';
++import { screen } from 'expo-router/testing-library';
++
++import { TaskApiFake } from '../../_fakes/task/task-api.fake';
++import { FailingTaskCommentAddApiFake } from '../../_fakes/task-comment/failing-task-comment-add-api.fake';
++import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
++import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
++import { openTasks } from '../../_fixtures/task/task-routes';
++
++describe('typed comments in the task editor', () => {
++  it('asks before leaving with a typed comment and keeps it on Keep editing', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.type(await screen.findByLabelText('New comment'), 'Called the plumber');
++    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
++
++    expect(screen.getByText('Discard your changes?')).toBeOnTheScreen();
++    expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
++
++    await user.press(screen.getByRole('button', { name: 'Keep editing' }));
++
++    expect(screen.queryByText('Discard your changes?')).toBeNull();
++    expect(screen.getByLabelText('New comment')).toHaveDisplayValue('Called the plumber');
++  });
++
++  it('asks before leaving with a changed comment edit', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Plumber comes Friday' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.press(
++      await screen.findByRole('button', { name: 'Edit comment “Plumber comes Friday”' })
++    );
++    await user.type(screen.getByLabelText('Edit comment'), ' at noon');
++    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
++
++    expect(screen.getByText('Discard your changes?')).toBeOnTheScreen();
++  });
++
++  it('keeps the typed comment and explains when the server does not confirm the add', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new FailingTaskCommentAddApiFake(new Error('Offline'));
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.type(await screen.findByLabelText('New comment'), 'Called the plumber');
++    await user.press(screen.getByRole('button', { name: 'Add comment' }));
++
++    expect(await screen.findByRole('alert')).toHaveTextContent(
++      'The server did not confirm the new comment. ' +
++        'Open the task again to see whether it was added.'
++    );
++    expect(screen.getByLabelText('New comment')).toHaveDisplayValue('Called the plumber');
++    expect(taskCommentApi.addedRequests).toEqual([{ taskId: 'a', text: 'Called the plumber' }]);
++  });
++});
+diff --git a/apps/client/tests/task-comment/components/TaskComments.component.test.tsx b/apps/client/tests/task-comment/components/TaskComments.component.test.tsx
+new file mode 100644
+index 0000000..eaef3c2
+--- /dev/null
++++ b/apps/client/tests/task-comment/components/TaskComments.component.test.tsx
+@@ -0,0 +1,131 @@
++import { userEvent } from '@testing-library/react-native';
++import { screen } from 'expo-router/testing-library';
++
++import { TaskApiFake } from '../../_fakes/task/task-api.fake';
++import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
++import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
++import { openTasks } from '../../_fixtures/task/task-routes';
++
++describe('task comments in the task editor', () => {
++  it('shows the comments in the order the server sends, each with its date', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c2', createdAt: '2026-12-10T12:00:00.000Z', text: 'Plumber comes Friday' },
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Called the plumber' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++
++    expect(await screen.findByLabelText('Comments')).toHaveTextContent(
++      'Dec 10, 2026Plumber comes FridayDec 8, 2026Called the plumber'
++    );
++  });
++
++  it('shows that the task has no comments yet', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
++
++    expect(await screen.findByText('No comments yet.')).toBeOnTheScreen();
++    expect(screen.queryByLabelText('Comments')).toBeNull();
++  });
++
++  it('adds a comment above the older one and clears the field', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake([
++      { id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Called the plumber' },
++    ]);
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    const field = await screen.findByLabelText('New comment');
++    await user.type(field, '  Plumber comes Friday ');
++    await user.press(screen.getByRole('button', { name: 'Add comment' }));
++
++    expect(await screen.findByText('Plumber comes Friday')).toBeOnTheScreen();
++    expect(screen.getByLabelText('Comments')).toHaveTextContent(
++      'Dec 11, 2026Plumber comes FridayDec 8, 2026Called the plumber'
++    );
++    expect(screen.getByLabelText('New comment')).toHaveDisplayValue('');
++    expect(taskCommentApi.addedRequests).toEqual([{ taskId: 'a', text: 'Plumber comes Friday' }]);
++  });
++
++  it('refuses a blank comment with a field message and sends nothing', async () => {
++    const taskApi = new TaskApiFake([
++      {
++        id: 'a',
++        createdAt: '2026-12-01T10:00:00.000Z',
++        priority: 'none',
++        status: 'ready',
++        title: 'Fix sink',
++        steps: [
++          {
++            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++            title: 'Fix sink',
++            estimateSeconds: 300,
++            status: 'ready',
++            timeSpentSeconds: null,
++          },
++        ],
++      },
++    ]);
++    const taskCommentApi = new TaskCommentApiFake();
++    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
++    const user = userEvent.setup();
++
++    await user.type(await screen.findByLabelText('New comment'), '   ');
++    await user.press(screen.getByRole('button', { name: 'Add comment' }));
++
++    expect(screen.getByRole('alert')).toHaveTextContent('Enter a comment.');
++    expect(taskCommentApi.addedRequests).toEqual([]);
++  });
++});
+diff --git a/apps/server/drizzle/0015_task_comment.sql b/apps/server/drizzle/0015_task_comment.sql
+new file mode 100644
+index 0000000..f07dc97
+--- /dev/null
++++ b/apps/server/drizzle/0015_task_comment.sql
+@@ -0,0 +1,25 @@
++CREATE TABLE "task_comment" (
++	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
++	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
++	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
++	"user_id" uuid NOT NULL,
++	"task_id" uuid NOT NULL,
++	"text" text NOT NULL,
++	CONSTRAINT "task_comment_text_is_nonblank" CHECK ("task_comment"."text" <> '')
++);
++--> statement-breakpoint
++ALTER TABLE "task_comment" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
++ALTER TABLE "task_comment" ADD CONSTRAINT "task_comment_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
++ALTER TABLE "task_comment" ADD CONSTRAINT "task_comment_task_id_task_id_fk" FOREIGN KEY ("task_id") REFERENCES "public"."task"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
++CREATE INDEX "task_comment_task_id_created_at_id_index" ON "task_comment" USING btree ("task_id","created_at","id");--> statement-breakpoint
++CREATE INDEX "task_comment_user_id_index" ON "task_comment" USING btree ("user_id");--> statement-breakpoint
++CREATE POLICY "row_of_signed_in_user" ON "task_comment" AS PERMISSIVE FOR ALL TO public USING ("task_comment"."user_id" = signed_in_user_id()) WITH CHECK ("task_comment"."user_id" = signed_in_user_id());
++--> statement-breakpoint
++DO $$
++BEGIN
++	EXECUTE format(
++		'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "task_comment" TO %I',
++		current_setting('migration.app_role')
++	);
++END
++$$;
+diff --git a/apps/server/drizzle/meta/0015_snapshot.json b/apps/server/drizzle/meta/0015_snapshot.json
+new file mode 100644
+index 0000000..a5a7d80
+--- /dev/null
++++ b/apps/server/drizzle/meta/0015_snapshot.json
+@@ -0,0 +1,1145 @@
++{
++  "id": "a6417582-9084-4bed-b4e9-f9fcce9178d5",
++  "prevId": "9845bdff-ecd4-4846-ab10-1fe256b03236",
++  "version": "7",
++  "dialect": "postgresql",
++  "tables": {
++    "public.activity_log": {
++      "name": "activity_log",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "sequence": {
++          "name": "sequence",
++          "type": "bigint",
++          "primaryKey": false,
++          "notNull": true,
++          "identity": {
++            "type": "always",
++            "name": "activity_log_sequence_seq",
++            "schema": "public",
++            "increment": "1",
++            "startWith": "1",
++            "minValue": "1",
++            "maxValue": "9223372036854775807",
++            "cache": "1",
++            "cycle": false
++          }
++        },
++        "occurred_at": {
++          "name": "occurred_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "item_type": {
++          "name": "item_type",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "item_id": {
++          "name": "item_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "event_type": {
++          "name": "event_type",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "changes": {
++          "name": "changes",
++          "type": "jsonb",
++          "primaryKey": false,
++          "notNull": true
++        }
++      },
++      "indexes": {
++        "activity_log_user_id_occurred_at_sequence_index": {
++          "name": "activity_log_user_id_occurred_at_sequence_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "occurred_at",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "sequence",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "activity_log_user_id_user_id_fk": {
++          "name": "activity_log_user_id_user_id_fk",
++          "tableFrom": "activity_log",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {
++        "row_of_signed_in_user": {
++          "name": "row_of_signed_in_user",
++          "as": "PERMISSIVE",
++          "for": "ALL",
++          "to": [
++            "public"
++          ],
++          "using": "\"activity_log\".\"user_id\" = signed_in_user_id()",
++          "withCheck": "\"activity_log\".\"user_id\" = signed_in_user_id()"
++        }
++      },
++      "checkConstraints": {},
++      "isRLSEnabled": true
++    },
++    "public.backup_status": {
++      "name": "backup_status",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "smallint",
++          "primaryKey": true,
++          "notNull": true,
++          "default": 1
++        },
++        "backed_up_at": {
++          "name": "backed_up_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true
++        }
++      },
++      "indexes": {},
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {},
++      "checkConstraints": {
++        "backup_status_one_row": {
++          "name": "backup_status_one_row",
++          "value": "\"backup_status\".\"id\" = 1"
++        }
++      },
++      "isRLSEnabled": false
++    },
++    "public.account": {
++      "name": "account",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "account_id": {
++          "name": "account_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "provider_id": {
++          "name": "provider_id",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "access_token": {
++          "name": "access_token",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "refresh_token": {
++          "name": "refresh_token",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "id_token": {
++          "name": "id_token",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "access_token_expires_at": {
++          "name": "access_token_expires_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "refresh_token_expires_at": {
++          "name": "refresh_token_expires_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "scope": {
++          "name": "scope",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "password": {
++          "name": "password",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        }
++      },
++      "indexes": {
++        "account_user_id_index": {
++          "name": "account_user_id_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "account_user_id_user_id_fk": {
++          "name": "account_user_id_user_id_fk",
++          "tableFrom": "account",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {},
++      "checkConstraints": {},
++      "isRLSEnabled": true
++    },
++    "public.session": {
++      "name": "session",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "expires_at": {
++          "name": "expires_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "token": {
++          "name": "token",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "ip_address": {
++          "name": "ip_address",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "user_agent": {
++          "name": "user_agent",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        }
++      },
++      "indexes": {
++        "session_user_id_index": {
++          "name": "session_user_id_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "session_user_id_user_id_fk": {
++          "name": "session_user_id_user_id_fk",
++          "tableFrom": "session",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {
++        "session_token_unique": {
++          "name": "session_token_unique",
++          "nullsNotDistinct": false,
++          "columns": [
++            "token"
++          ]
++        }
++      },
++      "policies": {},
++      "checkConstraints": {},
++      "isRLSEnabled": true
++    },
++    "public.user": {
++      "name": "user",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "name": {
++          "name": "name",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "email": {
++          "name": "email",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "email_verified": {
++          "name": "email_verified",
++          "type": "boolean",
++          "primaryKey": false,
++          "notNull": true,
++          "default": false
++        },
++        "image": {
++          "name": "image",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        }
++      },
++      "indexes": {},
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {
++        "user_email_unique": {
++          "name": "user_email_unique",
++          "nullsNotDistinct": false,
++          "columns": [
++            "email"
++          ]
++        }
++      },
++      "policies": {},
++      "checkConstraints": {},
++      "isRLSEnabled": true
++    },
++    "public.verification": {
++      "name": "verification",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "identifier": {
++          "name": "identifier",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "value": {
++          "name": "value",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "expires_at": {
++          "name": "expires_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        }
++      },
++      "indexes": {
++        "verification_identifier_index": {
++          "name": "verification_identifier_index",
++          "columns": [
++            {
++              "expression": "identifier",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {},
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {},
++      "checkConstraints": {},
++      "isRLSEnabled": true
++    },
++    "public.day_and_time_settings": {
++      "name": "day_and_time_settings",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "effective_from": {
++          "name": "effective_from",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "sequence": {
++          "name": "sequence",
++          "type": "bigint",
++          "primaryKey": false,
++          "notNull": true,
++          "identity": {
++            "type": "always",
++            "name": "day_and_time_settings_sequence_seq",
++            "schema": "public",
++            "increment": "1",
++            "startWith": "1",
++            "minValue": "1",
++            "maxValue": "9223372036854775807",
++            "cache": "1",
++            "cycle": false
++          }
++        },
++        "day_starts_at": {
++          "name": "day_starts_at",
++          "type": "time(0)",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "time_zone": {
++          "name": "time_zone",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "first_day_of_week": {
++          "name": "first_day_of_week",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        }
++      },
++      "indexes": {
++        "day_and_time_settings_user_id_effective_from_sequence_index": {
++          "name": "day_and_time_settings_user_id_effective_from_sequence_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "effective_from",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "sequence",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "day_and_time_settings_user_id_user_id_fk": {
++          "name": "day_and_time_settings_user_id_user_id_fk",
++          "tableFrom": "day_and_time_settings",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {
++        "row_of_signed_in_user": {
++          "name": "row_of_signed_in_user",
++          "as": "PERMISSIVE",
++          "for": "ALL",
++          "to": [
++            "public"
++          ],
++          "using": "\"day_and_time_settings\".\"user_id\" = signed_in_user_id()",
++          "withCheck": "\"day_and_time_settings\".\"user_id\" = signed_in_user_id()"
++        }
++      },
++      "checkConstraints": {
++        "day_and_time_settings_time_zone_is_nonblank": {
++          "name": "day_and_time_settings_time_zone_is_nonblank",
++          "value": "\"day_and_time_settings\".\"time_zone\" <> ''"
++        },
++        "day_and_time_settings_first_day_of_week_is_a_day": {
++          "name": "day_and_time_settings_first_day_of_week_is_a_day",
++          "value": "\"day_and_time_settings\".\"first_day_of_week\" in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')"
++        }
++      },
++      "isRLSEnabled": true
++    },
++    "public.task_comment": {
++      "name": "task_comment",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "task_id": {
++          "name": "task_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "text": {
++          "name": "text",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        }
++      },
++      "indexes": {
++        "task_comment_task_id_created_at_id_index": {
++          "name": "task_comment_task_id_created_at_id_index",
++          "columns": [
++            {
++              "expression": "task_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "created_at",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        },
++        "task_comment_user_id_index": {
++          "name": "task_comment_user_id_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "task_comment_user_id_user_id_fk": {
++          "name": "task_comment_user_id_user_id_fk",
++          "tableFrom": "task_comment",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        },
++        "task_comment_task_id_task_id_fk": {
++          "name": "task_comment_task_id_task_id_fk",
++          "tableFrom": "task_comment",
++          "tableTo": "task",
++          "columnsFrom": [
++            "task_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {
++        "row_of_signed_in_user": {
++          "name": "row_of_signed_in_user",
++          "as": "PERMISSIVE",
++          "for": "ALL",
++          "to": [
++            "public"
++          ],
++          "using": "\"task_comment\".\"user_id\" = signed_in_user_id()",
++          "withCheck": "\"task_comment\".\"user_id\" = signed_in_user_id()"
++        }
++      },
++      "checkConstraints": {
++        "task_comment_text_is_nonblank": {
++          "name": "task_comment_text_is_nonblank",
++          "value": "\"task_comment\".\"text\" <> ''"
++        }
++      },
++      "isRLSEnabled": true
++    },
++    "public.step": {
++      "name": "step",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "task_id": {
++          "name": "task_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "position": {
++          "name": "position",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "title": {
++          "name": "title",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "estimate_seconds": {
++          "name": "estimate_seconds",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "status": {
++          "name": "status",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "time_spent_seconds": {
++          "name": "time_spent_seconds",
++          "type": "integer",
++          "primaryKey": false,
++          "notNull": false
++        }
++      },
++      "indexes": {
++        "step_user_id_index": {
++          "name": "step_user_id_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "step_user_id_user_id_fk": {
++          "name": "step_user_id_user_id_fk",
++          "tableFrom": "step",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        },
++        "step_task_id_task_id_fk": {
++          "name": "step_task_id_task_id_fk",
++          "tableFrom": "step",
++          "tableTo": "task",
++          "columnsFrom": [
++            "task_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {
++        "step_task_id_position_unique": {
++          "name": "step_task_id_position_unique",
++          "nullsNotDistinct": false,
++          "columns": [
++            "task_id",
++            "position"
++          ]
++        }
++      },
++      "policies": {
++        "row_of_signed_in_user": {
++          "name": "row_of_signed_in_user",
++          "as": "PERMISSIVE",
++          "for": "ALL",
++          "to": [
++            "public"
++          ],
++          "using": "\"step\".\"user_id\" = signed_in_user_id()",
++          "withCheck": "\"step\".\"user_id\" = signed_in_user_id()"
++        }
++      },
++      "checkConstraints": {
++        "step_title_is_nonblank": {
++          "name": "step_title_is_nonblank",
++          "value": "\"step\".\"title\" <> ''"
++        },
++        "step_estimate_is_positive": {
++          "name": "step_estimate_is_positive",
++          "value": "\"step\".\"estimate_seconds\" > 0"
++        },
++        "step_status_is_known": {
++          "name": "step_status_is_known",
++          "value": "\"step\".\"status\" in ('ready', 'current', 'background', 'interrupted', 'done', 'skipped')"
++        },
++        "step_time_spent_is_positive": {
++          "name": "step_time_spent_is_positive",
++          "value": "\"step\".\"time_spent_seconds\" > 0"
++        }
++      },
++      "isRLSEnabled": true
++    },
++    "public.task": {
++      "name": "task",
++      "schema": "",
++      "columns": {
++        "id": {
++          "name": "id",
++          "type": "uuid",
++          "primaryKey": true,
++          "notNull": true,
++          "default": "gen_random_uuid()"
++        },
++        "created_at": {
++          "name": "created_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "updated_at": {
++          "name": "updated_at",
++          "type": "timestamp with time zone",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "now()"
++        },
++        "user_id": {
++          "name": "user_id",
++          "type": "uuid",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "title": {
++          "name": "title",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "status": {
++          "name": "status",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "due_date": {
++          "name": "due_date",
++          "type": "date",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "due_time": {
++          "name": "due_time",
++          "type": "time(0)",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "repeat": {
++          "name": "repeat",
++          "type": "jsonb",
++          "primaryKey": false,
++          "notNull": false
++        },
++        "priority": {
++          "name": "priority",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true
++        },
++        "notes": {
++          "name": "notes",
++          "type": "text",
++          "primaryKey": false,
++          "notNull": true,
++          "default": "''"
++        }
++      },
++      "indexes": {
++        "task_user_id_created_at_id_index": {
++          "name": "task_user_id_created_at_id_index",
++          "columns": [
++            {
++              "expression": "user_id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "created_at",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            },
++            {
++              "expression": "id",
++              "isExpression": false,
++              "asc": true,
++              "nulls": "last"
++            }
++          ],
++          "isUnique": false,
++          "concurrently": false,
++          "method": "btree",
++          "with": {}
++        }
++      },
++      "foreignKeys": {
++        "task_user_id_user_id_fk": {
++          "name": "task_user_id_user_id_fk",
++          "tableFrom": "task",
++          "tableTo": "user",
++          "columnsFrom": [
++            "user_id"
++          ],
++          "columnsTo": [
++            "id"
++          ],
++          "onDelete": "cascade",
++          "onUpdate": "no action"
++        }
++      },
++      "compositePrimaryKeys": {},
++      "uniqueConstraints": {},
++      "policies": {
++        "row_of_signed_in_user": {
++          "name": "row_of_signed_in_user",
++          "as": "PERMISSIVE",
++          "for": "ALL",
++          "to": [
++            "public"
++          ],
++          "using": "\"task\".\"user_id\" = signed_in_user_id()",
++          "withCheck": "\"task\".\"user_id\" = signed_in_user_id()"
++        }
++      },
++      "checkConstraints": {
++        "task_title_is_nonblank": {
++          "name": "task_title_is_nonblank",
++          "value": "\"task\".\"title\" <> ''"
++        },
++        "task_status_is_known": {
++          "name": "task_status_is_known",
++          "value": "\"task\".\"status\" in ('inbox', 'backlog', 'ready', 'started', 'done', 'canceled')"
++        },
++        "task_priority_is_known": {
++          "name": "task_priority_is_known",
++          "value": "\"task\".\"priority\" in ('none', 'low', 'medium', 'high', 'urgent')"
++        },
++        "task_due_time_has_a_due_date": {
++          "name": "task_due_time_has_a_due_date",
++          "value": "\"task\".\"due_time\" is null or \"task\".\"due_date\" is not null"
++        },
++        "task_repeat_has_a_due_date": {
++          "name": "task_repeat_has_a_due_date",
++          "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null"
++        }
++      },
++      "isRLSEnabled": true
++    }
++  },
++  "enums": {},
++  "schemas": {},
++  "sequences": {},
++  "roles": {},
++  "policies": {},
++  "views": {},
++  "_meta": {
++    "columns": {},
++    "schemas": {},
++    "tables": {}
++  }
++}
+\ No newline at end of file
+diff --git a/apps/server/drizzle/meta/_journal.json b/apps/server/drizzle/meta/_journal.json
+index 707ce1f..feba197 100644
+--- a/apps/server/drizzle/meta/_journal.json
++++ b/apps/server/drizzle/meta/_journal.json
+@@ -106,6 +106,13 @@
+       "when": 1797047629290,
+       "tag": "0014_task_notes",
+       "breakpoints": true
++    },
++    {
++      "idx": 15,
++      "version": "7",
++      "when": 1797048056333,
++      "tag": "0015_task_comment",
++      "breakpoints": true
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/apps/server/src/api/api.domain.ts b/apps/server/src/api/api.domain.ts
+index 102568b..86cc2a0 100644
+--- a/apps/server/src/api/api.domain.ts
++++ b/apps/server/src/api/api.domain.ts
+@@ -10,6 +10,7 @@ import type { DatabaseClientInterface, DatabaseTransaction } from '../database/d
+ import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
+ import type { HealthReaderInterface } from '../health/health.domain';
+ import type { TaskServiceInterface } from '../task/task.domain';
++import type { TaskCommentServiceInterface } from '../task-comment/task-comment.domain';
+ 
+ interface ApiServices {
+   signedInUser: SignedInUser;
+@@ -17,6 +18,7 @@ interface ApiServices {
+   databaseTransaction: DatabaseTransaction;
+   healthService: HealthReaderInterface;
+   taskService: TaskServiceInterface;
++  taskCommentService: TaskCommentServiceInterface;
+   activityLogService: ActivityLogServiceInterface;
+   dayAndTimeService: DayAndTimeServiceInterface;
+ }
+@@ -29,6 +31,7 @@ export interface ApiContext {
+ export interface ApiRouterInput {
+   healthController: { route: Router<typeof contract.health, ApiContext> };
+   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
++  taskCommentController: { routes: Router<typeof contract.taskComments, ApiContext> };
+   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
+   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+ }
+@@ -38,3 +41,14 @@ export const api = implement(contract).$context<ApiContext>();
+ export const REST_PATH = '/api';
+ 
+ export const API_PATHS = [RPC_PATH, REST_PATH];
++
++export async function resolveApiResult<T>(
++  result: Promise<T>,
++  toApiError: (error: unknown) => unknown
++): Promise<T> {
++  try {
++    return await result;
++  } catch (error) {
++    throw toApiError(error);
++  }
++}
+diff --git a/apps/server/src/api/api.router.ts b/apps/server/src/api/api.router.ts
+index 877643e..d5ce7e4 100644
+--- a/apps/server/src/api/api.router.ts
++++ b/apps/server/src/api/api.router.ts
+@@ -7,12 +7,14 @@ export class ApiRouter {
+   constructor({
+     healthController,
+     taskController,
++    taskCommentController,
+     activityLogController,
+     dayAndTimeController,
+   }: ApiRouterInput) {
+     this.router = api.router({
+       health: healthController.route,
+       tasks: taskController.routes,
++      taskComments: taskCommentController.routes,
+       activityLog: activityLogController.routes,
+       dayAndTime: dayAndTimeController.routes,
+     });
+diff --git a/apps/server/src/app.container.ts b/apps/server/src/app.container.ts
+index e962796..9672de0 100644
+--- a/apps/server/src/app.container.ts
++++ b/apps/server/src/app.container.ts
+@@ -65,6 +65,13 @@ import { TaskController } from './task/task.controller';
+ import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+ import { TaskRepository } from './task/task.repository';
+ import { TaskService } from './task/task.service';
++import { TaskCommentController } from './task-comment/task-comment.controller';
++import type {
++  TaskCommentRepositoryInterface,
++  TaskCommentServiceInterface,
++} from './task-comment/task-comment.domain';
++import { TaskCommentRepository } from './task-comment/task-comment.repository';
++import { TaskCommentService } from './task-comment/task-comment.service';
+ import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
+ import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
+ 
+@@ -105,6 +112,9 @@ interface AppServices {
+   taskController: TaskController;
+   taskService: TaskServiceInterface;
+   taskRepository: TaskRepositoryInterface;
++  taskCommentController: TaskCommentController;
++  taskCommentService: TaskCommentServiceInterface;
++  taskCommentRepository: TaskCommentRepositoryInterface;
+   activityLogController: ActivityLogController;
+   activityLogService: ActivityLogServiceInterface;
+   activityLogRepository: ActivityLogRepositoryInterface;
+@@ -171,6 +181,7 @@ function addServices(container: AppContainer): void {
+     healthService: asClass(HealthService).singleton(),
+     healthController: asClass(HealthController).singleton(),
+     taskController: asClass(TaskController).singleton(),
++    taskCommentController: asClass(TaskCommentController).singleton(),
+     activityLogController: asClass(ActivityLogController).singleton(),
+     dayAndTimeController: asClass(DayAndTimeController).singleton(),
+     apiRouter: asClass(ApiRouter).singleton(),
+@@ -182,6 +193,8 @@ function addRequestServices(container: AppContainer): void {
+   container.register({
+     taskService: asClass(TaskService).scoped(),
+     taskRepository: asClass(TaskRepository).scoped(),
++    taskCommentService: asClass(TaskCommentService).scoped(),
++    taskCommentRepository: asClass(TaskCommentRepository).scoped(),
+     activityLogService: asClass(ActivityLogService).scoped(),
+     activityLogRepository: asClass(ActivityLogRepository).scoped(),
+     dayAndTimeService: asClass(DayAndTimeService).scoped(),
+diff --git a/apps/server/src/task-comment/task-comment.controller.ts b/apps/server/src/task-comment/task-comment.controller.ts
+new file mode 100644
+index 0000000..d52d75e
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.controller.ts
+@@ -0,0 +1,45 @@
++import { ORPCError } from '@orpc/server';
++
++import { resolveApiResult } from '../api/api.domain';
++import { TaskNotFoundError } from '../task/task.error';
++import type { TaskCommentControllerInput } from './task-comment.domain';
++import { TaskCommentNotFoundError } from './task-comment.error';
++
++export class TaskCommentController {
++  readonly routes;
++
++  constructor(input: TaskCommentControllerInput) {
++    this.routes = this.createRoutes(input);
++  }
++
++  private createRoutes({ userTransactionMiddleware }: TaskCommentControllerInput) {
++    const { taskComments } = userTransactionMiddleware.signedInApi;
++    return {
++      list: taskComments.list.handler(({ context, input }) => {
++        const result = context.scope.cradle.taskCommentService.findComments(input);
++        return resolveApiResult(result, toApiError);
++      }),
++      add: taskComments.add.handler(({ context, input }) => {
++        const result = context.scope.cradle.taskCommentService.addComment(input);
++        return resolveApiResult(result, toApiError);
++      }),
++      edit: taskComments.edit.handler(({ context, input }) => {
++        const result = context.scope.cradle.taskCommentService.editComment(input);
++        return resolveApiResult(result, toApiError);
++      }),
++      delete: taskComments.delete.handler(async ({ context, input }) => {
++        const result = context.scope.cradle.taskCommentService.deleteComment(input);
++        await resolveApiResult(result, toApiError);
++        return {};
++      }),
++    };
++  }
++}
++
++function toApiError(error: unknown): unknown {
++  if (error instanceof TaskNotFoundError || error instanceof TaskCommentNotFoundError) {
++    return new ORPCError('NOT_FOUND');
++  }
++
++  return error;
++}
+diff --git a/apps/server/src/task-comment/task-comment.domain.ts b/apps/server/src/task-comment/task-comment.domain.ts
+new file mode 100644
+index 0000000..1d380cf
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.domain.ts
+@@ -0,0 +1,49 @@
++import type {
++  AddTaskCommentRequest,
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++
++import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
++import type { api } from '../api/api.domain';
++import type { SignedInUser } from '../authentication/authentication.domain';
++import type { ClockClientInterface } from '../clock/clock.domain';
++import type { DatabaseTransaction } from '../database/database.domain';
++import type { TaskRepositoryInterface } from '../task/task.domain';
++
++export interface NewTaskComment extends AddTaskCommentRequest {
++  userId: string;
++}
++
++export interface TaskCommentRepositoryInterface {
++  addComment(comment: NewTaskComment): Promise<TaskComment>;
++  findComments(request: TaskCommentsRequest, userId: string): Promise<TaskComment[]>;
++  getComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment>;
++  updateComment(update: UpdateTaskCommentRequest, userId: string): Promise<TaskComment>;
++  deleteComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment>;
++}
++
++export interface TaskCommentServiceInterface {
++  findComments(request: TaskCommentsRequest): Promise<TaskComment[]>;
++  addComment(request: AddTaskCommentRequest): Promise<TaskComment>;
++  editComment(request: UpdateTaskCommentRequest): Promise<TaskComment>;
++  deleteComment(request: TaskCommentIdRequest): Promise<void>;
++}
++
++export interface TaskCommentRepositoryInput {
++  databaseTransaction: DatabaseTransaction;
++}
++
++export interface TaskCommentServiceInput {
++  signedInUser: SignedInUser;
++  taskRepository: TaskRepositoryInterface;
++  taskCommentRepository: TaskCommentRepositoryInterface;
++  activityLogRepository: ActivityLogRepositoryInterface;
++  clockClient: ClockClientInterface;
++}
++
++export interface TaskCommentControllerInput {
++  userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
++}
+diff --git a/apps/server/src/task-comment/task-comment.error.ts b/apps/server/src/task-comment/task-comment.error.ts
+new file mode 100644
+index 0000000..5ec8371
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.error.ts
+@@ -0,0 +1,6 @@
++export class TaskCommentNotFoundError extends Error {
++  constructor() {
++    super('Comment not found');
++    this.name = 'TaskCommentNotFoundError';
++  }
++}
+diff --git a/apps/server/src/task-comment/task-comment.repository.ts b/apps/server/src/task-comment/task-comment.repository.ts
+new file mode 100644
+index 0000000..76696a7
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.repository.ts
+@@ -0,0 +1,119 @@
++import type {
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++import { and, desc, eq } from 'drizzle-orm';
++
++import type { DatabaseTransaction } from '../database/database.domain';
++import type {
++  NewTaskComment,
++  TaskCommentRepositoryInput,
++  TaskCommentRepositoryInterface,
++} from './task-comment.domain';
++import { TaskCommentNotFoundError } from './task-comment.error';
++import { taskComment } from './task-comment.schema';
++
++const commentColumns = {
++  id: taskComment.id,
++  createdAt: taskComment.createdAt,
++  text: taskComment.text,
++};
++
++export class TaskCommentRepository implements TaskCommentRepositoryInterface {
++  private readonly transaction: DatabaseTransaction;
++
++  constructor({ databaseTransaction }: TaskCommentRepositoryInput) {
++    this.transaction = databaseTransaction;
++  }
++
++  async addComment({ taskId, text, userId }: NewTaskComment): Promise<TaskComment> {
++    const [row] = await this.transaction
++      .insert(taskComment)
++      .values({ taskId, text, userId })
++      .returning(commentColumns);
++
++    if (row === undefined) {
++      throw new Error('PostgreSQL returned no comment after inserting it');
++    }
++
++    return this.toComment(row);
++  }
++
++  async findComments({ taskId }: TaskCommentsRequest, userId: string): Promise<TaskComment[]> {
++    const belongsToTask = eq(taskComment.taskId, taskId);
++    const ownedByUser = eq(taskComment.userId, userId);
++    const matchesComments = and(belongsToTask, ownedByUser);
++    const newestFirst = desc(taskComment.createdAt);
++    const newestIdFirst = desc(taskComment.id);
++    const rows = await this.transaction
++      .select(commentColumns)
++      .from(taskComment)
++      .where(matchesComments)
++      .orderBy(newestFirst, newestIdFirst);
++
++    return rows.map(this.toComment);
++  }
++
++  async getComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
++    const matchesComment = ownedComment(request, userId);
++    const [row] = await this.transaction
++      .select(commentColumns)
++      .from(taskComment)
++      .where(matchesComment);
++
++    if (row === undefined) {
++      throw new TaskCommentNotFoundError();
++    }
++
++    return this.toComment(row);
++  }
++
++  async updateComment(
++    { text, ...request }: UpdateTaskCommentRequest,
++    userId: string
++  ): Promise<TaskComment> {
++    const matchesComment = ownedComment(request, userId);
++    const [row] = await this.transaction
++      .update(taskComment)
++      .set({ text })
++      .where(matchesComment)
++      .returning(commentColumns);
++
++    if (row === undefined) {
++      throw new TaskCommentNotFoundError();
++    }
++
++    return this.toComment(row);
++  }
++
++  async deleteComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
++    const matchesComment = ownedComment(request, userId);
++    const [row] = await this.transaction
++      .delete(taskComment)
++      .where(matchesComment)
++      .returning(commentColumns);
++
++    if (row === undefined) {
++      throw new TaskCommentNotFoundError();
++    }
++
++    return this.toComment(row);
++  }
++
++  private toComment({
++    id,
++    createdAt,
++    text,
++  }: Pick<typeof taskComment.$inferSelect, keyof typeof commentColumns>): TaskComment {
++    return { id, createdAt: createdAt.toISOString(), text };
++  }
++}
++
++function ownedComment({ taskId, id }: TaskCommentIdRequest, userId: string) {
++  const matchesId = eq(taskComment.id, id);
++  const belongsToTask = eq(taskComment.taskId, taskId);
++  const ownedByUser = eq(taskComment.userId, userId);
++  return and(matchesId, belongsToTask, ownedByUser);
++}
+diff --git a/apps/server/src/task-comment/task-comment.schema.ts b/apps/server/src/task-comment/task-comment.schema.ts
+new file mode 100644
+index 0000000..75acc77
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.schema.ts
+@@ -0,0 +1,22 @@
++import { sql } from 'drizzle-orm';
++import { check, index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
++
++import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
++import { task } from '../task/task.schema';
++
++export const taskComment = pgTable(
++  'task_comment',
++  {
++    ...createSharedColumns(),
++    taskId: uuid('task_id')
++      .notNull()
++      .references(() => task.id, { onDelete: 'cascade' }),
++    text: text('text').notNull(),
++  },
++  table => [
++    check('task_comment_text_is_nonblank', sql`${table.text} <> ''`),
++    index('task_comment_task_id_created_at_id_index').on(table.taskId, table.createdAt, table.id),
++    index('task_comment_user_id_index').on(table.userId),
++    createSignedInUserPolicy(table.userId),
++  ]
++).enableRLS();
+diff --git a/apps/server/src/task-comment/task-comment.service.ts b/apps/server/src/task-comment/task-comment.service.ts
+new file mode 100644
+index 0000000..ae92b2e
+--- /dev/null
++++ b/apps/server/src/task-comment/task-comment.service.ts
+@@ -0,0 +1,69 @@
++import { toCommentDeletedEvent, toCommentEditedEvents } from '@run-my-day/core/activity-log';
++import type {
++  AddTaskCommentRequest,
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++
++import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
++import type { ClockClientInterface } from '../clock/clock.domain';
++import type { TaskRepositoryInterface } from '../task/task.domain';
++import type {
++  TaskCommentRepositoryInterface,
++  TaskCommentServiceInput,
++  TaskCommentServiceInterface,
++} from './task-comment.domain';
++
++export class TaskCommentService implements TaskCommentServiceInterface {
++  private readonly taskRepository: TaskRepositoryInterface;
++  private readonly taskCommentRepository: TaskCommentRepositoryInterface;
++  private readonly activityLogRepository: ActivityLogRepositoryInterface;
++  private readonly clockClient: ClockClientInterface;
++  private readonly userId: string;
++
++  constructor({
++    signedInUser,
++    taskRepository,
++    taskCommentRepository,
++    activityLogRepository,
++    clockClient,
++  }: TaskCommentServiceInput) {
++    this.userId = signedInUser.id;
++    this.taskRepository = taskRepository;
++    this.taskCommentRepository = taskCommentRepository;
++    this.activityLogRepository = activityLogRepository;
++    this.clockClient = clockClient;
++  }
++
++  async findComments(request: TaskCommentsRequest): Promise<TaskComment[]> {
++    await this.taskRepository.getTask({ id: request.taskId }, this.userId);
++    return this.taskCommentRepository.findComments(request, this.userId);
++  }
++
++  async addComment({ taskId, text }: AddTaskCommentRequest): Promise<TaskComment> {
++    await this.taskRepository.getTask({ id: taskId }, this.userId);
++    return this.taskCommentRepository.addComment({ taskId, text, userId: this.userId });
++  }
++
++  async editComment(request: UpdateTaskCommentRequest): Promise<TaskComment> {
++    const before = await this.taskCommentRepository.getComment(request, this.userId);
++    const after = await this.taskCommentRepository.updateComment(request, this.userId);
++    const occurredAt = this.readTime();
++    const events = toCommentEditedEvents(before, after, occurredAt);
++    await this.activityLogRepository.addEvents(events, this.userId);
++    return after;
++  }
++
++  async deleteComment(request: TaskCommentIdRequest): Promise<void> {
++    const comment = await this.taskCommentRepository.deleteComment(request, this.userId);
++    const occurredAt = this.readTime();
++    const event = toCommentDeletedEvent(comment, occurredAt);
++    await this.activityLogRepository.addEvents([event], this.userId);
++  }
++
++  private readTime(): string {
++    return this.clockClient.now().toISOString();
++  }
++}
+diff --git a/apps/server/src/task/task.controller.ts b/apps/server/src/task/task.controller.ts
+index 240813c..da3ad96 100644
+--- a/apps/server/src/task/task.controller.ts
++++ b/apps/server/src/task/task.controller.ts
+@@ -1,5 +1,6 @@
+ import { ORPCError } from '@orpc/server';
+ 
++import { resolveApiResult } from '../api/api.domain';
+ import type { TaskControllerInput } from './task.domain';
+ import {
+   DayAndTimeSettingsMissingError,
+@@ -24,45 +25,37 @@ export class TaskController {
+       list: tasks.list.handler(({ context }) => context.scope.cradle.taskService.findTasks()),
+       get: tasks.get.handler(({ context, input }) => {
+         const result = context.scope.cradle.taskService.getTask(input);
+-        return this.resolveTask(result);
++        return resolveApiResult(result, toApiError);
+       }),
+       update: tasks.update.handler(({ context, input }) => {
+         const result = context.scope.cradle.taskService.updateTask(input);
+-        return this.resolveTask(result);
++        return resolveApiResult(result, toApiError);
+       }),
+       markStepDone: tasks.markStepDone.handler(({ context, input }) => {
+         const result = context.scope.cradle.taskService.markStepDone(input);
+-        return this.resolveTask(result);
++        return resolveApiResult(result, toApiError);
+       }),
+       delete: tasks.delete.handler(async ({ context, input }) => {
+         const result = context.scope.cradle.taskService.deleteTask(input);
+-        await this.resolveTask(result);
++        await resolveApiResult(result, toApiError);
+         return {};
+       }),
+     };
+   }
++}
+ 
+-  private async resolveTask<T>(result: Promise<T>): Promise<T> {
+-    try {
+-      return await result;
+-    } catch (error) {
+-      throw this.toApiError(error);
+-    }
++function toApiError(error: unknown): unknown {
++  if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
++    return new ORPCError('NOT_FOUND');
+   }
+ 
+-  private toApiError(error: unknown): unknown {
+-    if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
+-      return new ORPCError('NOT_FOUND');
+-    }
+-
+-    if (error instanceof DoneByHandError) {
+-      return new ORPCError('BAD_REQUEST', { message: error.message });
+-    }
+-
+-    if (error instanceof DayAndTimeSettingsMissingError) {
+-      return new ORPCError('PRECONDITION_FAILED', { message: error.message });
+-    }
++  if (error instanceof DoneByHandError) {
++    return new ORPCError('BAD_REQUEST', { message: error.message });
++  }
+ 
+-    return error;
++  if (error instanceof DayAndTimeSettingsMissingError) {
++    return new ORPCError('PRECONDITION_FAILED', { message: error.message });
+   }
++
++  return error;
+ }
+diff --git a/apps/server/tests/_fakes/task-comment/task-comment-repository.fake.ts b/apps/server/tests/_fakes/task-comment/task-comment-repository.fake.ts
+new file mode 100644
+index 0000000..70044dc
+--- /dev/null
++++ b/apps/server/tests/_fakes/task-comment/task-comment-repository.fake.ts
+@@ -0,0 +1,73 @@
++import { randomUUID } from 'node:crypto';
++
++import type {
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '@run-my-day/core/task-comment';
++
++import type {
++  NewTaskComment,
++  TaskCommentRepositoryInterface,
++} from '../../../src/task-comment/task-comment.domain';
++import { TaskCommentNotFoundError } from '../../../src/task-comment/task-comment.error';
++
++interface SavedComment extends TaskComment {
++  taskId: string;
++  userId: string;
++}
++
++export class TaskCommentRepositoryFake implements TaskCommentRepositoryInterface {
++  private comments: SavedComment[] = [];
++
++  async addComment({ taskId, text, userId }: NewTaskComment): Promise<TaskComment> {
++    const createdAt = new Date().toISOString();
++    const comment = { id: randomUUID(), createdAt, text, taskId, userId };
++    this.comments = [comment, ...this.comments];
++    return toComment(comment);
++  }
++
++  async findComments({ taskId }: TaskCommentsRequest, userId: string): Promise<TaskComment[]> {
++    const matching = this.comments.filter(
++      comment => comment.taskId === taskId && comment.userId === userId
++    );
++    return matching.map(toComment);
++  }
++
++  async getComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
++    const comment = this.requireComment(request, userId);
++    return toComment(comment);
++  }
++
++  async updateComment(
++    { text, ...request }: UpdateTaskCommentRequest,
++    userId: string
++  ): Promise<TaskComment> {
++    const comment = this.requireComment(request, userId);
++    comment.text = text;
++    return toComment(comment);
++  }
++
++  async deleteComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
++    const comment = this.requireComment(request, userId);
++    this.comments = this.comments.filter(saved => saved !== comment);
++    return toComment(comment);
++  }
++
++  private requireComment({ taskId, id }: TaskCommentIdRequest, userId: string): SavedComment {
++    const comment = this.comments.find(
++      saved => saved.id === id && saved.taskId === taskId && saved.userId === userId
++    );
++
++    if (comment === undefined) {
++      throw new TaskCommentNotFoundError();
++    }
++
++    return comment;
++  }
++}
++
++function toComment({ id, createdAt, text }: SavedComment): TaskComment {
++  return { id, createdAt, text };
++}
+diff --git a/apps/server/tests/_fixtures/task/task-api.ts b/apps/server/tests/_fixtures/task/task-api.ts
+index 909807b..9279931 100644
+--- a/apps/server/tests/_fixtures/task/task-api.ts
++++ b/apps/server/tests/_fixtures/task/task-api.ts
+@@ -6,6 +6,7 @@ import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/au
+ import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
+ import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
+ import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
++import { TaskCommentRepositoryFake } from '../../_fakes/task-comment/task-comment-repository.fake';
+ import { createTestAppContainer } from '../test-app.container';
+ 
+ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T10:00:00.000Z')) {
+@@ -13,6 +14,7 @@ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T1
+   appContainer.register({
+     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
+     taskRepository: asValue(new TaskRepositoryFake()),
++    taskCommentRepository: asValue(new TaskCommentRepositoryFake()),
+     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
+     dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),
+     clockClient: asValue(new ClockClientFake(currentTime)),
+diff --git a/apps/server/tests/task-comment/task-comment.api.test.ts b/apps/server/tests/task-comment/task-comment.api.test.ts
+new file mode 100644
+index 0000000..cb056b1
+--- /dev/null
++++ b/apps/server/tests/task-comment/task-comment.api.test.ts
+@@ -0,0 +1,139 @@
++import { describe, expect, it } from 'vitest';
++
++import { openTaskApi } from '../_fixtures/task/task-api';
++
++describe('task comment API', () => {
++  it('adds two comments and lists them newest first', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const first = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: '  Called the plumber  ' } });
++    const second = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Plumber comes Friday' } });
++    const list = await client.post('/rpc/taskComments/list').send({ json: { taskId } });
++
++    expect([first.status, second.status, list.status]).toEqual([200, 200, 200]);
++    expect(first.body.json).toEqual({
++      id: expect.any(String),
++      createdAt: expect.any(String),
++      text: 'Called the plumber',
++    });
++    expect(list.body.json).toEqual([second.body.json, first.body.json]);
++  });
++
++  it('edits a comment and reads back the new text', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const add = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Plumber comes Friday' } });
++    const { id } = add.body.json;
++    const edit = await client
++      .post('/rpc/taskComments/edit')
++      .send({ json: { taskId, id, text: 'Plumber comes Monday' } });
++    const list = await client.post('/rpc/taskComments/list').send({ json: { taskId } });
++
++    expect([add.status, edit.status, list.status]).toEqual([200, 200, 200]);
++    expect(edit.body.json).toEqual({ ...add.body.json, text: 'Plumber comes Monday' });
++    expect(list.body.json).toEqual([{ ...add.body.json, text: 'Plumber comes Monday' }]);
++  });
++
++  it('deletes a comment and lists only the other one', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const kept = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Called the plumber' } });
++    const removed = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Wrong number' } });
++    const deleted = await client
++      .post('/rpc/taskComments/delete')
++      .send({ json: { taskId, id: removed.body.json.id } });
++    const list = await client.post('/rpc/taskComments/list').send({ json: { taskId } });
++
++    expect([deleted.status, list.status]).toEqual([200, 200]);
++    expect(deleted.body.json).toEqual({});
++    expect(list.body.json).toEqual([kept.body.json]);
++  });
++
++  it('refuses a blank comment and adds nothing', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const add = await client.post('/rpc/taskComments/add').send({ json: { taskId, text: '   ' } });
++    const list = await client.post('/rpc/taskComments/list').send({ json: { taskId } });
++
++    expect([add.status, list.status]).toEqual([400, 200]);
++    expect(list.body.json).toEqual([]);
++  });
++
++  it('refuses a comment on a missing task', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const add = await client.post('/rpc/taskComments/add').send({
++      json: { taskId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', text: 'Called the plumber' },
++    });
++
++    expect(add.status).toBe(404);
++    expect(add.body.json.code).toBe('NOT_FOUND');
++  });
++
++  it('records a comment edit and a deletion with the old text in the activity log', async () => {
++    const client = openTaskApi(
++      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      new Date('2026-12-10T10:00:00.000Z')
++    ).set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const add = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Plumber comes Friday' } });
++    const { id } = add.body.json;
++    const edit = await client
++      .post('/rpc/taskComments/edit')
++      .send({ json: { taskId, id, text: 'Plumber comes Monday' } });
++    const deleted = await client.post('/rpc/taskComments/delete').send({ json: { taskId, id } });
++    const log = await client.post('/rpc/activityLog/list').send({ json: {} });
++
++    expect([add.status, edit.status, deleted.status, log.status]).toEqual([200, 200, 200, 200]);
++    expect(log.body.json.slice(1)).toEqual([
++      {
++        id: expect.any(String),
++        occurredAt: '2026-12-10T10:00:00.000Z',
++        itemType: 'comment',
++        itemId: id,
++        eventType: 'edited',
++        changes: { text: { old: 'Plumber comes Friday', new: 'Plumber comes Monday' } },
++      },
++      {
++        id: expect.any(String),
++        occurredAt: '2026-12-10T10:00:00.000Z',
++        itemType: 'comment',
++        itemId: id,
++        eventType: 'deleted',
++        changes: { text: { old: 'Plumber comes Monday', new: null } },
++      },
++    ]);
++  });
++
++  it('records no event when an edit keeps the same text', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
++    const taskId = create.body.json.id;
++    const add = await client
++      .post('/rpc/taskComments/add')
++      .send({ json: { taskId, text: 'Plumber comes Friday' } });
++    const edit = await client
++      .post('/rpc/taskComments/edit')
++      .send({ json: { taskId, id: add.body.json.id, text: 'Plumber comes Friday ' } });
++    const log = await client.post('/rpc/activityLog/list').send({ json: {} });
++
++    expect([edit.status, log.status]).toEqual([200, 200]);
++    expect(log.body.json.map((event: { itemType: string }) => event.itemType)).toEqual(['task']);
++  });
++});
+diff --git a/apps/server/tests/task-comment/task-comment.boundary.test.ts b/apps/server/tests/task-comment/task-comment.boundary.test.ts
+new file mode 100644
+index 0000000..350794f
+--- /dev/null
++++ b/apps/server/tests/task-comment/task-comment.boundary.test.ts
+@@ -0,0 +1,160 @@
++import request from 'supertest';
++import { describe, expect, inject, it } from 'vitest';
++
++import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
++import {
++  createAppDatabaseClient,
++  createOwnerDatabaseClient,
++} from '../_fixtures/database/test-database';
++import { createTestUser } from '../_fixtures/database/test-users';
++import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
++import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
++import { TaskRepository } from '../../src/task/task.repository';
++import { TaskCommentRepository } from '../../src/task-comment/task-comment.repository';
++
++describe('task comments with PostgreSQL', () => {
++  it('lets the owner add, edit, and delete comments and lists them newest first', async () => {
++    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
++    const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.80' } });
++    const client = request
++      .agent(app)
++      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
++    const create = await client.post('/api/tasks').send({ title: 'Fix sink' });
++    const path = '/api/tasks/' + create.body.id + '/comments';
++
++    const first = await client.post(path).send({ text: 'Called the plumber' });
++    const second = await client.post(path).send({ text: 'Wrong number' });
++    const edit = await client
++      .patch(path + '/' + first.body.id)
++      .send({ text: 'Plumber comes Friday' });
++    const deleted = await client.delete(path + '/' + second.body.id);
++    const third = await client.post(path).send({ text: 'Bought a new tap' });
++    const list = await client.get(path);
++
++    expect([first.status, second.status, edit.status, deleted.status, third.status]).toEqual([
++      200, 200, 200, 200, 200,
++    ]);
++    expect(list.body).toEqual([third.body, { ...first.body, text: 'Plumber comes Friday' }]);
++  });
++
++  it('refuses to read, edit, or delete another user’s comments and leaves them unchanged', async () => {
++    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
++    const ownerSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.81' } });
++    const otherSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.82' } });
++    const owner = request
++      .agent(app)
++      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(ownerSession) });
++    const other = request
++      .agent(app)
++      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(otherSession) });
++    const create = await owner.post('/api/tasks').send({ title: 'Pay rent' });
++    const path = '/api/tasks/' + create.body.id + '/comments';
++    const add = await owner.post(path).send({ text: 'Rent is due Friday' });
++    const commentPath = path + '/' + add.body.id;
++
++    const list = await other.get(path);
++    const added = await other.post(path).send({ text: 'Someone else’s note' });
++    const edit = await other.patch(commentPath).send({ text: 'Rent is paid' });
++    const deleted = await other.delete(commentPath);
++    const ownerList = await owner.get(path);
++
++    expect([list.status, added.status, edit.status, deleted.status]).toEqual([404, 404, 404, 404]);
++    expect(ownerList.body).toEqual([add.body]);
++  });
++
++  it('removes a task’s comments when the task is deleted', async () => {
++    const userId = await createTestUser();
++    const database = createAppDatabaseClient();
++
++    const comments = await database.runAsUser({
++      userId,
++      run: async transaction => {
++        const tasks = new TaskRepository({ databaseTransaction: transaction });
++        const taskComments = new TaskCommentRepository({ databaseTransaction: transaction });
++        const task = await tasks.createTask({
++          userId,
++          title: 'Pay rent',
++          status: 'ready',
++          priority: 'none',
++          steps: [
++            { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
++          ],
++        });
++        await taskComments.addComment({ userId, taskId: task.id, text: 'Rent is due Friday' });
++        await tasks.deleteTask({ id: task.id }, userId);
++        return taskComments.findComments({ taskId: task.id }, userId);
++      },
++    });
++
++    expect(comments).toEqual([]);
++  });
++
++  it('rejects a comment insert for another user', async () => {
++    const userId = await createTestUser();
++    const otherUserId = await createTestUser();
++    const database = createAppDatabaseClient();
++
++    await expect(
++      database.runAsUser({
++        userId,
++        run: async transaction => {
++          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
++            userId,
++            title: 'Pay rent',
++            status: 'ready',
++            priority: 'none',
++            steps: [
++              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
++            ],
++          });
++          return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
++            userId: otherUserId,
++            taskId: task.id,
++            text: 'Rent is due Friday',
++          });
++        },
++      })
++    ).rejects.toMatchObject({ cause: { code: '42501' } });
++  });
++
++  it('rejects an empty stored comment', async () => {
++    const userId = await createTestUser();
++    const database = createAppDatabaseClient();
++
++    await expect(
++      database.runAsUser({
++        userId,
++        run: async transaction => {
++          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
++            userId,
++            title: 'Pay rent',
++            status: 'ready',
++            priority: 'none',
++            steps: [
++              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
++            ],
++          });
++          return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
++            userId,
++            taskId: task.id,
++            text: '',
++          });
++        },
++      })
++    ).rejects.toMatchObject({
++      cause: { code: '23514', constraint: 'task_comment_text_is_nonblank' },
++    });
++  });
++
++  it('grants select, insert, update, and delete on task comments to the app role', async () => {
++    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
++    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
++
++    expect(await roles.findTableGrants(appRole, 'task_comment')).toEqual([
++      { privilege: 'DELETE' },
++      { privilege: 'INSERT' },
++      { privilege: 'SELECT' },
++      { privilege: 'UPDATE' },
++    ]);
++  });
++});
+diff --git a/e2e/task-comments.e2e.test.ts b/e2e/task-comments.e2e.test.ts
+new file mode 100644
+index 0000000..7db1115
+--- /dev/null
++++ b/e2e/task-comments.e2e.test.ts
+@@ -0,0 +1,60 @@
++import { fillNewAccount } from './_fixtures/account';
++import { expect, test } from './_fixtures/test-with-server';
++
++test.describe('task comments', () => {
++  test('adds two comments, edits one, deletes the other, and finds the result after reloading', async ({
++    page,
++  }) => {
++    const account = {
++      name: 'Ada',
++      email: 'comments@example.com',
++      password: 'a-long-test-password',
++    };
++
++    await page.goto('/create-account');
++    await fillNewAccount(page, account);
++
++    await page.getByRole('button', { name: 'Create account' }).click();
++
++    await page.getByLabel('Task title').fill('Fix sink');
++
++    await page.getByLabel('Task title').press('Enter');
++
++    await page.getByRole('link', { name: 'Fix sink', exact: true }).click();
++
++    await expect(page.getByText('No comments yet.')).toBeVisible();
++
++    await page.getByLabel('New comment').fill('Called the plumber');
++    await page.getByRole('button', { name: 'Add comment' }).click();
++
++    await expect(page.getByLabel('New comment')).toHaveValue('');
++
++    await page.getByLabel('New comment').fill('Wrong number');
++    await page.getByRole('button', { name: 'Add comment' }).click();
++
++    const comments = page.getByLabel('Comments', { exact: true });
++
++    await expect(comments.getByRole('listitem')).toHaveText([/Wrong number/, /Called the plumber/]);
++
++    await page.getByRole('button', { name: 'Edit comment “Called the plumber”' }).click();
++    await page.getByLabel('Edit comment', { exact: true }).fill('Plumber comes Friday');
++    await page.getByRole('button', { name: 'Save comment' }).click();
++
++    await expect(comments.getByRole('listitem')).toHaveText([
++      /Wrong number/,
++      /Plumber comes Friday/,
++    ]);
++
++    await page.getByRole('button', { name: 'Delete comment “Wrong number”' }).click();
++
++    await expect(page.getByText('Delete this comment?')).toBeVisible();
++
++    await page.getByRole('button', { name: 'Delete', exact: true }).click();
++
++    await expect(comments.getByRole('listitem')).toHaveText([/Plumber comes Friday/]);
++
++    await page.reload();
++
++    await expect(comments.getByRole('listitem')).toHaveText([/Plumber comes Friday/]);
++  });
++});
+diff --git a/packages/core/package.json b/packages/core/package.json
+index b5dcb1d..80f1cde 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -16,6 +16,8 @@
+     "./sign-in": "./src/sign-in/sign-in.ts",
+     "./sign-out": "./src/sign-out/sign-out.ts",
+     "./task": "./src/task/task.ts",
++    "./task-comment": "./src/task-comment/task-comment.ts",
++    "./task-comment-list": "./src/task-comment-list/task-comment-list.ts",
+     "./task-editor": "./src/task-editor/task-editor.ts",
+     "./task-notes": "./src/task-notes/task-notes.ts",
+     "./task-screen": "./src/task-screen/task-screen.ts"
+diff --git a/packages/core/src/activity-log/activity-log.domain.ts b/packages/core/src/activity-log/activity-log.domain.ts
+index 2ef7cad..4dd89f7 100644
+--- a/packages/core/src/activity-log/activity-log.domain.ts
++++ b/packages/core/src/activity-log/activity-log.domain.ts
+@@ -33,6 +33,8 @@ const stepStatusValueSchema = z.enum([
+ 
+ const timeSpentValueSchema = z.int().positive().nullable();
+ 
++const commentTextValueSchema = z.string().min(1);
++
+ const eventFieldsSchema = z.strictObject({
+   occurredAt: z.iso.datetime(),
+   itemType: z.literal('task'),
+@@ -89,12 +91,30 @@ const stepStatusChangedEventSchema = eventFieldsSchema.extend({
+   }),
+ });
+ 
++const commentEditedEventSchema = eventFieldsSchema.extend({
++  itemType: z.literal('comment'),
++  eventType: z.literal('edited'),
++  changes: z.strictObject({
++    text: z.strictObject({ old: commentTextValueSchema, new: commentTextValueSchema }),
++  }),
++});
++
++const commentDeletedEventSchema = eventFieldsSchema.extend({
++  itemType: z.literal('comment'),
++  eventType: z.literal('deleted'),
++  changes: z.strictObject({
++    text: z.strictObject({ old: commentTextValueSchema, new: z.null() }),
++  }),
++});
++
+ export const newActivityEventSchema = z.union([
+   taskAddedEventSchema,
+   taskDeletedEventSchema,
+   taskEditedEventSchema,
+   taskStatusChangedEventSchema,
+   stepStatusChangedEventSchema,
++  commentEditedEventSchema,
++  commentDeletedEventSchema,
+ ]);
+ 
+ export const activityEventSchema = z.union([
+@@ -103,6 +123,8 @@ export const activityEventSchema = z.union([
+   taskEditedEventSchema.extend({ id: z.uuid() }),
+   taskStatusChangedEventSchema.extend({ id: z.uuid() }),
+   stepStatusChangedEventSchema.extend({ id: z.uuid() }),
++  commentEditedEventSchema.extend({ id: z.uuid() }),
++  commentDeletedEventSchema.extend({ id: z.uuid() }),
+ ]);
+ 
+ export const activityLogSchema = z.array(activityEventSchema);
+diff --git a/packages/core/src/activity-log/activity-log.ts b/packages/core/src/activity-log/activity-log.ts
+index 5289156..434e777 100644
+--- a/packages/core/src/activity-log/activity-log.ts
++++ b/packages/core/src/activity-log/activity-log.ts
+@@ -1,4 +1,5 @@
+ export * from './activity-log.domain';
++export { toCommentDeletedEvent, toCommentEditedEvents } from './comment-events.helpers';
+ export {
+   toStatusChangedEvents,
+   toTaskAddedEvent,
+diff --git a/packages/core/src/activity-log/comment-events.helpers.ts b/packages/core/src/activity-log/comment-events.helpers.ts
+new file mode 100644
+index 0000000..77d10f4
+--- /dev/null
++++ b/packages/core/src/activity-log/comment-events.helpers.ts
+@@ -0,0 +1,31 @@
++import type { TaskComment } from '../task-comment/task-comment.domain';
++import type { NewActivityEvent } from './activity-log.domain';
++
++export function toCommentEditedEvents(
++  before: TaskComment,
++  after: TaskComment,
++  occurredAt: string
++): NewActivityEvent[] {
++  if (before.text === after.text) {
++    return [];
++  }
++
++  const event = {
++    occurredAt,
++    itemType: 'comment' as const,
++    itemId: after.id,
++    eventType: 'edited' as const,
++    changes: { text: { old: before.text, new: after.text } },
++  };
++  return [event];
++}
++
++export function toCommentDeletedEvent(comment: TaskComment, occurredAt: string): NewActivityEvent {
++  return {
++    occurredAt,
++    itemType: 'comment',
++    itemId: comment.id,
++    eventType: 'deleted',
++    changes: { text: { old: comment.text, new: null } },
++  };
++}
+diff --git a/packages/core/src/contract/contract.ts b/packages/core/src/contract/contract.ts
+index 4c87c45..61e5e8e 100644
+--- a/packages/core/src/contract/contract.ts
++++ b/packages/core/src/contract/contract.ts
+@@ -2,6 +2,7 @@ import { activityLogContract } from './activity-log.contract';
+ import { dayAndTimeContract } from './day-and-time.contract';
+ import { healthContract } from './health.contract';
+ import { taskContract } from './task.contract';
++import { taskCommentContract } from './task-comment.contract';
+ 
+ export type { HealthReport } from './health.domain';
+ 
+@@ -10,6 +11,7 @@ export const RPC_PATH = '/rpc';
+ export const contract = {
+   health: healthContract,
+   tasks: taskContract,
++  taskComments: taskCommentContract,
+   activityLog: activityLogContract,
+   dayAndTime: dayAndTimeContract,
+ };
+diff --git a/packages/core/src/contract/task-comment.contract.ts b/packages/core/src/contract/task-comment.contract.ts
+new file mode 100644
+index 0000000..0bb5f24
+--- /dev/null
++++ b/packages/core/src/contract/task-comment.contract.ts
+@@ -0,0 +1,42 @@
++import { oc } from '@orpc/contract';
++import { z } from 'zod';
++
++import {
++  addTaskCommentRequestSchema,
++  taskCommentIdRequestSchema,
++  taskCommentListSchema,
++  taskCommentSchema,
++  taskCommentsRequestSchema,
++  updateTaskCommentRequestSchema,
++} from '../task-comment/task-comment.domain';
++
++export const taskCommentContract = {
++  list: oc
++    .route({
++      method: 'GET',
++      path: '/tasks/{taskId}/comments',
++      summary: 'List a task’s comments, newest first',
++    })
++    .input(taskCommentsRequestSchema)
++    .output(taskCommentListSchema),
++  add: oc
++    .route({ method: 'POST', path: '/tasks/{taskId}/comments', summary: 'Add a comment to a task' })
++    .input(addTaskCommentRequestSchema)
++    .output(taskCommentSchema),
++  edit: oc
++    .route({
++      method: 'PATCH',
++      path: '/tasks/{taskId}/comments/{id}',
++      summary: "Edit a comment's text",
++    })
++    .input(updateTaskCommentRequestSchema)
++    .output(taskCommentSchema),
++  delete: oc
++    .route({
++      method: 'DELETE',
++      path: '/tasks/{taskId}/comments/{id}',
++      summary: 'Delete a comment',
++    })
++    .input(taskCommentIdRequestSchema)
++    .output(z.strictObject({})),
++};
+diff --git a/packages/core/src/task-comment-list/comment-list.helpers.ts b/packages/core/src/task-comment-list/comment-list.helpers.ts
+new file mode 100644
+index 0000000..3c16581
+--- /dev/null
++++ b/packages/core/src/task-comment-list/comment-list.helpers.ts
+@@ -0,0 +1,32 @@
++import { assertEvent } from 'xstate';
++
++import type { CommentDraftInput, TaskCommentListPieceInput } from './task-comment-list.domain';
++
++export function toAddedContents({ context, event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'added');
++  return { comments: [event.comment, ...context.comments] };
++}
++
++export function toEditedContents({ context, event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'edited');
++  const edited = event.comment;
++  const comments = context.comments.map(comment => (comment.id === edited.id ? edited : comment));
++  return { comments };
++}
++
++export function toDeletedContents({ context }: TaskCommentListPieceInput) {
++  const comments = context.comments.filter(comment => comment.id !== context.deletingCommentId);
++  return { comments };
++}
++
++export function hasCommentDraft({
++  comments,
++  newText,
++  editText,
++  editingCommentId,
++}: CommentDraftInput): boolean {
++  const editedComment = comments.find(comment => comment.id === editingCommentId);
++  const hasNewText = newText.trim() !== '';
++  const hasChangedEdit = editedComment !== undefined && editedComment.text !== editText;
++  return hasNewText || hasChangedEdit;
++}
+diff --git a/packages/core/src/task-comment-list/task-comment-list.domain.ts b/packages/core/src/task-comment-list/task-comment-list.domain.ts
+new file mode 100644
+index 0000000..75939c6
+--- /dev/null
++++ b/packages/core/src/task-comment-list/task-comment-list.domain.ts
+@@ -0,0 +1,124 @@
++import type {
++  AddTaskCommentRequest,
++  TaskComment,
++  TaskCommentIdRequest,
++  TaskCommentRejection,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '../task-comment/task-comment.domain';
++
++interface TaskCommentRefusal {
++  type: 'rejected';
++  rejection: TaskCommentRejection;
++}
++
++export type LoadCommentsResult = { type: 'loaded'; comments: TaskComment[] } | TaskCommentRefusal;
++
++export type AddCommentResult = { type: 'added'; comment: TaskComment } | TaskCommentRefusal;
++
++export type EditCommentResult = { type: 'edited'; comment: TaskComment } | TaskCommentRefusal;
++
++export type DeleteCommentResult = { type: 'deleted' } | TaskCommentRefusal;
++
++export interface TaskCommentApiInterface {
++  listComments(request: TaskCommentsRequest, signal: AbortSignal): Promise<LoadCommentsResult>;
++  addComment(request: AddTaskCommentRequest, signal: AbortSignal): Promise<AddCommentResult>;
++  editComment(request: UpdateTaskCommentRequest, signal: AbortSignal): Promise<EditCommentResult>;
++  deleteComment(request: TaskCommentIdRequest, signal: AbortSignal): Promise<DeleteCommentResult>;
++}
++
++export interface TaskCommentListEffects {
++  clearNewText(): void;
++}
++
++type TaskCommentListPhase =
++  | 'loading'
++  | 'loadFailed'
++  | 'ready'
++  | 'adding'
++  | 'editing'
++  | 'savingEdit'
++  | 'confirmingDelete'
++  | 'deleting';
++
++export type UnconfirmedCommentChange = 'add' | 'edit' | 'delete';
++
++interface TaskCommentListContents {
++  comments: TaskComment[];
++  textError: string | null;
++  editTextError: string | null;
++  editingCommentId: string | null;
++  deletingCommentId: string | null;
++  rejection: TaskCommentRejection | null;
++  unconfirmedChange: UnconfirmedCommentChange | null;
++}
++
++export interface TaskCommentListState extends TaskCommentListContents {
++  phase: TaskCommentListPhase;
++  newText: string;
++  editText: string;
++}
++
++export type CommentDraftInput = Pick<
++  TaskCommentListState,
++  'comments' | 'newText' | 'editText' | 'editingCommentId'
++>;
++
++interface TaskCommentListContext extends TaskCommentListContents {
++  taskId: string;
++  addRequest: AddTaskCommentRequest;
++  editRequest: UpdateTaskCommentRequest;
++}
++
++export type TaskCommentListEvent =
++  | { type: 'retried' }
++  | { type: 'newTextChanged' }
++  | { type: 'submitted'; text: string }
++  | { type: 'editRequested'; commentId: string }
++  | { type: 'editTextChanged' }
++  | { type: 'editSubmitted'; text: string }
++  | { type: 'editCanceled' }
++  | { type: 'deleteRequested'; commentId: string }
++  | { type: 'deleteCanceled' }
++  | { type: 'deleteConfirmed' }
++  | { type: 'loaded'; comments: TaskComment[] }
++  | { type: 'loadRefused'; rejection: TaskCommentRejection }
++  | { type: 'loadFailed' }
++  | { type: 'added'; comment: TaskComment }
++  | { type: 'addRefused'; rejection: TaskCommentRejection }
++  | { type: 'addUnconfirmed' }
++  | { type: 'edited'; comment: TaskComment }
++  | { type: 'editRefused'; rejection: TaskCommentRejection }
++  | { type: 'editUnconfirmed' }
++  | { type: 'deleted' }
++  | { type: 'deleteRefused'; rejection: TaskCommentRejection }
++  | { type: 'deleteUnconfirmed' };
++
++export type UnconfirmedCommentEventType =
++  'addUnconfirmed' | 'editUnconfirmed' | 'deleteUnconfirmed';
++
++export interface TaskCommentListMachineTypes {
++  context: TaskCommentListContext;
++  events: TaskCommentListEvent;
++}
++
++export interface TaskCommentListPieceInput {
++  context: TaskCommentListContext;
++  event: TaskCommentListEvent;
++}
++
++export type AttemptTaskCommentRequest<Request extends TaskCommentsRequest> = (
++  api: TaskCommentApiInterface,
++  request: Request,
++  signal: AbortSignal
++) => Promise<TaskCommentListEvent>;
++
++export const initialTaskCommentListContents: TaskCommentListContents = {
++  comments: [],
++  textError: null,
++  editTextError: null,
++  editingCommentId: null,
++  deletingCommentId: null,
++  rejection: null,
++  unconfirmedChange: null,
++};
+diff --git a/packages/core/src/task-comment-list/task-comment-list.machine.ts b/packages/core/src/task-comment-list/task-comment-list.machine.ts
+new file mode 100644
+index 0000000..d599462
+--- /dev/null
++++ b/packages/core/src/task-comment-list/task-comment-list.machine.ts
+@@ -0,0 +1,211 @@
++import { assertEvent, assign, setup } from 'xstate';
++
++import {
++  type AddTaskCommentRequest,
++  commentTextSchema,
++  type TaskCommentIdRequest,
++  type TaskCommentsRequest,
++  type UpdateTaskCommentRequest,
++} from '../task-comment/task-comment.domain';
++import { toAddedContents, toDeletedContents, toEditedContents } from './comment-list.helpers';
++import {
++  attemptCommentAdd,
++  attemptCommentDelete,
++  attemptCommentEdit,
++  attemptCommentsLoad,
++  createTaskCommentRequest,
++} from './task-comment-requests.helpers';
++import {
++  initialTaskCommentListContents,
++  type TaskCommentApiInterface,
++  type TaskCommentListEffects,
++  type TaskCommentListMachineTypes,
++  type TaskCommentListPieceInput,
++  type UnconfirmedCommentChange,
++  type UnconfirmedCommentEventType,
++} from './task-comment-list.domain';
++
++const unconfirmedChangeByEvent: Record<UnconfirmedCommentEventType, UnconfirmedCommentChange> = {
++  addUnconfirmed: 'add',
++  editUnconfirmed: 'edit',
++  deleteUnconfirmed: 'delete',
++};
++
++const clearedMessages = { rejection: null, unconfirmedChange: null };
++
++export function createTaskCommentListMachine(
++  commentApi: TaskCommentApiInterface,
++  effects: TaskCommentListEffects,
++  request: TaskCommentsRequest
++) {
++  return setup({
++    types: {} as TaskCommentListMachineTypes,
++    actors: {
++      loadComments: createTaskCommentRequest(commentApi, attemptCommentsLoad),
++      addComment: createTaskCommentRequest(commentApi, attemptCommentAdd),
++      editComment: createTaskCommentRequest(commentApi, attemptCommentEdit),
++      deleteComment: createTaskCommentRequest(commentApi, attemptCommentDelete),
++    },
++    guards: { textInvalid: isSubmittedTextInvalid },
++    actions: {
++      recordLoadedComments: assign(toLoadedContents),
++      clearMessages: assign({ ...clearedMessages, textError: null, editTextError: null }),
++      recordTextError: assign(toTextErrorContents),
++      recordAddRequest: assign(toAddRequestContents),
++      recordAddedComment: assign(toAddedContents),
++      clearNewText: () => effects.clearNewText(),
++      openEdit: assign(toOpenEditContents),
++      closeEdit: assign({ editingCommentId: null }),
++      recordEditRequest: assign(toEditRequestContents),
++      recordEditedComment: assign(toEditedContents),
++      openDelete: assign(toOpenDeleteContents),
++      closeDelete: assign({ deletingCommentId: null }),
++      recordDeletedComment: assign(toDeletedContents),
++      recordRefusal: assign(toRefusalContents),
++      recordUnconfirmedChange: assign(toUnconfirmedContents),
++    },
++  }).createMachine({
++    context: {
++      ...initialTaskCommentListContents,
++      taskId: request.taskId,
++      addRequest: { taskId: request.taskId, text: '' },
++      editRequest: { taskId: request.taskId, id: '', text: '' },
++    },
++    initial: 'loading',
++    states: {
++      loading: {
++        invoke: { src: 'loadComments', input: readListRequest },
++        on: {
++          loaded: { target: 'ready', actions: 'recordLoadedComments' },
++          loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
++          loadFailed: 'loadFailed',
++        },
++      },
++      loadFailed: { on: { retried: { target: 'loading', actions: 'clearMessages' } } },
++      ready: {
++        on: {
++          newTextChanged: { actions: 'clearMessages' },
++          submitted: [
++            { guard: 'textInvalid', actions: 'recordTextError' },
++            { target: 'adding', actions: 'recordAddRequest' },
++          ],
++          editRequested: { target: 'editing', actions: 'openEdit' },
++          deleteRequested: { target: 'confirmingDelete', actions: 'openDelete' },
++        },
++      },
++      adding: {
++        invoke: { src: 'addComment', input: readAddRequest },
++        on: {
++          added: { target: 'ready', actions: ['recordAddedComment', 'clearNewText'] },
++          addRefused: { target: 'ready', actions: 'recordRefusal' },
++          addUnconfirmed: { target: 'ready', actions: 'recordUnconfirmedChange' },
++        },
++      },
++      editing: {
++        on: {
++          editTextChanged: { actions: 'clearMessages' },
++          editCanceled: { target: 'ready', actions: ['closeEdit', 'clearMessages'] },
++          editSubmitted: [
++            { guard: 'textInvalid', actions: 'recordTextError' },
++            { target: 'savingEdit', actions: 'recordEditRequest' },
++          ],
++        },
++      },
++      savingEdit: {
++        invoke: { src: 'editComment', input: readEditRequest },
++        on: {
++          edited: { target: 'ready', actions: ['recordEditedComment', 'closeEdit'] },
++          editRefused: { target: 'editing', actions: 'recordRefusal' },
++          editUnconfirmed: { target: 'editing', actions: 'recordUnconfirmedChange' },
++        },
++      },
++      confirmingDelete: {
++        on: {
++          deleteCanceled: { target: 'ready', actions: 'closeDelete' },
++          deleteConfirmed: 'deleting',
++        },
++      },
++      deleting: {
++        invoke: { src: 'deleteComment', input: readDeleteRequest },
++        on: {
++          deleted: { target: 'ready', actions: ['recordDeletedComment', 'closeDelete'] },
++          deleteRefused: { target: 'ready', actions: ['recordRefusal', 'closeDelete'] },
++          deleteUnconfirmed: {
++            target: 'ready',
++            actions: ['recordUnconfirmedChange', 'closeDelete'],
++          },
++        },
++      },
++    },
++  });
++}
++
++function toLoadedContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'loaded');
++  return { comments: event.comments };
++}
++
++function isSubmittedTextInvalid({ event }: TaskCommentListPieceInput): boolean {
++  assertEvent(event, ['submitted', 'editSubmitted']);
++  const text = commentTextSchema.safeParse(event.text);
++  return !text.success;
++}
++
++function toTextErrorContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, ['submitted', 'editSubmitted']);
++  const text = commentTextSchema.safeParse(event.text);
++  const message = text.error?.issues[0]?.message ?? 'Enter a valid comment.';
++  const field = event.type === 'submitted' ? 'textError' : 'editTextError';
++  return { ...clearedMessages, [field]: message };
++}
++
++function toAddRequestContents({ context, event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'submitted');
++  const text = commentTextSchema.parse(event.text);
++  const addRequest: AddTaskCommentRequest = { taskId: context.taskId, text };
++  return { ...clearedMessages, addRequest, textError: null };
++}
++
++function toOpenEditContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'editRequested');
++  return { ...clearedMessages, editingCommentId: event.commentId, editTextError: null };
++}
++
++function toEditRequestContents({ context, event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'editSubmitted');
++  const text = commentTextSchema.parse(event.text);
++  const id = context.editingCommentId ?? '';
++  const editRequest: UpdateTaskCommentRequest = { taskId: context.taskId, id, text };
++  return { ...clearedMessages, editRequest, editTextError: null };
++}
++
++function toOpenDeleteContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, 'deleteRequested');
++  return { ...clearedMessages, deletingCommentId: event.commentId };
++}
++
++function toRefusalContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, ['loadRefused', 'addRefused', 'editRefused', 'deleteRefused']);
++  return { rejection: event.rejection };
++}
++
++function toUnconfirmedContents({ event }: TaskCommentListPieceInput) {
++  assertEvent(event, ['addUnconfirmed', 'editUnconfirmed', 'deleteUnconfirmed']);
++  return { unconfirmedChange: unconfirmedChangeByEvent[event.type] };
++}
++
++function readListRequest({ context }: TaskCommentListPieceInput): TaskCommentsRequest {
++  return { taskId: context.taskId };
++}
++
++function readAddRequest({ context }: TaskCommentListPieceInput): AddTaskCommentRequest {
++  return context.addRequest;
++}
++
++function readEditRequest({ context }: TaskCommentListPieceInput): UpdateTaskCommentRequest {
++  return context.editRequest;
++}
++
++function readDeleteRequest({ context }: TaskCommentListPieceInput): TaskCommentIdRequest {
++  return { taskId: context.taskId, id: context.deletingCommentId ?? '' };
++}
+diff --git a/packages/core/src/task-comment-list/task-comment-list.ts b/packages/core/src/task-comment-list/task-comment-list.ts
+new file mode 100644
+index 0000000..efb1dd6
+--- /dev/null
++++ b/packages/core/src/task-comment-list/task-comment-list.ts
+@@ -0,0 +1,11 @@
++export type {
++  AddCommentResult,
++  DeleteCommentResult,
++  EditCommentResult,
++  LoadCommentsResult,
++  TaskCommentApiInterface,
++  TaskCommentListState,
++  UnconfirmedCommentChange,
++} from './task-comment-list.domain';
++export { createTaskCommentListMachine } from './task-comment-list.machine';
++export { hasCommentDraft } from './comment-list.helpers';
+diff --git a/packages/core/src/task-comment-list/task-comment-requests.helpers.ts b/packages/core/src/task-comment-list/task-comment-requests.helpers.ts
+new file mode 100644
+index 0000000..446a879
+--- /dev/null
++++ b/packages/core/src/task-comment-list/task-comment-requests.helpers.ts
+@@ -0,0 +1,114 @@
++import { fromCallback } from 'xstate';
++
++import type {
++  AddTaskCommentRequest,
++  TaskCommentIdRequest,
++  TaskCommentsRequest,
++  UpdateTaskCommentRequest,
++} from '../task-comment/task-comment.domain';
++import type {
++  AddCommentResult,
++  AttemptTaskCommentRequest,
++  DeleteCommentResult,
++  EditCommentResult,
++  LoadCommentsResult,
++  TaskCommentApiInterface,
++  TaskCommentListEvent,
++} from './task-comment-list.domain';
++
++export function createTaskCommentRequest<Request extends TaskCommentsRequest>(
++  commentApi: TaskCommentApiInterface,
++  attempt: AttemptTaskCommentRequest<Request>
++) {
++  return fromCallback<TaskCommentListEvent, Request>(({ input, sendBack }) => {
++    const controller = new AbortController();
++    const answer = attempt(commentApi, input, controller.signal);
++    void answer.then(sendBack);
++
++    return () => controller.abort();
++  });
++}
++
++export async function attemptCommentsLoad(
++  commentApi: TaskCommentApiInterface,
++  request: TaskCommentsRequest,
++  signal: AbortSignal
++): Promise<TaskCommentListEvent> {
++  try {
++    const result = await commentApi.listComments(request, signal);
++    return toLoadEvent(result);
++  } catch {
++    return { type: 'loadFailed' };
++  }
++}
++
++export async function attemptCommentAdd(
++  commentApi: TaskCommentApiInterface,
++  request: AddTaskCommentRequest,
++  signal: AbortSignal
++): Promise<TaskCommentListEvent> {
++  try {
++    const result = await commentApi.addComment(request, signal);
++    return toAddEvent(result);
++  } catch {
++    return { type: 'addUnconfirmed' };
++  }
++}
++
++export async function attemptCommentEdit(
++  commentApi: TaskCommentApiInterface,
++  request: UpdateTaskCommentRequest,
++  signal: AbortSignal
++): Promise<TaskCommentListEvent> {
++  try {
++    const result = await commentApi.editComment(request, signal);
++    return toEditEvent(result);
++  } catch {
++    return { type: 'editUnconfirmed' };
++  }
++}
++
++export async function attemptCommentDelete(
++  commentApi: TaskCommentApiInterface,
++  request: TaskCommentIdRequest,
++  signal: AbortSignal
++): Promise<TaskCommentListEvent> {
++  try {
++    const result = await commentApi.deleteComment(request, signal);
++    return toDeleteEvent(result);
++  } catch {
++    return { type: 'deleteUnconfirmed' };
++  }
++}
++
++function toLoadEvent(result: LoadCommentsResult): TaskCommentListEvent {
++  if (result.type === 'loaded') {
++    return { type: 'loaded', comments: result.comments };
++  }
++
++  return { type: 'loadRefused', rejection: result.rejection };
++}
++
++function toAddEvent(result: AddCommentResult): TaskCommentListEvent {
++  if (result.type === 'added') {
++    return { type: 'added', comment: result.comment };
++  }
++
++  return { type: 'addRefused', rejection: result.rejection };
++}
++
++function toEditEvent(result: EditCommentResult): TaskCommentListEvent {
++  if (result.type === 'edited') {
++    return { type: 'edited', comment: result.comment };
++  }
++
++  return { type: 'editRefused', rejection: result.rejection };
++}
++
++function toDeleteEvent(result: DeleteCommentResult): TaskCommentListEvent {
++  if (result.type === 'deleted') {
++    return { type: 'deleted' };
++  }
++
++  return { type: 'deleteRefused', rejection: result.rejection };
++}
+diff --git a/packages/core/src/task-comment/comment-date.helpers.ts b/packages/core/src/task-comment/comment-date.helpers.ts
+new file mode 100644
+index 0000000..97cd244
+--- /dev/null
++++ b/packages/core/src/task-comment/comment-date.helpers.ts
+@@ -0,0 +1,9 @@
++export function toCommentDateText(createdAt: string, timeZone?: string): string {
++  const format = new Intl.DateTimeFormat('en-US', {
++    month: 'short',
++    day: 'numeric',
++    year: 'numeric',
++    timeZone,
++  });
++  return format.format(new Date(createdAt));
++}
+diff --git a/packages/core/src/task-comment/task-comment.domain.ts b/packages/core/src/task-comment/task-comment.domain.ts
+new file mode 100644
+index 0000000..b08d012
+--- /dev/null
++++ b/packages/core/src/task-comment/task-comment.domain.ts
+@@ -0,0 +1,45 @@
++import { z } from 'zod';
++
++const canonicalCommentTextSchema = z
++  .string()
++  .min(1, 'Enter a comment.')
++  .refine(text => !text.includes('\0'), 'Remove the unsupported character from the comment.');
++
++const storedCommentTextSchema = canonicalCommentTextSchema.refine(
++  text => text === text.trim(),
++  'Remove surrounding whitespace.'
++);
++
++export const commentTextSchema = z.string().trim().pipe(canonicalCommentTextSchema);
++
++export const taskCommentsRequestSchema = z.strictObject({ taskId: z.uuid() });
++
++export const addTaskCommentRequestSchema = taskCommentsRequestSchema.extend({
++  text: commentTextSchema,
++});
++
++export const taskCommentIdRequestSchema = taskCommentsRequestSchema.extend({ id: z.uuid() });
++
++export const updateTaskCommentRequestSchema = taskCommentIdRequestSchema.extend({
++  text: commentTextSchema,
++});
++
++export const taskCommentSchema = z.strictObject({
++  id: z.uuid(),
++  createdAt: z.iso.datetime(),
++  text: storedCommentTextSchema,
++});
++
++export const taskCommentListSchema = z.array(taskCommentSchema);
++
++export type TaskCommentsRequest = z.infer<typeof taskCommentsRequestSchema>;
++
++export type AddTaskCommentRequest = z.infer<typeof addTaskCommentRequestSchema>;
++
++export type TaskCommentIdRequest = z.infer<typeof taskCommentIdRequestSchema>;
++
++export type UpdateTaskCommentRequest = z.infer<typeof updateTaskCommentRequestSchema>;
++
++export type TaskComment = z.infer<typeof taskCommentSchema>;
++
++export type TaskCommentRejection = 'invalidText' | 'notFound' | 'unauthorized' | 'forbidden';
+diff --git a/packages/core/src/task-comment/task-comment.ts b/packages/core/src/task-comment/task-comment.ts
+new file mode 100644
+index 0000000..8f55f76
+--- /dev/null
++++ b/packages/core/src/task-comment/task-comment.ts
+@@ -0,0 +1,2 @@
++export * from './task-comment.domain';
++export { toCommentDateText } from './comment-date.helpers';
+diff --git a/packages/core/tests/activity-log/comment-events.unit.test.ts b/packages/core/tests/activity-log/comment-events.unit.test.ts
+new file mode 100644
+index 0000000..2fcb6fa
+--- /dev/null
++++ b/packages/core/tests/activity-log/comment-events.unit.test.ts
+@@ -0,0 +1,53 @@
++import { describe, expect, it } from 'vitest';
++
++import {
++  toCommentDeletedEvent,
++  toCommentEditedEvents,
++} from '../../src/activity-log/comment-events.helpers';
++
++describe('comment events in the activity log', () => {
++  it('records a comment edit with the old and new text', () => {
++    const before = {
++      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      text: 'Plumber comes Friday',
++    };
++    const after = { ...before, text: 'Plumber comes Monday' };
++
++    expect(toCommentEditedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([
++      {
++        occurredAt: '2026-12-10T10:05:00.000Z',
++        itemType: 'comment',
++        itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++        eventType: 'edited',
++        changes: { text: { old: 'Plumber comes Friday', new: 'Plumber comes Monday' } },
++      },
++    ]);
++  });
++
++  it('records no event for an edit that keeps the text', () => {
++    const comment = {
++      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      text: 'Plumber comes Friday',
++    };
++
++    expect(toCommentEditedEvents(comment, { ...comment }, '2026-12-10T10:05:00.000Z')).toEqual([]);
++  });
++
++  it('records a comment deletion with the old text', () => {
++    const comment = {
++      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      text: 'Plumber comes Friday',
++    };
++
++    expect(toCommentDeletedEvent(comment, '2026-12-10T10:05:00.000Z')).toEqual({
++      occurredAt: '2026-12-10T10:05:00.000Z',
++      itemType: 'comment',
++      itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      eventType: 'deleted',
++      changes: { text: { old: 'Plumber comes Friday', new: null } },
++    });
++  });
++});
+diff --git a/packages/core/tests/task-comment-list/comment-draft.unit.test.ts b/packages/core/tests/task-comment-list/comment-draft.unit.test.ts
+new file mode 100644
+index 0000000..ce0ee8d
+--- /dev/null
++++ b/packages/core/tests/task-comment-list/comment-draft.unit.test.ts
+@@ -0,0 +1,44 @@
++import { describe, expect, it } from 'vitest';
++
++import { hasCommentDraft } from '../../src/task-comment-list/comment-list.helpers';
++
++describe('comment draft', () => {
++  it('counts typed new comment text as a draft', () => {
++    const draft = {
++      comments: [],
++      newText: 'Called the plumber',
++      editText: '',
++      editingCommentId: null,
++    };
++
++    expect(hasCommentDraft(draft)).toBe(true);
++  });
++
++  it('does not count spaces in the new comment field as a draft', () => {
++    const draft = { comments: [], newText: '   ', editText: '', editingCommentId: null };
++
++    expect(hasCommentDraft(draft)).toBe(false);
++  });
++
++  it('counts an open edit with changed text as a draft', () => {
++    const draft = {
++      comments: [{ id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Plumber comes Friday' }],
++      newText: '',
++      editText: 'Plumber comes Monday',
++      editingCommentId: 'c1',
++    };
++
++    expect(hasCommentDraft(draft)).toBe(true);
++  });
++
++  it('does not count an open edit with unchanged text as a draft', () => {
++    const draft = {
++      comments: [{ id: 'c1', createdAt: '2026-12-08T12:00:00.000Z', text: 'Plumber comes Friday' }],
++      newText: '',
++      editText: 'Plumber comes Friday',
++      editingCommentId: 'c1',
++    };
++
++    expect(hasCommentDraft(draft)).toBe(false);
++  });
++});
+diff --git a/packages/core/tests/task-comment/task-comment.unit.test.ts b/packages/core/tests/task-comment/task-comment.unit.test.ts
+new file mode 100644
+index 0000000..c4a5442
+--- /dev/null
++++ b/packages/core/tests/task-comment/task-comment.unit.test.ts
+@@ -0,0 +1,47 @@
++import { describe, expect, it } from 'vitest';
++
++import { toCommentDateText } from '../../src/task-comment/comment-date.helpers';
++import {
++  addTaskCommentRequestSchema,
++  commentTextSchema,
++} from '../../src/task-comment/task-comment.domain';
++
++describe('task comment definition', () => {
++  it('trims spaces around a comment', () => {
++    expect(commentTextSchema.parse('  Called the plumber\n')).toBe('Called the plumber');
++  });
++
++  it('refuses a comment made of spaces with a field message', () => {
++    const result = commentTextSchema.safeParse('    ');
++
++    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a comment.']);
++  });
++
++  it('refuses a comment containing a null character', () => {
++    const result = commentTextSchema.safeParse('Called\0the plumber');
++
++    expect(result.error?.issues.map(issue => issue.message)).toEqual([
++      'Remove the unsupported character from the comment.',
++    ]);
++  });
++
++  it('refuses an ID in an add request', () => {
++    const result = addTaskCommentRequestSchema.safeParse({
++      taskId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
++      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++      text: 'Called the plumber',
++    });
++
++    expect(result.success).toBe(false);
++  });
++});
++
++describe('comment date', () => {
++  it('shows the date in the given time zone', () => {
++    expect(toCommentDateText('2026-12-11T02:30:00.000Z', 'America/New_York')).toBe('Dec 10, 2026');
++  });
++
++  it('shows the next date when the time zone is already past midnight', () => {
++    expect(toCommentDateText('2026-12-10T23:30:00.000Z', 'Asia/Tokyo')).toBe('Dec 11, 2026');
++  });
++});
