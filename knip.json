@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreBinaries": ["doppler"],
+  "ignoreBinaries": ["doppler", "adb"],
   "workspaces": {
     ".": {
       "entry": ["tools/**/run-*.ts"]
