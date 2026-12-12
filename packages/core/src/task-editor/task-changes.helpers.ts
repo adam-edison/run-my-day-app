@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/task.domain';
+import { type Due, type DueDraft, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
@@ -16,25 +16,6 @@ export function toTaskChanges({ title, status, steps, due }: TaskDraft) {
 
 export function toDueDraft(due: Due | null): DueDraft {
   return { date: due?.date ?? '', time: due?.time ?? '' };
-}
-
-export function hasTaskChanges(task: Task, { title, status, steps, due }: TaskDraft): boolean {
-  const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
-    id,
-    title: stepTitle,
-    estimateSeconds,
-  }));
-  const draftSteps = toStepRequests(steps);
-  const savedDue = toDueDraft(task.due);
-  const saved = JSON.stringify({
-    title: task.title,
-    status: task.status,
-    steps: savedSteps,
-    due: savedDue,
-  });
-  const draft = JSON.stringify({ title, status, steps: draftSteps, due });
-
-  return saved !== draft;
 }
 
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {

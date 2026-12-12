@@ -25,6 +25,10 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return { ...task };
   }
 
+  async lockTask(request: TaskIdRequest, userId: string): Promise<Task> {
+    return this.getTask(request, userId);
+  }
+
   async updateTask({ id, title, status, steps, due }: TaskUpdate, userId: string): Promise<Task> {
     const task = this.requireTask(id, userId);
     task.title = title;

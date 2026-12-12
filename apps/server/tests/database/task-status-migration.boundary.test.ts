@@ -12,7 +12,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task status migration', () => {
   it('gives a task created before the migration and its step the Ready status', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0006_step');
+    await migrateBefore(settings, '0010_task_status');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
@@ -22,6 +22,7 @@ describe('task status migration', () => {
     try {
       const userId = await users.createUser({ name: 'Test user', email: 'old@example.com' });
       const taskId = await tasks.insertTask({ userId, title: 'Water plants' });
+      await tasks.insertStep({ userId, taskId, title: 'Water plants' });
       await migrateTestDatabase(settings);
 
       expect(await tasks.findStatuses(taskId)).toEqual([

@@ -5,7 +5,7 @@ import Sortable from 'react-native-sortables';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius } from '../../theme/theme.domain';
-import type { StepRowLeadProps } from '../step-done.domain';
+import type { StepRowLeadProps } from '../step.domain';
 import { StepDoneCheckbox } from './StepDoneCheckbox.component';
 
 export function StepRowLead({

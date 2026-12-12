@@ -7,13 +7,15 @@ import {
   toSaveRequest,
 } from './task-editor-autosave.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
-import { fieldChanges, stepDoneRegion } from './task-editor-regions.helpers';
+import { stepDoneRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
 import type {
   TaskEditorApiInterface,
   TaskEditorEffects,
   TaskEditorInput,
 } from './task-editor.domain';
+
+const change = { actions: 'raiseChange' } as const;
 
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
@@ -36,7 +38,7 @@ export function createTaskEditorMachine(
       loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
       open: {
         type: 'parallel',
-        on: fieldChanges,
+        on: { titleChanged: change, statusChanged: change, dueChanged: change },
         states: {
           steps: {
             initial: 'editing',

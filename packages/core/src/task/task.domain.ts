@@ -20,7 +20,7 @@ const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
-const timeSpentSecondsSchema = z.int().positive().nullable();
+export const timeSpentSecondsSchema = z.int().positive().nullable();
 
 export const taskStatusSchema = z.enum([
   'inbox',
@@ -47,6 +47,15 @@ export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> 
   started: 'Started',
   done: 'Done',
   canceled: 'Canceled',
+};
+
+export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
+  ready: 'Ready',
+  current: 'Current',
+  background: 'Background',
+  interrupted: 'Interrupted',
+  done: 'Done',
+  skipped: 'Skipped',
 };
 
 export const defaultStepEstimateSeconds = 300;
@@ -85,9 +94,12 @@ export const taskChangesSchema = z.strictObject({
 
 export const taskDraftSchema = taskChangesSchema.extend({ due: dueDraftSchema });
 
-export const updateTaskRequestSchema = taskIdRequestSchema
-  .extend(taskChangesSchema.shape)
-  .extend({ editEventId: z.uuid().nullable().default(null) });
+const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
+
+export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSchema.shape).extend({
+  status: chosenTaskStatusSchema.optional(),
+  editEventId: z.uuid().nullable().default(null),
+});
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
@@ -138,7 +150,7 @@ export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
-export type ChosenTaskStatus = Exclude<TaskStatus, 'done'>;
+export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
 
 export type StepStatus = z.infer<typeof stepStatusSchema>;
 

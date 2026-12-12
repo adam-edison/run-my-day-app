@@ -33,6 +33,7 @@ export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
   findTasks(userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
+  lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }

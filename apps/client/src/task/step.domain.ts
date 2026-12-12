@@ -33,3 +33,8 @@ export interface DurationKeypadProps {
   onDeleteDigit: () => void;
   onChoose: () => void;
 }
+
+export interface StepEstimateDialogProps {
+  onChoose: (estimateSeconds: number) => void;
+  onClose: () => void;
+}

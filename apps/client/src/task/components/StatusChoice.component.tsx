@@ -43,7 +43,9 @@ export function StatusChoice({ status, canEdit, onChangeStatus }: StatusChoicePr
         })}
       </View>
       {status !== 'done' && (
-        <ThemedText variant="muted">A task becomes Done when all its steps are done.</ThemedText>
+        <ThemedText variant="muted">
+          A task becomes Done when each of its steps is done or skipped, and at least one is done.
+        </ThemedText>
       )}
     </View>
   );

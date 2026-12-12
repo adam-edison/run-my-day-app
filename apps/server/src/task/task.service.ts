@@ -28,7 +28,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneByHandError, StepNotFoundError } from './task.error';
+import { StepNotFoundError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -79,11 +79,7 @@ export class TaskService implements TaskServiceInterface {
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const { id, title, status, steps, due } = request;
-    const before = await this.taskRepository.getTask({ id }, this.userId);
-
-    if (status === 'done' && before.status !== 'done') {
-      throw new DoneByHandError();
-    }
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
 
     const savedSteps = keepStepProgress(before.steps, steps);
     const update = {
@@ -104,7 +100,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
-    const before = await this.taskRepository.getTask({ id }, this.userId);
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
     const hasStep = before.steps.some(step => step.id === stepId);
 
     if (!hasStep) {

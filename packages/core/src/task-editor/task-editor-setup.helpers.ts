@@ -4,6 +4,7 @@ import {
   copyEventSteps,
   isDraftInvalid,
   isEventDraftInvalid,
+  isSaved,
   isTypedChange,
   toClearedContents,
   toDraftChangedEvent,
@@ -55,6 +56,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
     guards: {
       isDraftInvalid,
       isEventDraftInvalid,
+      isSaved,
       isTypedChange,
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,

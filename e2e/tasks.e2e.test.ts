@@ -282,7 +282,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Mark done' }).click();
 
-    await expect(page.getByRole('checkbox', { name: 'Mark Buy stamps done' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Buy stamps done' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Done' })).toBeChecked();
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
@@ -290,7 +290,7 @@ test.describe('task list', () => {
     await expect(page.getByText('Every task is Done or Canceled.')).toBeVisible();
 
     await page.reload();
-    await page.getByRole('switch', { name: 'Show done and canceled tasks' }).click();
+    await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();
 
     await expect(task).toContainText('Done');
   });

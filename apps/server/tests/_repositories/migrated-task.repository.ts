@@ -4,7 +4,12 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedStatus, MigratedStep, MigratedTask } from './migrated-task.domain';
+import type {
+  MigratedStatus,
+  MigratedStep,
+  MigratedTask,
+  MigratedTaskStep,
+} from './migrated-task.domain';
 
 export class MigratedTaskRepository {
   private readonly database: Database;
@@ -24,6 +29,13 @@ export class MigratedTaskRepository {
     }
 
     return row.id;
+  }
+
+  async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
+    await this.database.execute(
+      sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds")
+        values (${userId}, ${taskId}, 0, ${title}, 300)`
+    );
   }
 
   async findSteps(taskId: string): Promise<MigratedStep[]> {

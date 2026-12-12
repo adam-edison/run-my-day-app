@@ -2,7 +2,7 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { useDurationEntry } from '../hooks/use-duration-entry.hook';
-import type { StepEstimateDialogProps } from '../task.domain';
+import type { StepEstimateDialogProps } from '../step.domain';
 import { DurationKeypad } from './DurationKeypad.component';
 
 export function StepEstimateDialog({ onChoose, onClose }: StepEstimateDialogProps) {

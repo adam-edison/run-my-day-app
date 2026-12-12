@@ -178,11 +178,6 @@ export interface LeaveTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface StepEstimateDialogProps {
-  onChoose: (estimateSeconds: number) => void;
-  onClose: () => void;
-}
-
 interface UnconfirmedSave {
   message: string;
   actionTitle: string;

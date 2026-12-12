@@ -1,7 +1,7 @@
 import { ORPCError } from '@orpc/server';
 
 import type { TaskControllerInput } from './task.domain';
-import { DoneByHandError, StepNotFoundError, TaskNotFoundError } from './task.error';
+import { StepNotFoundError, TaskNotFoundError } from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -48,10 +48,6 @@ export class TaskController {
   private toApiError(error: unknown): unknown {
     if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
       return new ORPCError('NOT_FOUND');
-    }
-
-    if (error instanceof DoneByHandError) {
-      return new ORPCError('BAD_REQUEST', { message: error.message });
     }
 
     return error;

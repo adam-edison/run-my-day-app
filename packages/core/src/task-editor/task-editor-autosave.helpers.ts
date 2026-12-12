@@ -56,7 +56,8 @@ export function toRetryDelay({ context }: TaskEditorPieceInput): number {
 
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
   const { status, ...changes } = toTaskChanges(context.draft);
-  const statusChange = status === context.savedStatus ? {} : { status };
+  const isUnchosen = status === context.savedStatus || status === 'done';
+  const statusChange = isUnchosen ? {} : { status };
   return { id: context.taskId, ...changes, ...statusChange, editEventId: context.editEventId };
 }
 

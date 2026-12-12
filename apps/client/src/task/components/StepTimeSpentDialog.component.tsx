@@ -4,7 +4,7 @@ import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTimeSpentEntry } from '../hooks/use-time-spent-entry.hook';
-import type { StepTimeSpentDialogProps } from '../step-done.domain';
+import type { StepTimeSpentDialogProps } from '../step.domain';
 import { DurationKeypad } from './DurationKeypad.component';
 
 export function StepTimeSpentDialog({

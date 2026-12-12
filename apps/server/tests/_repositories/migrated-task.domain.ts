@@ -3,6 +3,10 @@ export interface MigratedTask {
   title: string;
 }
 
+export interface MigratedTaskStep extends MigratedTask {
+  taskId: string;
+}
+
 export interface MigratedStep extends Record<string, unknown> {
   userId: string;
   position: number;

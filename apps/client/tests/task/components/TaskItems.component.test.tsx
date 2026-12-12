@@ -66,7 +66,7 @@ describe('task list rows', () => {
     expect(screen.queryByText('Canceled')).toBeNull();
 
     const doneAndCanceledSwitch = screen.getByRole('switch', {
-      name: 'Show done and canceled tasks',
+      name: 'Show Done and Canceled tasks',
     });
     await fireEvent(doneAndCanceledSwitch, 'valueChange', true);
 

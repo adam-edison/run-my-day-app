@@ -68,14 +68,18 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    const [row] = await this.transaction.select(taskColumns).from(task).where(matchesTask);
+    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
+    return this.toFoundTask(rows, userId);
+  }
 
-    if (row === undefined) {
-      throw new TaskNotFoundError();
-    }
-
-    const stepsByTask = await this.findStepsByTask([row.id], userId);
-    return this.toTask(row, stepsByTask.get(row.id) ?? []);
+  async lockTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
+    const matchesTask = ownedTask(id, userId);
+    const rows = await this.transaction
+      .select(taskColumns)
+      .from(task)
+      .where(matchesTask)
+      .for('update');
+    return this.toFoundTask(rows, userId);
   }
 
   async updateTask({ id, title, status, steps, due }: TaskUpdate, userId: string): Promise<Task> {
@@ -148,6 +152,20 @@ export class TaskRepository implements TaskRepositoryInterface {
     timeSpentSeconds,
   }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
     return { id, title, estimateSeconds, status, timeSpentSeconds };
+  }
+
+  private async toFoundTask(
+    rows: Pick<typeof task.$inferSelect, keyof typeof taskColumns>[],
+    userId: string
+  ): Promise<Task> {
+    const [row] = rows;
+
+    if (row === undefined) {
+      throw new TaskNotFoundError();
+    }
+
+    const stepsByTask = await this.findStepsByTask([row.id], userId);
+    return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
   private toTask(

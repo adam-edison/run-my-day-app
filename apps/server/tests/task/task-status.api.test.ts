@@ -121,7 +121,7 @@ describe('task status API', () => {
     expect(marked.status).toBe(404);
   });
 
-  it('saves a new title for a Done task that sends its Done status', async () => {
+  it('saves a new title for a Done task and keeps it Done when the save sends no status', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
@@ -133,7 +133,6 @@ describe('task status API', () => {
         id,
         due: null,
         title: 'Buy 10 stamps',
-        status: 'done',
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
       },
     });

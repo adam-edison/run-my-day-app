@@ -4,7 +4,7 @@ import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import { type Due, type Task, taskStatusLabels } from '../task/task.domain';
+import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -15,15 +15,6 @@ import type {
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
-
-const stepStatusLabels = {
-  ready: 'Ready',
-  current: 'Current',
-  background: 'Background',
-  interrupted: 'Interrupted',
-  done: 'Done',
-  skipped: 'Skipped',
-};
 
 export function toHistoryDays({
   events,

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { StepDoneCheckboxProps } from '../step-done.domain';
+import type { StepDoneCheckboxProps } from '../step.domain';
 
 export function StepDoneCheckbox({
   name,
@@ -19,7 +19,7 @@ export function StepDoneCheckbox({
   return (
     <Pressable
       role="checkbox"
-      aria-label={`Mark ${name} done`}
+      aria-label={isDone ? `${name} done` : `Mark ${name} done`}
       aria-checked={isDone}
       disabled={!canMarkDone || isDone}
       style={[styles.checkbox, { height }]}
