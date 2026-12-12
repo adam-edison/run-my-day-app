@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a branch once with a fresh subagent that did not write the change. Use after `npm run check` passes and before the branch is pushed.
+description: Review a branch once with a fresh subagent that did not write the change. Use after the checks in step 6 of the next-ticket skill pass, and before the branch is pushed.
 ---
 
 # Review
