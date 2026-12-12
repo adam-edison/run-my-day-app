@@ -1,2 +1,7 @@
 export * from './activity-log.domain';
-export { toTaskAddedEvent, toTaskDeletedEvent, toTaskEditedEvents } from './task-events.helpers';
+export {
+  mergeTaskEditedChanges,
+  toTaskAddedEvent,
+  toTaskDeletedEvent,
+  toTaskEditedEvents,
+} from './task-events.helpers';

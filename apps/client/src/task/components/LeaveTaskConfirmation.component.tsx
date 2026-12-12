@@ -1,18 +1,19 @@
 import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { LeaveTaskConfirmationProps } from '../task.domain';
 
 export function LeaveTaskConfirmation({
   isOpen,
-  onSave,
-  onDiscard,
+  reason,
+  onLeave,
   onCancel,
 }: LeaveTaskConfirmationProps) {
   return (
-    <Dialog title="Save your changes?" isOpen={isOpen} onClose={onCancel}>
-      <Button title="Save changes" variant="primary" onPress={onSave} />
-      <Button title="Discard changes" variant="destructive" onPress={onDiscard} />
-      <Button title="Keep editing" onPress={onCancel} />
+    <Dialog title="Leave without your last change?" isOpen={isOpen} onClose={onCancel}>
+      <ThemedText>{reason}</ThemedText>
+      <Button title="Keep editing" variant="primary" onPress={onCancel} />
+      <Button title="Leave without it" variant="destructive" onPress={onLeave} />
     </Dialog>
   );
 }

@@ -1,4 +1,7 @@
 import {
+  editEventWindowMilliseconds,
+  mergeTaskEditedChanges,
+  type NewActivityEvent,
   toTaskAddedEvent,
   toTaskDeletedEvent,
   toTaskEditedEvents,
@@ -6,6 +9,7 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  type SavedTask,
   type Task,
   type TaskIdRequest,
   type UpdateTaskRequest,
@@ -54,13 +58,14 @@ export class TaskService implements TaskServiceInterface {
     return this.taskRepository.getTask(request, this.userId);
   }
 
-  async updateTask(request: UpdateTaskRequest): Promise<Task> {
+  async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const before = await this.taskRepository.getTask(request, this.userId);
-    const after = await this.taskRepository.updateTask(request, this.userId);
+    const task = await this.taskRepository.updateTask(request, this.userId);
     const occurredAt = this.readTime();
-    const events = toTaskEditedEvents(before, after, occurredAt);
-    await this.activityLogRepository.addEvents(events, this.userId);
-    return after;
+    const edits = toTaskEditedEvents(before, task, occurredAt);
+    const editEventIds = await this.recordEdits(request, edits);
+    const [editEventId = null] = editEventIds;
+    return { task, editEventId };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
@@ -69,6 +74,48 @@ export class TaskService implements TaskServiceInterface {
     const occurredAt = this.readTime();
     const event = toTaskDeletedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
+  }
+
+  private async recordEdits(
+    { id, editEventId }: UpdateTaskRequest,
+    edits: NewActivityEvent[]
+  ): Promise<string[]> {
+    const [edit] = edits;
+    const openEvents = await this.findOpenEditEvents(id, editEventId);
+    const [openEvent] = openEvents;
+
+    if (openEvent === undefined) {
+      return this.activityLogRepository.addEvents(edits, this.userId);
+    }
+
+    if (edit?.eventType !== 'edited') {
+      return [openEvent.id];
+    }
+
+    const changes = mergeTaskEditedChanges(openEvent.changes, edit.changes);
+
+    if (Object.keys(changes).length === 0) {
+      await this.activityLogRepository.deleteEvent(openEvent.id, this.userId);
+      return [];
+    }
+
+    const merged = { ...openEvent, occurredAt: edit.occurredAt, changes };
+    await this.activityLogRepository.replaceEditedEvent(merged, this.userId);
+    return [openEvent.id];
+  }
+
+  private findOpenEditEvents(itemId: string, editEventId: string | null) {
+    if (editEventId === null) {
+      return Promise.resolve([]);
+    }
+
+    const time = this.readTime();
+    const now = Date.parse(time);
+    const since = new Date(now - editEventWindowMilliseconds).toISOString();
+    return this.activityLogRepository.findOpenEditEvents(
+      { id: editEventId, itemId, since },
+      this.userId
+    );
   }
 
   private readTime(): string {

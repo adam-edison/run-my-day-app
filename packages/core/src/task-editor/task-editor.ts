@@ -2,19 +2,23 @@ export type {
   DeleteTaskResult,
   DurationParts,
   LoadTaskResult,
+  SaveStatus,
   SaveTaskResult,
+  SaveTiming,
   StepDeletion,
   StepDraft,
   StepMode,
   StepPastePosition,
   TaskDraft,
   TaskEditorApiInterface,
+  TaskEditorEffects,
   TaskEditorRefusal,
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,
 } from './task-editor.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
+export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
@@ -32,4 +36,4 @@ export {
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
-export { hasTaskChanges, toDueDraft } from './task-changes.helpers';
+export { toDueDraft } from './task-changes.helpers';

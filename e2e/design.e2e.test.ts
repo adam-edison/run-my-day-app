@@ -52,7 +52,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('link', { name: 'Book car service', exact: true }).click();
     await page.getByLabel('Due date').fill('2099-01-15');
     await page.getByLabel('Due time').fill('17:00');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
     await expect(page.getByText('due 15 Jan 2099 17:00')).toBeVisible();
 
     for (const size of screenSizes) {

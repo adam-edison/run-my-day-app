@@ -5,7 +5,7 @@ import {
   moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
-  type StepDeletion,
+  type SaveTiming,
   type StepDraft,
   type StepMode,
   type StepPastePosition,
@@ -15,9 +15,8 @@ import {
 import { useRef, useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { StepActionsInput } from '../task.domain';
 
-export function useStepActions({ steps, setSteps, actor }: StepActionsInput) {
+export function useStepActions(actor: TaskEditorActor) {
   const addedStepCount = useRef(0);
   const { copiedSteps: copiedStepsStore } = useAppClients();
   const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
@@ -26,28 +25,33 @@ export function useStepActions({ steps, setSteps, actor }: StepActionsInput) {
     copiedStepCount: copiedSteps.length,
     addStep(): void {
       addedStepCount.current += 1;
+      const steps = readSteps(actor);
       const added = addStepDraft(steps, `new-${addedStepCount.current}`);
-      applyEdit(actor, setSteps, added);
+      changeSteps(actor, added, 'tapped');
     },
     renameStep(key: string, value: string): void {
+      const steps = readSteps(actor);
       const renamed = renameStepDraft(steps, key, value);
-      applyEdit(actor, setSteps, renamed);
+      changeSteps(actor, renamed, 'typed');
     },
     changeStepEstimate(key: string, estimateSeconds: number): void {
+      const steps = readSteps(actor);
       const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
-      applyEdit(actor, setSteps, changed);
+      changeSteps(actor, changed, 'tapped');
     },
     moveStep(key: string, toIndex: number): void {
+      const steps = readSteps(actor);
       const moved = moveStepDraft(steps, key, toIndex);
-      applyEdit(actor, setSteps, moved);
+      changeSteps(actor, moved, 'tapped');
     },
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
     endDrag(key: string, toIndex: number): void {
       actor.send({ type: 'dragEnded' });
+      const steps = readSteps(actor);
       const moved = moveStepDraft(steps, key, toIndex);
-      applyEdit(actor, setSteps, moved);
+      changeSteps(actor, moved, 'tapped');
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
@@ -59,6 +63,7 @@ export function useStepActions({ steps, setSteps, actor }: StepActionsInput) {
       actor.send({ type: 'stepToggled', key });
     },
     selectAll(): void {
+      const steps = readSteps(actor);
       const keys = steps.map(step => step.key);
       actor.send({ type: 'allSelected', keys });
     },
@@ -67,57 +72,50 @@ export function useStepActions({ steps, setSteps, actor }: StepActionsInput) {
     },
     copySteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
+      const steps = readSteps(actor);
       const selected = toSelectedStepDrafts(steps, selectedKeys);
       actor.send({ type: 'copied', steps: selected });
     },
     pasteSteps(position: StepPastePosition): void {
-      if (isInMode(actor, 'selecting')) {
-        const firstKeyNumber = addedStepCount.current + 1;
-        addedStepCount.current += copiedSteps.length;
-        const pasted = pasteStepDrafts(steps, {
-          position,
-          copiedSteps,
-          toKey: index => `new-${firstKeyNumber + index}`,
-        });
-        setSteps(pasted);
-        actor.send({ type: 'pasted' });
-      }
+      const firstKeyNumber = addedStepCount.current + 1;
+      addedStepCount.current += copiedSteps.length;
+      const steps = readSteps(actor);
+      const pasted = pasteStepDrafts(steps, {
+        position,
+        copiedSteps,
+        toKey: index => `new-${firstKeyNumber + index}`,
+      });
+      const draft = { ...actor.getSnapshot().context.draft, steps: pasted };
+      actor.send({ type: 'pasted', draft });
     },
     deleteSelectedSteps(): void {
-      if (isInMode(actor, 'selecting')) {
-        const { selectedKeys } = actor.getSnapshot().context;
-        const deletion = deleteStepDrafts(steps, selectedKeys);
-        applyDeletion(actor, setSteps, deletion);
+      const { selectedKeys } = actor.getSnapshot().context;
+      const steps = readSteps(actor);
+      const deletion = deleteStepDrafts(steps, selectedKeys);
+
+      if (deletion.type === 'refused') {
+        actor.send({ type: 'stepDeleteRefused' });
+        return;
       }
+
+      const draft = { ...actor.getSnapshot().context.draft, steps: deletion.steps };
+      actor.send({ type: 'stepsDeleted', draft });
     },
   };
 }
 
+function readSteps(actor: TaskEditorActor): StepDraft[] {
+  return actor.getSnapshot().context.draft.steps;
+}
+
+function changeSteps(actor: TaskEditorActor, steps: StepDraft[], timing: SaveTiming): void {
+  if (isInMode(actor, 'editing')) {
+    const draft = { ...actor.getSnapshot().context.draft, steps };
+    actor.send({ type: 'stepsChanged', draft, timing });
+  }
+}
+
 function isInMode(actor: TaskEditorActor, mode: StepMode): boolean {
   const snapshot = actor.getSnapshot();
-  return snapshot.matches({ ready: mode });
-}
-
-function applyEdit(
-  actor: TaskEditorActor,
-  setSteps: (steps: StepDraft[]) => void,
-  edited: StepDraft[]
-): void {
-  if (isInMode(actor, 'editing')) {
-    setSteps(edited);
-    actor.send({ type: 'stepsChanged' });
-  }
-}
-
-function applyDeletion(
-  actor: TaskEditorActor,
-  setSteps: (steps: StepDraft[]) => void,
-  deletion: StepDeletion
-): void {
-  if (deletion.type === 'deleted') {
-    setSteps(deletion.steps);
-    actor.send({ type: 'stepsDeleted' });
-  } else {
-    actor.send({ type: 'stepDeleteRefused' });
-  }
+  return snapshot.matches({ open: { steps: mode } });
 }

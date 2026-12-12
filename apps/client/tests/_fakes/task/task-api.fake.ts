@@ -62,7 +62,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.title = request.title;
     task.due = request.due;
     task.steps = request.steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
-    return { type: 'saved' };
+    const editEventId = request.editEventId ?? randomUUID();
+    return { type: 'saved', savedTask: { task: { ...task }, editEventId } };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {

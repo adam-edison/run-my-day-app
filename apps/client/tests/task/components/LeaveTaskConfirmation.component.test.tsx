@@ -5,6 +5,14 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe('leaving the task editor', () => {
   it('returns to the task list at once when nothing changed', async () => {
     const task = {
@@ -22,20 +30,46 @@ describe('leaving the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
     await screen.findByDisplayValue('Pay rent');
 
-    expect(screen.queryByText('Unsaved changes')).toBeNull();
+    expect(screen.getByText('Saved')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
-    expect(screen.queryByText('Save your changes?')).toBeNull();
+    expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('shows unsaved changes and keeps editing when the user chooses Keep editing', async () => {
+  it('saves a change still waiting for typing to stop, then returns to the task list', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
+      title: 'Pay rent',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Transfer money',
+          estimateSeconds: 300,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
+    await user.type(await screen.findByDisplayValue('Pay rent'), ' Friday');
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent Friday' })).toBeOnTheScreen();
+    expect(taskApi.savedRequests.map(request => request.title)).toEqual(['Pay rent Friday']);
+  });
+
+  it('asks before leaving with an empty title, and keeps editing when the user chooses to', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -51,25 +85,24 @@ describe('leaving the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
-    const title = await screen.findByDisplayValue('Pay rent');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.type(title, ' Friday');
-
-    expect(screen.getByText('Unsaved changes')).toBeOnTheScreen();
-
+    await user.clear(await screen.findByDisplayValue('Pay rent'));
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
-    expect(screen.getByText('Save your changes?')).toBeOnTheScreen();
+    expect(screen.getByText('Leave without your last change?')).toBeOnTheScreen();
+    expect(
+      screen.getByText('A field has an error, so your last change is not saved.')
+    ).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Keep editing' }));
 
-    expect(screen.queryByText('Save your changes?')).toBeNull();
-    expect(screen.getByDisplayValue('Pay rent Friday')).toBeOnTheScreen();
+    expect(screen.queryByText('Leave without your last change?')).toBeNull();
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('');
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('returns to the task list without saving after Discard changes', async () => {
+  it('returns to the task list without the empty title after Leave without it', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -85,18 +118,18 @@ describe('leaving the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
-    await user.type(await screen.findByDisplayValue('Pay rent'), ' Friday');
+    await user.clear(await screen.findByDisplayValue('Pay rent'));
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
-    await user.press(screen.getByRole('button', { name: 'Discard changes' }));
+    await user.press(screen.getByRole('button', { name: 'Leave without it' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('saves the changes and returns to the task list after Save changes', async () => {
+  it('asks before the sidebar leaves the editor with an empty title', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -112,14 +145,17 @@ describe('leaving the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
-    await user.type(await screen.findByDisplayValue('Pay rent'), ' Friday');
-    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
-    await user.press(screen.getByRole('button', { name: 'Save changes' }));
+    await user.clear(await screen.findByDisplayValue('Pay rent'));
+    await user.press(screen.getByRole('tab', { name: 'Plan' }));
 
-    expect(await screen.findByRole('link', { name: 'Pay rent Friday' })).toBeOnTheScreen();
-    expect(taskApi.savedRequests.map(request => request.title)).toEqual(['Pay rent Friday']);
+    expect(screen.getByText('Leave without your last change?')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Leave without it' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(taskApi.savedRequests).toEqual([]);
   });
 });

@@ -1,6 +1,5 @@
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import Plus from 'lucide-react-native/icons/plus';
-import Save from 'lucide-react-native/icons/save';
 import { View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
@@ -8,13 +7,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { TaskEditorBarProps } from '../task.domain';
 
-export function TaskEditorBar({
-  canEdit,
-  isSaving,
-  onAddStep,
-  onSelect,
-  onSave,
-}: TaskEditorBarProps) {
+export function TaskEditorBar({ canEdit, onAddStep, onSelect }: TaskEditorBarProps) {
   const styles = useStyles();
 
   return (
@@ -32,15 +25,6 @@ export function TaskEditorBar({
         icon={ListChecks}
         disabled={!canEdit}
         onPress={onSelect}
-      />
-      <LabeledIconButton
-        label="Save"
-        shortLabel={isSaving ? 'Saving' : 'Save'}
-        icon={Save}
-        variant="primary"
-        disabled={!canEdit}
-        isBusy={isSaving}
-        onPress={onSave}
       />
     </View>
   );

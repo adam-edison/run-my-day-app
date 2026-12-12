@@ -6,6 +6,14 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe('copying and pasting steps in the task editor', () => {
   it('copies two steps, keeps them selected, pastes them after the last one, and saves new steps', async () => {
     const task = {
@@ -21,7 +29,7 @@ describe('copying and pasting steps in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -39,7 +47,6 @@ describe('copying and pasting steps in the task editor', () => {
     expect(screen.getByLabelText('Step 5')).toHaveDisplayValue('Floor');
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(taskApi.savedRequests[0]?.steps).toEqual([
       { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
@@ -62,7 +69,7 @@ describe('copying and pasting steps in the task editor', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -89,7 +96,7 @@ describe('copying and pasting steps in the task editor', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -128,7 +135,7 @@ describe('copying and pasting steps in the task editor', () => {
     };
     const clients = createAppClientsFake({ taskApi: new TaskApiFake([kitchen, bathroom]) });
     await openTasks(clients, '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -156,7 +163,7 @@ describe('copying and pasting steps in the task editor', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     expect(screen.queryByRole('toolbar', { name: 'Selected steps' })).toBeNull();

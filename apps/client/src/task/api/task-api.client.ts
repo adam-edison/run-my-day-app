@@ -64,8 +64,8 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     try {
-      await this.serverConnection.rpc.tasks.update(request, { signal });
-      return { type: 'saved' };
+      const savedTask = await this.serverConnection.rpc.tasks.update(request, { signal });
+      return { type: 'saved', savedTask };
     } catch (error) {
       return this.toRejection(error, SAVE_REJECTION_BY_CODE);
     }

@@ -39,14 +39,20 @@ describe('task API', () => {
     const id = create.body.json.id;
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
     const update = await client.post('/rpc/tasks/update').send({
-      json: { id, title: '  Pay December rent  ', steps: create.body.json.steps, due: null },
+      json: {
+        id,
+        title: '  Pay December rent  ',
+        steps: create.body.json.steps,
+        due: null,
+        editEventId: null,
+      },
     });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
 
     const renamed = { ...create.body.json, title: 'Pay December rent' };
     expect([create.status, get.status, update.status, list.status]).toEqual([200, 200, 200, 200]);
     expect(get.body.json).toEqual({ ...create.body.json, title: 'Pay rent' });
-    expect(update.body.json).toEqual(renamed);
+    expect(update.body.json).toEqual({ task: renamed, editEventId: expect.any(String) });
     expect(list.body.json).toEqual([renamed]);
   });
 
@@ -97,6 +103,7 @@ describe('task API', () => {
         title: 'Clean kitchen',
         steps: [{ title: 'Floor', estimateSeconds: 300 }, ...steps],
         due: null,
+        editEventId: null,
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -113,7 +120,13 @@ describe('task API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
     const { id, steps } = create.body.json;
     const update = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Submit form', steps, due: { date: '2026-12-18', time: '17:00' } },
+      json: {
+        id,
+        title: 'Submit form',
+        steps,
+        due: { date: '2026-12-18', time: '17:00' },
+        editEventId: null,
+      },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
@@ -130,11 +143,17 @@ describe('task API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
     const { id, steps } = create.body.json;
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Submit form', steps, due: { date: '2026-12-18', time: null } },
+      json: {
+        id,
+        title: 'Submit form',
+        steps,
+        due: { date: '2026-12-18', time: null },
+        editEventId: null,
+      },
     });
     const cleared = await client
       .post('/rpc/tasks/update')
-      .send({ json: { id, title: 'Submit form', steps, due: null } });
+      .send({ json: { id, title: 'Submit form', steps, due: null, editEventId: null } });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([cleared.status, get.status]).toEqual([200, 200]);
@@ -146,7 +165,13 @@ describe('task API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
     const { id, steps } = create.body.json;
     const update = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Submit form', steps, due: { date: '2026-02-30', time: null } },
+      json: {
+        id,
+        title: 'Submit form',
+        steps,
+        due: { date: '2026-02-30', time: null },
+        editEventId: null,
+      },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
@@ -160,7 +185,7 @@ describe('task API', () => {
     const id = create.body.json.id;
     const update = await client
       .post('/rpc/tasks/update')
-      .send({ json: { id, title: 'Pay rent', steps: [], due: null } });
+      .send({ json: { id, title: 'Pay rent', steps: [], due: null, editEventId: null } });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([update.status, get.status]).toEqual([400, 200]);
