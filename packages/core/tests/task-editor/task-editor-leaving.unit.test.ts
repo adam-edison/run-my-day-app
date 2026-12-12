@@ -18,8 +18,17 @@ describe('leaving and deleting in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
     const { actor } = await startReadyEditor({ task });
 
@@ -34,15 +43,31 @@ describe('leaving and deleting in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay December rent', steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay December rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+      },
     });
     actor.send({ type: 'leaveRequested' });
 
@@ -59,13 +84,27 @@ describe('leaving and deleting in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
     const { actor, taskApi } = await startReadyEditor({ task });
 
-    actor.send({ type: 'titleChanged', draft: { title: '', steps, due: { date: '', time: '' } } });
+    actor.send({
+      type: 'titleChanged',
+      draft: { title: '', status: 'ready' as const, steps, due: { date: '', time: '' } },
+    });
     actor.send({ type: 'leaveRequested' });
 
     expect(toTaskEditorStatus(actor.getSnapshot()).phase).toBe('confirmingLeave');
@@ -90,16 +129,32 @@ describe('leaving and deleting in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay December rent', steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay December rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+      },
     });
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
@@ -116,15 +171,31 @@ describe('leaving and deleting in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay December rent', steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay December rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+      },
     });
     actor.send({ type: 'deleteRequested' });
     actor.send({ type: 'deleteConfirmed' });

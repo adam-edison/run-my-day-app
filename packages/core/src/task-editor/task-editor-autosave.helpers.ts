@@ -2,6 +2,7 @@ import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
 import { toStepDrafts } from './step-draft.helpers';
+import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
 import {
   parseTaskChanges,
   toDueDraft,
@@ -42,8 +43,10 @@ export function toDraftContents({ event }: TaskEditorPieceInput) {
 
 export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'saved');
+  const { task } = event.savedTask;
   const editEventId = event.savedTask.editEventId ?? context.editEventId;
-  return { editEventId, retryCount: 0, rejection: null };
+  const draft = toDraftWithSavedProgress(context, task);
+  return { draft, savedStatus: task.status, editEventId, retryCount: 0, rejection: null };
 }
 
 export function toRetryDelay({ context }: TaskEditorPieceInput): number {
@@ -52,8 +55,10 @@ export function toRetryDelay({ context }: TaskEditorPieceInput): number {
 }
 
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
-  const changes = toTaskChanges(context.draft);
-  return { id: context.taskId, ...changes, editEventId: context.editEventId };
+  const { status, ...changes } = toTaskChanges(context.draft);
+  const isUnchosen = status === context.savedStatus || status === 'done';
+  const statusChange = isUnchosen ? {} : { status };
+  return { id: context.taskId, ...changes, ...statusChange, editEventId: context.editEventId };
 }
 
 export function toClearedContents() {
@@ -61,7 +66,14 @@ export function toClearedContents() {
 }
 
 export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'dueChanged', 'stepsChanged', 'pasted', 'stepsDeleted']);
+  assertEvent(event, [
+    'titleChanged',
+    'statusChanged',
+    'dueChanged',
+    'stepsChanged',
+    'pasted',
+    'stepsDeleted',
+  ]);
   const timing = toSaveTiming(event);
   const { draft } = event;
   return {
@@ -74,15 +86,21 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
 }
 
 export function toRefusalContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused', 'deleteRefused']);
+  assertEvent(event, [
+    'loadRefused',
+    'saveRefused',
+    'markRefused',
+    'completeRefused',
+    'deleteRefused',
+  ]);
   return { rejection: event.rejection };
 }
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, steps, due } = event.task;
-  const draft = { title, steps: toStepDrafts(steps), due: toDueDraft(due) };
-  return { draft };
+  const { title, status, steps, due } = event.task;
+  const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due) };
+  return { draft, savedStatus: status };
 }
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {

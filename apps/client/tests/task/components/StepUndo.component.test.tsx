@@ -19,11 +19,24 @@ describe('undoing and redoing step changes in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Clean kitchen',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-        { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+        {
+          id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+          title: 'Floor',
+          estimateSeconds: 900,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const taskApi = new TaskApiFake([task]);
@@ -44,17 +57,37 @@ describe('undoing and redoing step changes in the task editor', () => {
 
     expect(screen.queryByLabelText('Step 3')).not.toBeOnTheScreen();
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      {
+        id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+        title: 'Floor',
+        estimateSeconds: 900,
+      },
     ]);
 
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
     expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
-      { id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f', title: 'Dishes', estimateSeconds: 600 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      {
+        id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+        title: 'Floor',
+        estimateSeconds: 900,
+      },
+      {
+        id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
     ]);
   });
 
@@ -62,11 +95,24 @@ describe('undoing and redoing step changes in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
       due: null,
       title: 'Clean kitchen',
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-        { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+        {
+          id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+          title: 'Floor',
+          estimateSeconds: 900,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const taskApi = new TaskApiFake([task]);
@@ -82,15 +128,27 @@ describe('undoing and redoing step changes in the task editor', () => {
 
     expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Floor');
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-      { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Floor', estimateSeconds: 900 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
+      {
+        id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+        title: 'Floor',
+        estimateSeconds: 900,
+      },
     ]);
 
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
     expect(screen.queryByLabelText('Step 2')).not.toBeOnTheScreen();
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+      },
     ]);
   });
 });

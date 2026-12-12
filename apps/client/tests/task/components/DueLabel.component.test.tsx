@@ -12,22 +12,49 @@ describe('due dates in the task list', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready' as const,
         title: 'Submit form',
-        steps: [{ id: 's1', title: 'Submit form', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: 's1',
+            title: 'Submit form',
+            estimateSeconds: 300,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
         due: { date: '2026-12-18', time: '02:00' },
       },
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        status: 'ready' as const,
         title: 'Pay rent',
-        steps: [{ id: 's2', title: 'Pay rent', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: 's2',
+            title: 'Pay rent',
+            estimateSeconds: 300,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
         due: { date: '2026-12-16', time: null },
       },
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        status: 'ready' as const,
         title: 'Call the dentist',
-        steps: [{ id: 's3', title: 'Call the dentist', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: 's3',
+            title: 'Call the dentist',
+            estimateSeconds: 300,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
         due: null,
       },
     ]);
@@ -46,8 +73,17 @@ describe('due dates in the task list', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready' as const,
         title: 'Pay rent',
-        steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: 's1',
+            title: 'Pay rent',
+            estimateSeconds: 300,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
         due: { date: '2026-12-17', time: null },
       },
     ]);

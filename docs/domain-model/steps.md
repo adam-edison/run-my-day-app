@@ -248,7 +248,7 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:45  "Laundry is done" -> Laundry is Done
 ```
 
-When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's estimate is the suggested answer. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min
@@ -267,6 +267,18 @@ Clean kitchen
   [-] Dishes     skipped
   [-] Counters   skipped
   [-] Floor      skipped  -> no step done -> task skipped
+```
+
+When you did a whole task without checking off its steps, you can complete the task by hand instead. Run My Day asks you to confirm first. Each step that has not ended becomes Done, with its current estimate as its time spent, the same as accepting the suggested answer for each step. A step that is already done keeps its time spent. The task then completes through its steps.
+
+```text
+Clean kitchen
+  [x] Dishes     done, 12 min time spent
+  [ ] Counters   estimate 5 min
+  [ ] Floor      estimate 10 min
+                 <- you complete the task by hand and confirm
+                    Counters done with 5 min, Floor done with 10 min
+                    Dishes keeps 12 min -> task complete
 ```
 
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.

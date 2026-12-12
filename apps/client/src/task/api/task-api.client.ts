@@ -2,14 +2,17 @@ import { ORPCError } from '@orpc/client';
 import type {
   CreateTaskRequest,
   CreateTaskResult,
+  MarkStepDoneRequest,
   Task,
   TaskIdRequest,
   TaskRejection,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
+  CompleteTaskResult,
   DeleteTaskResult,
   LoadTaskResult,
+  MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
   TaskEditorRejection,
@@ -69,6 +72,27 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'saved', savedTask };
     } catch (error) {
       return this.toRejection(error, SAVE_REJECTION_BY_CODE);
+    }
+  }
+
+  async markStepDone(
+    request: MarkStepDoneRequest,
+    signal: AbortSignal
+  ): Promise<MarkStepDoneResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
+      return { type: 'markedDone', task };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
+      return { type: 'completed', task };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 

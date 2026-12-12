@@ -4,3 +4,10 @@ export class TaskNotFoundError extends Error {
     this.name = 'TaskNotFoundError';
   }
 }
+
+export class StepNotFoundError extends Error {
+  constructor() {
+    super('Step not found');
+    this.name = 'StepNotFoundError';
+  }
+}

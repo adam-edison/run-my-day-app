@@ -6,6 +6,7 @@ import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { TestTaskRepository } from '../_repositories/test-task.repository';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('task due dates with PostgreSQL', () => {
   it('saves a due date with a due time and reads both back after clearing the time', async () => {
@@ -16,7 +17,7 @@ describe('task due dates with PostgreSQL', () => {
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
-    const { steps } = create.body;
+    const steps = toStepRequests(create.body.steps);
 
     const withTime = await client
       .patch(path)

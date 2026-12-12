@@ -3,16 +3,23 @@ import {
   type NewActivityEvent,
   toEditEventAction,
   toOpenEditEvents,
+  toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
+  completeAllSteps,
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  keepStepProgress,
+  markStepDone,
+  type MarkStepDoneRequest,
   type SavedTask,
+  type Step,
   type Task,
   type TaskIdRequest,
+  toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -23,6 +30,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import { StepNotFoundError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -43,8 +51,20 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async createTask({ title }: CreateTaskRequest): Promise<Task> {
-    const steps = [{ title, estimateSeconds: defaultStepEstimateSeconds }];
-    const task = await this.taskRepository.createTask({ title, steps, userId: this.userId });
+    const steps = [
+      {
+        title,
+        estimateSeconds: defaultStepEstimateSeconds,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const task = await this.taskRepository.createTask({
+      title,
+      status: 'ready',
+      steps,
+      userId: this.userId,
+    });
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
@@ -60,13 +80,43 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const before = await this.taskRepository.getTask(request, this.userId);
-    const task = await this.taskRepository.updateTask(request, this.userId);
+    const { id, title, status, steps, due } = request;
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+
+    const savedSteps = keepStepProgress(before.steps, steps);
+    const update = {
+      id,
+      title,
+      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      steps: savedSteps,
+      due,
+    };
+    const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
+    const statusEvents = toStatusChangedEvents(before, task, occurredAt);
+    await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const [editEventId = null] = editEventIds;
     return { task, editEventId };
+  }
+
+  async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const hasStep = before.steps.some(step => step.id === stepId);
+
+    if (!hasStep) {
+      throw new StepNotFoundError();
+    }
+
+    const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
+    return this.saveProgress(before, steps);
+  }
+
+  async completeTask({ id }: TaskIdRequest): Promise<Task> {
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const steps = completeAllSteps(before.steps);
+    return this.saveProgress(before, steps);
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
@@ -126,6 +176,19 @@ export class TaskService implements TaskServiceInterface {
     }
 
     return this.activityLogRepository.addEvents([event], this.userId);
+  }
+
+  private async saveProgress(before: Task, steps: Step[]): Promise<Task> {
+    const { id, title, due } = before;
+    const status = toStatusAfterSteps(steps, before.status);
+    const after = await this.taskRepository.updateTask(
+      { id, title, status, steps, due },
+      this.userId
+    );
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
+    await this.activityLogRepository.addEvents(events, this.userId);
+    return after;
   }
 
   private readTime(): string {

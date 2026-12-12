@@ -8,12 +8,24 @@ describe('step modes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
-    const draft = { title: 'Clean kitchen', steps: [], due: { date: '', time: '' } };
+    const draft = {
+      title: 'Clean kitchen',
+      status: 'ready' as const,
+      steps: [],
+      due: { date: '', time: '' },
+    };
     const stepsChanged = { type: 'stepsChanged' as const, draft, timing: 'tapped' as const };
     const { actor } = await startReadyEditor({ task });
 
@@ -39,14 +51,23 @@ describe('step modes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const copySteps = vi.fn();
     const { actor } = await startReadyEditor({ task, copySteps });
-    const copied = [{ key: 'counters', title: 'Counters', estimateSeconds: 300 }];
+    const copied = [
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+    ];
 
     actor.send({ type: 'selectStarted' });
     actor.send({ type: 'stepToggled', key: 'counters' });
@@ -61,9 +82,16 @@ describe('step modes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const { actor } = await startReadyEditor({ task });
@@ -88,14 +116,24 @@ describe('step modes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const draft = {
       title: 'Clean kitchen',
-      steps: [{ key: 'counters', title: 'Counters', estimateSeconds: 300 }],
+      status: 'ready' as const,
+      steps: [
+        { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+      ],
       due: { date: '', time: '' },
     };
     const { actor } = await startReadyEditor({ task });
@@ -115,9 +153,16 @@ describe('step modes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
     const { actor } = await startReadyEditor({ task });

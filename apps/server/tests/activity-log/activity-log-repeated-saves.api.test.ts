@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { openTaskApiWithClock } from '../_fixtures/task/task-api';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('repeated task saves in the activity log', () => {
   it('records one edited event and one copy of a new step when the same save arrives twice', async () => {
@@ -11,7 +12,8 @@ describe('repeated task saves in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const addedStep = {
       id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
       title: 'Check the amount',
@@ -33,7 +35,14 @@ describe('repeated task saves in the activity log', () => {
 
     expect([first.status, second.status, list.status]).toEqual([200, 200, 200]);
     expect(second.body.json).toEqual({
-      task: { ...create.body.json, title: 'Pay the rent', steps: [...steps, addedStep] },
+      task: {
+        ...create.body.json,
+        title: 'Pay the rent',
+        steps: [
+          ...create.body.json.steps,
+          { ...addedStep, status: 'ready', timeSpentSeconds: null },
+        ],
+      },
       editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
     });
     expect(list.body.json.slice(1)).toEqual([

@@ -1,9 +1,12 @@
 import type {
   DueDraft,
+  MarkStepDoneRequest,
   SavedTask,
+  StepStatus,
   Task,
   TaskIdRequest,
   TaskRejection,
+  TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
 
@@ -11,10 +14,12 @@ export interface StepDraft {
   key: string;
   title: string;
   estimateSeconds: number;
+  status: StepStatus;
 }
 
 export interface TaskDraft {
   title: string;
+  status: TaskStatus;
   steps: StepDraft[];
   due: DueDraft;
 }
@@ -49,9 +54,15 @@ export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEdito
 
 export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
+export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
+
+export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
+  markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
+  completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
@@ -70,7 +81,7 @@ type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'delete';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -91,6 +102,7 @@ export interface TaskEditorStatus {
   isLeaveBlocked: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  isSavingProgress: boolean;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -100,6 +112,7 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
 export interface TaskEditorContext extends TaskEditorContents {
   taskId: string;
   draft: TaskDraft;
+  savedStatus: TaskStatus;
   editEventId: string;
   hasPendingChange: boolean;
   isLeaving: boolean;
@@ -113,6 +126,7 @@ export interface TaskEditorContext extends TaskEditorContents {
 export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged'; draft: TaskDraft }
+  | { type: 'statusChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | DraftChangedEvent
@@ -141,6 +155,14 @@ export type TaskEditorEvent =
   | { type: 'saved'; savedTask: SavedTask }
   | { type: 'saveRefused'; rejection: TaskEditorRejection }
   | { type: 'saveUnconfirmed' }
+  | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
+  | { type: 'stepMarkedDone'; task: Task }
+  | { type: 'markRefused'; rejection: TaskEditorRejection }
+  | { type: 'markUnconfirmed' }
+  | { type: 'taskCompleteConfirmed' }
+  | { type: 'taskCompleted'; task: Task }
+  | { type: 'completeRefused'; rejection: TaskEditorRejection }
+  | { type: 'completeUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };

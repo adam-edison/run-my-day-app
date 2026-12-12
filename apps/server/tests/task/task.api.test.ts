@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { openTaskApi } from '../_fixtures/task/task-api';
 import { createTestApp } from '../_fixtures/test-app.container';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('task API', () => {
   it('lists a task created through RPC with one step that has the task title', async () => {
@@ -15,7 +16,16 @@ describe('task API', () => {
       id: expect.any(String),
       createdAt: expect.any(String),
       title: 'Pay rent',
-      steps: [{ id: expect.any(String), title: 'Pay rent', estimateSeconds: 300 }],
+      status: 'ready',
+      steps: [
+        {
+          id: expect.any(String),
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+      ],
       due: null,
     });
     expect({ status: list.status, tasks: list.body.json }).toEqual({
@@ -42,7 +52,7 @@ describe('task API', () => {
       json: {
         id,
         title: '  Pay December rent  ',
-        steps: create.body.json.steps,
+        steps: toStepRequests(create.body.json.steps),
         due: null,
         editEventId: null,
       },
@@ -96,7 +106,8 @@ describe('task API', () => {
     const create = await client
       .post('/rpc/tasks/create')
       .send({ json: { title: 'Clean kitchen' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const update = await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -110,15 +121,28 @@ describe('task API', () => {
 
     expect([create.status, update.status, get.status]).toEqual([200, 200, 200]);
     expect(get.body.json.steps).toEqual([
-      { id: expect.any(String), title: 'Floor', estimateSeconds: 300 },
-      { id: steps[0].id, title: 'Clean kitchen', estimateSeconds: 300 },
+      {
+        id: expect.any(String),
+        title: 'Floor',
+        estimateSeconds: 300,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
+      {
+        id: create.body.json.steps[0].id,
+        title: 'Clean kitchen',
+        estimateSeconds: 300,
+        status: 'ready',
+        timeSpentSeconds: null,
+      },
     ]);
   });
 
   it('saves a due date with a due time and reads both back', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const update = await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -141,7 +165,8 @@ describe('task API', () => {
   it('clears a saved due date', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -163,7 +188,8 @@ describe('task API', () => {
   it('refuses a due date that is not a calendar date and keeps the task without one', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const update = await client.post('/rpc/tasks/update').send({
       json: {
         id,

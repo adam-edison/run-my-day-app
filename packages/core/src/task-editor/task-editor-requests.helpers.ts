@@ -1,10 +1,11 @@
 import { fromCallback } from 'xstate';
 
-import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import type { MarkStepDoneRequest, TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
 import type {
   AttemptTaskEditorRequest,
   DeleteTaskResult,
   LoadTaskResult,
+  MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
   TaskEditorEvent,
@@ -49,6 +50,34 @@ export async function attemptTaskSave(
   }
 }
 
+export async function attemptStepDone(
+  taskApi: TaskEditorApiInterface,
+  request: MarkStepDoneRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.markStepDone(request, signal);
+    return toStepDoneEvent(result);
+  } catch {
+    return { type: 'markUnconfirmed' };
+  }
+}
+
+export async function attemptTaskComplete(
+  taskApi: TaskEditorApiInterface,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.completeTask(request, signal);
+    return result.type === 'completed'
+      ? { type: 'taskCompleted', task: result.task }
+      : { type: 'completeRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'completeUnconfirmed' };
+  }
+}
+
 export async function attemptTaskDelete(
   taskApi: TaskEditorApiInterface,
   request: TaskIdRequest,
@@ -76,6 +105,14 @@ function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
   }
 
   return { type: 'saveRefused', rejection: result.rejection };
+}
+
+function toStepDoneEvent(result: MarkStepDoneResult): TaskEditorEvent {
+  if (result.type === 'markedDone') {
+    return { type: 'stepMarkedDone', task: result.task };
+  }
+
+  return { type: 'markRefused', rejection: result.rejection };
 }
 
 function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {

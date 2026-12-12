@@ -2,6 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
 describe('merging task edits in the activity log with PostgreSQL', () => {
@@ -13,7 +14,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
-    const { steps } = create.body;
+    const steps = toStepRequests(create.body.steps);
     const longer = [{ ...steps[0], estimateSeconds: 600 }];
 
     const first = await client.patch(path).send({
@@ -41,7 +42,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
-    const { steps } = create.body;
+    const steps = toStepRequests(create.body.steps);
     const addedStep = {
       id: '1a3c5e7f-9b2d-4f6a-8c0e-2b4d6f8a0c1e',
       title: 'Attach the receipt',
@@ -60,7 +61,10 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const log = await client.get('/api/activity-log');
 
     expect([first.status, second.status, task.status, log.status]).toEqual([200, 200, 200, 200]);
-    expect(task.body.steps).toEqual([...steps, addedStep]);
+    expect(task.body.steps).toEqual([
+      ...create.body.steps,
+      { ...addedStep, status: 'ready', timeSpentSeconds: null },
+    ]);
     expect(log.body.map((event: { id: string; eventType: string }) => event.eventType)).toEqual([
       'added',
       'edited',

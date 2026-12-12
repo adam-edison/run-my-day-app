@@ -4,6 +4,7 @@ import {
   copyEventSteps,
   isDraftInvalid,
   isEventDraftInvalid,
+  isSaved,
   isTypedChange,
   toClearedContents,
   toDraftChangedEvent,
@@ -27,11 +28,14 @@ import {
   toUndoneContents,
 } from './task-editor-history.helpers';
 import {
+  attemptStepDone,
+  attemptTaskComplete,
   attemptTaskDelete,
   attemptTaskLoad,
   attemptTaskSave,
   createTaskEditorRequest,
 } from './task-editor-requests.helpers';
+import { toStepMarkedDoneContents } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
   type TaskEditorApiInterface,
@@ -46,12 +50,15 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
     actors: {
       loadTask: createTaskEditorRequest(taskApi, attemptTaskLoad),
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
+      markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
+      completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
     delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
     guards: {
       isDraftInvalid,
       isEventDraftInvalid,
+      isSaved,
       isTypedChange,
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
@@ -75,6 +82,9 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
       recordRefusal: assign(toRefusalContents),
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
+      recordStepMarkedDone: assign(toStepMarkedDoneContents),
+      recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
+      recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
       clearSelection: assign({ selectedKeys: [] }),
       toggleSelection: assign(toToggledSelection),
