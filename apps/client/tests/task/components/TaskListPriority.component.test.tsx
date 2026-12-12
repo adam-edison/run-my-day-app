@@ -21,8 +21,10 @@ describe('task list priorities', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'b',
@@ -38,8 +40,10 @@ describe('task list priorities', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'c',
@@ -55,8 +59,10 @@ describe('task list priorities', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'd',
@@ -72,8 +78,10 @@ describe('task list priorities', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'e',
@@ -89,8 +97,10 @@ describe('task list priorities', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi }));

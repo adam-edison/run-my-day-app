@@ -21,8 +21,10 @@ describe('step length dialog', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -70,8 +72,10 @@ describe('step length dialog', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 
 import {
   type CreateTaskRequest,
-  keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
   type Task,
   type TaskIdRequest,
   toStatusAfterSteps,
+  toStepsUpdate,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
@@ -52,6 +52,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
         loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
     const task = {
@@ -61,6 +62,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       priority: 'none' as const,
       createdAt,
       steps,
+      groups: [],
     };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
@@ -84,8 +86,13 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.title = request.title;
     task.status = request.status ?? task.status;
     task.priority = request.priority ?? task.priority;
-    const steps = keepStepProgress(task.steps, request.steps);
-    task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+    const update = toStepsUpdate(task, request, randomUUID);
+    if (update.type === 'refused') {
+      return { type: 'rejected', rejection: 'invalidTitle' };
+    }
+
+    task.steps = update.steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+    task.groups = update.groups;
     return { type: 'saved' };
   }
 

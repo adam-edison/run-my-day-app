@@ -18,8 +18,10 @@ describe('step edits in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const after = {
       ...before,
@@ -31,6 +33,7 @@ describe('step edits in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
     };
@@ -49,6 +52,7 @@ describe('step edits in the activity log', () => {
                 title: 'Dishes',
                 estimateSeconds: 600,
                 loopCount: 1,
+                groupId: null,
               },
             ],
             new: [
@@ -57,6 +61,7 @@ describe('step edits in the activity log', () => {
                 title: 'Dishes',
                 estimateSeconds: 300,
                 loopCount: 1,
+                groupId: null,
               },
             ],
           },
@@ -80,8 +85,10 @@ describe('step edits in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const after = {
       ...before,
@@ -93,6 +100,7 @@ describe('step edits in the activity log', () => {
           loopCount: 3,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
     };
@@ -111,6 +119,7 @@ describe('step edits in the activity log', () => {
                 title: '10 push-ups',
                 estimateSeconds: 120,
                 loopCount: 1,
+                groupId: null,
               },
             ],
             new: [
@@ -119,6 +128,7 @@ describe('step edits in the activity log', () => {
                 title: '10 push-ups',
                 estimateSeconds: 120,
                 loopCount: 3,
+                groupId: null,
               },
             ],
           },

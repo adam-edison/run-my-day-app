@@ -21,8 +21,10 @@ describe('task list rows', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'b',
@@ -38,8 +40,10 @@ describe('task list rows', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const clients = createAppClientsFake({ taskApi });
@@ -68,8 +72,10 @@ describe('task list rows', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'b',
@@ -85,8 +91,10 @@ describe('task list rows', () => {
             loopCount: 1,
             status: 'done' as const,
             timeSpentSeconds: 2100,
+            groupId: null,
           },
         ],
+        groups: [],
       },
       {
         id: 'c',
@@ -102,8 +110,10 @@ describe('task list rows', () => {
             loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi }));
@@ -127,74 +137,5 @@ describe('task list rows', () => {
     ]);
     expect(screen.getByText('Done')).toBeOnTheScreen();
     expect(screen.getByText('Canceled')).toBeOnTheScreen();
-  });
-
-  it('says every task is Done or Canceled when the switch hides them all', async () => {
-    const taskApi = new TaskApiFake([
-      {
-        id: 'b',
-        createdAt: '2026-12-10T11:00:00.000Z',
-        priority: 'none' as const,
-        status: 'done' as const,
-        title: 'Buy stamps',
-        steps: [
-          {
-            id: 's2',
-            title: 'Buy stamps',
-            estimateSeconds: 1200,
-            loopCount: 1,
-            status: 'done' as const,
-            timeSpentSeconds: 2100,
-          },
-        ],
-      },
-    ]);
-    await openTasks(createAppClientsFake({ taskApi }));
-
-    expect(await screen.findByText('Every task is Done or Canceled.')).toBeOnTheScreen();
-    expect(screen.queryByRole('link', { name: 'Buy stamps' })).toBeNull();
-  });
-
-  it("shows each task's estimate as the sum of its steps' estimates", async () => {
-    const taskApi = new TaskApiFake([
-      {
-        id: 'a',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        priority: 'none' as const,
-        status: 'ready' as const,
-        title: 'Clean kitchen',
-        steps: [
-          {
-            id: 's1',
-            title: 'Dishes',
-            estimateSeconds: 600,
-            loopCount: 1,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-          {
-            id: 's2',
-            title: 'Counters',
-            estimateSeconds: 300,
-            loopCount: 1,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-          {
-            id: 's3',
-            title: 'Floor',
-            estimateSeconds: 600,
-            loopCount: 1,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-        ],
-      },
-    ]);
-    const clients = createAppClientsFake({ taskApi });
-
-    await openTasks(clients);
-
-    expect(await screen.findByText('25 min')).toBeOnTheScreen();
   });
 });

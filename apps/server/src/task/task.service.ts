@@ -8,28 +8,31 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
-  keepStepProgress,
+  groupingMessages,
   markStepDone,
   type MarkStepDoneRequest,
   type Task,
   type TaskIdRequest,
   toStatusAfterSteps,
+  toStepsUpdate,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { IdClientInterface } from '../id/id.domain';
 import type {
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneByHandError, StepNotFoundError } from './task.error';
+import { DoneByHandError, GroupingError, StepNotFoundError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
+  private readonly idClient: IdClientInterface;
   private readonly userId: string;
 
   constructor({
@@ -37,11 +40,13 @@ export class TaskService implements TaskServiceInterface {
     taskRepository,
     activityLogRepository,
     clockClient,
+    idClient,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
     this.clockClient = clockClient;
+    this.idClient = idClient;
   }
 
   async createTask({ title }: CreateTaskRequest): Promise<Task> {
@@ -52,6 +57,7 @@ export class TaskService implements TaskServiceInterface {
         loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
     const task = await this.taskRepository.createTask({
@@ -59,6 +65,7 @@ export class TaskService implements TaskServiceInterface {
       status: 'ready',
       priority: 'none',
       steps,
+      groups: [],
       userId: this.userId,
     });
     const occurredAt = this.readTime();
@@ -75,20 +82,33 @@ export class TaskService implements TaskServiceInterface {
     return this.taskRepository.getTask(request, this.userId);
   }
 
-  async updateTask({ id, title, status, priority, steps }: UpdateTaskRequest): Promise<Task> {
+  async updateTask({
+    id,
+    title,
+    status,
+    priority,
+    steps,
+    groups,
+  }: UpdateTaskRequest): Promise<Task> {
     const before = await this.taskRepository.getTask({ id }, this.userId);
 
     if (status === 'done' && before.status !== 'done') {
       throw new DoneByHandError();
     }
 
-    const savedSteps = keepStepProgress(before.steps, steps);
+    const stepsUpdate = toStepsUpdate(before, { steps, groups }, () => this.idClient.newId());
+
+    if (stepsUpdate.type === 'refused') {
+      throw new GroupingError(groupingMessages[stepsUpdate.issue]);
+    }
+
     const update = {
       id,
       title,
-      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      status: toStatusAfterSteps(stepsUpdate.steps, status ?? before.status),
       priority: priority ?? before.priority,
-      steps: savedSteps,
+      steps: stepsUpdate.steps,
+      groups: stepsUpdate.groups,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
@@ -110,7 +130,14 @@ export class TaskService implements TaskServiceInterface {
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
     const status = toStatusAfterSteps(steps, before.status);
-    const update = { id, title: before.title, status, priority: before.priority, steps };
+    const update = {
+      id,
+      title: before.title,
+      status,
+      priority: before.priority,
+      steps,
+      groups: before.groups,
+    };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const events = toStatusChangedEvents(before, after, occurredAt);

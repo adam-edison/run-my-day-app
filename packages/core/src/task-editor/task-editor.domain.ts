@@ -16,13 +16,48 @@ export interface StepDraft {
   estimateSeconds: number;
   loopCount: number;
   status: StepStatus;
+  groupKey: string | null;
 }
 
-export interface TaskDraft {
+export interface GroupDraft {
+  key: string;
+  id?: string;
+  title: string;
+  loopCount: number;
+  parentKey: string | null;
+}
+
+export interface StepListDraft {
+  steps: StepDraft[];
+  groups: GroupDraft[];
+}
+
+export interface StepRange {
+  first: number;
+  last: number;
+}
+
+export type PlacedRow =
+  | {
+      type: 'group';
+      key: string;
+      group: GroupDraft;
+      depth: number;
+      estimateSeconds: number;
+      range: StepRange;
+    }
+  | { type: 'step'; key: string; step: StepDraft; depth: number; index: number; range: StepRange };
+
+export type StepGrouping = ({ type: 'grouped' } & StepListDraft) | { type: 'refused' };
+
+export type MoveDirection = 'up' | 'down';
+
+export type StepListRow = PlacedRow & { canMoveUp: boolean; canMoveDown: boolean };
+
+export interface TaskDraft extends StepListDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
-  steps: StepDraft[];
 }
 
 export interface DurationParts {
@@ -94,6 +129,7 @@ export interface TaskEditorState extends TaskEditorContents {
   status: TaskStatus;
   priority: TaskPriority;
   steps: StepDraft[];
+  groups: GroupDraft[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {

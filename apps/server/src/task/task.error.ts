@@ -18,3 +18,10 @@ export class DoneByHandError extends Error {
     this.name = 'DoneByHandError';
   }
 }
+
+export class GroupingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'GroupingError';
+  }
+}

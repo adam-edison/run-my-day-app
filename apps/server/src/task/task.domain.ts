@@ -1,6 +1,7 @@
 import type {
   CreateTaskRequest,
   MarkStepDoneRequest,
+  StepGroup,
   StepUpdate,
   Task,
   TaskIdRequest,
@@ -13,12 +14,14 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { IdClientInterface } from '../id/id.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
   status: TaskStatus;
   priority: TaskPriority;
   steps: StepUpdate[];
+  groups: StepGroup[];
   userId: string;
 }
 
@@ -27,6 +30,7 @@ export interface TaskUpdate extends TaskIdRequest {
   status: TaskStatus;
   priority: TaskPriority;
   steps: StepUpdate[];
+  groups: StepGroup[];
 }
 
 export interface TaskRepositoryInterface {
@@ -46,8 +50,19 @@ export interface TaskServiceInterface {
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
+export interface StepGroupRepositoryInterface {
+  insertGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]>;
+  replaceGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]>;
+  findGroupsByTask(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>>;
+}
+
+export interface StepGroupRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
+  stepGroupRepository: StepGroupRepositoryInterface;
 }
 
 export interface TaskServiceInput {
@@ -55,6 +70,7 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   clockClient: ClockClientInterface;
+  idClient: IdClientInterface;
 }
 
 export interface TaskControllerInput {

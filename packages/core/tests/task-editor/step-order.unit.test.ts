@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { deleteStepDraft, moveStepDraft } from '../../src/task-editor/step-draft.helpers';
+import { deleteStepDraft } from '../../src/task-editor/step-draft.helpers';
+import { dropStepDraft } from '../../src/task-editor/step-move.helpers';
 
 describe('step order in the task editor', () => {
-  it('moves Floor to the top of Clean kitchen', () => {
+  it('drops Floor at the top of Clean kitchen', () => {
     const steps = [
       {
         key: 'dishes',
@@ -11,6 +12,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'counters',
@@ -18,6 +20,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'floor',
@@ -25,15 +28,16 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
-    const moved = moveStepDraft(steps, 'floor', 0);
+    const moved = dropStepDraft({ steps, groups: [] }, 'floor', 0);
 
     expect(moved.map(step => step.title)).toEqual(['Floor', 'Dishes', 'Counters']);
   });
 
-  it('keeps the order when a step moves past the end of the list', () => {
+  it('keeps the order when the last step is dropped past the end of the list', () => {
     const steps = [
       {
         key: 'dishes',
@@ -41,6 +45,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'floor',
@@ -48,10 +53,11 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
-    const moved = moveStepDraft(steps, 'floor', 2);
+    const moved = dropStepDraft({ steps, groups: [] }, 'floor', 2);
 
     expect(moved.map(step => step.title)).toEqual(['Dishes', 'Floor']);
   });
@@ -64,6 +70,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'counters',
@@ -71,6 +78,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -83,6 +91,7 @@ describe('step order in the task editor', () => {
           estimateSeconds: 600,
           loopCount: 1,
           status: 'ready' as const,
+          groupKey: null,
         },
       ],
     });
@@ -96,6 +105,7 @@ describe('step order in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 

@@ -23,8 +23,10 @@ describe('step loop counts in the task editor', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const steps = [
       {
@@ -34,11 +36,18 @@ describe('step loop counts in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 3,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
     expect(
-      hasTaskChanges(task, { title: 'Workout', status: 'ready', priority: 'none', steps })
+      hasTaskChanges(task, {
+        title: 'Workout',
+        status: 'ready',
+        priority: 'none',
+        steps,
+        groups: [],
+      })
     ).toBe(true);
   });
 
@@ -50,6 +59,7 @@ describe('step loop counts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'push-ups',
@@ -57,17 +67,26 @@ describe('step loop counts in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
     expect(changeStepLoopCountDraft(steps, 'push-ups', 3)).toEqual([
-      { key: 'warm-up', title: 'Warm up', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      {
+        key: 'warm-up',
+        title: 'Warm up',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready',
+        groupKey: null,
+      },
       {
         key: 'push-ups',
         title: '10 push-ups',
         estimateSeconds: 120,
         loopCount: 3,
         status: 'ready',
+        groupKey: null,
       },
     ]);
   });
@@ -80,6 +99,7 @@ describe('step loop counts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
     const copied = [
@@ -89,6 +109,7 @@ describe('step loop counts in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 3,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -99,13 +120,21 @@ describe('step loop counts in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'warm-up', title: 'Warm up', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      {
+        key: 'warm-up',
+        title: 'Warm up',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready',
+        groupKey: null,
+      },
       {
         key: 'pasted-0',
         title: '10 push-ups',
         estimateSeconds: 120,
         loopCount: 3,
         status: 'ready',
+        groupKey: null,
       },
     ]);
   });

@@ -33,7 +33,15 @@ describe('activity log API', () => {
           title: { old: null, new: 'Pay rent' },
           steps: {
             old: null,
-            new: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
+            new: [
+              {
+                id: steps[0].id,
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                groupId: null,
+              },
+            ],
           },
         },
       },
@@ -54,9 +62,18 @@ describe('activity log API', () => {
         changes: {
           title: { old: 'Pay December rent', new: null },
           steps: {
-            old: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
+            old: [
+              {
+                id: steps[0].id,
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                groupId: null,
+              },
+            ],
             new: null,
           },
+          groups: { old: [], new: null },
         },
       },
     ]);

@@ -23,8 +23,10 @@ describe('task events in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(toTaskAddedEvent(task, '2026-12-10T10:00:00.000Z')).toEqual({
@@ -42,6 +44,7 @@ describe('task events in the activity log', () => {
               title: 'Pay rent',
               estimateSeconds: 300,
               loopCount: 1,
+              groupId: null,
             },
           ],
         },
@@ -64,8 +67,10 @@ describe('task events in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(toTaskDeletedEvent(task, '2026-12-11T09:30:00.000Z')).toEqual({
@@ -82,10 +87,12 @@ describe('task events in the activity log', () => {
               title: 'Pay rent',
               estimateSeconds: 300,
               loopCount: 1,
+              groupId: null,
             },
           ],
           new: null,
         },
+        groups: { old: [], new: null },
       },
     });
   });
@@ -99,6 +106,7 @@ describe('task events in the activity log', () => {
         loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
     const before = {
@@ -108,6 +116,7 @@ describe('task events in the activity log', () => {
       status: 'ready' as const,
       title: 'Pay rent',
       steps,
+      groups: [],
     };
     const after = { ...before, title: 'Pay December rent' };
 
@@ -137,8 +146,10 @@ describe('task events in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(toTaskEditedEvents(task, { ...task }, '2026-12-10T10:05:00.000Z')).toEqual([]);
@@ -172,6 +183,7 @@ describe('task events in the activity log', () => {
               title: 'Pay rent',
               estimateSeconds: 300,
               loopCount: 1,
+              groupId: null,
             },
           ],
         },

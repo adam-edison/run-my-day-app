@@ -11,6 +11,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
     const copied = [
@@ -21,6 +22,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'done' as const,
+        groupKey: null,
       },
     ];
 
@@ -31,8 +33,22 @@ describe('step statuses in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
-      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      {
+        key: 'floor',
+        title: 'Floor',
+        estimateSeconds: 900,
+        loopCount: 1,
+        status: 'ready',
+        groupKey: null,
+      },
+      {
+        key: 'pasted-0',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'ready',
+        groupKey: null,
+      },
     ]);
   });
 
@@ -45,6 +61,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'new-1',
@@ -52,6 +69,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
     const savedSteps = [
@@ -62,6 +80,7 @@ describe('step statuses in the task editor', () => {
         loopCount: 1,
         status: 'done' as const,
         timeSpentSeconds: 2100,
+        groupId: null,
       },
     ];
 
@@ -73,6 +92,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         status: 'done',
+        groupKey: null,
       },
       {
         key: 'new-1',
@@ -80,6 +100,7 @@ describe('step statuses in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready',
+        groupKey: null,
       },
     ]);
   });

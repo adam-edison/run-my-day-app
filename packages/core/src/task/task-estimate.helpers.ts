@@ -1,16 +1,29 @@
-import type { Step } from './task.domain';
+import { toItemsEstimateSeconds, toTaskItems } from './grouping.helpers';
+import type { EstimatedGroup, EstimatedStep, EstimatedTask } from './task.domain';
 
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
-export function toTaskEstimateSeconds(
-  steps: Pick<Step, 'estimateSeconds' | 'loopCount'>[]
-): number {
-  return steps.reduce((total, step) => total + step.estimateSeconds * step.loopCount, 0);
+export function toTaskTree<S extends EstimatedStep, G extends EstimatedGroup>({
+  steps,
+  groups,
+}: EstimatedTask<S, G>) {
+  const groupedSteps = steps.map(step => ({ ...step, groupKey: step.groupId }));
+  const groupNodes = groups.map(group => ({
+    ...group,
+    key: group.id,
+    parentKey: group.parentGroupId,
+  }));
+  return toTaskItems(groupedSteps, groupNodes);
 }
 
-export function toTaskEstimateText(steps: Pick<Step, 'estimateSeconds' | 'loopCount'>[]): string {
-  const seconds = toTaskEstimateSeconds(steps);
+export function toTaskEstimateSeconds(task: EstimatedTask): number {
+  const tree = toTaskTree(task);
+  return toItemsEstimateSeconds(tree);
+}
+
+export function toTaskEstimateText(task: EstimatedTask): string {
+  const seconds = toTaskEstimateSeconds(task);
   return formatEstimate(seconds);
 }
 

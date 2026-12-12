@@ -7,6 +7,7 @@ import {
   createSharedColumns,
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
+import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
 export const step = pgTable(
@@ -22,6 +23,7 @@ export const step = pgTable(
     loopCount: integer('loop_count').notNull(),
     status: text('status').$type<StepStatus>().notNull(),
     timeSpentSeconds: integer('time_spent_seconds'),
+    groupId: uuid('group_id').references(() => stepGroup.id),
   },
   table => [
     check('step_title_is_nonblank', sql`${table.title} <> ''`),
@@ -30,6 +32,7 @@ export const step = pgTable(
     createKnownValueCheck('step_status_is_known', table.status, stepStatusSchema.options),
     check('step_time_spent_is_positive', sql`${table.timeSpentSeconds} > 0`),
     unique('step_task_id_position_unique').on(table.taskId, table.position),
+    index('step_group_id_index').on(table.groupId),
     index('step_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]

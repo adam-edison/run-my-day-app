@@ -25,8 +25,10 @@ describe('task editor screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
@@ -55,6 +57,7 @@ describe('task editor screen', () => {
             loopCount: 1,
           },
         ],
+        groups: [],
       },
     ]);
     expect(taskApi.listSignals).toHaveLength(2);
@@ -75,8 +78,10 @@ describe('task editor screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -119,8 +124,10 @@ describe('task editor screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new FailingTaskLoadApiFake(task, new Error('Request failed'));
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -147,8 +154,10 @@ describe('task editor screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new FailingTaskSaveApiFake(task, 'invalidTitle');
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -179,8 +188,10 @@ describe('task editor screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new FailingTaskSaveApiFake(task, new Error('Offline'));
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

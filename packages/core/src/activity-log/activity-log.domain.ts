@@ -7,9 +7,19 @@ const taskStepValueSchema = z.strictObject({
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
   loopCount: z.int32().min(1),
+  groupId: z.uuid().nullable(),
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
+
+const taskGroupValueSchema = z.strictObject({
+  id: z.uuid(),
+  title: z.string().min(1),
+  loopCount: z.int32().min(1),
+  parentGroupId: z.uuid().nullable(),
+});
+
+const taskGroupsValueSchema = z.array(taskGroupValueSchema);
 
 const taskStatusValueSchema = z.enum(['inbox', 'backlog', 'ready', 'started', 'done', 'canceled']);
 
@@ -47,6 +57,7 @@ const taskDeletedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
+    groups: z.strictObject({ old: taskGroupsValueSchema, new: z.null() }),
   }),
 });
 
@@ -59,6 +70,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
         .strictObject({ old: taskPriorityValueSchema, new: taskPriorityValueSchema })
         .optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
+      groups: z.strictObject({ old: taskGroupsValueSchema, new: taskGroupsValueSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });

@@ -18,11 +18,20 @@ describe('step drafts in the task editor', () => {
         loopCount: 1,
         status: 'done' as const,
         timeSpentSeconds: 540,
+        groupId: null,
       },
     ];
 
     expect(toStepDrafts(steps)).toEqual([
-      { key: id, id, title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'done' },
+      {
+        key: id,
+        id,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'done',
+        groupKey: null,
+      },
     ]);
   });
 
@@ -34,6 +43,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -44,6 +54,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'new-1',
@@ -51,6 +62,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ]);
   });
@@ -63,6 +75,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'floor',
@@ -70,6 +83,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -80,6 +94,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'floor',
@@ -87,6 +102,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ]);
   });
@@ -99,6 +115,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
       {
         key: 'floor',
@@ -106,6 +123,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -116,8 +134,16 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
-      { key: 'floor', title: 'Floor', estimateSeconds: 90, loopCount: 1, status: 'ready' as const },
+      {
+        key: 'floor',
+        title: 'Floor',
+        estimateSeconds: 90,
+        loopCount: 1,
+        status: 'ready' as const,
+        groupKey: null,
+      },
     ]);
   });
 
@@ -129,6 +155,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ];
 
@@ -139,6 +166,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         status: 'ready' as const,
+        groupKey: null,
       },
     ]);
   });

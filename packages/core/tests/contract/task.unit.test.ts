@@ -80,8 +80,10 @@ describe('task definition', () => {
           loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(taskSchema.parse(task)).toEqual(task);
@@ -102,8 +104,10 @@ describe('task definition', () => {
           loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(taskSchema.safeParse(task).success).toBe(false);
@@ -124,8 +128,10 @@ describe('task definition', () => {
           loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
 
     expect(taskSchema.safeParse(task).success).toBe(false);

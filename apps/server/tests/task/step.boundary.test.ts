@@ -93,6 +93,7 @@ describe('steps with PostgreSQL', () => {
         loopCount: 3,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
     ]);
   });
@@ -125,6 +126,7 @@ describe('steps with PostgreSQL', () => {
         loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
     ]);
     expect(list.body[0].steps).toEqual([
@@ -135,6 +137,7 @@ describe('steps with PostgreSQL', () => {
         loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
       {
         id: expect.any(String),
@@ -143,6 +146,7 @@ describe('steps with PostgreSQL', () => {
         loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
       firstStep,
     ]);

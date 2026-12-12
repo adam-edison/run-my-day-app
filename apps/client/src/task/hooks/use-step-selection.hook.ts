@@ -21,5 +21,8 @@ export function useStepSelection(steps: StepDraft[]) {
       setCopiedSteps(selectedSteps);
       setSelectedKeys([]);
     },
+    clearSelected(): void {
+      setSelectedKeys([]);
+    },
   };
 }

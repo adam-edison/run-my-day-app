@@ -9,6 +9,7 @@ import {
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+import { StepGroupRepository } from '../../src/task/step-group.repository';
 import { TaskRepository } from '../../src/task/task.repository';
 import { TaskCommentRepository } from '../../src/task-comment/task-comment.repository';
 
@@ -69,7 +70,10 @@ describe('task comments with PostgreSQL', () => {
     const comments = await database.runAsUser({
       userId,
       run: async transaction => {
-        const tasks = new TaskRepository({ databaseTransaction: transaction });
+        const tasks = new TaskRepository({
+          databaseTransaction: transaction,
+          stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+        });
         const taskComments = new TaskCommentRepository({ databaseTransaction: transaction });
         const task = await tasks.createTask({
           userId,
@@ -83,8 +87,10 @@ describe('task comments with PostgreSQL', () => {
               loopCount: 1,
               status: 'ready',
               timeSpentSeconds: null,
+              groupId: null,
             },
           ],
+          groups: [],
         });
         await taskComments.addComment({ userId, taskId: task.id, text: 'Rent is due Friday' });
         await tasks.deleteTask({ id: task.id }, userId);
@@ -104,7 +110,10 @@ describe('task comments with PostgreSQL', () => {
       database.runAsUser({
         userId,
         run: async transaction => {
-          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
+          const task = await new TaskRepository({
+            databaseTransaction: transaction,
+            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+          }).createTask({
             userId,
             title: 'Pay rent',
             status: 'ready',
@@ -116,8 +125,10 @@ describe('task comments with PostgreSQL', () => {
                 loopCount: 1,
                 status: 'ready',
                 timeSpentSeconds: null,
+                groupId: null,
               },
             ],
+            groups: [],
           });
           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
             userId: otherUserId,
@@ -137,7 +148,10 @@ describe('task comments with PostgreSQL', () => {
       database.runAsUser({
         userId,
         run: async transaction => {
-          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
+          const task = await new TaskRepository({
+            databaseTransaction: transaction,
+            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+          }).createTask({
             userId,
             title: 'Pay rent',
             status: 'ready',
@@ -149,8 +163,10 @@ describe('task comments with PostgreSQL', () => {
                 loopCount: 1,
                 status: 'ready',
                 timeSpentSeconds: null,
+                groupId: null,
               },
             ],
+            groups: [],
           });
           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
             userId,

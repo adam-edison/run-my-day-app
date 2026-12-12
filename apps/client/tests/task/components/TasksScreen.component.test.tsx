@@ -155,8 +155,10 @@ describe('task screen', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new PendingTaskSaveApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));

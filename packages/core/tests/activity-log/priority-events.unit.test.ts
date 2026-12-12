@@ -18,8 +18,10 @@ describe('priority events in the activity log', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const after = { ...before, priority: 'urgent' as const };
 

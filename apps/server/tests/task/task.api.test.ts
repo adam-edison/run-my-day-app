@@ -25,8 +25,10 @@ describe('task API', () => {
           loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     });
     expect({ status: list.status, tasks: list.body.json }).toEqual({
       status: 200,
@@ -123,6 +125,7 @@ describe('task API', () => {
         loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
       {
         id: steps[0].id,
@@ -131,6 +134,7 @@ describe('task API', () => {
         loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
+        groupId: null,
       },
     ]);
   });

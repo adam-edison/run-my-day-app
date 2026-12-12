@@ -30,6 +30,7 @@ describe('step loop API', () => {
       loopCount: 3,
       status: 'ready',
       timeSpentSeconds: null,
+      groupId: null,
     });
   });
 
@@ -58,8 +59,24 @@ describe('step loop API', () => {
         eventType: 'edited',
         changes: {
           steps: {
-            old: [{ id: steps[0].id, title: 'Workout', estimateSeconds: 300, loopCount: 1 }],
-            new: [{ id: steps[0].id, title: 'Workout', estimateSeconds: 300, loopCount: 3 }],
+            old: [
+              {
+                id: steps[0].id,
+                title: 'Workout',
+                estimateSeconds: 300,
+                loopCount: 1,
+                groupId: null,
+              },
+            ],
+            new: [
+              {
+                id: steps[0].id,
+                title: 'Workout',
+                estimateSeconds: 300,
+                loopCount: 3,
+                groupId: null,
+              },
+            ],
           },
         },
       },

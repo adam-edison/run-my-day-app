@@ -21,8 +21,10 @@ describe('task status choice', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -62,8 +64,10 @@ describe('task status choice', () => {
           loopCount: 1,
           status: 'done' as const,
           timeSpentSeconds: 2100,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

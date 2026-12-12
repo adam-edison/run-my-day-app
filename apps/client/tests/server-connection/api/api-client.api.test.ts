@@ -22,8 +22,10 @@ describe('client RPC adapters', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const receive = vi.fn();
     const origin = await startHttpServer(async (request, response) => {
@@ -70,8 +72,10 @@ describe('client RPC adapters', () => {
                   loopCount: 1,
                   status: 'ready',
                   timeSpentSeconds: null,
+                  groupId: null,
                 },
               ],
+              groups: [],
             },
           ],
         })

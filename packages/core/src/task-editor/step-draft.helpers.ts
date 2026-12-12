@@ -7,9 +7,10 @@ import {
 import type { StepDeletion, StepDraft, StepPasteInput } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(({ timeSpentSeconds: _timeSpentSeconds, ...step }) => ({
+  return steps.map(({ timeSpentSeconds: _timeSpentSeconds, groupId, ...step }) => ({
     key: step.id,
     ...step,
+    groupKey: groupId,
   }));
 }
 
@@ -21,6 +22,7 @@ export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
     status: 'ready' as const,
+    groupKey: null,
   };
   return [...steps, step];
 }
@@ -46,18 +48,6 @@ export function changeStepLoopCountDraft(
   return steps.map(step => (step.key === key ? { ...step, loopCount } : step));
 }
 
-export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
-  const step = steps.find(candidate => candidate.key === key);
-  const isInRange = toIndex >= 0 && toIndex < steps.length;
-
-  if (step === undefined || !isInRange) {
-    return steps;
-  }
-
-  const remaining = steps.filter(candidate => candidate.key !== key);
-  return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
-}
-
 export function deleteStepDraft(steps: StepDraft[], key: string): StepDeletion {
   if (steps.length <= 1) {
     return { type: 'refused' };
@@ -76,14 +66,16 @@ export function pasteStepDrafts(
   { afterKey, copiedSteps, toKey }: StepPasteInput
 ): StepDraft[] {
   const afterIndex = steps.findIndex(step => step.key === afterKey);
+  const afterStep = steps[afterIndex];
 
-  if (afterIndex === -1) {
+  if (afterStep === undefined) {
     return steps;
   }
 
   const pasted = copiedSteps.map((copied, index) => {
-    const { key: _key, id: _id, status: _status, ...fields } = copied;
-    return { ...fields, key: toKey(index), status: 'ready' as const };
+    const { key: _key, id: _id, status: _status, groupKey: _groupKey, ...fields } = copied;
+    const groupKey = afterStep.groupKey;
+    return { ...fields, key: toKey(index), status: 'ready' as const, groupKey };
   });
   return [...steps.slice(0, afterIndex + 1), ...pasted, ...steps.slice(afterIndex + 1)];
 }
@@ -96,9 +88,9 @@ export function applyStepStatuses(drafts: StepDraft[], steps: Step[]): StepDraft
 }
 
 export function toStepRequests(steps: StepDraft[]): StepRequest[] {
-  return steps.map(({ id, title, estimateSeconds, loopCount }) =>
-    id === undefined
-      ? { title, estimateSeconds, loopCount }
-      : { id, title, estimateSeconds, loopCount }
-  );
+  return steps.map(({ id, title, estimateSeconds, loopCount, groupKey }) => {
+    const identity = id === undefined ? {} : { id };
+    const group = groupKey === null ? {} : { groupKey };
+    return { ...identity, title, estimateSeconds, loopCount, ...group };
+  });
 }

@@ -24,8 +24,10 @@ describe('typed comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -59,8 +61,10 @@ describe('typed comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([
@@ -94,8 +98,10 @@ describe('typed comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new FailingTaskCommentAddApiFake(new Error('Offline'));

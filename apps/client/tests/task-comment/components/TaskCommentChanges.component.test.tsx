@@ -23,8 +23,10 @@ describe('editing and deleting task comments', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([
@@ -65,8 +67,10 @@ describe('editing and deleting task comments', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([
@@ -103,8 +107,10 @@ describe('editing and deleting task comments', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([

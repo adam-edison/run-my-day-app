@@ -8,9 +8,18 @@ import { TaskNotFoundError } from '../../../src/task/task.error';
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, priority, steps, groups, userId }: NewTask): Promise<Task> {
     const createdAt = new Date().toISOString();
-    const task = { id: randomUUID(), title, status, priority, createdAt, steps: toSteps(steps) };
+    const savedSteps = toSteps(steps);
+    const task = {
+      id: randomUUID(),
+      title,
+      status,
+      priority,
+      createdAt,
+      steps: savedSteps,
+      groups,
+    };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
     return { ...task };
@@ -26,7 +35,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, steps }: TaskUpdate,
+    { id, title, status, priority, steps, groups }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const task = this.requireTask(id, userId);
@@ -34,6 +43,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.status = status;
     task.priority = priority;
     task.steps = toSteps(steps);
+    task.groups = groups;
     return { ...task };
   }
 

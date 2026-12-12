@@ -1,5 +1,10 @@
 import type { ChosenTaskStatus, Task, TaskPriority, TaskStatus } from '@run-my-day/core/task';
-import type { StepDraft } from '@run-my-day/core/task-editor';
+import type {
+  GroupDraft,
+  MoveDirection,
+  StepDraft,
+  StepListRow,
+} from '@run-my-day/core/task-editor';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -7,7 +12,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<Task, 'id' | 'title' | 'status' | 'priority' | 'steps'>;
+type TaskSummary = Pick<Task, 'id' | 'title' | 'status' | 'priority' | 'steps' | 'groups'>;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
 
@@ -50,17 +55,55 @@ interface StepActions {
   onRenameStep: (key: string, title: string) => void;
   onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
   onChangeStepLoopCount: (key: string, loopCount: number) => void;
-  onMoveStep: (key: string, toIndex: number) => void;
+  onMoveStep: (key: string, direction: MoveDirection) => void;
   onDeleteStep: (key: string) => void;
   onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
   onMarkStepDone: (key: string, timeSpentSeconds: number | null) => void;
 }
 
-export interface StepListProps extends StepActions {
+interface GroupActions {
+  onDropStep: (key: string, toRowIndex: number) => void;
+  onMoveGroup: (key: string, direction: MoveDirection) => void;
+  onGroupSteps: (selectedKeys: string[]) => void;
+  onRenameGroup: (key: string, title: string) => void;
+  onChangeGroupLoopCount: (key: string, loopCount: number) => void;
+  onUngroup: (key: string) => void;
+}
+
+export interface StepListProps extends StepActions, GroupActions {
   onSave: () => void;
   steps: StepDraft[];
+  groups: GroupDraft[];
   stepsError: string | null;
   canEdit: boolean;
+}
+
+export interface LoopTarget {
+  type: 'step' | 'group';
+  key: string;
+}
+
+export interface StepListItemProps
+  extends
+    Omit<StepRowProps, 'step' | 'index' | 'canMoveUp' | 'canMoveDown' | 'onOpenLoopCount'>,
+    Pick<GroupRowProps, 'onRenameGroup' | 'onUngroup' | 'onMoveGroup'> {
+  row: StepListRow;
+  groupPosition: number;
+  onOpenLoopCount: (target: LoopTarget) => void;
+}
+
+export interface GroupRowProps extends Pick<
+  GroupActions,
+  'onRenameGroup' | 'onUngroup' | 'onMoveGroup'
+> {
+  group: GroupDraft;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  position: number;
+  estimateSeconds: number;
+  canEdit: boolean;
+  onSave: () => void;
+  onOpenLoopCount: (key: string) => void;
 }
 
 export interface StepRowProps extends Omit<
@@ -76,7 +119,8 @@ export interface StepRowProps extends Omit<
   isSelected: boolean;
   step: StepDraft;
   index: number;
-  stepCount: number;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   canEdit: boolean;
 }
 
@@ -126,6 +170,7 @@ export interface StepLoopButtonProps {
 }
 
 export interface StepLoopCountDialogProps {
+  title: string;
   onChoose: (loopCount: number) => void;
   onClose: () => void;
 }

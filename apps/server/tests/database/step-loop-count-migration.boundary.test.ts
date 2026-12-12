@@ -26,6 +26,7 @@ describe('step loop count migration', () => {
       await tasks.insertActivityEvent({
         userId,
         itemId: taskId,
+        eventType: 'edited',
         changes: {
           steps: {
             old: [{ id: stepId, title: 'Workout', estimateSeconds: 300 }],
@@ -43,14 +44,23 @@ describe('step loop count migration', () => {
         {
           changes: {
             steps: {
-              old: [{ id: stepId, title: 'Workout', estimateSeconds: 300, loopCount: 1 }],
+              old: [
+                { id: stepId, title: 'Workout', estimateSeconds: 300, loopCount: 1, groupId: null },
+              ],
               new: [
-                { id: stepId, title: 'Push-ups', estimateSeconds: 300, loopCount: 1 },
+                {
+                  id: stepId,
+                  title: 'Push-ups',
+                  estimateSeconds: 300,
+                  loopCount: 1,
+                  groupId: null,
+                },
                 {
                   id: '0b9e8d7c-6a5b-4c3d-9e2f-1a0b9c8d7e6f',
                   title: 'Squats',
                   estimateSeconds: 60,
                   loopCount: 1,
+                  groupId: null,
                 },
               ],
             },

@@ -23,8 +23,10 @@ describe('task comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([
@@ -54,8 +56,10 @@ describe('task comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
@@ -80,8 +84,10 @@ describe('task comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake([
@@ -118,8 +124,10 @@ describe('task comments in the task editor', () => {
             loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
+            groupId: null,
           },
         ],
+        groups: [],
       },
     ]);
     const taskCommentApi = new TaskCommentApiFake();

@@ -43,6 +43,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     moveStep,
     deleteStep,
     pasteSteps,
+    groupSteps,
+    renameGroup,
+    changeGroupLoopCount,
+    ungroup,
+    dropStep,
+    moveGroup,
     saveTask,
     requestLeave,
     cancelLeave,
@@ -58,6 +64,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     status,
     priority,
     steps,
+    groups,
     titleError,
     stepsError,
     rejection,
@@ -106,6 +113,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         priority={priority}
         onChangePriority={changePriority}
         steps={steps}
+        groups={groups}
         stepsError={stepsError}
         onAddStep={addStep}
         onRenameStep={renameStep}
@@ -115,6 +123,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onDeleteStep={deleteStep}
         onPasteSteps={pasteSteps}
         onMarkStepDone={markStepDone}
+        onGroupSteps={groupSteps}
+        onRenameGroup={renameGroup}
+        onChangeGroupLoopCount={changeGroupLoopCount}
+        onUngroup={ungroup}
+        onDropStep={dropStep}
+        onMoveGroup={moveGroup}
       />
       <TaskComments taskId={id} onDraftChange={setHasCommentDraft} />
       <Button

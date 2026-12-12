@@ -32,7 +32,8 @@ const FIRST_LINE_HEIGHT = TITLE_LINE_HEIGHT + TITLE_PADDING * 2;
 export function StepRow({
   step,
   index,
-  stepCount,
+  canMoveUp,
+  canMoveDown,
   canEdit,
   onRenameStep,
   onSave,
@@ -135,14 +136,14 @@ export function StepRow({
         <IconButton
           label={`Move ${name} up`}
           icon={ChevronUp}
-          disabled={!canEdit || index === 0}
-          onPress={() => onMoveStep(step.key, index - 1)}
+          disabled={!canEdit || !canMoveUp}
+          onPress={() => onMoveStep(step.key, 'up')}
         />
         <IconButton
           label={`Move ${name} down`}
           icon={ChevronDown}
-          disabled={!canEdit || position === stepCount}
-          onPress={() => onMoveStep(step.key, index + 1)}
+          disabled={!canEdit || !canMoveDown}
+          onPress={() => onMoveStep(step.key, 'down')}
         />
         <IconButton
           label={`Delete ${name}`}

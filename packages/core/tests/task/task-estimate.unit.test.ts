@@ -9,45 +9,47 @@ import {
 describe('task estimate', () => {
   it('is the sum of the estimates of the steps of Clean kitchen', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, groupId: null },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1, groupId: null },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1, groupId: null },
     ];
 
-    expect(toTaskEstimateSeconds(steps)).toBe(1500);
+    expect(toTaskEstimateSeconds({ steps, groups: [] })).toBe(1500);
   });
 
   it('is the estimate of the only step of a new task', () => {
-    const steps = [{ title: 'Call the dentist', estimateSeconds: 300, loopCount: 1 }];
+    const steps = [
+      { title: 'Call the dentist', estimateSeconds: 300, loopCount: 1, groupId: null },
+    ];
 
-    expect(toTaskEstimateSeconds(steps)).toBe(300);
+    expect(toTaskEstimateSeconds({ steps, groups: [] })).toBe(300);
   });
 
   it('counts the step 10 push-ups of 2 min with 3 loops as 6 min', () => {
-    const steps = [{ title: '10 push-ups', estimateSeconds: 120, loopCount: 3 }];
+    const steps = [{ title: '10 push-ups', estimateSeconds: 120, loopCount: 3, groupId: null }];
 
-    expect(toTaskEstimateSeconds(steps)).toBe(360);
+    expect(toTaskEstimateSeconds({ steps, groups: [] })).toBe(360);
   });
 
   it('adds a looped step as its estimate times its loop count', () => {
     const steps = [
-      { title: 'Warm up', estimateSeconds: 300, loopCount: 1 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 3 },
+      { title: 'Warm up', estimateSeconds: 300, loopCount: 1, groupId: null },
+      { title: '10 push-ups', estimateSeconds: 120, loopCount: 3, groupId: null },
     ];
 
-    expect(toTaskEstimateText(steps)).toBe('11 min');
+    expect(toTaskEstimateText({ steps, groups: [] })).toBe('11 min');
   });
 });
 
 describe('estimate text', () => {
   it('shows the estimate of Clean kitchen in minutes', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, groupId: null },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1, groupId: null },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1, groupId: null },
     ];
 
-    expect(toTaskEstimateText(steps)).toBe('25 min');
+    expect(toTaskEstimateText({ steps, groups: [] })).toBe('25 min');
   });
 
   it('shows whole minutes in minutes', () => {

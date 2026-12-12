@@ -32,6 +32,8 @@ import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
 import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
+import { IdClient } from './id/id.client';
+import type { IdClientInterface } from './id/id.domain';
 import { DatabaseClient } from './database/database.client';
 import type {
   DatabaseHandle,
@@ -51,7 +53,12 @@ import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { TaskController } from './task/task.controller';
-import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+import type {
+  StepGroupRepositoryInterface,
+  TaskRepositoryInterface,
+  TaskServiceInterface,
+} from './task/task.domain';
+import { StepGroupRepository } from './task/step-group.repository';
 import { TaskRepository } from './task/task.repository';
 import { TaskService } from './task/task.service';
 import { TaskCommentController } from './task-comment/task-comment.controller';
@@ -71,6 +78,7 @@ interface AppServices {
   loggerClient: LoggerClientInterface;
   clientAddressClient: ClientAddressClientInterface;
   clockClient: ClockClientInterface;
+  idClient: IdClientInterface;
   databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
   authDatabaseClient: DatabaseHandle;
@@ -97,6 +105,7 @@ interface AppServices {
   healthController: HealthController;
   taskController: TaskController;
   taskService: TaskServiceInterface;
+  stepGroupRepository: StepGroupRepositoryInterface;
   taskRepository: TaskRepositoryInterface;
   taskCommentController: TaskCommentController;
   taskCommentService: TaskCommentServiceInterface;
@@ -135,6 +144,7 @@ function addClients(container: AppContainer): void {
     orpcClient: asClass(OrpcClient).singleton(),
     clientAddressClient: asClass(ClientAddressClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
+    idClient: asClass(IdClient).singleton(),
     databasePoolClient: asClass(DatabasePoolClient).singleton(),
     databaseClient: asClass(DatabaseClient)
       .singleton()
@@ -171,6 +181,7 @@ function addServices(container: AppContainer): void {
 function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
+    stepGroupRepository: asClass(StepGroupRepository).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
     taskCommentService: asClass(TaskCommentService).scoped(),
     taskCommentRepository: asClass(TaskCommentRepository).scoped(),

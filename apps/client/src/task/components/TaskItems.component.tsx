@@ -29,7 +29,7 @@ export function TaskItems({ tasks }: TaskItemsProps) {
             <Text style={styles.priority}>{TASK_PRIORITY_LABELS[task.priority]}</Text>
           )}
           <ThemedText variant="muted" style={styles.caption}>
-            {toTaskEstimateText(task.steps)}
+            {toTaskEstimateText(task)}
           </ThemedText>
         </View>
       ))}

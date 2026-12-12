@@ -25,6 +25,7 @@ export function TaskEditorForm({
   priority,
   onChangePriority,
   steps,
+  groups,
   stepsError,
   onAddStep,
   onRenameStep,
@@ -34,6 +35,12 @@ export function TaskEditorForm({
   onDeleteStep,
   onPasteSteps,
   onMarkStepDone,
+  onGroupSteps,
+  onRenameGroup,
+  onChangeGroupLoopCount,
+  onUngroup,
+  onDropStep,
+  onMoveGroup,
 }: TaskEditorFormProps) {
   const saveOnShortcut = useSaveShortcut(onSave);
 
@@ -51,6 +58,7 @@ export function TaskEditorForm({
       <PriorityChoice priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
       <StepList
         steps={steps}
+        groups={groups}
         stepsError={stepsError}
         canEdit={canEdit}
         onAddStep={onAddStep}
@@ -62,6 +70,12 @@ export function TaskEditorForm({
         onDeleteStep={onDeleteStep}
         onPasteSteps={onPasteSteps}
         onMarkStepDone={onMarkStepDone}
+        onGroupSteps={onGroupSteps}
+        onRenameGroup={onRenameGroup}
+        onChangeGroupLoopCount={onChangeGroupLoopCount}
+        onUngroup={onUngroup}
+        onDropStep={onDropStep}
+        onMoveGroup={onMoveGroup}
       />
       <SubmitButton
         title="Save"

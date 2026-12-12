@@ -1,9 +1,10 @@
-import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
+import type { Step, StepGroup, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
+  StepGroupRepositoryInterface,
   TaskRepositoryInput,
   TaskRepositoryInterface,
   TaskUpdate,
@@ -29,16 +30,19 @@ const stepColumns = {
   loopCount: step.loopCount,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
+  groupId: step.groupId,
 };
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
+  private readonly groupRepository: StepGroupRepositoryInterface;
 
-  constructor({ databaseTransaction }: TaskRepositoryInput) {
+  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
+    this.groupRepository = stepGroupRepository;
   }
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, priority, steps, groups, userId }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
       .values({ title, status, priority, userId })
@@ -48,8 +52,9 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new Error('PostgreSQL returned no task after inserting it');
     }
 
+    const savedGroups = await this.groupRepository.insertGroups(row.id, groups, userId);
     const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return this.toTask(row, savedSteps);
+    return this.toTask(row, savedSteps, savedGroups);
   }
 
   async findTasks(userId: string): Promise<Task[]> {
@@ -62,8 +67,13 @@ export class TaskRepository implements TaskRepositoryInterface {
       .orderBy(task.createdAt, task.id);
     const taskIds = rows.map(row => row.id);
     const stepsByTask = await this.findStepsByTask(taskIds, userId);
+    const groupsByTask = await this.groupRepository.findGroupsByTask(taskIds, userId);
 
-    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+    return rows.map(row => {
+      const steps = stepsByTask.get(row.id) ?? [];
+      const groups = groupsByTask.get(row.id) ?? [];
+      return this.toTask(row, steps, groups);
+    });
   }
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
@@ -75,11 +85,14 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
 
     const stepsByTask = await this.findStepsByTask([row.id], userId);
-    return this.toTask(row, stepsByTask.get(row.id) ?? []);
+    const groupsByTask = await this.groupRepository.findGroupsByTask([row.id], userId);
+    const steps = stepsByTask.get(row.id) ?? [];
+    const groups = groupsByTask.get(row.id) ?? [];
+    return this.toTask(row, steps, groups);
   }
 
   async updateTask(
-    { id, title, status, priority, steps }: TaskUpdate,
+    { id, title, status, priority, steps, groups }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
@@ -95,8 +108,9 @@ export class TaskRepository implements TaskRepositoryInterface {
 
     const belongsToTask = ownedSteps([id], userId);
     await this.transaction.delete(step).where(belongsToTask);
+    const savedGroups = await this.groupRepository.replaceGroups(id, groups, userId);
     const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedSteps);
+    return this.toTask(row, savedSteps, savedGroups);
   }
 
   async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
@@ -150,8 +164,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     loopCount,
     status,
     timeSpentSeconds,
+    groupId,
   }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds };
+    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds, groupId };
   }
 
   private toTask(
@@ -162,9 +177,10 @@ export class TaskRepository implements TaskRepositoryInterface {
       priority,
       createdAt,
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
-    steps: Step[]
+    steps: Step[],
+    groups: StepGroup[]
   ): Task {
-    return { id, title, status, priority, createdAt: createdAt.toISOString(), steps };
+    return { id, title, status, priority, createdAt: createdAt.toISOString(), steps, groups };
   }
 }
 

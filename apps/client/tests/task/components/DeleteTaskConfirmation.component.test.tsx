@@ -22,8 +22,10 @@ describe('task deletion in the task editor', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
@@ -63,8 +65,10 @@ describe('task deletion in the task editor', () => {
           loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          groupId: null,
         },
       ],
+      groups: [],
     };
     const taskApi = new FailingTaskDeleteApiFake(task, new Error('Offline'));
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');

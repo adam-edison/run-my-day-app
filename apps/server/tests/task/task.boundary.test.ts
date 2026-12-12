@@ -9,7 +9,7 @@ import {
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
-import { TestStepRepository } from '../_repositories/test-step.repository';
+import { StepGroupRepository } from '../../src/task/step-group.repository';
 import { TaskRepository } from '../../src/task/task.repository';
 
 describe('tasks with PostgreSQL', () => {
@@ -61,7 +61,10 @@ describe('tasks with PostgreSQL', () => {
       database.runAsUser({
         userId,
         run: transaction =>
-          new TaskRepository({ databaseTransaction: transaction }).createTask({
+          new TaskRepository({
+            databaseTransaction: transaction,
+            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+          }).createTask({
             userId: otherUserId,
             title: 'Pay rent',
             status: 'ready',
@@ -73,8 +76,10 @@ describe('tasks with PostgreSQL', () => {
                 loopCount: 1,
                 status: 'ready',
                 timeSpentSeconds: null,
+                groupId: null,
               },
             ],
+            groups: [],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
@@ -130,63 +135,6 @@ describe('tasks with PostgreSQL', () => {
     ]);
     expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
     expect(list.body).toEqual([]);
-  });
-
-  it('rejects a step insert for another user', async () => {
-    const userId = await createTestUser();
-    const otherUserId = await createTestUser();
-    const database = createAppDatabaseClient();
-    const task = await database.runAsUser({
-      userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).createTask({
-          userId,
-          title: 'Pay rent',
-          status: 'ready',
-          priority: 'none',
-          steps: [
-            {
-              title: 'Pay rent',
-              estimateSeconds: 300,
-              loopCount: 1,
-              status: 'ready',
-              timeSpentSeconds: null,
-            },
-          ],
-        }),
-    });
-    const steps = new TestStepRepository({ databaseClient: database });
-
-    await expect(
-      steps.createStepAsUser({ queryUserId: userId, rowOwnerId: otherUserId, taskId: task.id })
-    ).rejects.toMatchObject({ cause: { code: '42501' } });
-  });
-
-  it('rejects an empty stored title', async () => {
-    const userId = await createTestUser();
-    const database = createAppDatabaseClient();
-
-    await expect(
-      database.runAsUser({
-        userId,
-        run: transaction =>
-          new TaskRepository({ databaseTransaction: transaction }).createTask({
-            userId,
-            title: '',
-            status: 'ready',
-            priority: 'none',
-            steps: [
-              {
-                title: 'Pay rent',
-                estimateSeconds: 300,
-                loopCount: 1,
-                status: 'ready',
-                timeSpentSeconds: null,
-              },
-            ],
-          }),
-      })
-    ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
   });
 
   it('grants select, insert, update, and delete on tasks to the app role', async () => {

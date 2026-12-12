@@ -6,24 +6,26 @@ import {
   changeStepLoopCountDraft,
   createTaskEditorMachine,
   deleteStepDraft,
+  type GroupDraft,
   hasTaskChanges,
-  moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   type StepDraft,
   type TaskEditorState,
-  toStepDrafts,
+  toStepListDraft,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useStepGroups } from './use-step-groups.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<TaskStatus>('ready');
   const [priority, setPriority] = useState<TaskPriority>('none');
   const [steps, setSteps] = useState<StepDraft[]>([]);
+  const [groups, setGroups] = useState<GroupDraft[]>([]);
   const [savedTask, setSavedTask] = useState<Task | null>(null);
   const addedStepCount = useRef(0);
 
@@ -33,12 +35,13 @@ export function useTaskEditor(id: string, onDone: () => void) {
       taskApi,
       {
         fillTask: (task: Task) => {
-          const drafts = toStepDrafts(task.steps);
+          const stepList = toStepListDraft(task);
           setSavedTask(task);
           setTitle(task.title);
           setStatus(task.status);
           setPriority(task.priority);
-          setSteps(drafts);
+          setSteps(stepList.steps);
+          setGroups(stepList.groups);
         },
         applyStepDone: (task: Task) => {
           setSavedTask(task);
@@ -58,6 +61,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     status,
     priority,
     steps,
+    groups,
     titleError,
     stepsError,
     rejection,
@@ -70,10 +74,21 @@ export function useTaskEditor(id: string, onDone: () => void) {
     }
   }, [phase, onDone]);
 
+  const groupActions = useStepGroups({ steps, groups }, stepList => {
+    const current = actor.getSnapshot();
+
+    if (current.value === 'ready') {
+      setSteps(stepList.steps);
+      setGroups(stepList.groups);
+      send({ type: 'stepsChanged' });
+    }
+  });
+
   const hasChanges =
-    savedTask !== null && hasTaskChanges(savedTask, { title, status, priority, steps });
+    savedTask !== null && hasTaskChanges(savedTask, { title, status, priority, steps, groups });
 
   return {
+    ...groupActions,
     state,
     hasChanges,
     retryLoad(): void {
@@ -147,15 +162,6 @@ export function useTaskEditor(id: string, onDone: () => void) {
         send({ type: 'stepsChanged' });
       }
     },
-    moveStep(key: string, toIndex: number): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        const moved = moveStepDraft(steps, key, toIndex);
-        setSteps(moved);
-        send({ type: 'stepsChanged' });
-      }
-    },
     pasteSteps(afterKey: string, copiedSteps: StepDraft[]): void {
       const current = actor.getSnapshot();
 
@@ -183,7 +189,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
       }
     },
     saveTask(): void {
-      send({ type: 'submitted', title, status, priority, steps });
+      send({ type: 'submitted', title, status, priority, steps, groups });
     },
     requestLeave(hasCommentDraft: boolean): void {
       send({ type: 'leaveRequested', hasChanges: hasChanges || hasCommentDraft });

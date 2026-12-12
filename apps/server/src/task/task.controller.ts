@@ -2,7 +2,7 @@ import { ORPCError } from '@orpc/server';
 
 import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
-import { DoneByHandError, StepNotFoundError, TaskNotFoundError } from './task.error';
+import { DoneByHandError, GroupingError, StepNotFoundError, TaskNotFoundError } from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -44,7 +44,7 @@ function toApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DoneByHandError) {
+  if (error instanceof DoneByHandError || error instanceof GroupingError) {
     return new ORPCError('BAD_REQUEST', { message: error.message });
   }
 

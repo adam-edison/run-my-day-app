@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { checkGrouping } from './grouping.helpers';
+
 const canonicalTitleSchema = z
   .string()
   .min(1, 'Enter a title.')
@@ -46,21 +48,37 @@ export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema }
 
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 
+const groupKeySchema = z.string().min(1);
+
 export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
   estimateSeconds: estimateSecondsSchema,
   loopCount: loopCountSchema.optional(),
+  groupKey: groupKeySchema.optional(),
 });
 
-export const taskChangesSchema = z.strictObject({
+export const stepGroupRequestSchema = z.strictObject({
+  id: z.uuid().optional(),
+  key: groupKeySchema,
+  title: taskTitleSchema,
+  loopCount: loopCountSchema,
+  parentKey: groupKeySchema.nullable(),
+});
+
+const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
-});
+  groups: z.array(stepGroupRequestSchema).optional(),
+};
 
-export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSchema.shape);
+export const taskChangesSchema = z.strictObject(taskChangesShape).superRefine(checkGrouping);
+
+export const updateTaskRequestSchema = taskIdRequestSchema
+  .extend(taskChangesShape)
+  .superRefine(checkGrouping);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
@@ -74,6 +92,14 @@ export const stepSchema = z.strictObject({
   loopCount: loopCountSchema,
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  groupId: z.uuid().nullable(),
+});
+
+export const stepGroupSchema = z.strictObject({
+  id: z.uuid(),
+  title: storedTitleSchema,
+  loopCount: loopCountSchema,
+  parentGroupId: z.uuid().nullable(),
 });
 
 export const taskSchema = z.strictObject({
@@ -83,6 +109,7 @@ export const taskSchema = z.strictObject({
   status: taskStatusSchema,
   priority: taskPrioritySchema,
   steps: z.array(stepSchema).min(1),
+  groups: z.array(stepGroupSchema),
 });
 
 export const taskListSchema = z.array(taskSchema);
@@ -111,7 +138,61 @@ export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 
 export type Step = z.infer<typeof stepSchema>;
 
-export type StepUpdate = Omit<StepRequest, 'loopCount'> &
-  Pick<Step, 'loopCount' | 'status' | 'timeSpentSeconds'>;
+export type StepGroup = z.infer<typeof stepGroupSchema>;
+
+export type StepGroupRequest = z.infer<typeof stepGroupRequestSchema>;
+
+export type StepUpdate = Pick<StepRequest, 'id' | 'title' | 'estimateSeconds'> &
+  Pick<Step, 'loopCount' | 'status' | 'timeSpentSeconds' | 'groupId'>;
+
+export type GroupingIssue =
+  'duplicateGroup' | 'unknownGroup' | 'groupCycle' | 'emptyGroup' | 'splitGroup';
+
+export interface GroupMember {
+  groupKey: string | null;
+}
+
+export interface GroupLink {
+  key: string;
+  parentKey: string | null;
+}
+
+export interface GroupingRequest {
+  steps: { groupKey?: string | undefined }[];
+  groups?: GroupLink[] | undefined;
+}
+
+export interface GroupNode extends GroupLink {
+  loopCount: number;
+}
+
+export interface GroupedStep extends GroupMember {
+  estimateSeconds: number;
+  loopCount: number;
+}
+
+export type TaskItem<S extends GroupedStep, G extends GroupNode> =
+  { type: 'step'; step: S } | { type: 'group'; group: G; items: TaskItem<S, G>[] };
 
 export type Task = z.infer<typeof taskSchema>;
+
+export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount' | 'groupId'>;
+
+export type EstimatedGroup = Pick<StepGroup, 'id' | 'loopCount' | 'parentGroupId'>;
+
+export interface EstimatedTask<
+  S extends EstimatedStep = EstimatedStep,
+  G extends EstimatedGroup = EstimatedGroup,
+> {
+  steps: S[];
+  groups: G[];
+}
+
+export interface StepChanges {
+  steps: StepRequest[];
+  groups?: StepGroupRequest[] | undefined;
+}
+
+export type StepsUpdate =
+  | { type: 'resolved'; steps: StepUpdate[]; groups: StepGroup[] }
+  | { type: 'refused'; issue: GroupingIssue };

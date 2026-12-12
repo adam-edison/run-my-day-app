@@ -28,6 +28,7 @@ export interface MigratedStepInsert {
 export interface MigratedActivityEventInsert {
   userId: string;
   itemId: string;
+  eventType: 'edited' | 'deleted';
   changes: unknown;
 }
 
@@ -37,4 +38,8 @@ export interface MigratedLoopCount extends Record<string, unknown> {
 
 export interface MigratedActivityChanges extends Record<string, unknown> {
   changes: unknown;
+}
+
+export interface MigratedGroupId extends Record<string, unknown> {
+  groupId: string | null;
 }

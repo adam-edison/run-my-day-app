@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  keepStepProgress,
   markStepDone,
   toStatusAfterSteps,
+  toStepsUpdate,
   toTaskOutcome,
 } from '../../src/task/task-progress.helpers';
 
@@ -17,6 +17,7 @@ describe('how a task ends', () => {
         loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
 
@@ -30,6 +31,7 @@ describe('how a task ends', () => {
         loopCount: 1,
         status: 'done',
         timeSpentSeconds: 2100,
+        groupId: null,
       },
     ]);
     expect(toStatusAfterSteps(checkedOff, 'ready')).toBe('done');
@@ -44,6 +46,7 @@ describe('how a task ends', () => {
         loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
 
@@ -55,6 +58,7 @@ describe('how a task ends', () => {
         loopCount: 1,
         status: 'done',
         timeSpentSeconds: null,
+        groupId: null,
       },
     ]);
   });
@@ -99,6 +103,7 @@ describe('step progress on save', () => {
         loopCount: 1,
         status: 'done' as const,
         timeSpentSeconds: 2100,
+        groupId: null,
       },
     ];
     const stepRequests = [
@@ -106,23 +111,35 @@ describe('step progress on save', () => {
       { title: 'Post the letter', estimateSeconds: 300 },
     ];
 
-    expect(keepStepProgress(savedSteps, stepRequests)).toEqual([
-      {
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Buy 10 stamps',
-        estimateSeconds: 1200,
-        loopCount: 1,
-        status: 'done',
-        timeSpentSeconds: 2100,
-      },
-      {
-        title: 'Post the letter',
-        estimateSeconds: 300,
-        loopCount: 1,
-        status: 'ready',
-        timeSpentSeconds: null,
-      },
-    ]);
+    const update = toStepsUpdate(
+      { steps: savedSteps, groups: [] },
+      { steps: stepRequests },
+      () => ''
+    );
+
+    expect(update).toEqual({
+      type: 'resolved',
+      groups: [],
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Buy 10 stamps',
+          estimateSeconds: 1200,
+          loopCount: 1,
+          status: 'done',
+          timeSpentSeconds: 2100,
+          groupId: null,
+        },
+        {
+          title: 'Post the letter',
+          estimateSeconds: 300,
+          loopCount: 1,
+          status: 'ready',
+          timeSpentSeconds: null,
+          groupId: null,
+        },
+      ],
+    });
   });
 
   it('saves a requested loop count and keeps the saved loop count when a request has none', () => {
@@ -134,6 +151,7 @@ describe('step progress on save', () => {
         loopCount: 3,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
       {
         id: '0b9e8d7c-6a5b-4c3d-9e2f-1a0b9c8d7e6f',
@@ -142,6 +160,7 @@ describe('step progress on save', () => {
         loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        groupId: null,
       },
     ];
     const stepRequests = [
@@ -154,6 +173,12 @@ describe('step progress on save', () => {
       },
     ];
 
-    expect(keepStepProgress(savedSteps, stepRequests).map(step => step.loopCount)).toEqual([3, 3]);
+    const update = toStepsUpdate(
+      { steps: savedSteps, groups: [] },
+      { steps: stepRequests },
+      () => ''
+    );
+
+    expect(update.type === 'resolved' && update.steps.map(step => step.loopCount)).toEqual([3, 3]);
   });
 });

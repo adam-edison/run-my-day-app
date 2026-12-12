@@ -1,11 +1,15 @@
 export type {
   DeleteTaskResult,
   DurationParts,
+  GroupDraft,
+  MoveDirection,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
   StepDeletion,
   StepDraft,
+  StepListDraft,
+  StepListRow,
   TaskEditorApiInterface,
   TaskEditorRefusal,
   TaskEditorRejection,
@@ -29,9 +33,18 @@ export {
   changeStepLoopCountDraft,
   toSelectedStepDrafts,
   deleteStepDraft,
-  moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
+export {
+  changeGroupLoopCountDraft,
+  groupStepDrafts,
+  renameGroupDraft,
+  toStepListDraft,
+  toStepListEstimateSeconds,
+  toStepListRows,
+  ungroupDraft,
+} from './group-draft.helpers';
+export { dropStepDraft, nudgeGroupDraft, nudgeStepDraft } from './step-move.helpers';
 export { hasTaskChanges } from './task-changes.helpers';
