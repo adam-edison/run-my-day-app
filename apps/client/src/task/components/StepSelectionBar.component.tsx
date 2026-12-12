@@ -1,17 +1,17 @@
-import BetweenHorizontalEnd from 'lucide-react-native/icons/between-horizontal-end';
-import BetweenHorizontalStart from 'lucide-react-native/icons/between-horizontal-start';
 import CheckCheck from 'lucide-react-native/icons/check-check';
 import CircleOff from 'lucide-react-native/icons/circle-off';
 import Copy from 'lucide-react-native/icons/copy';
 import ListEnd from 'lucide-react-native/icons/list-end';
+import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
 import { View } from 'react-native';
 
-import { IconButton } from '../../form/components/IconButton.component';
+import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
+import { PasteAfterIcon, PasteBeforeIcon } from './PasteRowsIcon.component';
 
 export function StepSelectionBar({
   selectedSteps,
@@ -20,6 +20,7 @@ export function StepSelectionBar({
   onSelectAll,
   onSelectNone,
   onCopy,
+  onDelete,
   onPaste,
   onDone,
 }: StepSelectionBarProps) {
@@ -35,43 +36,56 @@ export function StepSelectionBar({
         {`${selectedSteps.length} selected${copiedText}`}
       </ThemedText>
       <View style={styles.actions}>
-        <IconButton
+        <LabeledIconButton
           label="Select all"
+          shortLabel="All"
           icon={CheckCheck}
           disabled={!canEdit}
           onPress={onSelectAll}
         />
-        <IconButton
+        <LabeledIconButton
           label="Select none"
+          shortLabel="None"
           icon={CircleOff}
           disabled={selectedSteps.length === 0}
           onPress={onSelectNone}
         />
-        <IconButton
+        <LabeledIconButton
           label="Copy"
+          shortLabel="Copy"
           icon={Copy}
           disabled={!canEdit || selectedSteps.length === 0}
           onPress={onCopy}
         />
-        <IconButton
+        <LabeledIconButton
           label={first === undefined ? 'Paste before' : `Paste before ${toName(first.title)}`}
-          icon={BetweenHorizontalStart}
+          shortLabel="Before"
+          icon={PasteBeforeIcon}
           disabled={!canPaste || first === undefined}
           onPress={() => first !== undefined && onPaste({ type: 'before', key: first.key })}
         />
-        <IconButton
+        <LabeledIconButton
           label={last === undefined ? 'Paste after' : `Paste after ${toName(last.title)}`}
-          icon={BetweenHorizontalEnd}
+          shortLabel="After"
+          icon={PasteAfterIcon}
           disabled={!canPaste || last === undefined}
           onPress={() => last !== undefined && onPaste({ type: 'after', key: last.key })}
         />
-        <IconButton
+        <LabeledIconButton
           label="Paste at the end"
+          shortLabel="End"
           icon={ListEnd}
           disabled={!canPaste}
           onPress={() => onPaste({ type: 'end' })}
         />
-        <IconButton label="Done" icon={X} onPress={onDone} />
+        <LabeledIconButton
+          label="Delete selected steps"
+          shortLabel="Delete"
+          icon={Trash2}
+          disabled={!canEdit || selectedSteps.length === 0}
+          onPress={onDelete}
+        />
+        <LabeledIconButton label="Done" shortLabel="Done" icon={X} onPress={onDone} />
       </View>
     </View>
   );
@@ -94,5 +108,5 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
-  actions: { flexDirection: 'row', justifyContent: 'space-between' },
+  actions: { flexDirection: 'row', gap: spacing.xs },
 }));

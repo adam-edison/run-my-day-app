@@ -5,6 +5,7 @@ export type {
   SaveTaskResult,
   StepDeletion,
   StepDraft,
+  StepMode,
   StepPastePosition,
   TaskEditorApiInterface,
   TaskEditorRefusal,
@@ -13,6 +14,7 @@ export type {
   UnconfirmedTaskChange,
 } from './task-editor.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
+export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
   deleteDurationDigit,
@@ -23,7 +25,7 @@ export {
   addStepDraft,
   changeStepEstimateDraft,
   toSelectedStepDrafts,
-  deleteStepDraft,
+  deleteStepDrafts,
   moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,

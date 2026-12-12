@@ -45,6 +45,7 @@ export interface TaskEditorApiInterface {
 
 export interface TaskEditorEffects {
   fillTask(task: Task): void;
+  copySteps(steps: StepDraft[]): void;
 }
 
 type TaskEditorPhase =
@@ -57,6 +58,8 @@ type TaskEditorPhase =
   | 'deleting'
   | 'done';
 
+export type StepMode = 'editing' | 'dragging' | 'selecting' | 'confirmingStepDelete';
+
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
 interface TaskEditorContents {
@@ -68,12 +71,15 @@ interface TaskEditorContents {
 
 export interface TaskEditorState extends TaskEditorContents {
   phase: TaskEditorPhase;
+  stepMode: StepMode | null;
+  selectedKeys: string[];
   title: string;
   steps: StepDraft[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
   request: UpdateTaskRequest;
+  selectedKeys: string[];
 }
 
 export type TaskEditorEvent =
@@ -81,6 +87,18 @@ export type TaskEditorEvent =
   | { type: 'titleChanged' }
   | { type: 'stepsChanged' }
   | { type: 'stepDeleteRefused' }
+  | { type: 'dragStarted' }
+  | { type: 'dragEnded' }
+  | { type: 'selectStarted' }
+  | { type: 'selectEnded' }
+  | { type: 'stepToggled'; key: string }
+  | { type: 'allSelected'; keys: string[] }
+  | { type: 'noneSelected' }
+  | { type: 'copied'; steps: StepDraft[] }
+  | { type: 'pasted' }
+  | { type: 'stepsDeleteRequested' }
+  | { type: 'stepsDeleteCanceled' }
+  | { type: 'stepsDeleted' }
   | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested'; hasChanges: boolean }
@@ -120,4 +138,5 @@ export const initialTaskEditorContents: TaskEditorContext = {
   stepsError: null,
   rejection: null,
   unconfirmedChange: null,
+  selectedKeys: [],
 };

@@ -30,12 +30,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     hasChanges,
     retryLoad,
     changeTitle,
-    addStep,
-    renameStep,
-    changeStepEstimate,
-    moveStep,
-    deleteStep,
-    pasteSteps,
+    stepActions,
     saveTask,
     requestLeave,
     cancelLeave,
@@ -44,7 +39,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     cancelDelete,
     confirmDelete,
   } = useTaskEditor(id, onDone);
-  const { phase, title, steps, titleError, stepsError, rejection, unconfirmedChange } = state;
+  const { phase, stepMode, selectedKeys, title, steps, titleError, stepsError } = state;
+  const { rejection, unconfirmedChange } = state;
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
@@ -84,12 +80,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onSave={saveTask}
         steps={steps}
         stepsError={stepsError}
-        onAddStep={addStep}
-        onRenameStep={renameStep}
-        onChangeStepEstimate={changeStepEstimate}
-        onMoveStep={moveStep}
-        onDeleteStep={deleteStep}
-        onPasteSteps={pasteSteps}
+        stepMode={stepMode}
+        selectedKeys={selectedKeys}
+        stepActions={stepActions}
       />
       <Button
         title="Delete task"

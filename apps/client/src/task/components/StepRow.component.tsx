@@ -2,7 +2,6 @@ import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
-import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
@@ -34,7 +33,6 @@ export function StepRow({
   onSave,
   onOpenEstimate,
   onMoveStep,
-  onDeleteStep,
   isSelected,
   onToggleSelected,
 }: StepRowProps) {
@@ -64,7 +62,6 @@ export function StepRow({
             role="checkbox"
             aria-label={`Select ${name}`}
             aria-checked={isSelected}
-            disabled={!canEdit}
             style={styles.handle}
             onPress={() => onToggleSelected(step.key)}
           >
@@ -115,12 +112,6 @@ export function StepRow({
           icon={ChevronDown}
           disabled={!canEdit || position === stepCount}
           onPress={() => onMoveStep(step.key, index + 1)}
-        />
-        <IconButton
-          label={`Delete ${name}`}
-          icon={Trash2}
-          disabled={!canEdit}
-          onPress={() => onDeleteStep(step.key)}
         />
       </View>
     </View>

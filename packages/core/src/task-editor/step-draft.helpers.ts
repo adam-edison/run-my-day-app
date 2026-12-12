@@ -41,12 +41,13 @@ export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number):
   return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
 }
 
-export function deleteStepDraft(steps: StepDraft[], key: string): StepDeletion {
-  if (steps.length <= 1) {
+export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
+  const remaining = steps.filter(step => !keys.includes(step.key));
+
+  if (remaining.length === 0) {
     return { type: 'refused' };
   }
 
-  const remaining = steps.filter(step => step.key !== key);
   return { type: 'deleted', steps: remaining };
 }
 
