@@ -18,12 +18,14 @@ describe('day and time settings with PostgreSQL', () => {
     const later = {
       effectiveFrom: '2026-12-16T03:00:00.000Z',
       dayStartsAt: '04:00',
+      timeZoneMode: 'fixed' as const,
       timeZone: 'America/Los_Angeles',
       firstDayOfWeek: 'sunday' as const,
     };
     const earlier = {
       effectiveFrom: '2026-12-15T19:00:00.000Z',
       dayStartsAt: '06:30',
+      timeZoneMode: 'fixed' as const,
       timeZone: 'America/New_York',
       firstDayOfWeek: 'monday' as const,
     };
@@ -52,6 +54,7 @@ describe('day and time settings with PostgreSQL', () => {
         await repository.addVersion({
           effectiveFrom: '2026-12-15T19:00:00.000Z',
           dayStartsAt: '04:00',
+          timeZoneMode: 'fixed' as const,
           timeZone: 'Europe/Kiev',
           firstDayOfWeek: 'monday',
           userId,
@@ -64,6 +67,7 @@ describe('day and time settings with PostgreSQL', () => {
       {
         effectiveFrom: '2026-12-15T19:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'fixed' as const,
         timeZone: 'Europe/Kyiv',
         firstDayOfWeek: 'monday',
       },
@@ -80,9 +84,12 @@ describe('day and time settings with PostgreSQL', () => {
     const bob = request
       .agent(app)
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(secondUser) });
-    const save = await alice
-      .put('/api/settings/day-and-time')
-      .send({ dayStartsAt: '05:00', timeZone: 'Europe/Kiev', firstDayOfWeek: 'monday' });
+    const save = await alice.put('/api/settings/day-and-time').send({
+      dayStartsAt: '05:00',
+      timeZoneMode: 'fixed' as const,
+      timeZone: 'Europe/Kiev',
+      firstDayOfWeek: 'monday',
+    });
     const aliceHistory = await alice.get('/api/settings/day-and-time');
     const bobHistory = await bob.get('/api/settings/day-and-time');
 
@@ -91,6 +98,7 @@ describe('day and time settings with PostgreSQL', () => {
       {
         effectiveFrom: expect.any(String),
         dayStartsAt: '05:00',
+        timeZoneMode: 'fixed' as const,
         timeZone: 'Europe/Kyiv',
         firstDayOfWeek: 'monday',
       },
@@ -110,6 +118,7 @@ describe('day and time settings with PostgreSQL', () => {
           new DayAndTimeRepository({ databaseTransaction: transaction }).addVersion({
             effectiveFrom: '2026-12-15T19:00:00.000Z',
             dayStartsAt: '04:00',
+            timeZoneMode: 'fixed' as const,
             timeZone: 'America/New_York',
             firstDayOfWeek: 'monday',
             userId: otherUserId,

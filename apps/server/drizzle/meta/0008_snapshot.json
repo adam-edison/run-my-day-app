@@ -1,5 +1,5 @@
 {
-  "id": "4708c1de-edcf-425a-8af5-d4b5caa73a42",
+  "id": "1db5255e-546b-46b3-8645-6f1ee0c2cdbb",
   "prevId": "746f0ace-0095-472e-933e-15437dddd7d3",
   "version": "7",
   "dialect": "postgresql",
@@ -596,6 +596,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "time_zone_mode": {
+          "name": "time_zone_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "time_zone": {
           "name": "time_zone",
           "type": "text",
@@ -671,6 +677,10 @@
         "day_and_time_settings_time_zone_is_nonblank": {
           "name": "day_and_time_settings_time_zone_is_nonblank",
           "value": "\"day_and_time_settings\".\"time_zone\" <> ''"
+        },
+        "day_and_time_settings_time_zone_mode_is_known": {
+          "name": "day_and_time_settings_time_zone_mode_is_known",
+          "value": "\"day_and_time_settings\".\"time_zone_mode\" in ('automatic', 'fixed')"
         },
         "day_and_time_settings_first_day_of_week_is_a_day": {
           "name": "day_and_time_settings_first_day_of_week_is_a_day",

@@ -16,9 +16,15 @@ export const defaultDayStartsAt = '04:00';
 
 export const defaultFirstDayOfWeek = 'monday';
 
+export const timeZoneModes = ['automatic', 'fixed'] as const;
+
+export const defaultTimeZoneMode = 'automatic';
+
 const dayStartsAtSchema = z.iso.time({ precision: -1 });
 
 const firstDayOfWeekSchema = z.enum(daysOfTheWeek);
+
+const timeZoneModeSchema = z.enum(timeZoneModes);
 
 const timeZoneRequestSchema = z
   .string()
@@ -31,12 +37,14 @@ const primaryTimeZoneSchema = z
 
 export const saveDayAndTimeRequestSchema = z.strictObject({
   dayStartsAt: dayStartsAtSchema,
+  timeZoneMode: timeZoneModeSchema,
   timeZone: timeZoneRequestSchema,
   firstDayOfWeek: firstDayOfWeekSchema,
 });
 
 export const dayAndTimeSettingsSchema = z.strictObject({
   dayStartsAt: dayStartsAtSchema,
+  timeZoneMode: timeZoneModeSchema,
   timeZone: primaryTimeZoneSchema,
   firstDayOfWeek: firstDayOfWeekSchema,
 });
@@ -48,6 +56,8 @@ export const dayAndTimeVersionSchema = dayAndTimeSettingsSchema.extend({
 export const dayAndTimeHistorySchema = z.array(dayAndTimeVersionSchema);
 
 export type DayOfTheWeek = (typeof daysOfTheWeek)[number];
+
+export type TimeZoneMode = (typeof timeZoneModes)[number];
 
 export type SaveDayAndTimeRequest = z.input<typeof saveDayAndTimeRequestSchema>;
 

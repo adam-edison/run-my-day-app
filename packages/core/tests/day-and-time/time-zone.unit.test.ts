@@ -27,12 +27,14 @@ describe('primary time zone', () => {
   it('turns an alias in a save request into its primary identifier', () => {
     const request = {
       dayStartsAt: '04:00',
+      timeZoneMode: 'fixed',
       timeZone: 'Asia/Calcutta',
       firstDayOfWeek: 'monday',
     };
 
     expect(saveDayAndTimeRequestSchema.parse(request)).toEqual({
       dayStartsAt: '04:00',
+      timeZoneMode: 'fixed',
       timeZone: 'Asia/Kolkata',
       firstDayOfWeek: 'monday',
     });

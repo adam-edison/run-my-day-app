@@ -12,6 +12,7 @@ export function toUserDate(history: DayAndTimeHistory, moment: string): string {
   const instant = Temporal.Instant.from(moment);
   const defaults: DayAndTimeSettings = {
     dayStartsAt: defaultDayStartsAt,
+    timeZoneMode: history[0].timeZoneMode,
     timeZone: history[0].timeZone,
     firstDayOfWeek: defaultFirstDayOfWeek,
   };

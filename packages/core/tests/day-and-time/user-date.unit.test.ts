@@ -9,6 +9,7 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -22,6 +23,7 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -36,12 +38,14 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
       {
         effectiveFrom: '2026-12-15T19:00:00.000Z',
         dayStartsAt: '06:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -56,12 +60,14 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
       {
         effectiveFrom: '2026-12-15T19:00:00.000Z',
         dayStartsAt: '06:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -76,12 +82,14 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
       {
         effectiveFrom: '2026-12-16T03:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/Los_Angeles',
         firstDayOfWeek: 'monday',
       },
@@ -98,6 +106,7 @@ describe('user date', () => {
       {
         effectiveFrom: '2027-01-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -114,6 +123,7 @@ describe('user date', () => {
       {
         effectiveFrom: '2027-01-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -130,6 +140,7 @@ describe('user date', () => {
       {
         effectiveFrom: '2026-12-15T19:00:00.000Z',
         dayStartsAt: '06:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
