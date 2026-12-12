@@ -1,5 +1,9 @@
 import { assertEvent, assign, enqueueActions, fromCallback, setup } from 'xstate';
 
+import type {
+  DayAndTimeHistoryApiInterface,
+  DayAndTimeVersion,
+} from '../day-and-time/day-and-time.domain';
 import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task.domain';
 import {
   type CreateTaskResult,
@@ -11,11 +15,15 @@ import {
   type TaskScreenPieceInput,
 } from './task-screen.domain';
 
-export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: TaskScreenEffects) {
+export function createTaskScreenMachine(
+  taskApi: TaskApiInterface,
+  dayAndTimeApi: DayAndTimeHistoryApiInterface,
+  effects: TaskScreenEffects
+) {
   return setup({
     types: {} as TaskScreenMachineTypes,
     actors: {
-      loadTasks: createTaskLoadRequest(taskApi),
+      loadTasks: createTaskLoadRequest(taskApi, dayAndTimeApi),
       createTask: createTaskSaveRequest(taskApi),
     },
     guards: { titleInvalid: isSubmittedTitleInvalid },
@@ -77,7 +85,7 @@ export function createTaskScreenMachine(taskApi: TaskApiInterface, effects: Task
 
 function toLoadedContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'loaded');
-  return { tasks: event.tasks };
+  return { tasks: event.tasks, dayAndTimeHistory: event.dayAndTimeHistory };
 }
 
 function toClearedContents({ event }: TaskScreenPieceInput) {
@@ -120,10 +128,13 @@ function readRequest({ context }: TaskScreenPieceInput): CreateTaskRequest {
   return context.request;
 }
 
-function createTaskLoadRequest(taskApi: TaskApiInterface) {
+function createTaskLoadRequest(
+  taskApi: TaskApiInterface,
+  dayAndTimeApi: DayAndTimeHistoryApiInterface
+) {
   return fromCallback<TaskScreenEvent>(({ sendBack }) => {
     const controller = new AbortController();
-    const answer = attemptTaskLoad(taskApi, controller.signal);
+    const answer = attemptTaskLoad(taskApi, dayAndTimeApi, controller.signal);
     void answer.then(sendBack);
 
     return () => controller.abort();
@@ -132,18 +143,21 @@ function createTaskLoadRequest(taskApi: TaskApiInterface) {
 
 async function attemptTaskLoad(
   taskApi: TaskApiInterface,
+  dayAndTimeApi: DayAndTimeHistoryApiInterface,
   signal: AbortSignal
 ): Promise<TaskScreenEvent> {
   try {
-    const tasks = await taskApi.listTasks(signal);
-    return toLoadedEvent(tasks);
+    const taskList = taskApi.listTasks(signal);
+    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+    const [tasks, dayAndTimeHistory] = await Promise.all([taskList, history]);
+    return toLoadedEvent(tasks, dayAndTimeHistory);
   } catch {
     return { type: 'loadFailed' };
   }
 }
 
-function toLoadedEvent(tasks: Task[]): TaskScreenEvent {
-  return { type: 'loaded', tasks };
+function toLoadedEvent(tasks: Task[], dayAndTimeHistory: DayAndTimeVersion[]): TaskScreenEvent {
+  return { type: 'loaded', tasks, dayAndTimeHistory };
 }
 
 function createTaskSaveRequest(taskApi: TaskApiInterface) {

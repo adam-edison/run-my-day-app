@@ -34,6 +34,13 @@ export function toPrimaryTimeZone(timeZone: string): string {
   return primaryTimeZone;
 }
 
+export function toPrimaryTimeZoneOr<Fallback>(
+  timeZone: string,
+  fallback: Fallback
+): string | Fallback {
+  return primaryTimeZoneByName.get(timeZone) ?? fallback;
+}
+
 export function listTimeZoneChoices(): TimeZoneChoice[] {
   return rawTimeZones.map(zone => ({
     timeZone: zone.name,

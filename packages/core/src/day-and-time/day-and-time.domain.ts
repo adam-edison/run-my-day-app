@@ -69,6 +69,10 @@ export type DayAndTimeHistory = [DayAndTimeVersion, ...DayAndTimeVersion[]];
 
 export type DayAndTimeRejection = 'invalidSettings' | 'unauthorized' | 'forbidden';
 
+export interface DayAndTimeHistoryApiInterface {
+  listDayAndTimeHistory(signal: AbortSignal): Promise<DayAndTimeVersion[]>;
+}
+
 export interface TimeZoneChoice {
   timeZone: string;
   label: string;

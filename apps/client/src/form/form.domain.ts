@@ -12,6 +12,13 @@ export interface FormFieldProps extends TextInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
+  isRequired?: boolean;
+}
+
+export interface FieldDescriptionInput {
+  message: string | null;
+  id: string;
+  isRequired: boolean;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';

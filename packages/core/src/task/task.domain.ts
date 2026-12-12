@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+
 const canonicalTitleSchema = z
   .string()
   .min(1, 'Enter a title.')
@@ -12,9 +14,29 @@ const storedTitleSchema = canonicalTitleSchema.refine(
 
 const estimateSecondsSchema = z.int().positive();
 
+const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
+
+const dueTimeSchema = z.iso.time({
+  precision: -1,
+  error: 'Enter the time as hours:minutes, such as 17:00.',
+});
+
 export const defaultStepEstimateSeconds = 300;
 
 export const taskTitleSchema = z.string().trim().pipe(canonicalTitleSchema);
+
+export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
+
+const optionalDueSchema = dueSchema.nullable();
+
+export const dueDraftSchema = z
+  .strictObject({ date: z.string().trim(), time: z.string().trim() })
+  .refine(({ date, time }) => date !== '' || time === '', {
+    error: 'Enter a due date for this time.',
+    path: ['time'],
+  })
+  .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
+  .pipe(optionalDueSchema);
 
 export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });
 
@@ -29,7 +51,10 @@ export const stepRequestSchema = z.strictObject({
 export const taskChangesSchema = z.strictObject({
   title: taskTitleSchema,
   steps: z.array(stepRequestSchema).min(1),
+  due: optionalDueSchema,
 });
+
+export const taskDraftSchema = taskChangesSchema.extend({ due: dueDraftSchema });
 
 export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSchema.shape);
 
@@ -44,6 +69,7 @@ export const taskSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
   steps: z.array(stepSchema).min(1),
+  due: optionalDueSchema,
 });
 
 export const taskListSchema = z.array(taskSchema);
@@ -60,4 +86,21 @@ export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 
 export type Step = z.infer<typeof stepSchema>;
 
+export type Due = z.infer<typeof dueSchema>;
+
+export type DueDraft = z.input<typeof dueDraftSchema>;
+
 export type Task = z.infer<typeof taskSchema>;
+
+export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
+
+export interface DueTextInput {
+  due: Due;
+  calendarToday: string;
+}
+
+export interface DueStatusInput {
+  due: Due;
+  history: DayAndTimeHistory;
+  now: string;
+}

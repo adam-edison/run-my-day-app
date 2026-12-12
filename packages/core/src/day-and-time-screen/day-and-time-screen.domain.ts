@@ -1,4 +1,5 @@
 import type {
+  DayAndTimeHistoryApiInterface,
   DayAndTimeRejection,
   DayAndTimeVersion,
   DayOfTheWeek,
@@ -10,8 +11,7 @@ export type SaveDayAndTimeResult =
   | { type: 'saved'; version: DayAndTimeVersion }
   | { type: 'rejected'; rejection: DayAndTimeRejection };
 
-export interface DayAndTimeApiInterface {
-  listDayAndTimeHistory(signal: AbortSignal): Promise<DayAndTimeVersion[]>;
+export interface DayAndTimeApiInterface extends DayAndTimeHistoryApiInterface {
   saveDayAndTime(
     request: SaveDayAndTimeRequest,
     signal: AbortSignal

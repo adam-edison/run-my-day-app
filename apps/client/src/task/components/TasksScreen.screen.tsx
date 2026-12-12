@@ -15,7 +15,7 @@ const saveErrors: Record<TaskRejection, string> = {
 };
 
 export function TasksScreen() {
-  const { state, changeTitle, submitTask, refreshTasks } = useTaskScreen();
+  const { state, items, changeTitle, submitTask, refreshTasks } = useTaskScreen();
 
   const taskListView = toTaskListView(state);
 
@@ -35,7 +35,7 @@ export function TasksScreen() {
         onSubmitTask={submitTask}
         onRefreshTasks={refreshTasks}
       />
-      <TaskList view={taskListView} tasks={state.tasks} onRetry={refreshTasks} />
+      <TaskList view={taskListView} tasks={items} onRetry={refreshTasks} />
     </Card>
   );
 }

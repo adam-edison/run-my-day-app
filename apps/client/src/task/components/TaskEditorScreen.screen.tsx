@@ -31,6 +31,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     hasChanges,
     retryLoad,
     changeTitle,
+    changeDue,
     stepActions,
     saveTask,
     requestLeave,
@@ -40,8 +41,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     cancelDelete,
     confirmDelete,
   } = useTaskEditor(id, onDone);
-  const { phase, stepMode, selectedKeys, title, steps, titleError, stepsError } = state;
-  const { rejection, unconfirmedChange } = state;
+  const { phase, stepMode, selectedKeys, title, steps, due, titleError, stepsError } = state;
+  const { dueDateError, dueTimeError, rejection, unconfirmedChange } = state;
   const header = (
     <TaskEditorHeaderActions
       phase={phase}
@@ -93,6 +94,10 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         isSaving={isSaving}
         onChangeTitle={changeTitle}
         onSave={saveTask}
+        due={due}
+        dueDateError={dueDateError}
+        dueTimeError={dueTimeError}
+        onChangeDue={changeDue}
         steps={steps}
         stepsError={stepsError}
         stepMode={stepMode}

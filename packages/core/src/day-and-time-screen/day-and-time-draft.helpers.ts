@@ -5,7 +5,11 @@ import {
   defaultTimeZoneMode,
   type SaveDayAndTimeRequest,
 } from '../day-and-time/day-and-time.domain';
-import { isKnownTimeZone, toPrimaryTimeZone } from '../day-and-time/time-zone.helpers';
+import {
+  isKnownTimeZone,
+  toPrimaryTimeZone,
+  toPrimaryTimeZoneOr,
+} from '../day-and-time/time-zone.helpers';
 import type { DayAndTimeDraft } from './day-and-time-screen.domain';
 
 export function toDayAndTimeDraft(
@@ -19,7 +23,7 @@ export function toDayAndTimeDraft(
     return { dayStartsAt, timeZoneMode, timeZone, firstDayOfWeek };
   }
 
-  const timeZone = isKnownTimeZone(deviceTimeZone) ? toPrimaryTimeZone(deviceTimeZone) : null;
+  const timeZone = toPrimaryTimeZoneOr(deviceTimeZone, null);
   return {
     dayStartsAt: defaultDayStartsAt,
     timeZoneMode: defaultTimeZoneMode,

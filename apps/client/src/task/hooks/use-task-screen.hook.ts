@@ -1,4 +1,8 @@
-import { createTaskScreenMachine, type TaskScreenState } from '@run-my-day/core/task-screen';
+import {
+  createTaskScreenMachine,
+  type TaskScreenState,
+  toTaskListItems,
+} from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
@@ -8,9 +12,9 @@ import { useAppClients } from '../../app.context';
 export function useTaskScreen() {
   const [title, setTitle] = useState('');
 
-  const { taskApi } = useAppClients();
+  const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
   const [machine] = useState(() =>
-    createTaskScreenMachine(taskApi, { clearTitle: () => setTitle('') })
+    createTaskScreenMachine(taskApi, dayAndTimeApi, { clearTitle: () => setTitle('') })
   );
   const [snapshot, send, actor] = useMachine(machine);
   const hasFocused = useRef(false);
@@ -23,11 +27,25 @@ export function useTaskScreen() {
   }, [send]);
   useFocusEffect(refreshOnReturn);
 
-  const { tasks, titleError, saveRejection } = snapshot.context;
-  const state: TaskScreenState = { phase: snapshot.value, tasks, title, titleError, saveRejection };
+  const { tasks, dayAndTimeHistory, titleError, saveRejection } = snapshot.context;
+  const state: TaskScreenState = {
+    phase: snapshot.value,
+    tasks,
+    dayAndTimeHistory,
+    title,
+    titleError,
+    saveRejection,
+  };
+  const items = toTaskListItems({
+    tasks,
+    dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
 
   return {
     state,
+    items,
     changeTitle(value: string): void {
       const current = actor.getSnapshot();
 

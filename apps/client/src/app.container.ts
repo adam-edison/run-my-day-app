@@ -8,6 +8,7 @@ import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { ClockClient } from './clock/api/clock.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
@@ -37,6 +38,7 @@ export function createAppClients(): AppClients {
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     deviceTimeZone: new DeviceTimeZoneClient(),
+    clock: new ClockClient(),
     authentication,
     authenticationEffects,
     sessionState,
