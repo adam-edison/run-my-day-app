@@ -47,8 +47,7 @@
     "test:boundary": "vitest run --project boundary",
     "build:web": "npm run build:web --workspace @run-my-day/client",
     "test:component": "npm run test:component --workspace @run-my-day/client --",
-    "test:e2e": "npm run build:web && playwright test --project chromium",
-    "test:e2e:android": "npm run build:web && playwright test --project android",
+    "test:e2e": "npm run build:web && playwright test",
     "test:self-hosting": "vitest run --project self-hosting",
     "test:e2e:install": "playwright install chromium"
   },
