@@ -3,7 +3,7 @@ import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('app navigation', () => {
-  test('opens Settings with the server version, moves to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
+  test('closes the account menu by clicking outside it, opens Settings with the server version, moves to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
     page,
   }) => {
     const account = {
@@ -23,6 +23,14 @@ test.describe('app navigation', () => {
 
     const tasksTab = page.getByRole('tab', { name: 'Tasks 1' });
     await expect(tasksTab).toHaveAttribute('aria-selected', 'true');
+
+    await page.getByRole('button', { name: 'Account', exact: true }).click();
+    const accountMenu = page.getByRole('dialog', { name: 'Account' });
+    await expect(accountMenu).toBeVisible();
+
+    await page.mouse.click(5, 5);
+
+    await expect(accountMenu).toHaveCount(0);
 
     await chooseFromAccountMenu(page, 'Settings');
 

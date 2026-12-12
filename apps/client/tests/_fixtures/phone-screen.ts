@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
 export async function withPhoneScreen(check: () => Promise<void>): Promise<void> {
@@ -8,6 +9,6 @@ export async function withPhoneScreen(check: () => Promise<void>): Promise<void>
   try {
     await check();
   } finally {
-    Dimensions.set({ window, screen });
+    await act(() => Dimensions.set({ window, screen }));
   }
 }

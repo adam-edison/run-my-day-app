@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -10,3 +10,10 @@ export interface ScreenSlots {
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
 }
+
+export type DialogProps = PropsWithChildren<{
+  title: string;
+  isOpen: boolean;
+  isDismissible?: boolean;
+  onClose: () => void;
+}>;

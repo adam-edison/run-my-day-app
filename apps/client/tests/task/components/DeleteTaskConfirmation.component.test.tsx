@@ -29,6 +29,7 @@ describe('task deletion in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Delete task' }));
 
     expect(screen.getByText('Delete this task?')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     expect(taskApi.deletedTasks).toEqual([]);
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));

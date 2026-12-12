@@ -113,6 +113,18 @@ describe('app navigation', () => {
     expect(await screen.findByLabelText('Plan pages')).toBeOnTheScreen();
   });
 
+  it('closes the account menu with its X button', async () => {
+    await openTasks(createAppClientsFake());
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Account' }));
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+  });
+
   it("shows the first letter of the user's name on the account button", async () => {
     const session = new SessionFake('signed-in', 'ada');
     await openTasks(createAppClientsFake({ session }));

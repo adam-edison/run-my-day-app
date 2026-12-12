@@ -36,7 +36,7 @@ export function AccountMenu() {
           <Text style={styles.initial}>{initial}</Text>
         )}
       </Pressable>
-      <Dialog title="Account" isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <Dialog title="Account" isOpen={isOpen} isDismissible onClose={() => setIsOpen(false)}>
         <Button
           title="Settings"
           onPress={() => {
@@ -45,7 +45,6 @@ export function AccountMenu() {
           }}
         />
         <SignOutButton />
-        <Button title="Close" onPress={() => setIsOpen(false)} />
       </Dialog>
     </>
   );
