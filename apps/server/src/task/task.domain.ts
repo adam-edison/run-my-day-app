@@ -46,6 +46,7 @@ export interface TaskServiceInterface {
   updateTask(request: UpdateTaskRequest): Promise<Task>;
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   deleteTask(request: TaskIdRequest): Promise<void>;
+  moveOnMissedTasks(): Promise<void>;
 }
 
 export interface TaskRepositoryInput {

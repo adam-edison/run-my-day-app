@@ -4,6 +4,7 @@ export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './tas
 export {
   keepStepProgress,
   markStepDone,
+  moveOnMissedTask,
   restartRecurringTask,
   toStatusAfterSteps,
 } from './task-progress.helpers';

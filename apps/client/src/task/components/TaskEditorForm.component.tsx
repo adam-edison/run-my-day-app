@@ -27,6 +27,7 @@ export function TaskEditorForm({
   onChangeDue,
   repeat,
   repeatError,
+  repeatEndsError,
   onChangeRepeat,
   status,
   onChangeStatus,
@@ -64,6 +65,7 @@ export function TaskEditorForm({
       <RepeatFields
         repeat={repeat}
         repeatError={repeatError}
+        repeatEndsError={repeatEndsError}
         canEdit={canEdit}
         onChangeRepeat={onChangeRepeat}
         onSave={onSave}

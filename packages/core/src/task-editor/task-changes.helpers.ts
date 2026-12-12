@@ -60,14 +60,23 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const stepMessages = stepIssues.map(toStepMessage);
   const dueDateIssue = issues.find(issue => isDueIssue(issue, 'date'));
   const dueTimeIssue = issues.find(issue => isDueIssue(issue, 'time'));
-  const repeatIssue = issues.find(issue => issue.path[0] === 'repeat');
 
   return {
     titleError: titleIssue?.message ?? null,
     stepsError: stepMessages[0] ?? null,
     dueDateError: dueDateIssue?.message ?? null,
     dueTimeError: dueTimeIssue?.message ?? null,
+    ...toRepeatErrors(issues),
+  };
+}
+
+function toRepeatErrors(issues: z.core.$ZodIssue[]) {
+  const repeatIssues = issues.filter(issue => issue.path[0] === 'repeat');
+  const repeatEndsIssue = repeatIssues.find(issue => issue.path[1] === 'ends');
+  const repeatIssue = repeatIssues.find(issue => issue.path[1] !== 'ends');
+  return {
     repeatError: repeatIssue?.message ?? null,
+    repeatEndsError: repeatEndsIssue?.message ?? null,
   };
 }
 

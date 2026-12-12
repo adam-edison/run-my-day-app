@@ -75,6 +75,7 @@ describe('due date and time in the task editor', () => {
       dueDateError: null,
       dueTimeError: 'Enter a due date for this time.',
       repeatError: null,
+      repeatEndsError: null,
     });
   });
 
@@ -97,6 +98,7 @@ describe('due date and time in the task editor', () => {
       dueDateError: 'Enter the date as year-month-day, such as 2026-12-18.',
       dueTimeError: 'Enter the time as hours:minutes, such as 17:00.',
       repeatError: null,
+      repeatEndsError: null,
     });
   });
 });

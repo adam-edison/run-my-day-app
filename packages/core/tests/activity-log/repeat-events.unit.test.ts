@@ -25,8 +25,11 @@ describe('repeat events in the activity log', () => {
     const after = {
       ...before,
       repeat: {
+        type: 'rule' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: [] },
         basis: 'dueDate' as const,
+        ifMissed: 'stayOverdue' as const,
+        ends: { type: 'never' as const },
       },
     };
 
@@ -41,7 +44,13 @@ describe('repeat events in the activity log', () => {
         changes: {
           repeat: {
             old: null,
-            new: { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' },
+            new: {
+              type: 'rule' as const,
+              rule: { frequency: 'weekly', interval: 1, days: [] },
+              basis: 'dueDate',
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
           },
         },
       },

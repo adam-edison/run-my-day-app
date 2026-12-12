@@ -25,6 +25,7 @@ const noFieldErrors = {
   dueDateError: null,
   dueTimeError: null,
   repeatError: null,
+  repeatEndsError: null,
 };
 
 const unconfirmedChangeByEvent: Record<UnconfirmedEventType, UnconfirmedTaskChange> = {

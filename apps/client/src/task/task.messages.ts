@@ -20,6 +20,7 @@ export const REPEAT_PRESET_CHOICES: Choice[] = [
   { value: 'monthly', label: 'Monthly' },
   { value: 'yearly', label: 'Yearly' },
   { value: 'custom', label: 'Custom' },
+  { value: 'dates', label: 'On set dates' },
 ];
 
 export const REPEAT_FREQUENCY_CHOICES: Choice[] = [
@@ -60,3 +61,28 @@ export const WEEKDAY_HINT =
 export const REPEAT_BASIS_DESCRIPTION =
   'By due date keeps the rhythm: a late finish shortens the gap before the next one. ' +
   'By completion date keeps the gap: a late finish moves everything later.';
+
+export const REPEAT_DATES_DESCRIPTION =
+  'Enter each date as year-month-day, separated by commas. ' +
+  'After the last date, the task no longer repeats.';
+
+export const IF_MISSED_CHOICES: Choice[] = [
+  { value: 'stayOverdue', label: 'Stay overdue' },
+  { value: 'oweAll', label: 'Owe all' },
+  { value: 'moveOn', label: 'Move on' },
+];
+
+export const IF_MISSED_DESCRIPTION =
+  'Stay overdue moves the due date to the next date after today. ' +
+  'Owe all moves it to the next date after the old due date, so every missed date is owed. ' +
+  'Move on never makes the task overdue: when your day ends, the due date moves to the next date.';
+
+export const REPEAT_ENDS_CHOICES: Choice[] = [
+  { value: 'never', label: 'Never' },
+  { value: 'onDate', label: 'On a date' },
+  { value: 'afterRepeats', label: 'After a number of repeats' },
+];
+
+export const REPEAT_ENDS_DESCRIPTION =
+  'After the end, completing the task leaves it Done. ' +
+  'A number of repeats counts the current due date and each due date after it.';

@@ -36,7 +36,13 @@ describe('repeat settings in the task editor', () => {
 
     expect(await screen.findByLabelText('Repeats Weekly · by completion date')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
-      { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'completionDate' },
+      {
+        type: 'rule',
+        rule: { frequency: 'weekly', interval: 1, days: [] },
+        basis: 'completionDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      },
     ]);
   });
 
@@ -46,7 +52,13 @@ describe('repeat settings in the task editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
-      repeat: { rule: { frequency: 'daily' as const, interval: 1 }, basis: 'dueDate' as const },
+      repeat: {
+        type: 'rule' as const,
+        rule: { frequency: 'daily' as const, interval: 1 },
+        basis: 'dueDate' as const,
+        ifMissed: 'stayOverdue' as const,
+        ends: { type: 'never' as const },
+      },
       title: 'Water plants',
       steps: [
         {
@@ -112,8 +124,11 @@ describe('repeat settings in the task editor', () => {
     ).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
+        type: 'rule' as const,
         rule: { frequency: 'monthly', interval: 3, on: { position: -1, day: 'weekday' } },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       },
     ]);
   });
@@ -152,8 +167,8 @@ describe('repeat settings in the task editor', () => {
     expect(
       await screen.findByLabelText('Repeats Weekly on Mon, Wed, Fri · by due date')
     ).toBeOnTheScreen();
-    expect(taskApi.savedRequests.map(request => request.repeat?.rule)).toEqual([
-      { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+    expect(taskApi.savedRequests.map(request => request.repeat)).toMatchObject([
+      { rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] } },
     ]);
   });
 

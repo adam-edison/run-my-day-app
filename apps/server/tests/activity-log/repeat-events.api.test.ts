@@ -19,7 +19,13 @@ describe('recurring task events in the activity log API', () => {
         title: 'Water plants',
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({

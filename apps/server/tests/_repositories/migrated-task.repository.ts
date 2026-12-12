@@ -4,7 +4,14 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedStatus, MigratedStep, MigratedTask } from './migrated-task.domain';
+import type {
+  MigratedRepeatEvent,
+  MigratedRepeats,
+  MigratedRepeatTask,
+  MigratedStatus,
+  MigratedStep,
+  MigratedTask,
+} from './migrated-task.domain';
 
 export class MigratedTaskRepository {
   private readonly database: Database;
@@ -24,6 +31,39 @@ export class MigratedTaskRepository {
     }
 
     return row.id;
+  }
+
+  async insertRepeatTask({ userId, title, repeat }: MigratedRepeatTask): Promise<string> {
+    const result = await this.database.execute<{ id: string }>(
+      sql`insert into "task" ("user_id", "title", "status", "due_date", "repeat")
+        values (${userId}, ${title}, 'ready', '2026-06-01', ${JSON.stringify(repeat)}::jsonb)
+        returning "id"`
+    );
+    const [row] = result.rows;
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no task after inserting it');
+    }
+
+    return row.id;
+  }
+
+  async insertRepeatEvent({ userId, taskId, repeat }: MigratedRepeatEvent): Promise<void> {
+    const changes = { repeat: { old: null, new: repeat } };
+    await this.database.execute(
+      sql`insert into "activity_log"
+        ("user_id", "occurred_at", "item_type", "item_id", "event_type", "changes")
+        values (${userId}, now(), 'task', ${taskId}, 'edited', ${JSON.stringify(changes)}::jsonb)`
+    );
+  }
+
+  async findRepeats(taskId: string): Promise<MigratedRepeats[]> {
+    const result = await this.database.execute<MigratedRepeats>(
+      sql`select "task"."repeat" as "taskRepeat", "activity_log"."changes" -> 'repeat' as "eventRepeat"
+        from "task" join "activity_log" on "activity_log"."item_id" = "task"."id"
+        where "task"."id" = ${taskId}`
+    );
+    return result.rows;
   }
 
   async findSteps(taskId: string): Promise<MigratedStep[]> {

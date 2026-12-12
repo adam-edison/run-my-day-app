@@ -56,10 +56,15 @@ export interface DueFieldsProps {
 export interface RepeatFieldsProps {
   repeat: RepeatDraft;
   repeatError: string | null;
+  repeatEndsError: string | null;
   canEdit: boolean;
   onChangeRepeat: (repeat: RepeatDraft) => void;
   onSave: () => void;
 }
+
+export type RepeatEndsProps = Omit<RepeatFieldsProps, 'repeatError'>;
+
+export type RepeatPartProps = Omit<RepeatFieldsProps, 'repeatEndsError'>;
 
 export interface RepeatDaysProps {
   days: DayOfTheWeek[];

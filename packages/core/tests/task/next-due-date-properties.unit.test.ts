@@ -7,6 +7,7 @@ import {
   dates,
   daySets,
   intervals,
+  requireDate,
   rules,
   toDayOfTheWeek,
   toDaysBetween,
@@ -20,12 +21,14 @@ describe('next due date properties', () => {
 
     fc.assert(
       fc.property(inputs, ({ rule, basis, dueDate, today }) => {
-        const next = toNextDueDate({
-          repeat: { rule, basis },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: { type: 'rule', rule, basis, ifMissed: 'stayOverdue', ends: { type: 'never' } },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
         const earliest = basis === 'dueDate' ? toLaterDate(dueDate, today) : today;
 
         expect(Temporal.PlainDate.compare(next, earliest)).toBe(1);
@@ -36,12 +39,20 @@ describe('next due date properties', () => {
   it('keeps the gap: every N days by completion date lands N days after today', () => {
     fc.assert(
       fc.property(intervals, dates, dates, (interval, dueDate, today) => {
-        const next = toNextDueDate({
-          repeat: { rule: { frequency: 'daily', interval }, basis: 'completionDate' },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: {
+              type: 'rule',
+              rule: { frequency: 'daily', interval },
+              basis: 'completionDate',
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
 
         expect(toDaysBetween(today, next)).toBe(interval);
       })
@@ -51,12 +62,20 @@ describe('next due date properties', () => {
   it('keeps the rhythm: every N days by due date lands on the first whole gap after the later date', () => {
     fc.assert(
       fc.property(intervals, dates, dates, (interval, dueDate, today) => {
-        const next = toNextDueDate({
-          repeat: { rule: { frequency: 'daily', interval }, basis: 'dueDate' },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: {
+              type: 'rule',
+              rule: { frequency: 'daily', interval },
+              basis: 'dueDate',
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
         const gaps = toDaysBetween(dueDate, next) / interval;
         const daysAfterLaterDate = toDaysBetween(toLaterDate(dueDate, today), next);
 
@@ -72,12 +91,20 @@ describe('next due date properties', () => {
 
     fc.assert(
       fc.property(inputs, ({ chosenDays, basis, dueDate, today }) => {
-        const next = toNextDueDate({
-          repeat: { rule: { frequency: 'weekly', interval: 1, days: chosenDays }, basis },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: {
+              type: 'rule',
+              rule: { frequency: 'weekly', interval: 1, days: chosenDays },
+              basis,
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
         const startText = basis === 'dueDate' ? toLaterDate(dueDate, today) : today;
         const start = Temporal.PlainDate.from(startText);
         const daysAfterStart = toDaysBetween(startText, next);
@@ -98,15 +125,20 @@ describe('next due date properties', () => {
   it('lands the 2nd Tuesday of each month on a Tuesday from the 8th to the 14th', () => {
     fc.assert(
       fc.property(bases, dates, dates, (basis, dueDate, today) => {
-        const next = toNextDueDate({
-          repeat: {
-            rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
-            basis,
-          },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: {
+              type: 'rule',
+              rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
+              basis,
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
         const nextDate = Temporal.PlainDate.from(next);
 
         expect(toDayOfTheWeek(next)).toBe('tuesday');
@@ -119,15 +151,20 @@ describe('next due date properties', () => {
   it('lands the last business day of each month on a weekday with no weekday after it in its month', () => {
     fc.assert(
       fc.property(bases, dates, dates, (basis, dueDate, today) => {
-        const next = toNextDueDate({
-          repeat: {
-            rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
-            basis,
-          },
-          dueDate,
-          today,
-          firstDayOfWeek: 'monday',
-        });
+        const next = requireDate(
+          toNextDueDate({
+            repeat: {
+              type: 'rule',
+              rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
+              basis,
+              ifMissed: 'stayOverdue',
+              ends: { type: 'never' },
+            },
+            dueDate,
+            today,
+            firstDayOfWeek: 'monday',
+          })
+        );
         const nextDate = Temporal.PlainDate.from(next);
         const laterDays = Array.from(
           { length: nextDate.daysInMonth - nextDate.day },

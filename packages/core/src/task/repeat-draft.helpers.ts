@@ -6,6 +6,7 @@ import type {
   RepeatPreset,
   RepeatRule,
   RulePreset,
+  RuleRepeat,
 } from './repeat.domain';
 
 const weekdays = daysOfTheWeek.slice(0, 5);
@@ -29,12 +30,23 @@ export const emptyRepeatDraft: RepeatDraft = {
   position: 1,
   positionDay: 'monday',
   basis: 'dueDate',
+  dates: '',
+  ifMissed: 'stayOverdue',
+  ends: 'never',
+  endDate: '',
+  endRepeats: '',
 };
 
 export function toDraftRepeat(draft: ChosenRepeatDraft) {
-  const { preset, basis } = draft;
+  const { preset, basis, ifMissed } = draft;
+
+  if (preset === 'dates') {
+    return { type: 'dates', dates: toDraftDates(draft.dates), ifMissed };
+  }
+
   const rule = preset === 'custom' ? toCustomRule(draft) : presetRules[preset];
-  return { rule, basis };
+  const ends = toDraftEnds(draft);
+  return { type: 'rule', rule, basis, ifMissed, ends };
 }
 
 export function toRepeatDraft(repeat: Repeat | null): RepeatDraft {
@@ -42,7 +54,15 @@ export function toRepeatDraft(repeat: Repeat | null): RepeatDraft {
     return emptyRepeatDraft;
   }
 
-  const { rule, basis } = repeat;
+  if (repeat.type === 'dates') {
+    const dates = repeat.dates.join(', ');
+    return { ...emptyRepeatDraft, preset: 'dates', dates, ifMissed: repeat.ifMissed };
+  }
+
+  return toRuleDraft(repeat);
+}
+
+function toRuleDraft({ rule, basis, ifMissed, ends }: RuleRepeat): RepeatDraft {
   const preset = toPreset(rule);
   const interval = String(rule.interval);
   const days = rule.frequency === 'weekly' ? rule.days : [];
@@ -51,7 +71,44 @@ export function toRepeatDraft(repeat: Repeat | null): RepeatDraft {
   const position = on?.position ?? emptyRepeatDraft.position;
   const positionDay = on?.day ?? emptyRepeatDraft.positionDay;
   const { frequency } = rule;
-  return { preset, interval, frequency, days, monthlyOn, position, positionDay, basis };
+  const endDate = ends.type === 'onDate' ? ends.date : '';
+  const endRepeats = ends.type === 'afterRepeats' ? String(ends.repeats) : '';
+  return {
+    ...emptyRepeatDraft,
+    preset,
+    interval,
+    frequency,
+    days,
+    monthlyOn,
+    position,
+    positionDay,
+    basis,
+    ifMissed,
+    ends: ends.type,
+    endDate,
+    endRepeats,
+  };
+}
+
+function toDraftDates(datesText: string): string[] {
+  const dates = datesText
+    .split(',')
+    .map(date => date.trim())
+    .filter(date => date !== '');
+  return [...new Set(dates)].sort((first, second) => first.localeCompare(second));
+}
+
+function toDraftEnds({ ends, endDate, endRepeats }: RepeatDraft) {
+  if (ends === 'onDate') {
+    return { type: ends, date: endDate };
+  }
+
+  if (ends === 'afterRepeats') {
+    const repeats = endRepeats === '' ? Number.NaN : Number(endRepeats);
+    return { type: ends, repeats };
+  }
+
+  return { type: ends };
 }
 
 function toPreset(rule: RepeatRule): RepeatPreset {

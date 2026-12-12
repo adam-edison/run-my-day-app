@@ -88,6 +88,7 @@ interface TaskEditorContents {
   dueDateError: string | null;
   dueTimeError: string | null;
   repeatError: string | null;
+  repeatEndsError: string | null;
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
 }
@@ -152,6 +153,7 @@ export const initialTaskEditorContents: TaskEditorContext = {
   dueDateError: null,
   dueTimeError: null,
   repeatError: null,
+  repeatEndsError: null,
   rejection: null,
   unconfirmedChange: null,
 };

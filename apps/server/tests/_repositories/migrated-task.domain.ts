@@ -14,3 +14,18 @@ export interface MigratedStatus extends Record<string, unknown> {
   item: 'task' | 'step';
   status: string;
 }
+
+export interface MigratedRepeatTask extends MigratedTask {
+  repeat: Record<string, unknown>;
+}
+
+export interface MigratedRepeatEvent {
+  userId: string;
+  taskId: string;
+  repeat: Record<string, unknown>;
+}
+
+export interface MigratedRepeats extends Record<string, unknown> {
+  taskRepeat: unknown;
+  eventRepeat: unknown;
+}

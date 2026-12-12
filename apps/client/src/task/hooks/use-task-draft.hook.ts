@@ -49,6 +49,9 @@ export function useTaskDraft() {
       const savedDue = toDueDraft(before.due);
       const movedDue = toDueDraft(task.due);
       setDue(current => keepUnsavedChange(current, savedDue, movedDue));
+      const savedRepeat = toRepeatDraft(before.repeat);
+      const movedRepeat = toRepeatDraft(task.repeat);
+      setRepeat(current => keepUnsavedChange(current, savedRepeat, movedRepeat));
     },
   };
 

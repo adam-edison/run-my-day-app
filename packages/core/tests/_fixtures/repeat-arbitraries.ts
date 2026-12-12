@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { Temporal } from 'temporal-polyfill';
 
 import { type DayOfTheWeek, daysOfTheWeek } from '../../src/day-and-time/day-and-time.domain';
+import type { NextDueDate } from '../../src/task/repeat.domain';
 
 const firstDate = Temporal.PlainDate.from('2000-01-01');
 
@@ -56,4 +57,12 @@ export function toDaysBetween(earlier: string, later: string): number {
 
 export function toLaterDate(first: string, second: string): string {
   return Temporal.PlainDate.compare(first, second) > 0 ? first : second;
+}
+
+export function requireDate(next: NextDueDate): string {
+  if (next.type === 'ended') {
+    throw new Error('The repeat has no next due date');
+  }
+
+  return next.date;
 }

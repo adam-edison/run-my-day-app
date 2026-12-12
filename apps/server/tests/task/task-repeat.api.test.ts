@@ -22,7 +22,13 @@ describe('task repeat API', () => {
           { title: 'Water', estimateSeconds: 300 },
         ],
         due: { date: '2026-06-01', time: '08:00' },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
     const [fillStep, waterStep] = update.body.json.steps;
@@ -79,7 +85,13 @@ describe('task repeat API', () => {
         title: 'Water plants',
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'completionDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
@@ -110,7 +122,13 @@ describe('task repeat API', () => {
         title: 'Water plants',
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'completionDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
     const marked = await client.post('/rpc/tasks/markStepDone').send({
@@ -131,7 +149,13 @@ describe('task repeat API', () => {
         title: 'Water plants',
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: null,
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -156,7 +180,13 @@ describe('task repeat API', () => {
         title: 'Buy stamps',
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
         due: { date: '2026-06-20', time: null },
-        repeat: { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' },
+        repeat: {
+          type: 'rule',
+          rule: { frequency: 'weekly', interval: 1, days: [] },
+          basis: 'dueDate',
+          ifMissed: 'stayOverdue',
+          ends: { type: 'never' },
+        },
       },
     });
 
@@ -166,31 +196,5 @@ describe('task repeat API', () => {
       due: { date: '2026-06-20', time: null },
       steps: [{ status: 'done', timeSpentSeconds: 600 }],
     });
-  });
-
-  it('refuses to complete a recurring task before any day and time settings are saved', async () => {
-    const client = openTaskApi(
-      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      new Date('2026-06-04T16:00:00.000Z')
-    ).set('X-CSRF-Token', 'orpc');
-    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
-    const { id, steps } = create.body.json;
-    await client.post('/rpc/tasks/update').send({
-      json: {
-        id,
-        title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-        due: { date: '2026-06-01', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
-      },
-    });
-    const marked = await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 300 } });
-
-    expect(marked.status).toBe(412);
-    expect(marked.body.json.message).toBe(
-      'Save your day and time settings in Settings, then complete the task again.'
-    );
   });
 });

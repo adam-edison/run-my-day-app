@@ -1,6 +1,13 @@
 import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { presetRules } from './repeat-draft.helpers';
-import type { MonthlyDay, MonthlyOn, MonthlyPosition, Repeat, RepeatRule } from './repeat.domain';
+import type {
+  MonthlyDay,
+  MonthlyOn,
+  MonthlyPosition,
+  Repeat,
+  RepeatRule,
+  RuleRepeat,
+} from './repeat.domain';
 
 export const shortDayNames: Record<DayOfTheWeek, string> = {
   monday: 'Mon',
@@ -26,7 +33,7 @@ const positionNames: Record<MonthlyPosition, string> = {
   [-1]: 'last',
 };
 
-const basisNames: Record<Repeat['basis'], string> = {
+const basisNames: Record<RuleRepeat['basis'], string> = {
   dueDate: 'by due date',
   completionDate: 'by completion date',
 };
@@ -38,8 +45,12 @@ const everyNames: Record<RepeatRule['frequency'], { one: string; many: string }>
   yearly: { one: 'Yearly', many: 'years' },
 };
 
-export function toRepeatText({ rule, basis }: Repeat): string {
-  return `${toRuleText(rule)} · ${basisNames[basis]}`;
+export function toRepeatText(repeat: Repeat): string {
+  if (repeat.type === 'dates') {
+    return 'On set dates';
+  }
+
+  return `${toRuleText(repeat.rule)} · ${basisNames[repeat.basis]}`;
 }
 
 function toRuleText(rule: RepeatRule): string {

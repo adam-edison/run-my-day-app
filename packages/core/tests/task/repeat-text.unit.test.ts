@@ -5,18 +5,45 @@ import { toRepeatText } from '../../src/task/repeat-text.helpers';
 describe('repeat text', () => {
   it('names the presets', () => {
     const texts = [
-      toRepeatText({ rule: { frequency: 'daily', interval: 1 }, basis: 'dueDate' }),
       toRepeatText({
+        type: 'rule',
+        rule: { frequency: 'daily', interval: 1 },
+        basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'rule',
         rule: {
           frequency: 'weekly',
           interval: 1,
           days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
         },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
-      toRepeatText({ rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' }),
-      toRepeatText({ rule: { frequency: 'monthly', interval: 1, on: null }, basis: 'dueDate' }),
-      toRepeatText({ rule: { frequency: 'yearly', interval: 1 }, basis: 'dueDate' }),
+      toRepeatText({
+        type: 'rule',
+        rule: { frequency: 'weekly', interval: 1, days: [] },
+        basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'rule',
+        rule: { frequency: 'monthly', interval: 1, on: null },
+        basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'rule',
+        rule: { frequency: 'yearly', interval: 1 },
+        basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      }),
     ];
 
     expect(texts).toEqual([
@@ -30,14 +57,26 @@ describe('repeat text', () => {
 
   it('names an interval, chosen days, and the completion date', () => {
     const texts = [
-      toRepeatText({ rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' }),
       toRepeatText({
-        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
-        basis: 'dueDate',
+        type: 'rule',
+        rule: { frequency: 'daily', interval: 7 },
+        basis: 'completionDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
       toRepeatText({
+        type: 'rule',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+        basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'rule',
         rule: { frequency: 'weekly', interval: 2, days: ['tuesday'] },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
     ];
 
@@ -51,16 +90,25 @@ describe('repeat text', () => {
   it('names calendar-style monthly patterns', () => {
     const texts = [
       toRepeatText({
+        type: 'rule',
         rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
       toRepeatText({
+        type: 'rule',
         rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
       toRepeatText({
+        type: 'rule',
         rule: { frequency: 'monthly', interval: 3, on: { position: 1, day: 'day' } },
         basis: 'dueDate',
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
       }),
     ];
 

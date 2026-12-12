@@ -1,5 +1,5 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
-import { toNextDueDate } from './next-due-date.helpers';
+import { toNextDueDate, toRepeatAfterMove } from './next-due-date.helpers';
 import type {
   CompletionMoment,
   Step,
@@ -44,13 +44,42 @@ export function restartRecurringTask(task: Task, { history, now }: CompletionMom
 
   const today = toUserDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
-  const date = toNextDueDate({ repeat, dueDate: due.date, today, firstDayOfWeek });
+  const next = toNextDueDate({ repeat, dueDate: due.date, today, firstDayOfWeek });
+
+  if (next.type === 'ended') {
+    return task;
+  }
+
   const steps = task.steps.map(step => ({
     ...step,
     status: 'ready' as const,
     timeSpentSeconds: null,
   }));
-  return { ...task, status: 'ready', steps, due: { ...due, date } };
+  const nextRepeat = toRepeatAfterMove(repeat);
+  return { ...task, status: 'ready', steps, due: { ...due, date: next.date }, repeat: nextRepeat };
+}
+
+export function moveOnMissedTask(task: Task, { history, now }: CompletionMoment): Task {
+  if (!isMovedOnAtDayEnd(task)) {
+    return task;
+  }
+
+  const today = toUserDate(history, now);
+  const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
+  let moved = task;
+
+  while (moved.due !== null && moved.repeat !== null && moved.due.date < today) {
+    const { due, repeat } = moved;
+    const next = toNextDueDate({ repeat, dueDate: due.date, today: due.date, firstDayOfWeek });
+
+    if (next.type === 'ended') {
+      return moved;
+    }
+
+    moved = { ...moved, due: { ...due, date: next.date }, repeat: toRepeatAfterMove(repeat) };
+  }
+
+  return moved;
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
@@ -64,4 +93,13 @@ export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]
 
 function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
   return status === 'done' || status === 'skipped';
+}
+
+function isMovedOnAtDayEnd({ status, repeat }: Task): boolean {
+  if (status === 'done' || status === 'canceled' || repeat === null) {
+    return false;
+  }
+
+  const isByDueDate = repeat.type === 'dates' || repeat.basis === 'dueDate';
+  return isByDueDate && repeat.ifMissed === 'moveOn';
 }

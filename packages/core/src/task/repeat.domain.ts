@@ -47,7 +47,44 @@ export const repeatRuleSchema = z.discriminatedUnion('frequency', [
 
 export const repeatBasisSchema = z.enum(['dueDate', 'completionDate']);
 
-export const repeatSchema = z.strictObject({ rule: repeatRuleSchema, basis: repeatBasisSchema });
+export const ifMissedSchema = z.enum(['stayOverdue', 'oweAll', 'moveOn']);
+
+const repeatDateSchema = z.iso.date('Enter each date as year-month-day, such as 2026-03-03.');
+
+const repeatDatesSchema = z
+  .array(repeatDateSchema)
+  .min(1, 'Enter at least one date.')
+  .refine(
+    dates => dates.every((date, index) => index === 0 || (dates[index - 1] ?? '') < date),
+    'Enter each date once, from earliest to latest.'
+  );
+
+const repeatCountSchema = z
+  .int('Enter a whole number, such as 10.')
+  .min(1, 'Enter a number from 1 to 999.')
+  .max(999, 'Enter a number from 1 to 999.');
+
+export const repeatEndsSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('never') }),
+  z.strictObject({
+    type: z.literal('onDate'),
+    date: z.iso.date('Enter the end date as year-month-day, such as 2026-12-31.'),
+  }),
+  z.strictObject({ type: z.literal('afterRepeats'), repeats: repeatCountSchema }),
+]);
+
+export const repeatEndsTypeSchema = z.enum(['never', 'onDate', 'afterRepeats']);
+
+export const repeatSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('rule'),
+    rule: repeatRuleSchema,
+    basis: repeatBasisSchema,
+    ifMissed: ifMissedSchema,
+    ends: repeatEndsSchema,
+  }),
+  z.strictObject({ type: z.literal('dates'), dates: repeatDatesSchema, ifMissed: ifMissedSchema }),
+]);
 
 export const optionalRepeatSchema = repeatSchema.nullable();
 
@@ -59,6 +96,7 @@ export const repeatPresetSchema = z.enum([
   'monthly',
   'yearly',
   'custom',
+  'dates',
 ]);
 
 export const repeatFrequencySchema = z.enum(['daily', 'weekly', 'monthly', 'yearly']);
@@ -72,6 +110,11 @@ export const repeatDraftFieldsSchema = z.strictObject({
   position: monthlyPositionSchema,
   positionDay: monthlyDaySchema,
   basis: repeatBasisSchema,
+  dates: z.string(),
+  ifMissed: ifMissedSchema,
+  ends: repeatEndsTypeSchema,
+  endDate: z.string().trim(),
+  endRepeats: z.string().trim(),
 });
 
 export const repeatDraftSchema = repeatDraftFieldsSchema
@@ -83,6 +126,12 @@ export const repeatDraftSchema = repeatDraftFieldsSchema
 export type Repeat = z.infer<typeof repeatSchema>;
 
 export type RepeatRule = z.infer<typeof repeatRuleSchema>;
+
+export type RuleRepeat = Extract<Repeat, { type: 'rule' }>;
+
+export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
+
+export type IfMissed = z.infer<typeof ifMissedSchema>;
 
 export type RepeatDraft = z.infer<typeof repeatDraftFieldsSchema>;
 
@@ -96,7 +145,7 @@ export type MonthlyDay = z.infer<typeof monthlyDaySchema>;
 
 export type MonthlyOn = z.infer<typeof monthlyOnSchema>;
 
-export type RulePreset = Exclude<RepeatPreset, 'none' | 'custom'>;
+export type RulePreset = Exclude<RepeatPreset, 'none' | 'custom' | 'dates'>;
 
 export type ChosenRepeatDraft = RepeatDraft & { preset: Exclude<RepeatPreset, 'none'> };
 
@@ -104,6 +153,14 @@ export interface NextDueDateInput {
   repeat: Repeat;
   dueDate: string;
   today: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
+
+export type NextDueDate = { type: 'next'; date: string } | { type: 'ended' };
+
+export interface RuleSearch {
+  start: string;
+  after: string;
   firstDayOfWeek: DayOfTheWeek;
 }
 

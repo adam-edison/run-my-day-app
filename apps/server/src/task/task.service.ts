@@ -11,6 +11,7 @@ import {
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
+  moveOnMissedTask,
   restartRecurringTask,
   type Task,
   type TaskIdRequest,
@@ -138,20 +139,38 @@ export class TaskService implements TaskServiceInterface {
     await this.activityLogRepository.addEvents([event], this.userId);
   }
 
+  async moveOnMissedTasks(): Promise<void> {
+    const [history] = await this.findHistories();
+
+    if (history === undefined) {
+      return;
+    }
+
+    const tasks = await this.taskRepository.findTasks(this.userId);
+    const occurredAt = this.readTime();
+
+    for (const task of tasks) {
+      const moved = moveOnMissedTask(task, { history, now: occurredAt });
+
+      if (moved !== task) {
+        const saved = await this.taskRepository.updateTask(moved, this.userId);
+        const events = toTaskEditedEvents(task, saved, occurredAt);
+        await this.activityLogRepository.addEvents(events, this.userId);
+      }
+    }
+  }
+
   private async restartIfRecurring(completed: Task, occurredAt: string): Promise<Task> {
     if (completed.status !== 'done' || completed.repeat === null) {
       return completed;
     }
 
-    const [firstVersion, ...laterVersions] = await this.dayAndTimeRepository.findHistory(
-      this.userId
-    );
+    const [history] = await this.findHistories();
 
-    if (firstVersion === undefined) {
+    if (history === undefined) {
       throw new DayAndTimeSettingsMissingError();
     }
 
-    const history: DayAndTimeHistory = [firstVersion, ...laterVersions];
     const restarted = restartRecurringTask(completed, { history, now: occurredAt });
     const after = await this.taskRepository.updateTask(restarted, this.userId);
     const events = [
@@ -160,6 +179,13 @@ export class TaskService implements TaskServiceInterface {
     ];
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
+  }
+
+  private async findHistories(): Promise<DayAndTimeHistory[]> {
+    const [firstVersion, ...laterVersions] = await this.dayAndTimeRepository.findHistory(
+      this.userId
+    );
+    return firstVersion === undefined ? [] : [[firstVersion, ...laterVersions]];
   }
 
   private readTime(): string {

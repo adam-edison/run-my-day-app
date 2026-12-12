@@ -33,6 +33,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     dueDateError,
     dueTimeError,
     repeatError,
+    repeatEndsError,
     rejection,
     unconfirmedChange,
   } = snapshot.context;
@@ -44,6 +45,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     dueDateError,
     dueTimeError,
     repeatError,
+    repeatEndsError,
     rejection,
     unconfirmedChange,
   };
