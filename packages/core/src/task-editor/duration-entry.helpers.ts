@@ -1,3 +1,4 @@
+import { appendDigit } from './digit-entry.helpers';
 import type { DurationParts } from './task-editor.domain';
 
 const MAX_DIGITS = 6;
@@ -6,18 +7,7 @@ const SECONDS_PER_HOUR = 3600;
 const UNITS = ['h', 'm', 's'];
 
 export function appendDurationDigit(digits: string, digit: string): string {
-  const isLeadingZero = digits === '' && digit === '0';
-  const isFull = digits.length === MAX_DIGITS;
-
-  if (isLeadingZero || isFull) {
-    return digits;
-  }
-
-  return digits + digit;
-}
-
-export function deleteDurationDigit(digits: string): string {
-  return digits.slice(0, -1);
+  return appendDigit(digits, digit, MAX_DIGITS);
 }
 
 export function toDurationParts(digits: string): DurationParts {

@@ -15,12 +15,13 @@ export type {
 export { createTaskEditorMachine } from './task-editor.machine';
 export {
   appendDurationDigit,
-  deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,
   toDurationParts,
   toDurationSeconds,
 } from './duration-entry.helpers';
+export { deleteLastDigit } from './digit-entry.helpers';
+export { appendLoopCountDigit } from './loop-count-entry.helpers';
 export {
   addStepDraft,
   applyStepStatuses,

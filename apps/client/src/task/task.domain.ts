@@ -83,6 +83,23 @@ export interface StepEstimateDialogProps {
   onClose: () => void;
 }
 
+interface DigitEntry {
+  display: string;
+  hasDigits: boolean;
+  error: string | null;
+  typeDigit: (digit: string) => void;
+  deleteDigit: () => void;
+  choose: () => void;
+}
+
+export interface DigitEntryDialogProps {
+  title: string;
+  label: string;
+  placeholder?: string;
+  entry: DigitEntry;
+  onClose: () => void;
+}
+
 export interface StepDoneCheckboxProps {
   name: string;
   isDone: boolean;
@@ -98,7 +115,7 @@ export interface StepTimeSpentDialogProps {
   onClose: () => void;
 }
 
-export interface DurationKeypadProps {
+export interface DigitKeypadProps {
   label: string;
   display: string;
   placeholder?: string;
