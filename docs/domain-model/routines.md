@@ -57,7 +57,7 @@ run order:  round 1: push-ups, push-ups
 estimate:   step estimate x 2 x 3
 ```
 
-A routine has a total length of at most 24 hours. The total counts every loop and every routine inside it. A save that would make a routine's total longer than 24 hours is refused.
+A routine has a total length of at most 24 hours. The total counts every loop and every routine inside it. A save that would make a routine's total longer than 24 hours is refused. This includes a save to a task or to a routine inside that routine. The refusal names the routine that would go over.
 
 ```text
 Workout routine
@@ -65,7 +65,9 @@ Workout routine
     Push-up task
       Step "10 push-ups", 2 min   x 3 loops   -> 2 min x 3 x 3 = 18 min, saved
 
-Circuit routine changed to x 999 loops        -> 2 min x 3 x 999 = 99 h 54 min, refused
+Circuit routine changed to x 999 loops        -> Workout routine 99 h 54 min, refused
+Step "10 push-ups" changed to x 300 loops     -> Push-up task 10 h, Workout routine 30 h:
+                                                 the task save is refused, naming Workout routine
 ```
 
 A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:

@@ -496,7 +496,7 @@ estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
 
 A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
-Every task, group, and routine has a total length of at most 24 hours. The total counts every loop and every routine inside a routine. A save that would make a total longer than 24 hours is refused.
+Every task, group, and routine has a total length of at most 24 hours. The total counts every loop and every routine inside a routine. A save that would make a total longer than 24 hours is refused. This includes a task save that would push a routine containing the task past 24 hours, and the refusal names that routine.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops   -> counts as 6 min, saved
