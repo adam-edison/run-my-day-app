@@ -7,7 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('day and time settings screen', () => {
-  it('shows 4:00, the device time zone, and Monday before any settings are saved', async () => {
+  it('shows 4:00, Automatic with the device time zone, and Monday before any settings are saved', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
@@ -15,7 +15,7 @@ describe('day and time settings screen', () => {
 
     expect(await screen.findByRole('button', { name: 'Day starts at, 4:00' })).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Time zone, Eastern Time - New York City' })
+      screen.getByRole('button', { name: 'Time zone, Automatic (Eastern Time - New York City)' })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'First day of the week, Monday' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
@@ -28,10 +28,14 @@ describe('day and time settings screen', () => {
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
     await user.press(
-      await screen.findByRole('button', { name: 'Time zone, Eastern European Time - Kyiv' })
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic (Eastern European Time - Kyiv)',
+      })
     );
 
-    expect(screen.getByRole('radio', { name: 'Eastern European Time - Kyiv' })).toBeChecked();
+    expect(
+      screen.getByRole('radio', { name: 'Automatic (Eastern European Time - Kyiv)' })
+    ).toBeChecked();
   });
 
   it('shows the latest saved settings', async () => {
@@ -39,12 +43,14 @@ describe('day and time settings screen', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
       {
         effectiveFrom: '2026-12-16T03:00:00.000Z',
         dayStartsAt: '05:00',
+        timeZoneMode: 'fixed',
         timeZone: 'America/Los_Angeles',
         firstDayOfWeek: 'sunday',
       },
@@ -70,7 +76,50 @@ describe('day and time settings screen', () => {
 
     expect(await screen.findByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([
-      { dayStartsAt: '06:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+      {
+        dayStartsAt: '06:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+  });
+
+  it('saves a fixed time zone when one is chosen, and Automatic with the device zone again', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic (Eastern Time - New York City)',
+      })
+    );
+    await user.press(screen.getByRole('radio', { name: 'Pacific Time - Los Angeles' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' })
+    ).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' }));
+    await user.press(
+      screen.getByRole('radio', { name: 'Automatic (Eastern Time - New York City)' })
+    );
+
+    expect(dayAndTimeApi.savedRequests).toEqual([
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/Los_Angeles',
+        firstDayOfWeek: 'monday',
+      },
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
     ]);
   });
 

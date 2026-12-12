@@ -1,31 +1,25 @@
 import type { DueDraft, Task } from '@run-my-day/core/task';
 import {
-  addStepDraft,
-  changeStepEstimateDraft,
   createTaskEditorMachine,
-  deleteStepDraft,
   hasTaskChanges,
-  moveStepDraft,
-  pasteStepDrafts,
-  renameStepDraft,
   type StepDraft,
   type TaskEditorState,
   toDueDraft,
   toStepDrafts,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
   const [title, setTitle] = useState('');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
   const [savedTask, setSavedTask] = useState<Task | null>(null);
-  const addedStepCount = useRef(0);
 
-  const { taskApi } = useAppClients();
+  const { taskApi, copiedSteps } = useAppClients();
   const [machine] = useState(() =>
     createTaskEditorMachine(
       taskApi,
@@ -38,17 +32,23 @@ export function useTaskEditor(id: string, onDone: () => void) {
           const dueDraft = toDueDraft(task.due);
           setDue(dueDraft);
         },
+        copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied),
       },
       { id }
     )
   );
   const [snapshot, send, actor] = useMachine(machine);
-  const phase = snapshot.value;
+  const phase = typeof snapshot.value === 'string' ? snapshot.value : 'ready';
+  const stepMode = typeof snapshot.value === 'string' ? null : snapshot.value.ready;
   const { titleError, stepsError, dueDateError, dueTimeError, rejection, unconfirmedChange } =
     snapshot.context;
+  const { selectedKeys } = snapshot.context;
+  const stepActions = useStepActions({ steps, setSteps, actor });
   const draft = { title, steps, due };
   const state: TaskEditorState = {
     phase,
+    stepMode,
+    selectedKeys,
     ...draft,
     titleError,
     stepsError,
@@ -67,6 +67,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const hasChanges = savedTask !== null && hasTaskChanges(savedTask, draft);
 
   return {
+    stepActions,
     state,
     hasChanges,
     retryLoad(): void {
@@ -75,7 +76,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changeTitle(value: string): void {
       const current = actor.getSnapshot();
 
-      if (current.value === 'ready') {
+      if (current.matches('ready')) {
         setTitle(value);
         send({ type: 'titleChanged' });
       }
@@ -83,72 +84,9 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changeDue(value: DueDraft): void {
       const current = actor.getSnapshot();
 
-      if (current.value === 'ready') {
+      if (current.matches('ready')) {
         setDue(value);
         send({ type: 'dueChanged' });
-      }
-    },
-    addStep(): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        addedStepCount.current += 1;
-        const added = addStepDraft(steps, `new-${addedStepCount.current}`);
-        setSteps(added);
-        send({ type: 'stepsChanged' });
-      }
-    },
-    renameStep(key: string, value: string): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        const renamed = renameStepDraft(steps, key, value);
-        setSteps(renamed);
-        send({ type: 'stepsChanged' });
-      }
-    },
-    changeStepEstimate(key: string, estimateSeconds: number): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
-        setSteps(changed);
-        send({ type: 'stepsChanged' });
-      }
-    },
-    moveStep(key: string, toIndex: number): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        const moved = moveStepDraft(steps, key, toIndex);
-        setSteps(moved);
-        send({ type: 'stepsChanged' });
-      }
-    },
-    pasteSteps(afterKey: string, copiedSteps: StepDraft[]): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        const firstKeyNumber = addedStepCount.current + 1;
-        addedStepCount.current += copiedSteps.length;
-        const pasted = pasteStepDrafts(steps, {
-          afterKey,
-          copiedSteps,
-          toKey: index => `new-${firstKeyNumber + index}`,
-        });
-        setSteps(pasted);
-        send({ type: 'stepsChanged' });
-      }
-    },
-    deleteStep(key: string): void {
-      const current = actor.getSnapshot();
-      const deletion = deleteStepDraft(steps, key);
-
-      if (current.value === 'ready' && deletion.type === 'deleted') {
-        setSteps(deletion.steps);
-        send({ type: 'stepsChanged' });
-      } else {
-        send({ type: 'stepDeleteRefused' });
       }
     },
     saveTask(): void {

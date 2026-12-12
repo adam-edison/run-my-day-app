@@ -12,9 +12,11 @@ import type {
 } from './authentication/authentication.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
+import type { CopiedStepsInterface } from './task/task.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
+  copiedSteps: CopiedStepsInterface;
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

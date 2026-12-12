@@ -1,43 +1,58 @@
-import type { StepDraft } from '@run-my-day/core/task-editor';
+import { toSelectedStepDrafts, type StepDraft } from '@run-my-day/core/task-editor';
 import { toTaskEstimateText } from '@run-my-day/core/task';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
-import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
+import { StepSelectionBar } from './StepSelectionBar.component';
+import { TaskEditorBar } from './TaskEditorBar.component';
 
 export function StepList({
   steps,
   stepsError,
   canEdit,
-  onAddStep,
-  onRenameStep,
+  isSaving,
   onSave,
-  onChangeStepEstimate,
-  onMoveStep,
-  onDeleteStep,
-  onPasteSteps,
+  stepMode,
+  selectedKeys,
+  stepActions,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
-  const {
-    isSelecting,
-    selectedKeys,
-    selectedSteps,
-    copiedSteps,
-    startSelecting,
-    stopSelecting,
-    toggleSelected,
-    copySelected,
-  } = useStepSelection(steps);
+  const isSelecting = stepMode === 'selecting';
+  const canEditSteps = canEdit && stepMode === 'editing';
+  const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
   const estimate = toTaskEstimateText(steps);
   const stepCount = toStepCount(steps.length);
+  useScreenFooter(
+    isSelecting ? (
+      <StepSelectionBar
+        selectedSteps={selectedSteps}
+        copiedStepCount={stepActions.copiedStepCount}
+        canEdit={canEdit}
+        onSelectAll={stepActions.selectAll}
+        onSelectNone={stepActions.selectNone}
+        onCopy={stepActions.copySteps}
+        onDelete={stepActions.deleteSelectedSteps}
+        onPaste={stepActions.pasteSteps}
+        onDone={stepActions.stopSelecting}
+      />
+    ) : (
+      <TaskEditorBar
+        canEdit={canEditSteps}
+        isSaving={isSaving}
+        onAddStep={stepActions.addStep}
+        onSelect={stepActions.startSelecting}
+        onSave={onSave}
+      />
+    )
+  );
 
   return (
     <View style={styles.section}>
@@ -45,12 +60,6 @@ export function StepList({
         <ThemedText variant="label">Steps</ThemedText>
         <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
       </View>
-      <Button
-        title={isSelecting ? 'Done selecting' : 'Select steps'}
-        variant="secondary"
-        disabled={!canEdit}
-        onPress={isSelecting ? stopSelecting : startSelecting}
-      />
       <View role="list" aria-label="Steps">
         <Sortable.Grid
           columns={1}
@@ -59,45 +68,30 @@ export function StepList({
           keyExtractor={(step: StepDraft) => step.key}
           customHandle
           dragActivationDelay={0}
-          sortEnabled={canEdit}
+          sortEnabled={canEditSteps}
           renderItem={({ item, index }) => (
             <StepRow
               step={item}
               index={index}
               stepCount={steps.length}
-              canEdit={canEdit}
-              onRenameStep={onRenameStep}
+              canEdit={canEditSteps}
+              onRenameStep={stepActions.renameStep}
               onSave={onSave}
               onOpenEstimate={setEstimateStepKey}
-              onMoveStep={onMoveStep}
-              onDeleteStep={onDeleteStep}
+              onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
-              onToggleSelected={isSelecting ? toggleSelected : null}
-              onPasteAfter={copiedSteps.length === 0 ? null : key => onPasteSteps(key, copiedSteps)}
+              onToggleSelected={isSelecting ? stepActions.toggleStep : null}
             />
           )}
-          onDragEnd={({ key, toIndex }) => onMoveStep(key, toIndex)}
+          onDragStart={stepActions.startDrag}
+          onDragEnd={({ key, toIndex }) => stepActions.endDrag(key, toIndex)}
         />
       </View>
       <FormErrorMessage message={stepsError} />
-      {selectedSteps.length > 0 && (
-        <Button
-          title={`Copy ${toStepCount(selectedSteps.length)}`}
-          variant="secondary"
-          disabled={!canEdit}
-          onPress={copySelected}
-        />
-      )}
-      {copiedSteps.length > 0 && (
-        <ThemedText variant="muted" aria-live="polite">
-          {`${toStepCount(copiedSteps.length)} copied`}
-        </ThemedText>
-      )}
-      <Button title="Add step" disabled={!canEdit} onPress={onAddStep} />
       {estimateStepKey !== null && (
         <StepEstimateDialog
           onChoose={estimateSeconds => {
-            onChangeStepEstimate(estimateStepKey, estimateSeconds);
+            stepActions.changeStepEstimate(estimateStepKey, estimateSeconds);
             setEstimateStepKey(null);
           }}
           onClose={() => setEstimateStepKey(null)}

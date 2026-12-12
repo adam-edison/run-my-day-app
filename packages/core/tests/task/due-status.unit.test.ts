@@ -9,6 +9,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -28,6 +29,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -47,6 +49,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -66,6 +69,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -85,6 +89,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -109,6 +114,7 @@ describe('due status', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },

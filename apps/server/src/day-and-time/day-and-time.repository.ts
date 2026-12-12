@@ -16,6 +16,7 @@ import { dayAndTimeSettings } from './day-and-time.schema';
 const versionColumns = {
   effectiveFrom: dayAndTimeSettings.effectiveFrom,
   dayStartsAt: dayAndTimeSettings.dayStartsAt,
+  timeZoneMode: dayAndTimeSettings.timeZoneMode,
   timeZone: dayAndTimeSettings.timeZone,
   firstDayOfWeek: dayAndTimeSettings.firstDayOfWeek,
 };

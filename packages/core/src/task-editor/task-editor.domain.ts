@@ -25,8 +25,11 @@ export interface DurationParts {
   seconds: number;
 }
 
+export type StepPastePosition =
+  { type: 'before'; key: string } | { type: 'after'; key: string } | { type: 'end' };
+
 export interface StepPasteInput {
-  afterKey: string;
+  position: StepPastePosition;
   copiedSteps: StepDraft[];
   toKey: (index: number) => string;
 }
@@ -54,6 +57,7 @@ export interface TaskEditorApiInterface {
 
 export interface TaskEditorEffects {
   fillTask(task: Task): void;
+  copySteps(steps: StepDraft[]): void;
 }
 
 type TaskEditorPhase =
@@ -65,6 +69,8 @@ type TaskEditorPhase =
   | 'confirmingDelete'
   | 'deleting'
   | 'done';
+
+export type StepMode = 'editing' | 'dragging' | 'selecting';
 
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
@@ -79,10 +85,13 @@ interface TaskEditorContents {
 
 export interface TaskEditorState extends TaskEditorContents, TaskDraft {
   phase: TaskEditorPhase;
+  stepMode: StepMode | null;
+  selectedKeys: string[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
   request: UpdateTaskRequest;
+  selectedKeys: string[];
 }
 
 export type TaskEditorEvent =
@@ -91,6 +100,16 @@ export type TaskEditorEvent =
   | { type: 'stepsChanged' }
   | { type: 'dueChanged' }
   | { type: 'stepDeleteRefused' }
+  | { type: 'dragStarted' }
+  | { type: 'dragEnded' }
+  | { type: 'selectStarted' }
+  | { type: 'selectEnded' }
+  | { type: 'stepToggled'; key: string }
+  | { type: 'allSelected'; keys: string[] }
+  | { type: 'noneSelected' }
+  | { type: 'copied'; steps: StepDraft[] }
+  | { type: 'pasted' }
+  | { type: 'stepsDeleted' }
   | { type: 'submitted'; draft: TaskDraft }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested'; hasChanges: boolean }
@@ -132,4 +151,5 @@ export const initialTaskEditorContents: TaskEditorContext = {
   dueTimeError: null,
   rejection: null,
   unconfirmedChange: null,
+  selectedKeys: [],
 };

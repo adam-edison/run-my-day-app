@@ -4,4 +4,5 @@ export type {
   DayAndTimeScreenState,
   SaveDayAndTimeResult,
 } from './day-and-time-screen.domain';
+export { createAutomaticTimeZoneMachine } from './automatic-time-zone.machine';
 export { createDayAndTimeScreenMachine } from './day-and-time-screen.machine';

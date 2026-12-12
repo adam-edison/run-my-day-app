@@ -5,6 +5,7 @@ import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
+import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import type {
   RememberedSignInInterface,
   SessionStateInterface,
@@ -47,7 +48,8 @@ function createDataClientsFake({
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
 }: AppClientFakes) {
-  return { taskApi, healthApi, dayAndTimeApi, deviceTimeZone, clock };
+  const copiedSteps = new CopiedStepsClient();
+  return { taskApi, copiedSteps, healthApi, dayAndTimeApi, deviceTimeZone, clock };
 }
 
 function createAuthenticationClientsFake({

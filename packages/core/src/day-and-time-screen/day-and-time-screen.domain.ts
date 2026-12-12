@@ -4,6 +4,7 @@ import type {
   DayAndTimeVersion,
   DayOfTheWeek,
   SaveDayAndTimeRequest,
+  TimeZoneMode,
 } from '../day-and-time/day-and-time.domain';
 
 export type SaveDayAndTimeResult =
@@ -19,6 +20,7 @@ export interface DayAndTimeApiInterface extends DayAndTimeHistoryApiInterface {
 
 export interface DayAndTimeDraft {
   dayStartsAt: string;
+  timeZoneMode: TimeZoneMode;
   timeZone: string | null;
   firstDayOfWeek: DayOfTheWeek;
 }
@@ -40,14 +42,35 @@ interface DayAndTimeScreenContext extends DayAndTimeScreenContents {
   deviceTimeZone: string;
 }
 
-export type DayAndTimeScreenEvent =
-  | { type: 'retried' }
-  | { type: 'chosen'; change: Partial<DayAndTimeDraft> }
+export type DayAndTimeRequestEvent =
   | { type: 'loaded'; history: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
   | { type: 'saved'; version: DayAndTimeVersion }
   | { type: 'saveRefused'; rejection: DayAndTimeRejection }
   | { type: 'saveUnconfirmed' };
+
+type DayAndTimeScreenEvent =
+  | { type: 'retried' }
+  | { type: 'chosen'; change: Partial<DayAndTimeDraft> }
+  | DayAndTimeRequestEvent;
+
+type AutomaticTimeZoneEvent =
+  { type: 'checkRequested'; deviceTimeZone: string } | DayAndTimeRequestEvent;
+
+interface AutomaticTimeZoneContext {
+  deviceTimeZone: string;
+  request: SaveDayAndTimeRequest | null;
+}
+
+export interface AutomaticTimeZoneMachineTypes {
+  context: AutomaticTimeZoneContext;
+  events: AutomaticTimeZoneEvent;
+}
+
+export interface AutomaticTimeZonePieceInput {
+  context: AutomaticTimeZoneContext;
+  event: AutomaticTimeZoneEvent;
+}
 
 export interface DayAndTimeScreenMachineTypes {
   context: DayAndTimeScreenContext;

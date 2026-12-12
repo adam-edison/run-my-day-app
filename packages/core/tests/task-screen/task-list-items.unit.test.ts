@@ -62,6 +62,7 @@ describe('task list items', () => {
         {
           effectiveFrom: '2026-12-01T00:00:00.000Z',
           dayStartsAt: '04:00',
+          timeZoneMode: 'automatic',
           timeZone: 'Europe/London',
           firstDayOfWeek: 'monday',
         },

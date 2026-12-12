@@ -37,6 +37,7 @@ describe('app config', () => {
         authentication: {
           secret: 'test-secret-with-at-least-32-characters',
           baseUrl: 'http://localhost:3100',
+          trustedOrigins: [],
           signUpsPerHour: 10,
         },
         webDirectory: undefined,
@@ -87,6 +88,58 @@ describe('app config', () => {
       });
 
       expect(config.sentry.dsn).toBeUndefined();
+    });
+  });
+
+  describe('with a Tailscale host and HTTPS port', () => {
+    it('trusts the Tailscale address of the share', () => {
+      const config = toAppConfig({
+        PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        LOG_FORMAT: 'json',
+        LOG_LEVEL: 'info',
+        TAILSCALE_HOST: 'my-machine.my-tailnet.ts.net',
+        TAILSCALE_HTTPS_PORT: 4143,
+      });
+
+      expect(config.authentication.trustedOrigins).toEqual([
+        'https://my-machine.my-tailnet.ts.net:4143',
+      ]);
+    });
+  });
+
+  describe('with a Tailscale share on HTTPS port 443', () => {
+    it('trusts the Tailscale address without a port, as a browser sends it', () => {
+      const config = toAppConfig({
+        PORT: 3100,
+        DATABASE_HOST: 'localhost',
+        DATABASE_PORT: 5512,
+        DATABASE_NAME: 'run_my_day',
+        DATABASE_APP_USER: 'run_my_day_app',
+        DATABASE_APP_PASSWORD: 'app-password',
+        DATABASE_AUTH_USER: 'run_my_day_auth',
+        DATABASE_AUTH_PASSWORD: 'auth-password',
+        BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
+        BETTER_AUTH_URL: 'http://localhost:3100',
+        AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        LOG_FORMAT: 'json',
+        LOG_LEVEL: 'info',
+        TAILSCALE_HOST: 'my-machine.my-tailnet.ts.net',
+        TAILSCALE_HTTPS_PORT: 443,
+      });
+
+      expect(config.authentication.trustedOrigins).toEqual([
+        'https://my-machine.my-tailnet.ts.net',
+      ]);
     });
   });
 

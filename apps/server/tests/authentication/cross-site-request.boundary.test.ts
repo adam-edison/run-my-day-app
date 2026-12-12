@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  createAppWithTrustedOrigin,
   createAuthenticationApp,
   readSessionCookie,
   sendSignOut,
@@ -12,6 +13,18 @@ describe('cross-site requests to Better Auth', () => {
     it('accepts the sign-up', async () => {
       const app = createAuthenticationApp();
       const headers = { 'X-Forwarded-For': '203.0.113.40', Origin: 'http://localhost:3100' };
+
+      const response = await sendSignUp({ app, headers });
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  describe('when a sign-up comes from the Tailscale address of the server', () => {
+    it('accepts the sign-up', async () => {
+      const tailscaleOrigin = 'https://my-machine.my-tailnet.ts.net:4143';
+      const app = createAppWithTrustedOrigin(tailscaleOrigin);
+      const headers = { 'X-Forwarded-For': '100.64.0.7', Origin: tailscaleOrigin };
 
       const response = await sendSignUp({ app, headers });
 

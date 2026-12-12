@@ -10,11 +10,21 @@ describe('day and time settings API', () => {
     const clockClient = new ClockClientFake(new Date('2026-12-15T09:00:00.000Z'));
     const client = openDayAndTimeApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clockClient);
     const first = await client.post('/rpc/dayAndTime/save').send({
-      json: { dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
     });
     clockClient.currentTime = new Date('2026-12-15T19:00:00.000Z');
     const second = await client.post('/rpc/dayAndTime/save').send({
-      json: { dayStartsAt: '06:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+      json: {
+        dayStartsAt: '06:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
     });
     const history = await client.post('/rpc/dayAndTime/history').send({ json: {} });
 
@@ -23,12 +33,14 @@ describe('day and time settings API', () => {
       {
         effectiveFrom: '2026-12-15T09:00:00.000Z',
         dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
       {
         effectiveFrom: '2026-12-15T19:00:00.000Z',
         dayStartsAt: '06:00',
+        timeZoneMode: 'fixed',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },
@@ -39,13 +51,19 @@ describe('day and time settings API', () => {
     const clockClient = new ClockClientFake(new Date('2026-12-15T09:00:00.000Z'));
     const client = openDayAndTimeApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clockClient);
     const save = await client.post('/rpc/dayAndTime/save').send({
-      json: { dayStartsAt: '04:00', timeZone: 'Asia/Calcutta', firstDayOfWeek: 'sunday' },
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'Asia/Calcutta',
+        firstDayOfWeek: 'sunday',
+      },
     });
 
     expect(save.status).toBe(200);
     expect(save.body.json).toEqual({
       effectiveFrom: '2026-12-15T09:00:00.000Z',
       dayStartsAt: '04:00',
+      timeZoneMode: 'fixed',
       timeZone: 'Asia/Kolkata',
       firstDayOfWeek: 'sunday',
     });
@@ -55,7 +73,12 @@ describe('day and time settings API', () => {
     const clockClient = new ClockClientFake(new Date('2026-12-15T09:00:00.000Z'));
     const client = openDayAndTimeApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clockClient);
     const save = await client.post('/rpc/dayAndTime/save').send({
-      json: { dayStartsAt: '04:00', timeZone: 'Mars/Olympus_Mons', firstDayOfWeek: 'monday' },
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'Mars/Olympus_Mons',
+        firstDayOfWeek: 'monday',
+      },
     });
     const history = await client.post('/rpc/dayAndTime/history').send({ json: {} });
 
@@ -66,7 +89,12 @@ describe('day and time settings API', () => {
   it('refuses to save the settings without a session', async () => {
     const client = request.agent(createTestApp()).set('X-CSRF-Token', 'orpc');
     const save = await client.post('/rpc/dayAndTime/save').send({
-      json: { dayStartsAt: '04:00', timeZone: 'America/New_York', firstDayOfWeek: 'monday' },
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
     });
 
     expect(save.status).toBe(401);

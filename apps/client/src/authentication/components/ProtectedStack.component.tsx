@@ -1,12 +1,14 @@
 import { Stack } from 'expo-router';
 
 import { useAppClients } from '../../app.context';
+import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useSignedInState } from '../hooks/use-signed-in-state.hook';
 
 export function ProtectedStack() {
   const { sessionState } = useAppClients();
   const { isSignedIn } = useSignedInState(sessionState);
+  useAutomaticTimeZone(isSignedIn);
   const colors = useThemeColors();
 
   return (

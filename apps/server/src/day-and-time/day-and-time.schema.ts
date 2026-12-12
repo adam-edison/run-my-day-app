@@ -10,11 +10,16 @@ export const dayAndTimeSettings = pgTable(
     effectiveFrom: timestamp('effective_from', { withTimezone: true }).notNull(),
     sequence: bigint('sequence', { mode: 'number' }).generatedAlwaysAsIdentity(),
     dayStartsAt: time('day_starts_at', { precision: 0 }).notNull(),
+    timeZoneMode: text('time_zone_mode').notNull(),
     timeZone: text('time_zone').notNull(),
     firstDayOfWeek: text('first_day_of_week').notNull(),
   },
   table => [
     check('day_and_time_settings_time_zone_is_nonblank', sql`${table.timeZone} <> ''`),
+    check(
+      'day_and_time_settings_time_zone_mode_is_known',
+      sql`${table.timeZoneMode} in ('automatic', 'fixed')`
+    ),
     check(
       'day_and_time_settings_first_day_of_week_is_a_day',
       sql`${table.firstDayOfWeek} in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')`

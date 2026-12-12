@@ -55,6 +55,7 @@ describe('due dates in the task list', () => {
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
         dayStartsAt: '00:00',
+        timeZoneMode: 'automatic',
         timeZone: 'America/New_York',
         firstDayOfWeek: 'monday',
       },

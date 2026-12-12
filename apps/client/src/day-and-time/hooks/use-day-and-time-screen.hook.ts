@@ -15,7 +15,13 @@ export function useDayAndTimeScreen() {
     return createDayAndTimeScreenMachine(dayAndTimeApi, timeZone);
   });
   const [snapshot, send] = useMachine(machine);
-  const { draft, timeZoneError, rejection, saveUnconfirmed } = snapshot.context;
+  const {
+    draft,
+    timeZoneError,
+    rejection,
+    saveUnconfirmed,
+    deviceTimeZone: deviceZone,
+  } = snapshot.context;
   const state: DayAndTimeScreenState = {
     phase: snapshot.value,
     draft,
@@ -26,6 +32,7 @@ export function useDayAndTimeScreen() {
 
   return {
     state,
+    deviceTimeZone: deviceZone,
     retryLoad(): void {
       send({ type: 'retried' });
     },

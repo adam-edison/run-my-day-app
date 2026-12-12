@@ -2,8 +2,14 @@ import {
   type DayAndTimeVersion,
   defaultDayStartsAt,
   defaultFirstDayOfWeek,
+  defaultTimeZoneMode,
+  type SaveDayAndTimeRequest,
 } from '../day-and-time/day-and-time.domain';
-import { toPrimaryTimeZoneOr } from '../day-and-time/time-zone.helpers';
+import {
+  isKnownTimeZone,
+  toPrimaryTimeZone,
+  toPrimaryTimeZoneOr,
+} from '../day-and-time/time-zone.helpers';
 import type { DayAndTimeDraft } from './day-and-time-screen.domain';
 
 export function toDayAndTimeDraft(
@@ -13,10 +19,39 @@ export function toDayAndTimeDraft(
   const latest = history.at(-1);
 
   if (latest !== undefined) {
-    const { dayStartsAt, timeZone, firstDayOfWeek } = latest;
-    return { dayStartsAt, timeZone, firstDayOfWeek };
+    const { dayStartsAt, timeZoneMode, timeZone, firstDayOfWeek } = latest;
+    return { dayStartsAt, timeZoneMode, timeZone, firstDayOfWeek };
   }
 
   const timeZone = toPrimaryTimeZoneOr(deviceTimeZone, null);
-  return { dayStartsAt: defaultDayStartsAt, timeZone, firstDayOfWeek: defaultFirstDayOfWeek };
+  return {
+    dayStartsAt: defaultDayStartsAt,
+    timeZoneMode: defaultTimeZoneMode,
+    timeZone,
+    firstDayOfWeek: defaultFirstDayOfWeek,
+  };
+}
+
+export function toAutomaticTimeZoneRequests(
+  history: DayAndTimeVersion[],
+  deviceTimeZone: string
+): SaveDayAndTimeRequest[] {
+  const latest = history.at(-1);
+
+  if (latest === undefined || latest.timeZoneMode !== 'automatic') {
+    return [];
+  }
+
+  if (!isKnownTimeZone(deviceTimeZone)) {
+    return [];
+  }
+
+  const timeZone = toPrimaryTimeZone(deviceTimeZone);
+
+  if (timeZone === latest.timeZone) {
+    return [];
+  }
+
+  const { dayStartsAt, firstDayOfWeek } = latest;
+  return [{ dayStartsAt, timeZoneMode: 'automatic', timeZone, firstDayOfWeek }];
 }

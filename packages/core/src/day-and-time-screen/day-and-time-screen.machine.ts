@@ -1,14 +1,16 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, setup } from 'xstate';
 
-import type { DayAndTimeVersion, SaveDayAndTimeRequest } from '../day-and-time/day-and-time.domain';
+import type { SaveDayAndTimeRequest } from '../day-and-time/day-and-time.domain';
 import { toDayAndTimeDraft } from './day-and-time-draft.helpers';
+import {
+  createHistoryLoadRequest,
+  createSettingsSaveRequest,
+} from './day-and-time-requests.helpers';
 import type {
   DayAndTimeApiInterface,
   DayAndTimeDraft,
-  DayAndTimeScreenEvent,
   DayAndTimeScreenMachineTypes,
   DayAndTimeScreenPieceInput,
-  SaveDayAndTimeResult,
 } from './day-and-time-screen.domain';
 
 export function createDayAndTimeScreenMachine(
@@ -96,8 +98,8 @@ function toRequestContents({ context, event }: DayAndTimeScreenPieceInput) {
 
 function toSavedContents({ event }: DayAndTimeScreenPieceInput) {
   assertEvent(event, 'saved');
-  const { dayStartsAt, timeZone, firstDayOfWeek } = event.version;
-  return { draft: { dayStartsAt, timeZone, firstDayOfWeek } };
+  const { dayStartsAt, timeZoneMode, timeZone, firstDayOfWeek } = event.version;
+  return { draft: { dayStartsAt, timeZoneMode, timeZone, firstDayOfWeek } };
 }
 
 function toRefusalContents({ event }: DayAndTimeScreenPieceInput) {
@@ -117,61 +119,4 @@ function readRequest({ context }: DayAndTimeScreenPieceInput): SaveDayAndTimeReq
 
 function toChosenDraft(draft: DayAndTimeDraft, change: Partial<DayAndTimeDraft>): DayAndTimeDraft {
   return { ...draft, ...change };
-}
-
-function createHistoryLoadRequest(dayAndTimeApi: DayAndTimeApiInterface) {
-  return fromCallback<DayAndTimeScreenEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptHistoryLoad(dayAndTimeApi, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptHistoryLoad(
-  dayAndTimeApi: DayAndTimeApiInterface,
-  signal: AbortSignal
-): Promise<DayAndTimeScreenEvent> {
-  try {
-    const history = await dayAndTimeApi.listDayAndTimeHistory(signal);
-    return toLoadedEvent(history);
-  } catch {
-    return { type: 'loadFailed' };
-  }
-}
-
-function toLoadedEvent(history: DayAndTimeVersion[]): DayAndTimeScreenEvent {
-  return { type: 'loaded', history };
-}
-
-function createSettingsSaveRequest(dayAndTimeApi: DayAndTimeApiInterface) {
-  return fromCallback<DayAndTimeScreenEvent, SaveDayAndTimeRequest>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptSettingsSave(dayAndTimeApi, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptSettingsSave(
-  dayAndTimeApi: DayAndTimeApiInterface,
-  request: SaveDayAndTimeRequest,
-  signal: AbortSignal
-): Promise<DayAndTimeScreenEvent> {
-  try {
-    const result = await dayAndTimeApi.saveDayAndTime(request, signal);
-    return toSaveEvent(result);
-  } catch {
-    return { type: 'saveUnconfirmed' };
-  }
-}
-
-function toSaveEvent(result: SaveDayAndTimeResult): DayAndTimeScreenEvent {
-  if (result.type === 'saved') {
-    return { type: 'saved', version: result.version };
-  }
-
-  return { type: 'saveRefused', rejection: result.rejection };
 }

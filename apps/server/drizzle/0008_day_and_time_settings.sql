@@ -6,9 +6,11 @@ CREATE TABLE "day_and_time_settings" (
 	"effective_from" timestamp with time zone NOT NULL,
 	"sequence" bigint GENERATED ALWAYS AS IDENTITY (sequence name "day_and_time_settings_sequence_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"day_starts_at" time(0) NOT NULL,
+	"time_zone_mode" text NOT NULL,
 	"time_zone" text NOT NULL,
 	"first_day_of_week" text NOT NULL,
 	CONSTRAINT "day_and_time_settings_time_zone_is_nonblank" CHECK ("day_and_time_settings"."time_zone" <> ''),
+	CONSTRAINT "day_and_time_settings_time_zone_mode_is_known" CHECK ("day_and_time_settings"."time_zone_mode" in ('automatic', 'fixed')),
 	CONSTRAINT "day_and_time_settings_first_day_of_week_is_a_day" CHECK ("day_and_time_settings"."first_day_of_week" in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'))
 );
 --> statement-breakpoint
