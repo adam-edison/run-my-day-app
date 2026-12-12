@@ -8,44 +8,53 @@ permissions:
   contents: read
 
 jobs:
+  select-branches:
+    name: Select branches with a commit in the last 30 minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      branches: ${{ steps.select.outputs.branches }}
+    steps:
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name')
+          branches='[]'
+          for branch in main develop; do
+            if ! grep -qx "$branch" <<< "$existing"; then
+              echo "The branch $branch does not exist."
+              continue
+            fi
+            committed_at=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.committer.date)
+            age_seconds=$(( $(date +%s) - $(date -d "$committed_at" +%s) ))
+            if [ "$age_seconds" -le 1800 ]; then
+              branches=$(jq --compact-output --arg branch "$branch" '. + [$branch]' <<< "$branches")
+            else
+              echo "The last commit on $branch is older than 30 minutes."
+            fi
+          done
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+
   browser-tests:
     name: Browser tests on ${{ matrix.branch }}
+    needs: select-branches
+    if: needs.select-branches.outputs.branches != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        branch: [main, develop]
+        branch: ${{ fromJSON(needs.select-branches.outputs.branches) }}
     steps:
-      - name: Check for a commit in the last 30 minutes
-        id: recent-commit
-        env:
-          BRANCH: ${{ matrix.branch }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! committed_at=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .commit.committer.date); then
-            echo "The branch $BRANCH does not exist."
-            exit 0
-          fi
-          age_seconds=$(( $(date +%s) - $(date -d "$committed_at" +%s) ))
-          if [ "$age_seconds" -le 1800 ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "The last commit on $BRANCH is older than 30 minutes."
-          fi
-      - if: steps.recent-commit.outputs.run == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ matrix.branch }}
           persist-credentials: false
-      - if: steps.recent-commit.outputs.run == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      - if: steps.recent-commit.outputs.run == 'true'
-        run: npm ci
-      - if: steps.recent-commit.outputs.run == 'true'
-        run: npm run test:e2e:install -- --with-deps
-      - if: steps.recent-commit.outputs.run == 'true'
-        run: npm run test:e2e
+      - run: npm ci
+      - run: npm run test:e2e:install -- --with-deps
+      - run: npm run test:e2e
