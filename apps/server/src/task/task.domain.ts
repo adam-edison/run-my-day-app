@@ -11,7 +11,10 @@ import type {
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
-import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type {
+  ActivityLogRepositoryInterface,
+  StepEditLogServiceInterface,
+} from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -61,6 +64,7 @@ export interface TaskServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
+  stepEditLogService: StepEditLogServiceInterface;
   clockClient: ClockClientInterface;
 }
 

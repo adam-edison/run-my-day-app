@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type {
-  ActivityEvent,
-  NewActivityEvent,
-  TaskEditedEvent,
-} from '@run-my-day/core/activity-log';
+import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
 
 import type { ActivityLogRepositoryInterface } from '../../../src/activity-log/activity-log.domain';
 
@@ -41,7 +37,7 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     return itemEvents.slice(-1);
   }
 
-  async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {
+  async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {
     const events = await this.findEvents(userId);
     const replaced = events.map(saved => (saved.id === event.id ? event : saved));
     this.eventsByUser.set(userId, replaced);

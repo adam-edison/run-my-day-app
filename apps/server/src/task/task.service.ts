@@ -20,7 +20,10 @@ import {
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
-import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type {
+  ActivityLogRepositoryInterface,
+  StepEditLogServiceInterface,
+} from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskRepositoryInterface,
@@ -32,6 +35,7 @@ import { DoneStepChangedError } from './task.error';
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
@@ -39,11 +43,13 @@ export class TaskService implements TaskServiceInterface {
     signedInUser,
     taskRepository,
     activityLogRepository,
+    stepEditLogService,
     clockClient,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
+    this.stepEditLogService = stepEditLogService;
     this.clockClient = clockClient;
   }
 
@@ -96,6 +102,10 @@ export class TaskService implements TaskServiceInterface {
     const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
+    const [taskEditEventId = null] = editEventIds;
+    const visitId = request.editEventId ?? taskEditEventId;
+    const stepEdit = { before, after: task, editEventId: visitId, occurredAt };
+    await this.stepEditLogService.recordStepEdits(stepEdit);
     const statusEvents = toStatusChangedEvents(before, task, occurredAt);
     await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const [editEventId = null] = editEventIds;
@@ -133,7 +143,7 @@ export class TaskService implements TaskServiceInterface {
     }
 
     if (action.type === 'replace') {
-      await this.activityLogRepository.replaceEditedEvent(action.event, this.userId);
+      await this.activityLogRepository.replaceEvent(action.event, this.userId);
       return [action.event.id];
     }
 

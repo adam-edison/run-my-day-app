@@ -97,11 +97,12 @@ function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string,
 }
 
 function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void {
-  if (event.eventType === 'statusChanged') {
+  if (event.itemType !== 'task' || event.eventType === 'statusChanged') {
     return;
   }
 
-  const steps = [...(event.changes.steps?.old ?? []), ...(event.changes.steps?.new ?? [])];
+  const { steps: stepChange } = event.changes;
+  const steps = [...(stepChange?.old ?? []), ...(stepChange?.new ?? [])];
 
   for (const step of steps) {
     if (!titles.has(step.id)) {
@@ -149,13 +150,32 @@ function toChangeText(event: ActivityEvent, today: string): string {
     return event.eventType === 'added' ? 'Added' : 'Deleted';
   }
 
-  const { title, steps, due } = event.changes;
-  const parts = [
+  const parts = event.itemType === 'task' ? toTaskEditParts(event, today) : toStepEditParts(event);
+  return parts.filter(part => part !== '').join(' · ');
+}
+
+function toTaskEditParts(
+  event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
+  today: string
+): string[] {
+  const { title, steps, stepOrder, due } = event.changes;
+  return [
     title === undefined ? '' : `Renamed from ${title.old}`,
     due === undefined ? '' : toDueChangeText(due.new, today),
     steps === undefined ? '' : 'Steps changed',
+    stepOrder === undefined ? '' : 'Steps reordered',
   ];
-  return parts.filter(part => part !== '').join(' · ');
+}
+
+function toStepEditParts(
+  event: Extract<ActivityEvent, { itemType: 'step'; eventType: 'edited' }>
+): string[] {
+  const { title, estimateSeconds } = event.changes;
+  const estimate =
+    estimateSeconds === undefined
+      ? ''
+      : `Length ${formatEstimate(estimateSeconds.old)} → ${formatEstimate(estimateSeconds.new)}`;
+  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate];
 }
 
 function toStatusChangeText(event: Extract<ActivityEvent, { eventType: 'statusChanged' }>): string {

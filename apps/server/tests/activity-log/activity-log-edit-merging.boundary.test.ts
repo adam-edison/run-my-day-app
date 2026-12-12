@@ -34,7 +34,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     expect(log.body.map((event: { eventType: string }) => event.eventType)).toEqual(['added']);
   });
 
-  it('keeps one copy of a new step and one edited event when the same save arrives twice', async () => {
+  it('keeps one copy of a new step and one step added event when the same save arrives twice', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.70' } });
     const client = request
@@ -65,10 +65,15 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       ...create.body.steps,
       { ...addedStep, status: 'ready', timeSpentSeconds: null },
     ]);
-    expect(log.body.map((event: { id: string; eventType: string }) => event.eventType)).toEqual([
-      'added',
-      'edited',
-    ]);
-    expect(log.body[1].id).toBe('2b4d6f8a-0c1e-4a3c-9e5f-7a9b1c3d5e6f');
+    expect(log.body).toHaveLength(2);
+    expect(log.body[1]).toMatchObject({
+      itemType: 'step',
+      itemId: addedStep.id,
+      eventType: 'added',
+      changes: {
+        title: { old: null, new: 'Attach the receipt' },
+        estimateSeconds: { old: null, new: 300 },
+      },
+    });
   });
 });

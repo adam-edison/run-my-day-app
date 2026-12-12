@@ -19,6 +19,12 @@ const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
 
 const taskDueValueSchema = dueSchema.nullable();
 
+const stepEstimateValueSchema = z.int().positive();
+
+const stepIdValueSchema = z.uuid();
+
+const stepOrderValueSchema = z.array(stepIdValueSchema);
+
 const eventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemType: z.literal('task'),
@@ -47,6 +53,9 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
+      stepOrder: z
+        .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
+        .optional(),
       due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
@@ -70,12 +79,47 @@ const stepStatusChangedEventSchema = eventFieldsSchema.extend({
   }),
 });
 
+const stepItemTypeSchema = z.literal('step');
+
+const stepEventFieldsSchema = eventFieldsSchema.extend({ itemType: stepItemTypeSchema });
+
+const stepAddedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('added'),
+  changes: z.strictObject({
+    title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
+    estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
+  }),
+});
+
+const stepDeletedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('deleted'),
+  changes: z.strictObject({
+    title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
+    estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
+  }),
+});
+
+const stepEditedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('edited'),
+  changes: z
+    .strictObject({
+      title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
+      estimateSeconds: z
+        .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
+        .optional(),
+    })
+    .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
+});
+
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
   taskEditedEventSchema,
   taskStatusChangedEventSchema,
   stepStatusChangedEventSchema,
+  stepAddedEventSchema,
+  stepDeletedEventSchema,
+  stepEditedEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -86,6 +130,9 @@ export const activityEventSchema = z.union([
   taskEditedActivityEventSchema,
   taskStatusChangedEventSchema.extend({ id: z.uuid() }),
   stepStatusChangedEventSchema.extend({ id: z.uuid() }),
+  stepAddedEventSchema.extend({ id: z.uuid() }),
+  stepDeletedEventSchema.extend({ id: z.uuid() }),
+  stepEditedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;
@@ -96,7 +143,15 @@ export type NewActivityEvent = z.infer<typeof newActivityEventSchema>;
 
 export type ActivityEvent = z.infer<typeof activityEventSchema>;
 
-export type TaskEditedChanges = Extract<NewActivityEvent, { eventType: 'edited' }>['changes'];
+export type TaskEditedChanges = Extract<
+  NewActivityEvent,
+  { itemType: 'task'; eventType: 'edited' }
+>['changes'];
+
+export type StepChangeEvent = Extract<
+  NewActivityEvent,
+  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
+>;
 
 export interface FieldChange<Value> {
   old: Value;
@@ -109,11 +164,25 @@ export type EditEventAction =
   | { type: 'none' }
   | { type: 'add'; event: NewActivityEvent }
   | { type: 'keep'; id: string }
-  | { type: 'replace'; event: TaskEditedEvent }
+  | { type: 'replace'; event: ActivityEvent }
   | { type: 'delete'; id: string };
 
 export interface OpenEditEventInput {
   latestEvents: ActivityEvent[];
   editEventId: string | null;
   now: string;
+}
+
+export type StepState =
+  { type: 'missing' } | { type: 'present'; title: string; estimateSeconds: number };
+
+export interface StepChange {
+  stepId: string;
+  before: StepState;
+  after: StepState;
+}
+
+export interface StepEventFields {
+  itemId: string;
+  occurredAt: string;
 }

@@ -68,7 +68,7 @@ describe('edited events in the activity log with PostgreSQL', () => {
       run: async transaction => {
         const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
         const [id = ''] = await activityLog.addEvents([event], userId);
-        await activityLog.replaceEditedEvent(
+        await activityLog.replaceEvent(
           {
             ...event,
             id,

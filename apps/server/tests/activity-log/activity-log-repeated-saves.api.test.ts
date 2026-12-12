@@ -5,7 +5,7 @@ import { openTaskApiWithClock } from '../_fixtures/task/task-api';
 import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('repeated task saves in the activity log', () => {
-  it('records one edited event and one copy of a new step when the same save arrives twice', async () => {
+  it('records one task edit, one added step event, and one copy of a new step when the same save arrives twice', async () => {
     const clock = new ClockClientFake(new Date('2026-12-10T10:00:00.000Z'));
     const client = openTaskApiWithClock('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clock).set(
       'X-CSRF-Token',
@@ -52,9 +52,17 @@ describe('repeated task saves in the activity log', () => {
         itemType: 'task',
         itemId: id,
         eventType: 'edited',
+        changes: { title: { old: 'Pay rent', new: 'Pay the rent' } },
+      },
+      {
+        id: expect.any(String),
+        occurredAt: '2026-12-10T10:01:00.000Z',
+        itemType: 'step',
+        itemId: addedStep.id,
+        eventType: 'added',
         changes: {
-          title: { old: 'Pay rent', new: 'Pay the rent' },
-          steps: { old: steps, new: [...steps, addedStep] },
+          title: { old: null, new: 'Check the amount' },
+          estimateSeconds: { old: null, new: 300 },
         },
       },
     ]);

@@ -8,3 +8,4 @@ export {
   toTaskDeletedEvent,
   toTaskEditedEvents,
 } from './task-events.helpers';
+export { toOpenStepEvents, toStepChanges, toStepEditAction } from './step-events.helpers';
