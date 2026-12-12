@@ -1,12 +1,10 @@
-import { HealthMessage } from '../../health/components/HealthMessage.component';
-import { ScreenLayout } from '../../layout/components/ScreenLayout.component';
+import { ScreenLayout } from '../../navigation/components/ScreenLayout.component';
 import { TasksScreen } from '../../task/components/TasksScreen.screen';
 
 export default function Tasks() {
   return (
-    <ScreenLayout title="Tasks" isAreaPage>
+    <ScreenLayout title="Tasks">
       <TasksScreen />
-      <HealthMessage />
     </ScreenLayout>
   );
 }

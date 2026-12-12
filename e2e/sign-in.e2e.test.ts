@@ -1,4 +1,3 @@
-import rootPackage from '../package.json' with { type: 'json' };
 import {
   chooseFromAccountMenu,
   endAccountSessions,
@@ -11,7 +10,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.describe('email sign-in', () => {
   test('creates an account, signs out, and signs in again', async ({ page }) => {
     const account = { name: 'Ada', email: 'ada@example.com', password: 'a-long-test-password' };
-    const serverMessage = page.getByText(`The server is running version ${rootPackage.version}`);
+    const accountButton = page.getByRole('button', { name: 'Account', exact: true });
 
     await page.goto('/');
 
@@ -25,7 +24,7 @@ test.describe('email sign-in', () => {
 
     await releaseSignUp();
 
-    await expect(serverMessage).toBeVisible();
+    await expect(accountButton).toBeVisible();
 
     await chooseFromAccountMenu(page, 'Sign out');
 
@@ -39,7 +38,7 @@ test.describe('email sign-in', () => {
 
     await page.getByLabel('Password', { exact: true }).press('Enter');
 
-    await expect(serverMessage).toBeVisible();
+    await expect(accountButton).toBeVisible();
   });
 
   test('keeps the sign-in fields after the server ends the session', async ({ page }) => {
@@ -50,7 +49,7 @@ test.describe('email sign-in', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await expect(page.getByText('The server is running version')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await endAccountSessions(new URL(page.url()).origin, account);
     await page.evaluate(() => localStorage.removeItem('run-my-day-signed-in'));
@@ -73,6 +72,6 @@ test.describe('email sign-in', () => {
 
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(page.getByText('The server is running version')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   });
 });

@@ -9,13 +9,15 @@ import type { AreaLinkProps } from '../navigation.domain';
 export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { icon: Icon, name, path } = area;
+  const { icon: Icon, name, pages } = area;
+  const [firstPage] = pages;
   const isStacked = layout === 'stacked';
   const color = isCurrent ? colors.accentForeground : colors.foreground;
 
   return (
-    <Link href={path} asChild>
+    <Link href={firstPage.path} dismissTo asChild>
       <Pressable
+        role="tab"
         aria-label={name}
         aria-selected={isCurrent}
         style={StyleSheet.flatten([

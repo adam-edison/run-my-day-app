@@ -3,32 +3,42 @@ import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { IconProps } from '../form/form.domain';
-
-type NavigationPath = '/tasks';
+import type { ScreenHeaderActions } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
-  path: NavigationPath;
+  path: '/tasks';
   icon: ComponentType<IconProps>;
 }
 
 export interface NavigationArea {
   name: string;
-  path: NavigationPath;
   icon: ComponentType<IconProps>;
-  pages: NavigationPage[];
+  pages: [NavigationPage, ...NavigationPage[]];
+}
+
+export interface CurrentPlace {
+  area: NavigationArea | null;
+  page: NavigationPage | null;
 }
 
 export const navigationAreas: NavigationArea[] = [
   {
     name: 'Plan',
-    path: '/tasks',
     icon: Calendar,
     pages: [{ name: 'Tasks', path: '/tasks', icon: SquareCheck }],
   },
 ];
 
 export type AppNavigationProps = PropsWithChildren<{ isShown: boolean }>;
+
+export type ScreenLayoutProps = PropsWithChildren<{ title: string }>;
+
+export interface ScreenHeaderProps {
+  title: string;
+  count: number | null;
+  actions: ScreenHeaderActions | null;
+}
 
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;
@@ -42,6 +52,7 @@ export interface AreaLinkProps {
 
 export interface AreaTabsProps {
   area: NavigationArea;
-  currentPage: string;
+  currentPage: NavigationPage;
   count: number | null;
+  isStretched: boolean;
 }

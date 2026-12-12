@@ -41,7 +41,7 @@ export function AccountMenu() {
           title="Settings"
           onPress={() => {
             setIsOpen(false);
-            router.push('/settings');
+            router.navigate('/settings');
           }}
         />
         <SignOutButton />

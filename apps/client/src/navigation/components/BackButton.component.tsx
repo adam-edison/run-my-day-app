@@ -19,5 +19,5 @@ function goBack() {
     return;
   }
 
-  router.replace('/tasks');
+  router.replace('/');
 }

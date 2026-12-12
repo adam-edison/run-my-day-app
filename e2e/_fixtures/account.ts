@@ -29,7 +29,7 @@ export async function chooseFromAccountMenu(
   page: Page,
   item: 'Settings' | 'Sign out'
 ): Promise<void> {
-  await page.getByRole('button', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'Account' });
   await menu.getByRole('button', { name: item, exact: true }).click();
 }

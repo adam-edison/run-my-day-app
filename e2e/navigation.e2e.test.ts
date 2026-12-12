@@ -1,8 +1,9 @@
+import rootPackage from '../package.json' with { type: 'json' };
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('app navigation', () => {
-  test('moves from Settings to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
+  test('opens Settings with the server version, moves to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
     page,
   }) => {
     const account = {
@@ -26,10 +27,13 @@ test.describe('app navigation', () => {
     await chooseFromAccountMenu(page, 'Settings');
 
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-    await expect(page.getByRole('tablist')).toHaveCount(0);
+    await expect(
+      page.getByText(`The server is running version ${rootPackage.version}`)
+    ).toBeVisible();
+    await expect(page.getByRole('tablist', { name: 'Plan pages' })).toHaveCount(0);
 
-    const areas = page.getByRole('navigation', { name: 'Areas' });
-    await areas.getByRole('link', { name: 'Plan' }).click();
+    const areas = page.getByRole('tablist', { name: 'Areas' });
+    await areas.getByRole('tab', { name: 'Plan' }).click();
 
     await tasksTab.click();
 

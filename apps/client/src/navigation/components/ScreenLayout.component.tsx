@@ -2,11 +2,12 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
-import type { ScreenHeaderActions, ScreenLayoutProps } from '../layout.domain';
-import { ScreenSlotsContext } from '../screen-slots.context';
+import type { ScreenHeaderActions } from '../../layout/layout.domain';
+import { ScreenSlotsContext } from '../../layout/screen-slots.context';
+import type { ScreenLayoutProps } from '../navigation.domain';
 import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, isAreaPage = false, children }: ScreenLayoutProps) {
+export function ScreenLayout({ title, children }: ScreenLayoutProps) {
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -22,12 +23,7 @@ export function ScreenLayout({ title, isAreaPage = false, children }: ScreenLayo
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.column}>
-          <ScreenHeader
-            title={title}
-            isAreaPage={isAreaPage}
-            count={count}
-            actions={headerActions}
-          />
+          <ScreenHeader title={title} count={count} actions={headerActions} />
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
         </View>
       </ScrollView>

@@ -1,40 +1,36 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 
+import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('app navigation', () => {
-  it('shows the areas in a sidebar with the app name on a wide screen', async () => {
-    await openTasks(createAppClientsFake());
+  it('reaches Plan from the sidebar, next to the app name, on a wide screen', async () => {
+    await openTasks(createAppClientsFake(), '/settings');
 
-    const areas = await screen.findByLabelText('Areas');
+    expect(await screen.findByText('Run My Day')).toBeOnTheScreen();
+    const areas = screen.getByLabelText('Areas');
+    expect(within(areas).getByRole('tab', { name: 'Plan' })).not.toBeSelected();
 
-    expect(within(areas).getByText('Run My Day')).toBeOnTheScreen();
-    expect(within(areas).getByLabelText('Plan')).toBeSelected();
+    await userEvent.setup().press(within(areas).getByRole('tab', { name: 'Plan' }));
+
+    expect(await screen.findByRole('tab', { name: 'Tasks 0' })).toBeSelected();
+    expect(within(areas).getByRole('tab', { name: 'Plan' })).toBeSelected();
   });
 
-  it('shows the areas in a bottom bar without the app name on a narrow screen', async () => {
-    await withPhoneScreen(async () => {
-      await openTasks(createAppClientsFake());
-
-      const areas = await screen.findByLabelText('Areas');
-
-      expect(within(areas).queryByText('Run My Day')).toBeNull();
-      expect(within(areas).getByLabelText('Plan')).toBeSelected();
-      expect(screen.getByRole('heading', { name: 'Plan' })).toBeOnTheScreen();
-    });
-  });
-
-  it('opens the first page of an area from the bottom bar', async () => {
+  it('reaches Plan from the bottom bar, without the app name, on a narrow screen', async () => {
     await withPhoneScreen(async () => {
       await openTasks(createAppClientsFake(), '/settings');
 
       const areas = await screen.findByLabelText('Areas');
-      await userEvent.setup().press(within(areas).getByLabelText('Plan'));
+      expect(screen.queryByText('Run My Day')).toBeNull();
+
+      await userEvent.setup().press(within(areas).getByRole('tab', { name: 'Plan' }));
 
       expect(await screen.findByRole('tab', { name: 'Tasks 0' })).toBeSelected();
+      expect(screen.getByRole('heading', { name: 'Plan' })).toBeOnTheScreen();
     });
   });
 
@@ -62,7 +58,27 @@ describe('app navigation', () => {
     expect(await within(tabs).findByRole('tab', { name: 'Tasks 2' })).toBeSelected();
   });
 
-  it('shows a back button in place of the tabs on a sub-page and returns with it', async () => {
+  it('shows a back button in place of the tabs in the task editor and returns with it', async () => {
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        due: null,
+        title: 'Pay rent',
+        steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+      },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const back = await screen.findByRole('button', { name: 'Back to tasks' });
+
+    expect(screen.queryByLabelText('Plan pages')).toBeNull();
+
+    await userEvent.setup().press(back);
+
+    expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
+  });
+
+  it('opens Settings from the account menu as a page with a back button', async () => {
     await openTasks(createAppClientsFake());
     const user = userEvent.setup();
 
@@ -77,11 +93,21 @@ describe('app navigation', () => {
     expect(await screen.findByLabelText('Plan pages')).toBeOnTheScreen();
   });
 
-  it("shows the user's initial on the account button", async () => {
-    await openTasks(createAppClientsFake());
+  it("shows the first letter of the user's name on the account button", async () => {
+    const session = new SessionFake('signed-in', 'ada');
+    await openTasks(createAppClientsFake({ session }));
 
     const account = await screen.findByRole('button', { name: 'Account' });
 
     expect(account).toHaveTextContent('A');
+  });
+
+  it('shows no letter on the account button when the name is unknown', async () => {
+    const session = new SessionFake('signed-in', '');
+    await openTasks(createAppClientsFake({ session }));
+
+    const account = await screen.findByRole('button', { name: 'Account' });
+
+    expect(account).toHaveTextContent('');
   });
 });

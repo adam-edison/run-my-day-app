@@ -9,7 +9,7 @@ export class SessionFake implements SessionStateInterface {
 
   private readonly userName: string;
 
-  constructor(initialState: SessionState, userName = 'Ada') {
+  constructor(initialState: SessionState, userName = '') {
     this.state = initialState;
     this.userName = userName;
   }

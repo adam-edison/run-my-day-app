@@ -13,7 +13,7 @@ export function Sidebar({ currentArea }: AreaLinksProps) {
   const colors = useThemeColors();
 
   return (
-    <View role="navigation" aria-label="Areas" style={styles.sidebar}>
+    <View style={styles.sidebar}>
       <View style={styles.brand}>
         <Sunrise
           size={24}
@@ -23,9 +23,11 @@ export function Sidebar({ currentArea }: AreaLinksProps) {
         />
         <ThemedText style={styles.brandText}>Run My Day</ThemedText>
       </View>
-      {navigationAreas.map(area => (
-        <AreaLink key={area.name} area={area} isCurrent={area === currentArea} layout="inline" />
-      ))}
+      <View role="tablist" aria-label="Areas" style={styles.links}>
+        {navigationAreas.map(area => (
+          <AreaLink key={area.name} area={area} isCurrent={area === currentArea} layout="inline" />
+        ))}
+      </View>
     </View>
   );
 }
@@ -43,6 +45,7 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.card,
     boxShadow: colors.cardShadow,
   },
+  links: { gap: spacing.xs },
   brand: {
     flexDirection: 'row',
     alignItems: 'center',
