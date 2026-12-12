@@ -12,6 +12,7 @@ import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
+import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 import { TaskEditorBar } from './TaskEditorBar.component';
 
 export function StepList({
@@ -19,11 +20,14 @@ export function StepList({
   stepsError,
   canEdit,
   stepMode,
+  canMarkStepDone,
   selectedKeys,
   stepActions,
   undoControls,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
+  const doneStep = steps.find(step => step.key === doneStepKey);
   const isSelecting = stepMode === 'selecting';
   const canEditSteps = canEdit && stepMode === 'editing';
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
@@ -75,8 +79,10 @@ export function StepList({
               index={index}
               stepCount={steps.length}
               canEdit={canEditSteps}
+              canMarkDone={canMarkStepDone && stepMode === 'editing'}
               onRenameStep={stepActions.renameStep}
               onOpenEstimate={setEstimateStepKey}
+              onOpenTimeSpent={setDoneStepKey}
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
               onToggleSelected={isSelecting ? stepActions.toggleStep : null}
@@ -94,6 +100,17 @@ export function StepList({
             setEstimateStepKey(null);
           }}
           onClose={() => setEstimateStepKey(null)}
+        />
+      )}
+      {doneStep !== undefined && (
+        <StepTimeSpentDialog
+          stepTitle={doneStep.title}
+          estimateSeconds={doneStep.estimateSeconds}
+          onChoose={timeSpentSeconds => {
+            stepActions.markStepDone(doneStep.key, timeSpentSeconds);
+            setDoneStepKey(null);
+          }}
+          onClose={() => setDoneStepKey(null)}
         />
       )}
     </View>

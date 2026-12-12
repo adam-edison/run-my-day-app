@@ -4,7 +4,8 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
   return {
     ...noFieldErrors,
     taskId: id,
-    draft: { title: '', steps: [], due: { date: '', time: '' } },
+    draft: { title: '', status: 'ready', steps: [], due: { date: '', time: '' } },
+    savedStatus: 'ready',
     editEventId,
     hasPendingChange: false,
     isLeaving: false,

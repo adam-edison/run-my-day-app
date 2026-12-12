@@ -6,6 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
+import { StatusChoice } from './StatusChoice.component';
 import { StepList } from './StepList.component';
 
 export function TaskEditorForm({
@@ -15,6 +16,8 @@ export function TaskEditorForm({
   errorMessage,
   canEdit,
   onChangeTitle,
+  status,
+  onChangeStatus,
   due,
   dueDateError,
   dueTimeError,
@@ -22,6 +25,7 @@ export function TaskEditorForm({
   steps,
   stepsError,
   stepMode,
+  canMarkStepDone,
   selectedKeys,
   stepActions,
   undoControls,
@@ -38,6 +42,7 @@ export function TaskEditorForm({
         onChangeText={onChangeTitle}
         editable={canEdit}
       />
+      <StatusChoice status={status} canEdit={canEdit} onChangeStatus={onChangeStatus} />
       <DueFields
         due={due}
         dueDateError={dueDateError}
@@ -50,6 +55,7 @@ export function TaskEditorForm({
         stepsError={stepsError}
         canEdit={canEdit}
         stepMode={stepMode}
+        canMarkStepDone={canMarkStepDone}
         selectedKeys={selectedKeys}
         stepActions={stepActions}
         undoControls={undoControls}

@@ -251,4 +251,47 @@ test.describe('task list', () => {
     );
     await expect(page.getByText('4 steps · 20 min')).toBeVisible();
   });
+
+  test('marks the only step of a task done, enters a time, and finds the task Done', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'done@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Buy stamps');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Buy stamps' });
+
+    await expect(task).toContainText('Ready');
+
+    await task.getByRole('link', { name: 'Buy stamps', exact: true }).click();
+
+    await page.getByRole('checkbox', { name: 'Mark Buy stamps done' }).click();
+
+    await expect(page.getByLabel('Time spent', { exact: true })).toHaveValue('00h 05m 00s');
+
+    await page.keyboard.type('3500');
+
+    await expect(page.getByLabel('Time spent', { exact: true })).toHaveValue('00h 35m 00s');
+
+    await page.getByRole('button', { name: 'Mark done' }).click();
+
+    await expect(page.getByRole('checkbox', { name: 'Mark Buy stamps done' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Done' })).toBeChecked();
+
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
+
+    await expect(page.getByText('Every task is Done or Canceled.')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('switch', { name: 'Show done and canceled tasks' }).click();
+
+    await expect(task).toContainText('Done');
+  });
 });

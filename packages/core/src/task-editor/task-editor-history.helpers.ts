@@ -1,5 +1,6 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
+import { keepCurrentProgress } from './task-editor-step-done.helpers';
 import type { TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {
@@ -62,10 +63,10 @@ export function toRedoneContents({ context }: TaskEditorPieceInput) {
   return { undoDrafts, redoDrafts, selectedKeys, typingField: null };
 }
 
-function toHistoryChangeEvent(draft: TaskDraft, previous: TaskDraft) {
+function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft) {
   return {
     type: 'draftChanged' as const,
-    draft,
+    draft: keepCurrentProgress(restored, previous),
     previous,
     timing: 'tapped' as const,
     origin: 'history' as const,
@@ -80,6 +81,10 @@ function toKeptSelection(selectedKeys: string[], draft: TaskDraft): string[] {
 function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
   if (previous.title !== draft.title) {
     return 'title';
+  }
+
+  if (previous.status !== draft.status) {
+    return 'status';
   }
 
   if (previous.due.date !== draft.due.date) {

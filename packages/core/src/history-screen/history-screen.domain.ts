@@ -16,7 +16,7 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'task';
+type HistoryItemKind = 'task' | 'step';
 
 export type HistoryKindFilter = 'all' | 'routine' | 'step' | 'task' | 'metric';
 

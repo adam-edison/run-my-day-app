@@ -71,6 +71,13 @@
       "when": 1797062573628,
       "tag": "0009_due_dates_and_due_times",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797024394537,
+      "tag": "0010_task_status",
+      "breakpoints": true
     }
   ]
 }

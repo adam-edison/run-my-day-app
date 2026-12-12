@@ -1,4 +1,4 @@
-import { toTaskEstimateText } from '@run-my-day/core/task';
+import { taskStatusLabels, toTaskEstimateText } from '@run-my-day/core/task';
 import { Link } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -25,7 +25,10 @@ export function TaskItems({ tasks }: TaskItemsProps) {
                   </View>
                 )}
               </View>
-              <ThemedText variant="muted" style={styles.estimate}>
+              <ThemedText variant="muted" style={styles.caption}>
+                {taskStatusLabels[task.status]}
+              </ThemedText>
+              <ThemedText variant="muted" style={styles.caption}>
                 {toTaskEstimateText(task.steps)}
               </ThemedText>
             </Pressable>
@@ -58,5 +61,5 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
-  estimate: { fontSize: fontSize.caption },
+  caption: { fontSize: fontSize.caption },
 }));

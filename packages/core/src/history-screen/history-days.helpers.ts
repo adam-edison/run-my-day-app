@@ -3,7 +3,8 @@ import { Temporal } from 'temporal-polyfill';
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
-import type { Due, Task } from '../task/task.domain';
+import { formatEstimate } from '../task/task-estimate.helpers';
+import { type Due, type Task, taskStatusLabels } from '../task/task.domain';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -14,6 +15,15 @@ import type {
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
+
+const stepStatusLabels = {
+  ready: 'Ready',
+  current: 'Current',
+  background: 'Background',
+  interrupted: 'Interrupted',
+  done: 'Done',
+  skipped: 'Skipped',
+};
 
 export function toHistoryDays({
   events,
@@ -77,11 +87,14 @@ function isInRange(
 }
 
 function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {
-  const titleEntries = tasks.map(task => [task.id, task.title] as const);
-  const currentTitles = new Map(titleEntries);
+  const taskEntries = tasks.map(task => [task.id, task.title] as const);
+  const stepEntries = tasks.flatMap(task => task.steps.map(step => [step.id, step.title] as const));
+  const currentTitles = new Map([...taskEntries, ...stepEntries]);
   const titles = new Map<string, string>();
 
   for (const event of newestFirst) {
+    addStepTitles(event, currentTitles);
+
     const laterTitle = currentTitles.get(event.itemId) ?? '';
     const titleAfter = toTitleAfter(event, laterTitle);
     titles.set(event.id, titleAfter);
@@ -92,9 +105,27 @@ function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string,
   return titles;
 }
 
+function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void {
+  if (event.eventType === 'statusChanged') {
+    return;
+  }
+
+  const steps = [...(event.changes.steps?.old ?? []), ...(event.changes.steps?.new ?? [])];
+
+  for (const step of steps) {
+    if (!titles.has(step.id)) {
+      titles.set(step.id, step.title);
+    }
+  }
+}
+
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   if (event.eventType === 'deleted') {
     return event.changes.title.old;
+  }
+
+  if (event.eventType === 'statusChanged') {
+    return laterTitle;
   }
 
   return event.changes.title?.new ?? laterTitle;
@@ -114,10 +145,15 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
   const clock = instant.toZonedDateTimeISO(timeZone).toPlainTime();
   const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment.today);
-  return { id: event.id, time: `${clock.hour}:${minute}`, title, kind: 'task', change };
+  const time = `${clock.hour}:${minute}`;
+  return { id: event.id, time, title, kind: event.itemType, change };
 }
 
 function toChangeText(event: ActivityEvent, today: string): string {
+  if (event.eventType === 'statusChanged') {
+    return toStatusChangeText(event);
+  }
+
   if (event.eventType !== 'edited') {
     return event.eventType === 'added' ? 'Added' : 'Deleted';
   }
@@ -129,6 +165,16 @@ function toChangeText(event: ActivityEvent, today: string): string {
     steps === undefined ? '' : 'Steps changed',
   ];
   return parts.filter(part => part !== '').join(' · ');
+}
+
+function toStatusChangeText(event: Extract<ActivityEvent, { eventType: 'statusChanged' }>): string {
+  if (event.itemType === 'task') {
+    return `Status changed to ${taskStatusLabels[event.changes.status.new]}`;
+  }
+
+  const label = stepStatusLabels[event.changes.status.new];
+  const timeSpent = event.changes.timeSpentSeconds?.new ?? null;
+  return timeSpent === null ? label : `${label} · ${formatEstimate(timeSpent)}`;
 }
 
 function toDueChangeText(due: Due | null, today: string): string {

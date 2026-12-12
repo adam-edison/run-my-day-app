@@ -1,0 +1,96 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
+import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+describe('limits on undo and redo in the task editor machine', () => {
+  it('clears Redo when a new change follows an undo', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      status: 'ready' as const,
+      due: null,
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
+    const due = { date: '', time: '' };
+    const { actor } = await startReadyEditor({ task });
+
+    actor.send({
+      type: 'titleChanged',
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+    });
+    actor.send({ type: 'undoRequested' });
+    actor.send({
+      type: 'dueChanged',
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '2026-12-18', time: '' },
+      },
+    });
+
+    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
+      canUndo: true,
+      canRedo: false,
+    });
+  });
+
+  it('does not undo while the delete question is open', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      status: 'ready' as const,
+      due: null,
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
+    const due = { date: '', time: '' };
+    const { actor } = await startReadyEditor({ task });
+
+    actor.send({
+      type: 'titleChanged',
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+    });
+    actor.send({ type: 'deleteRequested' });
+    actor.send({ type: 'undoRequested' });
+
+    expect(actor.getSnapshot().context.draft.title).toBe('Pay the rent');
+    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
+      phase: 'confirmingDelete',
+      canUndo: false,
+    });
+  });
+});

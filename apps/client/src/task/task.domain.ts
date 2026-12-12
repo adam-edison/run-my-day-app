@@ -1,4 +1,4 @@
-import type { DueDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, TaskStatus } from '@run-my-day/core/task';
 import type {
   StepDraft,
   StepMode,
@@ -13,14 +13,22 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<TaskListItem, 'id' | 'title' | 'steps' | 'dueStatus' | 'dueText'>;
+type TaskSummary = Pick<
+  TaskListItem,
+  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText'
+>;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'tasks';
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
   tasks: TaskSummary[];
   onRetry: () => void;
+}
+
+export interface DoneAndCanceledSwitchProps {
+  isOn: boolean;
+  onChange: (isOn: boolean) => void;
 }
 
 export interface TaskLoadFailureProps {
@@ -48,7 +56,8 @@ export interface DueFieldsProps {
   onChangeDue: (due: DueDraft) => void;
 }
 
-export interface TaskEditorFormProps extends StepListProps, Omit<DueFieldsProps, 'canEdit'> {
+export interface TaskEditorFormProps
+  extends StepListProps, StatusChoiceProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;
@@ -72,6 +81,7 @@ interface StepActions {
   copySteps: () => void;
   pasteSteps: (position: StepPastePosition) => void;
   deleteSelectedSteps: () => void;
+  markStepDone: (key: string, timeSpentSeconds: number | null) => void;
 }
 
 export interface CopiedStepsInterface {
@@ -128,6 +138,7 @@ export interface StepListProps {
   stepsError: string | null;
   canEdit: boolean;
   stepMode: StepMode | null;
+  canMarkStepDone: boolean;
   selectedKeys: string[];
   stepActions: StepActions;
   undoControls: UndoControls;
@@ -137,12 +148,20 @@ export interface StepRowProps {
   onRenameStep: (key: string, title: string) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
+  onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   isSelected: boolean;
   step: StepDraft;
   index: number;
   stepCount: number;
   canEdit: boolean;
+  canMarkDone: boolean;
+}
+
+export interface StatusChoiceProps {
+  status: TaskStatus;
+  canEdit: boolean;
+  onChangeStatus: (status: ChosenTaskStatus) => void;
 }
 
 export interface DeleteTaskConfirmationProps {
