@@ -15,10 +15,10 @@ export function AddTaskForm({
   saveError,
   canAddTask,
   isSaving,
-  saveUnconfirmed,
+  unconfirmedSave,
+  autoFocus = false,
   onChangeTitle,
   onSubmitTask,
-  onRefreshTasks,
 }: AddTaskFormProps) {
   const colors = useThemeColors();
 
@@ -40,6 +40,7 @@ export function AddTaskForm({
         errorMessage={titleError}
         onChangeText={onChangeTitle}
         editable={canAddTask}
+        autoFocus={autoFocus}
         aria-busy={isSaving}
         onSubmitEditing={onSubmitTask}
       />
@@ -49,12 +50,10 @@ export function AddTaskForm({
         </ThemedText>
       )}
       <FormErrorMessage message={saveError} />
-      {saveUnconfirmed && (
+      {unconfirmedSave !== null && (
         <>
-          <FormErrorMessage
-            message={'The server did not confirm the task. Refresh to check whether it was added.'}
-          />
-          <Button title="Refresh tasks" onPress={onRefreshTasks} />
+          <FormErrorMessage message={unconfirmedSave.message} />
+          <Button title={unconfirmedSave.actionTitle} onPress={unconfirmedSave.onAction} />
         </>
       )}
     </View>

@@ -4,9 +4,8 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import { type CreateTaskRequest, type Task, taskTitleSchema } from '../task/task.domain';
+import type { CreateTaskRequest, Task } from '../task/task.domain';
 import {
-  type CreateTaskResult,
   initialTaskScreenContents,
   type TaskApiInterface,
   type TaskScreenEffects,
@@ -14,6 +13,12 @@ import {
   type TaskScreenMachineTypes,
   type TaskScreenPieceInput,
 } from './task-screen.domain';
+import {
+  createTaskSaveRequest,
+  isTitleInvalid,
+  readTitleError,
+  toCreateTaskRequest,
+} from '../task/task-save.helpers';
 
 export function createTaskScreenMachine(
   taskApi: TaskApiInterface,
@@ -95,22 +100,17 @@ function toClearedContents({ event }: TaskScreenPieceInput) {
 
 function isSubmittedTitleInvalid({ event }: TaskScreenPieceInput): boolean {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  return !title.success;
+  return isTitleInvalid(event.title);
 }
 
 function toTitleErrorContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.safeParse(event.title);
-  const message = title.error?.issues[0]?.message ?? 'Enter a valid title.';
-
-  return { titleError: message };
+  return { titleError: readTitleError(event.title) };
 }
 
 function toRequestContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  const title = taskTitleSchema.parse(event.title);
-  return { request: { title }, saveRejection: null };
+  return { request: toCreateTaskRequest(event.title), saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
@@ -158,37 +158,6 @@ async function attemptTaskLoad(
 
 function toLoadedEvent(tasks: Task[], dayAndTimeHistory: DayAndTimeVersion[]): TaskScreenEvent {
   return { type: 'loaded', tasks, dayAndTimeHistory };
-}
-
-function createTaskSaveRequest(taskApi: TaskApiInterface) {
-  return fromCallback<TaskScreenEvent, CreateTaskRequest>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptTaskSave(taskApi, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptTaskSave(
-  taskApi: TaskApiInterface,
-  request: CreateTaskRequest,
-  signal: AbortSignal
-): Promise<TaskScreenEvent> {
-  try {
-    const result = await taskApi.createTask(request, signal);
-    return toSaveEvent(result);
-  } catch {
-    return { type: 'saveUnconfirmed' };
-  }
-}
-
-function toSaveEvent(result: CreateTaskResult): TaskScreenEvent {
-  if (result.type === 'created') {
-    return { type: 'saved', task: result.task };
-  }
-
-  return { type: 'saveRefused', rejection: result.rejection };
 }
 
 function mergeTask(tasks: Task[], savedTask: Task): Task[] {

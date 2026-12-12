@@ -1,6 +1,7 @@
 import { ORPCError } from '@orpc/client';
 import type {
   CreateTaskRequest,
+  CreateTaskResult,
   Task,
   TaskIdRequest,
   TaskRejection,
@@ -13,7 +14,7 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '@run-my-day/core/task-editor';
-import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import type { TaskApiClientInput } from '../task.domain';
