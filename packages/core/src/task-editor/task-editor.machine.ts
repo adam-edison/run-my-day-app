@@ -21,6 +21,7 @@ import {
 
 const noFieldErrors = {
   titleError: null,
+  notesError: null,
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
@@ -79,6 +80,7 @@ export function createTaskEditorMachine(
           titleChanged: { actions: 'clearErrors' },
           statusChanged: { actions: 'clearErrors' },
           priorityChanged: { actions: 'clearErrors' },
+          notesChanged: { actions: 'clearErrors' },
           stepsChanged: { actions: 'clearErrors' },
           dueChanged: { actions: 'clearErrors' },
           repeatChanged: { actions: 'clearErrors' },
@@ -149,6 +151,7 @@ function toClearedContents({ event }: TaskEditorPieceInput) {
     'titleChanged',
     'statusChanged',
     'priorityChanged',
+    'notesChanged',
     'stepsChanged',
     'dueChanged',
     'repeatChanged',

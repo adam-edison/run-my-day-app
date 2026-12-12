@@ -5,6 +5,8 @@ import { dueSchema } from '../task/task.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
+const taskNotesValueSchema = z.string();
+
 const taskStepValueSchema = z.strictObject({
   id: z.uuid(),
   title: z.string().min(1),
@@ -64,6 +66,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
       repeat: z.strictObject({ old: taskRepeatValueSchema, new: taskRepeatValueSchema }).optional(),
+      notes: z.strictObject({ old: taskNotesValueSchema, new: taskNotesValueSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });

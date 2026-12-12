@@ -7,6 +7,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       title: 'Pay rent',
@@ -39,6 +40,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       title: 'Pay rent',
@@ -69,6 +71,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       title: 'Pay rent',
@@ -106,6 +109,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       title: 'Pay rent',
@@ -148,6 +152,7 @@ describe('task list items', () => {
       {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         createdAt: '2026-12-10T10:00:00.000Z',
+        notes: '',
         priority: 'none' as const,
         status: 'ready' as const,
         title: 'Pay rent',
@@ -158,6 +163,7 @@ describe('task list items', () => {
       {
         id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
         createdAt: '2026-12-10T10:00:00.000Z',
+        notes: '',
         priority: 'none' as const,
         status: 'ready' as const,
         title: 'Renew passport',
@@ -168,6 +174,7 @@ describe('task list items', () => {
       {
         id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
         createdAt: '2026-12-10T10:00:00.000Z',
+        notes: '',
         priority: 'none' as const,
         status: 'ready' as const,
         title: 'Water plants',

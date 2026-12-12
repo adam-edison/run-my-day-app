@@ -8,6 +8,9 @@ import type {
 } from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { NoteBlock, NoteSpan } from '@run-my-day/core/task-notes';
+import type { ReactNode } from 'react';
+import type { TextProps } from 'react-native';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -86,6 +89,9 @@ export interface TaskEditorFormProps
     Omit<DueFieldsProps, 'canEdit' | 'onSave'>,
     Omit<RepeatFieldsProps, 'canEdit' | 'onSave'> {
   title: string;
+  notes: string;
+  notesError: string | null;
+  onChangeNotes: (notes: string) => void;
   hasChanges: boolean;
   titleError: string | null;
   errorMessage: string | null;
@@ -202,4 +208,25 @@ export interface AddTaskFormProps {
   onChangeTitle: (title: string) => void;
   onSubmitTask: () => void;
   onRefreshTasks: () => void;
+}
+
+export interface FormattedNotesProps {
+  notes: string;
+}
+
+export interface NoteBlocksProps {
+  blocks: NoteBlock[];
+}
+
+export interface NoteBlockViewProps {
+  block: NoteBlock;
+}
+
+export interface NoteSectionProps {
+  summary: string;
+  children: ReactNode;
+}
+
+export interface NoteTextProps extends TextProps {
+  spans: NoteSpan[];
 }

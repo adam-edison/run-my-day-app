@@ -17,6 +17,7 @@ describe('due date and time in the task editor', () => {
       title: 'Submit form',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps,
       due: { date: ' 2026-12-18 ', time: '17:00' },
       repeat: emptyRepeatDraft,
@@ -34,6 +35,7 @@ describe('due date and time in the task editor', () => {
       title: 'Submit form',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps,
       due: { date: '2026-12-18', time: '' },
       repeat: emptyRepeatDraft,
@@ -51,6 +53,7 @@ describe('due date and time in the task editor', () => {
       title: 'Submit form',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps,
       due: { date: '', time: '' },
       repeat: emptyRepeatDraft,
@@ -68,6 +71,7 @@ describe('due date and time in the task editor', () => {
       title: 'Submit form',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps,
       due: { date: '', time: '17:00' },
       repeat: emptyRepeatDraft,
@@ -75,6 +79,7 @@ describe('due date and time in the task editor', () => {
 
     expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({
       titleError: null,
+      notesError: null,
       stepsError: null,
       dueDateError: null,
       dueTimeError: 'Enter a due date for this time.',
@@ -92,6 +97,7 @@ describe('due date and time in the task editor', () => {
       title: 'Submit form',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps,
       due: { date: '18/12/2026', time: '5pm' },
       repeat: emptyRepeatDraft,
@@ -99,6 +105,7 @@ describe('due date and time in the task editor', () => {
 
     expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({
       titleError: null,
+      notesError: null,
       stepsError: null,
       dueDateError: 'Enter the date as year-month-day, such as 2026-12-18.',
       dueTimeError: 'Enter the time as hours:minutes, such as 17:00.',

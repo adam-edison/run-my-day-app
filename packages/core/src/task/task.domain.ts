@@ -7,12 +7,22 @@ import { optionalRepeatSchema, repeatDraftSchema } from './repeat.domain';
 const canonicalTitleSchema = z
   .string()
   .min(1, 'Enter a title.')
-  .refine(title => !title.includes('\0'), 'Remove the unsupported character from the title.');
+  .refine(
+    title => !title.includes('\0'),
+    "The title contains a hidden character that can't be saved. Retype the pasted text."
+  );
 
 const storedTitleSchema = canonicalTitleSchema.refine(
   title => title === title.trim(),
   'Remove surrounding whitespace.'
 );
+
+const taskNotesSchema = z
+  .string()
+  .refine(
+    notes => !notes.includes('\0'),
+    "The notes contain a hidden character that can't be saved. Retype the pasted text."
+  );
 
 const estimateSecondsSchema = z.int().positive();
 
@@ -80,6 +90,7 @@ const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  notes: taskNotesSchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
@@ -112,6 +123,7 @@ export const taskSchema = z.strictObject({
   title: storedTitleSchema,
   status: taskStatusSchema,
   priority: taskPrioritySchema,
+  notes: taskNotesSchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,

@@ -37,6 +37,7 @@ export function toTaskEditedEvents(
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('steps', oldSteps, newSteps),
     ...toFieldChange('due', before.due, after.due),
     ...toFieldChange('repeat', before.repeat, after.repeat),

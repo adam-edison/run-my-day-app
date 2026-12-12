@@ -1,4 +1,10 @@
-import type { ImageStyle, TextProps, TextStyle, ViewStyle } from 'react-native';
+import {
+  type ImageStyle,
+  Platform,
+  type TextProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
 type TextVariant = 'body' | 'muted' | 'label' | 'sectionTitle' | 'pageTitle' | 'error';
 
@@ -104,10 +110,12 @@ export const fontFamily = {
   regular: 'Outfit_400Regular',
   medium: 'Outfit_500Medium',
   semibold: 'Outfit_600SemiBold',
+  mono: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
 };
 
 export const fontSize = {
   sectionTitle: 22,
+  subsectionTitle: 18,
   caption: 13,
   body: 15,
   label: 14,

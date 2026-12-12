@@ -10,6 +10,7 @@ describe('step length dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -55,6 +56,7 @@ describe('step length dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,

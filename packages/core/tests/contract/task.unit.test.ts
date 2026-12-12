@@ -25,10 +25,12 @@ describe('task definition', () => {
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
   });
 
-  it('refuses a title containing a null character', () => {
+  it('refuses a title containing a null character with a field message', () => {
     const result = taskTitleSchema.safeParse('Call\0the dentist');
 
-    expect(result.success).toBe(false);
+    expect(result.error?.issues.map(issue => issue.message)).toEqual([
+      "The title contains a hidden character that can't be saved. Retype the pasted text.",
+    ]);
   });
 
   it('refuses an ID in a create request', () => {
@@ -83,6 +85,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -106,6 +109,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist\u00A0',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -129,6 +133,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: 'December',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -199,6 +204,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,

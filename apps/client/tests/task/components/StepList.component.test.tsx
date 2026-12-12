@@ -10,6 +10,7 @@ describe('step list in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -51,6 +52,7 @@ describe('step list in the task editor', () => {
         title: 'Clean kitchen',
         status: 'ready',
         priority: 'none',
+        notes: '',
         steps: [
           { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
           { title: 'Counters', estimateSeconds: 300 },
@@ -66,6 +68,7 @@ describe('step list in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -123,6 +126,7 @@ describe('step list in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,
@@ -165,6 +169,7 @@ describe('step list in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       priority: 'none' as const,
       status: 'ready' as const,
       due: null,

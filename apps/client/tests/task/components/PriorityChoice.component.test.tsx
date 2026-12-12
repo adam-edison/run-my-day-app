@@ -10,6 +10,7 @@ describe('task priority choice', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       due: null,
       repeat: null,
       priority: 'none' as const,
@@ -53,6 +54,7 @@ describe('task priority choice', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      notes: '',
       due: null,
       repeat: null,
       priority: 'low' as const,

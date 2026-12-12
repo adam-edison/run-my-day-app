@@ -24,6 +24,7 @@ export const task = pgTable(
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
+    notes: text('notes').notNull().default(''),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),

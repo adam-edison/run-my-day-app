@@ -8,6 +8,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
       title: 'Pay quarterly tax estimate',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [
         { key: 'a', title: 'Pay quarterly tax estimate', estimateSeconds: 900, status: 'ready' },
       ],
@@ -41,6 +42,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
       title: 'Take the antibiotic',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [{ key: 'a', title: 'Take the antibiotic', estimateSeconds: 60, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {
@@ -63,6 +65,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
       title: 'Physical therapy exercises',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [
         { key: 'a', title: 'Physical therapy exercises', estimateSeconds: 900, status: 'ready' },
       ],
@@ -95,6 +98,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
       title: 'Take the antibiotic',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [{ key: 'a', title: 'Take the antibiotic', estimateSeconds: 60, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {

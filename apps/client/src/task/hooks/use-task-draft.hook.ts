@@ -21,6 +21,7 @@ export function useTaskDraft() {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<TaskStatus>('ready');
   const [priority, setPriority] = useState<TaskPriority>('none');
+  const [notes, setNotes] = useState('');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
   const [repeat, setRepeat] = useState<RepeatDraft>(emptyRepeatDraft);
@@ -35,6 +36,7 @@ export function useTaskDraft() {
       setTitle(task.title);
       setStatus(task.status);
       setPriority(task.priority);
+      setNotes(task.notes);
       setSteps(drafts);
       const dueDraft = toDueDraft(task.due);
       setDue(dueDraft);
@@ -59,12 +61,13 @@ export function useTaskDraft() {
   };
 
   return {
-    draft: { title, status, priority, steps, due, repeat },
+    draft: { title, status, priority, notes, steps, due, repeat },
     savedTask,
     effects,
     setTitle,
     setStatus,
     setPriority,
+    setNotes,
     setSteps,
     setDue,
     setRepeat,

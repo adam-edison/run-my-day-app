@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
-import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
+import { useNewLineSaveShortcut, useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -10,6 +10,7 @@ import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
 import { RepeatFields } from './RepeatFields.component';
 import { PriorityChoice } from './PriorityChoice.component';
+import { FormattedNotes } from './FormattedNotes.component';
 import { StatusChoice } from './StatusChoice.component';
 import { StepList } from './StepList.component';
 
@@ -34,6 +35,9 @@ export function TaskEditorForm({
   onChangeStatus,
   priority,
   onChangePriority,
+  notes,
+  notesError,
+  onChangeNotes,
   steps,
   stepsError,
   onAddStep,
@@ -45,6 +49,7 @@ export function TaskEditorForm({
   onMarkStepDone,
 }: TaskEditorFormProps) {
   const saveOnShortcut = useSaveShortcut(onSave);
+  const saveNotesOnShortcut = useNewLineSaveShortcut(onSave);
 
   return (
     <View style={styles.form}>
@@ -74,6 +79,18 @@ export function TaskEditorForm({
         onChangeRepeat={onChangeRepeat}
         onSave={onSave}
       />
+      <FormField
+        label="Notes"
+        placeholder="Write notes in Markdown"
+        value={notes}
+        errorMessage={notesError}
+        isRequired={false}
+        multiline
+        onChangeText={onChangeNotes}
+        editable={canEdit}
+        onKeyPress={saveNotesOnShortcut}
+      />
+      {notes.trim() !== '' && <FormattedNotes notes={notes} />}
       <StepList
         steps={steps}
         stepsError={stepsError}

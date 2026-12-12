@@ -25,6 +25,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     setTitle,
     setStatus,
     setPriority,
+    setNotes,
     setSteps,
     setDue,
     setRepeat,
@@ -38,6 +39,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const phase = snapshot.value;
   const {
     titleError,
+    notesError,
     stepsError,
     dueDateError,
     dueTimeError,
@@ -50,6 +52,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     phase,
     ...draft,
     titleError,
+    notesError,
     stepsError,
     dueDateError,
     dueTimeError,
@@ -111,6 +114,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setPriority(value);
         send({ type: 'priorityChanged' });
+      }
+    },
+    changeNotes(value: string): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setNotes(value);
+        send({ type: 'notesChanged' });
       }
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {

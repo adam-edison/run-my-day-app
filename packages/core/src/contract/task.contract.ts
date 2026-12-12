@@ -27,7 +27,7 @@ export const taskContract = {
     .route({
       method: 'PATCH',
       path: '/tasks/{id}',
-      summary: "Save a task's title, status, priority, steps, and due date",
+      summary: "Save a task's title, status, priority, notes, steps, and due date",
     })
     .input(updateTaskRequestSchema)
     .output(taskSchema),

@@ -10,6 +10,7 @@ describe('task list priorities', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        notes: '',
         due: null,
         repeat: null,
         priority: 'none' as const,
@@ -28,6 +29,7 @@ describe('task list priorities', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        notes: '',
         due: null,
         repeat: null,
         priority: 'low' as const,
@@ -46,6 +48,7 @@ describe('task list priorities', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        notes: '',
         due: null,
         repeat: null,
         priority: 'medium' as const,
@@ -64,6 +67,7 @@ describe('task list priorities', () => {
       {
         id: 'd',
         createdAt: '2026-12-10T13:00:00.000Z',
+        notes: '',
         due: null,
         repeat: null,
         priority: 'high' as const,
@@ -82,6 +86,7 @@ describe('task list priorities', () => {
       {
         id: 'e',
         createdAt: '2026-12-10T14:00:00.000Z',
+        notes: '',
         due: null,
         repeat: null,
         priority: 'urgent' as const,

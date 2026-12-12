@@ -6,21 +6,30 @@ export function useSaveShortcut(onSave: () => void) {
     (event: TextInputKeyPressEvent) => {
       if (event.nativeEvent.key === 'Enter') {
         event.preventDefault();
-        saveWithCommandKey(event.nativeEvent, onSave);
+
+        if (hasCommandKey(event.nativeEvent)) {
+          onSave();
+        }
       }
     },
     [onSave]
   );
 }
 
-function saveWithCommandKey(
-  nativeEvent: TextInputKeyPressEvent['nativeEvent'],
-  onSave: () => void
-): void {
+export function useNewLineSaveShortcut(onSave: () => void) {
+  return useCallback(
+    (event: TextInputKeyPressEvent) => {
+      if (event.nativeEvent.key === 'Enter' && hasCommandKey(event.nativeEvent)) {
+        event.preventDefault();
+        onSave();
+      }
+    },
+    [onSave]
+  );
+}
+
+function hasCommandKey(nativeEvent: TextInputKeyPressEvent['nativeEvent']): boolean {
   const hasMetaKey = 'metaKey' in nativeEvent && nativeEvent.metaKey === true;
   const hasCtrlKey = 'ctrlKey' in nativeEvent && nativeEvent.ctrlKey === true;
-
-  if (hasMetaKey || hasCtrlKey) {
-    onSave();
-  }
+  return hasMetaKey || hasCtrlKey;
 }

@@ -5,28 +5,14 @@ import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/tas
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
+export function parseTaskChanges({ steps, ...fields }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({
-    title,
-    status,
-    priority,
-    steps: stepRequests,
-    due,
-    repeat,
-  });
+  return taskDraftSchema.safeParse({ ...fields, steps: stepRequests });
 }
 
-export function toTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
+export function toTaskChanges({ steps, ...fields }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({
-    title,
-    status,
-    priority,
-    steps: stepRequests,
-    due,
-    repeat,
-  });
+  return taskDraftSchema.parse({ ...fields, steps: stepRequests });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
@@ -39,7 +25,7 @@ export function keepUnsavedChange<Value>(draftValue: Value, savedValue: Value, n
 
 export function hasTaskChanges(
   task: Task,
-  { title, status, priority, steps, due, repeat }: TaskDraft
+  { title, status, priority, notes, steps, due, repeat }: TaskDraft
 ): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
@@ -54,6 +40,7 @@ export function hasTaskChanges(
     title: task.title,
     status: task.status,
     priority: task.priority,
+    notes: task.notes,
     steps: savedSteps,
     due: savedDue,
     repeat: savedRepeat,
@@ -62,6 +49,7 @@ export function hasTaskChanges(
     title,
     status,
     priority,
+    notes,
     steps: draftSteps,
     due,
     repeat: draftRepeat.data ?? null,
@@ -72,6 +60,7 @@ export function hasTaskChanges(
 
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const titleIssue = issues.find(issue => issue.path[0] === 'title');
+  const notesIssue = issues.find(issue => issue.path[0] === 'notes');
   const stepIssues = issues.filter(issue => issue.path[0] === 'steps');
   const stepMessages = stepIssues.map(toStepMessage);
   const dueDateIssue = issues.find(issue => isDueIssue(issue, 'date'));
@@ -79,6 +68,7 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
 
   return {
     titleError: titleIssue?.message ?? null,
+    notesError: notesIssue?.message ?? null,
     stepsError: stepMessages[0] ?? null,
     dueDateError: dueDateIssue?.message ?? null,
     dueTimeError: dueTimeIssue?.message ?? null,

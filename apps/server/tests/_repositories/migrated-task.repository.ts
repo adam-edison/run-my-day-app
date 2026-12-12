@@ -90,4 +90,11 @@ export class MigratedTaskRepository {
     );
     return result.rows;
   }
+
+  async findNotes(taskId: string): Promise<string | undefined> {
+    const result = await this.database.execute<{ notes: string }>(
+      sql`select "notes" from "task" where "id" = ${taskId}`
+    );
+    return result.rows[0]?.notes;
+  }
 }

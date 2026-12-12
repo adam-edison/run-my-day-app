@@ -81,7 +81,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<Task> {
-    const { id, title, status, priority, steps, due, repeat } = request;
+    const { id, title, status, priority, notes, steps, due, repeat } = request;
     const before = await this.taskRepository.getTask({ id }, this.userId);
 
     if (status === 'done' && before.status !== 'done') {
@@ -94,6 +94,7 @@ export class TaskService implements TaskServiceInterface {
       title,
       status: toStatusAfterSteps(savedSteps, status ?? before.status),
       priority: priority ?? before.priority,
+      notes: notes ?? before.notes,
       steps: savedSteps,
       due,
       repeat,
@@ -124,8 +125,8 @@ export class TaskService implements TaskServiceInterface {
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
     const status = toStatusAfterSteps(steps, before.status);
-    const { title, priority, due, repeat } = before;
-    const update = { id, title, status, priority, steps, due, repeat };
+    const { title, priority, notes, due, repeat } = before;
+    const update = { id, title, status, priority, notes, steps, due, repeat };
     const saved = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const events = toStatusChangedEvents(before, saved, occurredAt);

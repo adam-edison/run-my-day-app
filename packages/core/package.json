@@ -17,6 +17,7 @@
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
+    "./task-notes": "./src/task-notes/task-notes.ts",
     "./task-screen": "./src/task-screen/task-screen.ts"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@vvo/tzdb": "^6.212.0",
     "rrule-temporal": "^2.3.1",
     "temporal-polyfill": "^1.0.9",
+    "markdown-it": "^15.0.3",
     "xstate": "^5.33.5",
     "zod": "^4.6.7"
   },

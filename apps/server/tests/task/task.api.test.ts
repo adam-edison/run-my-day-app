@@ -18,6 +18,7 @@ describe('task API', () => {
       title: 'Pay rent',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [
         {
           id: expect.any(String),

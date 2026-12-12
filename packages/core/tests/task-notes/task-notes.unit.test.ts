@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+
+import { toNoteBlocks } from '../../src/task-notes/task-notes.helpers';
+
+describe('formatted task notes', () => {
+  it('reads the Fix sink notes as a parts list, a video link, and a collapsible section', () => {
+    const notes = [
+      '## Parts',
+      '',
+      '- Washer',
+      '- [Install video](https://example.com/faucet)',
+      '',
+      '<details>',
+      '<summary>Did not work last time</summary>',
+      '',
+      'Tape around the pipe',
+      '</details>',
+    ].join('\n');
+
+    expect(toNoteBlocks(notes)).toEqual([
+      {
+        type: 'heading',
+        level: 2,
+        spans: [{ text: 'Parts', isBold: false, isItalic: false, isCode: false, href: null }],
+      },
+      {
+        type: 'list',
+        isOrdered: false,
+        start: 1,
+        items: [
+          [
+            {
+              type: 'paragraph',
+              spans: [
+                { text: 'Washer', isBold: false, isItalic: false, isCode: false, href: null },
+              ],
+            },
+          ],
+          [
+            {
+              type: 'paragraph',
+              spans: [
+                {
+                  text: 'Install video',
+                  isBold: false,
+                  isItalic: false,
+                  isCode: false,
+                  href: 'https://example.com/faucet',
+                },
+              ],
+            },
+          ],
+        ],
+      },
+      {
+        type: 'section',
+        summary: 'Did not work last time',
+        blocks: [
+          {
+            type: 'paragraph',
+            spans: [
+              {
+                text: 'Tape around the pipe',
+                isBold: false,
+                isItalic: false,
+                isCode: false,
+                href: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('marks bold, italic, and code text in a paragraph', () => {
+    expect(toNoteBlocks('Use **two** *new* `M6` bolts')).toEqual([
+      {
+        type: 'paragraph',
+        spans: [
+          { text: 'Use ', isBold: false, isItalic: false, isCode: false, href: null },
+          { text: 'two', isBold: true, isItalic: false, isCode: false, href: null },
+          { text: ' ', isBold: false, isItalic: false, isCode: false, href: null },
+          { text: 'new', isBold: false, isItalic: true, isCode: false, href: null },
+          { text: ' ', isBold: false, isItalic: false, isCode: false, href: null },
+          { text: 'M6', isBold: false, isItalic: false, isCode: true, href: null },
+          { text: ' bolts', isBold: false, isItalic: false, isCode: false, href: null },
+        ],
+      },
+    ]);
+  });
+
+  it('keeps the first number of an ordered list', () => {
+    const blocks = toNoteBlocks('3. Turn off the water\n4. Open the tap');
+
+    expect(blocks).toMatchObject([{ type: 'list', isOrdered: true, start: 3 }]);
+  });
+
+  it('shows a script element as plain text', () => {
+    expect(toNoteBlocks('<script>alert("hi")</script>')).toEqual([
+      {
+        type: 'paragraph',
+        spans: [
+          {
+            text: '<script>alert("hi")</script>',
+            isBold: false,
+            isItalic: false,
+            isCode: false,
+            href: null,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('shows inline HTML in a paragraph as plain text', () => {
+    const blocks = toNoteBlocks('Buy <b>two</b> washers');
+    const texts = blocks.flatMap(block => (block.type === 'paragraph' ? block.spans : []));
+
+    expect(texts.map(span => span.text).join('')).toBe('Buy <b>two</b> washers');
+    expect(texts.every(span => !span.isBold)).toBe(true);
+  });
+
+  it('shows a javascript link as plain text without a link', () => {
+    const blocks = toNoteBlocks('[Open](javascript:alert(1))');
+    const spans = blocks.flatMap(block => (block.type === 'paragraph' ? block.spans : []));
+
+    expect(spans.map(span => span.text).join('')).toBe('[Open](javascript:alert(1))');
+    expect(spans.every(span => span.href === null)).toBe(true);
+  });
+
+  it('shows a link without a scheme as plain text without a link', () => {
+    expect(toNoteBlocks('[Parts](parts)')).toEqual([
+      {
+        type: 'paragraph',
+        spans: [{ text: 'Parts', isBold: false, isItalic: false, isCode: false, href: null }],
+      },
+    ]);
+  });
+
+  it('names a collapsible section without a summary Details and closes it at the end', () => {
+    expect(toNoteBlocks('<details>\n\nTape')).toEqual([
+      {
+        type: 'section',
+        summary: 'Details',
+        blocks: [
+          {
+            type: 'paragraph',
+            spans: [{ text: 'Tape', isBold: false, isItalic: false, isCode: false, href: null }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('shows a closing details tag with no open section as plain text', () => {
+    const blocks = toNoteBlocks('</details>');
+
+    expect(blocks).toMatchObject([{ type: 'paragraph', spans: [{ text: '</details>' }] }]);
+  });
+});

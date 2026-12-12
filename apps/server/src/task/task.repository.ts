@@ -17,6 +17,7 @@ const taskColumns = {
   title: task.title,
   status: task.status,
   priority: task.priority,
+  notes: task.notes,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
@@ -81,7 +82,7 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
@@ -91,6 +92,7 @@ export class TaskRepository implements TaskRepositoryInterface {
         title,
         status,
         priority,
+        notes,
         dueDate: due?.date ?? null,
         dueTime: due?.time ?? null,
         repeat,
@@ -168,6 +170,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       title,
       status,
       priority,
+      notes,
       createdAt,
       dueDate,
       dueTime,
@@ -182,6 +185,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       title,
       status,
       priority,
+      notes,
       createdAt: createdAt.toISOString(),
       steps,
       due,

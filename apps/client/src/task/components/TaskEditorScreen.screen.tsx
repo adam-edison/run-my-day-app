@@ -36,6 +36,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     changeRepeat,
     changeStatus,
     changePriority,
+    changeNotes,
     markStepDone,
     addStep,
     renameStep,
@@ -65,6 +66,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     repeatError,
     repeatEndsError,
     priority,
+    notes,
+    notesError,
     rejection,
     unconfirmedChange,
   } = state;
@@ -118,6 +121,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangeStatus={changeStatus}
         priority={priority}
         onChangePriority={changePriority}
+        notes={notes}
+        notesError={notesError}
+        onChangeNotes={changeNotes}
         steps={steps}
         stepsError={stepsError}
         onAddStep={addStep}

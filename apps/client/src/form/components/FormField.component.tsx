@@ -24,6 +24,7 @@ export function FormField({
   const description = describeField({ message: errorMessage, id: errorId, isRequired });
   const inputStyle = [
     styles.input,
+    inputProps.multiline === true && styles.multilineInput,
     leading !== undefined && styles.inputWithLeading,
     trailing !== undefined && styles.inputWithTrailing,
   ];
@@ -73,6 +74,13 @@ const useStyles = themedStyles((colors, sizes) => ({
     color: colors.foreground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
+  },
+  multilineInput: {
+    height: undefined,
+    minHeight: 120,
+    padding: spacing.lg,
+    borderRadius: radius.row,
+    textAlignVertical: 'top',
   },
   inputWithLeading: { paddingLeft: 46 },
   inputWithTrailing: { paddingRight: 52 },

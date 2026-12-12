@@ -23,6 +23,7 @@ export interface TaskDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
   steps: StepDraft[];
   due: DueDraft;
   repeat: RepeatDraft;
@@ -86,6 +87,7 @@ export type UnconfirmedEventType = 'saveUnconfirmed' | 'markUnconfirmed' | 'dele
 
 interface TaskEditorContents {
   titleError: string | null;
+  notesError: string | null;
   stepsError: string | null;
   dueDateError: string | null;
   dueTimeError: string | null;
@@ -108,6 +110,7 @@ export type TaskEditorEvent =
   | { type: 'titleChanged' }
   | { type: 'statusChanged' }
   | { type: 'priorityChanged' }
+  | { type: 'notesChanged' }
   | { type: 'stepsChanged' }
   | { type: 'dueChanged' }
   | { type: 'repeatChanged' }
@@ -152,6 +155,7 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
 export const initialTaskEditorContents: TaskEditorContext = {
   request: { id: '', title: '', steps: [], due: null, repeat: null },
   titleError: null,
+  notesError: null,
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
