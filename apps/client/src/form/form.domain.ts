@@ -33,6 +33,22 @@ export interface SubmitButtonProps {
   onPress: () => void;
 }
 
+export interface Choice {
+  value: string;
+  label: string;
+}
+
+export interface ChoiceFieldProps {
+  label: string;
+  description?: string;
+  choices: Choice[];
+  selectedValue: string | null;
+  emptyLabel: string;
+  errorMessage?: string | null;
+  disabled: boolean;
+  onChoose: (value: string) => void;
+}
+
 export interface IconButtonProps {
   label: string;
   icon: ComponentType<IconProps>;

@@ -1,4 +1,5 @@
 import { activityLogContract } from './activity-log.contract';
+import { dayAndTimeContract } from './day-and-time.contract';
 import { healthContract } from './health.contract';
 import { taskContract } from './task.contract';
 
@@ -10,4 +11,5 @@ export const contract = {
   health: healthContract,
   tasks: taskContract,
   activityLog: activityLogContract,
+  dayAndTime: dayAndTimeContract,
 };

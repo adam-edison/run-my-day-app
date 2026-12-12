@@ -2,6 +2,8 @@ import { fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
+test.use({ timezoneId: 'America/New_York' });
+
 test.describe('design screenshots', () => {
   test('follows the device theme on the sign-in card', async ({ page }) => {
     await page.goto('/sign-in');
@@ -57,6 +59,26 @@ test.describe('design screenshots', () => {
       await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
       await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
       await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
+    }
+  });
+
+  test('saves the settings screen in both themes at both sizes', async ({ page }, testInfo) => {
+    const account = {
+      name: 'Ada',
+      email: 'settings-design@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+
+    for (const size of screenSizes) {
+      await page.setViewportSize(size);
+
+      await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `settings-${size.name}`);
     }
   });
 });
