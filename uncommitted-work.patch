@@ -1,0 +1,1916 @@
+diff --git a/apps/client/src/task/components/StepList.component.tsx b/apps/client/src/task/components/StepList.component.tsx
+index 6613d65..8b0a58b 100644
+--- a/apps/client/src/task/components/StepList.component.tsx
++++ b/apps/client/src/task/components/StepList.component.tsx
+@@ -1,10 +1,11 @@
+ import {
++  type GroupingRefusal,
+   groupStepDrafts,
+   type StepListRow,
+   toStepListEstimateSeconds,
+   toStepListRows,
+ } from '@run-my-day/core/task-editor';
+-import { formatEstimate } from '@run-my-day/core/task';
++import { formatEstimate, groupingMessages } from '@run-my-day/core/task';
+ import { useState } from 'react';
+ import { StyleSheet, View } from 'react-native';
+ import Sortable from 'react-native-sortables';
+@@ -20,6 +21,9 @@ import { StepListItem } from './StepListItem.component';
+ import { StepLoopCountDialog } from './StepLoopCountDialog.component';
+ import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
+ 
++const notTogetherHint =
++  "To group steps, select steps next to each other. If the selection reaches into a group, include all of that group's steps.";
++
+ export function StepList({
+   steps,
+   groups,
+@@ -111,11 +115,8 @@ export function StepList({
+               clearSelected();
+             }}
+           />
+-          {!canGroup && (
+-            <ThemedText variant="muted">
+-              To group steps, select steps next to each other. Include every step of a group or
+-              none.
+-            </ThemedText>
++          {grouping.type === 'refused' && (
++            <ThemedText variant="muted">{toGroupingHint(grouping.reason)}</ThemedText>
+           )}
+         </View>
+       )}
+@@ -136,7 +137,7 @@ export function StepList({
+       )}
+       {loopTarget !== null && (
+         <StepLoopCountDialog
+-          title={loopTarget.type === 'group' ? 'Group loops' : 'Step loops'}
++          targetType={loopTarget.type}
+           onChoose={loopCount => {
+             const changeLoopCount =
+               loopTarget.type === 'group' ? onChangeGroupLoopCount : onChangeStepLoopCount;
+@@ -161,6 +162,10 @@ export function StepList({
+   );
+ }
+ 
++function toGroupingHint(reason: GroupingRefusal): string {
++  return reason === 'notTogether' ? notTogetherHint : groupingMessages[reason];
++}
++
+ function toStepCount(count: number): string {
+   return count === 1 ? '1 step' : `${count} steps`;
+ }
+diff --git a/apps/client/src/task/components/StepLoopCountDialog.component.tsx b/apps/client/src/task/components/StepLoopCountDialog.component.tsx
+index 9db51e4..a160e6a 100644
+--- a/apps/client/src/task/components/StepLoopCountDialog.component.tsx
++++ b/apps/client/src/task/components/StepLoopCountDialog.component.tsx
+@@ -2,12 +2,12 @@ import { useLoopCountEntry } from '../hooks/use-loop-count-entry.hook';
+ import type { StepLoopCountDialogProps } from '../task.domain';
+ import { DigitEntryDialog } from './DigitEntryDialog.component';
+ 
+-export function StepLoopCountDialog({ title, onChoose, onClose }: StepLoopCountDialogProps) {
+-  const entry = useLoopCountEntry(onChoose);
++export function StepLoopCountDialog({ targetType, onChoose, onClose }: StepLoopCountDialogProps) {
++  const entry = useLoopCountEntry(targetType, onChoose);
+ 
+   return (
+     <DigitEntryDialog
+-      title={title}
++      title={targetType === 'group' ? 'Group loops' : 'Step loops'}
+       label="Loops"
+       placeholder="Number of loops"
+       entry={entry}
+diff --git a/apps/client/src/task/hooks/use-loop-count-entry.hook.ts b/apps/client/src/task/hooks/use-loop-count-entry.hook.ts
+index 38f7d1f..e1a1479 100644
+--- a/apps/client/src/task/hooks/use-loop-count-entry.hook.ts
++++ b/apps/client/src/task/hooks/use-loop-count-entry.hook.ts
+@@ -1,7 +1,19 @@
+-import { appendLoopCountDigit, deleteLastDigit } from '@run-my-day/core/task-editor';
++import {
++  appendGroupLoopCountDigit,
++  appendLoopCountDigit,
++  deleteLastDigit,
++} from '@run-my-day/core/task-editor';
+ import { useState } from 'react';
+ 
+-export function useLoopCountEntry(onChoose: (loopCount: number) => void) {
++import type { LoopTarget } from '../task.domain';
++
++export function useLoopCountEntry(
++  targetType: LoopTarget['type'],
++  onChoose: (loopCount: number) => void
++) {
++  const appendTypedDigit =
++    targetType === 'group' ? appendGroupLoopCountDigit : appendLoopCountDigit;
++
+   const [digits, setDigits] = useState('');
+   const [error, setError] = useState<string | null>(null);
+ 
+@@ -10,7 +22,7 @@ export function useLoopCountEntry(onChoose: (loopCount: number) => void) {
+     hasDigits: digits !== '',
+     error,
+     typeDigit(digit: string): void {
+-      const typed = appendLoopCountDigit(digits, digit);
++      const typed = appendTypedDigit(digits, digit);
+       setDigits(typed);
+       setError(null);
+     },
+diff --git a/apps/client/src/task/task.domain.ts b/apps/client/src/task/task.domain.ts
+index 0f9c6f2..4a1015a 100644
+--- a/apps/client/src/task/task.domain.ts
++++ b/apps/client/src/task/task.domain.ts
+@@ -170,7 +170,7 @@ export interface StepLoopButtonProps {
+ }
+ 
+ export interface StepLoopCountDialogProps {
+-  title: string;
++  targetType: LoopTarget['type'];
+   onChoose: (loopCount: number) => void;
+   onClose: () => void;
+ }
+diff --git a/apps/client/tests/task/components/StepGroupEdits.component.test.tsx b/apps/client/tests/task/components/StepGroupEdits.component.test.tsx
+index d0151a4..de95b9b 100644
+--- a/apps/client/tests/task/components/StepGroupEdits.component.test.tsx
++++ b/apps/client/tests/task/components/StepGroupEdits.component.test.tsx
+@@ -173,7 +173,7 @@ describe('step groups in the task editor', () => {
+     expect(screen.getByRole('button', { name: 'Group 2 steps' })).toBeDisabled();
+     expect(
+       screen.getByText(
+-        'To group steps, select steps next to each other. Include every step of a group or none.'
++        "To group steps, select steps next to each other. If the selection reaches into a group, include all of that group's steps."
+       )
+     ).toBeOnTheScreen();
+   });
+diff --git a/apps/client/tests/task/components/StepGroupLimits.component.test.tsx b/apps/client/tests/task/components/StepGroupLimits.component.test.tsx
+new file mode 100644
+index 0000000..fa447f7
+--- /dev/null
++++ b/apps/client/tests/task/components/StepGroupLimits.component.test.tsx
+@@ -0,0 +1,105 @@
++import { userEvent } from '@testing-library/react-native';
++import { screen } from 'expo-router/testing-library';
++
++import { TaskApiFake } from '../../_fakes/task/task-api.fake';
++import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
++import { openTasks } from '../../_fixtures/task/task-routes';
++
++describe('step group limits in the task editor', () => {
++  it('keeps Group disabled for a fourth group level and says groups nest 3 levels deep', async () => {
++    const task = {
++      id: 'a',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      priority: 'none' as const,
++      status: 'ready' as const,
++      title: 'Workout',
++      steps: [
++        {
++          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++          title: 'Squats',
++          estimateSeconds: 60,
++          loopCount: 1,
++          status: 'ready' as const,
++          timeSpentSeconds: null,
++          groupId: '1a2b3c4d-0000-4000-8000-000000000003',
++        },
++      ],
++      groups: [
++        {
++          id: '1a2b3c4d-0000-4000-8000-000000000001',
++          title: 'Workout',
++          loopCount: 1,
++          parentGroupId: null,
++        },
++        {
++          id: '1a2b3c4d-0000-4000-8000-000000000002',
++          title: 'Set',
++          loopCount: 3,
++          parentGroupId: '1a2b3c4d-0000-4000-8000-000000000001',
++        },
++        {
++          id: '1a2b3c4d-0000-4000-8000-000000000003',
++          title: 'Round',
++          loopCount: 8,
++          parentGroupId: '1a2b3c4d-0000-4000-8000-000000000002',
++        },
++      ],
++    };
++    const taskApi = new TaskApiFake([task]);
++    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
++    const user = userEvent.setup();
++    await screen.findByDisplayValue('Squats');
++
++    await user.press(screen.getByRole('checkbox', { name: 'Select Squats' }));
++
++    expect(screen.getByRole('button', { name: 'Group 1 step' })).toBeDisabled();
++    expect(screen.getByText('Groups can nest at most 3 levels deep.')).toBeOnTheScreen();
++  });
++
++  it('refuses to save Day looped 25 times over a 1-hour step and keeps the loop count', async () => {
++    const task = {
++      id: 'a',
++      createdAt: '2026-12-10T10:00:00.000Z',
++      priority: 'none' as const,
++      status: 'ready' as const,
++      title: 'Long day',
++      steps: [
++        {
++          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++          title: 'Hour',
++          estimateSeconds: 3600,
++          loopCount: 1,
++          status: 'ready' as const,
++          timeSpentSeconds: null,
++          groupId: '1a2b3c4d-0000-4000-8000-000000000001',
++        },
++      ],
++      groups: [
++        {
++          id: '1a2b3c4d-0000-4000-8000-000000000001',
++          title: 'Day',
++          loopCount: 24,
++          parentGroupId: null,
++        },
++      ],
++    };
++    const taskApi = new TaskApiFake([task]);
++    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
++    const user = userEvent.setup();
++    await screen.findByDisplayValue('Day');
++
++    await user.press(
++      screen.getByRole('button', { name: 'Change the loop count of Day, 24 loops' })
++    );
++    await user.press(screen.getByRole('button', { name: '2' }));
++    await user.press(screen.getByRole('button', { name: '5' }));
++    await user.press(screen.getByRole('button', { name: 'OK' }));
++    await user.press(screen.getByRole('button', { name: 'Save' }));
++
++    expect(await screen.findByRole('alert')).toHaveTextContent(
++      'A task can last at most 24 hours, counting every loop of its steps and groups.'
++    );
++    expect(screen.getByText('1 step · 25 h')).toBeOnTheScreen();
++    expect(taskApi.savedRequests).toEqual([]);
++  });
++});
+diff --git a/apps/client/tests/task/components/StepGroups.component.test.tsx b/apps/client/tests/task/components/StepGroups.component.test.tsx
+index 345a881..5a6cd56 100644
+--- a/apps/client/tests/task/components/StepGroups.component.test.tsx
++++ b/apps/client/tests/task/components/StepGroups.component.test.tsx
+@@ -108,13 +108,13 @@ describe('step groups in the task editor', () => {
+     await user.press(screen.getByRole('checkbox', { name: 'Select Set break' }));
+     await user.press(screen.getByRole('button', { name: 'Group 2 steps' }));
+ 
+-    expect(screen.getByLabelText('Group 1')).toHaveDisplayValue('Group 2');
++    expect(screen.getByLabelText('Group 1')).toHaveDisplayValue('Group 1');
+     expect(screen.getByLabelText('Group 2')).toHaveDisplayValue('Round');
+ 
+     await user.press(screen.getByRole('button', { name: 'Save' }));
+ 
+     expect(taskApi.savedRequests[0]?.groups).toEqual([
+-      { key: 'new-group-1', title: 'Group 2', loopCount: 1, parentKey: null },
++      { key: 'new-group-1', title: 'Group 1', loopCount: 1, parentKey: null },
+       {
+         id: '1a2b3c4d-0000-4000-8000-000000000002',
+         key: '1a2b3c4d-0000-4000-8000-000000000002',
+diff --git a/apps/server/drizzle/0012_step_group.sql b/apps/server/drizzle/0012_step_group.sql
+index bb187d5..20dcf17 100644
+--- a/apps/server/drizzle/0012_step_group.sql
++++ b/apps/server/drizzle/0012_step_group.sql
+@@ -10,7 +10,7 @@ CREATE TABLE "step_group" (
+ 	"loop_count" integer NOT NULL,
+ 	CONSTRAINT "step_group_task_id_position_unique" UNIQUE("task_id","position"),
+ 	CONSTRAINT "step_group_title_is_nonblank" CHECK ("step_group"."title" <> ''),
+-	CONSTRAINT "step_group_loop_count_is_positive" CHECK ("step_group"."loop_count" > 0)
++	CONSTRAINT "step_group_loop_count_is_in_range" CHECK ("step_group"."loop_count" between 1 and 999)
+ );
+ --> statement-breakpoint
+ ALTER TABLE "step_group" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+@@ -22,7 +22,7 @@ CREATE INDEX "step_group_parent_group_id_index" ON "step_group" USING btree ("pa
+ CREATE INDEX "step_group_user_id_index" ON "step_group" USING btree ("user_id");--> statement-breakpoint
+ ALTER TABLE "step" ADD CONSTRAINT "step_group_id_step_group_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."step_group"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ CREATE INDEX "step_group_id_index" ON "step" USING btree ("group_id");--> statement-breakpoint
+-CREATE POLICY "row_of_signed_in_user" ON "step_group" AS PERMISSIVE FOR ALL TO public USING ("step_group"."user_id" = signed_in_user_id()) WITH CHECK ("step_group"."user_id" = signed_in_user_id());--> statement-breakpoint
++CREATE POLICY "row_of_signed_in_user" ON "step_group" AS PERMISSIVE FOR ALL TO public USING ("step_group"."user_id" = signed_in_user_id()) WITH CHECK ("step_group"."user_id" = signed_in_user_id());;--> statement-breakpoint
+ DO $$
+ BEGIN
+ 	EXECUTE format(
+diff --git a/apps/server/drizzle/meta/0012_snapshot.json b/apps/server/drizzle/meta/0012_snapshot.json
+index 02f7b0d..392299b 100644
+--- a/apps/server/drizzle/meta/0012_snapshot.json
++++ b/apps/server/drizzle/meta/0012_snapshot.json
+@@ -1,5 +1,5 @@
+ {
+-  "id": "5986635f-4f33-4738-9713-df54b744c56f",
++  "id": "51ec2663-61ee-4124-8464-2053cffef0e2",
+   "prevId": "f78aa474-6829-4505-8340-613f67cf1e03",
+   "version": "7",
+   "dialect": "postgresql",
+@@ -837,9 +837,9 @@
+           "name": "step_group_title_is_nonblank",
+           "value": "\"step_group\".\"title\" <> ''"
+         },
+-        "step_group_loop_count_is_positive": {
+-          "name": "step_group_loop_count_is_positive",
+-          "value": "\"step_group\".\"loop_count\" > 0"
++        "step_group_loop_count_is_in_range": {
++          "name": "step_group_loop_count_is_in_range",
++          "value": "\"step_group\".\"loop_count\" between 1 and 999"
+         }
+       },
+       "isRLSEnabled": true
+diff --git a/apps/server/drizzle/meta/_journal.json b/apps/server/drizzle/meta/_journal.json
+index 5e36dec..7e59d36 100644
+--- a/apps/server/drizzle/meta/_journal.json
++++ b/apps/server/drizzle/meta/_journal.json
+@@ -89,7 +89,7 @@
+     {
+       "idx": 12,
+       "version": "7",
+-      "when": 1797045600161,
++      "when": 1797047826507,
+       "tag": "0012_step_group",
+       "breakpoints": true
+     }
+diff --git a/apps/server/src/app.container.ts b/apps/server/src/app.container.ts
+index 84ad253..2df2fe2 100644
+--- a/apps/server/src/app.container.ts
++++ b/apps/server/src/app.container.ts
+@@ -53,12 +53,7 @@ import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
+ import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
+ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+ import { TaskController } from './task/task.controller';
+-import type {
+-  StepGroupRepositoryInterface,
+-  TaskRepositoryInterface,
+-  TaskServiceInterface,
+-} from './task/task.domain';
+-import { StepGroupRepository } from './task/step-group.repository';
++import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+ import { TaskRepository } from './task/task.repository';
+ import { TaskService } from './task/task.service';
+ import { TaskCommentController } from './task-comment/task-comment.controller';
+@@ -105,7 +100,6 @@ interface AppServices {
+   healthController: HealthController;
+   taskController: TaskController;
+   taskService: TaskServiceInterface;
+-  stepGroupRepository: StepGroupRepositoryInterface;
+   taskRepository: TaskRepositoryInterface;
+   taskCommentController: TaskCommentController;
+   taskCommentService: TaskCommentServiceInterface;
+@@ -181,7 +175,6 @@ function addServices(container: AppContainer): void {
+ function addRequestServices(container: AppContainer): void {
+   container.register({
+     taskService: asClass(TaskService).scoped(),
+-    stepGroupRepository: asClass(StepGroupRepository).scoped(),
+     taskRepository: asClass(TaskRepository).scoped(),
+     taskCommentService: asClass(TaskCommentService).scoped(),
+     taskCommentRepository: asClass(TaskCommentRepository).scoped(),
+diff --git a/apps/server/src/task/step-group.repository.ts b/apps/server/src/task/step-group.repository.ts
+deleted file mode 100644
+index 7c2c154..0000000
+--- a/apps/server/src/task/step-group.repository.ts
++++ /dev/null
+@@ -1,73 +0,0 @@
+-import type { StepGroup } from '@run-my-day/core/task';
+-import { and, eq, inArray } from 'drizzle-orm';
+-
+-import type { DatabaseTransaction } from '../database/database.domain';
+-import type { StepGroupRepositoryInput, StepGroupRepositoryInterface } from './task.domain';
+-import { stepGroup } from './step-group.schema';
+-
+-const groupColumns = {
+-  id: stepGroup.id,
+-  taskId: stepGroup.taskId,
+-  position: stepGroup.position,
+-  title: stepGroup.title,
+-  loopCount: stepGroup.loopCount,
+-  parentGroupId: stepGroup.parentGroupId,
+-};
+-
+-export class StepGroupRepository implements StepGroupRepositoryInterface {
+-  private readonly transaction: DatabaseTransaction;
+-
+-  constructor({ databaseTransaction }: StepGroupRepositoryInput) {
+-    this.transaction = databaseTransaction;
+-  }
+-
+-  async replaceGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]> {
+-    const groupsOfTask = ownedGroups([taskId], userId);
+-    await this.transaction.delete(stepGroup).where(groupsOfTask);
+-    return this.insertGroups(taskId, groups, userId);
+-  }
+-
+-  async insertGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]> {
+-    if (groups.length === 0) {
+-      return [];
+-    }
+-
+-    const rows = groups.map((group, position) => ({ ...group, taskId, position, userId }));
+-    const savedRows = await this.transaction.insert(stepGroup).values(rows).returning(groupColumns);
+-    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
+-    return orderedRows.map(this.toGroup);
+-  }
+-
+-  async findGroupsByTask(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>> {
+-    const groupsByTask = new Map<string, StepGroup[]>();
+-    const belongsToTasks = ownedGroups(taskIds, userId);
+-    const rows = await this.transaction
+-      .select(groupColumns)
+-      .from(stepGroup)
+-      .where(belongsToTasks)
+-      .orderBy(stepGroup.position);
+-
+-    for (const row of rows) {
+-      const groups = groupsByTask.get(row.taskId) ?? [];
+-      const group = this.toGroup(row);
+-      groupsByTask.set(row.taskId, [...groups, group]);
+-    }
+-
+-    return groupsByTask;
+-  }
+-
+-  private toGroup({
+-    id,
+-    title,
+-    loopCount,
+-    parentGroupId,
+-  }: Pick<typeof stepGroup.$inferSelect, keyof typeof groupColumns>): StepGroup {
+-    return { id, title, loopCount, parentGroupId };
+-  }
+-}
+-
+-function ownedGroups(taskIds: string[], userId: string) {
+-  const belongsToTasks = inArray(stepGroup.taskId, taskIds);
+-  const ownedByUser = eq(stepGroup.userId, userId);
+-  return and(belongsToTasks, ownedByUser);
+-}
+diff --git a/apps/server/src/task/step-group.schema.ts b/apps/server/src/task/step-group.schema.ts
+index a894509..bef2108 100644
+--- a/apps/server/src/task/step-group.schema.ts
++++ b/apps/server/src/task/step-group.schema.ts
+@@ -29,7 +29,7 @@ export const stepGroup = pgTable(
+   },
+   table => [
+     check('step_group_title_is_nonblank', sql`${table.title} <> ''`),
+-    check('step_group_loop_count_is_positive', sql`${table.loopCount} > 0`),
++    check('step_group_loop_count_is_in_range', sql`${table.loopCount} between 1 and 999`),
+     unique('step_group_task_id_position_unique').on(table.taskId, table.position),
+     index('step_group_parent_group_id_index').on(table.parentGroupId),
+     index('step_group_user_id_index').on(table.userId),
+diff --git a/apps/server/src/task/task.domain.ts b/apps/server/src/task/task.domain.ts
+index 653c08c..3cc4896 100644
+--- a/apps/server/src/task/task.domain.ts
++++ b/apps/server/src/task/task.domain.ts
+@@ -21,7 +21,6 @@ export interface NewTask extends CreateTaskRequest {
+   status: TaskStatus;
+   priority: TaskPriority;
+   steps: StepUpdate[];
+-  groups: StepGroup[];
+   userId: string;
+ }
+ 
+@@ -50,19 +49,8 @@ export interface TaskServiceInterface {
+   deleteTask(request: TaskIdRequest): Promise<void>;
+ }
+ 
+-export interface StepGroupRepositoryInterface {
+-  insertGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]>;
+-  replaceGroups(taskId: string, groups: StepGroup[], userId: string): Promise<StepGroup[]>;
+-  findGroupsByTask(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>>;
+-}
+-
+-export interface StepGroupRepositoryInput {
+-  databaseTransaction: DatabaseTransaction;
+-}
+-
+ export interface TaskRepositoryInput {
+   databaseTransaction: DatabaseTransaction;
+-  stepGroupRepository: StepGroupRepositoryInterface;
+ }
+ 
+ export interface TaskServiceInput {
+diff --git a/apps/server/src/task/task.repository.ts b/apps/server/src/task/task.repository.ts
+index 9298c8e..f3adbc8 100644
+--- a/apps/server/src/task/task.repository.ts
++++ b/apps/server/src/task/task.repository.ts
+@@ -4,12 +4,12 @@ import { and, eq, inArray } from 'drizzle-orm';
+ import type { DatabaseTransaction } from '../database/database.domain';
+ import type {
+   NewTask,
+-  StepGroupRepositoryInterface,
+   TaskRepositoryInput,
+   TaskRepositoryInterface,
+   TaskUpdate,
+ } from './task.domain';
+ import { TaskNotFoundError } from './task.error';
++import { stepGroup } from './step-group.schema';
+ import { step } from './step.schema';
+ import { task } from './task.schema';
+ 
+@@ -33,16 +33,23 @@ const stepColumns = {
+   groupId: step.groupId,
+ };
+ 
++const groupColumns = {
++  id: stepGroup.id,
++  taskId: stepGroup.taskId,
++  position: stepGroup.position,
++  title: stepGroup.title,
++  loopCount: stepGroup.loopCount,
++  parentGroupId: stepGroup.parentGroupId,
++};
++
+ export class TaskRepository implements TaskRepositoryInterface {
+   private readonly transaction: DatabaseTransaction;
+-  private readonly groupRepository: StepGroupRepositoryInterface;
+ 
+-  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
++  constructor({ databaseTransaction }: TaskRepositoryInput) {
+     this.transaction = databaseTransaction;
+-    this.groupRepository = stepGroupRepository;
+   }
+ 
+-  async createTask({ title, status, priority, steps, groups, userId }: NewTask): Promise<Task> {
++  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+     const [row] = await this.transaction
+       .insert(task)
+       .values({ title, status, priority, userId })
+@@ -52,9 +59,8 @@ export class TaskRepository implements TaskRepositoryInterface {
+       throw new Error('PostgreSQL returned no task after inserting it');
+     }
+ 
+-    const savedGroups = await this.groupRepository.insertGroups(row.id, groups, userId);
+     const savedSteps = await this.insertSteps(row.id, steps, userId);
+-    return this.toTask(row, savedSteps, savedGroups);
++    return toTask(row, savedSteps, []);
+   }
+ 
+   async findTasks(userId: string): Promise<Task[]> {
+@@ -65,30 +71,19 @@ export class TaskRepository implements TaskRepositoryInterface {
+       .from(task)
+       .where(ownedByUser)
+       .orderBy(task.createdAt, task.id);
+-    const taskIds = rows.map(row => row.id);
+-    const stepsByTask = await this.findStepsByTask(taskIds, userId);
+-    const groupsByTask = await this.groupRepository.findGroupsByTask(taskIds, userId);
+-
+-    return rows.map(row => {
+-      const steps = stepsByTask.get(row.id) ?? [];
+-      const groups = groupsByTask.get(row.id) ?? [];
+-      return this.toTask(row, steps, groups);
+-    });
++    return this.toTasks(rows, userId);
+   }
+ 
+   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
+     const matchesTask = ownedTask(id, userId);
+-    const [row] = await this.transaction.select(taskColumns).from(task).where(matchesTask);
++    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
++    const [found] = await this.toTasks(rows, userId);
+ 
+-    if (row === undefined) {
++    if (found === undefined) {
+       throw new TaskNotFoundError();
+     }
+ 
+-    const stepsByTask = await this.findStepsByTask([row.id], userId);
+-    const groupsByTask = await this.groupRepository.findGroupsByTask([row.id], userId);
+-    const steps = stepsByTask.get(row.id) ?? [];
+-    const groups = groupsByTask.get(row.id) ?? [];
+-    return this.toTask(row, steps, groups);
++    return found;
+   }
+ 
+   async updateTask(
+@@ -106,11 +101,13 @@ export class TaskRepository implements TaskRepositoryInterface {
+       throw new TaskNotFoundError();
+     }
+ 
+-    const belongsToTask = ownedSteps([id], userId);
+-    await this.transaction.delete(step).where(belongsToTask);
+-    const savedGroups = await this.groupRepository.replaceGroups(id, groups, userId);
++    const stepsOfTask = ownedSteps([id], userId);
++    const groupsOfTask = ownedGroups([id], userId);
++    await this.transaction.delete(step).where(stepsOfTask);
++    await this.transaction.delete(stepGroup).where(groupsOfTask);
++    const savedGroups = await this.insertGroups(id, groups, userId);
+     const savedSteps = await this.insertSteps(id, steps, userId);
+-    return this.toTask(row, savedSteps, savedGroups);
++    return toTask(row, savedSteps, savedGroups);
+   }
+ 
+   async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
+@@ -123,65 +120,105 @@ export class TaskRepository implements TaskRepositoryInterface {
+   }
+ 
+   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
+-    const rows = steps.map((stepUpdate, position) => ({
+-      ...stepUpdate,
+-      taskId,
+-      position,
+-      userId,
+-    }));
+-
++    const rows = steps.map((stepUpdate, position) => ({ ...stepUpdate, taskId, position, userId }));
+     const savedRows = await this.transaction.insert(step).values(rows).returning(stepColumns);
+     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
+-    return orderedRows.map(this.toStep);
++    return orderedRows.map(toStep);
+   }
+ 
+-  private async findStepsByTask(taskIds: string[], userId: string): Promise<Map<string, Step[]>> {
+-    const stepsByTask = new Map<string, Step[]>();
++  private async insertGroups(
++    taskId: string,
++    groups: StepGroup[],
++    userId: string
++  ): Promise<StepGroup[]> {
++    if (groups.length === 0) {
++      return [];
++    }
+ 
+-    if (taskIds.length === 0) {
+-      return stepsByTask;
++    const rows = groups.map((group, position) => ({ ...group, taskId, position, userId }));
++    const savedRows = await this.transaction.insert(stepGroup).values(rows).returning(groupColumns);
++    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
++    return orderedRows.map(toGroup);
++  }
++
++  private async toTasks(
++    rows: Pick<typeof task.$inferSelect, keyof typeof taskColumns>[],
++    userId: string
++  ): Promise<Task[]> {
++    if (rows.length === 0) {
++      return [];
+     }
+ 
+-    const belongsToTasks = ownedSteps(taskIds, userId);
+-    const rows = await this.transaction
++    const taskIds = rows.map(row => row.id);
++    const stepRows = await this.transaction
+       .select(stepColumns)
+       .from(step)
+-      .where(belongsToTasks)
++      .where(ownedSteps(taskIds, userId))
+       .orderBy(step.position);
++    const groupRows = await this.transaction
++      .select(groupColumns)
++      .from(stepGroup)
++      .where(ownedGroups(taskIds, userId))
++      .orderBy(stepGroup.position);
++    const stepsByTask = toItemsByTask(stepRows, toStep);
++    const groupsByTask = toItemsByTask(groupRows, toGroup);
+ 
+-    for (const row of rows) {
+-      const steps = stepsByTask.get(row.taskId) ?? [];
+-      stepsByTask.set(row.taskId, [...steps, this.toStep(row)]);
+-    }
+-
+-    return stepsByTask;
++    return rows.map(row => {
++      const steps = stepsByTask.get(row.id) ?? [];
++      const groups = groupsByTask.get(row.id) ?? [];
++      return toTask(row, steps, groups);
++    });
+   }
++}
+ 
+-  private toStep({
++function toTask(
++  {
+     id,
+     title,
+-    estimateSeconds,
+-    loopCount,
+     status,
+-    timeSpentSeconds,
+-    groupId,
+-  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+-    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds, groupId };
+-  }
++    priority,
++    createdAt,
++  }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
++  steps: Step[],
++  groups: StepGroup[]
++): Task {
++  return { id, title, status, priority, createdAt: createdAt.toISOString(), steps, groups };
++}
+ 
+-  private toTask(
+-    {
+-      id,
+-      title,
+-      status,
+-      priority,
+-      createdAt,
+-    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+-    steps: Step[],
+-    groups: StepGroup[]
+-  ): Task {
+-    return { id, title, status, priority, createdAt: createdAt.toISOString(), steps, groups };
++function toStep({
++  id,
++  title,
++  estimateSeconds,
++  loopCount,
++  status,
++  timeSpentSeconds,
++  groupId,
++}: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
++  return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds, groupId };
++}
++
++function toGroup({
++  id,
++  title,
++  loopCount,
++  parentGroupId,
++}: Pick<typeof stepGroup.$inferSelect, keyof typeof groupColumns>): StepGroup {
++  return { id, title, loopCount, parentGroupId };
++}
++
++function toItemsByTask<Row extends { taskId: string }, Item>(
++  rows: Row[],
++  toItem: (row: Row) => Item
++): Map<string, Item[]> {
++  const itemsByTask = new Map<string, Item[]>();
++
++  for (const row of rows) {
++    const items = itemsByTask.get(row.taskId) ?? [];
++    const item = toItem(row);
++    itemsByTask.set(row.taskId, [...items, item]);
+   }
++
++  return itemsByTask;
+ }
+ 
+ function ownedTask(id: string, userId: string) {
+@@ -195,3 +232,9 @@ function ownedSteps(taskIds: string[], userId: string) {
+   const ownedByUser = eq(step.userId, userId);
+   return and(belongsToTasks, ownedByUser);
+ }
++
++function ownedGroups(taskIds: string[], userId: string) {
++  const belongsToTasks = inArray(stepGroup.taskId, taskIds);
++  const ownedByUser = eq(stepGroup.userId, userId);
++  return and(belongsToTasks, ownedByUser);
++}
+diff --git a/apps/server/src/task/task.service.ts b/apps/server/src/task/task.service.ts
+index c7977c6..9a44ea6 100644
+--- a/apps/server/src/task/task.service.ts
++++ b/apps/server/src/task/task.service.ts
+@@ -65,7 +65,6 @@ export class TaskService implements TaskServiceInterface {
+       status: 'ready',
+       priority: 'none',
+       steps,
+-      groups: [],
+       userId: this.userId,
+     });
+     const occurredAt = this.readTime();
+diff --git a/apps/server/tests/_fakes/task/task-repository.fake.ts b/apps/server/tests/_fakes/task/task-repository.fake.ts
+index 1c0f227..476076a 100644
+--- a/apps/server/tests/_fakes/task/task-repository.fake.ts
++++ b/apps/server/tests/_fakes/task/task-repository.fake.ts
+@@ -8,17 +8,16 @@ import { TaskNotFoundError } from '../../../src/task/task.error';
+ export class TaskRepositoryFake implements TaskRepositoryInterface {
+   private readonly tasksByUser = new Map<string, Task[]>();
+ 
+-  async createTask({ title, status, priority, steps, groups, userId }: NewTask): Promise<Task> {
++  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+     const createdAt = new Date().toISOString();
+-    const savedSteps = toSteps(steps);
+     const task = {
+       id: randomUUID(),
+       title,
+       status,
+       priority,
+       createdAt,
+-      steps: savedSteps,
+-      groups,
++      steps: toSteps(steps),
++      groups: [],
+     };
+     const tasks = this.tasksByUser.get(userId) ?? [];
+     this.tasksByUser.set(userId, [...tasks, task]);
+diff --git a/apps/server/tests/task-comment/task-comment.boundary.test.ts b/apps/server/tests/task-comment/task-comment.boundary.test.ts
+index 332eae3..2b9d3b8 100644
+--- a/apps/server/tests/task-comment/task-comment.boundary.test.ts
++++ b/apps/server/tests/task-comment/task-comment.boundary.test.ts
+@@ -9,7 +9,6 @@ import {
+ import { createTestUser } from '../_fixtures/database/test-users';
+ import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+ import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+-import { StepGroupRepository } from '../../src/task/step-group.repository';
+ import { TaskRepository } from '../../src/task/task.repository';
+ import { TaskCommentRepository } from '../../src/task-comment/task-comment.repository';
+ 
+@@ -70,10 +69,7 @@ describe('task comments with PostgreSQL', () => {
+     const comments = await database.runAsUser({
+       userId,
+       run: async transaction => {
+-        const tasks = new TaskRepository({
+-          databaseTransaction: transaction,
+-          stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-        });
++        const tasks = new TaskRepository({ databaseTransaction: transaction });
+         const taskComments = new TaskCommentRepository({ databaseTransaction: transaction });
+         const task = await tasks.createTask({
+           userId,
+@@ -90,7 +86,6 @@ describe('task comments with PostgreSQL', () => {
+               groupId: null,
+             },
+           ],
+-          groups: [],
+         });
+         await taskComments.addComment({ userId, taskId: task.id, text: 'Rent is due Friday' });
+         await tasks.deleteTask({ id: task.id }, userId);
+@@ -110,10 +105,7 @@ describe('task comments with PostgreSQL', () => {
+       database.runAsUser({
+         userId,
+         run: async transaction => {
+-          const task = await new TaskRepository({
+-            databaseTransaction: transaction,
+-            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-          }).createTask({
++          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
+             userId,
+             title: 'Pay rent',
+             status: 'ready',
+@@ -128,7 +120,6 @@ describe('task comments with PostgreSQL', () => {
+                 groupId: null,
+               },
+             ],
+-            groups: [],
+           });
+           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
+             userId: otherUserId,
+@@ -148,10 +139,7 @@ describe('task comments with PostgreSQL', () => {
+       database.runAsUser({
+         userId,
+         run: async transaction => {
+-          const task = await new TaskRepository({
+-            databaseTransaction: transaction,
+-            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-          }).createTask({
++          const task = await new TaskRepository({ databaseTransaction: transaction }).createTask({
+             userId,
+             title: 'Pay rent',
+             status: 'ready',
+@@ -166,7 +154,6 @@ describe('task comments with PostgreSQL', () => {
+                 groupId: null,
+               },
+             ],
+-            groups: [],
+           });
+           return new TaskCommentRepository({ databaseTransaction: transaction }).addComment({
+             userId,
+diff --git a/apps/server/tests/task/step-group-limits.api.test.ts b/apps/server/tests/task/step-group-limits.api.test.ts
+new file mode 100644
+index 0000000..7846836
+--- /dev/null
++++ b/apps/server/tests/task/step-group-limits.api.test.ts
+@@ -0,0 +1,70 @@
++import { describe, expect, it } from 'vitest';
++
++import { openTaskApi } from '../_fixtures/task/task-api';
++
++describe('step group limits API', () => {
++  it('refuses groups nested 4 levels deep with a field message', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Workout' } });
++    const { id, steps } = create.body.json;
++    const update = await client.post('/rpc/tasks/update').send({
++      json: {
++        id,
++        title: 'Workout',
++        steps: [{ id: steps[0].id, title: 'Squats', estimateSeconds: 60, groupKey: 'rep' }],
++        groups: [
++          { key: 'workout', title: 'Workout', loopCount: 1, parentKey: null },
++          { key: 'set', title: 'Set', loopCount: 3, parentKey: 'workout' },
++          { key: 'round', title: 'Round', loopCount: 8, parentKey: 'set' },
++          { key: 'rep', title: 'Rep', loopCount: 2, parentKey: 'round' },
++        ],
++      },
++    });
++
++    expect(update.status).toBe(400);
++    expect(JSON.stringify(update.body)).toContain('Groups can nest at most 3 levels deep.');
++  });
++
++  it('refuses a group loop count of 1000 with a field message', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Workout' } });
++    const { id, steps } = create.body.json;
++    const update = await client.post('/rpc/tasks/update').send({
++      json: {
++        id,
++        title: 'Workout',
++        steps: [{ id: steps[0].id, title: 'Squats', estimateSeconds: 1, groupKey: 'circuit' }],
++        groups: [{ key: 'circuit', title: 'Circuit', loopCount: 1000, parentKey: null }],
++      },
++    });
++
++    expect(update.status).toBe(400);
++    expect(JSON.stringify(update.body)).toContain('Enter at most 999 loops.');
++  });
++
++  it('refuses a save that makes a saved looped group last over 24 hours', async () => {
++    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
++    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Long day' } });
++    const { id, steps } = create.body.json;
++    const grouped = await client.post('/rpc/tasks/update').send({
++      json: {
++        id,
++        title: 'Long day',
++        steps: [{ id: steps[0].id, title: 'Hour', estimateSeconds: 3600, groupKey: 'day' }],
++        groups: [{ key: 'day', title: 'Day', loopCount: 24, parentKey: null }],
++      },
++    });
++    const longer = await client.post('/rpc/tasks/update').send({
++      json: {
++        id,
++        title: 'Long day',
++        steps: [{ id: steps[0].id, title: 'Hour', estimateSeconds: 3601 }],
++      },
++    });
++
++    expect([grouped.status, longer.status]).toEqual([200, 400]);
++    expect(longer.body.json.message).toBe(
++      'A task can last at most 24 hours, counting every loop of its steps and groups.'
++    );
++  });
++});
+diff --git a/apps/server/tests/task/task-constraints.boundary.test.ts b/apps/server/tests/task/task-constraints.boundary.test.ts
+index 438cc44..c734972 100644
+--- a/apps/server/tests/task/task-constraints.boundary.test.ts
++++ b/apps/server/tests/task/task-constraints.boundary.test.ts
+@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
+ import { createAppDatabaseClient } from '../_fixtures/database/test-database';
+ import { createTestUser } from '../_fixtures/database/test-users';
+ import { TestStepRepository } from '../_repositories/test-step.repository';
+-import { StepGroupRepository } from '../../src/task/step-group.repository';
+ import { TaskRepository } from '../../src/task/task.repository';
+ 
+ describe('tasks with PostgreSQL', () => {
+@@ -14,10 +13,7 @@ describe('tasks with PostgreSQL', () => {
+     const task = await database.runAsUser({
+       userId,
+       run: transaction =>
+-        new TaskRepository({
+-          databaseTransaction: transaction,
+-          stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-        }).createTask({
++        new TaskRepository({ databaseTransaction: transaction }).createTask({
+           userId,
+           title: 'Pay rent',
+           status: 'ready',
+@@ -32,7 +28,6 @@ describe('tasks with PostgreSQL', () => {
+               groupId: null,
+             },
+           ],
+-          groups: [],
+         }),
+     });
+     const steps = new TestStepRepository({ databaseClient: database });
+@@ -50,10 +45,7 @@ describe('tasks with PostgreSQL', () => {
+       database.runAsUser({
+         userId,
+         run: transaction =>
+-          new TaskRepository({
+-            databaseTransaction: transaction,
+-            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-          }).createTask({
++          new TaskRepository({ databaseTransaction: transaction }).createTask({
+             userId,
+             title: '',
+             status: 'ready',
+@@ -68,7 +60,6 @@ describe('tasks with PostgreSQL', () => {
+                 groupId: null,
+               },
+             ],
+-            groups: [],
+           }),
+       })
+     ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
+diff --git a/apps/server/tests/task/task.boundary.test.ts b/apps/server/tests/task/task.boundary.test.ts
+index 71a2da2..2b56ae1 100644
+--- a/apps/server/tests/task/task.boundary.test.ts
++++ b/apps/server/tests/task/task.boundary.test.ts
+@@ -9,7 +9,6 @@ import {
+ import { createTestUser } from '../_fixtures/database/test-users';
+ import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+ import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
+-import { StepGroupRepository } from '../../src/task/step-group.repository';
+ import { TaskRepository } from '../../src/task/task.repository';
+ 
+ describe('tasks with PostgreSQL', () => {
+@@ -61,10 +60,7 @@ describe('tasks with PostgreSQL', () => {
+       database.runAsUser({
+         userId,
+         run: transaction =>
+-          new TaskRepository({
+-            databaseTransaction: transaction,
+-            stepGroupRepository: new StepGroupRepository({ databaseTransaction: transaction }),
+-          }).createTask({
++          new TaskRepository({ databaseTransaction: transaction }).createTask({
+             userId: otherUserId,
+             title: 'Pay rent',
+             status: 'ready',
+@@ -79,7 +75,6 @@ describe('tasks with PostgreSQL', () => {
+                 groupId: null,
+               },
+             ],
+-            groups: [],
+           }),
+       })
+     ).rejects.toMatchObject({ cause: { code: '42501' } });
+diff --git a/packages/core/src/activity-log/activity-log.domain.ts b/packages/core/src/activity-log/activity-log.domain.ts
+index 9e14787..853f588 100644
+--- a/packages/core/src/activity-log/activity-log.domain.ts
++++ b/packages/core/src/activity-log/activity-log.domain.ts
+@@ -15,7 +15,7 @@ const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
+ const taskGroupValueSchema = z.strictObject({
+   id: z.uuid(),
+   title: z.string().min(1),
+-  loopCount: z.int32().min(1),
++  loopCount: z.int().min(1).max(999),
+   parentGroupId: z.uuid().nullable(),
+ });
+ 
+diff --git a/packages/core/src/task-editor/group-draft.helpers.ts b/packages/core/src/task-editor/group-draft.helpers.ts
+index 91fa168..7c4b235 100644
+--- a/packages/core/src/task-editor/group-draft.helpers.ts
++++ b/packages/core/src/task-editor/group-draft.helpers.ts
+@@ -1,4 +1,5 @@
+ import {
++  findGroupingIssues,
+   toGroupChain,
+   toItemsEstimateSeconds,
+   toOrderedGroups,
+@@ -47,12 +48,11 @@ export function groupStepDrafts(
+     isEachTopGroupSelected({ steps, groups: liveGroups }, selectedKeys, topGroupKeys);
+ 
+   if (!isGroupable) {
+-    return { type: 'refused' };
++    return { type: 'refused', reason: 'notTogether' };
+   }
+ 
+   const parentKey = parentChain.at(-1) ?? null;
+-  const title = `Group ${liveGroups.length + 1}`;
+-  const group = { key, title, loopCount: defaultStepLoopCount, parentKey };
++  const group = { key, title: '', loopCount: defaultStepLoopCount, parentKey };
+   const groupedSteps = steps.map(step =>
+     selectedKeys.includes(step.key) && step.groupKey === parentKey
+       ? { ...step, groupKey: key }
+@@ -61,7 +61,16 @@ export function groupStepDrafts(
+   const nestedGroups = liveGroups.map(liveGroup =>
+     topGroupKeys.includes(liveGroup.key) ? { ...liveGroup, parentKey: key } : liveGroup
+   );
+-  return { type: 'grouped', steps: groupedSteps, groups: [...nestedGroups, group] };
++  const orderedGroups = toOrderedGroups(groupedSteps, [...nestedGroups, group]);
++  const position = orderedGroups.findIndex(candidate => candidate.key === key) + 1;
++  const title = toFreeGroupTitle(orderedGroups, position);
++  const titledGroups = orderedGroups.map(candidate =>
++    candidate.key === key ? { ...candidate, title } : candidate
++  );
++  const [issue] = findGroupingIssues(groupedSteps, titledGroups);
++  return issue === undefined
++    ? { type: 'grouped', steps: groupedSteps, groups: titledGroups }
++    : { type: 'refused', reason: issue };
+ }
+ 
+ export function renameGroupDraft(groups: GroupDraft[], key: string, title: string): GroupDraft[] {
+@@ -122,6 +131,13 @@ export function toStepListEstimateSeconds({ steps, groups }: StepListDraft): num
+   return toItemsEstimateSeconds(items);
+ }
+ 
++function toFreeGroupTitle(groups: GroupDraft[], position: number): string {
++  const titles = groups.map(group => group.title);
++  const numbers = Array.from({ length: groups.length }, (_, index) => position + index);
++  const freeNumber = numbers.find(number => !titles.includes(`Group ${number}`)) ?? position;
++  return `Group ${freeNumber}`;
++}
++
+ function isEachSelectedNextToTheOther(steps: StepDraft[], selectedKeys: string[]): boolean {
+   const selectedIndexes = steps.flatMap((step, index) =>
+     selectedKeys.includes(step.key) ? [index] : []
+diff --git a/packages/core/src/task-editor/loop-count-entry.helpers.ts b/packages/core/src/task-editor/loop-count-entry.helpers.ts
+index 41db61c..e29cb2d 100644
+--- a/packages/core/src/task-editor/loop-count-entry.helpers.ts
++++ b/packages/core/src/task-editor/loop-count-entry.helpers.ts
+@@ -1,7 +1,14 @@
++import { maxGroupLoopCount } from '../task/task.domain';
+ import { appendDigit } from './digit-entry.helpers';
+ 
+ const MAX_DIGITS = 9;
+ 
++const MAX_GROUP_DIGITS = String(maxGroupLoopCount).length;
++
+ export function appendLoopCountDigit(digits: string, digit: string): string {
+   return appendDigit(digits, digit, MAX_DIGITS);
+ }
++
++export function appendGroupLoopCountDigit(digits: string, digit: string): string {
++  return appendDigit(digits, digit, MAX_GROUP_DIGITS);
++}
+diff --git a/packages/core/src/task-editor/step-move.helpers.ts b/packages/core/src/task-editor/step-move.helpers.ts
+index e1a7bd4..2b6f0f9 100644
+--- a/packages/core/src/task-editor/step-move.helpers.ts
++++ b/packages/core/src/task-editor/step-move.helpers.ts
+@@ -6,39 +6,22 @@ import {
+   toSharedChain,
+ } from '../task/grouping.helpers';
+ import { toStepListRows } from './group-draft.helpers';
+-import type { MoveDirection, StepDraft, StepListDraft, StepRange } from './task-editor.domain';
++import type {
++  MoveDirection,
++  StepDraft,
++  StepListDraft,
++  StepListRow,
++  StepRange,
++} from './task-editor.domain';
+ 
+ export function nudgeStepDraft(
+-  { steps, groups }: StepListDraft,
++  stepList: StepListDraft,
+   key: string,
+   direction: MoveDirection
+ ): StepDraft[] {
+-  const parentByKey = toLiveParentByKey({ steps, groups });
+-  const index = steps.findIndex(step => step.key === key);
+-  const step = steps[index];
+-  const neighbor = steps[direction === 'up' ? index - 1 : index + 1];
+-
+-  if (step === undefined) {
+-    return steps;
+-  }
+-
+-  const chain = toGroupChain(step.groupKey, parentByKey);
+-  const neighborChain = toGroupChain(neighbor?.groupKey ?? null, parentByKey);
+-  const shared = toSharedChain(chain, neighborChain);
+-
+-  if (chain.length > shared.length) {
+-    const parentKey = chain.at(-2) ?? null;
+-    return replaceGroupKey(steps, key, parentKey);
+-  }
+-
+-  if (neighbor === undefined) {
+-    return steps;
+-  }
+-
+-  const enteredKey = neighborChain[shared.length];
+-  return enteredKey === undefined
+-    ? swapSteps(steps, step, neighbor)
+-    : replaceGroupKey(steps, key, enteredKey);
++  const nudged = toNudgedSteps(stepList, key, direction);
++  const isKept = isGroupingKept({ steps: nudged, groups: stepList.groups });
++  return isKept ? nudged : stepList.steps;
+ }
+ 
+ export function dropStepDraft(
+@@ -48,65 +31,39 @@ export function dropStepDraft(
+ ): StepDraft[] {
+   const step = steps.find(candidate => candidate.key === key);
+   const rows = toStepListRows({ steps, groups });
++  const fromRowIndex = rows.findIndex(row => row.key === key);
+   const remainingRows = rows.filter(row => row.key !== key);
+   const rowsAbove = remainingRows.slice(0, toRowIndex);
+   const stepIndex = rowsAbove.filter(row => row.type === 'step').length;
+-  const rowAbove = rowsAbove.at(-1);
+-  const groupKeyAbove = rowAbove?.type === 'step' ? rowAbove.step.groupKey : null;
+-  const groupKey = rowAbove?.type === 'group' ? rowAbove.key : groupKeyAbove;
++  const aboveKey = toGroupKeyAbove(rowsAbove.at(-1));
++  const belowKey = toGroupKeyBelow(remainingRows[toRowIndex]);
+ 
+-  if (step === undefined) {
++  if (step === undefined || fromRowIndex === toRowIndex) {
+     return steps;
+   }
+ 
++  const parentByKey = toLiveParentByKey({ steps, groups });
++  const aboveChain = toGroupChain(aboveKey, parentByKey);
++  const belowChain = toGroupChain(belowKey, parentByKey);
++  const shallowerKey = aboveChain.length <= belowChain.length ? aboveKey : belowKey;
++  const isOwnGroupNext = step.groupKey === aboveKey || step.groupKey === belowKey;
++  const groupKey = isOwnGroupNext ? step.groupKey : shallowerKey;
+   const remaining = steps.filter(candidate => candidate.key !== key);
+   const dropped = [
+     ...remaining.slice(0, stepIndex),
+     { ...step, groupKey },
+     ...remaining.slice(stepIndex),
+   ];
+-  const liveGroups = toOrderedGroups(dropped, groups);
+-  const issues = findGroupingIssues(dropped, liveGroups);
+-  return issues.length === 0 ? dropped : steps;
++  return isGroupingKept({ steps: dropped, groups }) ? dropped : steps;
+ }
+ 
+ export function nudgeGroupDraft(
+-  { steps, groups }: StepListDraft,
++  stepList: StepListDraft,
+   key: string,
+   direction: MoveDirection
+ ): StepListDraft {
+-  const liveGroups = toOrderedGroups(steps, groups);
+-  const parentByKey = toParentByKey(liveGroups);
+-  const group = liveGroups.find(candidate => candidate.key === key);
+-  const range = toGroupRange(steps, parentByKey, key);
+-  const neighborIndex = direction === 'up' ? range.first - 1 : range.last + 1;
+-  const neighbor = steps[neighborIndex];
+-
+-  if (group === undefined || neighbor === undefined) {
+-    return leaveParentGroup({ steps, groups: liveGroups }, key);
+-  }
+-
+-  const neighborChain = toGroupChain(neighbor.groupKey, parentByKey);
+-  const isInSameParent = group.parentKey === null || neighborChain.includes(group.parentKey);
+-
+-  if (!isInSameParent) {
+-    return leaveParentGroup({ steps, groups: liveGroups }, key);
+-  }
+-
+-  const depth = toGroupChain(key, parentByKey).length - 1;
+-  const siblingKey = neighborChain[depth];
+-  const siblingRange =
+-    siblingKey === undefined
+-      ? { first: neighborIndex, last: neighborIndex }
+-      : toGroupRange(steps, parentByKey, siblingKey);
+-  const [upper, lower] = direction === 'up' ? [siblingRange, range] : [range, siblingRange];
+-  const reordered = [
+-    ...steps.slice(0, upper.first),
+-    ...steps.slice(lower.first, lower.last + 1),
+-    ...steps.slice(upper.first, upper.last + 1),
+-    ...steps.slice(lower.last + 1),
+-  ];
+-  return { steps: reordered, groups: liveGroups };
++  const nudged = toNudgedGroups(stepList, key, direction);
++  return isGroupingKept(nudged) ? nudged : stepList;
+ }
+ 
+ function toLiveParentByKey({ steps, groups }: StepListDraft) {
+@@ -153,3 +110,91 @@ function toGroupRange(
+   });
+   return { first: indexes[0] ?? -1, last: indexes.at(-1) ?? -1 };
+ }
++
++function toGroupKeyAbove(row: StepListRow | undefined) {
++  const stepGroupKey = row?.type === 'step' ? row.step.groupKey : null;
++  return row?.type === 'group' ? row.key : stepGroupKey;
++}
++
++function toGroupKeyBelow(row: StepListRow | undefined) {
++  const stepGroupKey = row?.type === 'step' ? row.step.groupKey : null;
++  return row?.type === 'group' ? row.group.parentKey : stepGroupKey;
++}
++
++function isGroupingKept({ steps, groups }: StepListDraft): boolean {
++  const liveGroups = toOrderedGroups(steps, groups);
++  const issues = findGroupingIssues(steps, liveGroups);
++  return issues.length === 0;
++}
++
++function toNudgedSteps(
++  { steps, groups }: StepListDraft,
++  key: string,
++  direction: MoveDirection
++): StepDraft[] {
++  const parentByKey = toLiveParentByKey({ steps, groups });
++  const index = steps.findIndex(step => step.key === key);
++  const step = steps[index];
++  const neighbor = steps[direction === 'up' ? index - 1 : index + 1];
++
++  if (step === undefined) {
++    return steps;
++  }
++
++  const chain = toGroupChain(step.groupKey, parentByKey);
++  const neighborChain = toGroupChain(neighbor?.groupKey ?? null, parentByKey);
++  const shared = toSharedChain(chain, neighborChain);
++
++  if (chain.length > shared.length) {
++    const parentKey = chain.at(-2) ?? null;
++    return replaceGroupKey(steps, key, parentKey);
++  }
++
++  if (neighbor === undefined) {
++    return steps;
++  }
++
++  const enteredKey = neighborChain[shared.length];
++  return enteredKey === undefined
++    ? swapSteps(steps, step, neighbor)
++    : replaceGroupKey(steps, key, enteredKey);
++}
++
++function toNudgedGroups(
++  { steps, groups }: StepListDraft,
++  key: string,
++  direction: MoveDirection
++): StepListDraft {
++  const liveGroups = toOrderedGroups(steps, groups);
++  const parentByKey = toParentByKey(liveGroups);
++  const group = liveGroups.find(candidate => candidate.key === key);
++  const range = toGroupRange(steps, parentByKey, key);
++  const neighborIndex = direction === 'up' ? range.first - 1 : range.last + 1;
++  const neighbor = steps[neighborIndex];
++
++  if (group === undefined || neighbor === undefined) {
++    return leaveParentGroup({ steps, groups: liveGroups }, key);
++  }
++
++  const neighborChain = toGroupChain(neighbor.groupKey, parentByKey);
++  const isInSameParent = group.parentKey === null || neighborChain.includes(group.parentKey);
++
++  if (!isInSameParent) {
++    return leaveParentGroup({ steps, groups: liveGroups }, key);
++  }
++
++  const depth = toGroupChain(key, parentByKey).length - 1;
++  const siblingKey = neighborChain[depth];
++  const siblingRange =
++    siblingKey === undefined
++      ? { first: neighborIndex, last: neighborIndex }
++      : toGroupRange(steps, parentByKey, siblingKey);
++  const [upper, lower] = direction === 'up' ? [siblingRange, range] : [range, siblingRange];
++  const reordered = [
++    ...steps.slice(0, upper.first),
++    ...steps.slice(lower.first, lower.last + 1),
++    ...steps.slice(upper.first, upper.last + 1),
++    ...steps.slice(lower.last + 1),
++  ];
++  return { steps: reordered, groups: liveGroups };
++}
+diff --git a/packages/core/src/task-editor/task-editor.domain.ts b/packages/core/src/task-editor/task-editor.domain.ts
+index c829e97..60f6de9 100644
+--- a/packages/core/src/task-editor/task-editor.domain.ts
++++ b/packages/core/src/task-editor/task-editor.domain.ts
+@@ -1,4 +1,5 @@
+ import type {
++  GroupingIssue,
+   MarkStepDoneRequest,
+   StepStatus,
+   Task,
+@@ -48,7 +49,10 @@ export type PlacedRow =
+     }
+   | { type: 'step'; key: string; step: StepDraft; depth: number; index: number; range: StepRange };
+ 
+-export type StepGrouping = ({ type: 'grouped' } & StepListDraft) | { type: 'refused' };
++export type GroupingRefusal = GroupingIssue | 'notTogether';
++
++export type StepGrouping =
++  ({ type: 'grouped' } & StepListDraft) | { type: 'refused'; reason: GroupingRefusal };
+ 
+ export type MoveDirection = 'up' | 'down';
+ 
+diff --git a/packages/core/src/task-editor/task-editor.ts b/packages/core/src/task-editor/task-editor.ts
+index 2b9f5a2..04a3a77 100644
+--- a/packages/core/src/task-editor/task-editor.ts
++++ b/packages/core/src/task-editor/task-editor.ts
+@@ -2,6 +2,7 @@ export type {
+   DeleteTaskResult,
+   DurationParts,
+   GroupDraft,
++  GroupingRefusal,
+   MoveDirection,
+   LoadTaskResult,
+   MarkStepDoneResult,
+@@ -25,7 +26,7 @@ export {
+   toDurationSeconds,
+ } from './duration-entry.helpers';
+ export { deleteLastDigit } from './digit-entry.helpers';
+-export { appendLoopCountDigit } from './loop-count-entry.helpers';
++export { appendGroupLoopCountDigit, appendLoopCountDigit } from './loop-count-entry.helpers';
+ export {
+   addStepDraft,
+   applyStepStatuses,
+diff --git a/packages/core/src/task/grouping.helpers.ts b/packages/core/src/task/grouping.helpers.ts
+index 18fcb68..c25779f 100644
+--- a/packages/core/src/task/grouping.helpers.ts
++++ b/packages/core/src/task/grouping.helpers.ts
+@@ -10,21 +10,43 @@ import type {
+   TaskItem,
+ } from './task.domain';
+ 
++export const maxGroupDepth = 3;
++
++export const maxTaskSeconds = 86_400;
++
+ export const groupingMessages: Record<GroupingIssue, string> = {
+-  duplicateGroup: 'Give each group its own key.',
+-  unknownGroup: 'Send each group that a step or a group names.',
++  duplicateGroup: 'Each group needs its own key.',
++  unknownGroup: 'A step or a group names a group that is missing.',
+   groupCycle: 'A group cannot contain itself.',
+   emptyGroup: 'Put at least one step in each group.',
+   splitGroup: "Keep each group's steps next to each other.",
++  tooDeep: `Groups can nest at most ${maxGroupDepth} levels deep.`,
++  tooLong: 'A task can last at most 24 hours, counting every loop of its steps and groups.',
+ };
+ 
+ export function checkGrouping({ steps, groups }: GroupingRequest, context: z.RefinementCtx): void {
+-  const members = steps.map(step => ({ groupKey: step.groupKey ?? null }));
+-  const issues = findGroupingIssues(members, groups ?? []);
+-
+-  for (const issue of issues) {
++  const groupedSteps = steps.map(step => ({
++    groupKey: step.groupKey ?? null,
++    estimateSeconds: step.estimateSeconds,
++    loopCount: step.loopCount ?? 1,
++  }));
++  const groupingIssues = findGroupingIssues(groupedSteps, groups ?? []);
++  const lengthIssues =
++    groupingIssues.length === 0 ? findLengthIssues(groupedSteps, groups ?? []) : [];
++
++  for (const issue of groupingIssues) {
+     context.addIssue({ code: 'custom', path: ['groups'], message: groupingMessages[issue] });
+   }
++
++  for (const issue of lengthIssues) {
++    context.addIssue({ code: 'custom', path: ['steps'], message: groupingMessages[issue] });
++  }
++}
++
++export function findLengthIssues(steps: GroupedStep[], groups: GroupNode[]): GroupingIssue[] {
++  const items = toTaskItems(steps, groups);
++  const totalSeconds = toItemsEstimateSeconds(items);
++  return totalSeconds > maxTaskSeconds ? ['tooLong'] : [];
+ }
+ 
+ export function findGroupingIssues(steps: GroupMember[], groups: GroupLink[]): GroupingIssue[] {
+@@ -42,7 +64,13 @@ export function findGroupingIssues(steps: GroupMember[], groups: GroupLink[]): G
+   }
+ 
+   const hasCycle = groups.some(group => isInCycle(group.key, parentByKey));
+-  return hasCycle ? ['groupCycle'] : findLayoutIssues(steps, groups, parentByKey);
++
++  if (hasCycle) {
++    return ['groupCycle'];
++  }
++
++  const isTooDeep = groups.some(group => toGroupDepth(group.key, parentByKey) > maxGroupDepth);
++  return isTooDeep ? ['tooDeep'] : findLayoutIssues(steps, groups, parentByKey);
+ }
+ 
+ export function toTaskItems<S extends GroupedStep, G extends GroupNode>(
+@@ -114,6 +142,10 @@ export function toGroupChain(
+   return chain;
+ }
+ 
++export function toGroupDepth(key: string, parentByKey: Map<string, string | null>): number {
++  return toGroupChain(key, parentByKey).length;
++}
++
+ export function toParentByKey(groups: GroupLink[]) {
+   const parentEntries = groups.map(group => [group.key, group.parentKey] as const);
+   return new Map(parentEntries);
+diff --git a/packages/core/src/task/task-progress.helpers.ts b/packages/core/src/task/task-progress.helpers.ts
+index 3c343ef..8c14fb7 100644
+--- a/packages/core/src/task/task-progress.helpers.ts
++++ b/packages/core/src/task/task-progress.helpers.ts
+@@ -1,10 +1,12 @@
+-import { findGroupingIssues, toOrderedGroups } from './grouping.helpers';
++import { findGroupingIssues, findLengthIssues, toOrderedGroups } from './grouping.helpers';
+ import {
+   defaultStepLoopCount,
+   type Step,
+   type StepChanges,
++  type StepGroup,
+   type StepRequest,
+   type StepsUpdate,
++  type StepUpdate,
+   type Task,
+   type TaskOutcome,
+   type TaskStatus,
+@@ -50,10 +52,17 @@ export function toStepsUpdate(
+   const savedGroupIdList = before.groups.map(group => group.id);
+   const savedGroupIds = new Set(savedGroupIdList);
+   const orderedGroups = toOrderedGroups(steps, groups);
+-  const identifiedGroups = orderedGroups.map(group => ({
+-    ...group,
+-    id: group.id !== undefined && savedGroupIds.has(group.id) ? group.id : toNewId(),
+-  }));
++  const keptIds = new Set<string>();
++  const identifiedGroups = orderedGroups.map(group => {
++    const { id } = group;
++
++    if (id !== undefined && savedGroupIds.has(id) && !keptIds.has(id)) {
++      keptIds.add(id);
++      return { ...group, id };
++    }
++
++    return { ...group, id: toNewId() };
++  });
+   const idEntries = identifiedGroups.map(group => [group.key, group.id] as const);
+   const idByKey = new Map<string | null, string | null>([[null, null], ...idEntries]);
+   const savedGroups = identifiedGroups.map(({ id, title, loopCount, parentKey }) => ({
+@@ -66,7 +75,10 @@ export function toStepsUpdate(
+     const progressed = keepStepProgress(before.steps, step);
+     return { ...progressed, groupId: idByKey.get(groupKey) ?? null };
+   });
+-  return { type: 'resolved', steps: savedSteps, groups: savedGroups };
++  const [lengthIssue] = findLengthIssues(toGroupedSteps(savedSteps), toGroupNodes(savedGroups));
++  return lengthIssue === undefined
++    ? { type: 'resolved', steps: savedSteps, groups: savedGroups }
++    : { type: 'refused', issue: lengthIssue };
+ }
+ 
+ function keepStepProgress(savedSteps: Step[], stepRequest: StepRequest) {
+@@ -103,3 +115,19 @@ function toGroupedChanges(before: Pick<Task, 'steps' | 'groups'>, { steps, group
+ function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
+   return status === 'done' || status === 'skipped';
+ }
++
++function toGroupedSteps(steps: StepUpdate[]) {
++  return steps.map(({ groupId, estimateSeconds, loopCount }) => ({
++    groupKey: groupId,
++    estimateSeconds,
++    loopCount,
++  }));
++}
++
++function toGroupNodes(groups: StepGroup[]) {
++  return groups.map(({ id, parentGroupId, loopCount }) => ({
++    key: id,
++    parentKey: parentGroupId,
++    loopCount,
++  }));
++}
+diff --git a/packages/core/src/task/task.domain.ts b/packages/core/src/task/task.domain.ts
+index 1b377c2..0346e93 100644
+--- a/packages/core/src/task/task.domain.ts
++++ b/packages/core/src/task/task.domain.ts
+@@ -16,6 +16,13 @@ const estimateSecondsSchema = z.int().positive();
+ 
+ const loopCountSchema = z.int32().min(1);
+ 
++export const maxGroupLoopCount = 999;
++
++const groupLoopCountSchema = z
++  .int()
++  .min(1)
++  .max(maxGroupLoopCount, `Enter at most ${maxGroupLoopCount} loops.`);
++
+ const timeSpentSecondsSchema = z.int().positive().nullable();
+ 
+ export const taskStatusSchema = z.enum([
+@@ -62,7 +69,7 @@ export const stepGroupRequestSchema = z.strictObject({
+   id: z.uuid().optional(),
+   key: groupKeySchema,
+   title: taskTitleSchema,
+-  loopCount: loopCountSchema,
++  loopCount: groupLoopCountSchema,
+   parentKey: groupKeySchema.nullable(),
+ });
+ 
+@@ -98,7 +105,7 @@ export const stepSchema = z.strictObject({
+ export const stepGroupSchema = z.strictObject({
+   id: z.uuid(),
+   title: storedTitleSchema,
+-  loopCount: loopCountSchema,
++  loopCount: groupLoopCountSchema,
+   parentGroupId: z.uuid().nullable(),
+ });
+ 
+@@ -146,7 +153,13 @@ export type StepUpdate = Pick<StepRequest, 'id' | 'title' | 'estimateSeconds'> &
+   Pick<Step, 'loopCount' | 'status' | 'timeSpentSeconds' | 'groupId'>;
+ 
+ export type GroupingIssue =
+-  'duplicateGroup' | 'unknownGroup' | 'groupCycle' | 'emptyGroup' | 'splitGroup';
++  | 'duplicateGroup'
++  | 'unknownGroup'
++  | 'groupCycle'
++  | 'emptyGroup'
++  | 'splitGroup'
++  | 'tooDeep'
++  | 'tooLong';
+ 
+ export interface GroupMember {
+   groupKey: string | null;
+@@ -158,8 +171,12 @@ export interface GroupLink {
+ }
+ 
+ export interface GroupingRequest {
+-  steps: { groupKey?: string | undefined }[];
+-  groups?: GroupLink[] | undefined;
++  steps: {
++    groupKey?: string | undefined;
++    estimateSeconds: number;
++    loopCount?: number | undefined;
++  }[];
++  groups?: GroupNode[] | undefined;
+ }
+ 
+ export interface GroupNode extends GroupLink {
+diff --git a/packages/core/src/task/task.ts b/packages/core/src/task/task.ts
+index 569b247..5a17c05 100644
+--- a/packages/core/src/task/task.ts
++++ b/packages/core/src/task/task.ts
+@@ -1,16 +1,4 @@
+ export * from './task.domain';
+-export {
+-  formatEstimate,
+-  toTaskEstimateSeconds,
+-  toTaskEstimateText,
+-  toTaskTree,
+-} from './task-estimate.helpers';
+-export {
+-  findGroupingIssues,
+-  groupingMessages,
+-  toGroupChain,
+-  toItemsEstimateSeconds,
+-  toOrderedGroups,
+-  toTaskItems,
+-} from './grouping.helpers';
++export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './task-estimate.helpers';
++export { groupingMessages } from './grouping.helpers';
+ export { markStepDone, toStatusAfterSteps, toStepsUpdate } from './task-progress.helpers';
+diff --git a/packages/core/tests/task-editor/group-depth-draft.unit.test.ts b/packages/core/tests/task-editor/group-depth-draft.unit.test.ts
+new file mode 100644
+index 0000000..d33ad1f
+--- /dev/null
++++ b/packages/core/tests/task-editor/group-depth-draft.unit.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from 'vitest';
++
++import { groupStepDrafts } from '../../src/task-editor/group-draft.helpers';
++import { appendGroupLoopCountDigit } from '../../src/task-editor/loop-count-entry.helpers';
++
++describe('group limits in the task editor', () => {
++  it('refuses to put a fourth group level around Squats inside Round', () => {
++    const steps = [
++      {
++        key: 'squats',
++        title: 'Squats',
++        estimateSeconds: 60,
++        loopCount: 1,
++        status: 'ready' as const,
++        groupKey: 'round',
++      },
++    ];
++    const groups = [
++      { key: 'workout', title: 'Workout', loopCount: 1, parentKey: null },
++      { key: 'set', title: 'Set', loopCount: 3, parentKey: 'workout' },
++      { key: 'round', title: 'Round', loopCount: 8, parentKey: 'set' },
++    ];
++
++    expect(groupStepDrafts({ steps, groups }, ['squats'], 'new-group-1')).toEqual({
++      type: 'refused',
++      reason: 'tooDeep',
++    });
++  });
++
++  it('reads 9, 9, 9 as 999 group loops and ignores a fourth digit', () => {
++    const nine = appendGroupLoopCountDigit('', '9');
++    const ninetyNine = appendGroupLoopCountDigit(nine, '9');
++    const full = appendGroupLoopCountDigit(ninetyNine, '9');
++
++    expect(appendGroupLoopCountDigit(full, '1')).toBe('999');
++  });
++});
+diff --git a/packages/core/tests/task-editor/grouped-step-drop.unit.test.ts b/packages/core/tests/task-editor/grouped-step-drop.unit.test.ts
+index 41dcd1c..d53146d 100644
+--- a/packages/core/tests/task-editor/grouped-step-drop.unit.test.ts
++++ b/packages/core/tests/task-editor/grouped-step-drop.unit.test.ts
+@@ -78,4 +78,62 @@ describe('dragging steps in groups in the task editor', () => {
+       ['Lunges', null],
+     ]);
+   });
++
++  it('keeps Sprint at the top level when it is released where it was, right after Warm-up', () => {
++    const steps = [
++      {
++        key: 'lunges',
++        title: 'Lunges',
++        estimateSeconds: 60,
++        loopCount: 1,
++        status: 'ready' as const,
++        groupKey: 'warm-up',
++      },
++      {
++        key: 'sprint',
++        title: 'Sprint',
++        estimateSeconds: 120,
++        loopCount: 1,
++        status: 'ready' as const,
++        groupKey: null,
++      },
++    ];
++    const groups = [{ key: 'warm-up', title: 'Warm-up', loopCount: 1, parentKey: null }];
++
++    const dropped = dropStepDraft({ steps, groups }, 'sprint', 2);
++
++    expect(dropped.map(step => [step.title, step.groupKey])).toEqual([
++      ['Lunges', 'warm-up'],
++      ['Sprint', null],
++    ]);
++  });
++
++  it('drops Jog after the last step of Warm-up at the top level', () => {
++    const steps = [
++      {
++        key: 'jog',
++        title: 'Jog',
++        estimateSeconds: 300,
++        loopCount: 1,
++        status: 'ready' as const,
++        groupKey: null,
++      },
++      {
++        key: 'lunges',
++        title: 'Lunges',
++        estimateSeconds: 60,
++        loopCount: 1,
++        status: 'ready' as const,
++        groupKey: 'warm-up',
++      },
++    ];
++    const groups = [{ key: 'warm-up', title: 'Warm-up', loopCount: 1, parentKey: null }];
++
++    const dropped = dropStepDraft({ steps, groups }, 'jog', 2);
++
++    expect(dropped.map(step => [step.title, step.groupKey])).toEqual([
++      ['Lunges', 'warm-up'],
++      ['Jog', null],
++    ]);
++  });
+ });
+diff --git a/packages/core/tests/task-editor/step-grouping.unit.test.ts b/packages/core/tests/task-editor/step-grouping.unit.test.ts
+index a6cbb0a..77a2e2d 100644
+--- a/packages/core/tests/task-editor/step-grouping.unit.test.ts
++++ b/packages/core/tests/task-editor/step-grouping.unit.test.ts
+@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
+ import { groupStepDrafts } from '../../src/task-editor/group-draft.helpers';
+ 
+ describe('grouping steps in the task editor', () => {
+-  it('groups Work and Rest, then groups that group with Set break to build the Tabata task', () => {
++  it('groups Work and Rest, then groups that group with Set break, outer group first', () => {
+     const steps = [
+       {
+         key: 'work',
+@@ -43,8 +43,8 @@ describe('grouping steps in the task editor', () => {
+       'new-group-2',
+     ]);
+     expect(set.type === 'grouped' && set.groups).toEqual([
+-      { key: 'new-group-1', title: 'Group 1', loopCount: 1, parentKey: 'new-group-2' },
+       { key: 'new-group-2', title: 'Group 2', loopCount: 1, parentKey: null },
++      { key: 'new-group-1', title: 'Group 1', loopCount: 1, parentKey: 'new-group-2' },
+     ]);
+   });
+ 
+@@ -120,6 +120,7 @@ describe('grouping steps in the task editor', () => {
+ 
+     expect(groupStepDrafts({ steps, groups: [] }, ['dishes', 'floor'], 'new-group-1')).toEqual({
+       type: 'refused',
++      reason: 'notTogether',
+     });
+   });
+ 
+@@ -154,6 +155,7 @@ describe('grouping steps in the task editor', () => {
+ 
+     expect(groupStepDrafts({ steps, groups }, ['jog', 'lunges'], 'new-group-1')).toEqual({
+       type: 'refused',
++      reason: 'notTogether',
+     });
+   });
+ });
+diff --git a/packages/core/tests/task/step-group-limits-save.unit.test.ts b/packages/core/tests/task/step-group-limits-save.unit.test.ts
+new file mode 100644
+index 0000000..b6654f6
+--- /dev/null
++++ b/packages/core/tests/task/step-group-limits-save.unit.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from 'vitest';
++
++import { toStepsUpdate } from '../../src/task/task-progress.helpers';
++
++describe('limits on step groups on save', () => {
++  it('refuses a save over 24 hours that keeps a saved step loop count inside a looped group', () => {
++    const before = {
++      steps: [
++        {
++          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
++          title: 'Hour',
++          estimateSeconds: 3600,
++          loopCount: 3,
++          status: 'ready' as const,
++          timeSpentSeconds: null,
++          groupId: '1a2b3c4d-0000-4000-8000-000000000001',
++        },
++      ],
++      groups: [
++        {
++          id: '1a2b3c4d-0000-4000-8000-000000000001',
++          title: 'Day',
++          loopCount: 8,
++          parentGroupId: null,
++        },
++      ],
++    };
++    const changes = {
++      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Hour', estimateSeconds: 3601 }],
++    };
++
++    expect(toStepsUpdate(before, changes, () => 'unused')).toEqual({
++      type: 'refused',
++      issue: 'tooLong',
++    });
++  });
++});
+diff --git a/packages/core/tests/task/step-group-limits.unit.test.ts b/packages/core/tests/task/step-group-limits.unit.test.ts
+new file mode 100644
+index 0000000..cac4619
+--- /dev/null
++++ b/packages/core/tests/task/step-group-limits.unit.test.ts
+@@ -0,0 +1,78 @@
++import { describe, expect, it } from 'vitest';
++
++import { taskChangesSchema } from '../../src/task/task.domain';
++
++describe('limits on step groups in a save request', () => {
++  it('accepts groups nested 3 levels deep', () => {
++    const changes = {
++      title: 'Workout',
++      steps: [{ title: 'Squats', estimateSeconds: 60, groupKey: 'round' }],
++      groups: [
++        { key: 'workout', title: 'Workout', loopCount: 1, parentKey: null },
++        { key: 'set', title: 'Set', loopCount: 3, parentKey: 'workout' },
++        { key: 'round', title: 'Round', loopCount: 8, parentKey: 'set' },
++      ],
++    };
++
++    expect(taskChangesSchema.safeParse(changes).success).toBe(true);
++  });
++
++  it('refuses groups nested 4 levels deep', () => {
++    const changes = {
++      title: 'Workout',
++      steps: [{ title: 'Squats', estimateSeconds: 60, groupKey: 'rep' }],
++      groups: [
++        { key: 'workout', title: 'Workout', loopCount: 1, parentKey: null },
++        { key: 'set', title: 'Set', loopCount: 3, parentKey: 'workout' },
++        { key: 'round', title: 'Round', loopCount: 8, parentKey: 'set' },
++        { key: 'rep', title: 'Rep', loopCount: 2, parentKey: 'round' },
++      ],
++    };
++
++    const result = taskChangesSchema.safeParse(changes);
++
++    expect(result.error?.issues.map(issue => issue.message)).toEqual([
++      'Groups can nest at most 3 levels deep.',
++    ]);
++  });
++
++  it('accepts a group loop count of 999 and refuses 1000', () => {
++    const steps = [{ title: 'Squats', estimateSeconds: 1, groupKey: 'circuit' }];
++    const loopedGroup = { key: 'circuit', title: 'Circuit', loopCount: 999, parentKey: null };
++    const overGroup = { key: 'circuit', title: 'Circuit', loopCount: 1000, parentKey: null };
++
++    const accepted = taskChangesSchema.safeParse({
++      title: 'Workout',
++      steps,
++      groups: [loopedGroup],
++    });
++    const refused = taskChangesSchema.safeParse({ title: 'Workout', steps, groups: [overGroup] });
++
++    expect(accepted.success).toBe(true);
++    expect(refused.error?.issues.map(issue => issue.message)).toEqual(['Enter at most 999 loops.']);
++  });
++
++  it('accepts a task of exactly 24 hours counting a looped group', () => {
++    const changes = {
++      title: 'Long day',
++      steps: [{ title: 'Hour', estimateSeconds: 3600, loopCount: 2, groupKey: 'day' }],
++      groups: [{ key: 'day', title: 'Day', loopCount: 12, parentKey: null }],
++    };
++
++    expect(taskChangesSchema.safeParse(changes).success).toBe(true);
++  });
++
++  it('refuses a task of 25 hours made by a group loop count', () => {
++    const changes = {
++      title: 'Long day',
++      steps: [{ title: 'Hour', estimateSeconds: 3600, groupKey: 'day' }],
++      groups: [{ key: 'day', title: 'Day', loopCount: 25, parentKey: null }],
++    };
++
++    const result = taskChangesSchema.safeParse(changes);
++
++    expect(result.error?.issues.map(issue => issue.message)).toEqual([
++      'A task can last at most 24 hours, counting every loop of its steps and groups.',
++    ]);
++  });
++});
+diff --git a/packages/core/tests/task/step-group-request.unit.test.ts b/packages/core/tests/task/step-group-request.unit.test.ts
+index 9306f4b..da40104 100644
+--- a/packages/core/tests/task/step-group-request.unit.test.ts
++++ b/packages/core/tests/task/step-group-request.unit.test.ts
+@@ -62,7 +62,7 @@ describe('step groups in a save request', () => {
+     const result = taskChangesSchema.safeParse(changes);
+ 
+     expect(result.error?.issues.map(issue => issue.message)).toEqual([
+-      'Send each group that a step or a group names.',
++      'A step or a group names a group that is missing.',
+     ]);
+   });
+ 
