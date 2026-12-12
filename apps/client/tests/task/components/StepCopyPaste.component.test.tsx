@@ -46,6 +46,7 @@ describe('copying and pasting steps in the task editor', () => {
     expect(screen.getByText('2 selected · 2 steps copied')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Counters' })).toBeChecked();
 
+    await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste after Counters' }));
 
     expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
@@ -81,7 +82,9 @@ describe('copying and pasting steps in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
+    await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste before Counters' }));
+    await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 
     expect(screen.getByLabelText('Step 1')).toHaveDisplayValue('Dishes');
@@ -90,7 +93,7 @@ describe('copying and pasting steps in the task editor', () => {
     expect(screen.getByLabelText('Step 4')).toHaveDisplayValue('Counters');
   });
 
-  it('selects every step, then none, and offers paste only once steps are copied', async () => {
+  it('selects every step, turns Select all into Select none, and offers paste only once steps are copied', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -109,17 +112,23 @@ describe('copying and pasting steps in the task editor', () => {
 
     expect(screen.getByText('0 selected')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Paste at the end' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Paste' })).toBeDisabled();
 
     await user.press(screen.getByRole('button', { name: 'Select all' }));
 
     expect(screen.getByText('2 selected')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Dishes' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Select all' })).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(screen.getByRole('button', { name: 'Paste' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Select none' }));
 
-    expect(screen.getByText('0 selected')).toBeOnTheScreen();
+    expect(screen.getByText('0 selected · 2 steps copied')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Counters' })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeOnTheScreen();
   });
 
   it('keeps copied steps after leaving the task and pastes them into another task', async () => {
@@ -153,6 +162,7 @@ describe('copying and pasting steps in the task editor', () => {
 
     expect(screen.getByText('0 selected · 1 step copied')).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 
     expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Dishes');

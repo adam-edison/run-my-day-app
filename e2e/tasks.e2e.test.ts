@@ -224,6 +224,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('2 selected · 2 steps copied')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Paste', exact: true }).click();
     await page.getByRole('button', { name: 'Paste at the end' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
