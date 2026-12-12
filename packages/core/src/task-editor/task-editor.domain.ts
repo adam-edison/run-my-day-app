@@ -9,7 +9,6 @@ import type {
 
 export interface StepDraft {
   key: string;
-  id?: string;
   title: string;
   estimateSeconds: number;
 }
@@ -97,9 +96,7 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
 export interface TaskEditorContext extends TaskEditorContents {
   taskId: string;
   draft: TaskDraft;
-  editEventId: string | null;
-  stepIds: Record<string, string>;
-  savingKeys: string[];
+  editEventId: string;
   hasPendingChange: boolean;
   isLeaving: boolean;
   retryCount: number;
@@ -139,6 +136,10 @@ export type TaskEditorEvent =
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };
 
+export interface TaskEditorInput extends TaskIdRequest {
+  editEventId: string;
+}
+
 export interface TaskEditorMachineTypes {
   context: TaskEditorContext;
   events: TaskEditorEvent;
@@ -166,14 +167,12 @@ export const typedChangeSaveDelayMilliseconds = 1000;
 
 export const longestRetryDelayMilliseconds = 30_000;
 
-export function createTaskEditorContext(taskId: string): TaskEditorContext {
+export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): TaskEditorContext {
   return {
     ...noFieldErrors,
-    taskId,
+    taskId: id,
     draft: { title: '', steps: [], due: { date: '', time: '' } },
-    editEventId: null,
-    stepIds: {},
-    savingKeys: [],
+    editEventId,
     hasPendingChange: false,
     isLeaving: false,
     retryCount: 0,

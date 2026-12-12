@@ -12,7 +12,6 @@ import {
   toRefusalContents,
   toRetryDelay,
   toSavedContents,
-  toSavingContents,
 } from './task-editor-autosave.helpers';
 import {
   attemptTaskDelete,
@@ -50,7 +49,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       clearErrors: assign(toClearedContents),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
-      recordSaving: assign(toSavingContents),
+      recordSaving: assign({ hasPendingChange: false }),
       recordSaved: assign(toSavedContents),
       markPendingChange: assign({ hasPendingChange: true }),
       markLeaving: assign({ isLeaving: true }),

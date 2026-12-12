@@ -2,6 +2,7 @@ import { act, userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { screen } from 'expo-router/testing-library';
 
+import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -28,7 +29,12 @@ describe('copying and pasting steps in the task editor', () => {
       ],
     };
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const ids = new IdClientFake([
+      '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+      '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
+    ]);
+    await openTasks(createAppClientsFake({ taskApi, ids }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
@@ -51,8 +57,8 @@ describe('copying and pasting steps in the task editor', () => {
     expect(taskApi.savedRequests[0]?.steps).toEqual([
       { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
       { id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', title: 'Counters', estimateSeconds: 300 },
-      { title: 'Dishes', estimateSeconds: 600 },
-      { title: 'Counters', estimateSeconds: 300 },
+      { id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7', title: 'Counters', estimateSeconds: 300 },
       { id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071', title: 'Floor', estimateSeconds: 900 },
     ]);
   });

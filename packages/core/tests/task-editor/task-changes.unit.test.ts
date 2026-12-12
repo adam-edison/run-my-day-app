@@ -78,7 +78,8 @@ describe('unsaved task changes', () => {
 
 describe('due date and time in the task editor', () => {
   it('saves a due date with a due time', () => {
-    const steps = [{ key: 'new-1', title: 'Submit form', estimateSeconds: 300 }];
+    const stepId = '2b4e6a8c-1d3f-4a5b-9c7d-8e0f1a2b3c4d';
+    const steps = [{ key: stepId, title: 'Submit form', estimateSeconds: 300 }];
 
     const changes = parseTaskChanges({
       title: 'Submit form',
@@ -90,7 +91,8 @@ describe('due date and time in the task editor', () => {
   });
 
   it('saves a due date without a time when the time is blank', () => {
-    const steps = [{ key: 'new-1', title: 'Submit form', estimateSeconds: 300 }];
+    const stepId = '2b4e6a8c-1d3f-4a5b-9c7d-8e0f1a2b3c4d';
+    const steps = [{ key: stepId, title: 'Submit form', estimateSeconds: 300 }];
 
     const changes = parseTaskChanges({
       title: 'Submit form',
@@ -102,7 +104,8 @@ describe('due date and time in the task editor', () => {
   });
 
   it('clears the due date when both fields are blank', () => {
-    const steps = [{ key: 'new-1', title: 'Submit form', estimateSeconds: 300 }];
+    const stepId = '2b4e6a8c-1d3f-4a5b-9c7d-8e0f1a2b3c4d';
+    const steps = [{ key: stepId, title: 'Submit form', estimateSeconds: 300 }];
 
     const changes = parseTaskChanges({ title: 'Submit form', steps, due: { date: '', time: '' } });
 
@@ -110,7 +113,8 @@ describe('due date and time in the task editor', () => {
   });
 
   it('refuses a due time without a due date', () => {
-    const steps = [{ key: 'new-1', title: 'Submit form', estimateSeconds: 300 }];
+    const stepId = '2b4e6a8c-1d3f-4a5b-9c7d-8e0f1a2b3c4d';
+    const steps = [{ key: stepId, title: 'Submit form', estimateSeconds: 300 }];
 
     const changes = parseTaskChanges({
       title: 'Submit form',
@@ -127,7 +131,8 @@ describe('due date and time in the task editor', () => {
   });
 
   it('refuses a date and a time that are not in the stated format', () => {
-    const steps = [{ key: 'new-1', title: 'Submit form', estimateSeconds: 300 }];
+    const stepId = '2b4e6a8c-1d3f-4a5b-9c7d-8e0f1a2b3c4d';
+    const steps = [{ key: stepId, title: 'Submit form', estimateSeconds: 300 }];
 
     const changes = parseTaskChanges({
       title: 'Submit form',

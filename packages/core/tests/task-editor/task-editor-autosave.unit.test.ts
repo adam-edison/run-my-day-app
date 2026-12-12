@@ -13,22 +13,17 @@ afterEach(() => {
 
 describe('saving each change in the task editor machine', () => {
   it('saves a typed change one second after typing stops, with the latest text', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
-    const steps = [
-      {
-        key: 'pay',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Pay',
-        estimateSeconds: 300,
-      },
-    ];
-    const { actor, taskApi } = await startReadyEditor({ task });
+    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const { actor, taskApi } = await startReadyEditor({ task, editEventId });
 
     actor.send({
       type: 'titleChanged',
@@ -50,9 +45,9 @@ describe('saving each change in the task editor machine', () => {
       {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         title: 'Pay December rent',
-        steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+        steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
         due: null,
-        editEventId: null,
+        editEventId,
       },
       expect.any(AbortSignal)
     );
@@ -60,22 +55,16 @@ describe('saving each change in the task editor machine', () => {
   });
 
   it('saves a tapped change at once', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
     const { actor, taskApi } = await startReadyEditor({ task });
-    const steps = [
-      {
-        key: 'pay',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Pay',
-        estimateSeconds: 600,
-      },
-    ];
+    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 600 }];
 
     actor.send({
       type: 'stepsChanged',
@@ -87,21 +76,15 @@ describe('saving each change in the task editor machine', () => {
   });
 
   it('waits while the title is empty, shows why, and saves once the title is valid again', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       due: null,
-      steps: [{ id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 }],
+      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
     };
-    const steps = [
-      {
-        key: 'pay',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Pay',
-        estimateSeconds: 300,
-      },
-    ];
+    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({ type: 'titleChanged', draft: { title: ' ', steps, due: { date: '', time: '' } } });

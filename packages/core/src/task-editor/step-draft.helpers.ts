@@ -7,7 +7,7 @@ import type {
 } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(step => ({ key: step.id, ...step }));
+  return steps.map(({ id, title, estimateSeconds }) => ({ key: id, title, estimateSeconds }));
 }
 
 export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
@@ -66,16 +66,14 @@ export function pasteStepDrafts(
   }
 
   const pasted = copiedSteps.map((copied, index) => {
-    const { key: _key, id: _id, ...fields } = copied;
+    const { key: _key, ...fields } = copied;
     return { ...fields, key: toKey(index) };
   });
   return [...steps.slice(0, insertIndex), ...pasted, ...steps.slice(insertIndex)];
 }
 
 export function toStepRequests(steps: StepDraft[]): StepRequest[] {
-  return steps.map(({ id, title, estimateSeconds }) =>
-    id === undefined ? { title, estimateSeconds } : { id, title, estimateSeconds }
-  );
+  return steps.map(({ key, title, estimateSeconds }) => ({ id: key, title, estimateSeconds }));
 }
 
 function toPasteIndex(steps: StepDraft[], position: StepPastePosition): number {

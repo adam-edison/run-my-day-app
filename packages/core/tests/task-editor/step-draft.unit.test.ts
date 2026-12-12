@@ -16,7 +16,7 @@ describe('step drafts in the task editor', () => {
     const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const steps = [{ id, title: 'Dishes', estimateSeconds: 600 }];
 
-    expect(toStepDrafts(steps)).toEqual([{ key: id, id, title: 'Dishes', estimateSeconds: 600 }]);
+    expect(toStepDrafts(steps)).toEqual([{ key: id, title: 'Dishes', estimateSeconds: 600 }]);
   });
 
   it('adds a step titled with its number and a 5-minute estimate at the end', () => {
@@ -119,22 +119,12 @@ describe('step drafts in the task editor', () => {
 
   it('pastes copied steps after the chosen step, in their copied order, as new steps', () => {
     const steps = [
-      {
-        key: 'dishes',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Dishes',
-        estimateSeconds: 600,
-      },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'counters', title: 'Counters', estimateSeconds: 300 },
       { key: 'floor', title: 'Floor', estimateSeconds: 900 },
     ];
     const copied = [
-      {
-        key: 'dishes',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Dishes',
-        estimateSeconds: 600,
-      },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'floor', title: 'Floor', estimateSeconds: 900 },
     ];
 
@@ -145,12 +135,7 @@ describe('step drafts in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      {
-        key: 'dishes',
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Dishes',
-        estimateSeconds: 600,
-      },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'counters', title: 'Counters', estimateSeconds: 300 },
       { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600 },
       { key: 'pasted-1', title: 'Floor', estimateSeconds: 900 },

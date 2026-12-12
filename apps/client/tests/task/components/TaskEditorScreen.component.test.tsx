@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { FailingTaskLoadApiFake } from '../../_fakes/task/failing-task-load-api.fake';
 import { FailingTaskSaveApiFake } from '../../_fakes/task/failing-task-save-api.fake';
 import { RefusingTaskLoadApiFake } from '../../_fakes/task/refusing-task-load-api.fake';
+import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { UnendingTaskLoadApiFake } from '../../_fakes/task/unending-task-load-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -33,7 +34,8 @@ describe('task editor screen', () => {
       ],
     };
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }));
+    const ids = new IdClientFake(['3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e']);
+    await openTasks(createAppClientsFake({ taskApi, ids }));
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
@@ -59,7 +61,7 @@ describe('task editor screen', () => {
           },
         ],
         due: null,
-        editEventId: null,
+        editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
       },
     ]);
 

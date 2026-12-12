@@ -88,12 +88,15 @@ export class TaskService implements TaskServiceInterface {
         : await this.activityLogRepository.findLatestEvents(id, this.userId);
     const openEvents = toOpenEditEvents({ latestEvents, editEventId, now });
     const action = toEditEventAction(openEvents, edits);
-    return this.applyEditAction(action);
+    return this.applyEditAction(action, editEventId);
   }
 
-  private async applyEditAction(action: EditEventAction): Promise<string[]> {
+  private async applyEditAction(
+    action: EditEventAction,
+    editEventId: string | null
+  ): Promise<string[]> {
     if (action.type === 'add') {
-      return this.activityLogRepository.addEvents([action.event], this.userId);
+      return this.addEditEvent(action.event, editEventId);
     }
 
     if (action.type === 'replace') {
@@ -107,6 +110,14 @@ export class TaskService implements TaskServiceInterface {
     }
 
     return action.type === 'keep' ? [action.id] : [];
+  }
+
+  private addEditEvent(event: NewActivityEvent, editEventId: string | null): Promise<string[]> {
+    if (editEventId === null) {
+      return this.activityLogRepository.addEvents([event], this.userId);
+    }
+
+    return this.activityLogRepository.addEventWithId(event, editEventId, this.userId);
   }
 
   private readTime(): string {

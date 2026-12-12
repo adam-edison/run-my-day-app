@@ -1,6 +1,5 @@
 import { and } from 'xstate';
 
-import type { TaskIdRequest } from '../task/task.domain';
 import {
   isSaved,
   isUnsaved,
@@ -12,16 +11,17 @@ import {
   createTaskEditorContext,
   type TaskEditorApiInterface,
   type TaskEditorEffects,
+  type TaskEditorInput,
 } from './task-editor.domain';
 
 export function createTaskEditorMachine(
   taskApi: TaskEditorApiInterface,
   effects: TaskEditorEffects,
-  request: TaskIdRequest
+  input: TaskEditorInput
 ) {
   return setupTaskEditor(taskApi, effects).createMachine({
     id: 'taskEditor',
-    context: createTaskEditorContext(request.id),
+    context: createTaskEditorContext(input),
     initial: 'loading',
     states: {
       loading: {

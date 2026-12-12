@@ -44,6 +44,21 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return added.map(({ id }) => id);
   }
 
+  async addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]> {
+    const row = this.toRow(event, userId);
+    const added = await this.transaction
+      .insert(activityLog)
+      .values({ ...row, id })
+      .onConflictDoNothing({ target: activityLog.id })
+      .returning({ id: activityLog.id });
+
+    if (added.length === 0) {
+      return this.addEvents([event], userId);
+    }
+
+    return added.map(({ id: addedId }) => addedId);
+  }
+
   async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
     const matchesItem = eq(activityLog.itemId, itemId);
     const ownedByUser = eq(activityLog.userId, userId);

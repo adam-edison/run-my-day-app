@@ -13,12 +13,12 @@ import { useAppClients } from '../../app.context';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
-  const { taskApi, copiedSteps } = useAppClients();
+  const { taskApi, copiedSteps, ids } = useAppClients();
   const [machine] = useState(() =>
     createTaskEditorMachine(
       taskApi,
       { copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied) },
-      { id }
+      { id, editEventId: ids.createId() }
     )
   );
   const [snapshot, send, actor] = useMachine(machine);
