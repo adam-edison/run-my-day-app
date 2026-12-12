@@ -34,16 +34,16 @@ The [self-hosting guide](docs/self-hosting.md) explains how to install, update, 
 5. Check the settings, start the database, and apply the migrations:
 
    ```sh
-   npm run settings:check
-   npm run db:start
-   npm run db:migrate
+   npm run check:settings
+   npm run start:db
+   npm run migrate:db
    ```
 
 ## Open the web app
 
 ```sh
-npm run web:build
-npm run server:start
+npm run build:web
+npm run start:server
 ```
 
 Open http://localhost:3100 to create an account or sign in. The same server reports its version at http://localhost:3100/api/health.

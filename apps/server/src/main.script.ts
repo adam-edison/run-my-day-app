@@ -67,7 +67,7 @@ function reportDatabaseProblem(container: AppContainer, error: unknown): void {
   }
 
   loggerClient.error(error, 'Run My Day server could not reach the database', {
-    remedy: 'Start the database with npm run db:start, and check the DATABASE settings.',
+    remedy: 'Start the database with npm run start:db, and check the DATABASE settings.',
   });
 }
 

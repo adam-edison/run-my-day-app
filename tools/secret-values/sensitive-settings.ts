@@ -82,6 +82,6 @@ function toSchemaReadError(error: unknown): unknown {
   }
 
   const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-  const remedy = 'Check the settings with: npm run settings:check';
+  const remedy = 'Check the settings with: npm run check:settings';
   return new CommitCheckError(`${subject}: ${error.message}. ${remedy}`);
 }

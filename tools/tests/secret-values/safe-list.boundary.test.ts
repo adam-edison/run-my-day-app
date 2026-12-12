@@ -48,7 +48,7 @@ describe('blocking of a secret pasted into the safe list', () => {
   describe('when a required setting is missing', () => {
     it('blocks the commit', async () => {
       const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-      const checkSettings = 'Check the settings with: npm run settings:check';
+      const checkSettings = 'Check the settings with: npm run check:settings';
 
       const problems = await findProblemsWithoutDevSettings();
 
@@ -59,7 +59,7 @@ describe('blocking of a secret pasted into the safe list', () => {
   describe('when the varlock command fails', () => {
     it('blocks the commit and hides the output', async () => {
       const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-      const checkSettings = 'Check the settings with: npm run settings:check';
+      const checkSettings = 'Check the settings with: npm run check:settings';
       const behavior = buildAnsweringBehavior('echo plainly-fake-password; exit 1');
 
       const problems = await findVarlockProblems(behavior);
@@ -71,7 +71,7 @@ describe('blocking of a secret pasted into the safe list', () => {
   describe('when the varlock command never answers', () => {
     it('blocks the commit after the time limit', async () => {
       const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-      const checkSettings = 'Check the settings with: npm run settings:check';
+      const checkSettings = 'Check the settings with: npm run check:settings';
 
       const problems = await findVarlockProblems(HANGING_BEHAVIOR);
 
@@ -84,7 +84,7 @@ describe('blocking of a secret pasted into the safe list', () => {
   describe('when the varlock output is not JSON', () => {
     it('blocks the commit', async () => {
       const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-      const checkSettings = 'Check the settings with: npm run settings:check';
+      const checkSettings = 'Check the settings with: npm run check:settings';
       const behavior = buildAnsweringBehavior('echo plainly-fake-password');
 
       const problems = await findVarlockProblems(behavior);
@@ -98,7 +98,7 @@ describe('blocking of a secret pasted into the safe list', () => {
   describe('when a setting has no sensitive flag', () => {
     it('blocks the commit', async () => {
       const subject = 'Cannot read which settings are sensitive from the Varlock schema';
-      const checkSettings = 'Check the settings with: npm run settings:check';
+      const checkSettings = 'Check the settings with: npm run check:settings';
       const behavior = buildAnsweringBehavior(`echo '{"config":{"API_PASSWORD":{}}}'`);
 
       const problems = await findVarlockProblems(behavior);

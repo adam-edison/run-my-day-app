@@ -1,1 +1,1 @@
-npm run commit-message:check -- "$1"
+npm run check:commit-message -- "$1"

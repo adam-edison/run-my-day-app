@@ -115,8 +115,8 @@ export async function runHookWithRewrite(
   const dopplerPath = await createFakeDoppler(settings);
   const npmScript = [
     'case "$2" in',
-    `staged:check) printf '%s\\n' '${rewrittenText}' > a.txt; git add a.txt ;;`,
-    `secret-values:check:staged) exec '${TSX_PATH}' '${ENTRY_PATH}' ;;`,
+    `check:staged) printf '%s\\n' '${rewrittenText}' > a.txt; git add a.txt ;;`,
+    `check:secret-values:staged) exec '${TSX_PATH}' '${ENTRY_PATH}' ;;`,
     'esac',
   ].join('\n');
   const npmPath = await createFakeProgram('npm', npmScript);
