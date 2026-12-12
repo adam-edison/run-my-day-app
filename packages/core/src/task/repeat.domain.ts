@@ -88,8 +88,6 @@ export type RepeatDraft = z.infer<typeof repeatDraftFieldsSchema>;
 
 export type RepeatPreset = z.infer<typeof repeatPresetSchema>;
 
-export type RepeatFrequency = z.infer<typeof repeatFrequencySchema>;
-
 export type MonthlyPosition = z.infer<typeof monthlyPositionSchema>;
 
 export type MonthlyDay = z.infer<typeof monthlyDaySchema>;

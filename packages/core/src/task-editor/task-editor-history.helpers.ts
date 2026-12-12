@@ -166,6 +166,14 @@ function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
     return 'dueTime';
   }
 
+  if (previous.repeat.interval !== draft.repeat.interval) {
+    return 'repeatInterval';
+  }
+
+  if (JSON.stringify(previous.repeat) !== JSON.stringify(draft.repeat)) {
+    return 'repeat';
+  }
+
   const titleEntries = previous.steps.map(step => [step.key, step.title] as const);
   const previousTitles = new Map(titleEntries);
   const renamed = draft.steps.find(step => previousTitles.get(step.key) !== step.title);

@@ -36,7 +36,7 @@ describe('repeat settings in the task editor', () => {
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
-    expect(await screen.findByLabelText('Repeats Weekly · by completion date')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Repeats weekly, by completion date')).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.repeat)).toEqual([
       { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'completionDate' },
     ]);
@@ -102,7 +102,9 @@ describe('repeat settings in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Unit, Days' }));
     await user.press(screen.getByRole('radio', { name: 'Months' }));
     await user.press(screen.getByRole('button', { name: 'On, The same day of the month' }));
-    await user.press(screen.getByRole('radio', { name: 'A set week and day' }));
+    await user.press(
+      screen.getByRole('radio', { name: 'A set position, such as the 2nd Tuesday' })
+    );
     await user.press(screen.getByRole('button', { name: 'Which one, First' }));
     await user.press(screen.getByRole('radio', { name: 'Last' }));
     await user.press(screen.getByRole('button', { name: 'Day, Monday' }));
@@ -112,7 +114,7 @@ describe('repeat settings in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(
-      await screen.findByLabelText('Repeats Every 3 months on the last weekday · by due date')
+      await screen.findByLabelText('Repeats every 3 months on the last weekday, by due date')
     ).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.repeat)).toEqual([
       {
@@ -156,7 +158,7 @@ describe('repeat settings in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(
-      await screen.findByLabelText('Repeats Weekly on Mon, Wed, Fri · by due date')
+      await screen.findByLabelText('Repeats weekly on Monday, Wednesday, and Friday, by due date')
     ).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.repeat?.rule)).toEqual([
       { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },

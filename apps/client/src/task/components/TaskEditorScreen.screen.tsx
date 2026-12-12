@@ -23,7 +23,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
-  settingsMissing: 'Choose your time zone in Settings, then complete this task again.',
+  settingsMissing: 'Choose your time zone in Settings, then try again.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {

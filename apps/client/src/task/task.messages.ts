@@ -36,7 +36,7 @@ export const REPEAT_FREQUENCY_CHOICES: Choice[] = [
 
 export const MONTHLY_ON_CHOICES: Choice[] = [
   { value: 'dueDay', label: 'The same day of the month' },
-  { value: 'position', label: 'A set week and day' },
+  { value: 'position', label: 'A set position, such as the 2nd Tuesday' },
 ];
 
 export const MONTHLY_POSITION_CHOICES: Choice[] = [
@@ -50,7 +50,7 @@ export const MONTHLY_POSITION_CHOICES: Choice[] = [
 export const MONTHLY_DAY_CHOICES: Choice[] = [
   ...Object.entries(DAY_LABELS).map(([value, label]) => ({ value, label })),
   { value: 'weekday', label: 'Weekday' },
-  { value: 'day', label: 'Day' },
+  { value: 'day', label: 'Day of the month' },
 ];
 
 export const REPEAT_BASIS_CHOICES: Choice[] = [

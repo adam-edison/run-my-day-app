@@ -83,7 +83,7 @@ export function mergeTaskEditedChanges(
 
 export function toLastProgressEventIds(events: ActivityEvent[]): string[] {
   const statusTimes = events
-    .filter(event => event.eventType === 'statusChanged')
+    .filter(event => event.itemType === 'step' && event.eventType === 'statusChanged')
     .map(event => event.occurredAt);
   const lastTime = [...statusTimes].sort().at(-1);
   const lastEvents = events.filter(

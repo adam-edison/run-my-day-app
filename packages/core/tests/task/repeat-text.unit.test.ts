@@ -20,11 +20,11 @@ describe('repeat text', () => {
     ];
 
     expect(texts).toEqual([
-      'Daily · by due date',
-      'Every weekday · by due date',
-      'Weekly · by due date',
-      'Monthly · by due date',
-      'Yearly · by due date',
+      'daily, by due date',
+      'every weekday, by due date',
+      'weekly, by due date',
+      'monthly, by due date',
+      'yearly, by due date',
     ]);
   });
 
@@ -42,9 +42,9 @@ describe('repeat text', () => {
     ];
 
     expect(texts).toEqual([
-      'Every 7 days · by completion date',
-      'Weekly on Mon, Wed, Fri · by due date',
-      'Every 2 weeks on Tue · by due date',
+      'every 7 days, by completion date',
+      'weekly on Monday, Wednesday, and Friday, by due date',
+      'every 2 weeks on Tuesday, by due date',
     ]);
   });
 
@@ -65,9 +65,9 @@ describe('repeat text', () => {
     ];
 
     expect(texts).toEqual([
-      'Monthly on the 2nd Tue · by due date',
-      'Monthly on the last weekday · by due date',
-      'Every 3 months on the 1st day · by due date',
+      'monthly on the 2nd Tuesday, by due date',
+      'monthly on the last weekday, by due date',
+      'every 3 months on the 1st day, by due date',
     ]);
   });
 });

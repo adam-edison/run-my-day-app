@@ -15,6 +15,7 @@ import {
   longestRetryDelayMilliseconds,
   noFieldErrors,
   type SaveTiming,
+  type TaskDraft,
   type TaskEditorEffects,
   type TaskEditorEvent,
   type TaskEditorPieceInput,
@@ -85,7 +86,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'pasted',
     'stepsDeleted',
   ]);
-  const timing = toSaveTiming(event);
+  const timing = toSaveTiming(event, context.draft);
   const { draft } = event;
   return {
     type: 'draftChanged' as const,
@@ -134,11 +135,14 @@ export const isUnsaved = or([
   stateIn('#taskEditor.open.autosave.refused'),
 ]);
 
-function toSaveTiming(event: TaskEditorEvent): SaveTiming {
+function toSaveTiming(event: TaskEditorEvent, previous: TaskDraft): SaveTiming {
   if (event.type === 'stepsChanged') {
     return event.timing;
   }
 
-  const typedEvents: TaskEditorEvent['type'][] = ['titleChanged', 'dueChanged', 'repeatChanged'];
-  return typedEvents.includes(event.type) ? 'typed' : 'tapped';
+  if (event.type === 'repeatChanged') {
+    return event.draft.repeat.interval === previous.repeat.interval ? 'tapped' : 'typed';
+  }
+
+  return event.type === 'titleChanged' || event.type === 'dueChanged' ? 'typed' : 'tapped';
 }

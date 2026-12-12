@@ -2,6 +2,7 @@ import { toLastProgressEventIds, toStatusChangedEvents } from '@run-my-day/core/
 import {
   applyStepProgress,
   completeAllSteps,
+  hasDueForRepeat,
   markStepDone,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
@@ -20,7 +21,7 @@ import type {
   TaskRepositoryInterface,
   TaskServiceInput,
 } from './task.domain';
-import { StepNotFoundError } from './task.error';
+import { RepeatNeedsDueError, StepNotFoundError } from './task.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -54,8 +55,13 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress({ id, status, steps, due }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const restoredSteps = applyStepProgress(before.steps, steps);
     const { title, repeat } = before;
+
+    if (!hasDueForRepeat({ due, repeat })) {
+      throw new RepeatNeedsDueError();
+    }
+
+    const restoredSteps = applyStepProgress(before.steps, steps);
     const update = { id, title, status, steps: restoredSteps, due, repeat };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];

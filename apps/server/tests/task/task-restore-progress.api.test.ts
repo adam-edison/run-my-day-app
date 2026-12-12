@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
-import { openTaskApiWithClock } from '../_fixtures/task/task-api';
+import { openTaskApi, openTaskApiWithClock } from '../_fixtures/task/task-api';
 
 describe('restoring task progress through the API', () => {
   it('restores a step marked done, and its task, to the progress they had before', async () => {
@@ -77,7 +77,7 @@ describe('restoring task progress through the API', () => {
     ]);
   });
 
-  it('undoes the completion of "Water plants", bringing back its steps, Done status, and earlier due date, and removes the events of that completion', async () => {
+  it('undoes the completion of "Water plants", bringing back its step statuses and earlier due date, and removes the events of that completion', async () => {
     const clock = new ClockClientFake(new Date('2026-06-04T16:00:00.000Z'));
     const client = openTaskApiWithClock('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clock).set(
       'X-CSRF-Token',
@@ -141,5 +141,33 @@ describe('restoring task progress through the API', () => {
       ],
     });
     expect(afterUndo.body.json).toEqual(beforeCompletion.body.json);
+  });
+
+  it('refuses to restore a recurring task without a due date', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Water plants',
+        steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 }],
+        due: { date: '2026-06-01', time: null },
+        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+      },
+    });
+
+    const restored = await client.post('/rpc/tasks/restoreProgress').send({
+      json: {
+        id,
+        status: 'ready',
+        steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
+        due: null,
+      },
+    });
+    const task = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect(restored.status).toBe(400);
+    expect(task.body.json.due).toEqual({ date: '2026-06-01', time: null });
   });
 });

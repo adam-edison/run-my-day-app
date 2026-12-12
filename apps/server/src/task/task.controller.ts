@@ -4,6 +4,7 @@ import type { TaskControllerInput } from './task.domain';
 import {
   DayAndTimeSettingsMissingError,
   DoneStepChangedError,
+  RepeatNeedsDueError,
   StepNotFoundError,
   TaskNotFoundError,
 } from './task.error';
@@ -69,6 +70,10 @@ export class TaskController {
 
     if (error instanceof DayAndTimeSettingsMissingError) {
       return new ORPCError('PRECONDITION_FAILED', { message: error.message });
+    }
+
+    if (error instanceof RepeatNeedsDueError) {
+      return new ORPCError('BAD_REQUEST', { message: error.message });
     }
 
     return error;

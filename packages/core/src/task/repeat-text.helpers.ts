@@ -12,8 +12,18 @@ export const shortDayNames: Record<DayOfTheWeek, string> = {
   sunday: 'Sun',
 };
 
+const dayNames: Record<DayOfTheWeek, string> = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
 const monthlyDayNames: Record<MonthlyDay, string> = {
-  ...shortDayNames,
+  ...dayNames,
   weekday: 'weekday',
   day: 'day',
 };
@@ -32,30 +42,31 @@ const basisNames: Record<Repeat['basis'], string> = {
 };
 
 const everyNames: Record<RepeatRule['frequency'], { one: string; many: string }> = {
-  daily: { one: 'Daily', many: 'days' },
-  weekly: { one: 'Weekly', many: 'weeks' },
-  monthly: { one: 'Monthly', many: 'months' },
-  yearly: { one: 'Yearly', many: 'years' },
+  daily: { one: 'daily', many: 'days' },
+  weekly: { one: 'weekly', many: 'weeks' },
+  monthly: { one: 'monthly', many: 'months' },
+  yearly: { one: 'yearly', many: 'years' },
 };
 
 export function toRepeatText({ rule, basis }: Repeat): string {
-  return `${toRuleText(rule)} · ${basisNames[basis]}`;
+  return `${toRuleText(rule)}, ${basisNames[basis]}`;
 }
 
 function toRuleText(rule: RepeatRule): string {
   if (JSON.stringify(rule) === JSON.stringify(presetRules.weekdays)) {
-    return 'Every weekday';
+    return 'every weekday';
   }
 
   const names = everyNames[rule.frequency];
-  const every = rule.interval === 1 ? names.one : `Every ${rule.interval} ${names.many}`;
+  const every = rule.interval === 1 ? names.one : `every ${rule.interval} ${names.many}`;
   return `${every}${toPatternText(rule)}`;
 }
 
 function toPatternText(rule: RepeatRule): string {
   if (rule.frequency === 'weekly' && rule.days.length > 0) {
-    const days = rule.days.map(day => shortDayNames[day]);
-    return ` on ${days.join(', ')}`;
+    const days = rule.days.map(day => dayNames[day]);
+    const list = new Intl.ListFormat('en', { type: 'conjunction' });
+    return ` on ${list.format(days)}`;
   }
 
   if (rule.frequency === 'monthly' && rule.on !== null) {

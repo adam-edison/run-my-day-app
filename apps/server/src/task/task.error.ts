@@ -25,3 +25,10 @@ export class DayAndTimeSettingsMissingError extends Error {
     this.name = 'DayAndTimeSettingsMissingError';
   }
 }
+
+export class RepeatNeedsDueError extends Error {
+  constructor() {
+    super('A recurring task needs a due date.');
+    this.name = 'RepeatNeedsDueError';
+  }
+}

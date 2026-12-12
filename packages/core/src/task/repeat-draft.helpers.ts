@@ -10,8 +10,6 @@ import type {
 
 const weekdays = daysOfTheWeek.slice(0, 5);
 
-const rulePresets: RulePreset[] = ['daily', 'weekdays', 'weekly', 'monthly', 'yearly'];
-
 export const presetRules: Record<RulePreset, RepeatRule> = {
   daily: { frequency: 'daily', interval: 1 },
   weekdays: { frequency: 'weekly', interval: 1, days: weekdays },
@@ -56,6 +54,7 @@ export function toRepeatDraft(repeat: Repeat | null): RepeatDraft {
 
 function toPreset(rule: RepeatRule): RepeatPreset {
   const ruleText = JSON.stringify(rule);
+  const rulePresets = Object.keys(presetRules) as RulePreset[];
   const match = rulePresets.find(preset => JSON.stringify(presetRules[preset]) === ruleText);
   return match ?? 'custom';
 }
