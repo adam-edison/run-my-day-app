@@ -30,9 +30,12 @@ export function useStepSelection(steps: StepDraft[]) {
     },
     copySelected(): void {
       copiedStepsStore.copy(selectedSteps);
-      setSelectedKeys([]);
     },
-    clearSelection(): void {
+    selectAll(): void {
+      const allKeys = steps.map(step => step.key);
+      setSelectedKeys(allKeys);
+    },
+    selectNone(): void {
       setSelectedKeys([]);
     },
   };

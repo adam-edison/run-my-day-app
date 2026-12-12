@@ -59,14 +59,16 @@ export interface StepSelectionBarProps {
   selectedSteps: StepDraft[];
   copiedStepCount: number;
   canEdit: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
   onCopy: () => void;
   onPaste: (position: StepPastePosition) => void;
   onDone: () => void;
 }
 
-export interface PasteBesideButtonsProps {
-  target: StepDraft;
-  onPaste: (position: StepPastePosition) => void;
+export interface StepSelectButtonProps {
+  disabled: boolean;
+  onPress: () => void;
 }
 
 export interface StepListProps extends StepActions {

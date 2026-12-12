@@ -13,6 +13,7 @@ import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
+import { StepSelectButton } from './StepSelectButton.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
 
 export function StepList({
@@ -37,7 +38,8 @@ export function StepList({
     stopSelecting,
     toggleSelected,
     copySelected,
-    clearSelection,
+    selectAll,
+    selectNone,
   } = useStepSelection(steps);
   const estimate = toTaskEstimateText(steps);
   const stepCount = toStepCount(steps.length);
@@ -47,14 +49,15 @@ export function StepList({
         selectedSteps={selectedSteps}
         copiedStepCount={copiedSteps.length}
         canEdit={canEdit}
+        onSelectAll={selectAll}
+        onSelectNone={selectNone}
         onCopy={copySelected}
-        onPaste={position => {
-          onPasteSteps(position, copiedSteps);
-          clearSelection();
-        }}
+        onPaste={position => onPasteSteps(position, copiedSteps)}
         onDone={stopSelecting}
       />
-    ) : null
+    ) : (
+      <StepSelectButton disabled={!canEdit} onPress={startSelecting} />
+    )
   );
 
   return (
@@ -63,14 +66,6 @@ export function StepList({
         <ThemedText variant="label">Steps</ThemedText>
         <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
       </View>
-      {!isSelecting && (
-        <Button
-          title="Select steps"
-          variant="secondary"
-          disabled={!canEdit}
-          onPress={startSelecting}
-        />
-      )}
       <View role="list" aria-label="Steps">
         <Sortable.Grid
           columns={1}
