@@ -1,6 +1,11 @@
 import { fromCallback } from 'xstate';
 
-import type { MarkStepDoneRequest, TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import type {
+  MarkStepDoneRequest,
+  StepIdRequest,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '../task/task.domain';
 import type {
   AttemptTaskEditorRequest,
   DeleteTaskResult,
@@ -75,6 +80,21 @@ export async function attemptTaskComplete(
       : { type: 'completeRefused', rejection: result.rejection };
   } catch {
     return { type: 'completeUnconfirmed' };
+  }
+}
+
+export async function attemptStepReopen(
+  taskApi: TaskEditorApiInterface,
+  request: StepIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.reopenStep(request, signal);
+    return result.type === 'reopened'
+      ? { type: 'stepReopened', task: result.task }
+      : { type: 'reopenRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'reopenUnconfirmed' };
   }
 }
 

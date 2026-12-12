@@ -7,8 +7,13 @@ import {
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
+  reopenSteps,
+  type Step,
+  type StepIdRequest,
   type Task,
   type TaskIdRequest,
+  type TaskStatus,
+  toStatusAfterReopen,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -17,10 +22,13 @@ import type {
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
+  ReopenStepResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+
+const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
 export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];
@@ -31,6 +39,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
+  private readonly completions = new Map<string, { statusBefore: TaskStatus; stepIds: string[] }>();
 
   constructor(tasks: readonly Task[] = []) {
     this.savedTasks = tasks.map(task => ({ ...task }));
@@ -70,7 +79,9 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const steps = keepStepProgress(task.steps, request.steps);
+    const isReopened = task.status === 'done' && request.status !== undefined;
+    const stepIds = isReopened ? (this.completions.get(task.id)?.stepIds ?? []) : [];
+    const steps = reopenSteps(keepStepProgress(task.steps, request.steps), stepIds);
     task.title = request.title;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
@@ -81,26 +92,28 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   async markStepDone(request: MarkStepDoneRequest): Promise<MarkStepDoneResult> {
     this.stepDoneRequests.push(request);
-    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
-    if (task === undefined) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    task.steps = markStepDone(task.steps, request.stepId, request.timeSpentSeconds);
-    task.status = toStatusAfterSteps(task.steps, task.status);
-    return { type: 'markedDone', task: { ...task } };
+    const task = this.changeProgress(request.id, steps =>
+      markStepDone(steps, request.stepId, request.timeSpentSeconds)
+    );
+    return task === null ? notFound : { type: 'markedDone', task };
   }
 
   async completeTask(request: TaskIdRequest): Promise<CompleteTaskResult> {
     this.completedTasks.push(request);
+    const task = this.changeProgress(request.id, completeAllSteps);
+    return task === null ? notFound : { type: 'completed', task };
+  }
+
+  async reopenStep(request: StepIdRequest): Promise<ReopenStepResult> {
     const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
     if (task === undefined) {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    task.steps = completeAllSteps(task.steps);
-    task.status = toStatusAfterSteps(task.steps, task.status);
-    return { type: 'completed', task: { ...task } };
+    const statusBefore = this.completions.get(task.id)?.statusBefore ?? 'ready';
+    task.steps = reopenSteps(task.steps, [request.stepId]);
+    task.status = toStatusAfterReopen(task.steps, task.status, statusBefore);
+    return { type: 'reopened', task: { ...task } };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {
@@ -112,5 +125,27 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     this.savedTasks.splice(index, 1);
     return { type: 'deleted' };
+  }
+
+  private changeProgress(id: string, change: (steps: Step[]) => Step[]): Task | null {
+    const task = this.savedTasks.find(savedTask => savedTask.id === id);
+    if (task === undefined) {
+      return null;
+    }
+
+    this.saveProgress(task, change(task.steps));
+    return { ...task };
+  }
+
+  private saveProgress(task: Task, steps: Step[]): void {
+    const statusBefore = task.status;
+    const newlyDone = steps.filter((step, index) => step.status !== task.steps[index]?.status);
+    task.steps = steps;
+    task.status = toStatusAfterSteps(steps, statusBefore);
+
+    if (statusBefore !== 'done' && task.status === 'done') {
+      const stepIds = newlyDone.map(step => step.id);
+      this.completions.set(task.id, { statusBefore, stepIds });
+    }
   }
 }

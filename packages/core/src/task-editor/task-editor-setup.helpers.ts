@@ -30,6 +30,7 @@ import {
 import {
   attemptStepDone,
   attemptTaskComplete,
+  attemptStepReopen,
   attemptTaskDelete,
   attemptTaskLoad,
   attemptTaskSave,
@@ -52,6 +53,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
+      reopenStep: createTaskEditorRequest(taskApi, attemptStepReopen),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
     delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
@@ -85,6 +87,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
+      recordReopenUnconfirmed: assign({ unconfirmedChange: 'reopen' }),
       recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
       clearSelection: assign({ selectedKeys: [] }),
       toggleSelection: assign(toToggledSelection),

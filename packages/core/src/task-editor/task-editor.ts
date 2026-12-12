@@ -1,6 +1,7 @@
 export type {
   CompleteTaskResult,
   DeleteTaskResult,
+  ReopenStepResult,
   DurationParts,
   LoadTaskResult,
   MarkStepDoneResult,

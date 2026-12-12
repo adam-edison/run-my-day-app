@@ -1,7 +1,9 @@
 import {
   type EditEventAction,
   type NewActivityEvent,
+  type TaskCompletion,
   toEditEventAction,
+  toLastCompletion,
   toOpenEditEvents,
   toStatusChangedEvents,
   toTaskAddedEvent,
@@ -15,10 +17,14 @@ import {
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
+  reopenSteps,
   type SavedTask,
   type Step,
+  type StepIdRequest,
   type Task,
   type TaskIdRequest,
+  type TaskStatus,
+  toStatusAfterReopen,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -83,7 +89,10 @@ export class TaskService implements TaskServiceInterface {
     const { id, title, status, steps, due } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
 
-    const savedSteps = keepStepProgress(before.steps, steps);
+    const isReopened = before.status === 'done' && status !== undefined;
+    const completion = isReopened ? await this.readLastCompletion(before) : null;
+    const keptSteps = keepStepProgress(before.steps, steps);
+    const savedSteps = reopenSteps(keptSteps, completion?.stepIds ?? []);
     const update = {
       id,
       title,
@@ -102,21 +111,27 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const hasStep = before.steps.some(step => step.id === stepId);
-
-    if (!hasStep) {
-      throw new StepNotFoundError();
-    }
+    const before = await this.lockTaskWithStep(id, stepId);
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
-    return this.saveProgress(before, steps);
+    const status = toStatusAfterSteps(steps, before.status);
+    return this.saveProgress(before, steps, status);
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const steps = completeAllSteps(before.steps);
-    return this.saveProgress(before, steps);
+    const status = toStatusAfterSteps(steps, before.status);
+    return this.saveProgress(before, steps, status);
+  }
+
+  async reopenStep({ id, stepId }: StepIdRequest): Promise<Task> {
+    const before = await this.lockTaskWithStep(id, stepId);
+
+    const steps = reopenSteps(before.steps, [stepId]);
+    const completion = await this.readLastCompletion(before);
+    const status = toStatusAfterReopen(steps, before.status, completion.statusBeforeDone);
+    return this.saveProgress(before, steps, status);
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
@@ -178,9 +193,25 @@ export class TaskService implements TaskServiceInterface {
     return this.activityLogRepository.addEvents([event], this.userId);
   }
 
-  private async saveProgress(before: Task, steps: Step[]): Promise<Task> {
+  private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
+    const task = await this.taskRepository.lockTask({ id }, this.userId);
+    const hasStep = task.steps.some(step => step.id === stepId);
+
+    if (!hasStep) {
+      throw new StepNotFoundError();
+    }
+
+    return task;
+  }
+
+  private async readLastCompletion(task: Task): Promise<TaskCompletion> {
+    const itemIds = [task.id, ...task.steps.map(step => step.id)];
+    const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
+    return toLastCompletion(events, task.id);
+  }
+
+  private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
     const { id, title, due } = before;
-    const status = toStatusAfterSteps(steps, before.status);
     const after = await this.taskRepository.updateTask(
       { id, title, status, steps, due },
       this.userId

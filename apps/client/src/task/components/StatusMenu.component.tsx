@@ -25,7 +25,7 @@ export function StatusMenu({
   const colors = useThemeColors();
   const menu = useMenuAnchor();
   const label = taskStatusLabels[status];
-  const canChoose = canEdit && status !== 'done';
+  const canChoose = canEdit;
   const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
 
   return (
@@ -68,7 +68,7 @@ export function StatusMenu({
             label={taskStatusLabels[option]}
             leading={<TaskStatusIcon status={option} />}
             isChosen={option === status}
-            isDisabled={option === 'done' && !canComplete}
+            isDisabled={option === 'done' && (!canComplete || status === 'done')}
             onPress={() => {
               menu.close();
 

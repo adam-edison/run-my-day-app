@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   createTaskRequestSchema,
   markStepDoneRequestSchema,
+  stepIdRequestSchema,
   savedTaskSchema,
   taskIdRequestSchema,
   taskListSchema,
@@ -39,6 +40,14 @@ export const taskContract = {
       summary: 'Mark a step done by hand with its time spent',
     })
     .input(markStepDoneRequestSchema)
+    .output(taskSchema),
+  reopenStep: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/steps/{stepId}/reopen',
+      summary: 'Make a done step Ready again, and undo its task completion',
+    })
+    .input(stepIdRequestSchema)
     .output(taskSchema),
   complete: oc
     .route({

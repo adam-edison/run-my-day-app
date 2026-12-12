@@ -15,6 +15,7 @@ export async function startReadyEditor({
     .mockResolvedValue({ type: 'saved', savedTask: { task, editEventId: null } }),
   markStepDone = vi.fn<TaskEditorApiInterface['markStepDone']>(),
   completeTask = vi.fn<TaskEditorApiInterface['completeTask']>(),
+  reopenStep = vi.fn<TaskEditorApiInterface['reopenStep']>(),
   copySteps = vi.fn(),
   editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f',
 }: {
@@ -23,6 +24,7 @@ export async function startReadyEditor({
   saveTask?: TaskEditorApiInterface['saveTask'];
   markStepDone?: TaskEditorApiInterface['markStepDone'];
   completeTask?: TaskEditorApiInterface['completeTask'];
+  reopenStep?: TaskEditorApiInterface['reopenStep'];
   copySteps?: TaskEditorEffects['copySteps'];
 }) {
   const taskApi = {
@@ -30,6 +32,7 @@ export async function startReadyEditor({
     saveTask,
     markStepDone,
     completeTask,
+    reopenStep,
     deleteTask: vi.fn().mockResolvedValue({ type: 'deleted' }),
   };
   const machine = createTaskEditorMachine(taskApi, { copySteps }, { id: task.id, editEventId });

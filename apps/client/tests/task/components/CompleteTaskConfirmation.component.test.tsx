@@ -50,7 +50,7 @@ describe('completing a task from the status menu', () => {
 
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
 
-    expect(await screen.findByRole('button', { name: 'Status, Done' })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Counters done' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]?.steps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
       ['done', 720],

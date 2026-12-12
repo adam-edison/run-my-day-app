@@ -1,10 +1,16 @@
 import { assertEvent } from 'xstate';
 
-import type { MarkStepDoneRequest, StepStatus, Task, TaskIdRequest } from '../task/task.domain';
+import type {
+  MarkStepDoneRequest,
+  StepIdRequest,
+  StepStatus,
+  Task,
+  TaskIdRequest,
+} from '../task/task.domain';
 import type { TaskDraft, TaskEditorContext, TaskEditorPieceInput } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'stepReopened']);
   const { task } = event;
   const draft = toDraftWithSavedProgress(context, task);
   return { draft, savedStatus: task.status, rejection: null };
@@ -32,6 +38,7 @@ export const stepDoneRegion = {
       on: {
         stepDoneConfirmed: { guard: 'isSaved', target: 'marking', actions: 'clearErrors' },
         taskCompleteConfirmed: { guard: 'isSaved', target: 'completing', actions: 'clearErrors' },
+        stepReopenRequested: { guard: 'isSaved', target: 'reopening', actions: 'clearErrors' },
       },
     },
     marking: {
@@ -40,6 +47,14 @@ export const stepDoneRegion = {
         stepMarkedDone: { target: 'idle', actions: 'recordStepMarkedDone' },
         markRefused: { target: 'idle', actions: 'recordRefusal' },
         markUnconfirmed: { target: 'idle', actions: 'recordStepDoneUnconfirmed' },
+      },
+    },
+    reopening: {
+      invoke: { src: 'reopenStep', input: readReopenRequest },
+      on: {
+        stepReopened: { target: 'idle', actions: 'recordStepMarkedDone' },
+        reopenRefused: { target: 'idle', actions: 'recordRefusal' },
+        reopenUnconfirmed: { target: 'idle', actions: 'recordReopenUnconfirmed' },
       },
     },
     completing: {
@@ -65,6 +80,11 @@ function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): 
     status: statuses.get(step.key) ?? step.status,
   }));
   return { ...draft, steps };
+}
+
+function readReopenRequest({ context, event }: TaskEditorPieceInput): StepIdRequest {
+  assertEvent(event, 'stepReopenRequested');
+  return { id: context.taskId, stepId: event.stepId };
 }
 
 function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {

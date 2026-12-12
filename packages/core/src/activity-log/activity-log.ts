@@ -7,3 +7,4 @@ export {
   toTaskDeletedEvent,
   toTaskEditedEvents,
 } from './task-events.helpers';
+export { toLastCompletion } from './task-completion.helpers';

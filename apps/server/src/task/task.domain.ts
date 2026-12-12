@@ -3,6 +3,7 @@ import type {
   Due,
   MarkStepDoneRequest,
   SavedTask,
+  StepIdRequest,
   StepUpdate,
   Task,
   TaskIdRequest,
@@ -45,6 +46,7 @@ export interface TaskServiceInterface {
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   completeTask(request: TaskIdRequest): Promise<Task>;
+  reopenStep(request: StepIdRequest): Promise<Task>;
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 

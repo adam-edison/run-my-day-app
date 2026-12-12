@@ -6,7 +6,7 @@ import {
   type TaskEditedEvent,
   taskEditedActivityEventSchema,
 } from '@run-my-day/core/activity-log';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -65,6 +65,18 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
       .where(ownedItem)
       .orderBy(...latestFirst)
       .limit(1);
+    return rows.map(this.toEvent);
+  }
+
+  async findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]> {
+    const matchesItems = inArray(activityLog.itemId, itemIds);
+    const ownedByUser = eq(activityLog.userId, userId);
+    const ownedItems = and(matchesItems, ownedByUser);
+    const rows = await this.transaction
+      .select(eventColumns)
+      .from(activityLog)
+      .where(ownedItems)
+      .orderBy(activityLog.occurredAt, activityLog.sequence);
     return rows.map(this.toEvent);
   }
 

@@ -3,6 +3,7 @@ import type {
   CreateTaskRequest,
   CreateTaskResult,
   MarkStepDoneRequest,
+  StepIdRequest,
   Task,
   TaskIdRequest,
   TaskRejection,
@@ -13,6 +14,7 @@ import type {
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
+  ReopenStepResult,
   SaveTaskResult,
   TaskEditorApiInterface,
   TaskEditorRejection,
@@ -82,6 +84,15 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     try {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
+    } catch (error) {
+      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async reopenStep(request: StepIdRequest, signal: AbortSignal): Promise<ReopenStepResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.reopenStep(request, { signal });
+      return { type: 'reopened', task };
     } catch (error) {
       return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }

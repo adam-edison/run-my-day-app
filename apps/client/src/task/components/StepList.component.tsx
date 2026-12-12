@@ -82,7 +82,9 @@ export function StepList({
               canMarkDone={canMarkStepDone && stepMode === 'editing'}
               onRenameStep={stepActions.renameStep}
               onOpenEstimate={setEstimateStepKey}
-              onOpenTimeSpent={setDoneStepKey}
+              onOpenTimeSpent={key =>
+                item.status === 'done' ? stepActions.reopenStep(key) : setDoneStepKey(key)
+              }
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
               onToggleSelected={isSelecting ? stepActions.toggleStep : null}

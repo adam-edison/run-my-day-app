@@ -52,7 +52,7 @@ describe('task status choice', () => {
     expect(taskApi.tasks.map(saved => saved.status)).toEqual(['backlog']);
   });
 
-  it('locks the status of a Done task, and keeps it Done when only its title is saved', async () => {
+  it('keeps a Done task Done when only its title is saved', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -74,7 +74,7 @@ describe('task status choice', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const title = await screen.findByLabelText('Title');
 
-    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
 
     await user.type(title, ' at the post office');
     await act(() => jest.advanceTimersByTimeAsync(1000));

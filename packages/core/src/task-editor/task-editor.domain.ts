@@ -2,6 +2,7 @@ import type {
   DueDraft,
   MarkStepDoneRequest,
   SavedTask,
+  StepIdRequest,
   StepStatus,
   Task,
   TaskIdRequest,
@@ -58,11 +59,14 @@ export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditor
 
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
 
+export type ReopenStepResult = { type: 'reopened'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
   completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
+  reopenStep(request: StepIdRequest, signal: AbortSignal): Promise<ReopenStepResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
@@ -81,7 +85,7 @@ type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'reopen' | 'delete';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -163,6 +167,10 @@ export type TaskEditorEvent =
   | { type: 'taskCompleted'; task: Task }
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }
+  | { type: 'stepReopenRequested'; stepId: string }
+  | { type: 'stepReopened'; task: Task }
+  | { type: 'reopenRefused'; rejection: TaskEditorRejection }
+  | { type: 'reopenUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };
