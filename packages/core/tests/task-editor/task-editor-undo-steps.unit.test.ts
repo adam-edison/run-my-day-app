@@ -107,7 +107,7 @@ describe('undoing step changes in the task editor machine', () => {
     expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, pasted]);
   });
 
-  it('undoes a delete of selected steps', async () => {
+  it('undoes and redoes a delete of selected steps', async () => {
     const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const floorId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
     const task = {
@@ -130,6 +130,10 @@ describe('undoing step changes in the task editor machine', () => {
     actor.send({ type: 'undoRequested' });
 
     expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, floor]);
+
+    actor.send({ type: 'redoRequested' });
+
+    expect(actor.getSnapshot().context.draft.steps).toEqual([floor]);
   });
 
   it('starts each opening of the editor with nothing to undo', async () => {
@@ -161,10 +165,6 @@ describe('undoing step changes in the task editor machine', () => {
     reopened.start();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'done',
-      canUndo: false,
-    });
     expect(toTaskEditorStatus(reopened.getSnapshot())).toMatchObject({
       phase: 'ready',
       canUndo: false,

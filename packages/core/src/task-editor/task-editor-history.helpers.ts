@@ -1,4 +1,4 @@
-import { assertEvent, or, stateIn } from 'xstate';
+import { and, assertEvent, not, stateIn } from 'xstate';
 
 import type { TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
@@ -42,10 +42,9 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
   return toHistoryChangeEvent(draft, context.draft);
 }
 
-export const isEditingStopped = or([
-  stateIn('#taskEditor.open.steps.dragging'),
-  stateIn('#taskEditor.open.autosave.stopped'),
-]);
+const isDragging = stateIn('#taskEditor.open.steps.dragging');
+
+export const isEditingOpen = and([stateIn('#taskEditor.open.dialog.closed'), not(isDragging)]);
 
 export function toUndoneContents({ context }: TaskEditorPieceInput) {
   const draft = context.undoDrafts.at(-1) ?? context.draft;

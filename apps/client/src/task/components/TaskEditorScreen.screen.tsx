@@ -86,8 +86,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const canEdit = !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
   const undoControls = {
-    canUndo: canEdit && state.canUndo,
-    canRedo: canEdit && state.canRedo,
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
     onUndo: editor.undo,
     onRedo: editor.redo,
   };

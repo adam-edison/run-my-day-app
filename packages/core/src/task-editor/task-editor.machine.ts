@@ -143,8 +143,7 @@ export function createTaskEditorMachine(
                 after: { typedChangeSaveDelay: 'settled' },
                 on: {
                   draftChanged: [
-                    { guard: 'isHistoryChange', target: 'settled' },
-                    { guard: 'isUnchangedDraft' },
+                    { guard: 'isIgnoredChange' },
                     { guard: 'isSameTypedField', target: 'typing', reenter: true },
                     {
                       guard: 'isTypedChange',
