@@ -1,42 +1,21 @@
+import { createBottomBarMachine } from '@run-my-day/core/bottom-bar';
+import { useMachine } from '@xstate/react';
 import { usePathname } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-
-const scrollDistance = 8;
+import { useCallback, useEffect, useState } from 'react';
 
 export function useBottomBarVisibility() {
   const pathname = usePathname();
-  const [isShown, setIsShown] = useState(true);
-  const [shownPathname, setShownPathname] = useState(pathname);
-  const lastOffset = useRef(0);
+  const [machine] = useState(createBottomBarMachine);
+  const [snapshot, send] = useMachine(machine);
 
-  if (shownPathname !== pathname) {
-    setShownPathname(pathname);
-    setIsShown(true);
-  }
+  useEffect(() => {
+    send({ type: 'pageOpened' });
+  }, [pathname, send]);
 
-  const reportScroll = useCallback((offset: number) => {
-    const distance = offset - lastOffset.current;
-    const isShownNow = isShownAfterScroll(offset, distance);
+  const reportScroll = useCallback(
+    (offset: number) => send({ type: 'pageScrolled', offset }),
+    [send]
+  );
 
-    if (isShownNow === null) {
-      return;
-    }
-
-    lastOffset.current = offset;
-    setIsShown(isShownNow);
-  }, []);
-
-  return { isBottomBarShown: isShown, reportScroll };
-}
-
-function isShownAfterScroll(offset: number, distance: number): boolean | null {
-  if (offset <= 0 || distance <= -scrollDistance) {
-    return true;
-  }
-
-  if (distance >= scrollDistance) {
-    return false;
-  }
-
-  return null;
+  return { isBottomBarShown: snapshot.matches('shown'), reportScroll };
 }

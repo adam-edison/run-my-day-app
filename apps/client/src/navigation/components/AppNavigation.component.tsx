@@ -11,11 +11,11 @@ import { Sidebar } from './Sidebar.component';
 
 export function AppNavigation({ isShown, children }: AppNavigationProps) {
   const styles = useStyles();
-  const { area: currentArea } = useCurrentPlace();
+  const { area: currentArea, page: currentPage } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
   const isSidebarShown = isShown && !isPhone;
   const { isBottomBarShown: isBarUncovered, reportScroll } = useBottomBarVisibility();
-  const isBottomBarShown = isShown && isPhone && isBarUncovered;
+  const isBottomBarShown = isShown && isPhone && currentPage !== null && isBarUncovered;
 
   return (
     <View style={[styles.frame, !isPhone && styles.row]}>

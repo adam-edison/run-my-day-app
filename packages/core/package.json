@@ -8,6 +8,7 @@
   "exports": {
     "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
+    "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
     "./contract": "./src/contract/contract.ts",
     "./create-account": "./src/create-account/create-account.ts",
     "./day-and-time": "./src/day-and-time/day-and-time.ts",

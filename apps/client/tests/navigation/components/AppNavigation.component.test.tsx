@@ -20,17 +20,46 @@ describe('app navigation', () => {
     expect(within(areas).getByRole('tab', { name: 'Plan' })).toBeSelected();
   });
 
-  it('reaches Plan from the bottom bar, without the app name, on a narrow screen', async () => {
+  it('shows Plan in a bottom bar, without the app name, on a narrow screen', async () => {
     await withPhoneScreen(async () => {
-      await openTasks(createAppClientsFake(), '/settings');
+      await openTasks(createAppClientsFake());
 
       const areas = await screen.findByLabelText('Areas');
+
+      expect(within(areas).getByRole('tab', { name: 'Plan' })).toBeSelected();
       expect(screen.queryByText('Run My Day')).toBeNull();
-
-      await userEvent.setup().press(within(areas).getByRole('tab', { name: 'Plan' }));
-
-      expect(await screen.findByRole('tab', { name: 'Tasks 0' })).toBeSelected();
       expect(screen.getByRole('heading', { name: 'Plan' })).toBeOnTheScreen();
+    });
+  });
+
+  it('hides the bottom bar in the task editor and Settings on a narrow screen', async () => {
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        due: null,
+        title: 'Pay rent',
+        steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+      },
+    ]);
+    await withPhoneScreen(async () => {
+      await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+      const user = userEvent.setup();
+
+      await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
+
+      expect(await screen.findByLabelText('Areas')).toBeOnTheScreen();
+
+      await user.press(screen.getByRole('link', { name: 'Pay rent' }));
+
+      expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Areas')).toBeNull();
+
+      await user.press(screen.getByRole('button', { name: 'Account' }));
+      await user.press(screen.getByRole('button', { name: 'Settings' }));
+
+      expect(await screen.findByRole('heading', { name: 'Settings' })).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Areas')).toBeNull();
     });
   });
 
