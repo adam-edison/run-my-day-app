@@ -56,7 +56,9 @@ export const taskChangesSchema = z.strictObject({
 
 export const taskDraftSchema = taskChangesSchema.extend({ due: dueDraftSchema });
 
-export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSchema.shape);
+export const updateTaskRequestSchema = taskIdRequestSchema
+  .extend(taskChangesSchema.shape)
+  .extend({ editEventId: z.uuid().nullable().default(null) });
 
 export const stepSchema = z.strictObject({
   id: z.uuid(),
@@ -73,6 +75,11 @@ export const taskSchema = z.strictObject({
 });
 
 export const taskListSchema = z.array(taskSchema);
+
+export const savedTaskSchema = z.strictObject({
+  task: taskSchema,
+  editEventId: z.uuid().nullable(),
+});
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
@@ -91,6 +98,8 @@ export type Due = z.infer<typeof dueSchema>;
 export type DueDraft = z.input<typeof dueDraftSchema>;
 
 export type Task = z.infer<typeof taskSchema>;
+
+export type SavedTask = z.infer<typeof savedTaskSchema>;
 
 export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 

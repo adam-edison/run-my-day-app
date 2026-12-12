@@ -1,104 +1,80 @@
-import type { DueDraft, Task } from '@run-my-day/core/task';
+import type { DueDraft } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
-  hasTaskChanges,
   type StepDraft,
   type TaskEditorState,
-  toDueDraft,
-  toStepDrafts,
+  toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { useEffect, useState } from 'react';
+import { usePreventRemove } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
-  const [title, setTitle] = useState('');
-  const [steps, setSteps] = useState<StepDraft[]>([]);
-  const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
-  const [savedTask, setSavedTask] = useState<Task | null>(null);
-
   const { taskApi, copiedSteps } = useAppClients();
   const [machine] = useState(() =>
     createTaskEditorMachine(
       taskApi,
-      {
-        fillTask: (task: Task) => {
-          const drafts = toStepDrafts(task.steps);
-          setSavedTask(task);
-          setTitle(task.title);
-          setSteps(drafts);
-          const dueDraft = toDueDraft(task.due);
-          setDue(dueDraft);
-        },
-        copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied),
-      },
+      { copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied) },
       { id }
     )
   );
   const [snapshot, send, actor] = useMachine(machine);
-  const phase = typeof snapshot.value === 'string' ? snapshot.value : 'ready';
-  const stepMode = typeof snapshot.value === 'string' ? null : snapshot.value.ready;
-  const { titleError, stepsError, dueDateError, dueTimeError, rejection, unconfirmedChange } =
-    snapshot.context;
-  const { selectedKeys } = snapshot.context;
-  const stepActions = useStepActions({ steps, setSteps, actor });
-  const draft = { title, steps, due };
+  const status = toTaskEditorStatus(snapshot);
+  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { rejection, unconfirmedChange, selectedKeys } = snapshot.context;
+  const stepActions = useStepActions(actor);
+  const blockedLeave = useRef<(() => void) | null>(null);
+  const errors = { titleError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
-    phase,
-    stepMode,
-    selectedKeys,
     ...draft,
-    titleError,
-    stepsError,
-    dueDateError,
-    dueTimeError,
+    ...errors,
+    ...status,
     rejection,
     unconfirmedChange,
+    selectedKeys,
   };
 
-  useEffect(() => {
-    if (phase === 'done') {
-      onDone();
-    }
-  }, [phase, onDone]);
+  usePreventRemove(status.isLeaveBlocked, ({ repeat }) => {
+    blockedLeave.current = repeat;
+    send({ type: 'leaveRequested' });
+  });
 
-  const hasChanges = savedTask !== null && hasTaskChanges(savedTask, draft);
+  useEffect(() => {
+    if (status.phase !== 'done') {
+      return;
+    }
+
+    const repeatLeave = blockedLeave.current;
+    blockedLeave.current = null;
+    (repeatLeave ?? onDone)();
+  }, [status.phase, onDone]);
 
   return {
     stepActions,
     state,
-    hasChanges,
     retryLoad(): void {
       send({ type: 'retried' });
     },
-    changeTitle(value: string): void {
-      const current = actor.getSnapshot();
-
-      if (current.matches('ready')) {
-        setTitle(value);
-        send({ type: 'titleChanged' });
-      }
+    changeTitle(title: string): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'titleChanged', draft: { ...latest, title } });
     },
-    changeDue(value: DueDraft): void {
-      const current = actor.getSnapshot();
-
-      if (current.matches('ready')) {
-        setDue(value);
-        send({ type: 'dueChanged' });
-      }
-    },
-    saveTask(): void {
-      send({ type: 'submitted', draft });
+    changeDue(due: DueDraft): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'dueChanged', draft: { ...latest, due } });
     },
     requestLeave(): void {
-      send({ type: 'leaveRequested', hasChanges });
+      blockedLeave.current = null;
+      send({ type: 'leaveRequested' });
     },
     cancelLeave(): void {
+      blockedLeave.current = null;
       send({ type: 'leaveCanceled' });
     },
-    discardChanges(): void {
+    leaveWithoutChange(): void {
       send({ type: 'changesDiscarded' });
     },
     requestDelete(): void {

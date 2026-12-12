@@ -8,12 +8,16 @@ import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
 import { createTestAppContainer } from '../test-app.container';
 
 export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T10:00:00.000Z')) {
+  return openTaskApiWithClock(userId, new ClockClientFake(currentTime));
+}
+
+export function openTaskApiWithClock(userId: string, clockClient: ClockClientFake) {
   const { appContainer } = createTestAppContainer();
   appContainer.register({
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
     taskRepository: asValue(new TaskRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
-    clockClient: asValue(new ClockClientFake(currentTime)),
+    clockClient: asValue(clockClient),
   });
   const app = appContainer.cradle.appRouter.createApp();
   return request.agent(app);

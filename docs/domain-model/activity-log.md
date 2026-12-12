@@ -11,6 +11,15 @@ The activity log records each event with its time, the item it is about, and the
 - Metric entries: each add, edit, and remove of a metric entry, with the old and new values.
 - Undo: each undo, with the event it reverses.
 
+Edits to one item in one editing session are recorded as one edit event. The session ends when you leave the item, or after 5 minutes without an edit. The event holds each field's value before the first edit and after the last edit. The event's time is the time of the last edit. An edit from another session in between starts a new event. When the later edits change every field back, the session records no event.
+
+```text
+10:00  you rename "Pay rent" to "Pay the rent"
+10:03  you rename it "Pay December rent" and set it due Dec 18
+10:04  you leave the task
+    -> one edit event at 10:03: title "Pay rent" -> "Pay December rent", due none -> Dec 18
+```
+
 Some values are fields on their item, updated by the item's own events:
 
 | Item               | Field                    | Updated when                                                                                  |

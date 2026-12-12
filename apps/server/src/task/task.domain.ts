@@ -1,5 +1,6 @@
 import type {
   CreateTaskRequest,
+  SavedTask,
   StepRequest,
   Task,
   TaskIdRequest,
@@ -29,7 +30,7 @@ export interface TaskServiceInterface {
   createTask(request: CreateTaskRequest): Promise<Task>;
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
-  updateTask(request: UpdateTaskRequest): Promise<Task>;
+  updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 

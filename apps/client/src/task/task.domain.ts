@@ -3,7 +3,6 @@ import type {
   StepDraft,
   StepMode,
   StepPastePosition,
-  TaskEditorActor,
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
@@ -48,18 +47,14 @@ export interface DueFieldsProps {
   dueTimeError: string | null;
   canEdit: boolean;
   onChangeDue: (due: DueDraft) => void;
-  onSave: () => void;
 }
 
-export interface TaskEditorFormProps
-  extends StepListProps, Omit<DueFieldsProps, 'canEdit' | 'onSave'> {
+export interface TaskEditorFormProps extends StepListProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
-  hasChanges: boolean;
   titleError: string | null;
+  saveStatusText: string;
   errorMessage: string | null;
-  isSaving: boolean;
   onChangeTitle: (title: string) => void;
-  onSave: () => void;
 }
 
 interface StepActions {
@@ -78,12 +73,6 @@ interface StepActions {
   copySteps: () => void;
   pasteSteps: (position: StepPastePosition) => void;
   deleteSelectedSteps: () => void;
-}
-
-export interface StepActionsInput {
-  steps: StepDraft[];
-  setSteps: (steps: StepDraft[]) => void;
-  actor: TaskEditorActor;
 }
 
 export interface CopiedStepsInterface {
@@ -117,15 +106,11 @@ export interface TaskEditorHeaderActionsProps {
 
 export interface TaskEditorBarProps {
   canEdit: boolean;
-  isSaving: boolean;
   onAddStep: () => void;
   onSelect: () => void;
-  onSave: () => void;
 }
 
 export interface StepListProps {
-  onSave: () => void;
-  isSaving: boolean;
   steps: StepDraft[];
   stepsError: string | null;
   canEdit: boolean;
@@ -135,7 +120,6 @@ export interface StepListProps {
 }
 
 export interface StepRowProps {
-  onSave: () => void;
   onRenameStep: (key: string, title: string) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
@@ -156,8 +140,8 @@ export interface DeleteTaskConfirmationProps {
 
 export interface LeaveTaskConfirmationProps {
   isOpen: boolean;
-  onSave: () => void;
-  onDiscard: () => void;
+  reason: string;
+  onLeave: () => void;
   onCancel: () => void;
 }
 

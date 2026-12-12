@@ -1,19 +1,42 @@
 import { randomUUID } from 'node:crypto';
 
-import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type {
+  ActivityEvent,
+  NewActivityEvent,
+  TaskEditedEvent,
+} from '@run-my-day/core/activity-log';
 
 import type { ActivityLogRepositoryInterface } from '../../../src/activity-log/activity-log.domain';
 
 export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface {
   private readonly eventsByUser = new Map<string, ActivityEvent[]>();
 
-  async addEvents(events: NewActivityEvent[], userId: string): Promise<void> {
+  async addEvents(events: NewActivityEvent[], userId: string): Promise<string[]> {
     const savedEvents = this.eventsByUser.get(userId) ?? [];
     const newEvents = events.map(event => ({ ...event, id: randomUUID() }));
     this.eventsByUser.set(userId, [...savedEvents, ...newEvents]);
+    return newEvents.map(({ id }) => id);
   }
 
   async findEvents(userId: string): Promise<ActivityEvent[]> {
     return [...(this.eventsByUser.get(userId) ?? [])];
+  }
+
+  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
+    const events = await this.findEvents(userId);
+    const itemEvents = events.filter(event => event.itemId === itemId);
+    return itemEvents.slice(-1);
+  }
+
+  async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {
+    const events = await this.findEvents(userId);
+    const replaced = events.map(saved => (saved.id === event.id ? event : saved));
+    this.eventsByUser.set(userId, replaced);
+  }
+
+  async deleteEvent(id: string, userId: string): Promise<void> {
+    const events = await this.findEvents(userId);
+    const kept = events.filter(saved => saved.id !== id);
+    this.eventsByUser.set(userId, kept);
   }
 }

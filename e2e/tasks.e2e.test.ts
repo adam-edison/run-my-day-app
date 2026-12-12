@@ -53,7 +53,7 @@ test.describe('task list', () => {
     await expect(title).toHaveValue('Water plants');
   });
 
-  test('sets a due date and a due time on a task and finds them in the list after reloading', async ({
+  test('sets a due date and a due time, reloads the editor without saving by hand, and finds both', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'due@example.com', password: 'a-long-test-password' };
@@ -71,13 +71,18 @@ test.describe('task list', () => {
 
     await page.getByLabel('Due date').fill('2099-01-15');
     await page.getByLabel('Due time').fill('17:00');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-    const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
-
-    await expect(task).toContainText('due 15 Jan 2099 17:00');
+    await expect(page.getByText('Saving…')).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
+
+    await expect(page.getByLabel('Due date')).toHaveValue('2099-01-15');
+    await expect(page.getByLabel('Due time')).toHaveValue('17:00');
+
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
 
     await expect(task).toContainText('due 15 Jan 2099 17:00');
   });
@@ -111,9 +116,9 @@ test.describe('task list', () => {
     await title.fill('Pay December rent');
     await title.press('Enter');
 
-    await expect(page.getByText('Unsaved changes')).toBeVisible();
+    await expect(title).toHaveValue('Pay December rent');
 
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
 
     const renamed = page.getByRole('link', { name: 'Pay December rent', exact: true });
 
@@ -132,7 +137,7 @@ test.describe('task list', () => {
     await expect(renamed).toHaveCount(0);
   });
 
-  test('adds two steps, drags one to the top, types a length, saves with Ctrl+Enter, and sees both after reloading', async ({
+  test('adds two steps, drags one to the top, types a length, goes back, and sees all three after reloading', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'steps@example.com', password: 'a-long-test-password' };
@@ -155,7 +160,6 @@ test.describe('task list', () => {
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).press('Enter');
 
     await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Floor');
-    await expect(page.getByText('Unsaved changes')).toBeVisible();
 
     const firstStep = page.getByRole('textbox', { name: 'Step 1', exact: true });
     await page.getByLabel('Move Floor', { exact: true }).dragTo(firstStep, { steps: 20 });
@@ -169,9 +173,9 @@ test.describe('task list', () => {
 
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('Unsaved changes')).toBeVisible();
+    await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
 
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).press('ControlOrMeta+Enter');
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
@@ -227,7 +231,7 @@ test.describe('task list', () => {
       'Counters'
     );
 
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 

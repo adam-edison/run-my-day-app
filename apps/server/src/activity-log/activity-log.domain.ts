@@ -1,12 +1,19 @@
-import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type {
+  ActivityEvent,
+  NewActivityEvent,
+  TaskEditedEvent,
+} from '@run-my-day/core/activity-log';
 
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 
 export interface ActivityLogRepositoryInterface {
-  addEvents(events: NewActivityEvent[], userId: string): Promise<void>;
+  addEvents(events: NewActivityEvent[], userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
+  findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
+  replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void>;
+  deleteEvent(id: string, userId: string): Promise<void>;
 }
 
 export interface ActivityLogServiceInterface {

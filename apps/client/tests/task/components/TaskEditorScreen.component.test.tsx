@@ -1,4 +1,4 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { FailingTaskLoadApiFake } from '../../_fakes/task/failing-task-load-api.fake';
@@ -9,8 +9,16 @@ import { UnendingTaskLoadApiFake } from '../../_fakes/task/unending-task-load-ap
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe('task editor screen', () => {
-  it('opens a task from the list, saves the edited title, and reloads the list', async () => {
+  it('saves the edited title once typing stops, and shows it in the list after going back', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -26,17 +34,19 @@ describe('task editor screen', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
 
     const title = await screen.findByDisplayValue('Pay rent');
     await user.clear(title);
     await user.type(title, '  Pay December rent  ');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('link', { name: 'Pay December rent' })).toBeOnTheScreen();
-    expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();
+    expect(screen.getByText('Saving…')).toBeOnTheScreen();
+
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([
       {
         id: 'a',
@@ -49,12 +59,18 @@ describe('task editor screen', () => {
           },
         ],
         due: null,
+        editEventId: null,
       },
     ]);
+
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay December rent' })).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();
     expect(taskApi.listSignals).toHaveLength(2);
   });
 
-  it('shows a title error and keeps a blank draft without saving it', async () => {
+  it('shows a title error, keeps a blank title on screen, and does not save it', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -71,13 +87,14 @@ describe('task editor screen', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const title = await screen.findByDisplayValue('Pay rent');
     await user.clear(title);
     await user.type(title, '   ');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(5000));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a title.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a title.');
+    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Title')).toHaveDisplayValue('   ');
     expect(taskApi.savedRequests).toEqual([]);
   });
@@ -113,7 +130,9 @@ describe('task editor screen', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Your task could not be loaded.');
 
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent
+      .setup({ advanceTimers: jest.advanceTimersByTime })
+      .press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByDisplayValue('Pay rent')).toBeOnTheScreen();
   });
@@ -134,19 +153,21 @@ describe('task editor screen', () => {
     };
     const taskApi = new FailingTaskSaveApiFake(task, 'invalidTitle');
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const title = await screen.findByDisplayValue('Pay rent');
 
     await user.type(title, ' Friday');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+
+    await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server rejected this title. Edit it and try again.'
+      'The server rejected this title. Edit it to save again.'
     );
+    expect(screen.getByText('Not saved.')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
   });
 
-  it('keeps the typed title after an unconfirmed save', async () => {
+  it('keeps the typed title and says the app keeps trying after an unconfirmed save', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -162,15 +183,16 @@ describe('task editor screen', () => {
     };
     const taskApi = new FailingTaskSaveApiFake(task, new Error('Offline'));
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const title = await screen.findByDisplayValue('Pay rent');
 
     await user.type(title, ' Friday');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server did not confirm your changes. Save again to make sure they are kept.'
-    );
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(
+      await screen.findByText('Not saved yet. The app keeps trying to reach the server.')
+    ).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
   });
 

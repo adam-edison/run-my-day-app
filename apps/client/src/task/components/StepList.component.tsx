@@ -18,8 +18,6 @@ export function StepList({
   steps,
   stepsError,
   canEdit,
-  isSaving,
-  onSave,
   stepMode,
   selectedKeys,
   stepActions,
@@ -46,10 +44,8 @@ export function StepList({
     ) : (
       <TaskEditorBar
         canEdit={canEditSteps}
-        isSaving={isSaving}
         onAddStep={stepActions.addStep}
         onSelect={stepActions.startSelecting}
-        onSave={onSave}
       />
     )
   );
@@ -76,7 +72,6 @@ export function StepList({
               stepCount={steps.length}
               canEdit={canEditSteps}
               onRenameStep={stepActions.renameStep}
-              onSave={onSave}
               onOpenEstimate={setEstimateStepKey}
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}

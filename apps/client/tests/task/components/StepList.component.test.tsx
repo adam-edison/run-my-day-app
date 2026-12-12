@@ -1,9 +1,17 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 describe('step list in the task editor', () => {
   it('adds two steps titled with their numbers, renames them, shows the estimate, and saves them in order', async () => {
@@ -18,7 +26,7 @@ describe('step list in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Add step' }));
@@ -34,19 +42,17 @@ describe('step list in the task editor', () => {
     expect(screen.getByText('3 steps · 20 min')).toBeOnTheScreen();
     expect(screen.getByText('3', { includeHiddenElements: true })).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(taskApi.savedRequests).toEqual([
-      {
-        id: 'a',
-        title: 'Clean kitchen',
-        due: null,
-        steps: [
-          { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
-          { title: 'Counters', estimateSeconds: 300 },
-          { title: 'Floor', estimateSeconds: 300 },
-        ],
-      },
+    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: expect.any(String), title: 'Counters', estimateSeconds: 300 },
+      { id: expect.any(String), title: 'Floor', estimateSeconds: 300 },
+    ]);
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual([
+      'Dishes',
+      'Counters',
+      'Floor',
     ]);
   });
 
@@ -64,7 +70,7 @@ describe('step list in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Move Floor up' }));
@@ -77,9 +83,7 @@ describe('step list in the task editor', () => {
     expect(screen.getByRole('button', { name: 'Move Floor up' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeDisabled();
 
-    await user.press(screen.getByRole('button', { name: 'Save' }));
-
-    expect(taskApi.savedRequests[0]?.steps.map(step => step.title)).toEqual([
+    expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
       'Floor',
       'Counters',
       'Dishes',
@@ -99,7 +103,7 @@ describe('step list in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -128,7 +132,7 @@ describe('step list in the task editor', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
@@ -145,7 +149,7 @@ describe('step list in the task editor', () => {
     expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeEnabled();
   });
 
-  it('shows a step title error and keeps a cleared step without saving it', async () => {
+  it('shows a step title error and does not save a cleared step title', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -157,15 +161,15 @@ describe('step list in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
     await user.press(screen.getByRole('button', { name: 'Add step' }));
     await user.clear(screen.getByLabelText('Step 2'));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(5000));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Step 2: Enter a title.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Step 2: Enter a title.');
     expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('');
-    expect(taskApi.savedRequests).toEqual([]);
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual(['Dishes', 'Step 2']);
   });
 });

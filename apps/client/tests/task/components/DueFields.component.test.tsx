@@ -1,9 +1,17 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 describe('due date and due time in the task editor', () => {
   it('sets a due date and a due time, saves them, and shows them in the list', async () => {
@@ -18,11 +26,12 @@ describe('due date and due time in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.type(await screen.findByLabelText('Due date'), '2026-12-19');
     await user.type(screen.getByLabelText('Due time'), '17:00');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByText('due tomorrow 17:00')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
@@ -42,18 +51,19 @@ describe('due date and due time in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.clear(await screen.findByDisplayValue('2026-12-19'));
     await user.clear(screen.getByDisplayValue('17:00'));
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Submit form' })).toBeOnTheScreen();
     expect(screen.queryByText(/^due /)).toBeNull();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
   });
 
-  it('keeps a due time without a due date and does not save it', async () => {
+  it('keeps a due time without a due date on screen and does not save it', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -65,12 +75,12 @@ describe('due date and due time in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.type(await screen.findByLabelText('Due time'), '17:00');
-    await user.press(screen.getByRole('button', { name: 'Save' }));
+    await act(() => jest.advanceTimersByTimeAsync(5000));
 
-    expect(await screen.findByText('Enter a due date for this time.')).toBeOnTheScreen();
+    expect(screen.getByText('Enter a due date for this time.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:00');
     expect(taskApi.savedRequests).toEqual([]);
   });

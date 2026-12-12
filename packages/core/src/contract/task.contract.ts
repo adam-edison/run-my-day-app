@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createTaskRequestSchema,
+  savedTaskSchema,
   taskIdRequestSchema,
   taskListSchema,
   taskSchema,
@@ -29,7 +30,7 @@ export const taskContract = {
       summary: "Save a task's title, steps, and due date",
     })
     .input(updateTaskRequestSchema)
-    .output(taskSchema),
+    .output(savedTaskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
     .input(taskIdRequestSchema)

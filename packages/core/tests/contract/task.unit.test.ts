@@ -47,7 +47,7 @@ describe('task definition', () => {
 
     expect(
       updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028', steps, due: null })
-    ).toEqual({ id, title: 'Call the dentist', steps, due: null });
+    ).toEqual({ id, title: 'Call the dentist', steps, due: null, editEventId: null });
   });
 
   it('refuses a blank title in an update request', () => {
@@ -147,6 +147,7 @@ describe('task definition', () => {
       title: 'Submit form',
       steps: [{ title: 'Submit form', estimateSeconds: 300 }],
       due: { date: '2026-12-18', time: '17:00' },
+      editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     };
 
     expect(updateTaskRequestSchema.parse(request)).toEqual(request);

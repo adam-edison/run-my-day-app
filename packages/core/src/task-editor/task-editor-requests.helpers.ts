@@ -72,7 +72,7 @@ function toLoadEvent(result: LoadTaskResult): TaskEditorEvent {
 
 function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
   if (result.type === 'saved') {
-    return { type: 'saved' };
+    return { type: 'saved', savedTask: result.savedTask };
   }
 
   return { type: 'saveRefused', rejection: result.rejection };

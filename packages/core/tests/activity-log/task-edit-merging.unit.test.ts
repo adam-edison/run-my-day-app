@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+
+import { mergeTaskEditedChanges } from '../../src/activity-log/task-events.helpers';
+
+describe('merging two edits of one task', () => {
+  it('keeps the value before the first edit and the value after the last edit', () => {
+    const merged = mergeTaskEditedChanges(
+      { title: { old: 'Pay rent', new: 'Pay the rent' } },
+      { title: { old: 'Pay the rent', new: 'Pay December rent' } }
+    );
+
+    expect(merged).toEqual({ title: { old: 'Pay rent', new: 'Pay December rent' } });
+  });
+
+  it('keeps a field that only one of the two edits changed', () => {
+    const merged = mergeTaskEditedChanges(
+      { title: { old: 'Pay rent', new: 'Pay December rent' } },
+      { due: { old: null, new: { date: '2026-12-18', time: null } } }
+    );
+
+    expect(merged).toEqual({
+      title: { old: 'Pay rent', new: 'Pay December rent' },
+      due: { old: null, new: { date: '2026-12-18', time: null } },
+    });
+  });
+
+  it('drops a field that the later edit changed back to its first value', () => {
+    const merged = mergeTaskEditedChanges(
+      {
+        title: { old: 'Pay rent', new: 'Pay the rent' },
+        due: { old: null, new: { date: '2026-12-18', time: null } },
+      },
+      {
+        title: { old: 'Pay the rent', new: 'Pay rent' },
+        due: { old: { date: '2026-12-18', time: null }, new: null },
+      }
+    );
+
+    expect(merged).toEqual({});
+  });
+});

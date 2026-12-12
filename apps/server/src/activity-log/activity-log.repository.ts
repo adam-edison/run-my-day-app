@@ -3,8 +3,10 @@ import {
   activityEventSchema,
   type NewActivityEvent,
   newActivityEventSchema,
+  type TaskEditedEvent,
+  taskEditedActivityEventSchema,
 } from '@run-my-day/core/activity-log';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -29,13 +31,45 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async addEvents(events: NewActivityEvent[], userId: string): Promise<void> {
+  async addEvents(events: NewActivityEvent[], userId: string): Promise<string[]> {
     if (events.length === 0) {
-      return;
+      return [];
     }
 
     const rows = events.map(event => this.toRow(event, userId));
-    await this.transaction.insert(activityLog).values(rows);
+    const added = await this.transaction
+      .insert(activityLog)
+      .values(rows)
+      .returning({ id: activityLog.id });
+    return added.map(({ id }) => id);
+  }
+
+  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
+    const matchesItem = eq(activityLog.itemId, itemId);
+    const ownedByUser = eq(activityLog.userId, userId);
+    const ownedItem = and(matchesItem, ownedByUser);
+    const latestFirst = [desc(activityLog.occurredAt), desc(activityLog.sequence)];
+    const rows = await this.transaction
+      .select(eventColumns)
+      .from(activityLog)
+      .where(ownedItem)
+      .orderBy(...latestFirst)
+      .limit(1);
+    return rows.map(this.toEvent);
+  }
+
+  async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {
+    const { id, occurredAt, changes } = taskEditedActivityEventSchema.parse(event);
+    const ownedEvent = toOwnedEventCondition(id, userId);
+    await this.transaction
+      .update(activityLog)
+      .set({ occurredAt: new Date(occurredAt), changes })
+      .where(ownedEvent);
+  }
+
+  async deleteEvent(id: string, userId: string): Promise<void> {
+    const ownedEvent = toOwnedEventCondition(id, userId);
+    await this.transaction.delete(activityLog).where(ownedEvent);
   }
 
   async findEvents(userId: string): Promise<ActivityEvent[]> {
@@ -60,4 +94,10 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
   }: Pick<typeof activityLog.$inferSelect, keyof typeof eventColumns>): ActivityEvent {
     return activityEventSchema.parse({ ...row, occurredAt: occurredAt.toISOString() });
   }
+}
+
+function toOwnedEventCondition(id: string, userId: string) {
+  const matchesId = eq(activityLog.id, id);
+  const ownedByUser = eq(activityLog.userId, userId);
+  return and(matchesId, ownedByUser);
 }

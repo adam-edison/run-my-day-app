@@ -1,54 +1,59 @@
-import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
+import type {
+  SaveStatus,
+  TaskEditorRejection,
+  UnconfirmedTaskChange,
+} from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import { spacing } from '../../theme/theme.domain';
+import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
-import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
+import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
-  invalidTitle: 'The server rejected this title. Edit it and try again.',
+  invalidTitle: 'The server rejected this title. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
 };
 
-const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {
-  save: 'The server did not confirm your changes. Save again to make sure they are kept.',
+const saveStatusTexts: Record<SaveStatus, string> = {
+  saved: 'All changes saved',
+  saving: 'Saving…',
+  invalid: 'Not saved. Fix the errors below to save.',
+  retrying: 'Not saved yet. The app keeps trying to reach the server.',
+  refused: 'Not saved.',
+};
+
+const unsavedReasons: Record<SaveStatus, string> = {
+  saved: '',
+  saving: '',
+  invalid: 'A field has an error, so your changes are not saved.',
+  retrying: 'The app could not reach the server, so your changes are not saved.',
+  refused: 'The server refused your changes, so they are not saved.',
+};
+
+const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
-  const {
-    state,
-    hasChanges,
-    retryLoad,
-    changeTitle,
-    changeDue,
-    stepActions,
-    saveTask,
-    requestLeave,
-    cancelLeave,
-    discardChanges,
-    requestDelete,
-    cancelDelete,
-    confirmDelete,
-  } = useTaskEditor(id, onDone);
-  const { phase, stepMode, selectedKeys, title, steps, due, titleError, stepsError } = state;
-  const { dueDateError, dueTimeError, rejection, unconfirmedChange } = state;
+  const editor = useTaskEditor(id, onDone);
+  const { state, stepActions } = editor;
+  const { phase, saveStatus, rejection, unconfirmedChange } = state;
   const header = (
     <TaskEditorHeaderActions
       phase={phase}
-      onLeave={requestLeave}
+      onLeave={editor.requestLeave}
       onClose={onDone}
-      onDelete={requestDelete}
+      onDelete={editor.requestDelete}
     />
   );
 
@@ -66,7 +71,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <View style={styles.form}>
         {header}
         <FormErrorMessage message={toLoadErrorMessage(rejection)} />
-        {rejection === null && <Button title="Try again" onPress={retryLoad} />}
+        {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
     );
   }
@@ -75,46 +80,43 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     return null;
   }
 
-  const isSaving = phase === 'saving';
   const isDeleting = phase === 'deleting';
   const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
   const isLeaveOpen = phase === 'confirmingLeave';
-  const canEdit = !isSaving && !isDeleteOpen && !isLeaveOpen;
+  const canEdit = !isDeleteOpen && !isLeaveOpen;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
 
   return (
     <Card role="form" aria-label="Edit task">
       {header}
       <TaskEditorForm
-        title={title}
-        hasChanges={hasChanges}
-        titleError={titleError}
+        title={state.title}
+        titleError={state.titleError}
+        saveStatusText={saveStatusTexts[saveStatus]}
         errorMessage={errorMessage}
         canEdit={canEdit}
-        isSaving={isSaving}
-        onChangeTitle={changeTitle}
-        onSave={saveTask}
-        due={due}
-        dueDateError={dueDateError}
-        dueTimeError={dueTimeError}
-        onChangeDue={changeDue}
-        steps={steps}
-        stepsError={stepsError}
-        stepMode={stepMode}
-        selectedKeys={selectedKeys}
+        onChangeTitle={editor.changeTitle}
+        due={state.due}
+        dueDateError={state.dueDateError}
+        dueTimeError={state.dueTimeError}
+        onChangeDue={editor.changeDue}
+        steps={state.steps}
+        stepsError={state.stepsError}
+        stepMode={state.stepMode}
+        selectedKeys={state.selectedKeys}
         stepActions={stepActions}
       />
       <DeleteTaskConfirmation
         isOpen={isDeleteOpen}
         isDeleting={isDeleting}
-        onConfirm={confirmDelete}
-        onCancel={cancelDelete}
+        onConfirm={editor.confirmDelete}
+        onCancel={editor.cancelDelete}
       />
       <LeaveTaskConfirmation
         isOpen={isLeaveOpen}
-        onSave={saveTask}
-        onDiscard={discardChanges}
-        onCancel={cancelLeave}
+        reason={unsavedReasons[saveStatus]}
+        onLeave={editor.leaveWithoutChange}
+        onCancel={editor.cancelLeave}
       />
     </Card>
   );
@@ -136,11 +138,7 @@ function toErrorMessage(
     return rejectionMessages[rejection];
   }
 
-  if (unconfirmedChange !== null) {
-    return unconfirmedErrors[unconfirmedChange];
-  }
-
-  return null;
+  return unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
 }
 
 const styles = StyleSheet.create({

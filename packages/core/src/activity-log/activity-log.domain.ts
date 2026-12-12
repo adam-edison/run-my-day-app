@@ -53,14 +53,40 @@ export const newActivityEventSchema = z.discriminatedUnion('eventType', [
   taskEditedEventSchema,
 ]);
 
+export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
+
 export const activityEventSchema = z.discriminatedUnion('eventType', [
   taskAddedEventSchema.extend({ id: z.uuid() }),
   taskDeletedEventSchema.extend({ id: z.uuid() }),
-  taskEditedEventSchema.extend({ id: z.uuid() }),
+  taskEditedActivityEventSchema,
 ]);
+
+export const editEventWindowMilliseconds = 5 * 60 * 1000;
 
 export const activityLogSchema = z.array(activityEventSchema);
 
 export type NewActivityEvent = z.infer<typeof newActivityEventSchema>;
 
 export type ActivityEvent = z.infer<typeof activityEventSchema>;
+
+export type TaskEditedChanges = Extract<NewActivityEvent, { eventType: 'edited' }>['changes'];
+
+export interface FieldChange<Value> {
+  old: Value;
+  new: Value;
+}
+
+export type TaskEditedEvent = z.infer<typeof taskEditedActivityEventSchema>;
+
+export type EditEventAction =
+  | { type: 'none' }
+  | { type: 'add'; event: NewActivityEvent }
+  | { type: 'keep'; id: string }
+  | { type: 'replace'; event: TaskEditedEvent }
+  | { type: 'delete'; id: string };
+
+export interface OpenEditEventInput {
+  latestEvents: ActivityEvent[];
+  editEventId: string | null;
+  now: string;
+}

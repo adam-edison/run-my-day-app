@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
-import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { DueFieldsProps } from '../task.domain';
 
@@ -11,10 +10,7 @@ export function DueFields({
   dueTimeError,
   canEdit,
   onChangeDue,
-  onSave,
 }: DueFieldsProps) {
-  const saveOnShortcut = useSaveShortcut(onSave);
-
   return (
     <View style={styles.fields}>
       <View style={styles.field}>
@@ -26,7 +22,6 @@ export function DueFields({
           isRequired={false}
           editable={canEdit}
           onChangeText={date => onChangeDue({ ...due, date })}
-          onKeyPress={saveOnShortcut}
         />
       </View>
       <View style={styles.field}>
@@ -38,7 +33,6 @@ export function DueFields({
           isRequired={false}
           editable={canEdit}
           onChangeText={time => onChangeDue({ ...due, time })}
-          onKeyPress={saveOnShortcut}
         />
       </View>
     </View>

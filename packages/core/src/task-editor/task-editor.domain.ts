@@ -1,5 +1,6 @@
 import type {
   DueDraft,
+  SavedTask,
   Task,
   TaskIdRequest,
   TaskRejection,
@@ -45,7 +46,7 @@ export interface TaskEditorRefusal {
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
-export type SaveTaskResult = { type: 'saved' } | TaskEditorRefusal;
+export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEditorRefusal;
 
 export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
@@ -56,49 +57,61 @@ export interface TaskEditorApiInterface {
 }
 
 export interface TaskEditorEffects {
-  fillTask(task: Task): void;
   copySteps(steps: StepDraft[]): void;
 }
 
-type TaskEditorPhase =
-  | 'loading'
-  | 'loadFailed'
-  | 'ready'
-  | 'saving'
-  | 'confirmingLeave'
-  | 'confirmingDelete'
-  | 'deleting'
-  | 'done';
+export type TaskEditorPhase =
+  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
+
+export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused';
+
+export type SaveTiming = 'typed' | 'tapped';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'save' | 'delete';
+export type UnconfirmedTaskChange = 'delete';
 
-interface TaskEditorContents {
+interface TaskEditorFieldErrors {
   titleError: string | null;
   stepsError: string | null;
   dueDateError: string | null;
   dueTimeError: string | null;
+}
+
+interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
 }
 
-export interface TaskEditorState extends TaskEditorContents, TaskDraft {
+export interface TaskEditorStatus {
   phase: TaskEditorPhase;
-  stepMode: StepMode | null;
+  stepMode: StepMode;
+  saveStatus: SaveStatus;
+  isLeaveBlocked: boolean;
+}
+
+export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
   selectedKeys: string[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
-  request: UpdateTaskRequest;
+  taskId: string;
+  draft: TaskDraft;
+  editEventId: string | null;
+  stepIds: Record<string, string>;
+  savingKeys: string[];
+  hasPendingChange: boolean;
+  isLeaving: boolean;
+  retryCount: number;
   selectedKeys: string[];
 }
 
 export type TaskEditorEvent =
   | { type: 'retried' }
-  | { type: 'titleChanged' }
-  | { type: 'stepsChanged' }
-  | { type: 'dueChanged' }
+  | { type: 'titleChanged'; draft: TaskDraft }
+  | { type: 'dueChanged'; draft: TaskDraft }
+  | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
+  | { type: 'draftChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }
   | { type: 'dragEnded' }
@@ -108,11 +121,10 @@ export type TaskEditorEvent =
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
   | { type: 'copied'; steps: StepDraft[] }
-  | { type: 'pasted' }
-  | { type: 'stepsDeleted' }
-  | { type: 'submitted'; draft: TaskDraft }
+  | { type: 'pasted'; draft: TaskDraft }
+  | { type: 'stepsDeleted'; draft: TaskDraft }
   | { type: 'deleteRequested' }
-  | { type: 'leaveRequested'; hasChanges: boolean }
+  | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
   | { type: 'deleteCanceled' }
@@ -120,7 +132,7 @@ export type TaskEditorEvent =
   | { type: 'loaded'; task: Task }
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
-  | { type: 'saved' }
+  | { type: 'saved'; savedTask: SavedTask }
   | { type: 'saveRefused'; rejection: TaskEditorRejection }
   | { type: 'saveUnconfirmed' }
   | { type: 'deleted' }
@@ -143,13 +155,30 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
   signal: AbortSignal
 ) => Promise<TaskEditorEvent>;
 
-export const initialTaskEditorContents: TaskEditorContext = {
-  request: { id: '', title: '', steps: [], due: null },
+export const noFieldErrors: TaskEditorFieldErrors = {
   titleError: null,
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
-  rejection: null,
-  unconfirmedChange: null,
-  selectedKeys: [],
 };
+
+export const typedChangeSaveDelayMilliseconds = 1000;
+
+export const longestRetryDelayMilliseconds = 30_000;
+
+export function createTaskEditorContext(taskId: string): TaskEditorContext {
+  return {
+    ...noFieldErrors,
+    taskId,
+    draft: { title: '', steps: [], due: { date: '', time: '' } },
+    editEventId: null,
+    stepIds: {},
+    savingKeys: [],
+    hasPendingChange: false,
+    isLeaving: false,
+    retryCount: 0,
+    rejection: null,
+    unconfirmedChange: null,
+    selectedKeys: [],
+  };
+}
