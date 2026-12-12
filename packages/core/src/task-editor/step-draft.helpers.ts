@@ -1,5 +1,10 @@
 import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
-import type { StepDeletion, StepDraft, StepPasteInput } from './task-editor.domain';
+import type {
+  StepDeletion,
+  StepDraft,
+  StepPasteInput,
+  StepPastePosition,
+} from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
   return steps.map(step => ({ key: step.id, ...step }));
@@ -36,12 +41,13 @@ export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number):
   return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
 }
 
-export function deleteStepDraft(steps: StepDraft[], key: string): StepDeletion {
-  if (steps.length <= 1) {
+export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
+  const remaining = steps.filter(step => !keys.includes(step.key));
+
+  if (remaining.length === 0) {
     return { type: 'refused' };
   }
 
-  const remaining = steps.filter(step => step.key !== key);
   return { type: 'deleted', steps: remaining };
 }
 
@@ -51,11 +57,11 @@ export function toSelectedStepDrafts(steps: StepDraft[], selectedKeys: string[])
 
 export function pasteStepDrafts(
   steps: StepDraft[],
-  { afterKey, copiedSteps, toKey }: StepPasteInput
+  { position, copiedSteps, toKey }: StepPasteInput
 ): StepDraft[] {
-  const afterIndex = steps.findIndex(step => step.key === afterKey);
+  const insertIndex = toPasteIndex(steps, position);
 
-  if (afterIndex === -1) {
+  if (insertIndex === -1) {
     return steps;
   }
 
@@ -63,11 +69,25 @@ export function pasteStepDrafts(
     const { key: _key, id: _id, ...fields } = copied;
     return { ...fields, key: toKey(index) };
   });
-  return [...steps.slice(0, afterIndex + 1), ...pasted, ...steps.slice(afterIndex + 1)];
+  return [...steps.slice(0, insertIndex), ...pasted, ...steps.slice(insertIndex)];
 }
 
 export function toStepRequests(steps: StepDraft[]): StepRequest[] {
   return steps.map(({ id, title, estimateSeconds }) =>
     id === undefined ? { title, estimateSeconds } : { id, title, estimateSeconds }
   );
+}
+
+function toPasteIndex(steps: StepDraft[], position: StepPastePosition): number {
+  if (position.type === 'end') {
+    return steps.length;
+  }
+
+  const index = steps.findIndex(step => step.key === position.key);
+
+  if (index === -1 || position.type === 'before') {
+    return index;
+  }
+
+  return index + 1;
 }

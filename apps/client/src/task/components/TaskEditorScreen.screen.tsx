@@ -10,6 +10,7 @@ import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
+import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
@@ -30,12 +31,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     hasChanges,
     retryLoad,
     changeTitle,
-    addStep,
-    renameStep,
-    changeStepEstimate,
-    moveStep,
-    deleteStep,
-    pasteSteps,
+    stepActions,
     saveTask,
     requestLeave,
     cancelLeave,
@@ -44,18 +40,32 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     cancelDelete,
     confirmDelete,
   } = useTaskEditor(id, onDone);
-  const { phase, title, steps, titleError, stepsError, rejection, unconfirmedChange } = state;
+  const { phase, stepMode, selectedKeys, title, steps, titleError, stepsError } = state;
+  const { rejection, unconfirmedChange } = state;
+  const header = (
+    <TaskEditorHeaderActions
+      phase={phase}
+      onLeave={requestLeave}
+      onClose={onDone}
+      onDelete={requestDelete}
+    />
+  );
 
   if (phase === 'loading') {
-    return <ThemedText aria-live="polite">Loading your task…</ThemedText>;
+    return (
+      <>
+        {header}
+        <ThemedText aria-live="polite">Loading your task…</ThemedText>
+      </>
+    );
   }
 
   if (phase === 'loadFailed') {
     return (
       <View style={styles.form}>
+        {header}
         <FormErrorMessage message={toLoadErrorMessage(rejection)} />
         {rejection === null && <Button title="Try again" onPress={retryLoad} />}
-        <Button title="Back to tasks" onPress={onDone} />
       </View>
     );
   }
@@ -73,6 +83,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
 
   return (
     <Card role="form" aria-label="Edit task">
+      {header}
       <TaskEditorForm
         title={title}
         hasChanges={hasChanges}
@@ -84,20 +95,10 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onSave={saveTask}
         steps={steps}
         stepsError={stepsError}
-        onAddStep={addStep}
-        onRenameStep={renameStep}
-        onChangeStepEstimate={changeStepEstimate}
-        onMoveStep={moveStep}
-        onDeleteStep={deleteStep}
-        onPasteSteps={pasteSteps}
+        stepMode={stepMode}
+        selectedKeys={selectedKeys}
+        stepActions={stepActions}
       />
-      <Button
-        title="Delete task"
-        variant="destructive"
-        disabled={!canEdit}
-        onPress={requestDelete}
-      />
-      <Button title="Back to tasks" disabled={!canEdit} onPress={requestLeave} />
       <DeleteTaskConfirmation
         isOpen={isDeleteOpen}
         isDeleting={isDeleting}

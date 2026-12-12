@@ -1,5 +1,4 @@
-import type { LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { TextInputProps } from 'react-native';
 
 export interface FormErrorMessageProps {
@@ -36,7 +35,24 @@ export interface SubmitButtonProps {
 
 export interface IconButtonProps {
   label: string;
-  icon: LucideIcon;
+  icon: ComponentType<IconProps>;
   disabled?: boolean;
   onPress: () => void;
+}
+
+export interface LabeledIconButtonProps {
+  label: string;
+  shortLabel: string;
+  icon: ComponentType<IconProps>;
+  variant?: 'plain' | 'primary';
+  disabled?: boolean;
+  isBusy?: boolean;
+  onPress: () => void;
+}
+
+export interface IconProps {
+  size: number;
+  color: string;
+  strokeWidth: number;
+  'aria-hidden'?: boolean;
 }

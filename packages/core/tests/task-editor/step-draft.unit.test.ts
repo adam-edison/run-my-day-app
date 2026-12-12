@@ -4,7 +4,7 @@ import {
   addStepDraft,
   changeStepEstimateDraft,
   toSelectedStepDrafts,
-  deleteStepDraft,
+  deleteStepDrafts,
   moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
@@ -83,22 +83,26 @@ describe('step drafts in the task editor', () => {
     expect(moved.map(step => step.title)).toEqual(['Dishes', 'Floor']);
   });
 
-  it('deletes Counters from Clean kitchen', () => {
+  it('deletes Dishes and Floor from Clean kitchen', () => {
+    const steps = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ];
+
+    expect(deleteStepDrafts(steps, ['dishes', 'floor'])).toEqual({
+      type: 'deleted',
+      steps: [{ key: 'counters', title: 'Counters', estimateSeconds: 300 }],
+    });
+  });
+
+  it("refuses to delete every one of a task's steps", () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'counters', title: 'Counters', estimateSeconds: 300 },
     ];
 
-    expect(deleteStepDraft(steps, 'counters')).toEqual({
-      type: 'deleted',
-      steps: [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }],
-    });
-  });
-
-  it("refuses to delete a task's last step", () => {
-    const steps = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
-
-    expect(deleteStepDraft(steps, 'dishes')).toEqual({ type: 'refused' });
+    expect(deleteStepDrafts(steps, ['dishes', 'counters'])).toEqual({ type: 'refused' });
   });
 
   it('lists the selected steps in list order, whatever order they were selected in', () => {
@@ -135,7 +139,7 @@ describe('step drafts in the task editor', () => {
     ];
 
     const pasted = pasteStepDrafts(steps, {
-      afterKey: 'counters',
+      position: { type: 'after', key: 'counters' },
       copiedSteps: copied,
       toKey: index => `pasted-${index}`,
     });
@@ -154,7 +158,23 @@ describe('step drafts in the task editor', () => {
     ]);
   });
 
-  it('pastes after the last step at the end of the list', () => {
+  it('pastes copied steps before the chosen step', () => {
+    const steps = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900 },
+    ];
+    const copied = [{ key: 'floor', title: 'Floor', estimateSeconds: 900 }];
+
+    const pasted = pasteStepDrafts(steps, {
+      position: { type: 'before', key: 'dishes' },
+      copiedSteps: copied,
+      toKey: index => `pasted-${index}`,
+    });
+
+    expect(pasted.map(step => step.title)).toEqual(['Floor', 'Dishes', 'Floor']);
+  });
+
+  it('pastes copied steps at the end of the list', () => {
     const steps = [
       { key: 'dishes', title: 'Dishes', estimateSeconds: 600 },
       { key: 'floor', title: 'Floor', estimateSeconds: 900 },
@@ -162,7 +182,7 @@ describe('step drafts in the task editor', () => {
     const copied = [{ key: 'dishes', title: 'Dishes', estimateSeconds: 600 }];
 
     const pasted = pasteStepDrafts(steps, {
-      afterKey: 'floor',
+      position: { type: 'end' },
       copiedSteps: copied,
       toKey: index => `pasted-${index}`,
     });
@@ -175,7 +195,7 @@ describe('step drafts in the task editor', () => {
     const copied = [{ key: 'floor', title: 'Floor', estimateSeconds: 900 }];
 
     const pasted = pasteStepDrafts(steps, {
-      afterKey: 'counters',
+      position: { type: 'after', key: 'counters' },
       copiedSteps: copied,
       toKey: index => `pasted-${index}`,
     });

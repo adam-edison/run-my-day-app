@@ -9,9 +9,11 @@ import type {
   RememberedSignInInterface,
   SessionStateInterface,
 } from './authentication/authentication.domain';
+import type { CopiedStepsInterface } from './task/task.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
+  copiedSteps: CopiedStepsInterface;
   healthApi: HealthApiInterface;
   authentication: AuthenticationInterface;
   authenticationEffects: SignInEffects & SignOutEffects;
