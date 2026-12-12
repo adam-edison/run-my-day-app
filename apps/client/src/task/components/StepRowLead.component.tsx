@@ -36,7 +36,7 @@ export function StepRowLead({
 
   return (
     <>
-      <Sortable.Handle>
+      <Sortable.Handle mode={step.status === 'done' ? 'non-draggable' : 'draggable'}>
         <View aria-label={`Move ${name}`} style={[styles.handle, { height }]}>
           <GripVertical
             size={16}

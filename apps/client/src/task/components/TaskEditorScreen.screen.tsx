@@ -22,6 +22,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
+  doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {

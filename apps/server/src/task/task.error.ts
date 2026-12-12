@@ -5,6 +5,13 @@ export class TaskNotFoundError extends Error {
   }
 }
 
+export class DoneStepChangedError extends Error {
+  constructor() {
+    super('A done step cannot be changed or deleted.');
+    this.name = 'DoneStepChangedError';
+  }
+}
+
 export class StepNotFoundError extends Error {
   constructor() {
     super('Step not found');

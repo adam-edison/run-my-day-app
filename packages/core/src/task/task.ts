@@ -3,6 +3,7 @@ export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './tas
 export {
   applyStepProgress,
   completeAllSteps,
+  isDoneStepChanged,
   keepStepProgress,
   markStepDone,
   toStatusAfterSteps,

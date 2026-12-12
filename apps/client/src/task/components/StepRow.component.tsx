@@ -35,6 +35,7 @@ export function StepRow({
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
+  const canChangeStep = canEdit && step.status !== 'done';
 
   return (
     <View role="listitem" style={styles.row}>
@@ -60,7 +61,7 @@ export function StepRow({
             placeholder="Step title"
             placeholderTextColor={colors.mutedForeground}
             value={step.title}
-            editable={canEdit}
+            editable={canChangeStep}
             multiline
             submitBehavior="submit"
             style={[styles.title, StyleSheet.absoluteFill]}
@@ -71,7 +72,7 @@ export function StepRow({
         <Pressable
           role="button"
           aria-label={`Change the length of ${name}, ${estimate}`}
-          disabled={!canEdit}
+          disabled={!canChangeStep}
           style={styles.estimateButton}
           onPress={() => onOpenEstimate(step.key)}
         >
@@ -84,13 +85,13 @@ export function StepRow({
         <IconButton
           label={`Move ${name} up`}
           icon={ChevronUp}
-          disabled={!canEdit || index === 0}
+          disabled={!canChangeStep || index === 0}
           onPress={() => onMoveStep(step.key, index - 1)}
         />
         <IconButton
           label={`Move ${name} down`}
           icon={ChevronDown}
-          disabled={!canEdit || position === stepCount}
+          disabled={!canChangeStep || position === stepCount}
           onPress={() => onMoveStep(step.key, index + 1)}
         />
       </View>

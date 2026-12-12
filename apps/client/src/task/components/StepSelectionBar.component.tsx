@@ -31,6 +31,7 @@ export function StepSelectionBar({
   const styles = useStyles();
   const [isPasteMenuOpen, setIsPasteMenuOpen] = useState(false);
   const isAllSelected = stepCount > 0 && selectedSteps.length === stepCount;
+  const hasDoneStep = selectedSteps.some(step => step.status === 'done');
   const canPaste = canEdit && copiedStepCount > 0;
   const copiedText = copiedStepCount > 0 ? ` · ${toStepCount(copiedStepCount)} copied` : '';
 
@@ -74,7 +75,7 @@ export function StepSelectionBar({
           label="Delete selected steps"
           shortLabel="Delete"
           icon={Trash2}
-          disabled={!canEdit || selectedSteps.length === 0}
+          disabled={!canEdit || selectedSteps.length === 0 || hasDoneStep}
           onPress={onDelete}
         />
         <UndoRedoButtons {...undoControls} />

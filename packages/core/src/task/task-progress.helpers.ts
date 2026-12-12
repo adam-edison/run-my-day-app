@@ -64,6 +64,16 @@ export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]
   });
 }
 
+export function isDoneStepChanged(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
+  const doneSteps = savedSteps.filter(step => step.status === 'done');
+  return doneSteps.some(doneStep => {
+    const requested = stepRequests.find(stepRequest => stepRequest.id === doneStep.id);
+    const isSame =
+      requested?.title === doneStep.title && requested.estimateSeconds === doneStep.estimateSeconds;
+    return !isSame;
+  });
+}
+
 function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
   return status === 'done' || status === 'skipped';
 }

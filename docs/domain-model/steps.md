@@ -283,6 +283,14 @@ Clean kitchen
 
 A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses and the times spent that the steps and the task had before.
 
+A done step cannot be changed: it cannot be renamed, given another estimate, moved, or deleted. To change it, undo its completion first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
+
+```text
+Clean kitchen
+  [x] Dishes     done, 12 min  <- you rename it or delete it -> refused, Dishes stays as it was
+  [ ] Counters                 <- you rename it "Wipe counters" -> saved
+```
+
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
 
 ```text

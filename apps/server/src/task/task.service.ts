@@ -11,6 +11,7 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  isDoneStepChanged,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -26,6 +27,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import { DoneStepChangedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -77,6 +79,10 @@ export class TaskService implements TaskServiceInterface {
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const { id, title, status, steps, due } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
+
+    if (isDoneStepChanged(before.steps, steps)) {
+      throw new DoneStepChangedError();
+    }
 
     const savedSteps = keepStepProgress(before.steps, steps);
     const update = {
