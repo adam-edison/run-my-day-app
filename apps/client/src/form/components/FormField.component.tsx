@@ -5,7 +5,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FormFieldProps } from '../form.domain';
+import type { FieldDescriptionInput, FormFieldProps } from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function FormField({
@@ -14,13 +14,14 @@ export function FormField({
   leading,
   trailing,
   errorMessage = null,
+  isRequired = true,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   const errorId = useId();
-  const description = describeField(errorMessage, errorId);
+  const description = describeField({ message: errorMessage, id: errorId, isRequired });
   const inputStyle = [
     styles.input,
     leading !== undefined && styles.inputWithLeading,
@@ -46,10 +47,10 @@ export function FormField({
   );
 }
 
-function describeField(message: string | null, id: string) {
+function describeField({ message, id, isRequired }: FieldDescriptionInput) {
   if (Platform.OS === 'web') {
     const error = message === null ? {} : { 'aria-invalid': true, 'aria-describedby': id };
-    return { 'aria-required': true, ...error };
+    return { 'aria-required': isRequired, ...error };
   }
 
   if (message === null) {

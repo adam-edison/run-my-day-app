@@ -4,8 +4,10 @@ import { implement, type Router } from '@orpc/server';
 import { contract, RPC_PATH } from '@run-my-day/core/contract';
 import type { AwilixContainer } from 'awilix';
 
+import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
+import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { TaskServiceInterface } from '../task/task.domain';
 
@@ -15,6 +17,8 @@ interface ApiServices {
   databaseTransaction: DatabaseTransaction;
   healthService: HealthReaderInterface;
   taskService: TaskServiceInterface;
+  activityLogService: ActivityLogServiceInterface;
+  dayAndTimeService: DayAndTimeServiceInterface;
 }
 
 export interface ApiContext {
@@ -25,6 +29,8 @@ export interface ApiContext {
 export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
+  activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
+  dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
 }
 
 export const api = implement(contract).$context<ApiContext>();

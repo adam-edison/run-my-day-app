@@ -1,10 +1,22 @@
-import type { Task, TaskIdRequest, TaskRejection, UpdateTaskRequest } from '../task/task.domain';
+import type {
+  DueDraft,
+  Task,
+  TaskIdRequest,
+  TaskRejection,
+  UpdateTaskRequest,
+} from '../task/task.domain';
 
 export interface StepDraft {
   key: string;
   id?: string;
   title: string;
   estimateSeconds: number;
+}
+
+export interface TaskDraft {
+  title: string;
+  steps: StepDraft[];
+  due: DueDraft;
 }
 
 export interface DurationParts {
@@ -65,16 +77,16 @@ export type UnconfirmedTaskChange = 'save' | 'delete';
 interface TaskEditorContents {
   titleError: string | null;
   stepsError: string | null;
+  dueDateError: string | null;
+  dueTimeError: string | null;
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
 }
 
-export interface TaskEditorState extends TaskEditorContents {
+export interface TaskEditorState extends TaskEditorContents, TaskDraft {
   phase: TaskEditorPhase;
   stepMode: StepMode | null;
   selectedKeys: string[];
-  title: string;
-  steps: StepDraft[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
@@ -86,6 +98,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
   | { type: 'stepsChanged' }
+  | { type: 'dueChanged' }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }
   | { type: 'dragEnded' }
@@ -97,7 +110,7 @@ export type TaskEditorEvent =
   | { type: 'copied'; steps: StepDraft[] }
   | { type: 'pasted' }
   | { type: 'stepsDeleted' }
-  | { type: 'submitted'; title: string; steps: StepDraft[] }
+  | { type: 'submitted'; draft: TaskDraft }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested'; hasChanges: boolean }
   | { type: 'leaveCanceled' }
@@ -131,9 +144,11 @@ export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
 ) => Promise<TaskEditorEvent>;
 
 export const initialTaskEditorContents: TaskEditorContext = {
-  request: { id: '', title: '', steps: [] },
+  request: { id: '', title: '', steps: [], due: null },
   titleError: null,
   stepsError: null,
+  dueDateError: null,
+  dueTimeError: null,
   rejection: null,
   unconfirmedChange: null,
   selectedKeys: [],

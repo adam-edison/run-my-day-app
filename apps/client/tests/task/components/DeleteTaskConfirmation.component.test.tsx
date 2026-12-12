@@ -11,6 +11,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -28,6 +29,7 @@ describe('task deletion in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Delete task' }));
 
     expect(screen.getByText('Delete this task?')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     expect(taskApi.deletedTasks).toEqual([]);
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
@@ -47,6 +49,7 @@ describe('task deletion in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {

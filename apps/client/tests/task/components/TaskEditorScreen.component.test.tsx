@@ -14,6 +14,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -47,6 +48,7 @@ describe('task editor screen', () => {
             estimateSeconds: 300,
           },
         ],
+        due: null,
       },
     ]);
     expect(taskApi.listSignals).toHaveLength(2);
@@ -56,6 +58,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -95,6 +98,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -118,6 +122,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {
@@ -145,6 +150,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       title: 'Pay rent',
       steps: [
         {

@@ -19,6 +19,11 @@ export class SessionStateClient implements SessionStateInterface {
     return this.toSessionState(this.betterAuth.client.useSession.value);
   }
 
+  getUserName(): string {
+    const snapshot = this.betterAuth.client.useSession.value;
+    return snapshot?.data?.user.name ?? '';
+  }
+
   subscribe(onChange: () => void): () => void {
     return this.betterAuth.client.useSession.listen(onChange);
   }

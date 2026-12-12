@@ -10,7 +10,7 @@ A task title must contain text. The app trims leading and trailing whitespace us
 
 A task has an ordered list of steps, with at least one step. A new task gets one step with the same title as the task. A task's estimate is the sum of its steps' estimates.
 
-A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings.
+A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel.
 
 ```text
 Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thursday.

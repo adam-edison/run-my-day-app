@@ -6,7 +6,7 @@ import { BetterAuthFake } from '../../_fakes/authentication/better-auth.fake';
 describe('session state client', function () {
   it('reports a confirmed session as signed in', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { id: 'ada' } },
+      data: { user: { name: 'Ada' } },
       isPending: false,
       error: null,
     });
@@ -19,7 +19,7 @@ describe('session state client', function () {
 
   it('keeps a confirmed session signed in during a refresh', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { id: 'ada' } },
+      data: { user: { name: 'Ada' } },
       isPending: true,
       error: null,
     });
@@ -28,6 +28,28 @@ describe('session state client', function () {
     const state = sessionState.getSnapshot();
 
     expect(state).toBe('signed-in');
+  });
+
+  it("reports the signed-in user's name", function () {
+    const betterAuth = new BetterAuthFake({
+      data: { user: { name: 'Ada' } },
+      isPending: false,
+      error: null,
+    });
+    const sessionState = new SessionStateClient({ betterAuth });
+
+    const name = sessionState.getUserName();
+
+    expect(name).toBe('Ada');
+  });
+
+  it('reports an empty name without a session', function () {
+    const betterAuth = new BetterAuthFake({ data: null, isPending: false, error: null });
+    const sessionState = new SessionStateClient({ betterAuth });
+
+    const name = sessionState.getUserName();
+
+    expect(name).toBe('');
   });
 
   it('reports a completed check without a session as signed out', function () {
@@ -41,7 +63,7 @@ describe('session state client', function () {
 
   it('reports an unauthorized check as signed out even with cached session data', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { id: 'ada' } },
+      data: { user: { name: 'Ada' } },
       isPending: false,
       error: { status: 401 },
     });
@@ -72,7 +94,7 @@ describe('session state client', function () {
 
   it('reports a failed check as unconfirmed even with cached session data', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { id: 'ada' } },
+      data: { user: { name: 'Ada' } },
       isPending: false,
       error: { status: 503 },
     });

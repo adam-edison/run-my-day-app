@@ -1,28 +1,33 @@
 import type { z } from 'zod';
 
-import { type Task, taskChangesSchema } from '../task/task.domain';
+import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
-import type { StepDraft } from './task-editor.domain';
+import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges(title: string, steps: StepDraft[]) {
+export function parseTaskChanges({ title, steps, due }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.safeParse({ title, steps: stepRequests });
+  return taskDraftSchema.safeParse({ title, steps: stepRequests, due });
 }
 
-export function toTaskChanges(title: string, steps: StepDraft[]) {
+export function toTaskChanges({ title, steps, due }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskChangesSchema.parse({ title, steps: stepRequests });
+  return taskDraftSchema.parse({ title, steps: stepRequests, due });
 }
 
-export function hasTaskChanges(task: Task, title: string, steps: StepDraft[]): boolean {
+export function toDueDraft(due: Due | null): DueDraft {
+  return { date: due?.date ?? '', time: due?.time ?? '' };
+}
+
+export function hasTaskChanges(task: Task, { title, steps, due }: TaskDraft): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
     title: stepTitle,
     estimateSeconds,
   }));
   const draftSteps = toStepRequests(steps);
-  const saved = JSON.stringify({ title: task.title, steps: savedSteps });
-  const draft = JSON.stringify({ title, steps: draftSteps });
+  const savedDue = toDueDraft(task.due);
+  const saved = JSON.stringify({ title: task.title, steps: savedSteps, due: savedDue });
+  const draft = JSON.stringify({ title, steps: draftSteps, due });
 
   return saved !== draft;
 }
@@ -31,8 +36,19 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const titleIssue = issues.find(issue => issue.path[0] === 'title');
   const stepIssues = issues.filter(issue => issue.path[0] === 'steps');
   const stepMessages = stepIssues.map(toStepMessage);
+  const dueDateIssue = issues.find(issue => isDueIssue(issue, 'date'));
+  const dueTimeIssue = issues.find(issue => isDueIssue(issue, 'time'));
 
-  return { titleError: titleIssue?.message ?? null, stepsError: stepMessages[0] ?? null };
+  return {
+    titleError: titleIssue?.message ?? null,
+    stepsError: stepMessages[0] ?? null,
+    dueDateError: dueDateIssue?.message ?? null,
+    dueTimeError: dueTimeIssue?.message ?? null,
+  };
+}
+
+function isDueIssue({ path }: z.core.$ZodIssue, field: keyof DueDraft): boolean {
+  return path[0] === 'due' && path[1] === field;
 }
 
 function toStepMessage({ path, message }: z.core.$ZodIssue): string {

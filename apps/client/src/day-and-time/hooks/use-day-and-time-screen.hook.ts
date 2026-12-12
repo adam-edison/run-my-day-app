@@ -1,0 +1,43 @@
+import {
+  createDayAndTimeScreenMachine,
+  type DayAndTimeDraft,
+  type DayAndTimeScreenState,
+} from '@run-my-day/core/day-and-time-screen';
+import { useMachine } from '@xstate/react';
+import { useState } from 'react';
+
+import { useAppClients } from '../../app.context';
+
+export function useDayAndTimeScreen() {
+  const { dayAndTimeApi, deviceTimeZone } = useAppClients();
+  const [machine] = useState(() => {
+    const timeZone = deviceTimeZone.readTimeZone();
+    return createDayAndTimeScreenMachine(dayAndTimeApi, timeZone);
+  });
+  const [snapshot, send] = useMachine(machine);
+  const {
+    draft,
+    timeZoneError,
+    rejection,
+    saveUnconfirmed,
+    deviceTimeZone: deviceZone,
+  } = snapshot.context;
+  const state: DayAndTimeScreenState = {
+    phase: snapshot.value,
+    draft,
+    timeZoneError,
+    rejection,
+    saveUnconfirmed,
+  };
+
+  return {
+    state,
+    deviceTimeZone: deviceZone,
+    retryLoad(): void {
+      send({ type: 'retried' });
+    },
+    choose(change: Partial<DayAndTimeDraft>): void {
+      send({ type: 'chosen', change });
+    },
+  };
+}

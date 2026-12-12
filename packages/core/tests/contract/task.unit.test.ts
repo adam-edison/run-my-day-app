@@ -46,8 +46,8 @@ describe('task definition', () => {
     const steps = [{ title: 'Dial', estimateSeconds: 300 }];
 
     expect(
-      updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028', steps })
-    ).toEqual({ id, title: 'Call the dentist', steps });
+      updateTaskRequestSchema.parse({ id, title: '\u00A0Call the dentist\u2028', steps, due: null })
+    ).toEqual({ id, title: 'Call the dentist', steps, due: null });
   });
 
   it('refuses a blank title in an update request', () => {
@@ -55,6 +55,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: '\u00A0\u2028',
       steps: [{ title: 'Dial', estimateSeconds: 300 }],
+      due: null,
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
@@ -69,6 +70,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -86,6 +88,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist\u00A0',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -103,6 +106,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: 'December',
+      due: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -120,6 +124,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       steps: [],
+      due: null,
     });
 
     expect(result.success).toBe(false);
@@ -130,9 +135,32 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       steps: [{ title: ' ', estimateSeconds: 300 }],
+      due: null,
     });
 
     expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter a title.']);
+  });
+
+  it('accepts an update request with a due date and a due time', () => {
+    const request = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Submit form',
+      steps: [{ title: 'Submit form', estimateSeconds: 300 }],
+      due: { date: '2026-12-18', time: '17:00' },
+    };
+
+    expect(updateTaskRequestSchema.parse(request)).toEqual(request);
+  });
+
+  it('refuses a due time with seconds in an update request', () => {
+    const result = updateTaskRequestSchema.safeParse({
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Submit form',
+      steps: [{ title: 'Submit form', estimateSeconds: 300 }],
+      due: { date: '2026-12-18', time: '17:00:30' },
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it('refuses a task with no steps', () => {
@@ -140,6 +168,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
+      due: null,
       steps: [],
     };
 

@@ -86,7 +86,7 @@ describe('tasks with PostgreSQL', () => {
     const get = await other.get(path);
     const update = await other
       .patch(path)
-      .send({ title: 'Pay someone else’s rent', steps: create.body.steps });
+      .send({ title: 'Pay someone else’s rent', steps: create.body.steps, due: null });
     const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
 
@@ -112,7 +112,7 @@ describe('tasks with PostgreSQL', () => {
 
     const update = await client
       .patch(path)
-      .send({ title: '  Pay December rent  ', steps: create.body.steps });
+      .send({ title: '  Pay December rent  ', steps: create.body.steps, due: null });
     const get = await client.get(path);
     const deleted = await client.delete(path);
     const list = await client.get('/api/tasks');
@@ -201,6 +201,7 @@ describe('tasks with PostgreSQL', () => {
         { title: 'Floor', estimateSeconds: 300 },
         firstStep,
       ],
+      due: null,
     });
     const list = await client.get('/api/tasks');
 

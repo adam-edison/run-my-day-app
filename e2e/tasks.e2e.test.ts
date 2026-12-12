@@ -1,4 +1,4 @@
-import { fillNewAccount, fillSignIn } from './_fixtures/account';
+import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task list', () => {
@@ -10,7 +10,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await chooseFromAccountMenu(page, 'Sign out');
     await fillSignIn(page, account);
 
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -27,6 +27,59 @@ test.describe('task list', () => {
     await page.reload();
 
     await expect(task).toBeVisible();
+  });
+
+  test("opens the task editor by clicking the edge of a task's row", async ({ page }) => {
+    const account = { name: 'Ada', email: 'row@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Water plants');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    const row = page.getByRole('listitem').filter({ hasText: 'Water plants' });
+    await expect(row).toBeVisible();
+    const box = await row.boundingBox();
+    const { width, height } = box ?? { width: 0, height: 0 };
+
+    await row.click({ position: { x: width - 8, y: height / 2 } });
+
+    const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
+
+    await expect(title).toHaveValue('Water plants');
+  });
+
+  test('sets a due date and a due time on a task and finds them in the list after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'due@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Renew passport');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
+
+    await page.getByLabel('Due date').fill('2099-01-15');
+    await page.getByLabel('Due time').fill('17:00');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
+
+    await expect(task).toContainText('due 15 Jan 2099 17:00');
+
+    await page.reload();
+
+    await expect(task).toContainText('due 15 Jan 2099 17:00');
   });
 
   test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({

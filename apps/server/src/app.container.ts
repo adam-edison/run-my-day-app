@@ -7,6 +7,13 @@ import {
   InjectionMode,
 } from 'awilix';
 
+import { ActivityLogController } from './activity-log/activity-log.controller';
+import type {
+  ActivityLogRepositoryInterface,
+  ActivityLogServiceInterface,
+} from './activity-log/activity-log.domain';
+import { ActivityLogRepository } from './activity-log/activity-log.repository';
+import { ActivityLogService } from './activity-log/activity-log.service';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
 import { OrpcClient } from './api/orpc.client';
@@ -33,6 +40,13 @@ import type {
   DatabaseTransaction,
 } from './database/database.domain';
 import { DatabasePoolClient } from './database/database-pool.client';
+import { DayAndTimeController } from './day-and-time/day-and-time.controller';
+import type {
+  DayAndTimeRepositoryInterface,
+  DayAndTimeServiceInterface,
+} from './day-and-time/day-and-time.domain';
+import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
+import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -84,6 +98,12 @@ interface AppServices {
   taskController: TaskController;
   taskService: TaskServiceInterface;
   taskRepository: TaskRepositoryInterface;
+  activityLogController: ActivityLogController;
+  activityLogService: ActivityLogServiceInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  dayAndTimeController: DayAndTimeController;
+  dayAndTimeService: DayAndTimeServiceInterface;
+  dayAndTimeRepository: DayAndTimeRepositoryInterface;
 }
 
 type DefinedServices<Services extends Record<keyof Services, NonNullable<unknown>>> = Services;
@@ -141,6 +161,8 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    activityLogController: asClass(ActivityLogController).singleton(),
+    dayAndTimeController: asClass(DayAndTimeController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
   });
@@ -150,6 +172,10 @@ function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
+    activityLogService: asClass(ActivityLogService).scoped(),
+    activityLogRepository: asClass(ActivityLogRepository).scoped(),
+    dayAndTimeService: asClass(DayAndTimeService).scoped(),
+    dayAndTimeRepository: asClass(DayAndTimeRepository).scoped(),
   });
 }
 

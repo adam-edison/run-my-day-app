@@ -19,6 +19,7 @@ export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
 
 export interface SessionStateInterface {
   getSnapshot(): SessionState;
+  getUserName(): string;
   subscribe(onChange: () => void): () => void;
 }
 
@@ -33,7 +34,7 @@ export interface BetterAuthRequestResult {
 export type BetterAuthErrorCode = keyof ReturnType<typeof createAuthClient>['$ERROR_CODES'];
 
 export interface BetterAuthSessionSnapshot {
-  data: object | null;
+  data: { user: { name: string } } | null;
   isPending: boolean;
   error: { status: number } | null;
 }

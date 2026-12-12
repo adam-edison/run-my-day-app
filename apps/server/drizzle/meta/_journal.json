@@ -50,6 +50,27 @@
       "when": 1797005294228,
       "tag": "0006_step",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797017685585,
+      "tag": "0007_activity_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797061438691,
+      "tag": "0008_day_and_time_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797062573628,
+      "tag": "0009_due_dates_and_due_times",
+      "breakpoints": true
     }
   ]
 }

@@ -16,7 +16,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 
   async createTask({ title, steps, userId }: NewTask): Promise<Task> {
     const createdAt = new Date().toISOString();
-    const task = { id: randomUUID(), title, createdAt, steps: toSteps(steps) };
+    const task = { id: randomUUID(), title, createdAt, steps: toSteps(steps), due: null };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
     return { ...task };
@@ -31,10 +31,11 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return { ...task };
   }
 
-  async updateTask({ id, title, steps }: UpdateTaskRequest, userId: string): Promise<Task> {
+  async updateTask({ id, title, steps, due }: UpdateTaskRequest, userId: string): Promise<Task> {
     const task = this.requireTask(id, userId);
     task.title = title;
     task.steps = toSteps(steps);
+    task.due = due;
     return { ...task };
   }
 

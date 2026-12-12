@@ -57,12 +57,13 @@ export class BetterAuthClient implements AuthenticationClientInterface {
   }
 
   private createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
-    const { secret, baseUrl, signUpsPerHour } = config.authentication;
+    const { secret, baseUrl, trustedOrigins, signUpsPerHour } = config.authentication;
     const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
 
     return betterAuth({
       secret,
       baseURL: baseUrl,
+      trustedOrigins,
       basePath: AUTHENTICATION_PATH,
       logger: this.createBetterAuthLogger(loggerClient),
       database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),

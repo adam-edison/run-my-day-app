@@ -1,6 +1,8 @@
-import { fillNewAccount } from './_fixtures/account';
+import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
+
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('design screenshots', () => {
   test('follows the device theme on the sign-in card', async ({ page }) => {
@@ -47,6 +49,12 @@ test.describe('design screenshots', () => {
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 
+    await page.getByRole('link', { name: 'Book car service', exact: true }).click();
+    await page.getByLabel('Due date').fill('2099-01-15');
+    await page.getByLabel('Due time').fill('17:00');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('due 15 Jan 2099 17:00')).toBeVisible();
+
     for (const size of screenSizes) {
       await page.setViewportSize(size);
 
@@ -57,6 +65,26 @@ test.describe('design screenshots', () => {
       await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
       await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
       await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
+    }
+  });
+
+  test('saves the settings screen in both themes at both sizes', async ({ page }, testInfo) => {
+    const account = {
+      name: 'Ada',
+      email: 'settings-design@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await chooseFromAccountMenu(page, 'Settings');
+
+    for (const size of screenSizes) {
+      await page.setViewportSize(size);
+
+      await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `settings-${size.name}`);
     }
   });
 });

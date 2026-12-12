@@ -12,6 +12,13 @@ export interface FormFieldProps extends TextInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
+  isRequired?: boolean;
+}
+
+export interface FieldDescriptionInput {
+  message: string | null;
+  id: string;
+  isRequired: boolean;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
@@ -31,6 +38,22 @@ export interface SubmitButtonProps {
   isBusy: boolean;
   disabled?: boolean;
   onPress: () => void;
+}
+
+export interface Choice {
+  value: string;
+  label: string;
+}
+
+export interface ChoiceFieldProps {
+  label: string;
+  description?: string;
+  choices: Choice[];
+  selectedValue: string | null;
+  emptyLabel: string;
+  errorMessage?: string | null;
+  disabled: boolean;
+  onChoose: (value: string) => void;
 }
 
 export interface IconButtonProps {

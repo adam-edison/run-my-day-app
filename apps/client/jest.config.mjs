@@ -7,6 +7,11 @@ export default {
   preset: 'jest-expo',
   testMatch: ['<rootDir>/tests/**/*.component.test.tsx'],
   setupFilesAfterEnv: ['<rootDir>/tests/_setup/load-react-native.ts'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|temporal-polyfill|temporal-utils))',
+    '/node_modules/react-native-reanimated/plugin/',
+    '/node_modules/@react-native/babel-preset/',
+  ],
   moduleNameMapper: {
     '^lucide-react-native/icons/(.*)$':
       '<rootDir>/../../node_modules/lucide-react-native/dist/cjs/icons/$1.js',
