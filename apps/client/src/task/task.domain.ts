@@ -57,7 +57,7 @@ export interface DueFieldsProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusChoiceProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends StepListProps, StatusMenuProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;
@@ -158,7 +158,12 @@ export interface StepRowProps {
   canMarkDone: boolean;
 }
 
-export interface StatusChoiceProps {
+export interface TaskStatusIconProps {
+  status: TaskStatus;
+  size?: number;
+}
+
+export interface StatusMenuProps {
   status: TaskStatus;
   canEdit: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;

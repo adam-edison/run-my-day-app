@@ -1,0 +1,98 @@
+import { taskStatusLabels, taskStatusSchema } from '@run-my-day/core/task';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { Pressable, Text, View } from 'react-native';
+
+import { Menu } from '../../layout/components/Menu.component';
+import { MenuItem } from '../../layout/components/MenuItem.component';
+import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import type { StatusMenuProps } from '../task.domain';
+import { TaskStatusIcon } from './TaskStatusIcon.component';
+
+export function StatusMenu({ status, canEdit, onChangeStatus }: StatusMenuProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
+  const menu = useMenuAnchor();
+  const label = taskStatusLabels[status];
+  const canChoose = canEdit && status !== 'done';
+
+  return (
+    <View style={styles.row}>
+      <ThemedText variant="label">Status</ThemedText>
+      <Pressable
+        role="button"
+        aria-label={`Status, ${label}`}
+        aria-haspopup="menu"
+        aria-expanded={menu.isOpen}
+        disabled={!canChoose}
+        style={styles.trigger}
+        onPress={menu.open}
+      >
+        <TaskStatusIcon status={status} />
+        <Text style={styles.triggerLabel}>{label}</Text>
+        {canChoose && (
+          <ChevronDown
+            size={15}
+            color={colors.mutedForeground}
+            strokeWidth={iconStrokeWidth}
+            aria-hidden
+          />
+        )}
+      </Pressable>
+      <Menu
+        label="Status"
+        isOpen={menu.isOpen}
+        anchor={menu.anchor}
+        footer={
+          <ThemedText variant="muted" style={styles.hint}>
+            A task becomes Done when each of its steps is done or skipped, and at least one is done.
+          </ThemedText>
+        }
+        onClose={menu.close}
+      >
+        {taskStatusSchema.options.map(option => (
+          <MenuItem
+            key={option}
+            label={taskStatusLabels[option]}
+            leading={<TaskStatusIcon status={option} />}
+            isChosen={option === status}
+            isDisabled={option === 'done'}
+            onPress={() => {
+              menu.close();
+
+              if (option !== 'done' && option !== status) {
+                onChangeStatus(option);
+              }
+            }}
+          />
+        ))}
+      </Menu>
+    </View>
+  );
+}
+
+const useStyles = themedStyles(colors => ({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  trigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 36,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+  },
+  triggerLabel: {
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.label,
+  },
+  hint: { maxWidth: 260, paddingHorizontal: spacing.md, fontSize: fontSize.caption },
+}));

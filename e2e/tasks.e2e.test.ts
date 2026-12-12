@@ -268,7 +268,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Buy stamps' });
 
-    await expect(task).toContainText('Ready');
+    await expect(task.getByRole('img', { name: 'Ready' })).toBeVisible();
 
     await task.getByRole('link', { name: 'Buy stamps', exact: true }).click();
 
@@ -283,7 +283,7 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Mark done' }).click();
 
     await expect(page.getByRole('checkbox', { name: 'Buy stamps done' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Done' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
 
@@ -292,6 +292,6 @@ test.describe('task list', () => {
     await page.reload();
     await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();
 
-    await expect(task).toContainText('Done');
+    await expect(task.getByRole('img', { name: 'Done' })).toBeVisible();
   });
 });

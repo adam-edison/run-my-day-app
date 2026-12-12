@@ -61,9 +61,9 @@ describe('task list rows', () => {
     const shownLinks = await screen.findAllByRole('link');
     expect(shownLinks).toHaveLength(1);
     expect(shownLinks[0]).toHaveAccessibleName('Paint the bedroom');
-    expect(screen.getByText('Backlog')).toBeOnTheScreen();
-    expect(screen.queryByText('Done')).toBeNull();
-    expect(screen.queryByText('Canceled')).toBeNull();
+    expect(screen.getByLabelText('Backlog')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Done')).toBeNull();
+    expect(screen.queryByLabelText('Canceled')).toBeNull();
 
     const doneAndCanceledSwitch = screen.getByRole('switch', {
       name: 'Show Done and Canceled tasks',
@@ -75,8 +75,8 @@ describe('task list rows', () => {
     expect(allLinks[0]).toHaveAccessibleName('Paint the bedroom');
     expect(allLinks[1]).toHaveAccessibleName('Buy stamps');
     expect(allLinks[2]).toHaveAccessibleName('Book car service');
-    expect(screen.getByText('Done')).toBeOnTheScreen();
-    expect(screen.getByText('Canceled')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Done')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Canceled')).toBeOnTheScreen();
   });
 
   it('says every task is Done or Canceled when the switch hides them all', async () => {
