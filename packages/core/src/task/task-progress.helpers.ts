@@ -83,6 +83,16 @@ export function moveOnMissedTask(task: Task, { history, now }: CompletionMoment)
   return moved;
 }
 
+export function hasOnlyOwnStepIds(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
+  const savedIdList = savedSteps.map(step => step.id);
+  const savedIds = new Set(savedIdList);
+  const requestIds = stepRequests.flatMap(({ id }) => (id === undefined ? [] : [id]));
+  const uniqueRequestIds = new Set(requestIds);
+  const isEachIdOwned = requestIds.every(id => savedIds.has(id));
+  const isEachIdUnique = uniqueRequestIds.size === requestIds.length;
+  return isEachIdOwned && isEachIdUnique;
+}
+
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
   return stepRequests.map(stepRequest => {
     const saved = savedSteps.find(step => step.id === stepRequest.id);

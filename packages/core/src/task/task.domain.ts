@@ -14,7 +14,7 @@ const storedTitleSchema = canonicalTitleSchema.refine(
   'Remove surrounding whitespace.'
 );
 
-const estimateSecondsSchema = z.int().positive();
+const estimateSecondsSchema = z.int32().positive();
 
 const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
@@ -22,7 +22,7 @@ const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
-const timeSpentSecondsSchema = z.int().positive().nullable();
+const timeSpentSecondsSchema = z.int32().positive().nullable();
 
 export const taskStatusSchema = z.enum([
   'inbox',

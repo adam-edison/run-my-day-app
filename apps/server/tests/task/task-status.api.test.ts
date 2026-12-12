@@ -132,6 +132,19 @@ describe('task status API', () => {
     expect(marked.status).toBe(404);
   });
 
+  it('refuses a time spent of 2147483648 seconds and leaves the step Ready', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
+    const { id, steps } = create.body.json;
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: { id, stepId: steps[0].id, timeSpentSeconds: 2147483648 },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([marked.status, get.status]).toEqual([400, 200]);
+    expect(get.body.json.steps).toEqual(create.body.json.steps);
+  });
+
   it('saves a new title for a Done task that sends its Done status', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });

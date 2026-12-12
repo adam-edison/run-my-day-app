@@ -8,6 +8,7 @@ import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  hasOnlyOwnStepIds,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -27,7 +28,12 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DayAndTimeSettingsMissingError, DoneByHandError, StepNotFoundError } from './task.error';
+import {
+  DayAndTimeSettingsMissingError,
+  DoneByHandError,
+  StepIdsNotValidError,
+  StepNotFoundError,
+} from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -85,6 +91,10 @@ export class TaskService implements TaskServiceInterface {
 
     if (status === 'done' && before.status !== 'done') {
       throw new DoneByHandError();
+    }
+
+    if (!hasOnlyOwnStepIds(before.steps, steps)) {
+      throw new StepIdsNotValidError();
     }
 
     const savedSteps = keepStepProgress(before.steps, steps);

@@ -19,6 +19,13 @@ export class DoneByHandError extends Error {
   }
 }
 
+export class StepIdsNotValidError extends Error {
+  constructor() {
+    super('Each step ID must belong to this task and appear once.');
+    this.name = 'StepIdsNotValidError';
+  }
+}
+
 export class DayAndTimeSettingsMissingError extends Error {
   constructor() {
     super('Save your day and time settings in Settings, then complete the task again.');

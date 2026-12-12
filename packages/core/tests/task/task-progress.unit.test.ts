@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  hasOnlyOwnStepIds,
   keepStepProgress,
   markStepDone,
   toStatusAfterSteps,
@@ -111,5 +112,67 @@ describe('step progress on save', () => {
       },
       { title: 'Post the letter', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
     ]);
+  });
+
+  it('accepts saved step IDs used once each, with new steps that have no ID', () => {
+    const savedSteps = [
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+      {
+        id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+        title: 'Counters',
+        estimateSeconds: 300,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const stepRequests = [
+      { id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e', title: 'Counters', estimateSeconds: 300 },
+      { title: 'Floor', estimateSeconds: 600 },
+      { title: 'Floor', estimateSeconds: 600 },
+    ];
+
+    expect(hasOnlyOwnStepIds(savedSteps, stepRequests)).toBe(true);
+  });
+
+  it('refuses a saved step ID used twice', () => {
+    const savedSteps = [
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const stepRequests = [
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+    ];
+
+    expect(hasOnlyOwnStepIds(savedSteps, stepRequests)).toBe(false);
+  });
+
+  it('refuses a step ID that is not on the task', () => {
+    const savedSteps = [
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const stepRequests = [
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Dishes', estimateSeconds: 600 },
+      { id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', title: 'Pay rent', estimateSeconds: 300 },
+    ];
+
+    expect(hasOnlyOwnStepIds(savedSteps, stepRequests)).toBe(false);
   });
 });
