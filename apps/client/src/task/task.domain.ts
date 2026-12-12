@@ -1,5 +1,11 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type { ChosenTaskStatus, DueDraft, RepeatDraft, TaskStatus } from '@run-my-day/core/task';
+import type {
+  ChosenTaskStatus,
+  DueDraft,
+  RepeatDraft,
+  TaskPriority,
+  TaskStatus,
+} from '@run-my-day/core/task';
 import type { StepDraft } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
@@ -11,7 +17,7 @@ export interface TaskApiClientInput {
 
 type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
+  'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
@@ -76,6 +82,7 @@ export interface TaskEditorFormProps
   extends
     StepListProps,
     StatusChoiceProps,
+    PriorityChoiceProps,
     Omit<DueFieldsProps, 'canEdit' | 'onSave'>,
     Omit<RepeatFieldsProps, 'canEdit' | 'onSave'> {
   title: string;
@@ -177,6 +184,12 @@ export interface StatusChoiceProps {
   status: TaskStatus;
   canEdit: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
+}
+
+export interface PriorityChoiceProps {
+  priority: TaskPriority;
+  canEdit: boolean;
+  onChangePriority: (priority: TaskPriority) => void;
 }
 
 export interface AddTaskFormProps {

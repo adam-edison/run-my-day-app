@@ -6,6 +6,7 @@ import type {
   StepUpdate,
   Task,
   TaskIdRequest,
+  TaskPriority,
   TaskStatus,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -19,6 +20,7 @@ import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepUpdate[];
   userId: string;
 }
@@ -26,6 +28,7 @@ export interface NewTask extends CreateTaskRequest {
 export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;

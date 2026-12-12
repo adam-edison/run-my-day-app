@@ -18,6 +18,8 @@ const taskDueValueSchema = dueSchema.nullable();
 const taskRepeatValueSchema = repeatSchema.nullable();
 const taskStatusValueSchema = z.enum(['inbox', 'backlog', 'ready', 'started', 'done', 'canceled']);
 
+const taskPriorityValueSchema = z.enum(['none', 'low', 'medium', 'high', 'urgent']);
+
 const stepStatusValueSchema = z.enum([
   'ready',
   'current',
@@ -56,6 +58,9 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
   changes: z
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
+      priority: z
+        .strictObject({ old: taskPriorityValueSchema, new: taskPriorityValueSchema })
+        .optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       due: z.strictObject({ old: taskDueValueSchema, new: taskDueValueSchema }).optional(),
       repeat: z.strictObject({ old: taskRepeatValueSchema, new: taskRepeatValueSchema }).optional(),

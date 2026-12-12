@@ -7,6 +7,7 @@ describe('repeat in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Take out recycling',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Take out recycling', estimateSeconds: 300, status: 'ready' }],
       due: { date: '2026-12-15', time: '' },
       repeat: {
@@ -39,6 +40,7 @@ describe('repeat in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Water plants',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Water plants', estimateSeconds: 300, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {
@@ -71,6 +73,7 @@ describe('repeat in the task editor', () => {
     const weekly = parseTaskChanges({
       title: 'Push-ups',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Push-ups', estimateSeconds: 300, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {
@@ -92,6 +95,7 @@ describe('repeat in the task editor', () => {
     const monthly = parseTaskChanges({
       title: 'Team meeting',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Team meeting', estimateSeconds: 300, status: 'ready' }],
       due: { date: '2026-06-09', time: '' },
       repeat: {
@@ -121,6 +125,7 @@ describe('repeat in the task editor', () => {
     const noDue = parseTaskChanges({
       title: 'Water plants',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Water plants', estimateSeconds: 300, status: 'ready' }],
       due: { date: '', time: '' },
       repeat: {
@@ -142,6 +147,7 @@ describe('repeat in the task editor', () => {
     const badInterval = parseTaskChanges({
       title: 'Water plants',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Water plants', estimateSeconds: 300, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {

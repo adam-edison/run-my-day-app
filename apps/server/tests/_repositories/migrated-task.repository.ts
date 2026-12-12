@@ -8,6 +8,7 @@ import type {
   MigratedRepeatEvent,
   MigratedRepeats,
   MigratedRepeatTask,
+  MigratedPriority,
   MigratedStatus,
   MigratedStep,
   MigratedTask,
@@ -79,6 +80,13 @@ export class MigratedTaskRepository {
       sql`select 'task' as "item", "status" from "task" where "id" = ${taskId}
         union all
         select 'step' as "item", "status" from "step" where "task_id" = ${taskId}`
+    );
+    return result.rows;
+  }
+
+  async findPriorities(taskId: string): Promise<MigratedPriority[]> {
+    const result = await this.database.execute<MigratedPriority>(
+      sql`select "priority" from "task" where "id" = ${taskId}`
     );
     return result.rows;
   }

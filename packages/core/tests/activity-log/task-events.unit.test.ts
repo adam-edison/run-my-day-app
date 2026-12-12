@@ -11,6 +11,7 @@ describe('task events in the activity log', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -47,6 +48,7 @@ describe('task events in the activity log', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -92,6 +94,7 @@ describe('task events in the activity log', () => {
     const before = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -115,6 +118,7 @@ describe('task events in the activity log', () => {
     const before = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -166,6 +170,7 @@ describe('task events in the activity log', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,

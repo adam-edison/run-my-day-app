@@ -3,6 +3,7 @@ import {
   emptyRepeatDraft,
   type RepeatDraft,
   type Task,
+  type TaskPriority,
   type TaskStatus,
   toRepeatDraft,
 } from '@run-my-day/core/task';
@@ -19,6 +20,7 @@ import { useRef, useState } from 'react';
 export function useTaskDraft() {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState<TaskStatus>('ready');
+  const [priority, setPriority] = useState<TaskPriority>('none');
   const [steps, setSteps] = useState<StepDraft[]>([]);
   const [due, setDue] = useState<DueDraft>({ date: '', time: '' });
   const [repeat, setRepeat] = useState<RepeatDraft>(emptyRepeatDraft);
@@ -32,6 +34,7 @@ export function useTaskDraft() {
       setSavedTask(task);
       setTitle(task.title);
       setStatus(task.status);
+      setPriority(task.priority);
       setSteps(drafts);
       const dueDraft = toDueDraft(task.due);
       setDue(dueDraft);
@@ -56,11 +59,12 @@ export function useTaskDraft() {
   };
 
   return {
-    draft: { title, status, steps, due, repeat },
+    draft: { title, status, priority, steps, due, repeat },
     savedTask,
     effects,
     setTitle,
     setStatus,
+    setPriority,
     setSteps,
     setDue,
     setRepeat,

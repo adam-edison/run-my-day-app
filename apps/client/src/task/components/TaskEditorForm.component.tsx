@@ -9,6 +9,7 @@ import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
 import { RepeatFields } from './RepeatFields.component';
+import { PriorityChoice } from './PriorityChoice.component';
 import { StatusChoice } from './StatusChoice.component';
 import { StepList } from './StepList.component';
 
@@ -31,6 +32,8 @@ export function TaskEditorForm({
   onChangeRepeat,
   status,
   onChangeStatus,
+  priority,
+  onChangePriority,
   steps,
   stepsError,
   onAddStep,
@@ -54,6 +57,7 @@ export function TaskEditorForm({
         onKeyPress={saveOnShortcut}
       />
       <StatusChoice status={status} canEdit={canEdit} onChangeStatus={onChangeStatus} />
+      <PriorityChoice priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
       <DueFields
         due={due}
         dueDateError={dueDateError}

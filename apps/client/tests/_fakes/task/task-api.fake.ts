@@ -61,6 +61,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       id: randomUUID(),
       title,
       status: 'ready' as const,
+      priority: 'none' as const,
       createdAt,
       steps,
       due: null,
@@ -87,6 +88,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     task.title = request.title;
     task.status = request.status ?? task.status;
+    task.priority = request.priority ?? task.priority;
     task.due = request.due;
     task.repeat = request.repeat;
     const steps = keepStepProgress(task.steps, request.steps);

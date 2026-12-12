@@ -16,6 +16,7 @@ describe('due date and time in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Submit form',
       status: 'ready',
+      priority: 'none',
       steps,
       due: { date: ' 2026-12-18 ', time: '17:00' },
       repeat: emptyRepeatDraft,
@@ -32,6 +33,7 @@ describe('due date and time in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Submit form',
       status: 'ready',
+      priority: 'none',
       steps,
       due: { date: '2026-12-18', time: '' },
       repeat: emptyRepeatDraft,
@@ -48,6 +50,7 @@ describe('due date and time in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Submit form',
       status: 'ready',
+      priority: 'none',
       steps,
       due: { date: '', time: '' },
       repeat: emptyRepeatDraft,
@@ -64,6 +67,7 @@ describe('due date and time in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Submit form',
       status: 'ready',
+      priority: 'none',
       steps,
       due: { date: '', time: '17:00' },
       repeat: emptyRepeatDraft,
@@ -87,6 +91,7 @@ describe('due date and time in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Submit form',
       status: 'ready',
+      priority: 'none',
       steps,
       due: { date: '18/12/2026', time: '5pm' },
       repeat: emptyRepeatDraft,

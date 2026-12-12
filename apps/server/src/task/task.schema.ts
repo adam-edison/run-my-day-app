@@ -1,4 +1,10 @@
-import { type Repeat, type TaskStatus, taskStatusSchema } from '@run-my-day/core/task';
+import {
+  type Repeat,
+  type TaskPriority,
+  taskPrioritySchema,
+  type TaskStatus,
+  taskStatusSchema,
+} from '@run-my-day/core/task';
 import { sql } from 'drizzle-orm';
 import { check, date, index, jsonb, pgTable, text, time } from 'drizzle-orm/pg-core';
 
@@ -17,10 +23,12 @@ export const task = pgTable(
     dueDate: date('due_date', { mode: 'string' }),
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
+    priority: text('priority').$type<TaskPriority>().notNull(),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
     createKnownValueCheck('task_status_is_known', table.status, taskStatusSchema.options),
+    createKnownValueCheck('task_priority_is_known', table.priority, taskPrioritySchema.options),
     check(
       'task_due_time_has_a_due_date',
       sql`${table.dueTime} is null or ${table.dueDate} is not null`

@@ -34,25 +34,24 @@ export function toTaskEditedEvents(
 ): NewActivityEvent[] {
   const oldSteps = toStepDefinitions(before.steps);
   const newSteps = toStepDefinitions(after.steps);
-  const isTitleChanged = before.title !== after.title;
-  const isStepsChanged = JSON.stringify(oldSteps) !== JSON.stringify(newSteps);
-  const isDueChanged = JSON.stringify(before.due) !== JSON.stringify(after.due);
-  const isRepeatChanged = JSON.stringify(before.repeat) !== JSON.stringify(after.repeat);
+  const changes = {
+    ...toFieldChange('title', before.title, after.title),
+    ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('steps', oldSteps, newSteps),
+    ...toFieldChange('due', before.due, after.due),
+    ...toFieldChange('repeat', before.repeat, after.repeat),
+  };
 
-  if (!isTitleChanged && !isStepsChanged && !isDueChanged && !isRepeatChanged) {
+  if (Object.keys(changes).length === 0) {
     return [];
   }
 
-  const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
-  const steps = isStepsChanged ? { steps: { old: oldSteps, new: newSteps } } : {};
-  const due = isDueChanged ? { due: { old: before.due, new: after.due } } : {};
-  const repeat = isRepeatChanged ? { repeat: { old: before.repeat, new: after.repeat } } : {};
   const event = {
     occurredAt,
     itemType: 'task' as const,
     itemId: after.id,
     eventType: 'edited' as const,
-    changes: { ...title, ...steps, ...due, ...repeat },
+    changes,
   };
   return [event];
 }
@@ -106,4 +105,11 @@ function toStepStatusChangedEvents(
 
 function toStepDefinitions(steps: Step[]) {
   return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+}
+
+function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
+  const isChanged = JSON.stringify(old) !== JSON.stringify(value);
+  return isChanged
+    ? ({ [field]: { old, new: value } } as Record<Field, { old: Value; new: Value }>)
+    : {};
 }

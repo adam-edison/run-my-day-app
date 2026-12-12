@@ -7,6 +7,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Pay quarterly tax estimate',
       status: 'ready',
+      priority: 'none',
       steps: [
         { key: 'a', title: 'Pay quarterly tax estimate', estimateSeconds: 900, status: 'ready' },
       ],
@@ -39,6 +40,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
     const afterRepeats = parseTaskChanges({
       title: 'Take the antibiotic',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Take the antibiotic', estimateSeconds: 60, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {
@@ -60,6 +62,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
     const onDate = parseTaskChanges({
       title: 'Physical therapy exercises',
       status: 'ready',
+      priority: 'none',
       steps: [
         { key: 'a', title: 'Physical therapy exercises', estimateSeconds: 900, status: 'ready' },
       ],
@@ -91,6 +94,7 @@ describe('repeat dates and repeat ends in the task editor', () => {
     const changes = parseTaskChanges({
       title: 'Take the antibiotic',
       status: 'ready',
+      priority: 'none',
       steps: [{ key: 'a', title: 'Take the antibiotic', estimateSeconds: 60, status: 'ready' }],
       due: { date: '2026-06-01', time: '' },
       repeat: {

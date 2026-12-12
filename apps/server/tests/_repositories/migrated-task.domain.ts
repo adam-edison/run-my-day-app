@@ -29,3 +29,7 @@ export interface MigratedRepeats extends Record<string, unknown> {
   taskRepeat: unknown;
   eventRepeat: unknown;
 }
+
+export interface MigratedPriority extends Record<string, unknown> {
+  priority: string;
+}

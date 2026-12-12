@@ -26,6 +26,7 @@ describe('a repeat that ends on a date', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Physical therapy exercises',
       status: 'done' as const,
       due: { date: '2026-06-08', time: null },
@@ -64,6 +65,7 @@ describe('a repeat that ends after a number of repeats', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Take the antibiotic',
       status: 'done' as const,
       due: { date: '2026-06-01', time: null },
@@ -106,6 +108,7 @@ describe('a repeat that ends after a number of repeats', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Take the antibiotic',
       status: 'done' as const,
       due: { date: '2026-06-02', time: null },

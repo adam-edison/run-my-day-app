@@ -10,6 +10,7 @@ describe('a recurring task marked done in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'started' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
@@ -50,6 +51,7 @@ describe('a recurring task marked done in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {

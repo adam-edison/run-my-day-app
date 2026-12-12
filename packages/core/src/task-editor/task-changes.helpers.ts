@@ -5,14 +5,28 @@ import { type Due, type DueDraft, type Task, taskDraftSchema } from '../task/tas
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
+export function parseTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due, repeat });
+  return taskDraftSchema.safeParse({
+    title,
+    status,
+    priority,
+    steps: stepRequests,
+    due,
+    repeat,
+  });
 }
 
-export function toTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
+export function toTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({ title, status, steps: stepRequests, due, repeat });
+  return taskDraftSchema.parse({
+    title,
+    status,
+    priority,
+    steps: stepRequests,
+    due,
+    repeat,
+  });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
@@ -25,7 +39,7 @@ export function keepUnsavedChange<Value>(draftValue: Value, savedValue: Value, n
 
 export function hasTaskChanges(
   task: Task,
-  { title, status, steps, due, repeat }: TaskDraft
+  { title, status, priority, steps, due, repeat }: TaskDraft
 ): boolean {
   const savedSteps = task.steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
     id,
@@ -39,6 +53,7 @@ export function hasTaskChanges(
   const saved = JSON.stringify({
     title: task.title,
     status: task.status,
+    priority: task.priority,
     steps: savedSteps,
     due: savedDue,
     repeat: savedRepeat,
@@ -46,6 +61,7 @@ export function hasTaskChanges(
   const draft = JSON.stringify({
     title,
     status,
+    priority,
     steps: draftSteps,
     due,
     repeat: draftRepeat.data ?? null,

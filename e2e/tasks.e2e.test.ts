@@ -261,4 +261,42 @@ test.describe('task list', () => {
 
     await expect(task).toContainText('Done');
   });
+
+  test("sets a task's priority to urgent and finds it after reloading", async ({ page }) => {
+    const account = {
+      name: 'Ada',
+      email: 'priority@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Fix sink');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Fix sink' });
+
+    await expect(task).not.toContainText('Urgent');
+
+    await task.getByRole('link', { name: 'Fix sink', exact: true }).click();
+
+    await expect(page.getByRole('radio', { name: 'No priority' })).toBeChecked();
+
+    await page.getByRole('radio', { name: 'Urgent' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    await expect(task).toContainText('Urgent');
+
+    await page.reload();
+
+    await expect(task).toContainText('Urgent');
+
+    await task.getByRole('link', { name: 'Fix sink', exact: true }).click();
+
+    await expect(page.getByRole('radio', { name: 'Urgent' })).toBeChecked();
+  });
 });

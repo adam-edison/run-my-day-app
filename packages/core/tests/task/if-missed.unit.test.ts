@@ -43,6 +43,7 @@ describe('"Push-ups", weekly on Monday, Wednesday, and Friday, overdue from Mond
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Push-ups',
       status: 'ready' as const,
       due: { date: '2026-06-01', time: null },
@@ -87,6 +88,7 @@ describe('move on at the end of the day', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Push-ups',
       status: 'ready' as const,
       due: { date: '2026-06-01', time: null },
@@ -123,6 +125,7 @@ describe('move on at the end of the day', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      priority: 'none' as const,
       title: 'Push-ups',
       status: 'ready' as const,
       due: { date: '2026-06-01', time: null },

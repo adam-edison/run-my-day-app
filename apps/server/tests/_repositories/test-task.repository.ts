@@ -9,7 +9,13 @@ export class TestTaskRepository {
   }
 
   async createTaskWithDueTimeOnly(userId: string): Promise<void> {
-    const values = { userId, title: 'Submit form', status: 'ready' as const, dueTime: '17:00' };
+    const values = {
+      userId,
+      title: 'Submit form',
+      status: 'ready' as const,
+      priority: 'none' as const,
+      dueTime: '17:00',
+    };
     await this.databaseClient.runAsUser({
       userId,
       run: transaction => transaction.insert(task).values(values),
@@ -24,7 +30,13 @@ export class TestTaskRepository {
       ifMissed: 'stayOverdue' as const,
       ends: { type: 'never' as const },
     };
-    const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
+    const values = {
+      userId,
+      title: 'Water plants',
+      status: 'ready' as const,
+      priority: 'none' as const,
+      repeat,
+    };
     await this.databaseClient.runAsUser({
       userId,
       run: transaction => transaction.insert(task).values(values),

@@ -9,6 +9,7 @@ describe('unsaved status changes', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -32,6 +33,7 @@ describe('unsaved status changes', () => {
       hasTaskChanges(task, {
         title: 'Clean kitchen',
         status: 'backlog',
+        priority: 'none',
         steps,
         due,
         repeat: emptyRepeatDraft,

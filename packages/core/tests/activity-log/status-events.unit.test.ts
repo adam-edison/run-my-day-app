@@ -12,6 +12,7 @@ describe('status events in the activity log', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
       repeat: null,
+      priority: 'none' as const,
       title: 'Paint the bedroom',
       status: 'ready' as const,
       steps: [
@@ -44,6 +45,7 @@ describe('status events in the activity log', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
       repeat: null,
+      priority: 'none' as const,
       title: 'Buy stamps',
       status: 'ready' as const,
       steps: [
@@ -97,6 +99,7 @@ describe('status events in the activity log', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       due: null,
       repeat: null,
+      priority: 'none' as const,
       title: 'Clean kitchen',
       status: 'ready' as const,
       steps: [

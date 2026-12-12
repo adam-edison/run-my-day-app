@@ -15,6 +15,7 @@ export interface ThemeColors {
   popover: string;
   primary: string;
   primaryForeground: string;
+  muted: string;
   mutedForeground: string;
   accentForeground: string;
   destructive: string;
@@ -49,6 +50,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     popover: '#FFFDF8',
     primary: '#E2A33B',
     primaryForeground: '#2A2116',
+    muted: '#F5EEDF',
     mutedForeground: '#6B5C47',
     accentForeground: '#875100',
     destructive: '#A8321F',
@@ -65,6 +67,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     popover: '#42413D',
     primary: '#DEBE73',
     primaryForeground: '#221E0B',
+    muted: '#42413D',
     mutedForeground: '#C1BFB9',
     accentForeground: '#EBD28E',
     destructive: '#F6B0A0',

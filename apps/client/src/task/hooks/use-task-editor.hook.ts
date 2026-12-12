@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, DueDraft, RepeatDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, RepeatDraft, TaskPriority } from '@run-my-day/core/task';
 import {
   addStepDraft,
   changeStepEstimateDraft,
@@ -18,8 +18,17 @@ import { useAppClients } from '../../app.context';
 import { useTaskDraft } from './use-task-draft.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
-  const { draft, savedTask, effects, setTitle, setStatus, setSteps, setDue, setRepeat } =
-    useTaskDraft();
+  const {
+    draft,
+    savedTask,
+    effects,
+    setTitle,
+    setStatus,
+    setPriority,
+    setSteps,
+    setDue,
+    setRepeat,
+  } = useTaskDraft();
   const { steps } = draft;
   const addedStepCount = useRef(0);
 
@@ -94,6 +103,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
       if (current.value === 'ready') {
         setStatus(value);
         send({ type: 'statusChanged' });
+      }
+    },
+    changePriority(value: TaskPriority): void {
+      const current = actor.getSnapshot();
+
+      if (current.value === 'ready') {
+        setPriority(value);
+        send({ type: 'priorityChanged' });
       }
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {

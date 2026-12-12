@@ -4,6 +4,7 @@ import type {
   StepStatus,
   Task,
   TaskIdRequest,
+  TaskPriority,
   TaskRejection,
   TaskStatus,
   UpdateTaskRequest,
@@ -21,6 +22,7 @@ export interface StepDraft {
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepDraft[];
   due: DueDraft;
   repeat: RepeatDraft;
@@ -105,6 +107,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged' }
   | { type: 'statusChanged' }
+  | { type: 'priorityChanged' }
   | { type: 'stepsChanged' }
   | { type: 'dueChanged' }
   | { type: 'repeatChanged' }

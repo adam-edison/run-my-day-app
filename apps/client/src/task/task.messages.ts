@@ -1,4 +1,4 @@
-import type { TaskStatus } from '@run-my-day/core/task';
+import type { TaskPriority, TaskStatus } from '@run-my-day/core/task';
 
 import { DAY_LABELS } from '../day-and-time/day-and-time.messages';
 import type { Choice } from '../form/form.domain';
@@ -88,3 +88,11 @@ export const REPEAT_ENDS_CHOICES: Choice[] = [
 export const REPEAT_ENDS_DESCRIPTION =
   'After the end, completing the task leaves it Done. ' +
   'Repeats left counts down by one each time the due date moves.';
+
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+  none: 'No priority',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  urgent: 'Urgent',
+};

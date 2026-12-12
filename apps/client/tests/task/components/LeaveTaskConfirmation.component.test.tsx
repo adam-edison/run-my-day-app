@@ -10,6 +10,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -43,6 +44,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -81,6 +83,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,
@@ -112,6 +115,7 @@ describe('leaving the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,

@@ -10,6 +10,7 @@ describe('repeat settings in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
       repeat: null,
@@ -50,6 +51,7 @@ describe('repeat settings in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
       repeat: {
@@ -87,6 +89,7 @@ describe('repeat settings in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: { date: '2026-12-31', time: null },
       repeat: null,
@@ -137,6 +140,7 @@ describe('repeat settings in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: { date: '2026-12-14', time: null },
       repeat: null,
@@ -176,6 +180,7 @@ describe('repeat settings in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       status: 'ready' as const,
       due: null,
       repeat: null,

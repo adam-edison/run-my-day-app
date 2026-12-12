@@ -10,6 +10,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'backlog' as const,
         due: null,
         repeat: null,
@@ -27,6 +28,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'done' as const,
         due: null,
         repeat: null,
@@ -44,6 +46,7 @@ describe('task list rows', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        priority: 'none' as const,
         status: 'canceled' as const,
         due: null,
         repeat: null,
@@ -87,6 +90,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'done' as const,
         due: null,
         repeat: null,
@@ -113,6 +117,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         due: null,
         repeat: null,
@@ -130,6 +135,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         due: null,
         repeat: null,
@@ -160,6 +166,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        priority: 'none' as const,
         status: 'ready' as const,
         due: null,
         repeat: null,

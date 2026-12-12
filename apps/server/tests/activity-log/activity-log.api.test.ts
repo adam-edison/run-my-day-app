@@ -168,6 +168,39 @@ describe('activity log API', () => {
     expect(list.body.json).toEqual([]);
   });
 
+  it('lists a priority change as an edit with the old and new priority', async () => {
+    const client = openTaskApi(
+      '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      new Date('2026-12-10T16:00:00.000Z')
+    ).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
+    const { id, steps } = create.body.json;
+    const stepRequests = [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }];
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Fix sink',
+        priority: 'urgent',
+        steps: stepRequests,
+        due: null,
+        repeat: null,
+      },
+    });
+    const list = await client.post('/rpc/activityLog/list').send({ json: {} });
+
+    expect([create.status, update.status, list.status]).toEqual([200, 200, 200]);
+    expect(list.body.json.slice(1)).toEqual([
+      {
+        id: expect.any(String),
+        occurredAt: '2026-12-10T16:00:00.000Z',
+        itemType: 'task',
+        itemId: id,
+        eventType: 'edited',
+        changes: { priority: { old: 'none', new: 'urgent' } },
+      },
+    ]);
+  });
+
   it('refuses to list the activity log without a session', async () => {
     const client = request.agent(createTestApp()).set('X-CSRF-Token', 'orpc');
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
