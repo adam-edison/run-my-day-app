@@ -170,6 +170,7 @@ export interface StatusMenuProps {
   canComplete: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
   onCompleteTask: () => void;
+  onReopenTask: (status: ChosenTaskStatus) => void;
 }
 
 export interface CompleteTaskConfirmationProps {

@@ -42,6 +42,8 @@ describe('client RPC adapters for the task editor', () => {
         },
         '/rpc/tasks/markStepDone': { ...task, status: 'done', steps: [doneStep] },
         '/rpc/tasks/reopenStep': task,
+        '/rpc/tasks/reopen': task,
+        '/rpc/tasks/restoreProgress': task,
         '/rpc/tasks/complete': { ...task, status: 'done', steps: [doneStep] },
         '/rpc/tasks/delete': {},
       };
@@ -79,6 +81,15 @@ describe('client RPC adapters for the task editor', () => {
       type: 'reopened',
       task,
     });
+    await expect(taskApi.reopenTask({ id, status: 'ready' }, signal)).resolves.toEqual({
+      type: 'taskReopened',
+      task,
+    });
+    const progress = { status: 'ready' as const, steps: [] };
+    await expect(taskApi.restoreProgress({ id, ...progress }, signal)).resolves.toEqual({
+      type: 'restored',
+      task,
+    });
     await expect(taskApi.completeTask({ id }, signal)).resolves.toEqual({
       type: 'completed',
       task: { ...task, status: 'done', steps: [doneStep] },
@@ -93,6 +104,8 @@ describe('client RPC adapters for the task editor', () => {
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
       ['/rpc/tasks/reopenStep', 'orpc', { json: { id, stepId: doneStep.id } }],
+      ['/rpc/tasks/reopen', 'orpc', { json: { id, status: 'ready' } }],
+      ['/rpc/tasks/restoreProgress', 'orpc', { json: { id, status: 'ready', steps: [] } }],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);

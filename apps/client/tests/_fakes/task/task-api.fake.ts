@@ -7,7 +7,10 @@ import {
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
+  applyStepProgress,
+  type ReopenTaskRequest,
   reopenSteps,
+  type RestoreProgressRequest,
   type Step,
   type StepIdRequest,
   type Task,
@@ -23,6 +26,8 @@ import type {
   LoadTaskResult,
   MarkStepDoneResult,
   ReopenStepResult,
+  ReopenTaskResult,
+  RestoreProgressResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
@@ -79,9 +84,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const isReopened = task.status === 'done' && request.status !== undefined;
-    const stepIds = isReopened ? (this.completions.get(task.id)?.stepIds ?? []) : [];
-    const steps = reopenSteps(keepStepProgress(task.steps, request.steps), stepIds);
+    const steps = keepStepProgress(task.steps, request.steps);
     task.title = request.title;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
@@ -114,6 +117,29 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.steps = reopenSteps(task.steps, [request.stepId]);
     task.status = toStatusAfterReopen(task.steps, task.status, statusBefore);
     return { type: 'reopened', task: { ...task } };
+  }
+
+  async reopenTask(request: ReopenTaskRequest): Promise<ReopenTaskResult> {
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return notFound;
+    }
+
+    const stepIds = task.status === 'done' ? (this.completions.get(task.id)?.stepIds ?? []) : [];
+    task.steps = reopenSteps(task.steps, stepIds);
+    task.status = toStatusAfterSteps(task.steps, request.status);
+    return { type: 'taskReopened', task: { ...task } };
+  }
+
+  async restoreProgress(request: RestoreProgressRequest): Promise<RestoreProgressResult> {
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return notFound;
+    }
+
+    task.steps = applyStepProgress(task.steps, request.steps);
+    task.status = request.status;
+    return { type: 'restored', task: { ...task } };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {

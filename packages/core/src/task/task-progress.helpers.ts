@@ -1,4 +1,12 @@
-import type { Step, StepRequest, StepUpdate, TaskOutcome, TaskStatus } from './task.domain';
+import type {
+  Step,
+  StepRequest,
+  StepUpdate,
+  TaskOutcome,
+  Task,
+  TaskProgress,
+  TaskStatus,
+} from './task.domain';
 
 export function markStepDone(
   steps: Step[],
@@ -34,6 +42,22 @@ export function toStatusAfterReopen(
 ): TaskStatus {
   const isStillComplete = toTaskOutcome(steps) === 'complete';
   return status === 'done' && !isStillComplete ? statusBeforeDone : status;
+}
+
+export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']): Step[] {
+  return steps.map(step => {
+    const restored = progress.find(stepProgress => stepProgress.id === step.id);
+    return restored === undefined ? step : { ...step, ...restored };
+  });
+}
+
+export function toTaskProgress({ status, steps }: Pick<Task, 'status' | 'steps'>): TaskProgress {
+  const stepProgress = steps.map(({ id, status: stepStatus, timeSpentSeconds }) => ({
+    id,
+    status: stepStatus,
+    timeSpentSeconds,
+  }));
+  return { status, steps: stepProgress };
 }
 
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {

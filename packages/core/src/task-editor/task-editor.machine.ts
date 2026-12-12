@@ -7,7 +7,7 @@ import {
   toSaveRequest,
 } from './task-editor-autosave.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
-import { stepDoneRegion } from './task-editor-step-done.helpers';
+import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
 import type {
   TaskEditorApiInterface,
@@ -118,7 +118,7 @@ export function createTaskEditorMachine(
               beforeDelete: { type: 'history' },
             },
           },
-          stepDone: stepDoneRegion,
+          progress: progressRegion,
           history: {
             initial: 'settled',
             on: {

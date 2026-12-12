@@ -1,4 +1,4 @@
-import { and, assign, not, or, raise, setup } from 'xstate';
+import { and, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import {
   copyEventSteps,
@@ -18,6 +18,8 @@ import {
   hasRedo,
   hasUndo,
   isEditingOpen,
+  isRedoDraft,
+  isUndoDraft,
   isHistoryChange,
   isSameTypedField,
   isUnchangedDraft,
@@ -31,12 +33,14 @@ import {
   attemptStepDone,
   attemptTaskComplete,
   attemptStepReopen,
+  attemptTaskReopen,
+  attemptProgressRestore,
   attemptTaskDelete,
   attemptTaskLoad,
   attemptTaskSave,
   createTaskEditorRequest,
 } from './task-editor-requests.helpers';
-import { toStepMarkedDoneContents } from './task-editor-step-done.helpers';
+import { toRecordedProgress, toStepMarkedDoneContents } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
   type TaskEditorApiInterface,
@@ -44,6 +48,8 @@ import {
   type TaskEditorMachineTypes,
   typedChangeSaveDelayMilliseconds,
 } from './task-editor.domain';
+
+const isProgressSettled = and([isSaved, stateIn('#taskEditor.open.progress.idle')]);
 
 export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEditorEffects) {
   return setup({
@@ -54,6 +60,8 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
       reopenStep: createTaskEditorRequest(taskApi, attemptStepReopen),
+      reopenTask: createTaskEditorRequest(taskApi, attemptTaskReopen),
+      restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
     delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
@@ -65,8 +73,8 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
-      canUndo: and([hasUndo, isEditingOpen]),
-      canRedo: and([hasRedo, isEditingOpen]),
+      canUndo: and([hasUndo, isEditingOpen, or([isUndoDraft, isProgressSettled])]),
+      canRedo: and([hasRedo, isEditingOpen, or([isRedoDraft, isProgressSettled])]),
       isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
       isSameTypedField,
     },
@@ -85,6 +93,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       recordRefusal: assign(toRefusalContents),
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
+      recordProgressHistory: assign(toRecordedProgress),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordReopenUnconfirmed: assign({ unconfirmedChange: 'reopen' }),

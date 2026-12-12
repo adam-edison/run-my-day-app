@@ -26,15 +26,23 @@ export class TaskController {
         return this.resolveTask(result);
       }),
       markStepDone: tasks.markStepDone.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskService.markStepDone(input);
+        const result = context.scope.cradle.taskProgressService.markStepDone(input);
         return this.resolveTask(result);
       }),
       reopenStep: tasks.reopenStep.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskService.reopenStep(input);
+        const result = context.scope.cradle.taskProgressService.reopenStep(input);
+        return this.resolveTask(result);
+      }),
+      reopen: tasks.reopen.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.reopenTask(input);
+        return this.resolveTask(result);
+      }),
+      restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.restoreProgress(input);
         return this.resolveTask(result);
       }),
       complete: tasks.complete.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskService.completeTask(input);
+        const result = context.scope.cradle.taskProgressService.completeTask(input);
         return this.resolveTask(result);
       }),
       delete: tasks.delete.handler(async ({ context, input }) => {

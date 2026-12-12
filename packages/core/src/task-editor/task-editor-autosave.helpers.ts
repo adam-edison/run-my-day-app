@@ -1,6 +1,7 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
 import {
@@ -46,7 +47,15 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   const { task } = event.savedTask;
   const editEventId = event.savedTask.editEventId ?? context.editEventId;
   const draft = toDraftWithSavedProgress(context, task);
-  return { draft, savedStatus: task.status, editEventId, retryCount: 0, rejection: null };
+  const savedProgress = toTaskProgress(task);
+  return {
+    draft,
+    savedStatus: task.status,
+    savedProgress,
+    editEventId,
+    retryCount: 0,
+    rejection: null,
+  };
 }
 
 export function toRetryDelay({ context }: TaskEditorPieceInput): number {
@@ -101,7 +110,7 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
   const { title, status, steps, due } = event.task;
   const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due) };
-  return { draft, savedStatus: status };
+  return { draft, savedStatus: status, savedProgress: toTaskProgress(event.task) };
 }
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {

@@ -1,12 +1,16 @@
 import type {
   DueDraft,
   MarkStepDoneRequest,
+  ChosenTaskStatus,
+  ReopenTaskRequest,
+  RestoreProgressRequest,
   SavedTask,
   StepIdRequest,
   StepStatus,
   Task,
   TaskIdRequest,
   TaskRejection,
+  TaskProgress,
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
@@ -61,12 +65,21 @@ export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorR
 
 export type ReopenStepResult = { type: 'reopened'; task: Task } | TaskEditorRefusal;
 
+export type ReopenTaskResult = { type: 'taskReopened'; task: Task } | TaskEditorRefusal;
+
+export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
   completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
   reopenStep(request: StepIdRequest, signal: AbortSignal): Promise<ReopenStepResult>;
+  reopenTask(request: ReopenTaskRequest, signal: AbortSignal): Promise<ReopenTaskResult>;
+  restoreProgress(
+    request: RestoreProgressRequest,
+    signal: AbortSignal
+  ): Promise<RestoreProgressResult>;
   deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
@@ -113,6 +126,10 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
   selectedKeys: string[];
 }
 
+export type HistoryEntry =
+  | { kind: 'draft'; draft: TaskDraft }
+  | { kind: 'progress'; before: TaskProgress; after: TaskProgress };
+
 export interface TaskEditorContext extends TaskEditorContents {
   taskId: string;
   draft: TaskDraft;
@@ -122,8 +139,9 @@ export interface TaskEditorContext extends TaskEditorContents {
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];
-  undoDrafts: TaskDraft[];
-  redoDrafts: TaskDraft[];
+  savedProgress: TaskProgress;
+  undoEntries: HistoryEntry[];
+  redoEntries: HistoryEntry[];
   typingField: string | null;
 }
 
@@ -171,6 +189,10 @@ export type TaskEditorEvent =
   | { type: 'stepReopened'; task: Task }
   | { type: 'reopenRefused'; rejection: TaskEditorRejection }
   | { type: 'reopenUnconfirmed' }
+  | { type: 'taskReopenRequested'; status: ChosenTaskStatus }
+  | { type: 'taskReopened'; task: Task }
+  | { type: 'progressRestoreRequested'; progress: TaskProgress }
+  | { type: 'progressRestored'; task: Task }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskEditorRejection }
   | { type: 'deleteUnconfirmed' };

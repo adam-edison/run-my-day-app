@@ -149,4 +149,69 @@ describe('completing a task in the task editor machine', () => {
     expect(actor.getSnapshot().context.draft.status).toBe('ready');
     expect(actor.getSnapshot().context.draft.steps[0]?.status).toBe('ready');
   });
+
+  it('undoes a completion back to the progress before it, and redoes it', async () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Buy stamps',
+      status: 'started' as const,
+      due: null,
+      steps: [
+        {
+          id: stepId,
+          title: 'Buy stamps',
+          estimateSeconds: 1200,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const completedTask = {
+      ...task,
+      status: 'done' as const,
+      steps: [
+        {
+          id: stepId,
+          title: 'Buy stamps',
+          estimateSeconds: 1200,
+          status: 'done' as const,
+          timeSpentSeconds: 1200,
+        },
+      ],
+    };
+    const completeTask = vi
+      .fn<TaskEditorApiInterface['completeTask']>()
+      .mockResolvedValue({ type: 'completed', task: completedTask });
+    const restoreProgress = vi
+      .fn<TaskEditorApiInterface['restoreProgress']>()
+      .mockResolvedValueOnce({ type: 'restored', task })
+      .mockResolvedValueOnce({ type: 'restored', task: completedTask });
+    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
+
+    actor.send({ type: 'taskCompleteConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+    actor.send({ type: 'undoRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(actor.getSnapshot().context.draft.status).toBe('started');
+
+    actor.send({ type: 'redoRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(restoreProgress.mock.calls.map(([request]) => request)).toEqual([
+      {
+        id: task.id,
+        status: 'started',
+        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+      },
+      {
+        id: task.id,
+        status: 'done',
+        steps: [{ id: stepId, status: 'done', timeSpentSeconds: 1200 }],
+      },
+    ]);
+    expect(actor.getSnapshot().context.draft.status).toBe('done');
+  });
 });

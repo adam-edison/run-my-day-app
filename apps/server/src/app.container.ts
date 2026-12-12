@@ -58,8 +58,13 @@ import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
 import { TaskController } from './task/task.controller';
-import type { TaskRepositoryInterface, TaskServiceInterface } from './task/task.domain';
+import type {
+  TaskProgressServiceInterface,
+  TaskRepositoryInterface,
+  TaskServiceInterface,
+} from './task/task.domain';
 import { TaskRepository } from './task/task.repository';
+import { TaskProgressService } from './task/task-progress.service';
 import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
@@ -97,6 +102,7 @@ interface AppServices {
   healthController: HealthController;
   taskController: TaskController;
   taskService: TaskServiceInterface;
+  taskProgressService: TaskProgressServiceInterface;
   taskRepository: TaskRepositoryInterface;
   activityLogController: ActivityLogController;
   activityLogService: ActivityLogServiceInterface;
@@ -171,6 +177,7 @@ function addServices(container: AppContainer): void {
 function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
+    taskProgressService: asClass(TaskProgressService).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
     activityLogService: asClass(ActivityLogService).scoped(),
     activityLogRepository: asClass(ActivityLogRepository).scoped(),

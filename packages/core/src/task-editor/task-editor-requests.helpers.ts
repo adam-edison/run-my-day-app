@@ -2,6 +2,8 @@ import { fromCallback } from 'xstate';
 
 import type {
   MarkStepDoneRequest,
+  ReopenTaskRequest,
+  RestoreProgressRequest,
   StepIdRequest,
   TaskIdRequest,
   UpdateTaskRequest,
@@ -92,6 +94,36 @@ export async function attemptStepReopen(
     const result = await taskApi.reopenStep(request, signal);
     return result.type === 'reopened'
       ? { type: 'stepReopened', task: result.task }
+      : { type: 'reopenRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'reopenUnconfirmed' };
+  }
+}
+
+export async function attemptTaskReopen(
+  taskApi: TaskEditorApiInterface,
+  request: ReopenTaskRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.reopenTask(request, signal);
+    return result.type === 'taskReopened'
+      ? { type: 'taskReopened', task: result.task }
+      : { type: 'reopenRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'reopenUnconfirmed' };
+  }
+}
+
+export async function attemptProgressRestore(
+  taskApi: TaskEditorApiInterface,
+  request: RestoreProgressRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.restoreProgress(request, signal);
+    return result.type === 'restored'
+      ? { type: 'progressRestored', task: result.task }
       : { type: 'reopenRefused', rejection: result.rejection };
   } catch {
     return { type: 'reopenUnconfirmed' };

@@ -21,7 +21,7 @@ export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStat
   const isLeaveBlocked = phase !== 'done' && saveStatus !== 'saved';
   const canUndo = snapshot.can({ type: 'undoRequested' });
   const canRedo = snapshot.can({ type: 'redoRequested' });
-  const isSavingProgress = !snapshot.matches({ open: { stepDone: 'idle' } });
+  const isSavingProgress = !snapshot.matches({ open: { progress: 'idle' } });
   return { phase, stepMode, saveStatus, isLeaveBlocked, canUndo, canRedo, isSavingProgress };
 }
 

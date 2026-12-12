@@ -103,6 +103,23 @@ export const updateTaskRequestSchema = taskIdRequestSchema.extend(taskChangesSch
 
 export const stepIdRequestSchema = taskIdRequestSchema.extend({ stepId: z.uuid() });
 
+export const reopenTaskRequestSchema = taskIdRequestSchema.extend({
+  status: chosenTaskStatusSchema,
+});
+
+const stepProgressSchema = z.strictObject({
+  id: z.uuid(),
+  status: stepStatusSchema,
+  timeSpentSeconds: timeSpentSecondsSchema,
+});
+
+export const taskProgressSchema = z.strictObject({
+  status: taskStatusSchema,
+  steps: z.array(stepProgressSchema),
+});
+
+export const restoreProgressRequestSchema = taskIdRequestSchema.extend(taskProgressSchema.shape);
+
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
@@ -163,6 +180,12 @@ export type StepRequest = z.infer<typeof stepRequestSchema>;
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
 
 export type StepIdRequest = z.infer<typeof stepIdRequestSchema>;
+
+export type ReopenTaskRequest = z.infer<typeof reopenTaskRequestSchema>;
+
+export type TaskProgress = z.infer<typeof taskProgressSchema>;
+
+export type RestoreProgressRequest = z.infer<typeof restoreProgressRequestSchema>;
 
 export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 

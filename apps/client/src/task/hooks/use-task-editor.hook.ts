@@ -66,6 +66,9 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'statusChanged', draft: { ...latest, status } });
     },
+    reopenTask(status: ChosenTaskStatus): void {
+      send({ type: 'taskReopenRequested', status });
+    },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });
     },

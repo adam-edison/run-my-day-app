@@ -13,8 +13,9 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     rejection: null,
     unconfirmedChange: null,
     selectedKeys: [],
-    undoDrafts: [],
-    redoDrafts: [],
+    savedProgress: { status: 'ready', steps: [] },
+    undoEntries: [],
+    redoEntries: [],
     typingField: null,
   };
 }
