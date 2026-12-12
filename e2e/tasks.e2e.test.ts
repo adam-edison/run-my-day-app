@@ -136,4 +136,61 @@ test.describe('task list', () => {
     );
     await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
   });
+
+  test('selects two steps, copies them from the pinned bar, pastes them at the end, and sees all four after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'paste@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Clean kitchen');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
+
+    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
+    await page.getByRole('button', { name: 'Add step' }).click();
+    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
+
+    await page.getByRole('button', { name: 'Select steps' }).click();
+    await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
+    await page.getByRole('checkbox', { name: 'Select Counters' }).click();
+
+    await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Copy', exact: true }).click();
+
+    await expect(page.getByText('2 selected · 2 steps copied')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Paste at the end' }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+
+    await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
+      'Counters'
+    );
+
+    await page.getByRole('button', { name: 'Save' }).click();
+
+    const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
+
+    await expect(task).toContainText('20 min');
+
+    await page.reload();
+    await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
+
+    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Dishes');
+    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveValue(
+      'Counters'
+    );
+    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Dishes');
+    await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
+      'Counters'
+    );
+    await expect(page.getByText('4 steps · 20 min')).toBeVisible();
+  });
 });

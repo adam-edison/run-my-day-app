@@ -14,6 +14,14 @@ Tue, 60 pills left -> runs "Take vitamin D", estimate 1 min
 Mon, 29 pills left -> runs all three steps
 ```
 
+A step can be copied. Copied steps can be pasted into any task. They paste before a step, after a step, or at the end. They keep the order they had in their list. Each pasted step is a new step. It has every setting of the copied step.
+
+```text
+Clean kitchen: Dishes, Counters, Floor
+copy Floor and Dishes, paste after Counters
+-> Dishes, Counters, Dishes (new), Floor (new), Floor
+```
+
 ## Running steps
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.

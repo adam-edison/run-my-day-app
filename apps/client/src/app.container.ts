@@ -9,6 +9,7 @@ import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { HealthApiClient } from './health/api/health-api.client';
+import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
@@ -30,6 +31,7 @@ export function createAppClients(): AppClients {
 
   return {
     taskApi: new TaskApiClient({ serverConnection }),
+    copiedSteps: new CopiedStepsClient(),
     healthApi: new HealthApiClient({ serverConnection }),
     authentication,
     authenticationEffects,

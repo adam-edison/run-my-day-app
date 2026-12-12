@@ -2,7 +2,6 @@ import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
-import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
@@ -34,7 +33,8 @@ export function StepRow({
   onSave,
   onOpenEstimate,
   onMoveStep,
-  onDeleteStep,
+  isSelected,
+  onToggleSelected,
 }: StepRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -46,16 +46,28 @@ export function StepRow({
   return (
     <View role="listitem" style={styles.row}>
       <View style={styles.mainLine}>
-        <Sortable.Handle>
-          <View aria-label={`Move ${name}`} style={styles.handle}>
-            <GripVertical
-              size={16}
-              color={colors.mutedForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-          </View>
-        </Sortable.Handle>
+        {onToggleSelected === null ? (
+          <Sortable.Handle>
+            <View aria-label={`Move ${name}`} style={styles.handle}>
+              <GripVertical
+                size={16}
+                color={colors.mutedForeground}
+                strokeWidth={iconStrokeWidth}
+                aria-hidden
+              />
+            </View>
+          </Sortable.Handle>
+        ) : (
+          <Pressable
+            role="checkbox"
+            aria-label={`Select ${name}`}
+            aria-checked={isSelected}
+            style={styles.handle}
+            onPress={() => onToggleSelected(step.key)}
+          >
+            <View style={[styles.selectCircle, isSelected && styles.selectedCircle]} />
+          </Pressable>
+        )}
         <Text aria-hidden style={styles.number}>
           {position}
         </Text>
@@ -101,12 +113,6 @@ export function StepRow({
           disabled={!canEdit || position === stepCount}
           onPress={() => onMoveStep(step.key, index + 1)}
         />
-        <IconButton
-          label={`Delete ${name}`}
-          icon={Trash2}
-          disabled={!canEdit}
-          onPress={() => onDeleteStep(step.key)}
-        />
       </View>
     </View>
   );
@@ -125,6 +131,14 @@ const useStyles = themedStyles(colors => ({
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
+  selectCircle: {
+    width: 18,
+    height: 18,
+    borderWidth: 1.5,
+    borderColor: colors.mutedForeground,
+    borderRadius: radius.pill,
+  },
+  selectedCircle: { borderColor: colors.primary, backgroundColor: colors.primary },
   handle: {
     alignItems: 'center',
     justifyContent: 'center',

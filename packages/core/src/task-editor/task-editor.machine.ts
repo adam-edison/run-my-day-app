@@ -8,6 +8,7 @@ import {
   createTaskEditorRequest,
 } from './task-editor-requests.helpers';
 import { parseTaskChanges, toTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
+import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
   initialTaskEditorContents,
   type TaskEditorApiInterface,
@@ -29,7 +30,10 @@ export function createTaskEditorMachine(
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
-    guards: { requestInvalid: isSubmittedRequestInvalid, changesUnsaved: hasUnsavedChanges },
+    guards: {
+      requestInvalid: isSubmittedRequestInvalid,
+      changesUnsaved: hasUnsavedChanges,
+    },
     actions: {
       fillTask: input => fillLoadedTask(effects, input),
       clearErrors: assign(toClearedContents),
@@ -38,6 +42,10 @@ export function createTaskEditorMachine(
       recordRequest: assign(toRequestContents),
       recordRefusal: assign(toRefusalContents),
       recordUnconfirmedChange: assign(toUnconfirmedContents),
+      clearSelection: assign({ selectedKeys: [] }),
+      toggleSelection: assign(toToggledSelection),
+      selectAll: assign(toAllSelected),
+      copySteps: input => copyEventSteps(effects, input),
     },
   }).createMachine({
     context: { ...initialTaskEditorContents, request: { id: request.id, title: '', steps: [] } },
@@ -53,16 +61,37 @@ export function createTaskEditorMachine(
       },
       loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
       ready: {
+        initial: 'editing',
         on: {
           titleChanged: { actions: 'clearErrors' },
-          stepsChanged: { actions: 'clearErrors' },
-          stepDeleteRefused: { actions: 'recordLastStepKept' },
           submitted: [
             { guard: 'requestInvalid', actions: 'recordRequestErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
           deleteRequested: { target: 'confirmingDelete', actions: 'clearErrors' },
           leaveRequested: [{ guard: 'changesUnsaved', target: 'confirmingLeave' }, 'done'],
+        },
+        states: {
+          editing: {
+            on: {
+              stepsChanged: { actions: 'clearErrors' },
+              dragStarted: 'dragging',
+              selectStarted: { target: 'selecting', actions: 'clearSelection' },
+            },
+          },
+          dragging: { on: { dragEnded: 'editing' } },
+          selecting: {
+            on: {
+              stepToggled: { actions: 'toggleSelection' },
+              allSelected: { actions: 'selectAll' },
+              noneSelected: { actions: 'clearSelection' },
+              copied: { actions: 'copySteps' },
+              pasted: { actions: 'clearErrors' },
+              stepsDeleted: { actions: ['clearSelection', 'clearErrors'] },
+              stepDeleteRefused: { actions: 'recordLastStepKept' },
+              selectEnded: { target: 'editing', actions: 'clearSelection' },
+            },
+          },
         },
       },
       confirmingLeave: {
@@ -105,8 +134,20 @@ function fillLoadedTask(effects: TaskEditorEffects, { event }: TaskEditorPieceIn
 }
 
 function toClearedContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['titleChanged', 'stepsChanged', 'deleteRequested', 'retried']);
+  assertEvent(event, [
+    'titleChanged',
+    'stepsChanged',
+    'deleteRequested',
+    'retried',
+    'pasted',
+    'stepsDeleted',
+  ]);
   return { titleError: null, stepsError: null, rejection: null, unconfirmedChange: null };
+}
+
+function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
+  assertEvent(event, 'copied');
+  effects.copySteps(event.steps);
 }
 
 function hasUnsavedChanges({ event }: TaskEditorPieceInput): boolean {
