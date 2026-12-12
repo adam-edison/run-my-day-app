@@ -1,6 +1,13 @@
 import type { Task } from '@run-my-day/core/task';
-import type { StepDraft } from '@run-my-day/core/task-editor';
+import type {
+  StepDraft,
+  StepMode,
+  StepPastePosition,
+  TaskEditorActor,
+  TaskEditorState,
+} from '@run-my-day/core/task-editor';
 
+import type { IconProps } from '../form/form.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface TaskApiClientInput {
@@ -41,29 +48,83 @@ export interface TaskEditorFormProps extends StepListProps {
 }
 
 interface StepActions {
-  onAddStep: () => void;
-  onRenameStep: (key: string, title: string) => void;
-  onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
-  onMoveStep: (key: string, toIndex: number) => void;
-  onDeleteStep: (key: string) => void;
-  onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
+  copiedStepCount: number;
+  addStep: () => void;
+  renameStep: (key: string, title: string) => void;
+  changeStepEstimate: (key: string, estimateSeconds: number) => void;
+  moveStep: (key: string, toIndex: number) => void;
+  startDrag: () => void;
+  endDrag: (key: string, toIndex: number) => void;
+  startSelecting: () => void;
+  stopSelecting: () => void;
+  toggleStep: (key: string) => void;
+  selectAll: () => void;
+  selectNone: () => void;
+  copySteps: () => void;
+  pasteSteps: (position: StepPastePosition) => void;
+  deleteSelectedSteps: () => void;
 }
 
-export interface StepListProps extends StepActions {
+export interface StepActionsInput {
+  steps: StepDraft[];
+  setSteps: (steps: StepDraft[]) => void;
+  actor: TaskEditorActor;
+}
+
+export interface CopiedStepsInterface {
+  getSteps(): StepDraft[];
+  subscribe(listener: () => void): () => void;
+  copy(steps: StepDraft[]): void;
+}
+
+export interface StepSelectionBarProps {
+  selectedSteps: StepDraft[];
+  copiedStepCount: number;
+  canEdit: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
+  onCopy: () => void;
+  onDelete: () => void;
+  onPaste: (position: StepPastePosition) => void;
+  onDone: () => void;
+}
+
+export interface PasteRowsIconProps extends IconProps {
+  filledRow: number;
+}
+
+export interface TaskEditorHeaderActionsProps {
+  phase: TaskEditorState['phase'];
+  onLeave: () => void;
+  onClose: () => void;
+  onDelete: () => void;
+}
+
+export interface TaskEditorBarProps {
+  canEdit: boolean;
+  isSaving: boolean;
+  onAddStep: () => void;
+  onSelect: () => void;
   onSave: () => void;
+}
+
+export interface StepListProps {
+  onSave: () => void;
+  isSaving: boolean;
   steps: StepDraft[];
   stepsError: string | null;
   canEdit: boolean;
+  stepMode: StepMode | null;
+  selectedKeys: string[];
+  stepActions: StepActions;
 }
 
-export interface StepRowProps extends Omit<
-  StepActions,
-  'onAddStep' | 'onChangeStepEstimate' | 'onPasteSteps'
-> {
+export interface StepRowProps {
   onSave: () => void;
+  onRenameStep: (key: string, title: string) => void;
+  onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
-  onPasteAfter: ((key: string) => void) | null;
   isSelected: boolean;
   step: StepDraft;
   index: number;

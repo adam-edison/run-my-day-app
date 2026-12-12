@@ -137,7 +137,7 @@ test.describe('task list', () => {
     await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
   });
 
-  test('selects two steps, copies them, pastes them after the last step, and sees all four after reloading', async ({
+  test('selects two steps, copies them from the pinned bar, pastes them at the end, and sees all four after reloading', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'paste@example.com', password: 'a-long-test-password' };
@@ -160,11 +160,15 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
     await page.getByRole('checkbox', { name: 'Select Counters' }).click();
-    await page.getByRole('button', { name: 'Copy 2 steps' }).click();
 
-    await expect(page.getByText('2 steps copied')).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeInViewport();
 
-    await page.getByRole('button', { name: 'Paste after Counters' }).click();
+    await page.getByRole('button', { name: 'Copy', exact: true }).click();
+
+    await expect(page.getByText('2 selected · 2 steps copied')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Paste at the end' }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
 
     await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
       'Counters'

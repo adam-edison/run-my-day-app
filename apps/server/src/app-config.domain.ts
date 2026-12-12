@@ -20,7 +20,7 @@ export type AppSettings = Required<
     | 'LOG_LEVEL'
   >
 > &
-  Pick<TypedEnvSchema, 'SENTRY_DSN' | 'WEB_DIRECTORY'>;
+  Pick<TypedEnvSchema, 'SENTRY_DSN' | 'WEB_DIRECTORY' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT'>;
 
 export type OwnerSettings = Required<
   Pick<
@@ -69,6 +69,7 @@ export interface AppDatabaseConfig {
 interface AuthenticationConfig {
   secret: string;
   baseUrl: string;
+  trustedOrigins: string[];
   signUpsPerHour: number;
 }
 

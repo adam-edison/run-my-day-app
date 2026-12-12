@@ -5,6 +5,7 @@ import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
+import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import type {
   RememberedSignInInterface,
   SessionStateInterface,
@@ -45,6 +46,7 @@ export function createAppClientsFake({
   const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
   return {
     taskApi,
+    copiedSteps: new CopiedStepsClient(),
     healthApi,
     dayAndTimeApi,
     deviceTimeZone,

@@ -14,11 +14,11 @@ Tue, 60 pills left -> runs "Take vitamin D", estimate 1 min
 Mon, 29 pills left -> runs all three steps
 ```
 
-In the task editor, you can select several steps and copy them. You can paste the copied steps after any step. Pasted steps keep the order they had in the list. Each pasted step is a new step with the copied step's title, estimate, and settings.
+A step can be copied. Copied steps can be pasted into any task. They paste before a step, after a step, or at the end. They keep the order they had in their list. Each pasted step is a new step. It has every setting of the copied step.
 
 ```text
 Clean kitchen: Dishes, Counters, Floor
-select Floor and Dishes, copy, paste after Counters
+copy Floor and Dishes, paste after Counters
 -> Dishes, Counters, Dishes (new), Floor (new), Floor
 ```
 

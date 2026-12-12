@@ -11,7 +11,7 @@ RUN npm ci --ignore-scripts
 COPY package.json tsconfig.base.json ./
 COPY apps/client apps/client
 COPY packages/core packages/core
-RUN npm run web:build
+RUN npm run build:web
 
 FROM packages AS server-packages
 RUN npm ci --ignore-scripts --omit=dev --workspace @run-my-day/server --workspace @run-my-day/core

@@ -11,6 +11,7 @@ import { RememberedSignInClient } from './authentication/api/remembered-sign-in.
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
+import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
@@ -32,6 +33,7 @@ export function createAppClients(): AppClients {
 
   return {
     taskApi: new TaskApiClient({ serverConnection }),
+    copiedSteps: new CopiedStepsClient(),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     deviceTimeZone: new DeviceTimeZoneClient(),
