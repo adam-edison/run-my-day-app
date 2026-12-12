@@ -1,7 +1,10 @@
 export type {
+  CompleteTaskResult,
   DeleteTaskResult,
+  RestoreProgressResult,
   DurationParts,
   LoadTaskResult,
+  MarkStepDoneResult,
   SaveStatus,
   SaveTaskResult,
   SaveTiming,
@@ -23,6 +26,8 @@ export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
   deleteDurationDigit,
+  formatDurationDigits,
+  toDurationDigits,
   toDurationParts,
   toDurationSeconds,
 } from './duration-entry.helpers';

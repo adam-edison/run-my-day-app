@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { openTaskApiWithClock } from '../_fixtures/task/task-api';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('merging task edits in the activity log', () => {
   it('records consecutive saves of one editor visit as one edited event', async () => {
@@ -11,7 +12,8 @@ describe('merging task edits in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     clock.currentTime = new Date('2026-12-10T10:01:00.000Z');
     const first = await client.post('/rpc/tasks/update').send({
       json: { id, title: 'Pay the rent', steps, due: null, editEventId: null },
@@ -52,7 +54,8 @@ describe('merging task edits in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const first = await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -102,7 +105,8 @@ describe('merging task edits in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -136,7 +140,8 @@ describe('merging task edits in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const first = await client.post('/rpc/tasks/update').send({
       json: { id, title: 'Pay the rent', steps, due: null, editEventId: null },
     });
@@ -158,7 +163,8 @@ describe('merging task edits in the activity log', () => {
       'orpc'
     );
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const { id, steps } = create.body.json;
+    const { id } = create.body.json;
+    const steps = toStepRequests(create.body.json.steps);
     const first = await client.post('/rpc/tasks/update').send({
       json: {
         id,

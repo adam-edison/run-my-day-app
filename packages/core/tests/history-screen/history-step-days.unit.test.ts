@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+
+import { toHistoryDays } from '../../src/history-screen/history-screen';
+
+describe('History days with step edits', () => {
+  it('shows a step rename and an added step as step rows, and a reorder as a task row', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const floorId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
+    const events = [
+      {
+        id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        occurredAt: '2026-12-12T11:01:00.000Z',
+        itemType: 'step' as const,
+        itemId: floorId,
+        eventType: 'added' as const,
+        changes: {
+          title: { old: null, new: 'Mop floor' },
+          estimateSeconds: { old: null, new: 300 },
+        },
+      },
+      {
+        id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+        occurredAt: '2026-12-12T11:02:00.000Z',
+        itemType: 'step' as const,
+        itemId: dishesId,
+        eventType: 'edited' as const,
+        changes: {
+          title: { old: 'Dishes', new: 'Wash dishes' },
+          estimateSeconds: { old: 600, new: 900 },
+        },
+      },
+      {
+        id: '3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f',
+        occurredAt: '2026-12-12T11:03:00.000Z',
+        itemType: 'task' as const,
+        itemId: taskId,
+        eventType: 'edited' as const,
+        changes: { stepOrder: { old: [dishesId, floorId], new: [floorId, dishesId] } },
+      },
+    ];
+    const tasks = [
+      {
+        id: taskId,
+        createdAt: '2026-12-10T10:00:00.000Z',
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        due: null,
+        steps: [
+          {
+            id: floorId,
+            title: 'Mop floor',
+            estimateSeconds: 300,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+          {
+            id: dishesId,
+            title: 'Wash dishes',
+            estimateSeconds: 900,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
+      },
+    ];
+
+    const days = toHistoryDays({
+      events,
+      tasks,
+      dayAndTimeHistory: [
+        {
+          effectiveFrom: '2026-01-01T00:00:00.000Z',
+          dayStartsAt: '04:00',
+          timeZoneMode: 'fixed',
+          timeZone: 'UTC',
+          firstDayOfWeek: 'monday',
+        },
+      ],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-12T12:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries.map(({ title, kind, change }) => [title, kind, change])).toEqual([
+      ['Clean kitchen', 'task', 'Steps reordered'],
+      ['Wash dishes', 'step', 'Renamed from Dishes · Length 10 min → 15 min'],
+      ['Mop floor', 'step', 'Added'],
+    ]);
+  });
+});

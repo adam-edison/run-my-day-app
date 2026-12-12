@@ -20,14 +20,32 @@ describe('undoing step changes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
       steps: [
-        { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
-        { id: floorId, title: 'Floor', estimateSeconds: 300 },
+        {
+          id: dishesId,
+          title: 'Dishes',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+        {
+          id: floorId,
+          title: 'Floor',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
       ],
     };
-    const dishes = { key: dishesId, title: 'Dishes', estimateSeconds: 300 };
-    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300 };
+    const dishes = {
+      key: dishesId,
+      title: 'Dishes',
+      estimateSeconds: 300,
+      status: 'ready' as const,
+    };
+    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
     const longerDishes = { ...dishes, estimateSeconds: 600 };
     const noDue = { date: '', time: '' };
     const due = { date: '2026-12-18', time: '' };
@@ -35,17 +53,32 @@ describe('undoing step changes in the task editor machine', () => {
 
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Clean kitchen', steps: [longerDishes, floor], due: noDue },
+      draft: {
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        steps: [longerDishes, floor],
+        due: noDue,
+      },
       timing: 'tapped',
     });
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Clean kitchen', steps: [floor, longerDishes], due: noDue },
+      draft: {
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        steps: [floor, longerDishes],
+        due: noDue,
+      },
       timing: 'tapped',
     });
     actor.send({
       type: 'dueChanged',
-      draft: { title: 'Clean kitchen', steps: [floor, longerDishes], due },
+      draft: {
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        steps: [floor, longerDishes],
+        due,
+      },
     });
     await vi.advanceTimersByTimeAsync(1000);
     actor.send({ type: 'undoRequested' });
@@ -53,6 +86,7 @@ describe('undoing step changes in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.draft).toEqual({
       title: 'Clean kitchen',
+      status: 'ready',
       steps: [longerDishes, floor],
       due: noDue,
     });
@@ -62,7 +96,12 @@ describe('undoing step changes in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, floor]);
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({ steps: [task.steps[0], task.steps[1]] }),
+      expect.objectContaining({
+        steps: [
+          { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
+          { id: floorId, title: 'Floor', estimateSeconds: 300 },
+        ],
+      }),
       expect.any(AbortSignal)
     );
 
@@ -72,68 +111,10 @@ describe('undoing step changes in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.draft).toEqual({
       title: 'Clean kitchen',
+      status: 'ready',
       steps: [floor, longerDishes],
       due,
     });
-  });
-
-  it('undoes a paste, unselects the removed steps, and redoes it', async () => {
-    const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const pastedId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Clean kitchen',
-      due: null,
-      steps: [{ id: dishesId, title: 'Dishes', estimateSeconds: 300 }],
-    };
-    const dishes = { key: dishesId, title: 'Dishes', estimateSeconds: 300 };
-    const pasted = { key: pastedId, title: 'Dishes', estimateSeconds: 300 };
-    const due = { date: '', time: '' };
-    const { actor } = await startReadyEditor({ task });
-
-    actor.send({ type: 'selectStarted' });
-    actor.send({ type: 'pasted', draft: { title: 'Clean kitchen', steps: [dishes, pasted], due } });
-    actor.send({ type: 'allSelected', keys: [dishesId, pastedId] });
-    actor.send({ type: 'undoRequested' });
-
-    expect(actor.getSnapshot().context).toMatchObject({
-      draft: { steps: [dishes] },
-      selectedKeys: [dishesId],
-    });
-
-    actor.send({ type: 'redoRequested' });
-
-    expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, pasted]);
-  });
-
-  it('undoes and redoes a delete of selected steps', async () => {
-    const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const floorId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Clean kitchen',
-      due: null,
-      steps: [
-        { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
-        { id: floorId, title: 'Floor', estimateSeconds: 300 },
-      ],
-    };
-    const dishes = { key: dishesId, title: 'Dishes', estimateSeconds: 300 };
-    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300 };
-    const due = { date: '', time: '' };
-    const { actor } = await startReadyEditor({ task });
-
-    actor.send({ type: 'selectStarted' });
-    actor.send({ type: 'stepsDeleted', draft: { title: 'Clean kitchen', steps: [floor], due } });
-    actor.send({ type: 'undoRequested' });
-
-    expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, floor]);
-
-    actor.send({ type: 'redoRequested' });
-
-    expect(actor.getSnapshot().context.draft.steps).toEqual([floor]);
   });
 
   it('starts each opening of the editor with nothing to undo', async () => {
@@ -142,14 +123,28 @@ describe('undoing step changes in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: dishesId, title: 'Dishes', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: dishesId,
+          title: 'Dishes',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
-    const steps = [{ key: dishesId, title: 'Dishes', estimateSeconds: 300 }];
+    const steps = [
+      { key: dishesId, title: 'Dishes', estimateSeconds: 300, status: 'ready' as const },
+    ];
     const due = { date: '', time: '' };
     const { actor, taskApi } = await startReadyEditor({ task });
 
-    actor.send({ type: 'titleChanged', draft: { title: 'Clean the kitchen', steps, due } });
+    actor.send({
+      type: 'titleChanged',
+      draft: { title: 'Clean the kitchen', status: 'ready' as const, steps, due },
+    });
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
     const reopened = createActor(

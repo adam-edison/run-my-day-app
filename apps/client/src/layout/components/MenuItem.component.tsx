@@ -4,23 +4,41 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { MenuItemProps } from '../layout.domain';
 
-export function MenuItem({ label, isBusy = false, onPress }: MenuItemProps) {
+export function MenuItem({
+  label,
+  leading,
+  isBusy = false,
+  isDisabled = false,
+  isChosen = false,
+  onPress,
+}: MenuItemProps) {
   const styles = useStyles();
 
   return (
     <Pressable
       role="menuitem"
+      aria-label={label}
       aria-busy={isBusy}
-      disabled={isBusy}
-      style={styles.item}
+      disabled={isBusy || isDisabled}
+      style={[styles.item, isChosen && styles.chosenItem, isDisabled && styles.disabled]}
       onPress={onPress}
     >
+      {leading}
       <Text style={styles.label}>{label}</Text>
     </Pressable>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  item: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.row },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.row,
+  },
+  chosenItem: { backgroundColor: colors.accent },
+  disabled: { opacity: 0.5 },
   label: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
 }));

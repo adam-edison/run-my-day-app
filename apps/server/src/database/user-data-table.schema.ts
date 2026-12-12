@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, pgPolicy, uuid } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, check, pgPolicy, uuid } from 'drizzle-orm/pg-core';
 
 import { user } from './authentication.schema';
 import { createCreatedAtColumn, createUpdatedAtColumn } from './timestamp-columns.schema';
@@ -23,4 +23,9 @@ export function createSignedInUserPolicy(userId: AnyPgColumn) {
     using: sql`${userId} = ${signedInUserId}`,
     withCheck: sql`${userId} = ${signedInUserId}`,
   });
+}
+
+export function createKnownValueCheck(name: string, column: AnyPgColumn, values: string[]) {
+  const quotedValues = values.map(value => `'${value}'`).join(', ');
+  return check(name, sql`${column} in (${sql.raw(quotedValues)})`);
 }

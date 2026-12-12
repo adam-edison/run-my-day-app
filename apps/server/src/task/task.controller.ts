@@ -1,7 +1,7 @@
 import { ORPCError } from '@orpc/server';
 
 import type { TaskControllerInput } from './task.domain';
-import { TaskNotFoundError } from './task.error';
+import { DoneStepChangedError, StepNotFoundError, TaskNotFoundError } from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -25,6 +25,18 @@ export class TaskController {
         const result = context.scope.cradle.taskService.updateTask(input);
         return this.resolveTask(result);
       }),
+      markStepDone: tasks.markStepDone.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.markStepDone(input);
+        return this.resolveTask(result);
+      }),
+      restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.restoreProgress(input);
+        return this.resolveTask(result);
+      }),
+      complete: tasks.complete.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.completeTask(input);
+        return this.resolveTask(result);
+      }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
         await this.resolveTask(result);
@@ -42,8 +54,12 @@ export class TaskController {
   }
 
   private toApiError(error: unknown): unknown {
-    if (error instanceof TaskNotFoundError) {
+    if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
       return new ORPCError('NOT_FOUND');
+    }
+
+    if (error instanceof DoneStepChangedError) {
+      return new ORPCError('CONFLICT', { message: error.message });
     }
 
     return error;

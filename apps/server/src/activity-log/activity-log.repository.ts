@@ -3,8 +3,6 @@ import {
   activityEventSchema,
   type NewActivityEvent,
   newActivityEventSchema,
-  type TaskEditedEvent,
-  taskEditedActivityEventSchema,
 } from '@run-my-day/core/activity-log';
 import { and, desc, eq } from 'drizzle-orm';
 
@@ -68,12 +66,12 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
     return rows.map(this.toEvent);
   }
 
-  async replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void> {
-    const { id, occurredAt, changes } = taskEditedActivityEventSchema.parse(event);
+  async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {
+    const { id, occurredAt, eventType, changes } = activityEventSchema.parse(event);
     const ownedEvent = toOwnedEventCondition(id, userId);
     await this.transaction
       .update(activityLog)
-      .set({ occurredAt: new Date(occurredAt), changes })
+      .set({ occurredAt: new Date(occurredAt), eventType, changes })
       .where(ownedEvent);
   }
 

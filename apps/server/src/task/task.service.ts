@@ -3,6 +3,7 @@ import {
   type NewActivityEvent,
   toEditEventAction,
   toOpenEditEvents,
+  toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
   toTaskEditedEvents,
@@ -10,23 +11,31 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  isDoneStepChanged,
+  keepStepProgress,
   type SavedTask,
   type Task,
   type TaskIdRequest,
+  toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
-import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type {
+  ActivityLogRepositoryInterface,
+  StepEditLogServiceInterface,
+} from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import { DoneStepChangedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
@@ -34,17 +43,31 @@ export class TaskService implements TaskServiceInterface {
     signedInUser,
     taskRepository,
     activityLogRepository,
+    stepEditLogService,
     clockClient,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
+    this.stepEditLogService = stepEditLogService;
     this.clockClient = clockClient;
   }
 
   async createTask({ title }: CreateTaskRequest): Promise<Task> {
-    const steps = [{ title, estimateSeconds: defaultStepEstimateSeconds }];
-    const task = await this.taskRepository.createTask({ title, steps, userId: this.userId });
+    const steps = [
+      {
+        title,
+        estimateSeconds: defaultStepEstimateSeconds,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const task = await this.taskRepository.createTask({
+      title,
+      status: 'ready',
+      steps,
+      userId: this.userId,
+    });
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
@@ -60,11 +83,31 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const before = await this.taskRepository.getTask(request, this.userId);
-    const task = await this.taskRepository.updateTask(request, this.userId);
+    const { id, title, status, steps, due } = request;
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+
+    if (isDoneStepChanged(before.steps, steps)) {
+      throw new DoneStepChangedError();
+    }
+
+    const savedSteps = keepStepProgress(before.steps, steps);
+    const update = {
+      id,
+      title,
+      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      steps: savedSteps,
+      due,
+    };
+    const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
+    const [taskEditEventId = null] = editEventIds;
+    const visitId = request.editEventId ?? taskEditEventId;
+    const stepEdit = { before, after: task, editEventId: visitId, occurredAt };
+    await this.stepEditLogService.recordStepEdits(stepEdit);
+    const statusEvents = toStatusChangedEvents(before, task, occurredAt);
+    await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const [editEventId = null] = editEventIds;
     return { task, editEventId };
   }
@@ -100,7 +143,7 @@ export class TaskService implements TaskServiceInterface {
     }
 
     if (action.type === 'replace') {
-      await this.activityLogRepository.replaceEditedEvent(action.event, this.userId);
+      await this.activityLogRepository.replaceEvent(action.event, this.userId);
       return [action.event.id];
     }
 

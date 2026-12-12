@@ -1,0 +1,59 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+describe('retry delays in the task editor machine', () => {
+  it('waits no longer than 30 seconds between retries', async () => {
+    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      title: 'Pay rent',
+      status: 'ready' as const,
+      due: null,
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
+    const { actor } = await startReadyEditor({ task, saveTask });
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
+
+    actor.send({ type: 'selectStarted' });
+    actor.send({
+      type: 'pasted',
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '2026-12-18', time: '' },
+      },
+    });
+    await vi.advanceTimersByTimeAsync(1000 + 2000 + 4000 + 8000 + 16000);
+
+    expect(saveTask).toHaveBeenCalledTimes(6);
+
+    await vi.advanceTimersByTimeAsync(29_999);
+
+    expect(saveTask).toHaveBeenCalledTimes(6);
+
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(saveTask).toHaveBeenCalledTimes(7);
+  });
+});

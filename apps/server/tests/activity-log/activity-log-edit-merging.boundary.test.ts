@@ -2,6 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
+import { toStepRequests } from '../_fixtures/task/step-requests';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
 describe('merging task edits in the activity log with PostgreSQL', () => {
@@ -13,7 +14,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
-    const { steps } = create.body;
+    const steps = toStepRequests(create.body.steps);
     const longer = [{ ...steps[0], estimateSeconds: 600 }];
 
     const first = await client.patch(path).send({
@@ -33,7 +34,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     expect(log.body.map((event: { eventType: string }) => event.eventType)).toEqual(['added']);
   });
 
-  it('keeps one copy of a new step and one edited event when the same save arrives twice', async () => {
+  it('keeps one copy of a new step and one step added event when the same save arrives twice', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.70' } });
     const client = request
@@ -41,7 +42,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(signUp) });
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
-    const { steps } = create.body;
+    const steps = toStepRequests(create.body.steps);
     const addedStep = {
       id: '1a3c5e7f-9b2d-4f6a-8c0e-2b4d6f8a0c1e',
       title: 'Attach the receipt',
@@ -60,11 +61,19 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const log = await client.get('/api/activity-log');
 
     expect([first.status, second.status, task.status, log.status]).toEqual([200, 200, 200, 200]);
-    expect(task.body.steps).toEqual([...steps, addedStep]);
-    expect(log.body.map((event: { id: string; eventType: string }) => event.eventType)).toEqual([
-      'added',
-      'edited',
+    expect(task.body.steps).toEqual([
+      ...create.body.steps,
+      { ...addedStep, status: 'ready', timeSpentSeconds: null },
     ]);
-    expect(log.body[1].id).toBe('2b4d6f8a-0c1e-4a3c-9e5f-7a9b1c3d5e6f');
+    expect(log.body).toHaveLength(2);
+    expect(log.body[1]).toMatchObject({
+      itemType: 'step',
+      itemId: addedStep.id,
+      eventType: 'added',
+      changes: {
+        title: { old: null, new: 'Attach the receipt' },
+        estimateSeconds: { old: null, new: 300 },
+      },
+    });
   });
 });

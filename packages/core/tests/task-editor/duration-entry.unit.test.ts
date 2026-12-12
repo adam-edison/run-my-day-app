@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   appendDurationDigit,
   deleteDurationDigit,
+  formatDurationDigits,
+  toDurationDigits,
   toDurationParts,
   toDurationSeconds,
 } from '../../src/task-editor/duration-entry.helpers';
@@ -38,5 +40,17 @@ describe('duration entry by digits', () => {
 
   it('reads no digits as zero', () => {
     expect(toDurationSeconds('')).toBe(0);
+  });
+
+  it('writes a 20-minute estimate as the digits 2, 0, 0, 0', () => {
+    expect(toDurationDigits(1200)).toBe('2000');
+  });
+
+  it('writes 1 hour 30 minutes 5 seconds as the digits 1, 3, 0, 0, 5', () => {
+    expect(toDurationDigits(5405)).toBe('13005');
+  });
+
+  it('shows the digits 1, 3, 0 as 00h 01m 30s', () => {
+    expect(formatDurationDigits('130')).toBe('00h 01m 30s');
   });
 });

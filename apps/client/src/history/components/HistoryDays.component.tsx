@@ -1,3 +1,4 @@
+import CircleCheck from 'lucide-react-native/icons/circle-check';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import { View } from 'react-native';
 
@@ -7,7 +8,10 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { HistoryDaysProps } from '../history.domain';
 
-const kinds = { task: { label: 'Task', icon: SquareCheck } };
+const kinds = {
+  task: { label: 'Task', icon: SquareCheck },
+  step: { label: 'Step', icon: CircleCheck },
+};
 
 export function HistoryDays({ days }: HistoryDaysProps) {
   const styles = useStyles();

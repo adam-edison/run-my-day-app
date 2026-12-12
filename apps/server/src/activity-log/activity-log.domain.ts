@@ -1,8 +1,5 @@
-import type {
-  ActivityEvent,
-  NewActivityEvent,
-  TaskEditedEvent,
-} from '@run-my-day/core/activity-log';
+import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
@@ -13,8 +10,29 @@ export interface ActivityLogRepositoryInterface {
   addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
   findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
-  replaceEditedEvent(event: TaskEditedEvent, userId: string): Promise<void>;
+  replaceEvent(event: ActivityEvent, userId: string): Promise<void>;
   deleteEvent(id: string, userId: string): Promise<void>;
+}
+
+export interface EditEventIdClientInterface {
+  toStepEventId(editEventId: string, stepId: string): string;
+}
+
+export interface StepEditRecord {
+  before: Task;
+  after: Task;
+  editEventId: string | null;
+  occurredAt: string;
+}
+
+export interface StepEditLogServiceInterface {
+  recordStepEdits(record: StepEditRecord): Promise<void>;
+}
+
+export interface StepEditLogServiceInput {
+  signedInUser: SignedInUser;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  editEventIdClient: EditEventIdClientInterface;
 }
 
 export interface ActivityLogServiceInterface {

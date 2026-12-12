@@ -20,7 +20,10 @@ export type DialogProps = PropsWithChildren<{
 
 export interface MenuItemProps {
   label: string;
+  leading?: ReactNode;
   isBusy?: boolean;
+  isDisabled?: boolean;
+  isChosen?: boolean;
   onPress: () => void;
 }
 

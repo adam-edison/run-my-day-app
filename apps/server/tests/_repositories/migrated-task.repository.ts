@@ -4,7 +4,12 @@ import type {
   Database,
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
-import type { MigratedStep, MigratedTask } from './migrated-task.domain';
+import type {
+  MigratedStatus,
+  MigratedStep,
+  MigratedTask,
+  MigratedTaskStep,
+} from './migrated-task.domain';
 
 export class MigratedTaskRepository {
   private readonly database: Database;
@@ -26,10 +31,26 @@ export class MigratedTaskRepository {
     return row.id;
   }
 
+  async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
+    await this.database.execute(
+      sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds")
+        values (${userId}, ${taskId}, 0, ${title}, 300)`
+    );
+  }
+
   async findSteps(taskId: string): Promise<MigratedStep[]> {
     const result = await this.database.execute<MigratedStep>(
       sql`select "user_id" as "userId", "position", "title", "estimate_seconds" as "estimateSeconds"
         from "step" where "task_id" = ${taskId} order by "position"`
+    );
+    return result.rows;
+  }
+
+  async findStatuses(taskId: string): Promise<MigratedStatus[]> {
+    const result = await this.database.execute<MigratedStatus>(
+      sql`select 'task' as "item", "status" from "task" where "id" = ${taskId}
+        union all
+        select 'step' as "item", "status" from "step" where "task_id" = ${taskId}`
     );
     return result.rows;
   }

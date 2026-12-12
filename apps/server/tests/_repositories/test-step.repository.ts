@@ -10,7 +10,14 @@ export class TestStepRepository {
   }
 
   async createStepAsUser({ queryUserId, rowOwnerId, taskId }: NewTestStep): Promise<void> {
-    const values = { userId: rowOwnerId, taskId, position: 1, title: 'Pay', estimateSeconds: 300 };
+    const values = {
+      userId: rowOwnerId,
+      taskId,
+      position: 1,
+      title: 'Pay',
+      estimateSeconds: 300,
+      status: 'ready' as const,
+    };
     await this.databaseClient.runAsUser({
       userId: queryUserId,
       run: transaction => transaction.insert(step).values(values),

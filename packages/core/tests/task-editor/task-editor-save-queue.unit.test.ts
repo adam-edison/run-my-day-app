@@ -19,8 +19,17 @@ describe('queued and retried saves in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
     const pendingSaves: ((result: unknown) => void)[] = [];
     const saveTask = vi
@@ -31,17 +40,29 @@ describe('queued and retried saves in the task editor machine', () => {
         savedTask: { task, editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' },
       });
     const { actor } = await startReadyEditor({ task, saveTask });
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
 
     actor.send({ type: 'selectStarted' });
 
     actor.send({
       type: 'pasted',
-      draft: { title: 'Pay rent', steps, due: { date: '2026-12-18', time: '' } },
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '2026-12-18', time: '' },
+      },
     });
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', steps, due: { date: '2026-12-18', time: '' } },
+      draft: {
+        title: 'Pay the rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '2026-12-18', time: '' },
+      },
     });
     pendingSaves[0]?.({
       type: 'saved',
@@ -64,8 +85,17 @@ describe('queued and retried saves in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
     const editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f';
     const storedSteps: { id?: string; title: string }[][] = [];
@@ -81,13 +111,13 @@ describe('queued and retried saves in the task editor machine', () => {
     });
     const { actor } = await startReadyEditor({ task, saveTask, editEventId });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300 },
-      { key: addedStepId, title: 'Step 2', estimateSeconds: 300 },
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      { key: addedStepId, title: 'Step 2', estimateSeconds: 300, status: 'ready' as const },
     ];
 
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay rent', steps, due: { date: '', time: '' } },
+      draft: { title: 'Pay rent', status: 'ready' as const, steps, due: { date: '', time: '' } },
       timing: 'tapped',
     });
     await vi.advanceTimersByTimeAsync(1000);
@@ -112,18 +142,34 @@ describe('queued and retried saves in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
+      status: 'ready' as const,
       due: null,
-      steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+      steps: [
+        {
+          id: payStepId,
+          title: 'Pay',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
     };
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });
-    const steps = [{ key: payStepId, title: 'Pay', estimateSeconds: 300 }];
+    const steps = [
+      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+    ];
 
     actor.send({ type: 'selectStarted' });
 
     actor.send({
       type: 'pasted',
-      draft: { title: 'Pay rent', steps, due: { date: '2026-12-18', time: '' } },
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '2026-12-18', time: '' },
+      },
     });
     await vi.advanceTimersByTimeAsync(0);
 

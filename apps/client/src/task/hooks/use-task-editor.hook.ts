@@ -1,4 +1,4 @@
-import type { DueDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
   type StepDraft,
@@ -61,6 +61,13 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changeTitle(title: string): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'titleChanged', draft: { ...latest, title } });
+    },
+    changeStatus(status: ChosenTaskStatus): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'statusChanged', draft: { ...latest, status } });
+    },
+    completeTask(): void {
+      send({ type: 'taskCompleteConfirmed' });
     },
     changeDue(due: DueDraft): void {
       const latest = actor.getSnapshot().context.draft;

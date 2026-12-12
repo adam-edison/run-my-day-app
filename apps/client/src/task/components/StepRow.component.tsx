@@ -1,24 +1,16 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Sortable from 'react-native-sortables';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import {
-  fontFamily,
-  fontSize,
-  iconStrokeWidth,
-  radius,
-  rowMinHeight,
-  spacing,
-} from '../../theme/theme.domain';
+import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { StepRowProps } from '../task.domain';
+import { StepRowLead } from './StepRowLead.component';
 
 const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING = 6;
@@ -29,8 +21,10 @@ export function StepRow({
   index,
   stepCount,
   canEdit,
+  canMarkDone,
   onRenameStep,
   onOpenEstimate,
+  onOpenTimeSpent,
   onMoveStep,
   isSelected,
   onToggleSelected,
@@ -41,56 +35,50 @@ export function StepRow({
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
+  const canChangeStep = canEdit && step.status !== 'done';
 
   return (
     <View role="listitem" style={styles.row}>
       <View style={styles.mainLine}>
-        {onToggleSelected === null ? (
-          <Sortable.Handle>
-            <View aria-label={`Move ${name}`} style={styles.handle}>
-              <GripVertical
-                size={16}
-                color={colors.mutedForeground}
-                strokeWidth={iconStrokeWidth}
-                aria-hidden
-              />
-            </View>
-          </Sortable.Handle>
-        ) : (
-          <Pressable
-            role="checkbox"
-            aria-label={`Select ${name}`}
-            aria-checked={isSelected}
-            style={styles.handle}
-            onPress={() => onToggleSelected(step.key)}
-          >
-            <View style={[styles.selectCircle, isSelected && styles.selectedCircle]} />
-          </Pressable>
-        )}
+        <StepRowLead
+          name={name}
+          step={step}
+          canMarkDone={canMarkDone}
+          height={FIRST_LINE_HEIGHT}
+          isSelected={isSelected}
+          onToggleSelected={onToggleSelected}
+          onOpenTimeSpent={onOpenTimeSpent}
+        />
         <Text aria-hidden style={styles.number}>
           {position}
         </Text>
-        <View style={styles.titleBox}>
-          <Text aria-hidden style={[styles.title, styles.titleSizer]}>
-            {step.title === '' ? ' ' : step.title}
+        {step.status === 'done' ? (
+          <Text aria-label={`Step ${position}`} style={[styles.title, styles.titleBox]}>
+            {step.title}
           </Text>
-          <TextInput
-            aria-label={`Step ${position}`}
-            placeholder="Step title"
-            placeholderTextColor={colors.mutedForeground}
-            value={step.title}
-            editable={canEdit}
-            multiline
-            submitBehavior="submit"
-            style={[styles.title, StyleSheet.absoluteFill]}
-            onChangeText={title => onRenameStep(step.key, title)}
-            onKeyPress={ignoreEnter}
-          />
-        </View>
+        ) : (
+          <View style={styles.titleBox}>
+            <Text aria-hidden style={[styles.title, styles.titleSizer]}>
+              {step.title === '' ? ' ' : step.title}
+            </Text>
+            <TextInput
+              aria-label={`Step ${position}`}
+              placeholder="Step title"
+              placeholderTextColor={colors.mutedForeground}
+              value={step.title}
+              editable={canEdit}
+              multiline
+              submitBehavior="submit"
+              style={[styles.title, StyleSheet.absoluteFill]}
+              onChangeText={title => onRenameStep(step.key, title)}
+              onKeyPress={ignoreEnter}
+            />
+          </View>
+        )}
         <Pressable
           role="button"
           aria-label={`Change the length of ${name}, ${estimate}`}
-          disabled={!canEdit}
+          disabled={!canChangeStep}
           style={styles.estimateButton}
           onPress={() => onOpenEstimate(step.key)}
         >
@@ -103,13 +91,13 @@ export function StepRow({
         <IconButton
           label={`Move ${name} up`}
           icon={ChevronUp}
-          disabled={!canEdit || index === 0}
+          disabled={!canChangeStep || index === 0}
           onPress={() => onMoveStep(step.key, index - 1)}
         />
         <IconButton
           label={`Move ${name} down`}
           icon={ChevronDown}
-          disabled={!canEdit || position === stepCount}
+          disabled={!canChangeStep || position === stepCount}
           onPress={() => onMoveStep(step.key, index + 1)}
         />
       </View>
@@ -130,20 +118,6 @@ const useStyles = themedStyles(colors => ({
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
-  selectCircle: {
-    width: 18,
-    height: 18,
-    borderWidth: 1.5,
-    borderColor: colors.mutedForeground,
-    borderRadius: radius.pill,
-  },
-  selectedCircle: { borderColor: colors.primary, backgroundColor: colors.primary },
-  handle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 28,
-    height: FIRST_LINE_HEIGHT,
-  },
   number: {
     paddingVertical: TITLE_PADDING,
     color: colors.mutedForeground,

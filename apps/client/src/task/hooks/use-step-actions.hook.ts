@@ -85,6 +85,9 @@ export function useStepActions(actor: TaskEditorActor) {
       const draft = { ...actor.getSnapshot().context.draft, steps: pasted };
       actor.send({ type: 'pasted', draft });
     },
+    markStepDone(key: string, timeSpentSeconds: number | null): void {
+      actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
+    },
     deleteSelectedSteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
       const steps = readSteps(actor);

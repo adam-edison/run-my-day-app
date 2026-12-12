@@ -1,0 +1,107 @@
+import {
+  isReversalOf,
+  type NewActivityEvent,
+  toStatusChangedEvents,
+} from '@run-my-day/core/activity-log';
+import {
+  applyStepProgress,
+  completeAllSteps,
+  markStepDone,
+  type MarkStepDoneRequest,
+  type RestoreProgressRequest,
+  type Step,
+  type Task,
+  type TaskIdRequest,
+  type TaskStatus,
+  toStatusAfterSteps,
+} from '@run-my-day/core/task';
+
+import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type { ClockClientInterface } from '../clock/clock.domain';
+import type {
+  TaskProgressServiceInterface,
+  TaskRepositoryInterface,
+  TaskServiceInput,
+} from './task.domain';
+import { StepNotFoundError } from './task.error';
+
+export class TaskProgressService implements TaskProgressServiceInterface {
+  private readonly taskRepository: TaskRepositoryInterface;
+  private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly clockClient: ClockClientInterface;
+  private readonly userId: string;
+
+  constructor(input: TaskServiceInput) {
+    this.userId = input.signedInUser.id;
+    this.taskRepository = input.taskRepository;
+    this.activityLogRepository = input.activityLogRepository;
+    this.clockClient = input.clockClient;
+  }
+
+  async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
+    const before = await this.lockTaskWithStep(id, stepId);
+
+    const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
+    const status = toStatusAfterSteps(steps, before.status);
+    return this.saveProgress(before, steps, status);
+  }
+
+  async completeTask({ id }: TaskIdRequest): Promise<Task> {
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const steps = completeAllSteps(before.steps);
+    const status = toStatusAfterSteps(steps, before.status);
+    return this.saveProgress(before, steps, status);
+  }
+
+  async restoreProgress({ id, status, steps }: RestoreProgressRequest): Promise<Task> {
+    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const restoredSteps = applyStepProgress(before.steps, steps);
+    const { title, due } = before;
+    const update = { id, title, status, steps: restoredSteps, due };
+    const after = await this.taskRepository.updateTask(update, this.userId);
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
+    for (const event of events) {
+      await this.recordOrRemove(event);
+    }
+    return after;
+  }
+
+  private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
+    const task = await this.taskRepository.lockTask({ id }, this.userId);
+    const hasStep = task.steps.some(step => step.id === stepId);
+
+    if (!hasStep) {
+      throw new StepNotFoundError();
+    }
+
+    return task;
+  }
+
+  private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
+    const { id, title, due } = before;
+    const after = await this.taskRepository.updateTask(
+      { id, title, status, steps, due },
+      this.userId
+    );
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
+    await this.activityLogRepository.addEvents(events, this.userId);
+    return after;
+  }
+
+  private async recordOrRemove(event: NewActivityEvent): Promise<void> {
+    const [latest] = await this.activityLogRepository.findLatestEvents(event.itemId, this.userId);
+
+    if (latest !== undefined && isReversalOf(latest, event)) {
+      await this.activityLogRepository.deleteEvent(latest.id, this.userId);
+      return;
+    }
+
+    await this.activityLogRepository.addEvents([event], this.userId);
+  }
+
+  private readTime(): string {
+    return this.clockClient.now().toISOString();
+  }
+}

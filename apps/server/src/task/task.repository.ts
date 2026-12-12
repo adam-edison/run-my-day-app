@@ -1,14 +1,13 @@
-import type {
-  Step,
-  StepRequest,
-  Task,
-  TaskIdRequest,
-  UpdateTaskRequest,
-} from '@run-my-day/core/task';
+import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
-import type { NewTask, TaskRepositoryInput, TaskRepositoryInterface } from './task.domain';
+import type {
+  NewTask,
+  TaskRepositoryInput,
+  TaskRepositoryInterface,
+  TaskUpdate,
+} from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
 import { task } from './task.schema';
@@ -16,6 +15,7 @@ import { task } from './task.schema';
 const taskColumns = {
   id: task.id,
   title: task.title,
+  status: task.status,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
@@ -27,6 +27,8 @@ const stepColumns = {
   position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,
+  status: step.status,
+  timeSpentSeconds: step.timeSpentSeconds,
 };
 
 export class TaskRepository implements TaskRepositoryInterface {
@@ -36,10 +38,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, steps, userId }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, userId })
+      .values({ title, status, userId })
       .returning(taskColumns);
 
     if (row === undefined) {
@@ -66,21 +68,25 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    const [row] = await this.transaction.select(taskColumns).from(task).where(matchesTask);
-
-    if (row === undefined) {
-      throw new TaskNotFoundError();
-    }
-
-    const stepsByTask = await this.findStepsByTask([row.id], userId);
-    return this.toTask(row, stepsByTask.get(row.id) ?? []);
+    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
+    return this.toFoundTask(rows, userId);
   }
 
-  async updateTask({ id, title, steps, due }: UpdateTaskRequest, userId: string): Promise<Task> {
+  async lockTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
+    const matchesTask = ownedTask(id, userId);
+    const rows = await this.transaction
+      .select(taskColumns)
+      .from(task)
+      .where(matchesTask)
+      .for('update');
+    return this.toFoundTask(rows, userId);
+  }
+
+  async updateTask({ id, title, status, steps, due }: TaskUpdate, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, dueDate: due?.date ?? null, dueTime: due?.time ?? null })
+      .set({ title, status, dueDate: due?.date ?? null, dueTime: due?.time ?? null })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -103,9 +109,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
   }
 
-  private async insertSteps(taskId: string, steps: StepRequest[], userId: string): Promise<Step[]> {
-    const rows = steps.map((stepRequest, position) => ({
-      ...stepRequest,
+  private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
+    const rows = steps.map((stepUpdate, position) => ({
+      ...stepUpdate,
       taskId,
       position,
       userId,
@@ -142,14 +148,31 @@ export class TaskRepository implements TaskRepositoryInterface {
     id,
     title,
     estimateSeconds,
+    status,
+    timeSpentSeconds,
   }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    return { id, title, estimateSeconds };
+    return { id, title, estimateSeconds, status, timeSpentSeconds };
+  }
+
+  private async toFoundTask(
+    rows: Pick<typeof task.$inferSelect, keyof typeof taskColumns>[],
+    userId: string
+  ): Promise<Task> {
+    const [row] = rows;
+
+    if (row === undefined) {
+      throw new TaskNotFoundError();
+    }
+
+    const stepsByTask = await this.findStepsByTask([row.id], userId);
+    return this.toTask(row, stepsByTask.get(row.id) ?? []);
   }
 
   private toTask(
     {
       id,
       title,
+      status,
       createdAt,
       dueDate,
       dueTime,
@@ -158,7 +181,7 @@ export class TaskRepository implements TaskRepositoryInterface {
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
-    return { id, title, createdAt: createdAt.toISOString(), steps, due };
+    return { id, title, status, createdAt: createdAt.toISOString(), steps, due };
   }
 }
 

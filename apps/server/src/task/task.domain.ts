@@ -1,28 +1,44 @@
 import type {
   CreateTaskRequest,
+  Due,
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
   SavedTask,
-  StepRequest,
+  StepUpdate,
   Task,
   TaskIdRequest,
+  TaskStatus,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
-import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type {
+  ActivityLogRepositoryInterface,
+  StepEditLogServiceInterface,
+} from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
-  steps: StepRequest[];
+  status: TaskStatus;
+  steps: StepUpdate[];
   userId: string;
+}
+
+export interface TaskUpdate extends TaskIdRequest {
+  title: string;
+  status: TaskStatus;
+  steps: StepUpdate[];
+  due: Due | null;
 }
 
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<Task>;
   findTasks(userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
-  updateTask(request: UpdateTaskRequest, userId: string): Promise<Task>;
+  lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
+  updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
 
@@ -34,6 +50,12 @@ export interface TaskServiceInterface {
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
+export interface TaskProgressServiceInterface {
+  markStepDone(request: MarkStepDoneRequest): Promise<Task>;
+  completeTask(request: TaskIdRequest): Promise<Task>;
+  restoreProgress(request: RestoreProgressRequest): Promise<Task>;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
 }
@@ -42,6 +64,7 @@ export interface TaskServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
+  stepEditLogService: StepEditLogServiceInterface;
   clockClient: ClockClientInterface;
 }
 

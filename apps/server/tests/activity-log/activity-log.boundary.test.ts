@@ -39,7 +39,10 @@ describe('activity log with PostgreSQL', () => {
         eventType: 'added',
         changes: {
           title: { old: null, new: 'Buy groceries' },
-          steps: { old: null, new: first.body.steps },
+          steps: {
+            old: null,
+            new: [{ id: first.body.steps[0].id, title: 'Buy groceries', estimateSeconds: 300 }],
+          },
         },
       },
     ]);
@@ -52,7 +55,10 @@ describe('activity log with PostgreSQL', () => {
         eventType: 'added',
         changes: {
           title: { old: null, new: 'Prep slides' },
-          steps: { old: null, new: second.body.steps },
+          steps: {
+            old: null,
+            new: [{ id: second.body.steps[0].id, title: 'Prep slides', estimateSeconds: 300 }],
+          },
         },
       },
     ]);
@@ -102,7 +108,7 @@ describe('activity log with PostgreSQL', () => {
       },
     });
 
-    expect(savedEvents.map(event => event.changes.title?.new)).toEqual([
+    expect(savedEvents.map(event => 'title' in event.changes && event.changes.title?.new)).toEqual([
       'B',
       'C',
       'D',

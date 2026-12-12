@@ -2,14 +2,13 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
-- Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each field edit, and each unscheduling with its reason, such as Overbooked.
+- Steps: each add and delete, each edit of a step's title or estimate, each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
 - Metric entries: each add, edit, and remove of a metric entry, with the old and new values.
-- Undo: each undo, with the event it reverses.
 
 Edits to one item in one editing session are recorded as one edit event. The session ends when you leave the item, or after 5 minutes without an edit. The event holds each field's value before the first edit and after the last edit. The event's time is the time of the last edit. An edit from another session in between starts a new event. When the later edits change every field back, the session records no event.
 
@@ -18,6 +17,25 @@ Edits to one item in one editing session are recorded as one edit event. The ses
 10:03  you rename it "Pay December rent" and set it due Dec 18
 10:04  you leave the task
     -> one edit event at 10:03: title "Pay rent" -> "Pay December rent", due none -> Dec 18
+```
+
+A step is an item of its own. Adding, deleting, renaming, or changing the estimate of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
+
+```text
+11:00  in "Clean kitchen", you add the step "Floor"
+11:01  you rename it "Mop floor"
+11:02  you rename "Dishes" to "Wash dishes"
+11:03  you leave the task
+    -> step "Mop floor": one added event at 11:01
+    -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
+```
+
+An undo removes the event it reverses, so the log keeps only what still stands. A redo records the change again as a new event.
+
+```text
+15:00  you mark "Floor" done with 5 min  -> event: Floor done, 5 min
+15:01  you undo it                       -> the event is removed
+15:02  you redo it                       -> event: Floor done, 5 min
 ```
 
 Some values are fields on their item, updated by the item's own events:

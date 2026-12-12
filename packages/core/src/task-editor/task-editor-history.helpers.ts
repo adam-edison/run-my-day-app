@@ -1,6 +1,7 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
-import type { TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
+import { keepCurrentProgress } from './task-editor-step-done.helpers';
+import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
@@ -19,27 +20,46 @@ export function isSameTypedField({ context, event }: TaskEditorPieceInput): bool
 }
 
 export function hasUndo({ context }: TaskEditorPieceInput): boolean {
-  return context.undoDrafts.length > 0;
+  return context.undoEntries.length > 0;
 }
 
 export function hasRedo({ context }: TaskEditorPieceInput): boolean {
-  return context.redoDrafts.length > 0;
+  return context.redoEntries.length > 0;
+}
+
+export function isUndoDraft({ context }: TaskEditorPieceInput): boolean {
+  return context.undoEntries.at(-1)?.kind === 'draft';
+}
+
+export function isRedoDraft({ context }: TaskEditorPieceInput): boolean {
+  return context.redoEntries.at(-1)?.kind === 'draft';
 }
 
 export function toRecordedHistory({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'draftChanged');
   const typingField = toChangedField(event.previous, event.draft);
-  return { undoDrafts: [...context.undoDrafts, event.previous], redoDrafts: [], typingField };
+  const entry: HistoryEntry = { kind: 'draft', draft: event.previous };
+  return { undoEntries: [...context.undoEntries, entry], redoEntries: [], typingField };
 }
 
 export function toUndoChangeEvent({ context }: TaskEditorPieceInput) {
-  const draft = context.undoDrafts.at(-1) ?? context.draft;
-  return toHistoryChangeEvent(draft, context.draft);
+  const entry = context.undoEntries.at(-1);
+
+  if (entry?.kind === 'progress') {
+    return { type: 'progressRestoreRequested' as const, progress: entry.before };
+  }
+
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
 }
 
 export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
-  const draft = context.redoDrafts.at(-1) ?? context.draft;
-  return toHistoryChangeEvent(draft, context.draft);
+  const entry = context.redoEntries.at(-1);
+
+  if (entry?.kind === 'progress') {
+    return { type: 'progressRestoreRequested' as const, progress: entry.after };
+  }
+
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
 }
 
 const isDragging = stateIn('#taskEditor.open.steps.dragging');
@@ -47,32 +67,41 @@ const isDragging = stateIn('#taskEditor.open.steps.dragging');
 export const isEditingOpen = and([stateIn('#taskEditor.open.dialog.closed'), not(isDragging)]);
 
 export function toUndoneContents({ context }: TaskEditorPieceInput) {
-  const draft = context.undoDrafts.at(-1) ?? context.draft;
-  const undoDrafts = context.undoDrafts.slice(0, -1);
-  const redoDrafts = [...context.redoDrafts, context.draft];
-  const selectedKeys = toKeptSelection(context.selectedKeys, draft);
-  return { undoDrafts, redoDrafts, selectedKeys, typingField: null };
+  const entry = context.undoEntries.at(-1);
+  const undoEntries = context.undoEntries.slice(0, -1);
+  const redoEntries = [...context.redoEntries, toOppositeEntry(entry, context.draft)];
+  const selectedKeys = toKeptSelection(context.selectedKeys, entry, context.draft);
+  return { undoEntries, redoEntries, selectedKeys, typingField: null };
 }
 
 export function toRedoneContents({ context }: TaskEditorPieceInput) {
-  const draft = context.redoDrafts.at(-1) ?? context.draft;
-  const redoDrafts = context.redoDrafts.slice(0, -1);
-  const undoDrafts = [...context.undoDrafts, context.draft];
-  const selectedKeys = toKeptSelection(context.selectedKeys, draft);
-  return { undoDrafts, redoDrafts, selectedKeys, typingField: null };
+  const entry = context.redoEntries.at(-1);
+  const redoEntries = context.redoEntries.slice(0, -1);
+  const undoEntries = [...context.undoEntries, toOppositeEntry(entry, context.draft)];
+  const selectedKeys = toKeptSelection(context.selectedKeys, entry, context.draft);
+  return { undoEntries, redoEntries, selectedKeys, typingField: null };
 }
 
-function toHistoryChangeEvent(draft: TaskDraft, previous: TaskDraft) {
+function toOppositeEntry(entry: HistoryEntry | undefined, current: TaskDraft): HistoryEntry {
+  return entry?.kind === 'progress' ? entry : { kind: 'draft', draft: current };
+}
+
+function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft) {
   return {
     type: 'draftChanged' as const,
-    draft,
+    draft: keepCurrentProgress(restored, previous),
     previous,
     timing: 'tapped' as const,
     origin: 'history' as const,
   };
 }
 
-function toKeptSelection(selectedKeys: string[], draft: TaskDraft): string[] {
+function toKeptSelection(
+  selectedKeys: string[],
+  entry: HistoryEntry | undefined,
+  current: TaskDraft
+): string[] {
+  const draft = entry?.kind === 'draft' ? entry.draft : current;
   const keys = draft.steps.map(step => step.key);
   return selectedKeys.filter(key => keys.includes(key));
 }
@@ -80,6 +109,10 @@ function toKeptSelection(selectedKeys: string[], draft: TaskDraft): string[] {
 function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
   if (previous.title !== draft.title) {
     return 'title';
+  }
+
+  if (previous.status !== draft.status) {
+    return 'status';
   }
 
   if (previous.due.date !== draft.due.date) {
