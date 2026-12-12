@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { ScreenLayout } from '../../layout/components/ScreenLayout.component';
+import { ScreenLayout } from '../../navigation/components/ScreenLayout.component';
 import { TaskEditorScreen } from '../../task/components/TaskEditorScreen.screen';
 
 export default function TaskEditor() {
@@ -14,5 +14,5 @@ export default function TaskEditor() {
 }
 
 function returnToTaskList() {
-  router.dismissTo('/');
+  router.dismissTo('/tasks');
 }

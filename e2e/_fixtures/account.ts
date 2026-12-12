@@ -25,6 +25,15 @@ export async function fillSignIn(page: Page, { email, password }: Account): Prom
   await passwordField.fill(password);
 }
 
+export async function chooseFromAccountMenu(
+  page: Page,
+  item: 'Settings' | 'Sign out'
+): Promise<void> {
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'Account' });
+  await menu.getByRole('button', { name: item, exact: true }).click();
+}
+
 export async function endAccountSessions(baseURL: string, account: Account): Promise<void> {
   const client = await request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
   await revokeSessionsAndDispose(client, account);

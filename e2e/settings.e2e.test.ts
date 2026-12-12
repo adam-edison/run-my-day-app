@@ -1,4 +1,4 @@
-import { fillNewAccount, fillSignIn } from './_fixtures/account';
+import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -18,7 +18,7 @@ test.describe('day and time settings', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await chooseFromAccountMenu(page, 'Settings');
 
     const dayStartsAt = page.getByRole('button', { name: 'Day starts at' });
 
@@ -52,7 +52,7 @@ test.describe('day and time settings', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await chooseFromAccountMenu(page, 'Settings');
     await page.getByRole('button', { name: 'Day starts at' }).click();
     await page.getByRole('radio', { name: '6:00', exact: true }).click();
     await expect(page.getByText('Saving…')).toHaveCount(0);
@@ -65,7 +65,7 @@ test.describe('day and time settings', () => {
     await phone.goto('/sign-in');
     await fillSignIn(phone, account);
     await phone.getByRole('button', { name: 'Sign in' }).click();
-    await phone.getByRole('link', { name: 'Settings' }).click();
+    await chooseFromAccountMenu(phone, 'Settings');
 
     await expect(phone.getByRole('button', { name: 'Time zone' })).toHaveText(
       'Automatic (Pacific Time - Los Angeles)'

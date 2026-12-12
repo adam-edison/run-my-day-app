@@ -1,9 +1,12 @@
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
+import Home from '../../../src/app/index';
+import Settings from '../../../src/app/settings';
+import Tasks from '../../../src/app/tasks/index';
 import TaskEditor from '../../../src/app/tasks/[id]';
 import type { AppClients } from '../../../src/app.domain';
-import { TasksScreen } from '../../../src/task/components/TasksScreen.screen';
+import { AppNavigation } from '../../../src/navigation/components/AppNavigation.component';
 import { createAppClientsWrapper } from '../app-clients-provider';
 
 export async function openTasks(clients: AppClients, initialUrl = '/') {
@@ -13,11 +16,15 @@ export async function openTasks(clients: AppClients, initialUrl = '/') {
     {
       _layout: () => (
         <Wrapper>
-          <Stack screenOptions={{ headerShown: false }} />
+          <AppNavigation isShown>
+            <Stack screenOptions={{ headerShown: false }} />
+          </AppNavigation>
         </Wrapper>
       ),
-      index: TasksScreen,
+      index: Home,
+      'tasks/index': Tasks,
       'tasks/[id]': TaskEditor,
+      settings: Settings,
     },
     { initialUrl }
   );

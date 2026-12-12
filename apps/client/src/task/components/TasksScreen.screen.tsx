@@ -2,6 +2,7 @@ import type { TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 
 import { Card } from '../../layout/components/Card.component';
+import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
@@ -18,6 +19,8 @@ export function TasksScreen() {
   const { state, items, changeTitle, submitTask, refreshTasks } = useTaskScreen();
 
   const taskListView = toTaskListView(state);
+  const isLoaded = taskListView === 'tasks' || taskListView === 'empty';
+  useScreenCount(isLoaded ? items.length : null);
 
   return (
     <Card>
