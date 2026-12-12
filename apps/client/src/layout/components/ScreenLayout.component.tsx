@@ -1,13 +1,16 @@
-import { type PropsWithChildren, type ReactNode, useState } from 'react';
+import { type PropsWithChildren, type ReactNode, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import { ScreenFooterContext } from '../screen-footer.context';
+import type { ScreenHeaderActions } from '../layout.domain';
+import { ScreenSlotsContext } from '../screen-slots.context';
 
 export function ScreenLayout({ title, children }: PropsWithChildren<{ title: string }>) {
   const [footer, setFooter] = useState<ReactNode>(null);
+  const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
+  const slots = useMemo(() => ({ setFooter, setHeaderActions }), []);
   const hasFooter = footer !== null;
   const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
 
@@ -18,10 +21,14 @@ export function ScreenLayout({ title, children }: PropsWithChildren<{ title: str
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.column}>
-          <ThemedText role="heading" variant="pageTitle">
-            {title}
-          </ThemedText>
-          <ScreenFooterContext value={setFooter}>{children}</ScreenFooterContext>
+          <View style={styles.header}>
+            {headerActions?.start}
+            <ThemedText role="heading" variant="pageTitle" style={styles.title}>
+              {title}
+            </ThemedText>
+            {headerActions?.end}
+          </View>
+          <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
         </View>
       </ScrollView>
       {hasFooter && (
@@ -40,6 +47,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
   column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { flex: 1 },
   footer: {
     position: 'absolute',
     left: 0,

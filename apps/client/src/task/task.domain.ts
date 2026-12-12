@@ -4,6 +4,7 @@ import type {
   StepMode,
   StepPastePosition,
   TaskEditorActor,
+  TaskEditorState,
 } from '@run-my-day/core/task-editor';
 
 import type { IconProps } from '../form/form.domain';
@@ -90,6 +91,13 @@ export interface StepSelectionBarProps {
 
 export interface PasteRowsIconProps extends IconProps {
   filledRow: number;
+}
+
+export interface TaskEditorHeaderActionsProps {
+  phase: TaskEditorState['phase'];
+  onLeave: () => void;
+  onClose: () => void;
+  onDelete: () => void;
 }
 
 export interface TaskEditorBarProps {

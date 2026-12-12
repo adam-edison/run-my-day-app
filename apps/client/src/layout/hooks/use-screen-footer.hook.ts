@@ -1,13 +1,13 @@
 import { type ReactNode, useContext, useEffect } from 'react';
 
-import { ScreenFooterContext } from '../screen-footer.context';
+import { ScreenSlotsContext } from '../screen-slots.context';
 
 export function useScreenFooter(footer: ReactNode): void {
-  const setFooter = useContext(ScreenFooterContext);
+  const slots = useContext(ScreenSlotsContext);
 
   useEffect(() => {
-    setFooter?.(footer);
+    slots?.setFooter(footer);
   });
 
-  useEffect(() => () => setFooter?.(null), [setFooter]);
+  useEffect(() => () => slots?.setFooter(null), [slots]);
 }
