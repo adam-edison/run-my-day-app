@@ -4,7 +4,7 @@ import type { TaskControllerInput } from './task.domain';
 import {
   DayAndTimeSettingsMissingError,
   DoneByHandError,
-  StepIdsNotValidError,
+  StepIdsRepeatedError,
   StepNotFoundError,
   TaskNotFoundError,
 } from './task.error';
@@ -56,8 +56,12 @@ export class TaskController {
       return new ORPCError('NOT_FOUND');
     }
 
-    if (error instanceof DoneByHandError || error instanceof StepIdsNotValidError) {
-      return new ORPCError('BAD_REQUEST', { message: error.message });
+    if (error instanceof DoneByHandError) {
+      return new ORPCError('DONE_BY_HAND', { status: 400, message: error.message });
+    }
+
+    if (error instanceof StepIdsRepeatedError) {
+      return new ORPCError('STEP_IDS_REPEATED', { status: 400, message: error.message });
     }
 
     if (error instanceof DayAndTimeSettingsMissingError) {

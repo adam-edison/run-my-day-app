@@ -44,6 +44,7 @@ describe('task status API', () => {
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([update.status, get.status]).toEqual([400, 200]);
+    expect(update.body.json).toMatchObject({ code: 'DONE_BY_HAND' });
     expect(get.body.json.status).toBe('ready');
   });
 

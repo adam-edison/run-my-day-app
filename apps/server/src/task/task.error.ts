@@ -19,10 +19,10 @@ export class DoneByHandError extends Error {
   }
 }
 
-export class StepIdsNotValidError extends Error {
+export class StepIdsRepeatedError extends Error {
   constructor() {
-    super('Each step ID must belong to this task and appear once.');
-    this.name = 'StepIdsNotValidError';
+    super('Each step ID can appear only once in a save.');
+    this.name = 'StepIdsRepeatedError';
   }
 }
 

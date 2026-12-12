@@ -83,22 +83,22 @@ export function moveOnMissedTask(task: Task, { history, now }: CompletionMoment)
   return moved;
 }
 
-export function hasOnlyOwnStepIds(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
-  const savedIdList = savedSteps.map(step => step.id);
-  const savedIds = new Set(savedIdList);
+export function hasUniqueStepIds(stepRequests: StepRequest[]): boolean {
   const requestIds = stepRequests.flatMap(({ id }) => (id === undefined ? [] : [id]));
   const uniqueRequestIds = new Set(requestIds);
-  const isEachIdOwned = requestIds.every(id => savedIds.has(id));
-  const isEachIdUnique = uniqueRequestIds.size === requestIds.length;
-  return isEachIdOwned && isEachIdUnique;
+  return uniqueRequestIds.size === requestIds.length;
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
-  return stepRequests.map(stepRequest => {
-    const saved = savedSteps.find(step => step.id === stepRequest.id);
-    const status = saved?.status ?? 'ready';
-    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status, timeSpentSeconds };
+  return stepRequests.map(({ id, title, estimateSeconds }) => {
+    const saved = savedSteps.find(step => step.id === id);
+
+    if (saved === undefined) {
+      return { title, estimateSeconds, status: 'ready', timeSpentSeconds: null };
+    }
+
+    const { status, timeSpentSeconds } = saved;
+    return { id, title, estimateSeconds, status, timeSpentSeconds };
   });
 }
 

@@ -34,7 +34,12 @@ const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   FORBIDDEN: 'forbidden',
 };
 
-const SAVE_REJECTION_BY_CODE = { ...REJECTION_BY_CODE, ...TASK_REJECTION_BY_CODE };
+const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  ...REJECTION_BY_CODE,
+  ...TASK_REJECTION_BY_CODE,
+  DONE_BY_HAND: 'doneByHand',
+  STEP_IDS_REPEATED: 'stepIdsRepeated',
+};
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;

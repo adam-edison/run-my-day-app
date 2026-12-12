@@ -40,7 +40,8 @@ export interface StepPasteInput {
 
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
-export type TaskEditorRejection = TaskRejection | 'notFound' | 'settingsMissing';
+export type TaskEditorRejection =
+  TaskRejection | 'notFound' | 'settingsMissing' | 'doneByHand' | 'stepIdsRepeated';
 
 export interface TaskEditorRefusal {
   type: 'rejected';

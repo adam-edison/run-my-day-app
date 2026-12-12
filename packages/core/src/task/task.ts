@@ -2,7 +2,7 @@ export * from './repeat.domain';
 export * from './task.domain';
 export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './task-estimate.helpers';
 export {
-  hasOnlyOwnStepIds,
+  hasUniqueStepIds,
   keepStepProgress,
   markStepDone,
   moveOnMissedTask,

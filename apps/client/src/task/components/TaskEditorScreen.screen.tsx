@@ -18,6 +18,8 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   settingsMissing: 'Choose your time zone in Settings, then complete this task again.',
+  doneByHand: 'A task becomes Done only through its steps. Mark its steps done to complete it.',
+  stepIdsRepeated: 'A step appears twice in this save. Open the task again to load its steps.',
 };
 
 const unconfirmedErrors: Record<UnconfirmedTaskChange, string> = {

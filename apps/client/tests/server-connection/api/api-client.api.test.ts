@@ -96,6 +96,8 @@ describe('client RPC adapters', () => {
       { code: 'FORBIDDEN', status: 403, rejection: 'forbidden' },
       { code: 'BAD_REQUEST', status: 400, rejection: 'invalidTitle' },
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'invalidTitle' },
+      { code: 'DONE_BY_HAND', status: 400, rejection: 'doneByHand' },
+      { code: 'STEP_IDS_REPEATED', status: 400, rejection: 'stepIdsRepeated' },
     ];
     const replies = failures.values();
     const origin = await startHttpServer((_request, response) => {
