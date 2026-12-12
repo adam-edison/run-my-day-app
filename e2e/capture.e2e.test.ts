@@ -24,7 +24,9 @@ test.describe('Capture', () => {
     await expect(page.getByRole('link', { name: 'Call the dentist', exact: true })).toBeVisible();
   });
 
-  test('opens Capture with the C key and leaves the key alone while typing', async ({ page }) => {
+  test('opens Capture with the C key, but not while typing or while the account menu is open', async ({
+    page,
+  }) => {
     const account = {
       name: 'Ada',
       email: 'capture-key@example.com',
@@ -40,6 +42,14 @@ test.describe('Capture', () => {
     await expect(page.getByRole('dialog', { name: 'Capture a task' })).toHaveCount(0);
 
     await page.getByLabel('Task title').blur();
+    await page.getByRole('button', { name: 'Account' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+    await page.keyboard.press('c');
+
+    await expect(page.getByRole('dialog', { name: 'Capture a task' })).toHaveCount(0);
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveCount(0);
     await page.keyboard.press('c');
     const dialog = page.getByRole('dialog', { name: 'Capture a task' });
 

@@ -1,5 +1,5 @@
-import type { CreateTaskRequest, TaskRejection } from '@run-my-day/core/task';
-import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { CreateTaskRequest, CreateTaskResult, TaskRejection } from '@run-my-day/core/task';
+import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import { TaskApiFake } from './task-api.fake';
 

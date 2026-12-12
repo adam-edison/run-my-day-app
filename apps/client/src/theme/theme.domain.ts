@@ -113,6 +113,7 @@ export const fontSize = {
   sectionTitle: 22,
   caption: 13,
   iconLabel: 11,
+  keyHint: 12,
   body: 15,
   label: 14,
   button: 16,

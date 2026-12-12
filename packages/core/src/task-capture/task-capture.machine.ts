@@ -1,13 +1,12 @@
 import { assertEvent, assign, setup } from 'xstate';
 
-import type { CreateTaskRequest } from '../task/task.domain';
-import type { TaskApiInterface } from '../task-screen/task-screen.domain';
+import type { CreateTaskRequest, TaskCreateApiInterface } from '../task/task.domain';
 import {
   createTaskSaveRequest,
   isTitleInvalid,
   readTitleError,
   toCreateTaskRequest,
-} from '../task-screen/task-save.helpers';
+} from '../task/task-save.helpers';
 import {
   initialTaskCaptureContents,
   type TaskCaptureEffects,
@@ -15,7 +14,10 @@ import {
   type TaskCapturePieceInput,
 } from './task-capture.domain';
 
-export function createTaskCaptureMachine(taskApi: TaskApiInterface, effects: TaskCaptureEffects) {
+export function createTaskCaptureMachine(
+  taskApi: TaskCreateApiInterface,
+  effects: TaskCaptureEffects
+) {
   return setup({
     types: {} as TaskCaptureMachineTypes,
     actors: { createTask: createTaskSaveRequest(taskApi) },

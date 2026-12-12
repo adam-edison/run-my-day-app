@@ -9,6 +9,10 @@ export function useCapture(isShown: boolean, isPhone: boolean) {
   const close = useCallback(() => setIsOpen(false), []);
   useCaptureKey(isShown && !isPhone && !isOpen, open);
 
+  if (!isShown && isOpen) {
+    setIsOpen(false);
+  }
+
   return { isOpen: isShown && isOpen, open, close };
 }
 
@@ -33,8 +37,8 @@ function toCaptureListener(onCapture: () => void): (event: KeyboardEvent) => voi
 
 function isCaptureKey(event: KeyboardEvent): boolean {
   const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
-  const isPlainC = event.key.toLowerCase() === 'c' && !hasModifier && !event.repeat;
-  return isPlainC && !event.defaultPrevented && !isTyping(event.target);
+  const isPlainC = (event.key === 'c' || event.key === 'C') && !hasModifier && !event.repeat;
+  return isPlainC && !event.defaultPrevented && !isTyping(event.target) && !isModalOpen();
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -43,4 +47,8 @@ function isTyping(target: EventTarget | null): boolean {
   }
 
   return EDITABLE_TAGS.has(target.tagName) || target.isContentEditable;
+}
+
+function isModalOpen(): boolean {
+  return globalThis.document.querySelector('[aria-modal="true"]') !== null;
 }

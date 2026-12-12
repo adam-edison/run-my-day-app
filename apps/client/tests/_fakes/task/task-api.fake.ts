@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import type {
   CreateTaskRequest,
+  CreateTaskResult,
   Task,
   TaskIdRequest,
   UpdateTaskRequest,
@@ -12,7 +13,7 @@ import type {
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
-import type { CreateTaskResult, TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];

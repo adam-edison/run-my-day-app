@@ -1,6 +1,6 @@
 import Plus from 'lucide-react-native/icons/plus';
 import { useContext } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -21,7 +21,7 @@ export function CaptureButton() {
     >
       <Plus size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
       <Text style={styles.label}>Capture</Text>
-      <Text style={styles.keyHint}>C</Text>
+      {Platform.OS === 'web' && <Text style={styles.keyHint}>C</Text>}
     </Pressable>
   );
 }
@@ -39,7 +39,7 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
-  label: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
+  label: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
   keyHint: {
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -48,6 +48,6 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.keyHint,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
-    fontSize: fontSize.caption,
+    fontSize: fontSize.keyHint,
   },
 }));

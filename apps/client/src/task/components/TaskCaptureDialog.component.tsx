@@ -25,7 +25,7 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
           state.phase === 'saveUnconfirmed'
             ? {
                 message: CAPTURE_UNCONFIRMED_MESSAGE,
-                actionTitle: 'Open tasks',
+                actionTitle: 'Open Tasks',
                 onAction: openTasks,
               }
             : null

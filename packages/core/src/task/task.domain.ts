@@ -83,6 +83,18 @@ export const savedTaskSchema = z.strictObject({
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
+export type CreateTaskResult =
+  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
+
+export interface TaskCreateApiInterface {
+  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
+}
+
+export type TaskSaveEvent =
+  | { type: 'saved'; task: Task }
+  | { type: 'saveRefused'; rejection: TaskRejection }
+  | { type: 'saveUnconfirmed' };
+
 export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;

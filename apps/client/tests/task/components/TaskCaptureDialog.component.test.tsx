@@ -102,7 +102,7 @@ describe('task capture dialog', () => {
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
 
-    await user.press(screen.getByRole('button', { name: 'Open tasks' }));
+    await user.press(screen.getByRole('button', { name: 'Open Tasks' }));
 
     expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
     await waitFor(() => expect(screen.queryByText('Capture a task')).toBeNull());
