@@ -4,14 +4,14 @@ import { type Due, type DueDraft, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, steps, due }: TaskDraft) {
+export function parseTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due });
+  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due, repeat });
 }
 
-export function toTaskChanges({ title, status, steps, due }: TaskDraft) {
+export function toTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({ title, status, steps: stepRequests, due });
+  return taskDraftSchema.parse({ title, status, steps: stepRequests, due, repeat });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
@@ -24,12 +24,14 @@ export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {
   const stepMessages = stepIssues.map(toStepMessage);
   const dueDateIssue = issues.find(issue => isDueIssue(issue, 'date'));
   const dueTimeIssue = issues.find(issue => isDueIssue(issue, 'time'));
+  const repeatIssue = issues.find(issue => issue.path[0] === 'repeat');
 
   return {
     titleError: titleIssue?.message ?? null,
     stepsError: stepMessages[0] ?? null,
     dueDateError: dueDateIssue?.message ?? null,
     dueTimeError: dueTimeIssue?.message ?? null,
+    repeatError: repeatIssue?.message ?? null,
   };
 }
 

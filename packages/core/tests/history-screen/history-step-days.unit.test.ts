@@ -43,6 +43,7 @@ describe('History days with step edits', () => {
       {
         id: taskId,
         createdAt: '2026-12-10T10:00:00.000Z',
+        repeat: null,
         title: 'Clean kitchen',
         status: 'ready' as const,
         due: null,

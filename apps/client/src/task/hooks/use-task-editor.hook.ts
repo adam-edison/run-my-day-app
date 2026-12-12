@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, DueDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, RepeatDraft } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
   type StepDraft,
@@ -23,11 +23,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { draft, titleError, stepsError, dueDateError, dueTimeError, repeatError } =
+    snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys } = snapshot.context;
   const stepActions = useStepActions(actor);
   const blockedLeave = useRef<(() => void) | null>(null);
-  const errors = { titleError, stepsError, dueDateError, dueTimeError };
+  const errors = { titleError, stepsError, dueDateError, dueTimeError, repeatError };
   const state: TaskEditorState = {
     ...draft,
     ...errors,
@@ -65,6 +66,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changeStatus(status: ChosenTaskStatus): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'statusChanged', draft: { ...latest, status } });
+    },
+    changeRepeat(repeat: RepeatDraft): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'repeatChanged', draft: { ...latest, repeat } });
     },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });

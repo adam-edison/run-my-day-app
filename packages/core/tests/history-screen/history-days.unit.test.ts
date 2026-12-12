@@ -146,6 +146,7 @@ describe('History days', () => {
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          repeat: null,
           title: 'Pay December rent',
           status: 'ready' as const,
           steps: twoSteps,

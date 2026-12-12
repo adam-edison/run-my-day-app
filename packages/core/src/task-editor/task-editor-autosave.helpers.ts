@@ -1,6 +1,7 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { toRepeatDraft } from '../task/repeat-draft.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
@@ -79,6 +80,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'titleChanged',
     'statusChanged',
     'dueChanged',
+    'repeatChanged',
     'stepsChanged',
     'pasted',
     'stepsDeleted',
@@ -108,8 +110,10 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, steps, due } = event.task;
-  const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due) };
+  const { title, status, steps, due, repeat } = event.task;
+  const stepDrafts = toStepDrafts(steps);
+  const repeatDraft = toRepeatDraft(repeat);
+  const draft = { title, status, steps: stepDrafts, due: toDueDraft(due), repeat: repeatDraft };
   return { draft, savedStatus: status, savedProgress: toTaskProgress(event.task) };
 }
 
@@ -135,5 +139,6 @@ function toSaveTiming(event: TaskEditorEvent): SaveTiming {
     return event.timing;
   }
 
-  return event.type === 'titleChanged' || event.type === 'dueChanged' ? 'typed' : 'tapped';
+  const typedEvents: TaskEditorEvent['type'][] = ['titleChanged', 'dueChanged', 'repeatChanged'];
+  return typedEvents.includes(event.type) ? 'typed' : 'tapped';
 }

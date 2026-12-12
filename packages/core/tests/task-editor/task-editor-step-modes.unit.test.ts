@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 describe('step modes in the task editor machine', () => {
   it('accepts step edits only while editing, not while selecting or dragging', async () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -22,6 +24,7 @@ describe('step modes in the task editor machine', () => {
     };
     const draft = {
       title: 'Clean kitchen',
+      repeat: emptyRepeatDraft,
       status: 'ready' as const,
       steps: [],
       due: { date: '', time: '' },
@@ -50,6 +53,7 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -81,6 +85,7 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -115,6 +120,7 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -130,6 +136,7 @@ describe('step modes in the task editor machine', () => {
     };
     const draft = {
       title: 'Clean kitchen',
+      repeat: emptyRepeatDraft,
       status: 'ready' as const,
       steps: [
         { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
@@ -152,6 +159,7 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,

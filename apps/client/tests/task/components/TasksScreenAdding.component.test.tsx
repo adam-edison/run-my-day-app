@@ -111,6 +111,7 @@ describe('adding a task on the task screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',

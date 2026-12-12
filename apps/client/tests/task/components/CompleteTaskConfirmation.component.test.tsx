@@ -18,6 +18,7 @@ describe('completing a task from the status menu', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Clean kitchen',
@@ -62,6 +63,7 @@ describe('completing a task from the status menu', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Clean kitchen',

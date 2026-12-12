@@ -16,6 +16,7 @@ describe('completing a task by hand through the API', () => {
         id,
         title: 'Clean kitchen',
         due: null,
+        repeat: null,
         steps: [
           { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
           { id: countersId, title: 'Counters', estimateSeconds: 300 },

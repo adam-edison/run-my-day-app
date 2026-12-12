@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -17,6 +18,7 @@ describe('undoing typed changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -38,12 +40,24 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay rent!', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay rent!',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     await vi.advanceTimersByTimeAsync(500);
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay rent!!', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay rent!!',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
@@ -73,6 +87,7 @@ describe('undoing typed changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -94,12 +109,24 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     await vi.advanceTimersByTimeAsync(1000);
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent now', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay the rent now',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({ type: 'undoRequested' });
 
@@ -115,6 +142,7 @@ describe('undoing typed changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -139,11 +167,23 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps: renamed, due },
+      draft: {
+        title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps: renamed,
+        due,
+      },
       timing: 'typed',
     });
     actor.send({ type: 'undoRequested' });

@@ -7,6 +7,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       title: 'Pay rent',
       steps: [
@@ -28,13 +29,16 @@ describe('task list items', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'due 17 Dec' }]);
+    expect(items).toEqual([
+      { ...task, dueStatus: 'dueToday', dueText: 'due 17 Dec', repeatText: null },
+    ]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       title: 'Pay rent',
       steps: [
@@ -63,6 +67,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       title: 'Pay rent',
       steps: [
@@ -99,6 +104,7 @@ describe('task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       title: 'Pay rent',
       steps: [

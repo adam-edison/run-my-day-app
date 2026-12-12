@@ -23,6 +23,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',
@@ -64,6 +65,7 @@ describe('task editor screen', () => {
           },
         ],
         due: null,
+        repeat: null,
         editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
       },
     ]);
@@ -79,6 +81,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',
@@ -123,6 +126,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',
@@ -152,6 +156,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',
@@ -185,6 +190,7 @@ describe('task editor screen', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',

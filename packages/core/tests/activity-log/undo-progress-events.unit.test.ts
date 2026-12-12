@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+
+import { toLastProgressEventIds } from '../../src/activity-log/task-events.helpers';
+
+describe('events removed by an undo of progress', () => {
+  it('picks every event of the last completion, including the due date move, and keeps the earlier completion', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const events = [
+      {
+        id: '1b7c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e',
+        occurredAt: '2026-12-11T09:00:00.000Z',
+        itemType: 'step' as const,
+        itemId: stepId,
+        eventType: 'statusChanged' as const,
+        changes: { status: { old: 'ready' as const, new: 'done' as const } },
+      },
+      {
+        id: '2c8d3e4f-5a6b-4c7d-8e8f-9a0b1c2d3e4f',
+        occurredAt: '2026-12-11T09:00:00.000Z',
+        itemType: 'task' as const,
+        itemId: taskId,
+        eventType: 'statusChanged' as const,
+        changes: { status: { old: 'ready' as const, new: 'done' as const } },
+      },
+      {
+        id: '3d9e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a',
+        occurredAt: '2026-12-18T09:00:00.000Z',
+        itemType: 'step' as const,
+        itemId: stepId,
+        eventType: 'statusChanged' as const,
+        changes: {
+          status: { old: 'ready' as const, new: 'done' as const },
+          timeSpentSeconds: { old: null, new: 600 },
+        },
+      },
+      {
+        id: '4e0f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b',
+        occurredAt: '2026-12-18T09:00:00.000Z',
+        itemType: 'task' as const,
+        itemId: taskId,
+        eventType: 'edited' as const,
+        changes: {
+          due: {
+            old: { date: '2026-12-18', time: null },
+            new: { date: '2026-12-25', time: null },
+          },
+        },
+      },
+    ];
+
+    expect(toLastProgressEventIds(events)).toEqual([
+      '3d9e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a',
+      '4e0f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b',
+    ]);
+  });
+});

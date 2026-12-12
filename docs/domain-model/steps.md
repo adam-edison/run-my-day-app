@@ -281,7 +281,7 @@ Clean kitchen
                     Dishes keeps 12 min -> task complete
 ```
 
-A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses and the times spent that the steps and the task had before.
+A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses and the times spent that the steps and the task had before. For a recurring task, undo also brings back the due date it had before the completion moved it.
 
 A done step cannot be changed: it cannot be renamed, given another estimate, moved, or deleted. To change it, undo its completion first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
 

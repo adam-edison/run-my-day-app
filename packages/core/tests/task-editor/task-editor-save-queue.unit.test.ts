@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateTaskRequest } from '../../src/task/task';
 import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -18,6 +19,7 @@ describe('queued and retried saves in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -50,6 +52,7 @@ describe('queued and retried saves in the task editor machine', () => {
       type: 'pasted',
       draft: {
         title: 'Pay rent',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
@@ -59,6 +62,7 @@ describe('queued and retried saves in the task editor machine', () => {
       type: 'titleChanged',
       draft: {
         title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
@@ -84,6 +88,7 @@ describe('queued and retried saves in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -117,7 +122,13 @@ describe('queued and retried saves in the task editor machine', () => {
 
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay rent', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+      },
       timing: 'tapped',
     });
     await vi.advanceTimersByTimeAsync(1000);
@@ -141,6 +152,7 @@ describe('queued and retried saves in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -166,6 +178,7 @@ describe('queued and retried saves in the task editor machine', () => {
       type: 'pasted',
       draft: {
         title: 'Pay rent',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },

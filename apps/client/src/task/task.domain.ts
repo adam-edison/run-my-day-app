@@ -8,6 +8,7 @@ import type {
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { RepeatFieldsProps } from './repeat.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -15,7 +16,7 @@ export interface TaskApiClientInput {
 
 type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText'
+  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
@@ -57,7 +58,11 @@ export interface DueFieldsProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusMenuProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends
+    StepListProps,
+    StatusMenuProps,
+    Omit<DueFieldsProps, 'canEdit'>,
+    Omit<RepeatFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -16,6 +17,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -47,7 +49,13 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     actor.send({ type: 'selectStarted' });
     actor.send({
       type: 'pasted',
-      draft: { title: 'Clean kitchen', status: 'ready' as const, steps: [dishes, pasted], due },
+      draft: {
+        title: 'Clean kitchen',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps: [dishes, pasted],
+        due,
+      },
     });
     actor.send({ type: 'allSelected', keys: [dishesId, pastedId] });
     actor.send({ type: 'undoRequested' });
@@ -68,6 +76,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -101,7 +110,13 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     actor.send({ type: 'selectStarted' });
     actor.send({
       type: 'stepsDeleted',
-      draft: { title: 'Clean kitchen', status: 'ready' as const, steps: [floor], due },
+      draft: {
+        title: 'Clean kitchen',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps: [floor],
+        due,
+      },
     });
     actor.send({ type: 'undoRequested' });
 

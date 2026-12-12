@@ -56,7 +56,7 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
   const entry = context.redoEntries.at(-1);
 
   if (entry?.kind === 'progress') {
-    return { type: 'progressRestoreRequested' as const, progress: entry.after };
+    return { type: 'progressRedoRequested' as const, action: entry.action };
   }
 
   return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
@@ -81,6 +81,49 @@ export function toRedoneContents({ context }: TaskEditorPieceInput) {
   const selectedKeys = toKeptSelection(context.selectedKeys, entry, context.draft);
   return { undoEntries, redoEntries, selectedKeys, typingField: null };
 }
+
+export const historyRegion = {
+  initial: 'settled',
+  on: {
+    undoRequested: {
+      guard: 'canUndo',
+      target: '.settled',
+      actions: ['raiseUndo', 'recordUndo'],
+    },
+    redoRequested: {
+      guard: 'canRedo',
+      target: '.settled',
+      actions: ['raiseRedo', 'recordRedo'],
+    },
+  },
+  states: {
+    settled: {
+      on: {
+        draftChanged: [
+          { guard: 'isIgnoredChange' },
+          { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
+          { actions: 'recordHistory' },
+        ],
+      },
+    },
+    typing: {
+      after: { typedChangeSaveDelay: 'settled' },
+      on: {
+        draftChanged: [
+          { guard: 'isIgnoredChange' },
+          { guard: 'isSameTypedField', target: 'typing', reenter: true },
+          {
+            guard: 'isTypedChange',
+            target: 'typing',
+            reenter: true,
+            actions: 'recordHistory',
+          },
+          { target: 'settled', actions: 'recordHistory' },
+        ],
+      },
+    },
+  },
+} as const;
 
 function toOppositeEntry(entry: HistoryEntry | undefined, current: TaskDraft): HistoryEntry {
   return entry?.kind === 'progress' ? entry : { kind: 'draft', draft: current };

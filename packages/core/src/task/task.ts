@@ -1,3 +1,4 @@
+export * from './repeat.domain';
 export * from './task.domain';
 export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './task-estimate.helpers';
 export {
@@ -6,6 +7,9 @@ export {
   isDoneStepChanged,
   keepStepProgress,
   markStepDone,
+  restartRecurringTask,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
+export { emptyRepeatDraft, toRepeatDraft } from './repeat-draft.helpers';
+export { shortDayNames, toRepeatText } from './repeat-text.helpers';

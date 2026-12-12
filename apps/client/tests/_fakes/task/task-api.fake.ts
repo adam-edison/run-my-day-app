@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   completeAllSteps,
   type CreateTaskRequest,
@@ -8,6 +9,7 @@ import {
   markStepDone,
   type MarkStepDoneRequest,
   applyStepProgress,
+  restartRecurringTask,
   type RestoreProgressRequest,
   type Step,
   type Task,
@@ -28,6 +30,16 @@ import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
+const history: DayAndTimeHistory = [
+  {
+    effectiveFrom: '2026-01-01T00:00:00.000Z',
+    dayStartsAt: '04:00',
+    timeZoneMode: 'fixed',
+    timeZone: 'America/New_York',
+    firstDayOfWeek: 'monday',
+  },
+];
+
 export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly listSignals: AbortSignal[] = [];
   readonly createSignals: AbortSignal[] = [];
@@ -37,9 +49,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
+  private readonly now: string;
 
-  constructor(tasks: readonly Task[] = []) {
+  constructor(tasks: readonly Task[] = [], now = '2026-12-18T06:00:00.000Z') {
     this.savedTasks = tasks.map(task => ({ ...task }));
+    this.now = now;
   }
 
   get tasks(): Task[] {
@@ -56,7 +70,15 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const createdAt = new Date().toISOString();
     const step = { id: randomUUID(), title, estimateSeconds: 300 };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
-    const task = { id: randomUUID(), title, status: 'ready' as const, createdAt, steps, due: null };
+    const task = {
+      id: randomUUID(),
+      title,
+      status: 'ready' as const,
+      createdAt,
+      steps,
+      due: null,
+      repeat: null,
+    };
     this.savedTasks.push(task);
     return { type: 'created', task: { ...task } };
   }
@@ -79,8 +101,10 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const steps = keepStepProgress(task.steps, request.steps);
     task.title = request.title;
     task.due = request.due;
+    task.repeat = request.repeat;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     task.status = toStatusAfterSteps(task.steps, request.status ?? task.status);
+    Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
     return { type: 'saved', savedTask: { task: { ...task }, editEventId } };
   }
@@ -107,6 +131,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     task.steps = applyStepProgress(task.steps, request.steps);
     task.status = request.status;
+    task.due = request.due;
     return { type: 'restored', task: { ...task } };
   }
 
@@ -134,5 +159,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   private saveProgress(task: Task, steps: Step[]): void {
     task.steps = steps;
     task.status = toStatusAfterSteps(steps, task.status);
+    Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
   }
 }

@@ -42,20 +42,22 @@ export function toTaskEditedEvents(
   const isTitleChanged = before.title !== after.title;
   const isOrderChanged = oldOrder.join() !== newOrder.join();
   const isDueChanged = JSON.stringify(before.due) !== JSON.stringify(after.due);
+  const isRepeatChanged = JSON.stringify(before.repeat) !== JSON.stringify(after.repeat);
 
-  if (!isTitleChanged && !isOrderChanged && !isDueChanged) {
+  if (!isTitleChanged && !isOrderChanged && !isDueChanged && !isRepeatChanged) {
     return [];
   }
 
   const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
   const stepOrder = isOrderChanged ? { stepOrder: { old: oldOrder, new: newOrder } } : {};
   const due = isDueChanged ? { due: { old: before.due, new: after.due } } : {};
+  const repeat = isRepeatChanged ? { repeat: { old: before.repeat, new: after.repeat } } : {};
   const event = {
     occurredAt,
     itemType: 'task' as const,
     itemId: after.id,
     eventType: 'edited' as const,
-    changes: { ...title, ...stepOrder, ...due },
+    changes: { ...title, ...stepOrder, ...due, ...repeat },
   };
   return [event];
 }
@@ -68,25 +70,27 @@ export function mergeTaskEditedChanges(
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
   const [due] = mergeFieldChange(earlier.due, later.due);
+  const [repeat] = mergeFieldChange(earlier.repeat, later.repeat);
 
   return {
     ...(title === undefined ? {} : { title }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
     ...(due === undefined ? {} : { due }),
+    ...(repeat === undefined ? {} : { repeat }),
   };
 }
 
-export function isReversalOf(latest: ActivityEvent, change: NewActivityEvent): boolean {
-  if (latest.eventType !== 'statusChanged' || change.eventType !== 'statusChanged') {
-    return false;
-  }
-
-  const isSameItem = latest.itemType === change.itemType && latest.itemId === change.itemId;
-  const isOpposite =
-    latest.changes.status.new === change.changes.status.old &&
-    latest.changes.status.old === change.changes.status.new;
-  return isSameItem && isOpposite;
+export function toLastProgressEventIds(events: ActivityEvent[]): string[] {
+  const statusTimes = events
+    .filter(event => event.eventType === 'statusChanged')
+    .map(event => event.occurredAt);
+  const lastTime = [...statusTimes].sort().at(-1);
+  const lastEvents = events.filter(
+    event =>
+      event.occurredAt === lastTime && event.eventType !== 'added' && event.eventType !== 'deleted'
+  );
+  return lastEvents.map(event => event.id);
 }
 
 export function toStatusChangedEvents(

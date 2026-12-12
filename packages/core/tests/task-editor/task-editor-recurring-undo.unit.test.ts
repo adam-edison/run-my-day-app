@@ -1,0 +1,62 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor';
+import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('undoing the completion of a recurring task in the task editor machine', () => {
+  it('shows the next due date after the completion, and brings back the earlier due date on undo', async () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: { rule: { frequency: 'daily' as const, interval: 7 }, basis: 'dueDate' as const },
+      title: 'Water plants',
+      status: 'ready' as const,
+      due: { date: '2026-12-18', time: null },
+      steps: [
+        {
+          id: stepId,
+          title: 'Fill the can',
+          estimateSeconds: 120,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const restartedTask = { ...task, due: { date: '2026-12-25', time: null } };
+    const completeTask = vi
+      .fn<TaskEditorApiInterface['completeTask']>()
+      .mockResolvedValue({ type: 'completed', task: restartedTask });
+    const restoreProgress = vi
+      .fn<TaskEditorApiInterface['restoreProgress']>()
+      .mockResolvedValue({ type: 'restored', task });
+    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
+
+    actor.send({ type: 'taskCompleteConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-25', time: '' });
+
+    actor.send({ type: 'undoRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
+      {
+        id: task.id,
+        status: 'ready',
+        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        due: { date: '2026-12-18', time: null },
+      },
+      expect.any(AbortSignal)
+    );
+    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-18', time: '' });
+  });
+});

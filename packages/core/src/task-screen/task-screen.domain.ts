@@ -1,4 +1,5 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
 import type {
   CreateTaskRequest,
   DueStatus,
@@ -15,6 +16,7 @@ export interface TaskApiInterface extends TaskCreateApiInterface {
 export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
   dueText: string | null;
+  repeatText: string | null;
 }
 
 export interface TaskListItemsInput {
@@ -79,3 +81,9 @@ export const initialTaskScreenContents: TaskScreenContext = {
   saveRejection: null,
   refreshPending: false,
 };
+
+export interface TaskScreenInput {
+  taskApi: TaskApiInterface;
+  dayAndTimeApi: DayAndTimeApiInterface;
+  deviceTimeZone: string;
+}

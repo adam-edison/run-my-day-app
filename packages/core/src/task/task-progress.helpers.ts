@@ -1,9 +1,12 @@
+import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { toNextDueDate } from './next-due-date.helpers';
 import type {
+  CompletionMoment,
   Step,
   StepRequest,
   StepUpdate,
-  TaskOutcome,
   Task,
+  TaskOutcome,
   TaskProgress,
   TaskStatus,
 } from './task.domain';
@@ -31,13 +34,17 @@ export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']
   });
 }
 
-export function toTaskProgress({ status, steps }: Pick<Task, 'status' | 'steps'>): TaskProgress {
+export function toTaskProgress({
+  status,
+  steps,
+  due,
+}: Pick<Task, 'status' | 'steps' | 'due'>): TaskProgress {
   const stepProgress = steps.map(({ id, status: stepStatus, timeSpentSeconds }) => ({
     id,
     status: stepStatus,
     timeSpentSeconds,
   }));
-  return { status, steps: stepProgress };
+  return { status, steps: stepProgress, due };
 }
 
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
@@ -53,6 +60,24 @@ export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
 
 export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
   return toTaskOutcome(steps) === 'complete' ? 'done' : status;
+}
+
+export function restartRecurringTask(task: Task, { history, now }: CompletionMoment): Task {
+  const { status, due, repeat } = task;
+
+  if (status !== 'done' || due === null || repeat === null) {
+    return task;
+  }
+
+  const today = toUserDate(history, now);
+  const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
+  const date = toNextDueDate({ repeat, dueDate: due.date, today, firstDayOfWeek });
+  const steps = task.steps.map(step => ({
+    ...step,
+    status: 'ready' as const,
+    timeSpentSeconds: null,
+  }));
+  return { ...task, status: 'ready', steps, due: { ...due, date } };
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {

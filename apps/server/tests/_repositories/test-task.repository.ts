@@ -15,4 +15,16 @@ export class TestTaskRepository {
       run: transaction => transaction.insert(task).values(values),
     });
   }
+
+  async createTaskWithRepeatOnly(userId: string): Promise<void> {
+    const repeat = {
+      rule: { frequency: 'daily' as const, interval: 7 },
+      basis: 'dueDate' as const,
+    };
+    const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
+    await this.databaseClient.runAsUser({
+      userId,
+      run: transaction => transaction.insert(task).values(values),
+    });
+  }
 }

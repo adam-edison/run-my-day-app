@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -16,6 +17,7 @@ describe('limits on undo and redo in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -37,13 +39,20 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({ type: 'undoRequested' });
     actor.send({
       type: 'dueChanged',
       draft: {
         title: 'Pay rent',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
@@ -61,6 +70,7 @@ describe('limits on undo and redo in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -82,7 +92,13 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Pay the rent',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({ type: 'deleteRequested' });
     actor.send({ type: 'undoRequested' });

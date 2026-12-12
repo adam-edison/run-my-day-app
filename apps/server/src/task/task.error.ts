@@ -18,3 +18,10 @@ export class StepNotFoundError extends Error {
     this.name = 'StepNotFoundError';
   }
 }
+
+export class DayAndTimeSettingsMissingError extends Error {
+  constructor() {
+    super('Save your day and time settings in Settings, then complete the task again.');
+    this.name = 'DayAndTimeSettingsMissingError';
+  }
+}

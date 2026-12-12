@@ -38,7 +38,13 @@ import {
   attemptTaskSave,
   createTaskEditorRequest,
 } from './task-editor-requests.helpers';
-import { toRecordedProgress, toStepMarkedDoneContents } from './task-editor-step-done.helpers';
+import {
+  isRedoMark,
+  toPendingActionContents,
+  toRecordedProgress,
+  toReplayedActionContents,
+  toStepMarkedDoneContents,
+} from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
   type TaskEditorApiInterface,
@@ -73,6 +79,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       canRedo: and([hasRedo, isEditingOpen, or([isRedoDraft, isProgressSettled])]),
       isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
       isSameTypedField,
+      isRedoMark,
     },
     actions: {
       copySteps: input => copyEventSteps(effects, input),
@@ -90,6 +97,8 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
       recordProgressHistory: assign(toRecordedProgress),
+      recordPendingAction: assign(toPendingActionContents),
+      recordReplayedAction: assign(toReplayedActionContents),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordRestoreUnconfirmed: assign({ unconfirmedChange: 'restore' }),

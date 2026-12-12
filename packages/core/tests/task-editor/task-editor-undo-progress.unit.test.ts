@@ -16,6 +16,7 @@ describe('undoing progress in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       due: null,
@@ -64,6 +65,7 @@ describe('undoing progress in the task editor machine', () => {
         id: task.id,
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        due: null,
       },
       expect.any(AbortSignal)
     );

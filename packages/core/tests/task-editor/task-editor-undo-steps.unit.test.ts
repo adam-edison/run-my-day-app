@@ -3,6 +3,7 @@ import { createActor } from 'xstate';
 
 import { createTaskEditorMachine, toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -19,6 +20,7 @@ describe('undoing step changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -55,6 +57,7 @@ describe('undoing step changes in the task editor machine', () => {
       type: 'stepsChanged',
       draft: {
         title: 'Clean kitchen',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps: [longerDishes, floor],
         due: noDue,
@@ -65,6 +68,7 @@ describe('undoing step changes in the task editor machine', () => {
       type: 'stepsChanged',
       draft: {
         title: 'Clean kitchen',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps: [floor, longerDishes],
         due: noDue,
@@ -75,6 +79,7 @@ describe('undoing step changes in the task editor machine', () => {
       type: 'dueChanged',
       draft: {
         title: 'Clean kitchen',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps: [floor, longerDishes],
         due,
@@ -86,6 +91,7 @@ describe('undoing step changes in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.draft).toEqual({
       title: 'Clean kitchen',
+      repeat: emptyRepeatDraft,
       status: 'ready',
       steps: [longerDishes, floor],
       due: noDue,
@@ -111,6 +117,7 @@ describe('undoing step changes in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.draft).toEqual({
       title: 'Clean kitchen',
+      repeat: emptyRepeatDraft,
       status: 'ready',
       steps: [floor, longerDishes],
       due,
@@ -122,6 +129,7 @@ describe('undoing step changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
@@ -143,7 +151,13 @@ describe('undoing step changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Clean the kitchen', status: 'ready' as const, steps, due },
+      draft: {
+        title: 'Clean the kitchen',
+        repeat: emptyRepeatDraft,
+        status: 'ready' as const,
+        steps,
+        due,
+      },
     });
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);

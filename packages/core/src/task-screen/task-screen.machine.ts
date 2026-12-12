@@ -1,15 +1,13 @@
 import { assertEvent, assign, enqueueActions, fromCallback, setup } from 'xstate';
 
-import type {
-  DayAndTimeHistoryApiInterface,
-  DayAndTimeVersion,
-} from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import { loadOrSaveFirstSettings } from '../day-and-time-screen/first-use-settings.helpers';
 import type { CreateTaskRequest, Task } from '../task/task.domain';
 import {
   initialTaskScreenContents,
-  type TaskApiInterface,
   type TaskScreenEffects,
   type TaskScreenEvent,
+  type TaskScreenInput,
   type TaskScreenMachineTypes,
   type TaskScreenPieceInput,
 } from './task-screen.domain';
@@ -20,15 +18,13 @@ import {
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
 
-export function createTaskScreenMachine(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface,
-  effects: TaskScreenEffects
-) {
+export function createTaskScreenMachine(input: TaskScreenInput, effects: TaskScreenEffects) {
+  const { taskApi } = input;
+
   return setup({
     types: {} as TaskScreenMachineTypes,
     actors: {
-      loadTasks: createTaskLoadRequest(taskApi, dayAndTimeApi),
+      loadTasks: createTaskLoadRequest(input),
       createTask: createTaskSaveRequest(taskApi),
     },
     guards: { titleInvalid: isSubmittedTitleInvalid },
@@ -128,13 +124,10 @@ function readRequest({ context }: TaskScreenPieceInput): CreateTaskRequest {
   return context.request;
 }
 
-function createTaskLoadRequest(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface
-) {
+function createTaskLoadRequest(input: TaskScreenInput) {
   return fromCallback<TaskScreenEvent>(({ sendBack }) => {
     const controller = new AbortController();
-    const answer = attemptTaskLoad(taskApi, dayAndTimeApi, controller.signal);
+    const answer = attemptTaskLoad(input, controller.signal);
     void answer.then(sendBack);
 
     return () => controller.abort();
@@ -142,13 +135,12 @@ function createTaskLoadRequest(
 }
 
 async function attemptTaskLoad(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface,
+  { taskApi, dayAndTimeApi, deviceTimeZone }: TaskScreenInput,
   signal: AbortSignal
 ): Promise<TaskScreenEvent> {
   try {
     const taskList = taskApi.listTasks(signal);
-    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+    const history = loadOrSaveFirstSettings({ dayAndTimeApi, deviceTimeZone, signal });
     const [tasks, dayAndTimeHistory] = await Promise.all([taskList, history]);
     return toLoadedEvent(tasks, dayAndTimeHistory);
   } catch {

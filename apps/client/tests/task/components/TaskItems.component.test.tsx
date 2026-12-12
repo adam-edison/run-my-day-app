@@ -10,6 +10,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        repeat: null,
         status: 'backlog' as const,
         due: null,
         title: 'Paint the bedroom',
@@ -26,6 +27,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        repeat: null,
         status: 'done' as const,
         due: null,
         title: 'Buy stamps',
@@ -42,6 +44,7 @@ describe('task list rows', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        repeat: null,
         status: 'canceled' as const,
         due: null,
         title: 'Book car service',
@@ -84,6 +87,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        repeat: null,
         status: 'done' as const,
         due: null,
         title: 'Buy stamps',

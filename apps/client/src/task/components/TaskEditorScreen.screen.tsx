@@ -23,6 +23,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  settingsMissing: 'Choose your time zone in Settings, then complete this task again.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
@@ -115,6 +116,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         dueDateError={state.dueDateError}
         dueTimeError={state.dueTimeError}
         onChangeDue={editor.changeDue}
+        repeat={state.repeat}
+        repeatError={state.repeatError}
+        onChangeRepeat={editor.changeRepeat}
         steps={state.steps}
         stepsError={state.stepsError}
         stepMode={state.stepMode}

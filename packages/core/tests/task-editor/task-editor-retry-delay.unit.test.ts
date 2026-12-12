@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { emptyRepeatDraft } from '../../src/task/task';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -15,6 +16,7 @@ describe('retry delays in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
@@ -39,6 +41,7 @@ describe('retry delays in the task editor machine', () => {
       type: 'pasted',
       draft: {
         title: 'Pay rent',
+        repeat: emptyRepeatDraft,
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
