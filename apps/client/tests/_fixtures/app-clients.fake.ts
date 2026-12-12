@@ -1,6 +1,7 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
+import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -22,12 +23,14 @@ import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
+import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
   healthApi?: HealthApiInterface;
+  historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
@@ -47,13 +50,14 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
 function createDataClientsFake({
   taskApi = new TaskApiFake(),
   healthApi = new HealthApiFake(),
+  historyApi = new HistoryApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   ids = new IdClientFake(),
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
-  return { taskApi, copiedSteps, healthApi, dayAndTimeApi, deviceTimeZone, clock, ids };
+  return { taskApi, copiedSteps, healthApi, historyApi, dayAndTimeApi, deviceTimeZone, clock, ids };
 }
 
 function createAuthenticationClientsFake({

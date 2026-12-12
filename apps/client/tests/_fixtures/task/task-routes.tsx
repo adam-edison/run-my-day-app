@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
+import History from '../../../src/app/history/index';
 import Home from '../../../src/app/index';
 import Settings from '../../../src/app/settings';
 import Tasks from '../../../src/app/tasks/index';
@@ -25,6 +26,7 @@ export async function openTasks(clients: AppClients, initialUrl = '/') {
       'tasks/index': Tasks,
       'tasks/[id]': TaskEditor,
       settings: Settings,
+      'history/index': History,
     },
     { initialUrl }
   );
