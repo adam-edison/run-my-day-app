@@ -1,16 +1,17 @@
-import { type PropsWithChildren, type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { ScreenHeaderActions } from '../layout.domain';
+import type { ScreenHeaderActions, ScreenLayoutProps } from '../layout.domain';
 import { ScreenSlotsContext } from '../screen-slots.context';
+import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, children }: PropsWithChildren<{ title: string }>) {
+export function ScreenLayout({ title, isAreaPage = false, children }: ScreenLayoutProps) {
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
+  const [count, setCount] = useState<number | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const slots = useMemo(() => ({ setFooter, setHeaderActions }), []);
+  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
   const hasFooter = footer !== null;
   const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
 
@@ -21,13 +22,12 @@ export function ScreenLayout({ title, children }: PropsWithChildren<{ title: str
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.column}>
-          <View style={styles.header}>
-            {headerActions?.start}
-            <ThemedText role="heading" variant="pageTitle" style={styles.title}>
-              {title}
-            </ThemedText>
-            {headerActions?.end}
-          </View>
+          <ScreenHeader
+            title={title}
+            isAreaPage={isAreaPage}
+            count={count}
+            actions={headerActions}
+          />
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
         </View>
       </ScrollView>
@@ -47,8 +47,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
   column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: { flex: 1 },
   footer: {
     position: 'absolute',
     left: 0,

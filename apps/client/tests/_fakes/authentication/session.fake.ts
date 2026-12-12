@@ -7,12 +7,19 @@ export class SessionFake implements SessionStateInterface {
   private state: SessionState;
   private readonly listeners = new Set<() => void>();
 
-  constructor(initialState: SessionState) {
+  private readonly userName: string;
+
+  constructor(initialState: SessionState, userName = 'Ada') {
     this.state = initialState;
+    this.userName = userName;
   }
 
   getSnapshot(): SessionState {
     return this.state;
+  }
+
+  getUserName(): string {
+    return this.userName;
   }
 
   subscribe(listener: () => void): () => void {

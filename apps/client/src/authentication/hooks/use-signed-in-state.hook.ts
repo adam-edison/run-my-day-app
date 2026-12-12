@@ -14,7 +14,9 @@ export function useSignedInState(session: SessionStateInterface) {
   return { isSignedIn };
 }
 
-function bindSessionState(session: SessionStateInterface): SessionStateInterface {
+function bindSessionState(
+  session: SessionStateInterface
+): Pick<SessionStateInterface, 'subscribe' | 'getSnapshot'> {
   return {
     subscribe: session.subscribe.bind(session),
     getSnapshot: session.getSnapshot.bind(session),

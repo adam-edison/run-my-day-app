@@ -14,5 +14,5 @@ export default function TaskEditor() {
 }
 
 function returnToTaskList() {
-  router.dismissTo('/');
+  router.dismissTo('/tasks');
 }

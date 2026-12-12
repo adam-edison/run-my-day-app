@@ -1,4 +1,4 @@
-import { fillNewAccount, fillSignIn } from './_fixtures/account';
+import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task list', () => {
@@ -10,7 +10,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await chooseFromAccountMenu(page, 'Sign out');
     await fillSignIn(page, account);
 
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();

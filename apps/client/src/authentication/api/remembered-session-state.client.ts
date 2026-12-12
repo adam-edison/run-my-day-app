@@ -18,6 +18,10 @@ export class RememberedSessionStateClient implements SessionStateInterface {
     return this.session.getSnapshot();
   }
 
+  getUserName(): string {
+    return this.session.getUserName();
+  }
+
   subscribe(onChange: () => void): () => void {
     this.rememberCurrentSession();
 

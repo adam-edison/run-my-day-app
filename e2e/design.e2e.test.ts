@@ -1,4 +1,4 @@
-import { fillNewAccount } from './_fixtures/account';
+import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -78,7 +78,7 @@ test.describe('design screenshots', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await chooseFromAccountMenu(page, 'Settings');
 
     for (const size of screenSizes) {
       await page.setViewportSize(size);

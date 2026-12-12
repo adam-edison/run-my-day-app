@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -49,7 +49,8 @@ describe('task screen', () => {
 
     await openTasks(clients);
 
-    const items = await screen.findAllByRole('link');
+    const list = await screen.findByLabelText('Tasks');
+    const items = within(list).getAllByRole('link');
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveAccessibleName('Pay rent');
     expect(items[1]).toHaveAccessibleName('Call the dentist');

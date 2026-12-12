@@ -1,5 +1,10 @@
 import rootPackage from '../package.json' with { type: 'json' };
-import { endAccountSessions, fillNewAccount, fillSignIn } from './_fixtures/account';
+import {
+  chooseFromAccountMenu,
+  endAccountSessions,
+  fillNewAccount,
+  fillSignIn,
+} from './_fixtures/account';
 import { holdNextRequest } from './_fixtures/held-request';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -22,7 +27,7 @@ test.describe('email sign-in', () => {
 
     await expect(serverMessage).toBeVisible();
 
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await chooseFromAccountMenu(page, 'Sign out');
 
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
