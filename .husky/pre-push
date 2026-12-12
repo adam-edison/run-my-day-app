@@ -1,1 +1,1 @@
-npm run check:secrets
+npm run secrets:check

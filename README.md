@@ -34,9 +34,9 @@ The [self-hosting guide](docs/self-hosting.md) explains how to install, update, 
 5. Check the settings, start the database, and apply the migrations:
 
    ```sh
-   npm run check:settings
-   npm run start:db
-   npm run migrate:db
+   npm run settings:check
+   npm run db:start
+   npm run db:migrate
    ```
 
 ## Open the web app

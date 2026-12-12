@@ -56,7 +56,7 @@ describe('server process', () => {
       const serverExit = await runServerProcessWithSettings(databaseSettings, {
         DATABASE_PORT: String(closedPort),
       });
-      const databaseReport = /DrizzleQueryError[\s\S]*Start the database with npm run start:db/;
+      const databaseReport = /DrizzleQueryError[\s\S]*Start the database with npm run db:start/;
 
       expect(serverExit).toEqual({ exitCode: 1, output: expect.stringMatching(databaseReport) });
     });

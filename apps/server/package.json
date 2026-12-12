@@ -11,8 +11,8 @@
   },
   "scripts": {
     "start": "tsx --import ./src/instrument.script.ts src/main.script.ts",
-    "generate:db": "drizzle-kit generate",
-    "migrate:db": "drizzle-kit migrate",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
