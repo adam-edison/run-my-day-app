@@ -58,6 +58,26 @@ describe('app navigation', () => {
     expect(await within(tabs).findByRole('tab', { name: 'Tasks 2' })).toBeSelected();
   });
 
+  it('keeps the task list without loading it again when the user presses the current tab or area', async () => {
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        due: null,
+        title: 'Pay rent',
+        steps: [{ id: 's1', title: 'Pay rent', estimateSeconds: 300 }],
+      },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('tab', { name: 'Tasks 1' }));
+    await user.press(screen.getByRole('tab', { name: 'Plan' }));
+
+    expect(screen.getByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(taskApi.listSignals).toHaveLength(1);
+  });
+
   it('shows a back button in place of the tabs in the task editor and returns with it', async () => {
     const taskApi = new TaskApiFake([
       {
