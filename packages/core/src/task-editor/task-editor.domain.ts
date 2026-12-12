@@ -13,6 +13,15 @@ export interface DurationParts {
   seconds: number;
 }
 
+export type StepPastePosition =
+  { type: 'before'; key: string } | { type: 'after'; key: string } | { type: 'end' };
+
+export interface StepPasteInput {
+  position: StepPastePosition;
+  copiedSteps: StepDraft[];
+  toKey: (index: number) => string;
+}
+
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
 export type TaskEditorRejection = TaskRejection | 'notFound';
@@ -36,6 +45,7 @@ export interface TaskEditorApiInterface {
 
 export interface TaskEditorEffects {
   fillTask(task: Task): void;
+  copySteps(steps: StepDraft[]): void;
 }
 
 type TaskEditorPhase =
@@ -48,6 +58,8 @@ type TaskEditorPhase =
   | 'deleting'
   | 'done';
 
+export type StepMode = 'editing' | 'dragging' | 'selecting';
+
 export type UnconfirmedTaskChange = 'save' | 'delete';
 
 interface TaskEditorContents {
@@ -59,12 +71,15 @@ interface TaskEditorContents {
 
 export interface TaskEditorState extends TaskEditorContents {
   phase: TaskEditorPhase;
+  stepMode: StepMode | null;
+  selectedKeys: string[];
   title: string;
   steps: StepDraft[];
 }
 
 export interface TaskEditorContext extends TaskEditorContents {
   request: UpdateTaskRequest;
+  selectedKeys: string[];
 }
 
 export type TaskEditorEvent =
@@ -72,6 +87,16 @@ export type TaskEditorEvent =
   | { type: 'titleChanged' }
   | { type: 'stepsChanged' }
   | { type: 'stepDeleteRefused' }
+  | { type: 'dragStarted' }
+  | { type: 'dragEnded' }
+  | { type: 'selectStarted' }
+  | { type: 'selectEnded' }
+  | { type: 'stepToggled'; key: string }
+  | { type: 'allSelected'; keys: string[] }
+  | { type: 'noneSelected' }
+  | { type: 'copied'; steps: StepDraft[] }
+  | { type: 'pasted' }
+  | { type: 'stepsDeleted' }
   | { type: 'submitted'; title: string; steps: StepDraft[] }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested'; hasChanges: boolean }
@@ -111,4 +136,5 @@ export const initialTaskEditorContents: TaskEditorContext = {
   stepsError: null,
   rejection: null,
   unconfirmedChange: null,
+  selectedKeys: [],
 };

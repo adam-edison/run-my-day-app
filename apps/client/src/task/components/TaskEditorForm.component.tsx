@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { useSaveShortcut } from '../../form/hooks/use-save-shortcut.hook';
-import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
@@ -20,11 +19,9 @@ export function TaskEditorForm({
   onSave,
   steps,
   stepsError,
-  onAddStep,
-  onRenameStep,
-  onChangeStepEstimate,
-  onMoveStep,
-  onDeleteStep,
+  stepMode,
+  selectedKeys,
+  stepActions,
 }: TaskEditorFormProps) {
   const saveOnShortcut = useSaveShortcut(onSave);
 
@@ -42,19 +39,11 @@ export function TaskEditorForm({
         steps={steps}
         stepsError={stepsError}
         canEdit={canEdit}
-        onAddStep={onAddStep}
-        onRenameStep={onRenameStep}
         onSave={onSave}
-        onChangeStepEstimate={onChangeStepEstimate}
-        onMoveStep={onMoveStep}
-        onDeleteStep={onDeleteStep}
-      />
-      <SubmitButton
-        title="Save"
-        busyTitle="Saving…"
-        isBusy={isSaving}
-        disabled={!canEdit}
-        onPress={onSave}
+        isSaving={isSaving}
+        stepMode={stepMode}
+        selectedKeys={selectedKeys}
+        stepActions={stepActions}
       />
       {hasChanges && (
         <ThemedText variant="muted" aria-live="polite">
