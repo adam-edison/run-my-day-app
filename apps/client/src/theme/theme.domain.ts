@@ -22,6 +22,7 @@ export interface ThemeColors {
   destructiveTint: string;
   border: string;
   input: string;
+  keyHint: string;
 }
 
 export interface ScreenSizes {
@@ -57,6 +58,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     destructiveTint: 'rgba(168, 50, 31, 0.14)',
     border: '#EADFC9',
     input: '#EADFC9',
+    keyHint: '#F5EEDF',
   },
   dark: {
     background: '#22211E',
@@ -74,6 +76,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     destructiveTint: '#42413D',
     border: 'rgba(255, 248, 238, 0.08)',
     input: '#575651',
+    keyHint: '#42413D',
   },
 };
 

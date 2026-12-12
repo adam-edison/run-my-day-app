@@ -50,15 +50,18 @@ export interface TaskScreenContext extends TaskScreenContents {
   refreshPending: boolean;
 }
 
+export type TaskSaveEvent =
+  | { type: 'saved'; task: Task }
+  | { type: 'saveRefused'; rejection: TaskRejection }
+  | { type: 'saveUnconfirmed' };
+
 export type TaskScreenEvent =
   | { type: 'titleChanged' }
   | { type: 'submitted'; title: string }
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
+  | TaskSaveEvent;
 
 export interface TaskScreenMachineTypes {
   context: TaskScreenContext;

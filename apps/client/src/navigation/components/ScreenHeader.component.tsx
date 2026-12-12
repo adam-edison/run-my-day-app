@@ -8,6 +8,7 @@ import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { ScreenHeaderProps } from '../navigation.domain';
 import { AccountMenu } from './AccountMenu.component';
 import { AreaTabs } from './AreaTabs.component';
+import { CaptureButton } from './CaptureButton.component';
 
 export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
   const styles = useStyles();
@@ -22,6 +23,7 @@ export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
           {title}
         </ThemedText>
         {actions?.end}
+        {!isPhone && <CaptureButton />}
         <AccountMenu />
       </View>
     );
@@ -39,6 +41,7 @@ export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
           {area.name}
         </ThemedText>
         {!isPhone && <View style={styles.grow}>{tabs}</View>}
+        {!isPhone && <CaptureButton />}
         <AccountMenu />
       </View>
       {isPhone && tabs}

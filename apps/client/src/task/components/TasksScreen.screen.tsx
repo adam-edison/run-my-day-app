@@ -1,4 +1,3 @@
-import type { TaskRejection } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 
 import { Card } from '../../layout/components/Card.component';
@@ -8,12 +7,7 @@ import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
 import type { TaskListView } from '../task.domain';
 import { TaskList } from './TaskList.component';
-
-const saveErrors: Record<TaskRejection, string> = {
-  invalidTitle: 'The server rejected this title. Edit it and try again.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to add this task.',
-  forbidden: 'You do not have permission to add tasks.',
-};
+import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 
 export function TasksScreen() {
   const { state, items, changeTitle, submitTask, refreshTasks } = useTaskScreen();
@@ -30,13 +24,20 @@ export function TasksScreen() {
       <AddTaskForm
         title={state.title}
         titleError={state.titleError}
-        saveError={state.saveRejection === null ? null : saveErrors[state.saveRejection]}
+        saveError={toTaskSaveError(state.saveRejection)}
         canAddTask={state.phase === 'ready'}
         isSaving={state.phase === 'saving'}
-        saveUnconfirmed={state.phase === 'saveUnconfirmed'}
+        unconfirmedSave={
+          state.phase === 'saveUnconfirmed'
+            ? {
+                message: TASKS_REFRESH_UNCONFIRMED_MESSAGE,
+                actionTitle: 'Refresh tasks',
+                onAction: refreshTasks,
+              }
+            : null
+        }
         onChangeTitle={changeTitle}
         onSubmitTask={submitTask}
-        onRefreshTasks={refreshTasks}
       />
       <TaskList view={taskListView} tasks={items} onRetry={refreshTasks} />
     </Card>

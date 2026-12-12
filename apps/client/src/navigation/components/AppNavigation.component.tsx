@@ -1,8 +1,11 @@
 import { View } from 'react-native';
 
+import { TaskCaptureDialog } from '../../task/components/TaskCaptureDialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { CaptureContext } from '../capture.context';
 import { useBottomBarVisibility } from '../hooks/use-bottom-bar-visibility.hook';
+import { useCapture } from '../hooks/use-capture.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { AppNavigationProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
@@ -16,15 +19,19 @@ export function AppNavigation({ isShown, children }: AppNavigationProps) {
   const isSidebarShown = isShown && !isPhone;
   const { isBottomBarShown: isBarUncovered, reportScroll } = useBottomBarVisibility();
   const isBottomBarShown = isShown && isPhone && currentPage !== null && isBarUncovered;
+  const capture = useCapture(isShown, isPhone);
 
   return (
-    <View style={[styles.frame, !isPhone && styles.row]}>
-      {isSidebarShown && <Sidebar currentArea={currentArea} />}
-      <View style={styles.content}>
-        <PageScrollContext value={reportScroll}>{children}</PageScrollContext>
+    <CaptureContext value={capture.open}>
+      <View style={[styles.frame, !isPhone && styles.row]}>
+        {isSidebarShown && <Sidebar currentArea={currentArea} />}
+        <View style={styles.content}>
+          <PageScrollContext value={reportScroll}>{children}</PageScrollContext>
+        </View>
+        {isBottomBarShown && <BottomBar currentArea={currentArea} />}
       </View>
-      {isBottomBarShown && <BottomBar currentArea={currentArea} />}
-    </View>
+      {capture.isOpen && <TaskCaptureDialog onClose={capture.close} />}
+    </CaptureContext>
   );
 }
 

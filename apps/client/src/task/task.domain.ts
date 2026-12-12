@@ -164,14 +164,24 @@ export interface StepEstimateDialogProps {
   onClose: () => void;
 }
 
+interface UnconfirmedSave {
+  message: string;
+  actionTitle: string;
+  onAction: () => void;
+}
+
 export interface AddTaskFormProps {
   title: string;
   titleError: string | null;
   saveError: string | null;
   canAddTask: boolean;
   isSaving: boolean;
-  saveUnconfirmed: boolean;
+  unconfirmedSave: UnconfirmedSave | null;
+  autoFocus?: boolean;
   onChangeTitle: (title: string) => void;
   onSubmitTask: () => void;
-  onRefreshTasks: () => void;
+}
+
+export interface TaskCaptureDialogProps {
+  onClose: () => void;
 }
