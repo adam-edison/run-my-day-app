@@ -9,6 +9,7 @@ import {
   pasteStepDrafts,
   renameStepDraft,
   type StepDraft,
+  type StepPastePosition,
   type TaskEditorState,
   toStepDrafts,
 } from '@run-my-day/core/task-editor';
@@ -110,14 +111,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
         send({ type: 'stepsChanged' });
       }
     },
-    pasteSteps(afterKey: string, copiedSteps: StepDraft[]): void {
+    pasteSteps(position: StepPastePosition, copiedSteps: StepDraft[]): void {
       const current = actor.getSnapshot();
 
       if (current.value === 'ready') {
         const firstKeyNumber = addedStepCount.current + 1;
         addedStepCount.current += copiedSteps.length;
         const pasted = pasteStepDrafts(steps, {
-          afterKey,
+          position,
           copiedSteps,
           toKey: index => `new-${firstKeyNumber + index}`,
         });

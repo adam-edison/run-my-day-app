@@ -1,5 +1,5 @@
 import type { Task } from '@run-my-day/core/task';
-import type { StepDraft } from '@run-my-day/core/task-editor';
+import type { StepDraft, StepPastePosition } from '@run-my-day/core/task-editor';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -46,7 +46,27 @@ interface StepActions {
   onChangeStepEstimate: (key: string, estimateSeconds: number) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onDeleteStep: (key: string) => void;
-  onPasteSteps: (afterKey: string, copiedSteps: StepDraft[]) => void;
+  onPasteSteps: (position: StepPastePosition, copiedSteps: StepDraft[]) => void;
+}
+
+export interface CopiedStepsInterface {
+  getSteps(): StepDraft[];
+  subscribe(listener: () => void): () => void;
+  copy(steps: StepDraft[]): void;
+}
+
+export interface StepSelectionBarProps {
+  selectedSteps: StepDraft[];
+  copiedStepCount: number;
+  canEdit: boolean;
+  onCopy: () => void;
+  onPaste: (position: StepPastePosition) => void;
+  onDone: () => void;
+}
+
+export interface PasteBesideButtonsProps {
+  target: StepDraft;
+  onPaste: (position: StepPastePosition) => void;
 }
 
 export interface StepListProps extends StepActions {
@@ -63,7 +83,6 @@ export interface StepRowProps extends Omit<
   onSave: () => void;
   onOpenEstimate: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
-  onPasteAfter: ((key: string) => void) | null;
   isSelected: boolean;
   step: StepDraft;
   index: number;

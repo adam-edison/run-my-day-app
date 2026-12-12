@@ -1,9 +1,12 @@
 import { toSelectedStepDrafts, type StepDraft } from '@run-my-day/core/task-editor';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+
+import { useAppClients } from '../../app.context';
 
 export function useStepSelection(steps: StepDraft[]) {
+  const { copiedSteps: copiedStepsStore } = useAppClients();
+  const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
   const [selectedKeys, setSelectedKeys] = useState<string[] | null>(null);
-  const [copiedSteps, setCopiedSteps] = useState<StepDraft[]>([]);
   const isSelecting = selectedKeys !== null;
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys ?? []);
 
@@ -26,8 +29,11 @@ export function useStepSelection(steps: StepDraft[]) {
       setSelectedKeys(toggled);
     },
     copySelected(): void {
-      setCopiedSteps(selectedSteps);
-      setSelectedKeys(null);
+      copiedStepsStore.copy(selectedSteps);
+      setSelectedKeys([]);
+    },
+    clearSelection(): void {
+      setSelectedKeys([]);
     },
   };
 }

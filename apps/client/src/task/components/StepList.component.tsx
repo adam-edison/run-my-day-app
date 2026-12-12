@@ -8,10 +8,12 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { useStepSelection } from '../hooks/use-step-selection.hook';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepRow } from './StepRow.component';
+import { StepSelectionBar } from './StepSelectionBar.component';
 
 export function StepList({
   steps,
@@ -35,9 +37,25 @@ export function StepList({
     stopSelecting,
     toggleSelected,
     copySelected,
+    clearSelection,
   } = useStepSelection(steps);
   const estimate = toTaskEstimateText(steps);
   const stepCount = toStepCount(steps.length);
+  useScreenFooter(
+    isSelecting ? (
+      <StepSelectionBar
+        selectedSteps={selectedSteps}
+        copiedStepCount={copiedSteps.length}
+        canEdit={canEdit}
+        onCopy={copySelected}
+        onPaste={position => {
+          onPasteSteps(position, copiedSteps);
+          clearSelection();
+        }}
+        onDone={stopSelecting}
+      />
+    ) : null
+  );
 
   return (
     <View style={styles.section}>
@@ -45,12 +63,14 @@ export function StepList({
         <ThemedText variant="label">Steps</ThemedText>
         <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
       </View>
-      <Button
-        title={isSelecting ? 'Done selecting' : 'Select steps'}
-        variant="secondary"
-        disabled={!canEdit}
-        onPress={isSelecting ? stopSelecting : startSelecting}
-      />
+      {!isSelecting && (
+        <Button
+          title="Select steps"
+          variant="secondary"
+          disabled={!canEdit}
+          onPress={startSelecting}
+        />
+      )}
       <View role="list" aria-label="Steps">
         <Sortable.Grid
           columns={1}
@@ -73,26 +93,12 @@ export function StepList({
               onDeleteStep={onDeleteStep}
               isSelected={selectedKeys.includes(item.key)}
               onToggleSelected={isSelecting ? toggleSelected : null}
-              onPasteAfter={copiedSteps.length === 0 ? null : key => onPasteSteps(key, copiedSteps)}
             />
           )}
           onDragEnd={({ key, toIndex }) => onMoveStep(key, toIndex)}
         />
       </View>
       <FormErrorMessage message={stepsError} />
-      {selectedSteps.length > 0 && (
-        <Button
-          title={`Copy ${toStepCount(selectedSteps.length)}`}
-          variant="secondary"
-          disabled={!canEdit}
-          onPress={copySelected}
-        />
-      )}
-      {copiedSteps.length > 0 && (
-        <ThemedText variant="muted" aria-live="polite">
-          {`${toStepCount(copiedSteps.length)} copied`}
-        </ThemedText>
-      )}
       <Button title="Add step" disabled={!canEdit} onPress={onAddStep} />
       {estimateStepKey !== null && (
         <StepEstimateDialog

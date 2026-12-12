@@ -13,8 +13,11 @@ export interface DurationParts {
   seconds: number;
 }
 
+export type StepPastePosition =
+  { type: 'before'; key: string } | { type: 'after'; key: string } | { type: 'end' };
+
 export interface StepPasteInput {
-  afterKey: string;
+  position: StepPastePosition;
   copiedSteps: StepDraft[];
   toKey: (index: number) => string;
 }

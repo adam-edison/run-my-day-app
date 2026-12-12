@@ -1,7 +1,6 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -38,7 +37,6 @@ export function StepRow({
   onDeleteStep,
   isSelected,
   onToggleSelected,
-  onPasteAfter,
 }: StepRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -106,14 +104,6 @@ export function StepRow({
         </Pressable>
       </View>
       <View style={styles.actions}>
-        {onPasteAfter !== null && (
-          <IconButton
-            label={`Paste after ${name}`}
-            icon={ClipboardPaste}
-            disabled={!canEdit}
-            onPress={() => onPasteAfter(step.key)}
-          />
-        )}
         <IconButton
           label={`Move ${name} up`}
           icon={ChevronUp}

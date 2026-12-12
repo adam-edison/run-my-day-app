@@ -5,6 +5,7 @@ export type {
   SaveTaskResult,
   StepDeletion,
   StepDraft,
+  StepPastePosition,
   TaskEditorApiInterface,
   TaskEditorRefusal,
   TaskEditorRejection,
