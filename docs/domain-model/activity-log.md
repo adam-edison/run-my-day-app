@@ -9,9 +9,16 @@ The activity log records each event with its time, the item it is about, and the
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
 - Metric entries: each add, edit, and remove of a metric entry, with the old and new values.
-- Undo: each undo, with the event it reverses.
 
 Edits to one item in one editing session are recorded as one edit event. The session ends when you leave the item, or after 5 minutes without an edit. The event holds each field's value before the first edit and after the last edit. The event's time is the time of the last edit. An edit from another session in between starts a new event. When the later edits change every field back, the session records no event.
+
+An undo removes the event it reverses, so the log keeps only what still stands. A redo records the change again as a new event.
+
+```text
+15:00  you mark "Floor" done with 5 min  -> event: Floor done, 5 min
+15:01  you undo it                       -> the event is removed
+15:02  you redo it                       -> event: Floor done, 5 min
+```
 
 ```text
 10:00  you rename "Pay rent" to "Pay the rent"

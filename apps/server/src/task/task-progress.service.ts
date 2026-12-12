@@ -1,4 +1,8 @@
-import { toStatusChangedEvents } from '@run-my-day/core/activity-log';
+import {
+  isReversalOf,
+  type NewActivityEvent,
+  toStatusChangedEvents,
+} from '@run-my-day/core/activity-log';
 import {
   applyStepProgress,
   completeAllSteps,
@@ -52,7 +56,15 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   async restoreProgress({ id, status, steps }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const restoredSteps = applyStepProgress(before.steps, steps);
-    return this.saveProgress(before, restoredSteps, status);
+    const { title, due } = before;
+    const update = { id, title, status, steps: restoredSteps, due };
+    const after = await this.taskRepository.updateTask(update, this.userId);
+    const occurredAt = this.readTime();
+    const events = toStatusChangedEvents(before, after, occurredAt);
+    for (const event of events) {
+      await this.recordOrRemove(event);
+    }
+    return after;
   }
 
   private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
@@ -76,6 +88,17 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
+  }
+
+  private async recordOrRemove(event: NewActivityEvent): Promise<void> {
+    const [latest] = await this.activityLogRepository.findLatestEvents(event.itemId, this.userId);
+
+    if (latest !== undefined && isReversalOf(latest, event)) {
+      await this.activityLogRepository.deleteEvent(latest.id, this.userId);
+      return;
+    }
+
+    await this.activityLogRepository.addEvents([event], this.userId);
   }
 
   private readTime(): string {

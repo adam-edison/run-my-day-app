@@ -27,6 +27,7 @@ describe('restoring task progress with PostgreSQL', () => {
       steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
     });
     const afterRestore = await client.get(path);
+    const log = await client.get('/api/activity-log');
 
     expect([started.status, done.status, restored.status, afterRestore.status]).toEqual([
       200, 200, 200, 200,
@@ -36,5 +37,11 @@ describe('restoring task progress with PostgreSQL', () => {
       status: 'started',
       steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
     });
+    expect(log.body).not.toContainEqual(
+      expect.objectContaining({ changes: { status: { old: 'started', new: 'done' } } })
+    );
+    expect(log.body).not.toContainEqual(
+      expect.objectContaining({ itemType: 'step', eventType: 'statusChanged' })
+    );
   });
 });

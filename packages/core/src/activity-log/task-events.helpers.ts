@@ -1,5 +1,10 @@
 import type { Step, Task } from '../task/task.domain';
-import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import type {
+  ActivityEvent,
+  FieldChange,
+  NewActivityEvent,
+  TaskEditedChanges,
+} from './activity-log.domain';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
   return {
@@ -68,6 +73,18 @@ export function mergeTaskEditedChanges(
     ...(steps === undefined ? {} : { steps }),
     ...(due === undefined ? {} : { due }),
   };
+}
+
+export function isReversalOf(latest: ActivityEvent, change: NewActivityEvent): boolean {
+  if (latest.eventType !== 'statusChanged' || change.eventType !== 'statusChanged') {
+    return false;
+  }
+
+  const isSameItem = latest.itemType === change.itemType && latest.itemId === change.itemId;
+  const isOpposite =
+    latest.changes.status.new === change.changes.status.old &&
+    latest.changes.status.old === change.changes.status.new;
+  return isSameItem && isOpposite;
 }
 
 export function toStatusChangedEvents(
