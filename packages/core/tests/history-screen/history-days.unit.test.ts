@@ -61,14 +61,14 @@ describe('History days', () => {
         entries: [
           {
             id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-            time: '09:30',
+            time: '9:30',
             title: 'Pay December rent',
             kind: 'task',
             change: 'Deleted',
           },
           {
             id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
-            time: '09:00',
+            time: '9:00',
             title: 'Pay December rent',
             kind: 'task',
             change: 'Renamed from Pay rent',
@@ -134,10 +134,10 @@ describe('History days', () => {
         entries: [
           {
             id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
-            time: '02:00',
+            time: '2:00',
             title: 'Pay rent',
             kind: 'task',
-            change: 'Due 18 Dec 2026 17:00',
+            change: 'Due 18 Dec 17:00',
           },
         ],
       },

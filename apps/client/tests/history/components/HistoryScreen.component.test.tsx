@@ -45,13 +45,15 @@ describe('History screen', () => {
     await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
 
     const today = await screen.findByLabelText('Today · Fri 18 Dec');
+    const days = screen.getAllByLabelText(/Dec$/);
     const earlier = screen.getByLabelText('Wed 16 Dec');
-    const todayTimes = within(today).getAllByText(/^\d\d:\d\d$/);
+    const todayTimes = within(today).getAllByText(/^\d+:\d\d$/);
 
-    expect(todayTimes.map(time => time.props.children)).toEqual(['09:30', '09:00']);
+    expect(todayTimes.map(time => time.props.children)).toEqual(['9:30', '9:00']);
     expect(within(today).getAllByText('Pay December rent')).toHaveLength(2);
     expect(within(today).getByText('Deleted')).toBeOnTheScreen();
     expect(within(today).getByText('Renamed from Pay rent')).toBeOnTheScreen();
+    expect(days.map(day => day.props['aria-label'])).toEqual(['Today · Fri 18 Dec', 'Wed 16 Dec']);
     expect(within(earlier).getByText('10:00')).toBeOnTheScreen();
     expect(within(earlier).getByText('Pay rent')).toBeOnTheScreen();
     expect(within(earlier).getByText('Added')).toBeOnTheScreen();

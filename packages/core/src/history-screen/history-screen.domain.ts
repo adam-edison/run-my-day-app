@@ -45,8 +45,6 @@ export interface HistoryMoment {
   today: string;
 }
 
-export type HistoryScreenPhase = 'loading' | 'loadFailed' | 'ready';
-
 export interface HistoryScreenContext {
   events: ActivityEvent[];
   tasks: Task[];
