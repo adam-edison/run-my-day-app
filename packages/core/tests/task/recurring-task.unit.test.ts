@@ -11,7 +11,11 @@ describe('a completed recurring task', () => {
       title: 'Water plants',
       status: 'done' as const,
       due: { date: '2026-06-01', time: '08:00' },
-      repeat: { rule: { frequency: 'daily' as const, interval: 7 }, basis: 'dueDate' as const },
+      repeat: {
+        rule: { frequency: 'daily' as const, interval: 7 },
+        basis: 'dueDate' as const,
+        startDate: '2026-06-01',
+      },
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -74,6 +78,7 @@ describe('a completed recurring task', () => {
       repeat: {
         rule: { frequency: 'daily' as const, interval: 7 },
         basis: 'completionDate' as const,
+        startDate: '2026-06-01',
       },
       steps: [
         {
@@ -138,7 +143,11 @@ describe('a completed recurring task', () => {
       title: 'Water plants',
       status: 'started' as const,
       due: { date: '2026-06-01', time: null },
-      repeat: { rule: { frequency: 'daily' as const, interval: 7 }, basis: 'dueDate' as const },
+      repeat: {
+        rule: { frequency: 'daily' as const, interval: 7 },
+        basis: 'dueDate' as const,
+        startDate: '2026-06-01',
+      },
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

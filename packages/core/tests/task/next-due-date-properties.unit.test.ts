@@ -21,7 +21,7 @@ describe('next due date properties', () => {
     fc.assert(
       fc.property(inputs, ({ rule, basis, dueDate, today }) => {
         const next = toNextDueDate({
-          repeat: { rule, basis },
+          repeat: { rule, basis, startDate: dueDate },
           dueDate,
           today,
           firstDayOfWeek: 'monday',
@@ -37,7 +37,11 @@ describe('next due date properties', () => {
     fc.assert(
       fc.property(intervals, dates, dates, (interval, dueDate, today) => {
         const next = toNextDueDate({
-          repeat: { rule: { frequency: 'daily', interval }, basis: 'completionDate' },
+          repeat: {
+            rule: { frequency: 'daily', interval },
+            basis: 'completionDate',
+            startDate: dueDate,
+          },
           dueDate,
           today,
           firstDayOfWeek: 'monday',
@@ -52,7 +56,11 @@ describe('next due date properties', () => {
     fc.assert(
       fc.property(intervals, dates, dates, (interval, dueDate, today) => {
         const next = toNextDueDate({
-          repeat: { rule: { frequency: 'daily', interval }, basis: 'dueDate' },
+          repeat: {
+            rule: { frequency: 'daily', interval },
+            basis: 'dueDate',
+            startDate: dueDate,
+          },
           dueDate,
           today,
           firstDayOfWeek: 'monday',
@@ -73,7 +81,11 @@ describe('next due date properties', () => {
     fc.assert(
       fc.property(inputs, ({ chosenDays, basis, dueDate, today }) => {
         const next = toNextDueDate({
-          repeat: { rule: { frequency: 'weekly', interval: 1, days: chosenDays }, basis },
+          repeat: {
+            rule: { frequency: 'weekly', interval: 1, days: chosenDays },
+            basis,
+            startDate: dueDate,
+          },
           dueDate,
           today,
           firstDayOfWeek: 'monday',
@@ -102,6 +114,7 @@ describe('next due date properties', () => {
           repeat: {
             rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
             basis,
+            startDate: dueDate,
           },
           dueDate,
           today,
@@ -123,6 +136,7 @@ describe('next due date properties', () => {
           repeat: {
             rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
             basis,
+            startDate: dueDate,
           },
           dueDate,
           today,

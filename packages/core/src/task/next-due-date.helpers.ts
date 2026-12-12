@@ -23,7 +23,7 @@ export function toNextDueDate({
   firstDayOfWeek,
 }: NextDueDateInput): string {
   const isByDueDate = repeat.basis === 'dueDate';
-  const start = isByDueDate ? dueDate : today;
+  const start = isByDueDate ? repeat.startDate : today;
   const after = isByDueDate ? toLaterDate(dueDate, today) : today;
   const parts = toRuleParts(repeat.rule);
   const wkst = weekdayCodes[firstDayOfWeek];

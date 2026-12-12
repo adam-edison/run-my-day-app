@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { hasDueForRepeat } from './task-due.helpers';
+import { hasDueForRepeat, withRepeatStart } from './task-due.helpers';
 import { optionalRepeatSchema, repeatDraftSchema } from './repeat.domain';
 
 const canonicalTitleSchema = z
@@ -102,7 +102,8 @@ const taskChangesShape = {
 
 export const taskDraftSchema = z
   .strictObject({ ...taskChangesShape, due: dueDraftSchema, repeat: repeatDraftSchema })
-  .refine(hasDueForRepeat, repeatNeedsDue);
+  .refine(hasDueForRepeat, repeatNeedsDue)
+  .transform(withRepeatStart);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 

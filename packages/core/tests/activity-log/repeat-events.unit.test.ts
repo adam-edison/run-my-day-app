@@ -27,6 +27,7 @@ describe('repeat events in the activity log', () => {
       repeat: {
         rule: { frequency: 'weekly' as const, interval: 1, days: [] },
         basis: 'dueDate' as const,
+        startDate: '2026-12-14',
       },
     };
 
@@ -41,7 +42,11 @@ describe('repeat events in the activity log', () => {
         changes: {
           repeat: {
             old: null,
-            new: { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' },
+            new: {
+              rule: { frequency: 'weekly', interval: 1, days: [] },
+              basis: 'dueDate',
+              startDate: '2026-12-14',
+            },
           },
         },
       },

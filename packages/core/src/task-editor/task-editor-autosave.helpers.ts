@@ -1,7 +1,7 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
-import { toRepeatDraft } from '../task/repeat-draft.helpers';
+import { toRepeatDraft, toRestartedRepeat } from '../task/repeat-draft.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
@@ -87,7 +87,8 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'stepsDeleted',
   ]);
   const timing = toSaveTiming(event, context.draft);
-  const { draft } = event;
+  const draft =
+    event.type === 'repeatChanged' ? toRestartedRepeat(context.draft, event.draft) : event.draft;
   return {
     type: 'draftChanged' as const,
     draft,

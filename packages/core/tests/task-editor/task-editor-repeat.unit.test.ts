@@ -72,7 +72,11 @@ describe('changing the repeat rule in the task editor machine', () => {
         title: 'Water plants',
         steps: [{ id: stepId, title: 'Fill the can', estimateSeconds: 120 }],
         due: { date: '2026-12-18', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 21 }, basis: 'dueDate' },
+        repeat: {
+          rule: { frequency: 'daily', interval: 21 },
+          basis: 'dueDate',
+          startDate: '2026-12-18',
+        },
         editEventId,
       },
       expect.any(AbortSignal)
@@ -119,6 +123,7 @@ describe('changing the repeat rule in the task editor machine', () => {
         repeat: {
           rule: { frequency: 'weekly', interval: 1, days: [] },
           basis: 'dueDate',
+          startDate: '2026-12-18',
         },
       }),
       expect.any(AbortSignal)

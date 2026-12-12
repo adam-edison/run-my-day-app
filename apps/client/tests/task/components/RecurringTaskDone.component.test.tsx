@@ -23,6 +23,7 @@ describe('a recurring task marked done in the task editor', () => {
       repeat: {
         rule: { frequency: 'weekly' as const, interval: 1, days: [] },
         basis: 'dueDate' as const,
+        startDate: '2026-12-14',
       },
       title: 'Take out recycling',
       steps: [
@@ -51,7 +52,7 @@ describe('a recurring task marked done in the task editor', () => {
     expect(screen.queryByText('Unsaved changes')).toBeNull();
   });
 
-  it('moves the due date on from a due date the user typed and saved before marking the step done', async () => {
+  it('keeps a weekly repeat started on Monday the 14th on Mondays after the user moves its due date to Wednesday the 23rd', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -60,6 +61,7 @@ describe('a recurring task marked done in the task editor', () => {
       repeat: {
         rule: { frequency: 'weekly' as const, interval: 1, days: [] },
         basis: 'dueDate' as const,
+        startDate: '2026-12-14',
       },
       title: 'Take out recycling',
       steps: [
@@ -86,7 +88,7 @@ describe('a recurring task marked done in the task editor', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-30');
-    expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-30', time: null }]);
+    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-28');
+    expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-28', time: null }]);
   });
 });

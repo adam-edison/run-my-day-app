@@ -26,12 +26,14 @@ describe('repeat in the task editor', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'dueDate',
+        startDate: '2026-06-01',
       },
     });
 
     expect(changes.data?.repeat).toEqual({
       rule: { frequency: 'weekly', interval: 1, days: [] },
       basis: 'dueDate',
+      startDate: '2026-06-01',
     });
   });
 
@@ -58,12 +60,14 @@ describe('repeat in the task editor', () => {
         position: 2,
         positionDay: 'tuesday',
         basis: 'completionDate',
+        startDate: '2026-06-01',
       },
     });
 
     expect(changes.data?.repeat).toEqual({
       rule: { frequency: 'daily', interval: 7 },
       basis: 'completionDate',
+      startDate: '2026-06-01',
     });
   });
 
@@ -90,6 +94,7 @@ describe('repeat in the task editor', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'dueDate',
+        startDate: '2026-06-09',
       },
     });
     const monthly = parseTaskChanges({
@@ -113,6 +118,7 @@ describe('repeat in the task editor', () => {
         position: 2,
         positionDay: 'tuesday',
         basis: 'dueDate',
+        startDate: '2026-06-09',
       },
     });
 
@@ -145,6 +151,7 @@ describe('repeat in the task editor', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'dueDate',
+        startDate: '2026-06-01',
       },
     });
     const badInterval = parseTaskChanges({
@@ -168,6 +175,7 @@ describe('repeat in the task editor', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'dueDate',
+        startDate: '2026-06-01',
       },
     });
 

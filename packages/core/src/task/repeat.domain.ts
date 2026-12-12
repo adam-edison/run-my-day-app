@@ -47,7 +47,17 @@ export const repeatRuleSchema = z.discriminatedUnion('frequency', [
 
 export const repeatBasisSchema = z.enum(['dueDate', 'completionDate']);
 
-export const repeatSchema = z.strictObject({ rule: repeatRuleSchema, basis: repeatBasisSchema });
+export const repeatStartDateSchema = z.iso.date();
+
+export const repeatSchema = z.strictObject({
+  rule: repeatRuleSchema,
+  basis: repeatBasisSchema,
+  startDate: repeatStartDateSchema,
+});
+
+const draftRepeatSchema = repeatSchema
+  .extend({ startDate: z.union([repeatStartDateSchema, z.literal('')]) })
+  .nullable();
 
 export const optionalRepeatSchema = repeatSchema.nullable();
 
@@ -72,13 +82,14 @@ export const repeatDraftFieldsSchema = z.strictObject({
   position: monthlyPositionSchema,
   positionDay: monthlyDaySchema,
   basis: repeatBasisSchema,
+  startDate: z.string(),
 });
 
 export const repeatDraftSchema = repeatDraftFieldsSchema
   .transform(draft =>
     draft.preset === 'none' ? null : toDraftRepeat({ ...draft, preset: draft.preset })
   )
-  .pipe(optionalRepeatSchema);
+  .pipe(draftRepeatSchema);
 
 export type Repeat = z.infer<typeof repeatSchema>;
 

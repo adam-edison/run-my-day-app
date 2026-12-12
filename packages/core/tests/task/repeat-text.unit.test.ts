@@ -5,7 +5,11 @@ import { toRepeatText } from '../../src/task/repeat-text.helpers';
 describe('repeat text', () => {
   it('names the presets', () => {
     const texts = [
-      toRepeatText({ rule: { frequency: 'daily', interval: 1 }, basis: 'dueDate' }),
+      toRepeatText({
+        rule: { frequency: 'daily', interval: 1 },
+        basis: 'dueDate',
+        startDate: '2026-06-01',
+      }),
       toRepeatText({
         rule: {
           frequency: 'weekly',
@@ -13,10 +17,23 @@ describe('repeat text', () => {
           days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
         },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
-      toRepeatText({ rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'dueDate' }),
-      toRepeatText({ rule: { frequency: 'monthly', interval: 1, on: null }, basis: 'dueDate' }),
-      toRepeatText({ rule: { frequency: 'yearly', interval: 1 }, basis: 'dueDate' }),
+      toRepeatText({
+        rule: { frequency: 'weekly', interval: 1, days: [] },
+        basis: 'dueDate',
+        startDate: '2026-06-01',
+      }),
+      toRepeatText({
+        rule: { frequency: 'monthly', interval: 1, on: null },
+        basis: 'dueDate',
+        startDate: '2026-06-01',
+      }),
+      toRepeatText({
+        rule: { frequency: 'yearly', interval: 1 },
+        basis: 'dueDate',
+        startDate: '2026-06-01',
+      }),
     ];
 
     expect(texts).toEqual([
@@ -30,14 +47,20 @@ describe('repeat text', () => {
 
   it('names an interval, chosen days, and the completion date', () => {
     const texts = [
-      toRepeatText({ rule: { frequency: 'daily', interval: 7 }, basis: 'completionDate' }),
+      toRepeatText({
+        rule: { frequency: 'daily', interval: 7 },
+        basis: 'completionDate',
+        startDate: '2026-06-01',
+      }),
       toRepeatText({
         rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
       toRepeatText({
         rule: { frequency: 'weekly', interval: 2, days: ['tuesday'] },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
     ];
 
@@ -53,14 +76,17 @@ describe('repeat text', () => {
       toRepeatText({
         rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
       toRepeatText({
         rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
       toRepeatText({
         rule: { frequency: 'monthly', interval: 3, on: { position: 1, day: 'day' } },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
     ];
 

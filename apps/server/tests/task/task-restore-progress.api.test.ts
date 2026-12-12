@@ -102,7 +102,11 @@ describe('restoring task progress through the API', () => {
           { title: 'Water', estimateSeconds: 300 },
         ],
         due: { date: '2026-06-01', time: '08:00' },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        repeat: {
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          startDate: '2026-06-01',
+        },
       },
     });
     const [fillStep, waterStep] = update.body.json.task.steps;
@@ -153,7 +157,11 @@ describe('restoring task progress through the API', () => {
         title: 'Water plants',
         steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 }],
         due: { date: '2026-06-01', time: null },
-        repeat: { rule: { frequency: 'daily', interval: 7 }, basis: 'dueDate' },
+        repeat: {
+          rule: { frequency: 'daily', interval: 7 },
+          basis: 'dueDate',
+          startDate: '2026-06-01',
+        },
       },
     });
 

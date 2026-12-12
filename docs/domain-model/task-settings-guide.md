@@ -37,6 +37,19 @@ Example: "Water plants", every 7 days, due Monday the 1st.
 | Team report every Friday                                | Haircut every 6 weeks                                           |
 | Rent on the 1st                                         | New toothbrush every 3 months                                   |
 
+### Moving the due date of a recurring task
+
+Moving the due date never changes the repeat rule. A repeat by due date keeps following its rule from the date the rule started.
+
+Example: "Take out recycling", weekly, set on Thursday the 4th.
+
+| You move the due date                     | You finish it on the new due date, and the next due date is |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| from Thursday the 11th to Monday the 8th  | Thursday the 11th                                           |
+| from Thursday the 11th to Friday the 12th | Thursday the 18th                                           |
+
+To take it out on Mondays from now on, change the rule to weekly on Monday.
+
 ### If missed: stay overdue, owe all, or move on
 
 This setting applies only to repeats by due date. It decides where the due date moves after a late completion.

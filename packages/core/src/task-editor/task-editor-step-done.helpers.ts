@@ -7,6 +7,7 @@ import type {
   Task,
   TaskIdRequest,
 } from '../task/task.domain';
+import type { Repeat, RepeatDraft } from '../task/repeat.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toDueDraft } from './task-changes.helpers';
 import type {
@@ -66,7 +67,8 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
   const due = isDueUnchanged ? toDueDraft(task.due) : draft.due;
   const savedEntries = task.steps.map(step => [step.id, step.status] as const);
   const savedStatuses = new Map(savedEntries);
-  return { ...withStepStatuses(draft, savedStatuses), status, due };
+  const repeat = toDraftRepeatWithStart(draft.repeat, task.repeat);
+  return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };
 }
 
 export function keepCurrentProgress(restored: TaskDraft, current: TaskDraft): TaskDraft {
@@ -160,4 +162,9 @@ function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestorePr
 
 function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.taskId };
+}
+
+function toDraftRepeatWithStart(draft: RepeatDraft, saved: Repeat | null): RepeatDraft {
+  const isStartMissing = draft.startDate === '' && saved !== null;
+  return isStartMissing ? { ...draft, startDate: saved.startDate } : draft;
 }

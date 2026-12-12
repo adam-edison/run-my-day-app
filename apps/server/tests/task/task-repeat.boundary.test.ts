@@ -32,6 +32,7 @@ describe('task repeats with PostgreSQL', () => {
     const repeat = {
       rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
       basis: 'dueDate',
+      startDate: '2026-06-02',
     };
 
     const save = await client.patch(path).send({

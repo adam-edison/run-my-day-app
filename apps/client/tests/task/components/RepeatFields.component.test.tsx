@@ -38,7 +38,11 @@ describe('repeat settings in the task editor', () => {
 
     expect(await screen.findByLabelText('Repeats weekly, by completion date')).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.repeat)).toEqual([
-      { rule: { frequency: 'weekly', interval: 1, days: [] }, basis: 'completionDate' },
+      {
+        rule: { frequency: 'weekly', interval: 1, days: [] },
+        basis: 'completionDate',
+        startDate: '2026-12-15',
+      },
     ]);
   });
 
@@ -48,7 +52,11 @@ describe('repeat settings in the task editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
-      repeat: { rule: { frequency: 'daily' as const, interval: 1 }, basis: 'dueDate' as const },
+      repeat: {
+        rule: { frequency: 'daily' as const, interval: 1 },
+        basis: 'dueDate' as const,
+        startDate: '2026-12-15',
+      },
       title: 'Water plants',
       steps: [
         {
@@ -120,6 +128,7 @@ describe('repeat settings in the task editor', () => {
       {
         rule: { frequency: 'monthly', interval: 3, on: { position: -1, day: 'weekday' } },
         basis: 'dueDate',
+        startDate: '2026-12-31',
       },
     ]);
   });

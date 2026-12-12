@@ -8,10 +8,12 @@ describe('repeat draft of a saved repeat', () => {
       toRepeatDraft({
         rule: { frequency: 'weekly', interval: 1, days: [] },
         basis: 'completionDate',
+        startDate: '2026-06-01',
       }),
       toRepeatDraft({
         rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
         basis: 'dueDate',
+        startDate: '2026-06-01',
       }),
       toRepeatDraft(null),
     ];
@@ -26,6 +28,7 @@ describe('repeat draft of a saved repeat', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'completionDate',
+        startDate: '2026-06-01',
       },
       {
         preset: 'custom',
@@ -36,6 +39,7 @@ describe('repeat draft of a saved repeat', () => {
         position: -1,
         positionDay: 'weekday',
         basis: 'dueDate',
+        startDate: '2026-06-01',
       },
       {
         preset: 'none',
@@ -46,6 +50,7 @@ describe('repeat draft of a saved repeat', () => {
         position: 1,
         positionDay: 'monday',
         basis: 'dueDate',
+        startDate: '',
       },
     ]);
   });

@@ -20,6 +20,7 @@ export class TestTaskRepository {
     const repeat = {
       rule: { frequency: 'daily' as const, interval: 7 },
       basis: 'dueDate' as const,
+      startDate: '2026-06-01',
     };
     const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
     await this.databaseClient.runAsUser({
