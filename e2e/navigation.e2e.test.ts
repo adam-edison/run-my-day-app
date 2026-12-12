@@ -29,12 +29,23 @@ test.describe('app navigation', () => {
     const accountMenu = page.getByRole('menu', { name: 'Account' });
     await expect(accountMenu).toBeVisible();
     const buttonBox = (await accountButton.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-    const menuBox = (await accountMenu.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-
-    expect(menuBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
-    expect(menuBox.x + menuBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
+    await expect
+      .poll(async () => (await accountMenu.boundingBox())?.y ?? 0)
+      .toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+    await expect
+      .poll(async () => {
+        const box = (await accountMenu.boundingBox()) ?? { x: 0, width: 0 };
+        return Math.round(box.x + box.width);
+      })
+      .toBe(Math.round(buttonBox.x + buttonBox.width));
 
     await page.mouse.click(5, 5);
+
+    await expect(accountMenu).toHaveCount(0);
+
+    await accountButton.click();
+    await expect(accountMenu).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await expect(accountMenu).toHaveCount(0);
 

@@ -5,15 +5,15 @@ import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sig
 import { SignInReloadFake } from '../../_fakes/authentication/sign-in-reload.fake';
 import { UnreachableAuthenticationFake } from '../../_fakes/authentication/unreachable-authentication.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { tapSignOut } from '../../_fixtures/authentication/sign-out-button';
+import { signOutFromAccountMenu } from '../../_fixtures/authentication/sign-out';
 
-describe('SignOutButton', () => {
+describe('signing out from the account menu', () => {
   describe('when the request is still running', () => {
     it('shows that sign-out is in progress', async () => {
       const authentication = new HeldAuthenticationFake();
       const clients = createAppClientsFake({ authentication });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
 
       expect(
         screen.getByRole('menuitem', { name: 'Signing out...', busy: true, disabled: true })
@@ -28,7 +28,7 @@ describe('SignOutButton', () => {
       const rememberedSignIn = new RememberedSignInFake(true);
       const clients = createAppClientsFake({ rememberedSignIn });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
 
       const saved = rememberedSignIn.isSaved();
       expect(saved).toBe(false);
@@ -38,7 +38,7 @@ describe('SignOutButton', () => {
       const signInReload = new SignInReloadFake();
       const clients = createAppClientsFake({ signInReload });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
 
       expect(signInReload.reloadCount).toBe(1);
     });
@@ -49,7 +49,7 @@ describe('SignOutButton', () => {
       const authentication = new UnreachableAuthenticationFake();
       const clients = createAppClientsFake({ authentication });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
 
       const message = await screen.findByText('The server cannot be reached.');
       expect(message).toBeOnTheScreen();
@@ -60,7 +60,7 @@ describe('SignOutButton', () => {
       const rememberedSignIn = new RememberedSignInFake(true);
       const clients = createAppClientsFake({ authentication, rememberedSignIn });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
       await screen.findByText('The server cannot be reached.');
 
       const saved = rememberedSignIn.isSaved();
@@ -72,7 +72,7 @@ describe('SignOutButton', () => {
       const signInReload = new SignInReloadFake();
       const clients = createAppClientsFake({ authentication, signInReload });
 
-      await tapSignOut(clients);
+      await signOutFromAccountMenu(clients);
       await screen.findByText('The server cannot be reached.');
 
       expect(signInReload.reloadCount).toBe(0);
