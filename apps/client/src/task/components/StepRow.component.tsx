@@ -52,23 +52,29 @@ export function StepRow({
         <Text aria-hidden style={styles.number}>
           {position}
         </Text>
-        <View style={styles.titleBox}>
-          <Text aria-hidden style={[styles.title, styles.titleSizer]}>
-            {step.title === '' ? ' ' : step.title}
+        {step.status === 'done' ? (
+          <Text aria-label={`Step ${position}`} style={[styles.title, styles.titleBox]}>
+            {step.title}
           </Text>
-          <TextInput
-            aria-label={`Step ${position}`}
-            placeholder="Step title"
-            placeholderTextColor={colors.mutedForeground}
-            value={step.title}
-            editable={canChangeStep}
-            multiline
-            submitBehavior="submit"
-            style={[styles.title, StyleSheet.absoluteFill]}
-            onChangeText={title => onRenameStep(step.key, title)}
-            onKeyPress={ignoreEnter}
-          />
-        </View>
+        ) : (
+          <View style={styles.titleBox}>
+            <Text aria-hidden style={[styles.title, styles.titleSizer]}>
+              {step.title === '' ? ' ' : step.title}
+            </Text>
+            <TextInput
+              aria-label={`Step ${position}`}
+              placeholder="Step title"
+              placeholderTextColor={colors.mutedForeground}
+              value={step.title}
+              editable={canEdit}
+              multiline
+              submitBehavior="submit"
+              style={[styles.title, StyleSheet.absoluteFill]}
+              onChangeText={title => onRenameStep(step.key, title)}
+              onKeyPress={ignoreEnter}
+            />
+          </View>
+        )}
         <Pressable
           role="button"
           aria-label={`Change the length of ${name}, ${estimate}`}

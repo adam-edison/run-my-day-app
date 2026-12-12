@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('a done step in the task editor', () => {
-  it('locks the title, length, and move buttons of a done step, and not of an open step', async () => {
+  it("shows a done step's title as text and locks its length and moves, unlike an open step", async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -40,7 +40,8 @@ describe('a done step in the task editor', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
 
-    expect(await screen.findByLabelText('Step 1')).toHaveProp('editable', false);
+    expect(await screen.findByText('Dishes')).toBeOnTheScreen();
+    expect(screen.queryByDisplayValue('Dishes')).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Change the length of Dishes, 10 min' })
     ).toBeDisabled();
