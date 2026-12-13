@@ -14,6 +14,15 @@ export {
 } from './task-progress.helpers';
 export { emptyRepeatDraft, hasDueForRepeat, toRepeatDraft } from './repeat-draft.helpers';
 export { isCalendarDate } from './calendar-date.helpers';
+export {
+  dialHourRings,
+  dialMinuteMarks,
+  isClockTime,
+  toDialMinute,
+  toDialPoint,
+  toPartsTime,
+  toTimeParts,
+} from './due-clock.helpers';
 export { toMonthlyOnChoices } from './repeat-pattern.helpers';
 export {
   monthNames,
@@ -23,7 +32,6 @@ export {
   toRepeatText,
 } from './repeat-text.helpers';
 export {
-  dueTimeChoices,
   hasLaterOccurrence,
   isInMonth,
   toCalendarMonth,

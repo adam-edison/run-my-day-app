@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  dueTimeChoices,
   toCalendarWeeks,
   toShortcutDate,
   toUpcomingDates,
@@ -76,16 +75,5 @@ describe('upcoming dates', () => {
     });
 
     expect(dates).toEqual(['2026-12-19', '2026-12-26']);
-  });
-});
-
-describe('due time choices', () => {
-  it('lists every half hour from 00:00 to 23:30', () => {
-    expect(dueTimeChoices).toHaveLength(48);
-    expect([dueTimeChoices[0], dueTimeChoices[15], dueTimeChoices.at(-1)]).toEqual([
-      '00:00',
-      '07:30',
-      '23:30',
-    ]);
   });
 });

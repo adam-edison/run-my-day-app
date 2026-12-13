@@ -133,37 +133,6 @@ describe('the date picker in the task editor', () => {
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-22', time: null }]);
   });
 
-  it('saves 17:30 as the due time when it is chosen from the due times', async () => {
-    const task = {
-      id: 'a',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      status: 'ready' as const,
-      due: { date: '2026-12-15', time: null },
-      repeat: null,
-      title: 'Submit form',
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Submit form',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup();
-
-    await user.press(await screen.findByRole('button', { name: 'Open the time list' }));
-    await user.press(screen.getByRole('radio', { name: '17:30' }));
-
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:30');
-    expect(screen.queryByRole('radio', { name: '18:00' })).not.toBeOnTheScreen();
-    expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-15', time: '17:30' }]);
-  });
-
   it('closes the date picker with its close button and keeps the due date field', async () => {
     const task = {
       id: 'a',

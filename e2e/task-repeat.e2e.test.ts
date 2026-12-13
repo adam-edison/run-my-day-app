@@ -138,6 +138,46 @@ test.describe('task repeats', () => {
     await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
   });
 
+  test('chooses hour 17 on the clock, drags the hand to minute 47, and finds 17:47 after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'clock@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Call the bank');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
+
+    await page.getByLabel('Due date').fill('2026-12-21');
+    await page.getByLabel('Due time').focus();
+    await page.getByRole('radio', { name: '17', exact: true }).click();
+
+    await expect(page.getByLabel('Due time')).toHaveValue('17:00');
+
+    const face = await page.getByRole('radiogroup', { name: 'Minute' }).boundingBox();
+    const centerX = (face?.x ?? 0) + (face?.width ?? 0) / 2;
+    const centerY = (face?.y ?? 0) + (face?.height ?? 0) / 2;
+
+    await page.mouse.move(centerX - 35, centerY + 20);
+    await page.mouse.down();
+    await page.mouse.move(centerX - 80, centerY - 17, { steps: 5 });
+    await page.mouse.up();
+
+    await expect(page.getByLabel('Due time')).toHaveValue('17:47');
+    await expect(page.getByRole('group', { name: 'Time' })).toBeHidden();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByLabel('Due time')).toHaveValue('17:47');
+  });
+
   test('changes a weekly repeat to Custom and keeps Custom after saving', async ({ page }) => {
     const account = { name: 'Ada', email: 'custom@example.com', password: 'a-long-test-password' };
 

@@ -131,10 +131,10 @@ describe('due date and due time in the task editor', () => {
 
     await user.type(screen.getByLabelText('Due time'), '17:00');
 
-    expect(await screen.findByRole('radio', { name: '17:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('radio', { name: '17', checked: true })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Close the date picker' })).not.toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Close the time list' }));
+    await user.press(screen.getByRole('button', { name: 'Close the time picker' }));
 
     expect(await screen.findByRole('button', { name: 'Add step' })).toBeOnTheScreen();
   });

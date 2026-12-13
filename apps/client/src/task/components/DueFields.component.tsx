@@ -67,7 +67,7 @@ export function DueFields(props: DueFieldsProps) {
             onChangeText={time => onChangeDue({ ...due, time })}
             trailing={
               <IconButton
-                label="Open the time list"
+                label="Open the time picker"
                 icon={Clock}
                 isSkippedByTab
                 onPress={() => togglePicker({ kind: 'time', openPicker, setOpenPicker })}

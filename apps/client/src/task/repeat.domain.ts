@@ -1,5 +1,5 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type { DateShortcut, DueDraft, RepeatDraft } from '@run-my-day/core/task';
+import type { DateShortcut, DialPoint, DueDraft, RepeatDraft } from '@run-my-day/core/task';
 import type { ComponentType } from 'react';
 
 import type { IconProps } from '../form/form.domain';
@@ -87,8 +87,48 @@ export interface CalendarHeaderProps {
   onShowThisMonth: () => void;
 }
 
-export interface DueTimeListProps {
+export const dialRadius = { outer: 108, inner: 72 };
+
+export type DueClockMode = 'hour' | 'minute';
+
+export interface DueClockProps {
   time: string;
   canEdit: boolean;
+  onChangeTime: (time: string) => void;
   onChooseTime: (time: string) => void;
+}
+
+interface DialChoice {
+  value: number;
+  label: string;
+  point: DialPoint;
+}
+
+export interface ClockView {
+  hasTime: boolean;
+  hour: number;
+  minute: number;
+  time: string;
+}
+
+export interface DueClockFaceProps {
+  label: string;
+  choices: DialChoice[];
+  chosenValue: number | null;
+  handPoint: DialPoint | null;
+  canEdit: boolean;
+  onPressValue: (value: number) => void;
+  onDragMinute?: (minute: number) => void;
+}
+
+export interface ClockDragInput {
+  canEdit: boolean;
+  onPressValue: (value: number) => void;
+  onDragMinute?: (minute: number) => void;
+}
+
+export interface DueClockHeaderProps {
+  view: ClockView;
+  mode: DueClockMode;
+  onChangeMode: (mode: DueClockMode) => void;
 }

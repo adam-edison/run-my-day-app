@@ -201,6 +201,22 @@ export interface RuleParts {
 
 export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
 
+export interface TimeParts {
+  hour: number;
+  minute: number;
+}
+
+export interface DialPoint {
+  x: number;
+  y: number;
+}
+
+export interface DialPointInput {
+  index: number;
+  count: number;
+  radius: number;
+}
+
 export interface UpcomingDatesInput {
   repeat: Repeat;
   dueDate: string;

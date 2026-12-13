@@ -2,7 +2,7 @@ import { Sheet } from '../../layout/components/Sheet.component';
 import { useUserToday } from '../hooks/use-user-today.hook';
 import type { DueSheetProps } from '../task.domain';
 import { DuePicker } from './DuePicker.component';
-import { DueTimeList } from './DueTimeList.component';
+import { DueClock } from './DueClock.component';
 
 export function DueSheet({ openPicker, anchorRef, onClose, ...props }: DueSheetProps) {
   const { due, canEdit, onChangeDue } = props;
@@ -22,10 +22,11 @@ export function DueSheet({ openPicker, anchorRef, onClose, ...props }: DueSheetP
   }
 
   return (
-    <Sheet title="Time" closeLabel="Close the time list" anchorRef={anchorRef} onClose={onClose}>
-      <DueTimeList
+    <Sheet title="Time" closeLabel="Close the time picker" anchorRef={anchorRef} onClose={onClose}>
+      <DueClock
         time={due.time}
         canEdit={canEdit}
+        onChangeTime={time => onChangeDue({ ...due, time })}
         onChooseTime={time => {
           onClose();
           onChangeDue({ ...due, time });

@@ -18,10 +18,6 @@ const calendarWeeks = 6;
 
 const maxUpcomingDates = 60;
 
-const minutesPerChoice = 30;
-
-const choicesPerDay = 48;
-
 const previewMonths = 3;
 
 const shortcutDurations: Record<DateShortcut, Temporal.DurationLike> = {
@@ -30,10 +26,6 @@ const shortcutDurations: Record<DateShortcut, Temporal.DurationLike> = {
   nextWeek: { days: 7 },
   nextMonth: { months: 1 },
 };
-
-export const dueTimeChoices = Array.from({ length: choicesPerDay }, (_, index) =>
-  toChoiceTime(index)
-);
 
 export function toShortcutDate(shortcut: DateShortcut, today: string): string {
   const date = Temporal.PlainDate.from(today);
@@ -151,9 +143,4 @@ function toWeekDates(start: Temporal.PlainDate, week: number): string[] {
     const date = start.add({ days: week * daysPerWeek + day });
     return date.toString();
   });
-}
-
-function toChoiceTime(index: number): string {
-  const time = Temporal.PlainTime.from('00:00').add({ minutes: index * minutesPerChoice });
-  return time.toString({ smallestUnit: 'minute' });
 }
