@@ -20,16 +20,29 @@ Build one ticket at a time.
    gh project item-list 4 --owner adam-edison --limit 200 --format json --jq '[.items[] | select(.status != "Done")][0] | {number: .content.number, title: .content.title}'
    ```
 
-4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to.
-5. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
-6. Build everything that the ticket's scope lists. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
-7. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
+4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`. Skip this step when the file already exists from step 15.
+   - Write numbered steps that start at "Open the app". Give each step its expected result.
+   - Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
+   - Mark each behavior that `docs/domain-model` does not state with `[assumption]`.
+   - Propose the small tickets from step 4 that could join this ticket as one testable unit.
+   - Open the file with `subl /tmp/test-steps-<number>.md`. Ask the developer to correct it, and wait for the answer before building.
+   - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
+6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
+7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
+8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
    - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
-8. Follow the review skill.
-9. Commit with Conventional Commit titles. Each commit body explains why the change was made.
-10. Push the branch with `git push -u origin <branch>`.
-11. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>`.
-12. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix.
+9. Walk the hand test yourself before handing it over.
+   - In the main checkout, run `git switch --detach <branch>` and `npm run build:web`. The developer's server on port 3100 serves that build.
+   - When the change needs a server restart or a migration, give the developer the exact `!` commands, and wait for port 3100 to answer.
+   - Do each step of `/tmp/test-steps-<number>.md` in a browser window of 390 by 844 pixels, and compare each result with the expected one.
+   - Fix each step that fails, and repeat steps 8 and 9.
+10. Follow the review skill.
+11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
+12. Push the branch with `git push -u origin <branch>`.
+13. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
+14. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the hand test walk passed, and each finding from the review with its fix. Open the steps file again with `subl`.
+15. While the developer tests, prepare the next ticket. Take the first ticket after this one in the build order, and do steps 4 and 5 for it without changing branches or writing code. Give its steps file to the developer after they finish testing this ticket.
 
 The developer reviews and merges the pull request. Never merge a pull request.
