@@ -44,18 +44,32 @@ A recurring task's repeat builds on TickTick's repeat model. The [task settings 
 
 A repeat has either a repeat rule or repeat dates:
 
-- **Repeat rule:** every N days, weeks, months, or years, or a calendar-style pattern, such as the 2nd Tuesday of each month or the last business day of each month. A repeat rule repeats by due date or by completion date.
-- **Repeat dates:** a list of dates, repeating by due date.
+- **Repeat rule:** a calendar pattern or a repeat by completion date.
+- **Repeat dates:** a list of dates.
+
+A calendar pattern has one of three shapes:
+
+- **Weekly:** every N weeks, on one or more chosen days of the week.
+- **Monthly:** every N months, on a chosen day of the month, on the last day of the month, or at a position, such as the 2nd Tuesday or the last weekday.
+- **Yearly:** every N years, on a chosen month and day.
+
+A repeat by completion date is N days, weeks, months, or years after you complete the task. It has no chosen days.
+
+The presets fill in a calendar pattern from the due date. Daily chooses all seven days of the week, and every weekday chooses Monday to Friday. Weekly chooses the due date's day of the week, monthly its day of the month, and yearly its month and day.
 
 An occurrence is one date that a repeat falls on.
 
-A repeat by due date sets the next due date from the old due date. A repeat by completion date sets it from when you finished.
+A calendar pattern sets the next due date to its next occurrence after the later of the old due date and today. A repeat by completion date sets the next due date N days, weeks, months, or years after the day you complete the task, even when that comes before the old due date.
 
-The due date and the repeat rule are independent of each other. A repeat rule starts on the due date the task has when you set the rule. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. To repeat on another day, you change the repeat rule.
+A chosen day of the month skips each month without that day, such as the 31st in April. February 29 skips the years without it. To repeat at the end of every month, choose the last day of the month.
+
+The due date and the repeat rule are independent of each other. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. To repeat on another day, you change the repeat rule.
+
+A calendar pattern every 2 or more weeks, months, or years also fixes which weeks, months, or years count. It counts from the due date the task has when you set the rule. When you move the due date of such a task, Run My Day asks whether to move only this due date or to shift the schedule, and shows the next due date for each choice. Shifting the schedule counts the following weeks, months, or years from the new due date.
 
 Canceling a recurring task ends its repeat. The task stays Canceled, and its due date does not move.
 
-A repeat by due date has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
+A calendar pattern has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A repeat ends never, on a date, or after a number of repeats.
 
