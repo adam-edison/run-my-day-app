@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('repeat settings in the task editor', () => {
-  it('names the due date weekday on Weekly, saves the repeat, and shows it in the list', async () => {
+  it('names the due date weekday on Weekly, saves the repeat, and shows its text in the list', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -36,6 +36,7 @@ describe('repeat settings in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByLabelText('Repeats weekly on Tuesday')).toBeOnTheScreen();
+    expect(screen.getByText('weekly on Tuesday ·')).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.repeat)).toEqual([
       {
         rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },

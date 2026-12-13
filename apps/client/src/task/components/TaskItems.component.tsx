@@ -36,13 +36,20 @@ export function TaskItems({ tasks }: TaskItemsProps) {
                 {task.dueText !== null && (
                   <View style={styles.due}>
                     {task.repeatText !== null && (
-                      <View role="img" aria-label={`Repeats ${task.repeatText}`}>
+                      <View
+                        role="img"
+                        aria-label={`Repeats ${task.repeatText}`}
+                        style={styles.repeat}
+                      >
                         <Repeat
                           size={14}
                           color={colors.mutedForeground}
                           strokeWidth={iconStrokeWidth}
                           aria-hidden
                         />
+                        <ThemedText variant="muted" style={styles.caption}>
+                          {`${task.repeatText} ·`}
+                        </ThemedText>
                       </View>
                     )}
                     <DueLabel task={task} />
@@ -75,6 +82,7 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   details: { flex: 1 },
+  repeat: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   due: {
     flexDirection: 'row',
     alignItems: 'center',
