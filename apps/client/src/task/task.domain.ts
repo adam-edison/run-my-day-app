@@ -62,7 +62,7 @@ export interface TaskEditorFormProps
     StepListProps,
     StatusMenuProps,
     Omit<DueFieldsProps, 'canEdit'>,
-    Omit<RepeatFieldsProps, 'canEdit'> {
+    Omit<RepeatFieldsProps, 'canEdit' | 'dueDate'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;

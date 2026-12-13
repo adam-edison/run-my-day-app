@@ -3,6 +3,7 @@ import type { RepeatDraft } from '@run-my-day/core/task';
 
 export interface RepeatFieldsProps {
   repeat: RepeatDraft;
+  dueDate: string;
   repeatError: string | null;
   canEdit: boolean;
   onChangeRepeat: (repeat: RepeatDraft) => void;

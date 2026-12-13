@@ -12,5 +12,5 @@ export {
   toTaskProgress,
 } from './task-progress.helpers';
 export { emptyRepeatDraft, toRepeatDraft } from './repeat-draft.helpers';
-export { shortDayNames, toRepeatText } from './repeat-text.helpers';
+export { shortDayNames, toPresetAnchorText, toRepeatText } from './repeat-text.helpers';
 export { hasDueForRepeat } from './task-due.helpers';

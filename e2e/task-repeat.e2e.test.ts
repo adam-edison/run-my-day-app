@@ -22,7 +22,7 @@ test.describe('task repeats', () => {
 
     await page.getByLabel('Due date').fill('2099-01-15');
     await page.getByRole('button', { name: 'Repeats, Does not repeat' }).click();
-    await page.getByRole('radio', { name: 'Weekly' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
 
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -31,7 +31,7 @@ test.describe('task repeats', () => {
     const task = page.getByRole('listitem').filter({ hasText: 'Take out recycling' });
 
     await expect(task).toContainText('due 15 Jan 2099');
-    await expect(task.getByLabel('Repeats weekly, by due date')).toBeVisible();
+    await expect(task.getByLabel('Repeats weekly on Thursday, by due date')).toBeVisible();
 
     await task.getByRole('link', { name: 'Take out recycling', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Mark Take out recycling done' }).click();

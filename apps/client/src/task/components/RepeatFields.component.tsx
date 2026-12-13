@@ -4,6 +4,7 @@ import {
   repeatBasisSchema,
   repeatFrequencySchema,
   repeatPresetSchema,
+  toPresetAnchorText,
 } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
@@ -24,7 +25,17 @@ import {
 } from '../task.messages';
 import { RepeatDays } from './RepeatDays.component';
 
-export function RepeatFields({ repeat, repeatError, canEdit, onChangeRepeat }: RepeatFieldsProps) {
+export function RepeatFields({
+  repeat,
+  dueDate,
+  repeatError,
+  canEdit,
+  onChangeRepeat,
+}: RepeatFieldsProps) {
+  const presetChoices = REPEAT_PRESET_CHOICES.map(choice => ({
+    ...choice,
+    label: `${choice.label}${toPresetAnchorText(choice.value, repeat, dueDate)}`,
+  }));
   const isCustom = repeat.preset === 'custom';
   const isMonthlyPosition = repeat.frequency === 'monthly' && repeat.monthlyOn === 'position';
 
@@ -33,7 +44,7 @@ export function RepeatFields({ repeat, repeatError, canEdit, onChangeRepeat }: R
       <ChoiceField
         label="Repeats"
         description="Each time you complete the task, its due date moves forward."
-        choices={REPEAT_PRESET_CHOICES}
+        choices={presetChoices}
         selectedValue={repeat.preset}
         emptyLabel="Choose a repeat"
         disabled={!canEdit}

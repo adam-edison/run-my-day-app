@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('repeat settings in the task editor', () => {
-  it('saves the Weekly preset by completion date and shows a repeat mark in the list', async () => {
+  it('names the due date weekday on Weekly, drops it by completion date, and saves the repeat', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -29,9 +29,11 @@ describe('repeat settings in the task editor', () => {
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Repeats, Does not repeat' }));
-    await user.press(screen.getByRole('radio', { name: 'Weekly' }));
+    await user.press(screen.getByRole('radio', { name: 'Weekly on Tuesday' }));
     await user.press(screen.getByRole('button', { name: 'Repeat by, Due date' }));
     await user.press(screen.getByRole('radio', { name: 'Completion date' }));
+
+    expect(screen.getByRole('button', { name: 'Repeats, Weekly' })).toBeOnTheScreen();
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));

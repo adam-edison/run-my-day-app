@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toRepeatText } from '../../src/task/repeat-text.helpers';
 
 describe('repeat text', () => {
-  it('names the presets', () => {
+  it('names the presets with the day of their start date', () => {
     const texts = [
       toRepeatText({
         rule: { frequency: 'daily', interval: 1 },
@@ -39,9 +39,9 @@ describe('repeat text', () => {
     expect(texts).toEqual([
       'daily, by due date',
       'every weekday, by due date',
-      'weekly, by due date',
-      'monthly, by due date',
-      'yearly, by due date',
+      'weekly on Monday, by due date',
+      'monthly on the 1st, by due date',
+      'yearly on June 1, by due date',
     ]);
   });
 

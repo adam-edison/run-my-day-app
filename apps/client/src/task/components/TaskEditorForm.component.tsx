@@ -64,6 +64,7 @@ export function TaskEditorForm({
       />
       <RepeatFields
         repeat={repeat}
+        dueDate={due.date}
         repeatError={repeatError}
         canEdit={canEdit}
         onChangeRepeat={onChangeRepeat}
