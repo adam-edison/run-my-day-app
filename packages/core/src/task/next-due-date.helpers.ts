@@ -2,7 +2,7 @@ import { RRuleTemporal } from 'rrule-temporal';
 import { Temporal } from 'temporal-polyfill';
 
 import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
-import type { MonthlyOn, NextDueDateInput, RepeatRule, RuleParts } from './repeat.domain';
+import type { CalendarRule, MonthlyOn, NextDueDateInput, RuleParts } from './repeat.domain';
 
 const weekdayCodes: Record<DayOfTheWeek, string> = {
   monday: 'MO',
@@ -16,62 +16,80 @@ const weekdayCodes: Record<DayOfTheWeek, string> = {
 
 const workdayCodes = ['MO', 'TU', 'WE', 'TH', 'FR'];
 
+const periodUnits = {
+  weekly: 'weeks',
+  monthly: 'months',
+  yearly: 'years',
+} as const;
+
 export function toNextDueDate({
   repeat,
   dueDate,
   today,
   firstDayOfWeek,
 }: NextDueDateInput): string {
-  const isByDueDate = repeat.basis === 'dueDate';
-  const start = isByDueDate ? repeat.startDate : today;
-  const after = isByDueDate ? toLaterDate(dueDate, today) : today;
-  const parts = toRuleParts(repeat.rule);
+  const { rule, startDate } = repeat;
+
+  if (rule.frequency === 'afterCompletion') {
+    const completed = Temporal.PlainDate.from(today);
+    return completed.add({ [rule.unit]: rule.interval }).toString();
+  }
+
+  const after = toLaterDate(dueDate, today);
+  const periodStart = toPeriodStart(rule, startDate, after);
+  const dtstart = toRuleMoment(periodStart);
   const wkst = weekdayCodes[firstDayOfWeek];
-  const dtstart = toRuleMoment(start);
-  const rule = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
+  const parts = toRuleParts(rule);
+  const calendar = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
   const afterMoment = toRuleMoment(after);
-  const next = rule.next(afterMoment, false);
+  const next = calendar.next(afterMoment, false);
 
   if (next === null) {
     throw new Error('The repeat rule has no occurrence after the given date');
   }
 
-  const nextText = next.toString();
-  const nextMoment = Temporal.ZonedDateTime.from(nextText);
-  const nextDate = nextMoment.toPlainDate();
-  return nextDate.toString();
+  return next.toPlainDate().toString();
 }
 
-function toRuleParts(rule: RepeatRule): RuleParts {
-  const { interval } = rule;
+function toPeriodStart(rule: CalendarRule, startDate: string, after: string): string {
+  const unit = periodUnits[rule.frequency];
+  let start = Temporal.PlainDate.from(startDate);
 
-  if (rule.frequency === 'daily') {
-    return { freq: 'DAILY', interval };
+  while (Temporal.PlainDate.compare(start, after) > 0) {
+    start = start.subtract({ [unit]: rule.interval });
   }
 
+  return start.toString();
+}
+
+function toRuleParts(rule: CalendarRule): RuleParts {
+  const { interval } = rule;
+
   if (rule.frequency === 'weekly') {
-    const byDay = rule.days.map(day => weekdayCodes[day]);
-    return byDay.length === 0 ? { freq: 'WEEKLY', interval } : { freq: 'WEEKLY', interval, byDay };
+    return { freq: 'WEEKLY', interval, byDay: rule.days.map(day => weekdayCodes[day]) };
   }
 
   if (rule.frequency === 'monthly') {
-    const pattern = rule.on === null ? {} : toMonthlyPattern(rule.on);
-    return { freq: 'MONTHLY', interval, ...pattern };
+    return { freq: 'MONTHLY', interval, ...toMonthlyPattern(rule.on) };
   }
 
-  return { freq: 'YEARLY', interval };
+  return { freq: 'YEARLY', interval, byMonth: [rule.month], byMonthDay: [rule.day] };
 }
 
-function toMonthlyPattern({ position, day }: MonthlyOn): Omit<RuleParts, 'freq' | 'interval'> {
-  if (day === 'day') {
-    return { byMonthDay: [position] };
+function toMonthlyPattern(on: MonthlyOn): Omit<RuleParts, 'freq' | 'interval'> {
+  if (on.type === 'day') {
+    return { byMonthDay: [on.day] };
   }
 
-  if (day === 'weekday') {
-    return { byDay: workdayCodes, bySetPos: [position] };
+  if (on.type === 'lastDay') {
+    return { byMonthDay: [-1] };
   }
 
-  return { byDay: [`${position}${weekdayCodes[day]}`] };
+  if (on.day === 'weekday') {
+    return { byDay: workdayCodes, bySetPos: [on.position] };
+  }
+
+  return { byDay: [`${on.position}${weekdayCodes[on.day]}`] };
 }
 
 function toLaterDate(first: string, second: string): string {
@@ -79,6 +97,5 @@ function toLaterDate(first: string, second: string): string {
 }
 
 function toRuleMoment(date: string): Temporal.ZonedDateTime {
-  const plainDate = Temporal.PlainDate.from(date);
-  return plainDate.toZonedDateTime('UTC');
+  return Temporal.PlainDate.from(date).toZonedDateTime('UTC');
 }

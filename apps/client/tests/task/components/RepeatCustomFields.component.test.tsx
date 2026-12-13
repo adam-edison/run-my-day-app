@@ -1,0 +1,134 @@
+import { userEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
+
+describe('custom repeat settings in the task editor', () => {
+  it('saves a custom repeat on the last weekday of every 3 months', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-31', time: null },
+      repeat: null,
+      title: 'Quarterly invoice',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Quarterly invoice',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Repeats, Does not repeat' }));
+    await user.press(screen.getByRole('radio', { name: 'Custom' }));
+    await user.clear(screen.getByLabelText('Every'));
+    await user.type(screen.getByLabelText('Every'), '3');
+    await user.press(screen.getByRole('button', { name: 'Unit, Weeks' }));
+    await user.press(screen.getByRole('radio', { name: 'Months' }));
+    await user.press(screen.getByRole('button', { name: 'On, A day of the month' }));
+    await user.press(
+      screen.getByRole('radio', { name: 'A set position, such as the 2nd Tuesday' })
+    );
+    await user.press(screen.getByRole('button', { name: 'Which one, First' }));
+    await user.press(screen.getByRole('radio', { name: 'Last' }));
+    await user.press(screen.getByRole('button', { name: 'Day of the week, Monday' }));
+    await user.press(screen.getByRole('radio', { name: 'Weekday' }));
+
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(
+      await screen.findByLabelText('Repeats every 3 months on the last weekday')
+    ).toBeOnTheScreen();
+    expect(taskApi.tasks.map(saved => saved.repeat)).toEqual([
+      {
+        rule: {
+          frequency: 'monthly',
+          interval: 3,
+          on: { type: 'position', position: -1, day: 'weekday' },
+        },
+        startDate: '2026-12-31',
+      },
+    ]);
+  });
+
+  it('saves a custom weekly repeat on Monday, Wednesday, and Friday', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-14', time: null },
+      repeat: null,
+      title: 'Push-ups',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Push-ups',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Repeats, Does not repeat' }));
+    await user.press(screen.getByRole('radio', { name: 'Custom' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Friday' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Monday' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Wednesday' }));
+
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(
+      await screen.findByLabelText('Repeats weekly on Monday, Wednesday, and Friday')
+    ).toBeOnTheScreen();
+    expect(taskApi.tasks.map(saved => saved.repeat?.rule)).toEqual([
+      { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+    ]);
+  });
+
+  it('keeps a typed interval and asks for a due date when a repeat has none', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: null,
+      repeat: null,
+      title: 'Water plants',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Water plants',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Repeats, Does not repeat' }));
+    await user.press(screen.getByRole('radio', { name: 'Custom' }));
+    await user.clear(screen.getByLabelText('Every'));
+    await user.type(screen.getByLabelText('Every'), '7');
+
+    expect(await screen.findByText('Enter a due date for this repeat.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Every')).toHaveDisplayValue('7');
+    expect(taskApi.savedRequests).toEqual([]);
+  });
+});

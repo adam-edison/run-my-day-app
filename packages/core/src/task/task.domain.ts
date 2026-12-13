@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { hasDueForRepeat, withRepeatStart } from './task-due.helpers';
+import { hasDueForRepeat, withDraftRepeat } from './repeat-draft.helpers';
 import { optionalRepeatSchema, repeatDraftSchema } from './repeat.domain';
 
 const canonicalTitleSchema = z
@@ -102,8 +102,8 @@ const taskChangesShape = {
 
 export const taskDraftSchema = z
   .strictObject({ ...taskChangesShape, due: dueDraftSchema, repeat: repeatDraftSchema })
-  .refine(hasDueForRepeat, repeatNeedsDue)
-  .transform(withRepeatStart);
+  .refine(({ due, repeat }) => repeat.preset === 'none' || due !== null, repeatNeedsDue)
+  .transform(withDraftRepeat);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
@@ -220,7 +220,4 @@ export interface DueStatusInput {
   now: string;
 }
 
-export interface CompletionMoment {
-  history: DayAndTimeHistory;
-  now: string;
-}
+export type CompletionMoment = Omit<DueStatusInput, 'due'>;

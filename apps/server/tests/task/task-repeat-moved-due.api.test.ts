@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
 describe('moving the due date of a recurring task through the API', () => {
-  it('keeps "Take out recycling", weekly from Thursday the 4th, on Thursdays after its due date moves to Monday the 8th', async () => {
+  it('keeps "Take out recycling", weekly on Thursday, on Thursdays after its due date moves to Monday the 8th', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-08T16:00:00.000Z')
@@ -21,8 +21,7 @@ describe('moving the due date of a recurring task through the API', () => {
       .send({ json: { title: 'Take out recycling' } });
     const { id, steps } = create.body.json;
     const weekly = {
-      rule: { frequency: 'weekly', interval: 1, days: [] },
-      basis: 'dueDate',
+      rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
       startDate: '2026-06-04',
     };
     const stepRequests = [{ id: steps[0].id, title: 'Take out recycling', estimateSeconds: 300 }];

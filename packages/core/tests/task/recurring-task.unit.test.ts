@@ -12,8 +12,7 @@ describe('a completed recurring task', () => {
       status: 'done' as const,
       due: { date: '2026-06-01', time: '08:00' },
       repeat: {
-        rule: { frequency: 'daily' as const, interval: 7 },
-        basis: 'dueDate' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         startDate: '2026-06-01',
       },
       steps: [
@@ -76,8 +75,7 @@ describe('a completed recurring task', () => {
       status: 'done' as const,
       due: { date: '2026-06-01', time: null },
       repeat: {
-        rule: { frequency: 'daily' as const, interval: 7 },
-        basis: 'completionDate' as const,
+        rule: { frequency: 'afterCompletion' as const, interval: 7, unit: 'days' as const },
         startDate: '2026-06-01',
       },
       steps: [
@@ -144,8 +142,7 @@ describe('a completed recurring task', () => {
       status: 'started' as const,
       due: { date: '2026-06-01', time: null },
       repeat: {
-        rule: { frequency: 'daily' as const, interval: 7 },
-        basis: 'dueDate' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         startDate: '2026-06-01',
       },
       steps: [

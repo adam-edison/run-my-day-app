@@ -31,7 +31,7 @@ test.describe('task repeats', () => {
     const task = page.getByRole('listitem').filter({ hasText: 'Take out recycling' });
 
     await expect(task).toContainText('due 15 Jan 2099');
-    await expect(task.getByLabel('Repeats weekly on Thursday, by due date')).toBeVisible();
+    await expect(task.getByLabel('Repeats weekly on Thursday')).toBeVisible();
 
     await task.getByRole('link', { name: 'Take out recycling', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Mark Take out recycling done' }).click();

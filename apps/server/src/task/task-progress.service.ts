@@ -66,8 +66,15 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
     const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
+    const lastEventIds = toLastProgressEventIds(events, restoredSteps);
 
-    for (const eventId of toLastProgressEventIds(events)) {
+    if (lastEventIds.length === 0) {
+      const occurredAt = this.readTime();
+      const restoreEvents = toStatusChangedEvents(before, after, occurredAt);
+      await this.activityLogRepository.addEvents(restoreEvents, this.userId);
+    }
+
+    for (const eventId of lastEventIds) {
       await this.activityLogRepository.deleteEvent(eventId, this.userId);
     }
 

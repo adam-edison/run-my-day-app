@@ -36,8 +36,7 @@ describe('the start date of a repeat in the task editor machine', () => {
       { key: stepId, title: 'Take out recycling', estimateSeconds: 300, status: 'ready' as const },
     ];
     const weekly = {
-      rule: { frequency: 'weekly' as const, interval: 1, days: [] },
-      basis: 'dueDate' as const,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
       startDate: '2026-12-17',
     };
     const saveTask = vi.fn<TaskEditorApiInterface['saveTask']>().mockResolvedValue({
@@ -68,13 +67,11 @@ describe('the start date of a repeat in the task editor machine', () => {
 
     expect(saveTask.mock.calls.map(([request]) => request.repeat)).toEqual([
       {
-        rule: { frequency: 'weekly', interval: 1, days: [] },
-        basis: 'dueDate',
+        rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
         startDate: '2026-12-17',
       },
       {
-        rule: { frequency: 'weekly', interval: 1, days: [] },
-        basis: 'dueDate',
+        rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
         startDate: '2026-12-17',
       },
     ]);

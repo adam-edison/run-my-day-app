@@ -114,8 +114,8 @@ export class TaskService implements TaskServiceInterface {
     const statusEvents = toStatusChangedEvents(before, task, occurredAt);
     await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const [editEventId = null] = editEventIds;
-    const isCompleted = before.status !== 'done';
-    const restarted = isCompleted
+    const wasOpen = before.status !== 'done';
+    const restarted = wasOpen
       ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
       : task;
     return { task: restarted, editEventId };

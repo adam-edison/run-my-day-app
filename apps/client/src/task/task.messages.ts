@@ -1,4 +1,4 @@
-import type { TaskRejection } from '@run-my-day/core/task';
+import { monthNames, type TaskRejection } from '@run-my-day/core/task';
 
 import { DAY_LABELS } from '../day-and-time/day-and-time.messages';
 import type { Choice } from '../form/form.domain';
@@ -27,17 +27,39 @@ export const REPEAT_PRESET_CHOICES: Choice[] = [
   { value: 'custom', label: 'Custom' },
 ];
 
-export const REPEAT_FREQUENCY_CHOICES: Choice[] = [
-  { value: 'daily', label: 'Days' },
-  { value: 'weekly', label: 'Weeks' },
-  { value: 'monthly', label: 'Months' },
-  { value: 'yearly', label: 'Years' },
+export const REPEAT_UNIT_CHOICES: Choice[] = [
+  { value: 'weeks', label: 'Weeks' },
+  { value: 'months', label: 'Months' },
+  { value: 'years', label: 'Years' },
+  { value: 'daysAfterCompletion', label: 'Days after completion' },
+  { value: 'weeksAfterCompletion', label: 'Weeks after completion' },
+  { value: 'monthsAfterCompletion', label: 'Months after completion' },
+  { value: 'yearsAfterCompletion', label: 'Years after completion' },
 ];
 
+export const REPEAT_UNIT_DESCRIPTION =
+  'Weeks, months, and years keep the rhythm: Mondays stay Mondays, even after a late finish. ' +
+  'After completion keeps the gap: 7 days after completion is always 7 days after you finish.';
+
 export const MONTHLY_ON_CHOICES: Choice[] = [
-  { value: 'dueDay', label: 'The same day of the month' },
+  { value: 'day', label: 'A day of the month' },
+  { value: 'lastDay', label: 'The last day of the month' },
   { value: 'position', label: 'A set position, such as the 2nd Tuesday' },
 ];
+
+export const DAY_OF_MONTH_CHOICES: Choice[] = Array.from({ length: 31 }, (_, index) => {
+  const day = String(index + 1);
+  return { value: day, label: day };
+});
+
+export const DAY_OF_MONTH_HINT = 'A month without this day, such as the 31st in April, is skipped.';
+
+export const YEARLY_DAY_HINT = 'A yearly repeat on February 29 skips the years without it.';
+
+export const MONTH_CHOICES: Choice[] = monthNames.map((label, index) => ({
+  value: String(index + 1),
+  label,
+}));
 
 export const MONTHLY_POSITION_CHOICES: Choice[] = [
   { value: '1', label: 'First' },
@@ -50,18 +72,8 @@ export const MONTHLY_POSITION_CHOICES: Choice[] = [
 export const MONTHLY_DAY_CHOICES: Choice[] = [
   ...Object.entries(DAY_LABELS).map(([value, label]) => ({ value, label })),
   { value: 'weekday', label: 'Weekday' },
-  { value: 'day', label: 'Day of the month' },
-];
-
-export const REPEAT_BASIS_CHOICES: Choice[] = [
-  { value: 'dueDate', label: 'Due date' },
-  { value: 'completionDate', label: 'Completion date' },
 ];
 
 export const WEEKDAY_HINT =
   'Weekday means any day from Monday to Friday. ' +
-  'The last weekday is the last business day of the month.';
-
-export const REPEAT_BASIS_DESCRIPTION =
-  'By due date keeps the rhythm: a late finish shortens the gap before the next one. ' +
-  'By completion date keeps the gap: a late finish moves everything later.';
+  'The last weekday is the last day from Monday to Friday in the month.';

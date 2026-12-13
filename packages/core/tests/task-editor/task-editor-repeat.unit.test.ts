@@ -44,7 +44,10 @@ describe('changing the repeat rule in the task editor machine', () => {
 
     actor.send({
       type: 'repeatChanged',
-      draft: { ...draft, repeat: { ...emptyRepeatDraft, preset: 'custom' } },
+      draft: {
+        ...draft,
+        repeat: { ...emptyRepeatDraft, preset: 'custom', unit: 'daysAfterCompletion' },
+      },
     });
     await vi.advanceTimersByTimeAsync(0);
 
@@ -52,12 +55,28 @@ describe('changing the repeat rule in the task editor machine', () => {
 
     actor.send({
       type: 'repeatChanged',
-      draft: { ...draft, repeat: { ...emptyRepeatDraft, preset: 'custom', interval: '2' } },
+      draft: {
+        ...draft,
+        repeat: {
+          ...emptyRepeatDraft,
+          preset: 'custom',
+          unit: 'daysAfterCompletion',
+          interval: '2',
+        },
+      },
     });
     await vi.advanceTimersByTimeAsync(300);
     actor.send({
       type: 'repeatChanged',
-      draft: { ...draft, repeat: { ...emptyRepeatDraft, preset: 'custom', interval: '21' } },
+      draft: {
+        ...draft,
+        repeat: {
+          ...emptyRepeatDraft,
+          preset: 'custom',
+          unit: 'daysAfterCompletion',
+          interval: '21',
+        },
+      },
     });
     await vi.advanceTimersByTimeAsync(900);
 
@@ -73,8 +92,7 @@ describe('changing the repeat rule in the task editor machine', () => {
         steps: [{ id: stepId, title: 'Fill the can', estimateSeconds: 120 }],
         due: { date: '2026-12-18', time: null },
         repeat: {
-          rule: { frequency: 'daily', interval: 21 },
-          basis: 'dueDate',
+          rule: { frequency: 'afterCompletion', interval: 21, unit: 'days' },
           startDate: '2026-12-18',
         },
         editEventId,
@@ -121,8 +139,7 @@ describe('changing the repeat rule in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         repeat: {
-          rule: { frequency: 'weekly', interval: 1, days: [] },
-          basis: 'dueDate',
+          rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           startDate: '2026-12-18',
         },
       }),

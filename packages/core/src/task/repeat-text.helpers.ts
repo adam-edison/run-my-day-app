@@ -1,15 +1,15 @@
-import { Temporal } from 'temporal-polyfill';
-import { z } from 'zod';
-
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
-import { presetRules } from './repeat-draft.helpers';
-import type {
-  MonthlyDay,
-  MonthlyOn,
-  MonthlyPosition,
-  Repeat,
-  RepeatDraft,
-  RepeatRule,
+import { toPresetRule } from './repeat-draft.helpers';
+import {
+  type CalendarRule,
+  type CompletionUnit,
+  type MonthlyDay,
+  type MonthlyOn,
+  type MonthlyPosition,
+  type RepeatDraft,
+  type RepeatRule,
+  repeatStartDateSchema,
+  rulePresetSchema,
 } from './repeat.domain';
 
 export const shortDayNames: Record<DayOfTheWeek, string> = {
@@ -32,11 +32,7 @@ const dayNames: Record<DayOfTheWeek, string> = {
   sunday: 'Sunday',
 };
 
-const monthlyDayNames: Record<MonthlyDay, string> = {
-  ...dayNames,
-  weekday: 'weekday',
-  day: 'day',
-};
+const monthlyDayNames: Record<MonthlyDay, string> = { ...dayNames, weekday: 'weekday' };
 
 const positionNames: Record<MonthlyPosition, string> = {
   1: '1st',
@@ -46,19 +42,20 @@ const positionNames: Record<MonthlyPosition, string> = {
   [-1]: 'last',
 };
 
-const basisNames: Record<Repeat['basis'], string> = {
-  dueDate: 'by due date',
-  completionDate: 'by completion date',
-};
-
-const everyNames: Record<RepeatRule['frequency'], { one: string; many: string }> = {
-  daily: { one: 'daily', many: 'days' },
+const everyNames = {
   weekly: { one: 'weekly', many: 'weeks' },
   monthly: { one: 'monthly', many: 'months' },
   yearly: { one: 'yearly', many: 'years' },
 };
 
-const monthNames = [
+const completionUnitNames: Record<CompletionUnit, { one: string; many: string }> = {
+  days: { one: 'day', many: 'days' },
+  weeks: { one: 'week', many: 'weeks' },
+  months: { one: 'month', many: 'months' },
+  years: { one: 'year', many: 'years' },
+};
+
+export const monthNames = [
   'January',
   'February',
   'March',
@@ -84,70 +81,79 @@ const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
 
 const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
 
-const anchoredPresetSchema = z.enum(['weekly', 'monthly', 'yearly']);
+const allDays = daysOfTheWeek.join();
 
-export function toRepeatText(repeat: Repeat): string {
-  return `${toRuleText(repeat)}, ${basisNames[repeat.basis]}`;
-}
+const workdays = daysOfTheWeek.slice(0, 5).join();
 
-export function toPresetAnchorText(preset: string, repeat: RepeatDraft, dueDate: string): string {
-  const frequency = anchoredPresetSchema.safeParse(preset);
-
-  if (!frequency.success || repeat.basis === 'completionDate') {
-    return '';
+export function toRepeatText({ rule }: { rule: RepeatRule }): string {
+  if (rule.frequency === 'afterCompletion') {
+    const names = completionUnitNames[rule.unit];
+    const unit = rule.interval === 1 ? names.one : names.many;
+    return `${rule.interval} ${unit} after completion`;
   }
 
-  const isSaved = preset === repeat.preset && repeat.startDate !== '';
-  return toAnchorText(frequency.data, isSaved ? repeat.startDate : dueDate);
-}
+  if (rule.frequency === 'weekly' && rule.interval === 1) {
+    const days = rule.days.join();
 
-function toAnchorText(frequency: RepeatRule['frequency'], isoDate: string): string {
-  if (frequency === 'daily' || !z.iso.date().safeParse(isoDate).success) {
-    return '';
-  }
+    if (days === allDays) {
+      return 'daily';
+    }
 
-  const date = Temporal.PlainDate.from(isoDate);
-
-  if (frequency === 'weekly') {
-    const day = daysOfTheWeek[date.dayOfWeek - 1];
-    return day === undefined ? '' : ` on ${dayNames[day]}`;
-  }
-
-  const ordinal = `${date.day}${ordinalSuffixes[ordinalRules.select(date.day)]}`;
-
-  if (frequency === 'monthly') {
-    return ` on the ${ordinal}`;
-  }
-
-  return ` on ${monthNames[date.month - 1] ?? ''} ${date.day}`;
-}
-
-function toRuleText(repeat: Repeat): string {
-  const { rule } = repeat;
-
-  if (JSON.stringify(rule) === JSON.stringify(presetRules.weekdays)) {
-    return 'every weekday';
+    if (days === workdays) {
+      return 'every weekday';
+    }
   }
 
   const names = everyNames[rule.frequency];
   const every = rule.interval === 1 ? names.one : `every ${rule.interval} ${names.many}`;
-  return `${every}${toPatternText(repeat)}`;
+  return `${every} on ${toPatternText(rule)}`;
 }
 
-function toPatternText({ rule, basis, startDate }: Repeat): string {
-  if (rule.frequency === 'weekly' && rule.days.length > 0) {
-    const days = rule.days.map(day => dayNames[day]);
+export function toPresetLabel(preset: string, repeat: RepeatDraft, dueDate: string): string {
+  const parsed = rulePresetSchema.safeParse(preset);
+
+  if (!parsed.success) {
+    return '';
+  }
+
+  const isSaved = parsed.data === repeat.preset && repeat.startDate !== '';
+  const anchorDate = isSaved ? repeat.startDate : dueDate;
+
+  if (!repeatStartDateSchema.safeParse(anchorDate).success) {
+    return '';
+  }
+
+  const rule = toPresetRule(parsed.data, anchorDate);
+  const text = toRepeatText({ rule });
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function toOrdinal(day: number): string {
+  return `${day}${ordinalSuffixes[ordinalRules.select(day)]}`;
+}
+
+function toPatternText(rule: CalendarRule): string {
+  if (rule.frequency === 'weekly') {
     const list = new Intl.ListFormat('en', { type: 'conjunction' });
-    return ` on ${list.format(days)}`;
+    const names = rule.days.map(day => dayNames[day]);
+    return list.format(names);
   }
 
-  if (rule.frequency === 'monthly' && rule.on !== null) {
-    return ` on the ${toMonthlyText(rule.on)}`;
+  if (rule.frequency === 'monthly') {
+    return `the ${toMonthlyText(rule.on)}`;
   }
 
-  return basis === 'dueDate' ? toAnchorText(rule.frequency, startDate) : '';
+  return `${monthNames[rule.month - 1] ?? ''} ${rule.day}`;
 }
 
-function toMonthlyText({ position, day }: MonthlyOn): string {
-  return `${positionNames[position]} ${monthlyDayNames[day]}`;
+function toMonthlyText(on: MonthlyOn): string {
+  if (on.type === 'day') {
+    return toOrdinal(on.day);
+  }
+
+  if (on.type === 'lastDay') {
+    return 'last day';
+  }
+
+  return `${positionNames[on.position]} ${monthlyDayNames[on.day]}`;
 }

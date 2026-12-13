@@ -21,8 +21,7 @@ describe('a recurring task marked done in the task editor', () => {
       status: 'started' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
-        rule: { frequency: 'weekly' as const, interval: 1, days: [] },
-        basis: 'dueDate' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         startDate: '2026-12-14',
       },
       title: 'Take out recycling',
@@ -52,15 +51,14 @@ describe('a recurring task marked done in the task editor', () => {
     expect(screen.queryByText('Unsaved changes')).toBeNull();
   });
 
-  it('keeps a weekly repeat started on Monday the 14th on Mondays after the user moves its due date to Wednesday the 23rd', async () => {
+  it('keeps a weekly repeat on Monday on Mondays after the user moves its due date to Wednesday the 23rd', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
-        rule: { frequency: 'weekly' as const, interval: 1, days: [] },
-        basis: 'dueDate' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         startDate: '2026-12-14',
       },
       title: 'Take out recycling',

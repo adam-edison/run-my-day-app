@@ -31,7 +31,6 @@ describe('task repeats with PostgreSQL', () => {
     const steps = toStepRequests(create.body.steps);
     const repeat = {
       rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
-      basis: 'dueDate',
       startDate: '2026-06-02',
     };
 

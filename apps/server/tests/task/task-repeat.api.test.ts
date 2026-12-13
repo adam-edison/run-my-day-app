@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
 describe('task repeat API', () => {
-  it('completes "Water plants" late on Thursday the 4th and moves it to Monday the 8th by due date', async () => {
+  it('completes "Water plants" late on Thursday the 4th and moves it to Monday the 8th, weekly on Monday', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
@@ -28,8 +28,7 @@ describe('task repeat API', () => {
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: {
-          rule: { frequency: 'daily', interval: 7 },
-          basis: 'dueDate',
+          rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           startDate: '2026-06-01',
         },
       },
@@ -72,7 +71,7 @@ describe('task repeat API', () => {
     });
   });
 
-  it('completes "Water plants" late on Thursday the 4th and moves it to Thursday the 11th by completion date', async () => {
+  it('completes "Water plants" late on Thursday the 4th and moves it to Thursday the 11th, 7 days after completion', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
@@ -94,8 +93,7 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
-          rule: { frequency: 'daily', interval: 7 },
-          basis: 'completionDate',
+          rule: { frequency: 'afterCompletion', interval: 7, unit: 'days' },
           startDate: '2026-06-11',
         },
       },
@@ -134,8 +132,7 @@ describe('task repeat API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
-          rule: { frequency: 'daily', interval: 7 },
-          basis: 'completionDate',
+          rule: { frequency: 'afterCompletion', interval: 7, unit: 'days' },
           startDate: '2026-06-12',
         },
       },

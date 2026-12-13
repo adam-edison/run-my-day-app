@@ -7,7 +7,6 @@ describe('next due date of a repeat rule', () => {
     const next = toNextDueDate({
       repeat: {
         rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
-        basis: 'dueDate',
         startDate: '2026-06-01',
       },
       dueDate: '2026-06-01',
@@ -18,11 +17,10 @@ describe('next due date of a repeat rule', () => {
     expect(next).toBe('2026-06-03');
   });
 
-  it('moves a weekly repeat with no chosen day to the same weekday a week later', () => {
+  it('moves weekly on Tuesday to the Tuesday a week later', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'weekly', interval: 1, days: [] },
-        basis: 'dueDate',
+        rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
         startDate: '2026-06-02',
       },
       dueDate: '2026-06-02',
@@ -41,7 +39,6 @@ describe('next due date of a repeat rule', () => {
           interval: 1,
           days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
         },
-        basis: 'dueDate',
         startDate: '2026-06-05',
       },
       dueDate: '2026-06-05',
@@ -56,7 +53,6 @@ describe('next due date of a repeat rule', () => {
     const next = toNextDueDate({
       repeat: {
         rule: { frequency: 'weekly', interval: 2, days: ['monday', 'friday'] },
-        basis: 'dueDate',
         startDate: '2026-06-05',
       },
       dueDate: '2026-06-05',
@@ -70,8 +66,11 @@ describe('next due date of a repeat rule', () => {
   it('moves the 2nd Tuesday of each month from June 9 to July 14', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'monthly', interval: 1, on: { position: 2, day: 'tuesday' } },
-        basis: 'dueDate',
+        rule: {
+          frequency: 'monthly',
+          interval: 1,
+          on: { type: 'position', position: 2, day: 'tuesday' },
+        },
         startDate: '2026-06-09',
       },
       dueDate: '2026-06-09',
@@ -85,8 +84,11 @@ describe('next due date of a repeat rule', () => {
   it('moves the last business day of each month from Friday, July 31 to Monday, August 31', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
-        basis: 'dueDate',
+        rule: {
+          frequency: 'monthly',
+          interval: 1,
+          on: { type: 'position', position: -1, day: 'weekday' },
+        },
         startDate: '2026-07-31',
       },
       dueDate: '2026-07-31',
@@ -100,8 +102,11 @@ describe('next due date of a repeat rule', () => {
   it('moves the last business day of October 2026, a Saturday the 31st, to Friday the 30th', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'weekday' } },
-        basis: 'dueDate',
+        rule: {
+          frequency: 'monthly',
+          interval: 1,
+          on: { type: 'position', position: -1, day: 'weekday' },
+        },
         startDate: '2026-09-30',
       },
       dueDate: '2026-09-30',
@@ -115,8 +120,7 @@ describe('next due date of a repeat rule', () => {
   it('moves the last day of each month from January 31 to February 28', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'monthly', interval: 1, on: { position: -1, day: 'day' } },
-        basis: 'dueDate',
+        rule: { frequency: 'monthly', interval: 1, on: { type: 'lastDay' } },
         startDate: '2026-01-31',
       },
       dueDate: '2026-01-31',
@@ -130,8 +134,7 @@ describe('next due date of a repeat rule', () => {
   it('moves rent on the 1st to the 1st of the next month', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'monthly', interval: 1, on: null },
-        basis: 'dueDate',
+        rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 1 } },
         startDate: '2026-03-01',
       },
       dueDate: '2026-03-01',
@@ -142,11 +145,10 @@ describe('next due date of a repeat rule', () => {
     expect(next).toBe('2026-04-01');
   });
 
-  it('moves a haircut every 6 weeks by completion date to 6 weeks after the haircut', () => {
+  it('moves a haircut 6 weeks after completion to 6 weeks after the haircut', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'weekly', interval: 6, days: [] },
-        basis: 'completionDate',
+        rule: { frequency: 'afterCompletion', interval: 6, unit: 'weeks' },
         startDate: '2026-06-01',
       },
       dueDate: '2026-06-01',
@@ -157,11 +159,10 @@ describe('next due date of a repeat rule', () => {
     expect(next).toBe('2026-07-22');
   });
 
-  it('moves a yearly repeat to the same date a year later', () => {
+  it('moves yearly on December 18 to the same date a year later', () => {
     const next = toNextDueDate({
       repeat: {
-        rule: { frequency: 'yearly', interval: 1 },
-        basis: 'dueDate',
+        rule: { frequency: 'yearly', interval: 1, month: 12, day: 18 },
         startDate: '2026-12-18',
       },
       dueDate: '2026-12-18',
@@ -176,7 +177,6 @@ describe('next due date of a repeat rule', () => {
     const next = toNextDueDate({
       repeat: {
         rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
-        basis: 'dueDate',
         startDate: '2026-06-01',
       },
       dueDate: '2026-06-01',

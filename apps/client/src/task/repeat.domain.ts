@@ -9,6 +9,10 @@ export interface RepeatFieldsProps {
   onChangeRepeat: (repeat: RepeatDraft) => void;
 }
 
+export type RepeatCustomFieldsProps = Omit<RepeatFieldsProps, 'dueDate'>;
+
+export type RepeatDateFieldsProps = Omit<RepeatCustomFieldsProps, 'repeatError'>;
+
 export interface RepeatDaysProps {
   days: DayOfTheWeek[];
   canEdit: boolean;

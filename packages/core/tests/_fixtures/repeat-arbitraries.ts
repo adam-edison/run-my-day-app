@@ -15,26 +15,30 @@ export const daySets = fc.uniqueArray(days, { minLength: 1, maxLength: 7 });
 
 export const intervals = fc.integer({ min: 1, max: 999 });
 
-export const bases = fc.constantFrom('dueDate' as const, 'completionDate' as const);
-
-const monthlyOn = fc.record({
-  position: fc.constantFrom(1 as const, 2 as const, 3 as const, 4 as const, -1 as const),
-  day: fc.constantFrom(...daysOfTheWeek, 'weekday' as const, 'day' as const),
-});
+const monthlyOn = fc.oneof(
+  fc.record({ type: fc.constant('day' as const), day: fc.integer({ min: 1, max: 31 }) }),
+  fc.constant({ type: 'lastDay' as const }),
+  fc.record({
+    type: fc.constant('position' as const),
+    position: fc.constantFrom(1 as const, 2 as const, 3 as const, 4 as const, -1 as const),
+    day: fc.constantFrom(...daysOfTheWeek, 'weekday' as const),
+  })
+);
 
 export const rules = fc.oneof(
-  intervals.map(interval => ({ frequency: 'daily' as const, interval })),
+  fc.record({ frequency: fc.constant('weekly' as const), interval: intervals, days: daySets }),
+  fc.record({ frequency: fc.constant('monthly' as const), interval: intervals, on: monthlyOn }),
   fc.record({
-    frequency: fc.constant('weekly' as const),
-    interval: intervals,
-    days: fc.uniqueArray(days, { maxLength: 7 }),
+    frequency: fc.constant('yearly' as const),
+    interval: fc.integer({ min: 1, max: 50 }),
+    month: fc.integer({ min: 1, max: 12 }),
+    day: fc.integer({ min: 1, max: 28 }),
   }),
   fc.record({
-    frequency: fc.constant('monthly' as const),
+    frequency: fc.constant('afterCompletion' as const),
     interval: intervals,
-    on: fc.option(monthlyOn, { nil: null }),
-  }),
-  fc.integer({ min: 1, max: 50 }).map(interval => ({ frequency: 'yearly' as const, interval }))
+    unit: fc.constantFrom('days' as const, 'weeks' as const, 'months' as const, 'years' as const),
+  })
 );
 
 export function toDayOfTheWeek(date: string): DayOfTheWeek {

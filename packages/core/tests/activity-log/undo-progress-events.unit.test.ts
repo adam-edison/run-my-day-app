@@ -49,7 +49,17 @@ describe('events removed by an undo of progress', () => {
       },
     ];
 
-    expect(toLastProgressEventIds(events)).toEqual([
+    const restored = [
+      {
+        id: stepId,
+        title: 'Fill the can',
+        estimateSeconds: 120,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+
+    expect(toLastProgressEventIds(events, restored)).toEqual([
       '3d9e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a',
       '4e0f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b',
     ]);
@@ -88,9 +98,44 @@ describe('events removed by an undo of progress', () => {
       },
     ];
 
-    expect(toLastProgressEventIds(events)).toEqual([
+    const restored = [
+      {
+        id: floorId,
+        title: 'Mop the floor',
+        estimateSeconds: 600,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+
+    expect(toLastProgressEventIds(events, restored)).toEqual([
       '1b7c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e',
       '2c8d3e4f-5a6b-4c7d-8e8f-9a0b1c2d3e4f',
     ]);
+  });
+
+  it('picks nothing when the last step status change started from a different status than the undo restores', () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const events = [
+      {
+        id: '1b7c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e',
+        occurredAt: '2026-12-11T15:00:00.000Z',
+        itemType: 'step' as const,
+        itemId: stepId,
+        eventType: 'statusChanged' as const,
+        changes: { status: { old: 'current' as const, new: 'done' as const } },
+      },
+    ];
+    const restored = [
+      {
+        id: stepId,
+        title: 'Fill the can',
+        estimateSeconds: 120,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+
+    expect(toLastProgressEventIds(events, restored)).toEqual([]);
   });
 });
