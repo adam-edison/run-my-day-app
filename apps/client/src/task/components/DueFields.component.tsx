@@ -1,28 +1,38 @@
 import { toDraftRepeatText } from '@run-my-day/core/task';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Clock from 'lucide-react-native/icons/clock';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
+import { useScreenSheet } from '../../layout/hooks/use-screen-sheet.hook';
+import type { ViewElement } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import { useUserToday } from '../hooks/use-user-today.hook';
+import type { DuePickerKind, DuePickerToggle } from '../repeat.domain';
 import type { DueFieldsProps } from '../task.domain';
-import { DuePicker } from './DuePicker.component';
-import { DueTimeList } from './DueTimeList.component';
+import { DueSheet } from './DueSheet.component';
 
 export function DueFields(props: DueFieldsProps) {
   const { due, dueDateError, dueTimeError, repeat, canEdit, onChangeDue } = props;
-  const userToday = useUserToday();
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [isTimeListOpen, setIsTimeListOpen] = useState(false);
+  const fieldsRef = useRef<ViewElement>(null);
+  const [openPicker, setOpenPicker] = useState<DuePickerKind | null>(null);
   const repeatText = repeat.preset === 'none' ? '' : toDraftRepeatText(repeat, due.date);
+  useScreenSheet(
+    openPicker === null ? null : (
+      <DueSheet
+        {...props}
+        openPicker={openPicker}
+        anchorRef={fieldsRef}
+        onClose={() => setOpenPicker(null)}
+      />
+    )
+  );
 
   return (
     <View style={styles.section}>
-      <View style={styles.fields}>
+      <View ref={fieldsRef} style={styles.fields}>
         <View style={styles.field}>
           <FormField
             label="Due date"
@@ -30,14 +40,16 @@ export function DueFields(props: DueFieldsProps) {
             value={due.date}
             errorMessage={dueDateError}
             isRequired={false}
+            isHighlighted={openPicker === 'date'}
             editable={canEdit}
+            onFocus={() => setOpenPicker('date')}
             onChangeText={date => onChangeDue({ ...due, date })}
             trailing={
               <IconButton
                 label="Open the date picker"
                 icon={CalendarDays}
                 isSkippedByTab
-                onPress={() => setIsPickerOpen(!isPickerOpen)}
+                onPress={() => togglePicker({ kind: 'date', openPicker, setOpenPicker })}
               />
             }
           />
@@ -49,41 +61,28 @@ export function DueFields(props: DueFieldsProps) {
             value={due.time}
             errorMessage={dueTimeError}
             isRequired={false}
+            isHighlighted={openPicker === 'time'}
             editable={canEdit}
+            onFocus={() => setOpenPicker('time')}
             onChangeText={time => onChangeDue({ ...due, time })}
             trailing={
               <IconButton
                 label="Open the time list"
                 icon={Clock}
                 isSkippedByTab
-                onPress={() => setIsTimeListOpen(!isTimeListOpen)}
+                onPress={() => togglePicker({ kind: 'time', openPicker, setOpenPicker })}
               />
             }
           />
         </View>
       </View>
-      {isTimeListOpen && (
-        <DueTimeList
-          time={due.time}
-          canEdit={canEdit}
-          onChooseTime={time => {
-            setIsTimeListOpen(false);
-            onChangeDue({ ...due, time });
-          }}
-        />
-      )}
-      {isPickerOpen ? (
-        <DuePicker
-          {...props}
-          dueDate={due.date}
-          userToday={userToday}
-          onClose={() => setIsPickerOpen(false)}
-        />
-      ) : (
-        repeatText !== '' && <ThemedText variant="muted">{`Repeats: ${repeatText}`}</ThemedText>
-      )}
+      {repeatText !== '' && <ThemedText variant="muted">{`Repeats: ${repeatText}`}</ThemedText>}
     </View>
   );
+}
+
+function togglePicker({ kind, openPicker, setOpenPicker }: DuePickerToggle): void {
+  setOpenPicker(openPicker === kind ? null : kind);
 }
 
 const styles = StyleSheet.create({

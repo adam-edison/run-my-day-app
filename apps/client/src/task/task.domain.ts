@@ -6,9 +6,11 @@ import type {
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { RefObject } from 'react';
 
+import type { ViewElement } from '../layout/layout.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
-import type { RepeatFieldsProps } from './repeat.domain';
+import type { DuePickerKind, RepeatFieldsProps } from './repeat.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -56,6 +58,12 @@ export interface DueFieldsProps extends Omit<RepeatFieldsProps, 'dueDate'> {
   canSkipOccurrence: boolean;
   onChangeDue: (due: DueDraft) => void;
   onSkipOccurrence: () => void;
+}
+
+export interface DueSheetProps extends DueFieldsProps {
+  openPicker: DuePickerKind | null;
+  anchorRef: RefObject<ViewElement | null>;
+  onClose: () => void;
 }
 
 export interface TaskEditorFormProps

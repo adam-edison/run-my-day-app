@@ -70,6 +70,7 @@ describe('skip the occurrence in the date picker', () => {
     await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
     await user.press(screen.getByRole('button', { name: 'Skip the occurrence' }));
     expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByDisplayValue('2026-12-14')).toBeOnTheScreen();

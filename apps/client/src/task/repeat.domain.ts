@@ -31,13 +31,20 @@ export interface RepeatDaysProps {
   onChangeDays: (days: DayOfTheWeek[]) => void;
 }
 
+export type DuePickerKind = 'date' | 'time';
+
+export interface DuePickerToggle {
+  kind: DuePickerKind;
+  openPicker: DuePickerKind | null;
+  setOpenPicker: (openPicker: DuePickerKind | null) => void;
+}
+
 export interface DuePickerProps extends RepeatFieldsProps {
   due: DueDraft;
   userToday: UserToday;
   canSkipOccurrence: boolean;
   onChangeDue: (due: DueDraft) => void;
   onSkipOccurrence: () => void;
-  onClose: () => void;
 }
 
 export interface DueShortcutChoice {

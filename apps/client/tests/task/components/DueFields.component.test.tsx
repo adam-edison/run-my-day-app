@@ -108,4 +108,34 @@ describe('due date and due time in the task editor', () => {
     expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:00');
     expect(taskApi.savedRequests).toEqual([]);
   });
+
+  it('opens the date sheet in place of the task actions while typing a date, then the time sheet', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: null,
+      repeat: null,
+      title: 'Submit form',
+      steps: [],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.type(await screen.findByLabelText('Due date'), '2026-12-19');
+
+    expect(await screen.findByRole('button', { name: 'Close the date picker' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Due time'), '17:00');
+
+    expect(await screen.findByRole('radio', { name: '17:00' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Close the date picker' })).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close the time list' }));
+
+    expect(await screen.findByRole('button', { name: 'Add step' })).toBeOnTheScreen();
+  });
 });

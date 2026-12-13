@@ -21,7 +21,6 @@ test.describe('task repeats', () => {
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
 
     await page.getByLabel('Due date').fill('2099-01-15');
-    await page.getByRole('button', { name: 'Open the date picker' }).click();
     await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
 
@@ -93,7 +92,7 @@ test.describe('task repeats', () => {
     await expect(task).toContainText('daily ·');
   });
 
-  test('moves from the due date to the due time with Tab, past the date picker button', async ({
+  test('opens each picker sheet on focus, moves with Tab, and closes with Escape or a click outside', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'tab@example.com', password: 'a-long-test-password' };
@@ -109,9 +108,34 @@ test.describe('task repeats', () => {
 
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
 
+    await page.getByLabel('Due date').focus();
+
+    await expect(page.getByRole('group', { name: 'Date' })).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeHidden();
+
     await page.getByLabel('Due date').press('Tab');
 
     await expect(page.getByLabel('Due time')).toBeFocused();
+    await expect(page.getByRole('group', { name: 'Time' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Date' })).toBeHidden();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('group', { name: 'Time' })).toBeHidden();
+    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
+
+    await page.getByLabel('Due date').focus();
+    await page
+      .getByRole('group', { name: 'Date' })
+      .getByRole('button', { name: 'Tomorrow' })
+      .click();
+
+    await expect(page.getByRole('group', { name: 'Date' })).toBeVisible();
+
+    await page.getByRole('textbox', { name: 'Title' }).click();
+
+    await expect(page.getByRole('group', { name: 'Date' })).toBeHidden();
+    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
   });
 
   test('changes a weekly repeat to Custom and keeps Custom after saving', async ({ page }) => {
@@ -129,7 +153,6 @@ test.describe('task repeats', () => {
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
 
     await page.getByLabel('Due date').fill('2099-01-15');
-    await page.getByRole('button', { name: 'Open the date picker' }).click();
     await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
 

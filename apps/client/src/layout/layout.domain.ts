@@ -1,4 +1,5 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
+import type { View } from 'react-native';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -7,9 +8,19 @@ export interface ScreenHeaderActions {
 
 export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
+  setSheet: (sheet: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
 }
+
+export type ViewElement = ComponentRef<typeof View>;
+
+export type SheetProps = PropsWithChildren<{
+  title: string;
+  closeLabel: string;
+  anchorRef: RefObject<ViewElement | null>;
+  onClose: () => void;
+}>;
 
 export type DialogProps = PropsWithChildren<{
   title: string;

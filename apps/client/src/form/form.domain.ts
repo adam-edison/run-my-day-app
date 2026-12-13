@@ -13,6 +13,13 @@ export interface FormFieldProps extends TextInputProps {
   trailing?: ReactNode;
   errorMessage?: string | null;
   isRequired?: boolean;
+  isHighlighted?: boolean;
+}
+
+export interface InputStyleInput {
+  hasLeading: boolean;
+  hasTrailing: boolean;
+  isHighlighted: boolean;
 }
 
 export interface FieldDescriptionInput {
