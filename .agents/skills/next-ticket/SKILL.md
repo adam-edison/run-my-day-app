@@ -21,7 +21,7 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
-5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`. Skip this step when the file already exists from step 16.
+5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
      ```bash
@@ -54,17 +54,6 @@ Build one ticket at a time.
 13. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
 14. Prepare port 3100 for the developer. In the main checkout, run `git switch --detach <branch>` and `npm run build:web`. When the change needs a server restart or a migration, give the developer the exact `!` commands, and check that port 3100 answers afterward.
 15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the hand test walk passed, and each finding from the review with its fix. Open the steps file again with `subl`.
-16. While the developer tests, prepare the next ticket. Take the first ticket after this one in the build order, and do steps 4 and 5 for it without changing branches or writing code. Give its steps file to the developer after they finish testing this ticket.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 
-## Overnight run
-
-When the developer asks for an overnight run, build several tickets in a row without waiting for merges.
-
-- Build only the tickets the developer lists, in build order. Each has a `/tmp/test-steps-<number>.md` that the developer has corrected, so skip the wait in step 5. Skip steps 14 and 16.
-- Create the first branch from `main`, or from the open branch the developer names. Create each later branch from the branch before it.
-- Open each pull request with `--base <branch before it>`, so it shows only its own ticket. Its body names the pull request it builds on.
-- When a build meets a behavior that neither `docs/domain-model` nor the corrected steps settle, write the question in the run report and stop that ticket. Continue with the next ticket only when it does not build on the stopped one, from the last finished branch.
-- At the end, write `/tmp/overnight-report.md`. It lists each pull request in merge order, each open question, and the commands that prepare port 3100 for the first pull request. Open it with `subl`, and send a push notification.
-- The developer tests and merges in order. After each merge, rebase the next branch on `main`, change its pull request's base to `main` with `gh pr edit <number> --base main`, rerun its touched tests, and push with `git push --force-with-lease`.
