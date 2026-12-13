@@ -40,38 +40,42 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
-A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
+A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
-A repeat has either a repeat rule or repeat dates:
+A repeat has one of three types:
 
-- **Repeat rule:** a calendar pattern or a repeat by completion date.
-- **Repeat dates:** a list of dates.
+- **By due dates:** a calendar pattern, counted from the due date.
+- **By completion date:** N days, weeks, months, or years after you complete the task.
+- **By specific dates:** a list of dates you choose.
 
-A calendar pattern has one of three shapes:
+A calendar pattern has one of four shapes:
 
+- **Daily:** every N days. A daily pattern can skip weekends: a date that falls on a Saturday or a Sunday is dropped, and the pattern keeps counting from it.
 - **Weekly:** every N weeks, on one or more chosen days of the week.
-- **Monthly:** every N months, on a chosen day of the month, on the last day of the month, or at a position, such as the 2nd Tuesday or the last weekday.
-- **Yearly:** every N years, on a chosen month and day.
+- **Monthly:** every N months, on the due date's day of the month, on the due date's weekday position, such as the 2nd Tuesday or the last Thursday, or on the last day of the month.
+- **Yearly:** every N years, on the due date's month and day.
 
-A repeat by completion date is N days, weeks, months, or years after you complete the task. It has no chosen days.
+The monthly and yearly shapes take their day from the due date, so a repeat never asks for a day that the month does not have. A day of the month skips each month without that day, such as the 31st in April. February 29 skips the years without it.
 
-The presets fill in a calendar pattern from the due date. Daily chooses all seven days of the week, and every weekday chooses Monday to Friday. Weekly chooses the due date's day of the week, monthly its day of the month, and yearly its month and day.
+The presets fill in a pattern from the due date: daily, weekly on the due date's day of the week, every weekday from Monday to Friday, monthly on the due date's day of the month, and yearly on the due date's month and day.
 
-An occurrence is one date that a repeat falls on.
+An occurrence is one date that a repeat falls on. The due date is always the first occurrence: each pattern counts from the due date the task has now.
 
-A calendar pattern sets the next due date to its next occurrence after the later of the old due date and today. A repeat by completion date sets the next due date N days, weeks, months, or years after the day you complete the task, even when that comes before the old due date.
+Completing a recurring task moves its due date:
 
-A chosen day of the month skips each month without that day, such as the 31st in April. February 29 skips the years without it. To repeat at the end of every month, choose the last day of the month.
+- **By due dates:** to the next occurrence after the old due date, even when that date has passed. A task completed late stays overdue until it catches up.
+- **By completion date:** N days, weeks, months, or years after the day you complete the task.
+- **By specific dates:** to the next listed date after the old due date.
 
-The due date and the repeat rule are independent of each other. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. The moved due date takes the place of the occurrence it came from: after you complete it, the next due date is the next occurrence after both the moved due date and the occurrence it replaced. To repeat on another day, you change the repeat rule.
+Skipping the occurrence moves the due date the same way, without a completion.
 
-A calendar pattern every 2 or more weeks, months, or years also fixes which weeks, months, or years count. It counts from the due date the task has when you set the rule. When you move the due date of such a task, Run My Day asks whether to move only this due date or to shift the schedule, and shows the next due date for each choice. Shifting the schedule counts the following weeks, months, or years from the week, month, or year of the new due date. The chosen days stay the same.
+Moving the due date by hand moves the pattern with it, because the pattern counts from the due date. The days you chose stay the same.
+
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. When a repeat has no next due date, completing the task completes it for good.
 
 Canceling a recurring task ends its repeat. The task stays Canceled, and its due date does not move.
 
-A calendar pattern has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
-
-A repeat ends never, on a date, or after a number of repeats.
+A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
@@ -106,7 +110,7 @@ A task has notes: one Markdown text with the current facts. Notes can have links
 
 A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
-Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you move its due date yourself.
+Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you skip the occurrence, which moves its due date to the next occurrence.
 
 ```text
 "Fix sink" (one-time, no due date), in the morning routine
