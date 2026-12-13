@@ -25,8 +25,9 @@ describe('recurring task events in the activity log API', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-          startDate: '2026-06-01',
+          ends: { type: 'never' },
         },
       },
     });

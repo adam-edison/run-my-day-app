@@ -6,8 +6,9 @@ describe('repeat changes on the History page', () => {
   it('names a repeat set on a task and a repeat removed from it', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const weekly = {
+      type: 'dueDates' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
-      startDate: '2026-12-17',
+      ends: { type: 'never' as const },
     };
 
     const days = toHistoryDays({

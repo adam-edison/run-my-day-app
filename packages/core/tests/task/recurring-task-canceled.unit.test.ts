@@ -12,8 +12,9 @@ describe('a canceled recurring task', () => {
       status: 'canceled' as const,
       due: { date: '2026-06-01', time: null },
       repeat: {
+        type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
-        startDate: '2026-06-01',
+        ends: { type: 'never' as const },
       },
       steps: [
         {

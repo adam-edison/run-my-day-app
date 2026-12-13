@@ -119,6 +119,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         repeat={state.repeat}
         repeatError={state.repeatError}
         onChangeRepeat={editor.changeRepeat}
+        onSkipOccurrence={editor.skipOccurrence}
         steps={state.steps}
         stepsError={state.stepsError}
         stepMode={state.stepMode}

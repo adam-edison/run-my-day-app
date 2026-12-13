@@ -21,8 +21,9 @@ describe('a recurring task marked done in the task editor', () => {
       status: 'started' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
+        type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
-        startDate: '2026-12-14',
+        ends: { type: 'never' as const },
       },
       title: 'Take out recycling',
       steps: [
@@ -58,8 +59,9 @@ describe('a recurring task marked done in the task editor', () => {
       status: 'ready' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
+        type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
-        startDate: '2026-12-14',
+        ends: { type: 'never' as const },
       },
       title: 'Take out recycling',
       steps: [

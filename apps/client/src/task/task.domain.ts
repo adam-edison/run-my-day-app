@@ -1,3 +1,4 @@
+import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { ChosenTaskStatus, DueDraft, TaskStatus } from '@run-my-day/core/task';
 import type {
   StepDraft,
@@ -49,20 +50,16 @@ export interface DueLabelProps {
   task: TaskSummary;
 }
 
-export interface DueFieldsProps {
+export interface DueFieldsProps extends Omit<RepeatFieldsProps, 'dueDate'> {
   due: DueDraft;
   dueDateError: string | null;
   dueTimeError: string | null;
-  canEdit: boolean;
   onChangeDue: (due: DueDraft) => void;
+  onSkipOccurrence: (today: string, firstDayOfWeek: DayOfTheWeek) => void;
 }
 
 export interface TaskEditorFormProps
-  extends
-    StepListProps,
-    StatusMenuProps,
-    Omit<DueFieldsProps, 'canEdit'>,
-    Omit<RepeatFieldsProps, 'canEdit' | 'dueDate'> {
+  extends StepListProps, StatusMenuProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;

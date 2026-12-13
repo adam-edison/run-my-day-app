@@ -1,7 +1,8 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
-import { toRepeatDraft, toRestartedRepeat } from '../task/repeat-draft.helpers';
+import { toRepeatDraftForDue } from '../task/repeat-due-change.helpers';
+import { toRepeatDraft } from '../task/repeat-draft.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
@@ -16,6 +17,7 @@ import {
   noFieldErrors,
   type SaveTiming,
   type TaskDraft,
+  type TaskEditorContext,
   type TaskEditorEffects,
   type TaskEditorEvent,
   type TaskEditorPieceInput,
@@ -88,7 +90,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
   ]);
   const timing = toSaveTiming(event, context.draft);
   const draft =
-    event.type === 'repeatChanged' ? toRestartedRepeat(context.draft, event.draft) : event.draft;
+    event.type === 'dueChanged' ? toDraftWithKeptRepeat(context, event.draft) : event.draft;
   return {
     type: 'draftChanged' as const,
     draft,
@@ -114,7 +116,7 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
   const { title, status, steps, due, repeat } = event.task;
   const stepDrafts = toStepDrafts(steps);
-  const repeatDraft = toRepeatDraft(repeat);
+  const repeatDraft = toRepeatDraft(repeat, due?.date ?? null);
   const draft = { title, status, steps: stepDrafts, due: toDueDraft(due), repeat: repeatDraft };
   return { draft, savedStatus: status, savedProgress: toTaskProgress(event.task) };
 }
@@ -146,4 +148,17 @@ function toSaveTiming(event: TaskEditorEvent, previous: TaskDraft): SaveTiming {
   }
 
   return event.type === 'titleChanged' || event.type === 'dueChanged' ? 'typed' : 'tapped';
+}
+
+function toDraftWithKeptRepeat(context: TaskEditorContext, draft: TaskDraft): TaskDraft {
+  const previous = context.draft;
+  const isRepeatUnchanged = JSON.stringify(previous.repeat) === JSON.stringify(draft.repeat);
+
+  if (!isRepeatUnchanged) {
+    return draft;
+  }
+
+  const anchorDates = [previous.due.date, context.savedProgress.due?.date ?? ''];
+  const repeat = toRepeatDraftForDue(draft.repeat, anchorDates, draft.due.date);
+  return { ...draft, repeat };
 }

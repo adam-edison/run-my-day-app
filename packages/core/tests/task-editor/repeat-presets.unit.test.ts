@@ -8,7 +8,7 @@ describe('repeat presets in the task editor', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const presets = ['daily', 'weekdays', 'monthly', 'yearly'] as const;
 
-    const rules = presets.map(preset => {
+    const repeats = presets.map(preset => {
       const changes = parseTaskChanges({
         title: 'Water plants',
         status: 'ready',
@@ -16,22 +16,34 @@ describe('repeat presets in the task editor', () => {
         due: { date: '2026-12-17', time: '' },
         repeat: { ...emptyRepeatDraft, preset },
       });
-      return changes.data?.repeat?.rule;
+      return changes.data?.repeat;
     });
 
-    expect(rules).toEqual([
+    expect(repeats).toEqual([
       {
-        frequency: 'weekly',
-        interval: 1,
-        days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
       },
       {
-        frequency: 'weekly',
-        interval: 1,
-        days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+        type: 'dueDates',
+        rule: {
+          frequency: 'weekly',
+          interval: 1,
+          days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+        },
+        ends: { type: 'never' },
       },
-      { frequency: 'monthly', interval: 1, on: { type: 'day', day: 17 } },
-      { frequency: 'yearly', interval: 1, month: 12, day: 17 },
+      {
+        type: 'dueDates',
+        rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 17 } },
+        ends: { type: 'never' },
+      },
+      {
+        type: 'dueDates',
+        rule: { frequency: 'yearly', interval: 1, month: 12, day: 17 },
+        ends: { type: 'never' },
+      },
     ]);
   });
 });

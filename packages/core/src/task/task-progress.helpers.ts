@@ -1,5 +1,5 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
-import { toNextDueDate } from './next-due-date.helpers';
+import { toNextOccurrence } from './next-occurrence.helpers';
 import type {
   CompletionMoment,
   Step,
@@ -71,13 +71,24 @@ export function restartRecurringTask(task: Task, { history, now }: CompletionMom
 
   const today = toUserDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
-  const date = toNextDueDate({ repeat, dueDate: due.date, today, firstDayOfWeek });
+  const next = toNextOccurrence({ repeat, dueDate: due.date, today, firstDayOfWeek });
+
+  if (next.type === 'ended') {
+    return task;
+  }
+
   const steps = task.steps.map(step => ({
     ...step,
     status: 'ready' as const,
     timeSpentSeconds: null,
   }));
-  return { ...task, status: 'ready', steps, due: { ...due, date } };
+  return {
+    ...task,
+    status: 'ready',
+    steps,
+    due: { ...due, date: next.dueDate },
+    repeat: next.repeat,
+  };
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {

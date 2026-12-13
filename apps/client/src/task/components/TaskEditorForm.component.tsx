@@ -6,7 +6,6 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
-import { RepeatFields } from './RepeatFields.component';
 import { StatusMenu } from './StatusMenu.component';
 import { StepList } from './StepList.component';
 
@@ -28,6 +27,7 @@ export function TaskEditorForm({
   repeat,
   repeatError,
   onChangeRepeat,
+  onSkipOccurrence,
   steps,
   stepsError,
   stepMode,
@@ -61,13 +61,10 @@ export function TaskEditorForm({
         dueTimeError={dueTimeError}
         canEdit={canEdit}
         onChangeDue={onChangeDue}
-      />
-      <RepeatFields
         repeat={repeat}
-        dueDate={due.date}
         repeatError={repeatError}
-        canEdit={canEdit}
         onChangeRepeat={onChangeRepeat}
+        onSkipOccurrence={onSkipOccurrence}
       />
       <StepList
         steps={steps}

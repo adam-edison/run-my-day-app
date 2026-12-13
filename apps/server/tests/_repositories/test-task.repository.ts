@@ -18,8 +18,9 @@ export class TestTaskRepository {
 
   async createTaskWithRepeatOnly(userId: string): Promise<void> {
     const repeat = {
+      type: 'dueDates' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
-      startDate: '2026-06-01',
+      ends: { type: 'never' as const },
     };
     const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
     await this.databaseClient.runAsUser({

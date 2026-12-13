@@ -1,45 +1,93 @@
+import { toPresetLabel } from '@run-my-day/core/task';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Clock from 'lucide-react-native/icons/clock';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
+import { IconButton } from '../../form/components/IconButton.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { useUserToday } from '../hooks/use-user-today.hook';
 import type { DueFieldsProps } from '../task.domain';
+import { DuePicker } from './DuePicker.component';
+import { DueTimeList } from './DueTimeList.component';
 
-export function DueFields({
-  due,
-  dueDateError,
-  dueTimeError,
-  canEdit,
-  onChangeDue,
-}: DueFieldsProps) {
+export function DueFields(props: DueFieldsProps) {
+  const { due, dueDateError, dueTimeError, repeat, canEdit, onChangeDue } = props;
+  const userToday = useUserToday();
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [isTimeListOpen, setIsTimeListOpen] = useState(false);
+  const repeatLabel = toPresetLabel(repeat.preset, due.date) || 'Custom';
+
   return (
-    <View style={styles.fields}>
-      <View style={styles.field}>
-        <FormField
-          label="Due date"
-          placeholder="YYYY-MM-DD"
-          value={due.date}
-          errorMessage={dueDateError}
-          isRequired={false}
-          editable={canEdit}
-          onChangeText={date => onChangeDue({ ...due, date })}
-        />
+    <View style={styles.section}>
+      <View style={styles.fields}>
+        <View style={styles.field}>
+          <FormField
+            label="Due date"
+            placeholder="YYYY-MM-DD"
+            value={due.date}
+            errorMessage={dueDateError}
+            isRequired={false}
+            editable={canEdit}
+            onChangeText={date => onChangeDue({ ...due, date })}
+            trailing={
+              <IconButton
+                label="Open the date picker"
+                icon={CalendarDays}
+                onPress={() => setIsPickerOpen(!isPickerOpen)}
+              />
+            }
+          />
+        </View>
+        <View style={styles.field}>
+          <FormField
+            label="Due time"
+            placeholder="HH:MM"
+            value={due.time}
+            errorMessage={dueTimeError}
+            isRequired={false}
+            editable={canEdit}
+            onChangeText={time => onChangeDue({ ...due, time })}
+            trailing={
+              <IconButton
+                label="Open the time list"
+                icon={Clock}
+                onPress={() => setIsTimeListOpen(!isTimeListOpen)}
+              />
+            }
+          />
+        </View>
       </View>
-      <View style={styles.field}>
-        <FormField
-          label="Due time"
-          placeholder="HH:MM"
-          value={due.time}
-          errorMessage={dueTimeError}
-          isRequired={false}
-          editable={canEdit}
-          onChangeText={time => onChangeDue({ ...due, time })}
+      {isTimeListOpen && (
+        <DueTimeList
+          time={due.time}
+          canEdit={canEdit}
+          onChooseTime={time => {
+            setIsTimeListOpen(false);
+            onChangeDue({ ...due, time });
+          }}
         />
-      </View>
+      )}
+      {isPickerOpen ? (
+        <DuePicker
+          {...props}
+          dueDate={due.date}
+          userToday={userToday}
+          onClose={() => setIsPickerOpen(false)}
+        />
+      ) : (
+        repeat.preset !== 'none' && (
+          <ThemedText variant="muted">{`Repeats: ${repeatLabel}`}</ThemedText>
+        )
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  section: { gap: spacing.md },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   field: { flexGrow: 1, flexBasis: 160 },
 });

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+
+import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.domain';
+import { restartRecurringTask } from '../../src/task/task-progress.helpers';
+
+describe('a recurring task at the end of its repeat', () => {
+  it('counts down the times left, then stays Done with its due date unchanged', () => {
+    const history: DayAndTimeHistory = [
+      {
+        effectiveFrom: '2026-01-01T00:00:00.000Z',
+        timeZoneMode: 'fixed' as const,
+        dayStartsAt: '04:00',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    ];
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      title: 'Take antibiotics',
+      status: 'done' as const,
+      due: { date: '2026-12-16', time: null },
+      repeat: {
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+        ends: { type: 'afterCount' as const, count: 2 },
+      },
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Take antibiotics',
+          estimateSeconds: 60,
+          status: 'done' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+
+    const restarted = restartRecurringTask(task, { history, now: '2026-12-16T15:00:00.000Z' });
+    const lastCompleted = { ...restarted, status: 'done' as const };
+    const ended = restartRecurringTask(lastCompleted, {
+      history,
+      now: '2026-12-17T15:00:00.000Z',
+    });
+
+    expect([restarted.status, restarted.due, restarted.repeat]).toEqual([
+      'ready',
+      { date: '2026-12-17', time: null },
+      {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'afterCount', count: 1 },
+      },
+    ]);
+    expect(ended).toBe(lastCompleted);
+  });
+});

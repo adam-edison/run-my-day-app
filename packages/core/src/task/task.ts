@@ -12,4 +12,19 @@ export {
   toTaskProgress,
 } from './task-progress.helpers';
 export { emptyRepeatDraft, hasDueForRepeat, toRepeatDraft } from './repeat-draft.helpers';
-export { monthNames, shortDayNames, toPresetLabel, toRepeatText } from './repeat-text.helpers';
+export { toNextOccurrence } from './next-occurrence.helpers';
+export { toMonthlyOnChoices } from './repeat-pattern.helpers';
+export {
+  monthNames,
+  shortDayNames,
+  toMonthlyOnLabel,
+  toPresetLabel,
+  toRepeatText,
+} from './repeat-text.helpers';
+export {
+  dueTimeChoices,
+  toCalendarWeeks,
+  toShortcutDate,
+  toSkippedOccurrence,
+  toUpcomingDates,
+} from './due-picker.helpers';

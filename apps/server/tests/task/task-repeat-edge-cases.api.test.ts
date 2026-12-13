@@ -14,8 +14,9 @@ describe('task repeat API edge cases', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: null,
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
-          startDate: '2026-06-12',
+          ends: { type: 'never' },
         },
       },
     });
@@ -42,8 +43,9 @@ describe('task repeat API edge cases', () => {
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
         due: { date: '2026-06-20', time: null },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['saturday'] },
-          startDate: '2026-06-20',
+          ends: { type: 'never' },
         },
       },
     });
@@ -70,8 +72,9 @@ describe('task repeat API edge cases', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-          startDate: '2026-06-01',
+          ends: { type: 'never' },
         },
       },
     });
@@ -109,8 +112,9 @@ describe('task repeat API edge cases', () => {
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-          startDate: '2026-06-01',
+          ends: { type: 'never' },
         },
       },
     });

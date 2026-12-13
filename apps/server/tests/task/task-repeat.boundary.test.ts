@@ -30,8 +30,9 @@ describe('task repeats with PostgreSQL', () => {
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
     const repeat = {
+      type: 'dueDates',
       rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
-      startDate: '2026-06-02',
+      ends: { type: 'never' },
     };
 
     const save = await client.patch(path).send({

@@ -1,14 +1,16 @@
+import { Temporal } from 'temporal-polyfill';
+import { z } from 'zod';
+
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
-import { toPresetRule } from './repeat-draft.helpers';
+import { toMonthlyOn, toPresetRule } from './repeat-pattern.helpers';
 import {
   type CalendarRule,
   type CompletionUnit,
-  type MonthlyDay,
   type MonthlyOn,
+  type MonthlyOnChoice,
   type MonthlyPosition,
-  type RepeatDraft,
-  type RepeatRule,
-  repeatStartDateSchema,
+  type Repeat,
+  type RepeatEnds,
   rulePresetSchema,
 } from './repeat.domain';
 
@@ -32,8 +34,6 @@ const dayNames: Record<DayOfTheWeek, string> = {
   sunday: 'Sunday',
 };
 
-const monthlyDayNames: Record<MonthlyDay, string> = { ...dayNames, weekday: 'weekday' };
-
 const positionNames: Record<MonthlyPosition, string> = {
   1: '1st',
   2: '2nd',
@@ -42,18 +42,19 @@ const positionNames: Record<MonthlyPosition, string> = {
   [-1]: 'last',
 };
 
-const everyNames = {
-  weekly: { one: 'weekly', many: 'weeks' },
-  monthly: { one: 'monthly', many: 'months' },
-  yearly: { one: 'yearly', many: 'years' },
+const unitNames: Record<CompletionUnit, { one: string; many: string; every: string }> = {
+  days: { one: 'day', many: 'days', every: 'daily' },
+  weeks: { one: 'week', many: 'weeks', every: 'weekly' },
+  months: { one: 'month', many: 'months', every: 'monthly' },
+  years: { one: 'year', many: 'years', every: 'yearly' },
 };
 
-const completionUnitNames: Record<CompletionUnit, { one: string; many: string }> = {
-  days: { one: 'day', many: 'days' },
-  weeks: { one: 'week', many: 'weeks' },
-  months: { one: 'month', many: 'months' },
-  years: { one: 'year', many: 'years' },
-};
+const frequencyUnits = {
+  daily: 'days',
+  weekly: 'weeks',
+  monthly: 'months',
+  yearly: 'years',
+} as const;
 
 export const monthNames = [
   'January',
@@ -81,58 +82,64 @@ const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
 
 const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
 
-const allDays = daysOfTheWeek.join();
-
 const workdays = daysOfTheWeek.slice(0, 5).join();
 
-export function toRepeatText({ rule }: { rule: RepeatRule }): string {
-  if (rule.frequency === 'afterCompletion') {
-    const names = completionUnitNames[rule.unit];
-    const unit = rule.interval === 1 ? names.one : names.many;
-    return `${rule.interval} ${unit} after completion`;
+const dateSchema = z.iso.date();
+
+export function toRepeatText(repeat: Repeat): string {
+  if (repeat.type === 'specificDates') {
+    const count = repeat.dates.length;
+    return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
   }
 
-  if (rule.frequency === 'weekly' && rule.interval === 1) {
-    const days = rule.days.join();
+  const endsText = toEndsText(repeat.ends);
 
-    if (days === allDays) {
-      return 'daily';
-    }
-
-    if (days === workdays) {
-      return 'every weekday';
-    }
+  if (repeat.type === 'completionDate') {
+    const names = unitNames[repeat.unit];
+    const unit = repeat.interval === 1 ? names.one : names.many;
+    return `${repeat.interval} ${unit} after completion${endsText}`;
   }
 
-  const names = everyNames[rule.frequency];
-  const every = rule.interval === 1 ? names.one : `every ${rule.interval} ${names.many}`;
+  return `${toRuleText(repeat.rule)}${endsText}`;
+}
+
+export function toPresetLabel(preset: string, dueDate: string): string {
+  const parsed = rulePresetSchema.safeParse(preset);
+
+  if (!parsed.success || !dateSchema.safeParse(dueDate).success) {
+    return '';
+  }
+
+  const rule = toPresetRule(parsed.data, dueDate);
+  const text = toRuleText(rule);
+  return toSentence(text);
+}
+
+export function toMonthlyOnLabel(choice: MonthlyOnChoice, dueDate: string): string {
+  if (!dateSchema.safeParse(dueDate).success) {
+    return '';
+  }
+
+  const on = toMonthlyOn(choice, dueDate);
+  return toSentence(`on the ${toMonthlyText(on)}`);
+}
+
+function toRuleText(rule: CalendarRule): string {
+  if (rule.frequency === 'weekly' && rule.interval === 1 && rule.days.join() === workdays) {
+    return 'every weekday';
+  }
+
+  const names = unitNames[frequencyUnits[rule.frequency]];
+  const every = rule.interval === 1 ? names.every : `every ${rule.interval} ${names.many}`;
+
+  if (rule.frequency === 'daily') {
+    return rule.skipWeekends ? `${every}, skipping weekends` : every;
+  }
+
   return `${every} on ${toPatternText(rule)}`;
 }
 
-export function toPresetLabel(preset: string, repeat: RepeatDraft, dueDate: string): string {
-  const parsed = rulePresetSchema.safeParse(preset);
-
-  if (!parsed.success) {
-    return '';
-  }
-
-  const isSaved = parsed.data === repeat.preset && repeat.startDate !== '';
-  const anchorDate = isSaved ? repeat.startDate : dueDate;
-
-  if (!repeatStartDateSchema.safeParse(anchorDate).success) {
-    return '';
-  }
-
-  const rule = toPresetRule(parsed.data, anchorDate);
-  const text = toRepeatText({ rule });
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-}
-
-function toOrdinal(day: number): string {
-  return `${day}${ordinalSuffixes[ordinalRules.select(day)]}`;
-}
-
-function toPatternText(rule: CalendarRule): string {
+function toPatternText(rule: Exclude<CalendarRule, { frequency: 'daily' }>): string {
   if (rule.frequency === 'weekly') {
     const list = new Intl.ListFormat('en', { type: 'conjunction' });
     const names = rule.days.map(day => dayNames[day]);
@@ -148,12 +155,29 @@ function toPatternText(rule: CalendarRule): string {
 
 function toMonthlyText(on: MonthlyOn): string {
   if (on.type === 'day') {
-    return toOrdinal(on.day);
+    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
   }
 
   if (on.type === 'lastDay') {
     return 'last day';
   }
 
-  return `${positionNames[on.position]} ${monthlyDayNames[on.day]}`;
+  return `${positionNames[on.position]} ${dayNames[on.day]}`;
+}
+
+function toEndsText(ends: RepeatEnds): string {
+  if (ends.type === 'onDate') {
+    const date = Temporal.PlainDate.from(ends.date);
+    return `, until ${monthNames[date.month - 1] ?? ''} ${date.day}, ${date.year}`;
+  }
+
+  if (ends.type === 'afterCount') {
+    return `, ${ends.count} ${ends.count === 1 ? 'time' : 'times'} left`;
+  }
+
+  return '';
+}
+
+function toSentence(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }

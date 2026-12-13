@@ -21,7 +21,8 @@ test.describe('task repeats', () => {
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
 
     await page.getByLabel('Due date').fill('2099-01-15');
-    await page.getByRole('button', { name: 'Repeats, Does not repeat' }).click();
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+    await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
 
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -51,5 +52,44 @@ test.describe('task repeats', () => {
 
     await expect(task).toContainText('due 22 Jan 2099');
     await expect(task.getByRole('img', { name: 'Ready' })).toBeVisible();
+  });
+
+  test('sets tomorrow with the date picker, chooses Daily, and finds both after reloading', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'daily@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Stretch');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Stretch', exact: true }).click();
+
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+    await page.getByRole('button', { name: 'Tomorrow' }).click();
+    await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Daily' }).click();
+
+    await expect(page.getByText('All changes saved')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
+
+    const task = page
+      .getByRole('list', { name: 'Tasks' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Stretch' });
+
+    await expect(task).toContainText('due tomorrow');
+
+    await page.reload();
+
+    await expect(task).toContainText('due tomorrow');
+    await expect(task.getByLabel('Repeats daily')).toBeVisible();
+    await expect(task).toContainText('daily ·');
   });
 });

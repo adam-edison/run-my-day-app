@@ -2,9 +2,8 @@ import type { Freq } from 'rrule-temporal';
 import { z } from 'zod';
 
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
-import { hasOccurrence } from './repeat-occurrence.helpers';
 
-const repeatIntervalSchema = z
+const wholeNumberSchema = z
   .int('Enter a whole number, such as 7.')
   .min(1, 'Enter a number from 1 to 999.')
   .max(999, 'Enter a number from 1 to 999.');
@@ -25,11 +24,7 @@ export const monthlyPositionSchema = z.union([
   z.literal(-1),
 ]);
 
-export const monthlyDaySchema = z.enum([...daysOfTheWeek, 'weekday']);
-
-export const dayOfTheMonthSchema = z.int().min(1).max(31);
-
-export const monthSchema = z.int().min(1).max(12);
+const dayOfTheMonthSchema = z.int().min(1).max(31);
 
 const monthlyOnSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('day'), day: dayOfTheMonthSchema }),
@@ -37,7 +32,7 @@ const monthlyOnSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('position'),
     position: monthlyPositionSchema,
-    day: monthlyDaySchema,
+    day: dayOfTheWeekSchema,
   }),
 ]);
 
@@ -46,8 +41,8 @@ const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const yearlyRuleSchema = z
   .strictObject({
     frequency: z.literal('yearly'),
-    interval: repeatIntervalSchema,
-    month: monthSchema,
+    interval: wholeNumberSchema,
+    month: z.int().min(1).max(12),
     day: dayOfTheMonthSchema,
   })
   .refine(({ month, day }) => day <= (daysInMonth[month - 1] ?? 0), {
@@ -55,103 +50,130 @@ const yearlyRuleSchema = z
     path: ['day'],
   });
 
-export const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
+const dailyRuleSchema = z
+  .strictObject({
+    frequency: z.literal('daily'),
+    interval: wholeNumberSchema,
+    skipWeekends: z.boolean(),
+  })
+  .refine(({ interval, skipWeekends }) => !skipWeekends || interval % 7 !== 0, {
+    error: 'A multiple of 7 days keeps one weekday. Turn off Skip weekends.',
+    path: ['skipWeekends'],
+  });
 
-export const repeatRuleSchema = z.discriminatedUnion('frequency', [
+export const calendarRuleSchema = z.discriminatedUnion('frequency', [
+  dailyRuleSchema,
   z.strictObject({
     frequency: z.literal('weekly'),
-    interval: repeatIntervalSchema,
+    interval: wholeNumberSchema,
     days: repeatDaysSchema,
   }),
   z.strictObject({
     frequency: z.literal('monthly'),
-    interval: repeatIntervalSchema,
+    interval: wholeNumberSchema,
     on: monthlyOnSchema,
   }),
   yearlyRuleSchema,
-  z.strictObject({
-    frequency: z.literal('afterCompletion'),
-    interval: repeatIntervalSchema,
-    unit: completionUnitSchema,
-  }),
 ]);
 
-export const repeatStartDateSchema = z.iso.date();
+export const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
-export const repeatSchema = z
-  .strictObject({ rule: repeatRuleSchema, startDate: repeatStartDateSchema })
-  .refine(hasOccurrence, {
-    error: 'This repeat never lands on a date. Choose another day or interval.',
-    path: ['rule'],
-  });
+const repeatEndsSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('never') }),
+  z.strictObject({ type: z.literal('onDate'), date: z.iso.date('Enter the end date.') }),
+  z.strictObject({ type: z.literal('afterCount'), count: wholeNumberSchema }),
+]);
+
+const repeatDateSchema = z.iso.date();
+
+const repeatDatesSchema = z
+  .array(repeatDateSchema)
+  .min(1, 'Choose at least one date.')
+  .transform(toSortedDates);
+
+export const repeatSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('dueDates'), rule: calendarRuleSchema, ends: repeatEndsSchema }),
+  z.strictObject({
+    type: z.literal('completionDate'),
+    interval: wholeNumberSchema,
+    unit: completionUnitSchema,
+    ends: repeatEndsSchema,
+  }),
+  z.strictObject({ type: z.literal('specificDates'), dates: repeatDatesSchema }),
+]);
 
 export const optionalRepeatSchema = repeatSchema.nullable();
 
 export const repeatPresetSchema = z.enum([
   'none',
   'daily',
-  'weekdays',
   'weekly',
+  'weekdays',
   'monthly',
   'yearly',
   'custom',
 ]);
 
-export const rulePresetSchema = repeatPresetSchema.exclude(['none', 'custom']);
+const nonRulePresets = ['none', 'custom'] as const;
 
-export const customUnitSchema = z.enum([
-  'weeks',
-  'months',
-  'years',
-  'daysAfterCompletion',
-  'weeksAfterCompletion',
-  'monthsAfterCompletion',
-  'yearsAfterCompletion',
-]);
+export const rulePresetSchema = repeatPresetSchema.exclude(nonRulePresets);
 
-export const monthlyOnChoiceSchema = z.enum(['day', 'lastDay', 'position']);
+export const repeatTypeSchema = z.enum(['dueDates', 'completionDate', 'specificDates']);
+
+export const monthlyOnChoiceSchema = z.enum(['day', 'position', 'lastPosition', 'lastDay']);
+
+export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
 
 export const repeatDraftSchema = z.strictObject({
   preset: repeatPresetSchema,
+  type: repeatTypeSchema,
   interval: z.string().trim(),
-  unit: customUnitSchema,
+  unit: completionUnitSchema,
   days: z.array(dayOfTheWeekSchema),
   monthlyOn: monthlyOnChoiceSchema,
-  dayOfMonth: dayOfTheMonthSchema,
-  month: monthSchema,
-  position: monthlyPositionSchema,
-  positionDay: monthlyDaySchema,
-  startDate: z.string(),
+  skipWeekends: z.boolean(),
+  dates: z.string().array(),
+  ends: repeatEndsChoiceSchema,
+  endDate: z.string().trim(),
+  endCount: z.string().trim(),
 });
 
 export type Repeat = z.infer<typeof repeatSchema>;
 
-export type RepeatRule = z.infer<typeof repeatRuleSchema>;
+export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 
-export type CalendarRule = Exclude<RepeatRule, { frequency: 'afterCompletion' }>;
+export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
 
 export type RepeatDraft = z.infer<typeof repeatDraftSchema>;
 
 export type RepeatPreset = z.infer<typeof repeatPresetSchema>;
 
-export type CustomUnit = z.infer<typeof customUnitSchema>;
+export type RepeatType = z.infer<typeof repeatTypeSchema>;
 
 export type CompletionUnit = z.infer<typeof completionUnitSchema>;
 
 export type MonthlyPosition = z.infer<typeof monthlyPositionSchema>;
 
-export type MonthlyDay = z.infer<typeof monthlyDaySchema>;
-
 export type MonthlyOn = z.infer<typeof monthlyOnSchema>;
+
+export type MonthlyOnChoice = z.infer<typeof monthlyOnChoiceSchema>;
+
+export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
 
 export type RulePreset = z.infer<typeof rulePresetSchema>;
 
-export interface NextDueDateInput {
+export interface NextOccurrenceInput {
   repeat: Repeat;
   dueDate: string;
   today: string;
   firstDayOfWeek: DayOfTheWeek;
 }
+
+export type RuleRepeat = Exclude<Repeat, { type: 'specificDates' }>;
+
+export type RuleOccurrenceInput = Omit<NextOccurrenceInput, 'repeat'> & { repeat: RuleRepeat };
+
+export type NextOccurrence = { type: 'moved'; dueDate: string; repeat: Repeat } | { type: 'ended' };
 
 export interface RuleParts {
   freq: Freq;
@@ -159,5 +181,33 @@ export interface RuleParts {
   byDay?: string[];
   byMonthDay?: number[];
   byMonth?: number[];
-  bySetPos?: number[];
+}
+
+export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
+
+export interface UpcomingDatesInput {
+  repeat: Repeat;
+  dueDate: string;
+  firstDayOfWeek: DayOfTheWeek;
+  lastDate: string;
+}
+
+export interface DraftDue {
+  date: string;
+  time: string;
+}
+
+export interface SkippedOccurrenceInput {
+  due: DraftDue;
+  repeat: RepeatDraft;
+  today: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
+
+export type SkippedOccurrence =
+  { type: 'skipped'; due: DraftDue; repeat: RepeatDraft } | { type: 'ended' };
+
+function toSortedDates(dates: string[]): string[] {
+  const unique = new Set(dates);
+  return [...unique].sort();
 }

@@ -67,7 +67,7 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
   const due = isDueUnchanged ? toDueDraft(task.due) : draft.due;
   const savedEntries = task.steps.map(step => [step.id, step.status] as const);
   const savedStatuses = new Map(savedEntries);
-  const repeat = toDraftRepeatWithStart(draft.repeat, task.repeat);
+  const repeat = toDraftRepeatWithCount(draft.repeat, task.repeat);
   return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };
 }
 
@@ -164,7 +164,12 @@ function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.taskId };
 }
 
-function toDraftRepeatWithStart(draft: RepeatDraft, saved: Repeat | null): RepeatDraft {
-  const isStartMissing = draft.startDate === '' && saved !== null;
-  return isStartMissing ? { ...draft, startDate: saved.startDate } : draft;
+function toDraftRepeatWithCount(draft: RepeatDraft, saved: Repeat | null): RepeatDraft {
+  const isCounted = saved !== null && saved.type !== 'specificDates' && draft.ends === 'afterCount';
+
+  if (!isCounted || saved.ends.type !== 'afterCount') {
+    return draft;
+  }
+
+  return { ...draft, endCount: String(saved.ends.count) };
 }

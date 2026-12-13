@@ -1,49 +1,33 @@
-import { customUnitSchema } from '@run-my-day/core/task';
+import { repeatTypeSchema } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { FormField } from '../../form/components/FormField.component';
 import { spacing } from '../../theme/theme.domain';
 import type { RepeatCustomFieldsProps } from '../repeat.domain';
-import { REPEAT_UNIT_CHOICES, REPEAT_UNIT_DESCRIPTION } from '../task.messages';
-import { RepeatDateFields } from './RepeatDateFields.component';
-import { RepeatDays } from './RepeatDays.component';
+import { REPEAT_TYPE_CHOICES, REPEAT_TYPE_DESCRIPTION } from '../task.messages';
+import { RepeatIntervalFields } from './RepeatIntervalFields.component';
+import { RepeatSpecificDates } from './RepeatSpecificDates.component';
 
-export function RepeatCustomFields({
-  repeat,
-  repeatError,
-  canEdit,
-  onChangeRepeat,
-}: RepeatCustomFieldsProps) {
-  const isAfterCompletion = repeat.unit.endsWith('AfterCompletion');
+export function RepeatCustomFields(props: RepeatCustomFieldsProps) {
+  const { repeat, repeatError, canEdit, onChangeRepeat } = props;
 
   return (
     <View style={styles.custom}>
-      <FormField
-        label={isAfterCompletion ? 'How many' : 'Every'}
-        value={repeat.interval}
-        keyboardType="number-pad"
-        editable={canEdit}
-        onChangeText={interval => onChangeRepeat({ ...repeat, interval })}
-      />
       <ChoiceField
-        label="Unit"
-        description={REPEAT_UNIT_DESCRIPTION}
-        choices={REPEAT_UNIT_CHOICES}
-        selectedValue={repeat.unit}
-        emptyLabel="Choose a unit"
+        label="Repeat by"
+        description={REPEAT_TYPE_DESCRIPTION}
+        choices={REPEAT_TYPE_CHOICES}
+        selectedValue={repeat.type}
+        emptyLabel="By due dates"
         disabled={!canEdit}
-        onChoose={value => onChangeRepeat({ ...repeat, unit: customUnitSchema.parse(value) })}
+        onChoose={value => onChangeRepeat({ ...repeat, type: repeatTypeSchema.parse(value) })}
       />
-      {repeat.unit === 'weeks' && (
-        <RepeatDays
-          days={repeat.days}
-          canEdit={canEdit}
-          onChangeDays={days => onChangeRepeat({ ...repeat, days })}
-        />
+      {repeat.type === 'specificDates' ? (
+        <RepeatSpecificDates {...props} />
+      ) : (
+        <RepeatIntervalFields {...props} />
       )}
-      <RepeatDateFields repeat={repeat} canEdit={canEdit} onChangeRepeat={onChangeRepeat} />
       <FormErrorMessage message={repeatError} />
     </View>
   );

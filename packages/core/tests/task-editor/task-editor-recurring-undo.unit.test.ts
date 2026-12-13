@@ -18,8 +18,9 @@ describe('undoing the completion of a recurring task in the task editor machine'
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       repeat: {
+        type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
-        startDate: '2026-12-18',
+        ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,

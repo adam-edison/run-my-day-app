@@ -1,5 +1,13 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type { RepeatDraft } from '@run-my-day/core/task';
+import type { DateShortcut, DueDraft, RepeatDraft } from '@run-my-day/core/task';
+import type { ComponentType } from 'react';
+
+import type { IconProps } from '../form/form.domain';
+
+export interface UserToday {
+  today: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
 
 export interface RepeatFieldsProps {
   repeat: RepeatDraft;
@@ -9,12 +17,67 @@ export interface RepeatFieldsProps {
   onChangeRepeat: (repeat: RepeatDraft) => void;
 }
 
-export type RepeatCustomFieldsProps = Omit<RepeatFieldsProps, 'dueDate'>;
+export interface RepeatCustomFieldsProps extends RepeatFieldsProps {
+  firstDayOfWeek: DayOfTheWeek;
+}
 
-export type RepeatDateFieldsProps = Omit<RepeatCustomFieldsProps, 'repeatError'>;
+export type RepeatEndsFieldsProps = Omit<RepeatFieldsProps, 'dueDate' | 'repeatError'>;
 
 export interface RepeatDaysProps {
   days: DayOfTheWeek[];
   canEdit: boolean;
   onChangeDays: (days: DayOfTheWeek[]) => void;
+}
+
+export interface DuePickerProps extends RepeatFieldsProps {
+  due: DueDraft;
+  userToday: UserToday;
+  onChangeDue: (due: DueDraft) => void;
+  onSkipOccurrence: (today: string, firstDayOfWeek: DayOfTheWeek) => void;
+  onClose: () => void;
+}
+
+export interface DueShortcutChoice {
+  shortcut: DateShortcut;
+  label: string;
+  icon: ComponentType<IconProps>;
+}
+
+export interface DueShortcutsProps {
+  canEdit: boolean;
+  canSkip: boolean;
+  isRepeating: boolean;
+  onChooseShortcut: (shortcut: DateShortcut) => void;
+  onSkipOccurrence: () => void;
+}
+
+export interface DueCalendarProps {
+  label: string;
+  focusDate: string;
+  chosenDates: string[];
+  shadedDates: string[];
+  firstDayOfWeek: DayOfTheWeek;
+  canEdit: boolean;
+  onPressDate: (date: string) => void;
+}
+
+export interface CalendarDayProps {
+  date: string;
+  isInMonth: boolean;
+  isChosen: boolean;
+  isShaded: boolean;
+  canEdit: boolean;
+  onPressDate: (date: string) => void;
+}
+
+export interface CalendarHeaderProps {
+  month: string;
+  onChangeMonth: (month: string) => void;
+  onShowCurrentMonth: () => void;
+}
+
+export interface DueTimeListProps {
+  time: string;
+  canEdit: boolean;
+  onChooseTime: (time: string) => void;
 }

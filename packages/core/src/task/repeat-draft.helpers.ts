@@ -1,44 +1,41 @@
 import { Temporal } from 'temporal-polyfill';
 import { z } from 'zod';
 
-import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
 import {
-  type CompletionUnit,
-  completionUnitSchema,
-  type CustomUnit,
+  type CalendarRule,
   type MonthlyOn,
+  type MonthlyOnChoice,
   type Repeat,
   type RepeatDraft,
+  type RepeatEnds,
   type RepeatPreset,
-  type RepeatRule,
   repeatSchema,
-  type RulePreset,
   rulePresetSchema,
 } from './repeat.domain';
+import { toMonthlyOn, toPresetRule } from './repeat-pattern.helpers';
 import type { Due, Task } from './task.domain';
-
-const weekdays = daysOfTheWeek.slice(0, 5);
 
 const rulePresets = rulePresetSchema.options;
 
-const completionUnits: Record<CompletionUnit, CustomUnit> = {
-  days: 'daysAfterCompletion',
-  weeks: 'weeksAfterCompletion',
-  months: 'monthsAfterCompletion',
-  years: 'yearsAfterCompletion',
-};
+const frequencyUnits = {
+  daily: 'days',
+  weekly: 'weeks',
+  monthly: 'months',
+  yearly: 'years',
+} as const;
 
 export const emptyRepeatDraft: RepeatDraft = {
   preset: 'none',
+  type: 'dueDates',
   interval: '1',
-  unit: 'weeks',
+  unit: 'days',
   days: [],
   monthlyOn: 'day',
-  dayOfMonth: 1,
-  month: 1,
-  position: 1,
-  positionDay: 'monday',
-  startDate: '',
+  skipWeekends: false,
+  dates: [],
+  ends: 'never',
+  endDate: '',
+  endCount: '',
 };
 
 export function hasDueForRepeat({ due, repeat }: Pick<Task, 'due' | 'repeat'>): boolean {
@@ -69,137 +66,135 @@ export function withDraftRepeat<Changes extends { due: Due | null; repeat: Repea
   return { ...changes, repeat: parsed.data };
 }
 
-export function toPresetRule(preset: RulePreset, anchorDate: string): RepeatRule {
-  const date = Temporal.PlainDate.from(anchorDate);
-
-  if (preset === 'daily') {
-    return { frequency: 'weekly', interval: 1, days: [...daysOfTheWeek] };
-  }
-
-  if (preset === 'weekdays') {
-    return { frequency: 'weekly', interval: 1, days: weekdays };
-  }
-
-  if (preset === 'weekly') {
-    return { frequency: 'weekly', interval: 1, days: [toDayOfTheWeek(anchorDate)] };
-  }
-
-  if (preset === 'monthly') {
-    return { frequency: 'monthly', interval: 1, on: { type: 'day', day: date.day } };
-  }
-
-  return { frequency: 'yearly', interval: 1, month: date.month, day: date.day };
+export function parseDraftRepeat(draft: RepeatDraft, dueDate: string) {
+  const draftRepeat = draft.preset === 'none' ? null : toDraftRepeat(draft, dueDate);
+  return repeatSchema.safeParse(draftRepeat);
 }
 
-export function toRestartedRepeat<Draft extends { repeat: RepeatDraft }>(
-  previous: Draft,
-  draft: Draft
-): Draft {
-  const previousRule = { ...previous.repeat, startDate: '' };
-  const rule = { ...draft.repeat, startDate: '' };
-  const isRuleChanged = JSON.stringify(previousRule) !== JSON.stringify(rule);
-  return isRuleChanged ? { ...draft, repeat: { ...draft.repeat, startDate: '' } } : draft;
-}
-
-export function toRepeatDraft(repeat: Repeat | null): RepeatDraft {
+export function toRepeatDraft(repeat: Repeat | null, dueDate: string | null): RepeatDraft {
   if (repeat === null) {
     return emptyRepeatDraft;
   }
 
-  const { rule, startDate } = repeat;
-  const fields = { ...toRuleFields(rule), startDate };
-  return { ...fields, preset: toPreset(fields) };
+  if (repeat.type === 'specificDates') {
+    return { ...emptyRepeatDraft, preset: 'custom', type: 'specificDates', dates: repeat.dates };
+  }
+
+  const ends = toEndsFields(repeat.ends);
+
+  if (repeat.type === 'completionDate') {
+    const interval = String(repeat.interval);
+    const fields = { type: 'completionDate' as const, interval, unit: repeat.unit };
+    return { ...emptyRepeatDraft, ...ends, ...fields, preset: 'custom' };
+  }
+
+  const fields = { ...emptyRepeatDraft, ...ends, ...toRuleFields(repeat.rule) };
+  return { ...fields, preset: toPreset(repeat.rule, dueDate) };
 }
 
 function toDraftRepeat(draft: RepeatDraft, dueDate: string) {
-  const startDate = draft.startDate === '' ? dueDate : draft.startDate;
   const { preset } = draft;
-  const isPreset = preset !== 'none' && preset !== 'custom';
-  const rule = isPreset ? toPresetRule(preset, startDate) : toCustomRule(draft);
-  return { rule, startDate };
+  const ends = toEnds(draft);
+
+  if (preset !== 'none' && preset !== 'custom') {
+    return { type: 'dueDates', rule: toPresetRule(preset, dueDate), ends };
+  }
+
+  if (draft.type === 'specificDates') {
+    return { type: 'specificDates', dates: draft.dates };
+  }
+
+  const interval = toNumber(draft.interval);
+
+  if (draft.type === 'completionDate') {
+    return { type: 'completionDate', interval, unit: draft.unit, ends };
+  }
+
+  return { type: 'dueDates', rule: toCustomRule(draft, interval, dueDate), ends };
 }
 
-function toDayOfTheWeek(isoDate: string): DayOfTheWeek {
-  const date = Temporal.PlainDate.from(isoDate);
-  return daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
+function toCustomRule(draft: RepeatDraft, interval: number, dueDate: string) {
+  const { unit, days, skipWeekends, monthlyOn } = draft;
+
+  if (unit === 'days') {
+    return { frequency: 'daily', interval, skipWeekends };
+  }
+
+  if (unit === 'weeks') {
+    return { frequency: 'weekly', interval, days };
+  }
+
+  if (unit === 'months') {
+    return { frequency: 'monthly', interval, on: toMonthlyOn(monthlyOn, dueDate) };
+  }
+
+  const date = Temporal.PlainDate.from(dueDate);
+  return { frequency: 'yearly', interval, month: date.month, day: date.day };
 }
 
-function toRuleFields(rule: RepeatRule): RepeatDraft {
-  const fields = { ...emptyRepeatDraft, interval: String(rule.interval) };
+function toEnds({ ends, endDate, endCount }: RepeatDraft) {
+  if (ends === 'onDate') {
+    return { type: 'onDate', date: endDate };
+  }
+
+  if (ends === 'afterCount') {
+    return { type: 'afterCount', count: toNumber(endCount) };
+  }
+
+  return { type: 'never' };
+}
+
+function toEndsFields(ends: RepeatEnds): Partial<RepeatDraft> {
+  if (ends.type === 'onDate') {
+    return { ends: 'onDate', endDate: ends.date };
+  }
+
+  if (ends.type === 'afterCount') {
+    return { ends: 'afterCount', endCount: String(ends.count) };
+  }
+
+  return { ends: 'never' };
+}
+
+function toRuleFields(rule: CalendarRule): Partial<RepeatDraft> {
+  const fields = { interval: String(rule.interval), unit: frequencyUnits[rule.frequency] };
+
+  if (rule.frequency === 'daily') {
+    return { ...fields, skipWeekends: rule.skipWeekends };
+  }
 
   if (rule.frequency === 'weekly') {
-    return { ...fields, unit: 'weeks', days: rule.days };
+    return { ...fields, days: rule.days };
   }
 
   if (rule.frequency === 'monthly') {
-    return { ...fields, unit: 'months', ...toMonthlyFields(rule.on) };
+    return { ...fields, monthlyOn: toMonthlyOnChoice(rule.on) };
   }
 
-  if (rule.frequency === 'yearly') {
-    return { ...fields, unit: 'years', month: rule.month, dayOfMonth: rule.day };
-  }
-
-  return { ...fields, unit: completionUnits[rule.unit] };
+  return fields;
 }
 
-function toMonthlyFields(on: MonthlyOn): Partial<RepeatDraft> {
-  if (on.type === 'day') {
-    return { monthlyOn: 'day', dayOfMonth: on.day };
+function toMonthlyOnChoice(on: MonthlyOn): MonthlyOnChoice {
+  if (on.type === 'position') {
+    return on.position === -1 ? 'lastPosition' : 'position';
   }
 
-  if (on.type === 'lastDay') {
-    return { monthlyOn: 'lastDay' };
-  }
-
-  return { monthlyOn: 'position', position: on.position, positionDay: on.day };
+  return on.type;
 }
 
-function toPreset(fields: RepeatDraft): RepeatPreset {
-  const rule = toCustomRule(fields);
+function toPreset(rule: CalendarRule, dueDate: string | null): RepeatPreset {
+  if (dueDate === null) {
+    return 'custom';
+  }
+
   const ruleText = JSON.stringify(rule);
   const match = rulePresets.find(preset => {
-    const presetRule = toPresetRule(preset, fields.startDate);
+    const presetRule = toPresetRule(preset, dueDate);
     return JSON.stringify(presetRule) === ruleText;
   });
   return match ?? 'custom';
 }
 
-function toCustomRule(draft: RepeatDraft) {
-  const { unit, days, dayOfMonth, month } = draft;
-  const interval = draft.interval === '' ? Number.NaN : Number(draft.interval);
-
-  if (unit === 'weeks') {
-    const chosenDays = daysOfTheWeek.filter(day => days.includes(day));
-    return { frequency: 'weekly' as const, interval, days: chosenDays };
-  }
-
-  if (unit === 'months') {
-    return { frequency: 'monthly' as const, interval, on: toMonthlyOn(draft) };
-  }
-
-  if (unit === 'years') {
-    return { frequency: 'yearly' as const, interval, month, day: dayOfMonth };
-  }
-
-  const completionUnit = completionUnitSchema.options.find(
-    candidate => completionUnits[candidate] === unit
-  );
-
-  if (completionUnit === undefined) {
-    throw new Error('The custom unit has no completion unit');
-  }
-
-  return { frequency: 'afterCompletion' as const, interval, unit: completionUnit };
-}
-
-function toMonthlyOn({ monthlyOn, dayOfMonth, position, positionDay }: RepeatDraft): MonthlyOn {
-  if (monthlyOn === 'day') {
-    return { type: 'day', day: dayOfMonth };
-  }
-
-  if (monthlyOn === 'lastDay') {
-    return { type: 'lastDay' };
-  }
-
-  return { type: 'position', position, day: positionDay };
+function toNumber(text: string): number {
+  return text === '' ? Number.NaN : Number(text);
 }

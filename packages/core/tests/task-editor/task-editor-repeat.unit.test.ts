@@ -46,7 +46,12 @@ describe('changing the repeat rule in the task editor machine', () => {
       type: 'repeatChanged',
       draft: {
         ...draft,
-        repeat: { ...emptyRepeatDraft, preset: 'custom', unit: 'daysAfterCompletion' },
+        repeat: {
+          ...emptyRepeatDraft,
+          preset: 'custom',
+          type: 'completionDate',
+          unit: 'days',
+        },
       },
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -60,7 +65,8 @@ describe('changing the repeat rule in the task editor machine', () => {
         repeat: {
           ...emptyRepeatDraft,
           preset: 'custom',
-          unit: 'daysAfterCompletion',
+          type: 'completionDate',
+          unit: 'days',
           interval: '2',
         },
       },
@@ -73,7 +79,8 @@ describe('changing the repeat rule in the task editor machine', () => {
         repeat: {
           ...emptyRepeatDraft,
           preset: 'custom',
-          unit: 'daysAfterCompletion',
+          type: 'completionDate',
+          unit: 'days',
           interval: '21',
         },
       },
@@ -92,8 +99,10 @@ describe('changing the repeat rule in the task editor machine', () => {
         steps: [{ id: stepId, title: 'Fill the can', estimateSeconds: 120 }],
         due: { date: '2026-12-18', time: null },
         repeat: {
-          rule: { frequency: 'afterCompletion', interval: 21, unit: 'days' },
-          startDate: '2026-12-18',
+          type: 'completionDate',
+          interval: 21,
+          unit: 'days',
+          ends: { type: 'never' },
         },
         editEventId,
       },
@@ -139,8 +148,9 @@ describe('changing the repeat rule in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
-          startDate: '2026-12-18',
+          ends: { type: 'never' },
         },
       }),
       expect.any(AbortSignal)

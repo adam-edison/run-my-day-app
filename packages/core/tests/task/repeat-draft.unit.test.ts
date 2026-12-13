@@ -1,98 +1,97 @@
 import { describe, expect, it } from 'vitest';
 
-import { toRepeatDraft } from '../../src/task/repeat-draft.helpers';
+import { emptyRepeatDraft, toRepeatDraft } from '../../src/task/repeat-draft.helpers';
+import { parseTaskChanges } from '../../src/task-editor/task-changes.helpers';
 
 describe('repeat draft of a saved repeat', () => {
-  it('shows a saved preset as that preset and any other rule as custom', () => {
+  it('shows a saved preset as that preset and any other rule as custom, due Monday, June 1', () => {
     const drafts = [
-      toRepeatDraft({
-        rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-        startDate: '2026-06-01',
-      }),
-      toRepeatDraft({
-        rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
-        startDate: '2026-06-01',
-      }),
-      toRepeatDraft({
-        rule: {
-          frequency: 'monthly',
-          interval: 1,
-          on: { type: 'position', position: -1, day: 'weekday' },
+      toRepeatDraft(
+        {
+          type: 'dueDates',
+          rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+          ends: { type: 'never' },
         },
-        startDate: '2026-06-01',
-      }),
-      toRepeatDraft(null),
+        '2026-06-01'
+      ),
+      toRepeatDraft(
+        {
+          type: 'dueDates',
+          rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
+          ends: { type: 'never' },
+        },
+        '2026-06-01'
+      ),
+      toRepeatDraft(null, '2026-06-01'),
+    ];
+
+    expect(drafts).toEqual([
+      { ...emptyRepeatDraft, preset: 'weekly', unit: 'weeks', days: ['monday'] },
+      { ...emptyRepeatDraft, preset: 'custom', unit: 'weeks', days: ['tuesday'] },
+      emptyRepeatDraft,
+    ]);
+  });
+
+  it('fills the settings of a repeat by completion date ending after 3 times, and of specific dates', () => {
+    const drafts = [
+      toRepeatDraft(
+        {
+          type: 'completionDate',
+          interval: 6,
+          unit: 'weeks',
+          ends: { type: 'afterCount', count: 3 },
+        },
+        '2026-06-01'
+      ),
+      toRepeatDraft({ type: 'specificDates', dates: ['2026-06-01', '2026-07-04'] }, '2026-06-01'),
     ];
 
     expect(drafts).toEqual([
       {
-        preset: 'weekly',
-        interval: '1',
-        unit: 'weeks',
-        days: ['monday'],
-        monthlyOn: 'day',
-        dayOfMonth: 1,
-        month: 1,
-        position: 1,
-        positionDay: 'monday',
-        startDate: '2026-06-01',
-      },
-      {
+        ...emptyRepeatDraft,
         preset: 'custom',
-        interval: '1',
+        type: 'completionDate',
+        interval: '6',
         unit: 'weeks',
-        days: ['tuesday'],
-        monthlyOn: 'day',
-        dayOfMonth: 1,
-        month: 1,
-        position: 1,
-        positionDay: 'monday',
-        startDate: '2026-06-01',
+        ends: 'afterCount',
+        endCount: '3',
       },
       {
+        ...emptyRepeatDraft,
         preset: 'custom',
-        interval: '1',
-        unit: 'months',
-        days: [],
-        monthlyOn: 'position',
-        dayOfMonth: 1,
-        month: 1,
-        position: -1,
-        positionDay: 'weekday',
-        startDate: '2026-06-01',
-      },
-      {
-        preset: 'none',
-        interval: '1',
-        unit: 'weeks',
-        days: [],
-        monthlyOn: 'day',
-        dayOfMonth: 1,
-        month: 1,
-        position: 1,
-        positionDay: 'monday',
-        startDate: '',
+        type: 'specificDates',
+        dates: ['2026-06-01', '2026-07-04'],
       },
     ]);
   });
 
-  it('shows a saved repeat after completion with its unit', () => {
-    const draft = toRepeatDraft({
-      rule: { frequency: 'afterCompletion', interval: 7, unit: 'days' },
-      startDate: '2026-06-01',
+  it('saves the same repeat again from its draft', () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const repeat = {
+      type: 'dueDates' as const,
+      rule: {
+        frequency: 'monthly' as const,
+        interval: 2,
+        on: { type: 'position' as const, position: -1 as const, day: 'thursday' as const },
+      },
+      ends: { type: 'onDate' as const, date: '2027-06-30' },
+    };
+
+    const parsed = parseTaskChanges({
+      title: 'Book club',
+      status: 'ready',
+      steps: [
+        {
+          key: stepId,
+          title: 'Read',
+          estimateSeconds: 3600,
+          status: 'ready',
+        },
+      ],
+      due: { date: '2026-12-31', time: '' },
+      repeat: toRepeatDraft(repeat, '2026-12-31'),
     });
 
-    expect(draft).toEqual({
-      preset: 'custom',
-      interval: '7',
-      unit: 'daysAfterCompletion',
-      days: [],
-      monthlyOn: 'day',
-      dayOfMonth: 1,
-      month: 1,
-      position: 1,
-      positionDay: 'monday',
-      startDate: '2026-06-01',
-    });
+    expect(parsed.data?.repeat).toEqual(repeat);
   });
 });

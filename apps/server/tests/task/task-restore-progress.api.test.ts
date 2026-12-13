@@ -103,8 +103,9 @@ describe('restoring task progress through the API', () => {
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-          startDate: '2026-06-01',
+          ends: { type: 'never' },
         },
       },
     });
@@ -157,8 +158,9 @@ describe('restoring task progress through the API', () => {
         steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 }],
         due: { date: '2026-06-01', time: null },
         repeat: {
+          type: 'dueDates',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-          startDate: '2026-06-01',
+          ends: { type: 'never' },
         },
       },
     });
