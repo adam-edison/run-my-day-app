@@ -1,7 +1,6 @@
 import { assertEvent, assign, enqueueActions, fromCallback, setup } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import { loadOrSaveFirstSettings } from '../day-and-time-screen/first-use-settings.helpers';
 import type { CreateTaskRequest, Task } from '../task/task.domain';
 import {
   initialTaskScreenContents,
@@ -135,12 +134,12 @@ function createTaskLoadRequest(input: TaskScreenInput) {
 }
 
 async function attemptTaskLoad(
-  { taskApi, dayAndTimeApi, deviceTimeZone }: TaskScreenInput,
+  { taskApi, dayAndTimeApi }: TaskScreenInput,
   signal: AbortSignal
 ): Promise<TaskScreenEvent> {
   try {
     const taskList = taskApi.listTasks(signal);
-    const history = loadOrSaveFirstSettings({ dayAndTimeApi, deviceTimeZone, signal });
+    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
     const [tasks, dayAndTimeHistory] = await Promise.all([taskList, history]);
     return toLoadedEvent(tasks, dayAndTimeHistory);
   } catch {
