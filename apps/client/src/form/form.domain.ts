@@ -70,6 +70,7 @@ export interface IconButtonProps {
   icon: ComponentType<IconProps>;
   caption?: string;
   disabled?: boolean;
+  isSkippedByTab?: boolean;
   onPress: () => void;
 }
 

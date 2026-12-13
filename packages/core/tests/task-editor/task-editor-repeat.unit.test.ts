@@ -110,6 +110,35 @@ describe('changing the repeat rule in the task editor machine', () => {
     );
   });
 
+  it('keeps Custom chosen after saving a repeat that matches the Weekly preset', async () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: {
+        type: 'dueDates' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
+        ends: { type: 'never' as const },
+      },
+      title: 'Water plants',
+      status: 'ready' as const,
+      due: { date: '2026-12-18', time: null },
+      steps: [],
+    };
+    const { actor, taskApi } = await startReadyEditor({ task });
+    const { draft } = actor.getSnapshot().context;
+
+    expect(draft.repeat.preset).toBe('weekly');
+
+    actor.send({
+      type: 'repeatChanged',
+      draft: { ...draft, repeat: { ...draft.repeat, preset: 'custom' } },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(taskApi.saveTask).not.toHaveBeenCalled();
+    expect(actor.getSnapshot().context.draft.repeat.preset).toBe('custom');
+  });
+
   it('saves a tapped repeat preset at once', async () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {

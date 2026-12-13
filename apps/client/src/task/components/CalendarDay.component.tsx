@@ -41,7 +41,7 @@ const useStyles = themedStyles(colors => ({
     maxHeight: 40,
     borderRadius: radius.pill,
   },
-  shadedDay: { backgroundColor: colors.accent },
+  shadedDay: { backgroundColor: `${colors.primary}4D` },
   chosenDay: { backgroundColor: colors.primary },
   text: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.label },
   outsideText: { color: colors.mutedForeground },

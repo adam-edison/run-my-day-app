@@ -5,7 +5,14 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { IconButtonProps } from '../form.domain';
 
-export function IconButton({ label, icon: Icon, caption, disabled, onPress }: IconButtonProps) {
+export function IconButton({
+  label,
+  icon: Icon,
+  caption,
+  disabled,
+  isSkippedByTab = false,
+  onPress,
+}: IconButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const hasCaption = caption !== undefined;
@@ -14,6 +21,7 @@ export function IconButton({ label, icon: Icon, caption, disabled, onPress }: Ic
     <Pressable
       role="button"
       aria-label={label}
+      tabIndex={isSkippedByTab ? -1 : 0}
       disabled={disabled}
       style={[
         hasCaption ? styles.captionedButton : styles.button,

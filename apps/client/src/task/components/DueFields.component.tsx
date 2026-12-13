@@ -36,6 +36,7 @@ export function DueFields(props: DueFieldsProps) {
               <IconButton
                 label="Open the date picker"
                 icon={CalendarDays}
+                isSkippedByTab
                 onPress={() => setIsPickerOpen(!isPickerOpen)}
               />
             }
@@ -54,6 +55,7 @@ export function DueFields(props: DueFieldsProps) {
               <IconButton
                 label="Open the time list"
                 icon={Clock}
+                isSkippedByTab
                 onPress={() => setIsTimeListOpen(!isTimeListOpen)}
               />
             }

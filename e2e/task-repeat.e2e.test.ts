@@ -92,4 +92,54 @@ test.describe('task repeats', () => {
     await expect(task.getByLabel('Repeats daily')).toBeVisible();
     await expect(task).toContainText('daily ·');
   });
+
+  test('moves from the due date to the due time with Tab, past the date picker button', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'tab@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Water plants');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Water plants', exact: true }).click();
+
+    await page.getByLabel('Due date').press('Tab');
+
+    await expect(page.getByLabel('Due time')).toBeFocused();
+  });
+
+  test('changes a weekly repeat to Custom and keeps Custom after saving', async ({ page }) => {
+    const account = { name: 'Ada', email: 'custom@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await page.getByLabel('Task title').fill('Water plants');
+
+    await page.getByLabel('Task title').press('Enter');
+
+    await page.getByRole('link', { name: 'Water plants', exact: true }).click();
+
+    await page.getByLabel('Due date').fill('2099-01-15');
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+    await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
+
+    await expect(page.getByText('All changes saved')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Repeat, Weekly on Thursday' }).click();
+    await page.getByRole('radio', { name: 'Custom' }).click();
+
+    await expect(page.getByRole('button', { name: 'Repeat, Custom' })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Repeat, Custom' })).toBeVisible();
+  });
 });
