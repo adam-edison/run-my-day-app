@@ -22,6 +22,16 @@ Build one ticket at a time.
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
 5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`. Skip this step when the file already exists from step 16.
+   - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
+
+     ```bash
+     gh project item-list 4 --owner adam-edison --limit 200 --format json --jq '.items[] | select(.content.number == <number>) | .id'
+     ```
+
+     ```bash
+     gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id 47fc9ee4
+     ```
+
    - Write numbered steps that start at "Open the app". Give each step its expected result.
    - Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
    - Mark each behavior that `docs/domain-model` does not state with `[assumption]`.
