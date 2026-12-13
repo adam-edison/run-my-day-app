@@ -32,6 +32,19 @@ describe('repeat draft of a saved repeat', () => {
     ]);
   });
 
+  it('shows a saved daily repeat as Daily whatever order its rule fields were stored in', () => {
+    const draft = toRepeatDraft(
+      {
+        type: 'dueDates',
+        rule: { skipWeekends: false, interval: 1, frequency: 'daily' },
+        ends: { type: 'never' },
+      },
+      '2026-06-01'
+    );
+
+    expect(draft.preset).toBe('daily');
+  });
+
   it('fills the settings of a repeat by completion date ending after 3 times, and of specific dates', () => {
     const drafts = [
       toRepeatDraft(

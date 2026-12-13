@@ -66,6 +66,7 @@ describe('undoing progress in the task editor machine', () => {
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
+        repeat: null,
       },
       expect.any(AbortSignal)
     );

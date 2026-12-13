@@ -68,6 +68,7 @@ export interface ChoiceFieldProps {
 export interface IconButtonProps {
   label: string;
   icon: ComponentType<IconProps>;
+  caption?: string;
   disabled?: boolean;
   onPress: () => void;
 }

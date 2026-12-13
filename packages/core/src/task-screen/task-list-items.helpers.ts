@@ -17,7 +17,8 @@ export function toTaskListItems({
 }
 
 function toTaskListItem(task: Task, { history, now, calendarToday }: TaskListMoment): TaskListItem {
-  const repeatText = task.repeat === null ? null : toRepeatText(task.repeat);
+  const repeatText =
+    task.repeat === null ? null : toRepeatText(task.repeat, task.due?.date ?? null);
 
   if (task.due === null) {
     return { ...task, dueStatus: null, dueText: null, repeatText };

@@ -63,4 +63,30 @@ describe('task repeats with PostgreSQL', () => {
       cause: { code: '23514', constraint: 'task_repeat_has_a_due_date' },
     });
   });
+
+  it('reads a stored repeat back in the order of the repeat fields, and refuses a stored repeat that is not a repeat', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const tasks = new TestTaskRepository({ databaseClient: database });
+    const weeklyId = await tasks.createTaskWithStoredRepeat(userId, {
+      ends: { type: 'never' },
+      rule: { days: ['monday'], interval: 1, frequency: 'weekly' },
+      type: 'dueDates',
+    });
+    const brokenId = await tasks.createTaskWithStoredRepeat(userId, { type: 'everyFullMoon' });
+
+    const weekly = await tasks.readTask(userId, weeklyId);
+
+    expect(weekly.repeat).toEqual({
+      type: 'dueDates',
+      rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+      ends: { type: 'never' },
+    });
+    expect(Object.keys(weekly.repeat?.type === 'dueDates' ? weekly.repeat.rule : {})).toEqual([
+      'frequency',
+      'interval',
+      'days',
+    ]);
+    await expect(tasks.readTask(userId, brokenId)).rejects.toThrow();
+  });
 });

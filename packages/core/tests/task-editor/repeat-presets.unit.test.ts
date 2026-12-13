@@ -4,9 +4,9 @@ import { parseTaskChanges } from '../../src/task-editor/task-changes.helpers';
 import { emptyRepeatDraft } from '../../src/task/repeat-draft.helpers';
 
 describe('repeat presets in the task editor', () => {
-  it('fills daily, every weekday, monthly, and yearly from the due date Thursday, December 17', () => {
+  it('fills daily, weekly, every weekday, monthly, and yearly from the due date Thursday, December 17', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const presets = ['daily', 'weekdays', 'monthly', 'yearly'] as const;
+    const presets = ['daily', 'weekly', 'weekdays', 'monthly', 'yearly'] as const;
 
     const repeats = presets.map(preset => {
       const changes = parseTaskChanges({
@@ -23,6 +23,11 @@ describe('repeat presets in the task editor', () => {
       {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+      {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
         ends: { type: 'never' },
       },
       {

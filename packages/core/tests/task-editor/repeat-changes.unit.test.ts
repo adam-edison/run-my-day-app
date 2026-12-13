@@ -139,7 +139,37 @@ describe('repeat in the task editor', () => {
     });
     expect(toTaskChangeErrors(badInterval.error?.issues ?? [])).toMatchObject({
       dueDateError: null,
-      repeatError: 'Enter a whole number, such as 7.',
+      repeatError: 'Enter how often it repeats as a whole number, such as 7.',
+    });
+  });
+
+  it('names the times left and Skip weekends in their errors', () => {
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const steps = [
+      { key: stepId, title: 'Water plants', estimateSeconds: 300, status: 'ready' as const },
+    ];
+    const noTimesLeft = parseTaskChanges({
+      title: 'Water plants',
+      status: 'ready',
+      steps,
+      due: { date: '2026-06-01', time: '' },
+      repeat: { ...emptyRepeatDraft, preset: 'daily', ends: 'afterCount', endCount: '0' },
+    });
+    const sameWeekday = parseTaskChanges({
+      title: 'Water plants',
+      status: 'ready',
+      steps,
+      due: { date: '2026-06-01', time: '' },
+      repeat: { ...emptyRepeatDraft, preset: 'custom', interval: '14', skipWeekends: true },
+    });
+
+    expect(toTaskChangeErrors(noTimesLeft.error?.issues ?? [])).toMatchObject({
+      repeatError: 'Enter the times left as a number from 1 to 999.',
+    });
+    expect(toTaskChangeErrors(sameWeekday.error?.issues ?? [])).toMatchObject({
+      repeatError:
+        'Every 7, 14, or 21 days always lands on the same day of the week. ' +
+        'Turn off Skip weekends or change the number.',
     });
   });
 });

@@ -38,7 +38,7 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 -> Tuesday ends at 04:00 Wednesday Pacific, 3 hours longer
 ```
 
-A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
+A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it, skip the occurrence, or move its due date yourself.
 
 A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
 

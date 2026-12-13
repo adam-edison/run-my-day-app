@@ -1,6 +1,6 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
-import { keepCurrentProgress } from './task-editor-step-done.helpers';
+import { keepCurrentProgress } from './task-editor-saved-progress.helpers';
 import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {

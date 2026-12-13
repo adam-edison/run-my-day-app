@@ -4,7 +4,7 @@ import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.doma
 import { restartRecurringTask } from '../../src/task/task-progress.helpers';
 
 describe('a canceled recurring task', () => {
-  it('stays Canceled with its due date unchanged, because canceling ends its repeat', () => {
+  it('stays Canceled with its due date and repeat unchanged, because only a completion moves the due date', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',

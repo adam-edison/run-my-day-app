@@ -23,6 +23,7 @@ describe('restoring task progress through the API', () => {
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
+        repeat: null,
       },
     });
 
@@ -53,6 +54,7 @@ describe('restoring task progress through the API', () => {
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
+        repeat: null,
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -130,6 +132,11 @@ describe('restoring task progress through the API', () => {
           { id: waterStep.id, status: 'ready', timeSpentSeconds: null },
         ],
         due: { date: '2026-06-01', time: '08:00' },
+        repeat: {
+          type: 'dueDates',
+          rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+          ends: { type: 'never' },
+        },
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -171,6 +178,11 @@ describe('restoring task progress through the API', () => {
         status: 'ready',
         steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
         due: null,
+        repeat: {
+          type: 'dueDates',
+          rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+          ends: { type: 'never' },
+        },
       },
     });
     const task = await client.post('/rpc/tasks/get').send({ json: { id } });

@@ -32,3 +32,10 @@ export class RepeatNeedsDueError extends Error {
     this.name = 'RepeatNeedsDueError';
   }
 }
+
+export class NoLaterOccurrenceError extends Error {
+  constructor() {
+    super('This repeat has no later date to skip to.');
+    this.name = 'NoLaterOccurrenceError';
+  }
+}

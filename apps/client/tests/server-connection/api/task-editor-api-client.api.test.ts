@@ -79,7 +79,7 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
-    const progress = { status: 'ready' as const, steps: [], due: null };
+    const progress = { status: 'ready' as const, steps: [], due: null, repeat: null };
     await expect(taskApi.restoreProgress({ id, ...progress }, signal)).resolves.toEqual({
       type: 'restored',
       task,

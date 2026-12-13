@@ -1,8 +1,7 @@
-import { daysOfTheWeek } from '@run-my-day/core/day-and-time';
+import { dayNames, daysOfTheWeek } from '@run-my-day/core/day-and-time';
 import { shortDayNames } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
-import { DAY_LABELS } from '../../day-and-time/day-and-time.messages';
 import { ChoicePill } from '../../form/components/ChoicePill.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -20,7 +19,7 @@ export function RepeatDays({ days, canEdit, onChangeDays }: RepeatDaysProps) {
             <ChoicePill
               key={day}
               role="checkbox"
-              label={DAY_LABELS[day]}
+              label={dayNames[day]}
               text={shortDayNames[day]}
               isChosen={isChosen}
               isDisabled={!canEdit}

@@ -1,7 +1,8 @@
-import { daysOfTheWeek } from '@run-my-day/core/day-and-time';
 import {
   completionUnitSchema,
+  isCalendarDate,
   monthlyOnChoiceSchema,
+  toDueWeekday,
   toMonthlyOnChoices,
   toMonthlyOnLabel,
 } from '@run-my-day/core/task';
@@ -16,15 +17,13 @@ import type { RepeatCustomFieldsProps } from '../repeat.domain';
 import { MONTH_DAY_HINT, REPEAT_UNIT_CHOICES, SKIP_WEEKENDS_HINT } from '../task.messages';
 import { RepeatDays } from './RepeatDays.component';
 
-const daysPerWeek = 7;
-
 export function RepeatIntervalFields({
   repeat,
   dueDate,
   canEdit,
   onChangeRepeat,
 }: RepeatCustomFieldsProps) {
-  const isDueValid = toMonthlyOnLabel('day', dueDate) !== '';
+  const isDueValid = isCalendarDate(dueDate);
   const isDueDates = repeat.type === 'dueDates';
 
   return (
@@ -47,7 +46,8 @@ export function RepeatIntervalFields({
           disabled={!canEdit}
           onChoose={value => {
             const unit = completionUnitSchema.parse(value);
-            const days = repeat.days.length > 0 ? repeat.days : [toDueDay(dueDate)];
+            const hasDays = repeat.days.length > 0 || !isDueValid;
+            const days = hasDays ? repeat.days : [toDueWeekday(dueDate)];
             onChangeRepeat({ ...repeat, unit, days });
           }}
         />
@@ -62,7 +62,7 @@ export function RepeatIntervalFields({
       {isDueDates && repeat.unit === 'months' && isDueValid && (
         <ChoiceField
           label="On"
-          description={MONTH_DAY_HINT}
+          description={repeat.monthlyOn === 'day' ? MONTH_DAY_HINT : undefined}
           choices={toMonthlyOnChoices(dueDate).map(choice => ({
             value: choice,
             label: toMonthlyOnLabel(choice, dueDate),
@@ -92,11 +92,6 @@ export function RepeatIntervalFields({
       )}
     </View>
   );
-}
-
-function toDueDay(dueDate: string) {
-  const weekday = new Date(`${dueDate}T00:00:00Z`).getUTCDay();
-  return daysOfTheWeek[(weekday + daysPerWeek - 1) % daysPerWeek] ?? 'monday';
 }
 
 const styles = StyleSheet.create({

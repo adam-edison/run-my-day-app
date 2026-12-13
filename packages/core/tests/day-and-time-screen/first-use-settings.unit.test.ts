@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { loadOrSaveFirstSettings } from '../../src/day-and-time-screen/first-use-settings.helpers';
+import { saveFirstSettings } from '../../src/day-and-time-screen/first-use-settings.helpers';
 
 describe('day and time settings on first use', () => {
   it('saves 4:00, Monday, and the device time zone as its primary identifier when none are saved', async () => {
@@ -16,13 +16,11 @@ describe('day and time settings on first use', () => {
     };
     const { signal } = new AbortController();
 
-    const history = await loadOrSaveFirstSettings({
+    await saveFirstSettings({
       dayAndTimeApi,
       deviceTimeZone: 'Asia/Calcutta',
       signal,
     });
-
-    expect(history).toEqual([version]);
     expect(dayAndTimeApi.saveDayAndTime.mock.calls).toEqual([
       [
         {
@@ -49,13 +47,11 @@ describe('day and time settings on first use', () => {
     };
     const { signal } = new AbortController();
 
-    const history = await loadOrSaveFirstSettings({
+    await saveFirstSettings({
       dayAndTimeApi,
       deviceTimeZone: 'America/New_York',
       signal,
     });
-
-    expect(history).toEqual([version]);
     expect(dayAndTimeApi.saveDayAndTime).not.toHaveBeenCalled();
   });
 
@@ -66,9 +62,7 @@ describe('day and time settings on first use', () => {
     };
     const { signal } = new AbortController();
 
-    const history = await loadOrSaveFirstSettings({ dayAndTimeApi, deviceTimeZone: 'UTC', signal });
-
-    expect(history).toEqual([]);
+    await saveFirstSettings({ dayAndTimeApi, deviceTimeZone: 'UTC', signal });
     expect(dayAndTimeApi.saveDayAndTime).not.toHaveBeenCalled();
   });
 });

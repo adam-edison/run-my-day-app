@@ -64,6 +64,7 @@ export function TaskEditorForm({
         repeat={repeat}
         repeatError={repeatError}
         onChangeRepeat={onChangeRepeat}
+        canSkipOccurrence={canComplete}
         onSkipOccurrence={onSkipOccurrence}
       />
       <StepList

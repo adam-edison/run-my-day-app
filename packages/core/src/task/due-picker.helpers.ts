@@ -2,11 +2,13 @@ import { Temporal } from 'temporal-polyfill';
 
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { toNextOccurrence } from './next-occurrence.helpers';
-import { parseDraftRepeat, toRepeatDraft } from './repeat-draft.helpers';
+import { parseDraftRepeat } from './repeat-draft.helpers';
+import { toDayOfTheWeek } from './repeat-pattern.helpers';
+import { monthNames, toRepeatText } from './repeat-text.helpers';
 import type {
   DateShortcut,
-  SkippedOccurrence,
-  SkippedOccurrenceInput,
+  PreviewDatesInput,
+  RepeatDraft,
   UpcomingDatesInput,
 } from './repeat.domain';
 
@@ -19,6 +21,8 @@ const maxUpcomingDates = 60;
 const minutesPerChoice = 30;
 
 const choicesPerDay = 48;
+
+const previewMonths = 3;
 
 const shortcutDurations: Record<DateShortcut, Temporal.DurationLike> = {
   today: { days: 0 },
@@ -34,6 +38,46 @@ export const dueTimeChoices = Array.from({ length: choicesPerDay }, (_, index) =
 export function toShortcutDate(shortcut: DateShortcut, today: string): string {
   const date = Temporal.PlainDate.from(today);
   return date.add(shortcutDurations[shortcut]).toString();
+}
+
+export function toCalendarMonth(date: string): string {
+  const plainDate = Temporal.PlainDate.from(date);
+  return plainDate.toPlainYearMonth().toString();
+}
+
+export function toShiftedMonth(month: string, change: number): string {
+  const yearMonth = Temporal.PlainYearMonth.from(month);
+  return yearMonth.add({ months: change }).toString();
+}
+
+export function isInMonth(date: string, month: string): boolean {
+  return toCalendarMonth(date) === month;
+}
+
+export function toMonthTitle(month: string): string {
+  const yearMonth = Temporal.PlainYearMonth.from(month);
+  const monthName = monthNames[yearMonth.month - 1] ?? '';
+  return `${monthName} ${yearMonth.year}`;
+}
+
+export function toDateLabel(date: string): string {
+  const plainDate = Temporal.PlainDate.from(date);
+  const monthName = monthNames[plainDate.month - 1] ?? '';
+  return `${monthName} ${plainDate.day}, ${plainDate.year}`;
+}
+
+export function toDayOfMonth(date: string): number {
+  return Temporal.PlainDate.from(date).day;
+}
+
+export function toDueWeekday(date: string): DayOfTheWeek {
+  const plainDate = Temporal.PlainDate.from(date);
+  return toDayOfTheWeek(plainDate);
+}
+
+export function toWeekdayOrder(firstDayOfWeek: DayOfTheWeek): DayOfTheWeek[] {
+  const start = daysOfTheWeek.indexOf(firstDayOfWeek);
+  return [...daysOfTheWeek.slice(start), ...daysOfTheWeek.slice(0, start)];
 }
 
 export function toCalendarWeeks(month: string, firstDayOfWeek: DayOfTheWeek): string[][] {
@@ -69,27 +113,37 @@ export function toUpcomingDates({
   return dates;
 }
 
-export function toSkippedOccurrence({
-  due,
+export function toPreviewDates({ dueDate, repeat, firstDayOfWeek }: PreviewDatesInput): string[] {
+  const parsed = parseDraftRepeat(repeat, dueDate);
+
+  if (!parsed.success) {
+    return [];
+  }
+
+  const dueMonth = Temporal.PlainDate.from(dueDate).toPlainYearMonth();
+  const lastMonth = dueMonth.add({ months: previewMonths });
+  const lastDate = lastMonth.toPlainDate({ day: lastMonth.daysInMonth }).toString();
+  return toUpcomingDates({ repeat: parsed.data, dueDate, firstDayOfWeek, lastDate });
+}
+
+export function hasLaterOccurrence({
+  dueDate,
   repeat,
-  today,
   firstDayOfWeek,
-}: SkippedOccurrenceInput): SkippedOccurrence {
-  const saved = parseDraftRepeat(repeat, due.date);
+}: PreviewDatesInput): boolean {
+  const parsed = parseDraftRepeat(repeat, dueDate);
 
-  if (!saved.success) {
-    return { type: 'ended' };
+  if (!parsed.success) {
+    return false;
   }
 
-  const dueDate = due.date;
-  const next = toNextOccurrence({ repeat: saved.data, dueDate, today, firstDayOfWeek });
+  const input = { repeat: parsed.data, dueDate, today: dueDate, firstDayOfWeek };
+  return toNextOccurrence(input).type === 'moved';
+}
 
-  if (next.type === 'ended') {
-    return next;
-  }
-
-  const nextDraft = toRepeatDraft(next.repeat, next.dueDate);
-  return { type: 'skipped', due: { ...due, date: next.dueDate }, repeat: nextDraft };
+export function toDraftRepeatText(repeat: RepeatDraft, dueDate: string): string {
+  const parsed = parseDraftRepeat(repeat, dueDate);
+  return parsed.success ? toRepeatText(parsed.data, dueDate) : '';
 }
 
 function toWeekDates(start: Temporal.PlainDate, week: number): string[] {

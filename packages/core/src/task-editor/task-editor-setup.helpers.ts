@@ -31,6 +31,7 @@ import {
 } from './task-editor-history.helpers';
 import {
   attemptStepDone,
+  attemptOccurrenceSkip,
   attemptTaskComplete,
   attemptProgressRestore,
   attemptTaskDelete,
@@ -40,6 +41,7 @@ import {
 } from './task-editor-requests.helpers';
 import {
   isRedoMark,
+  isRedoSkip,
   toPendingActionContents,
   toRecordedProgress,
   toReplayedActionContents,
@@ -47,11 +49,11 @@ import {
 } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
-  type TaskEditorApiInterface,
   type TaskEditorEffects,
   type TaskEditorMachineTypes,
   typedChangeSaveDelayMilliseconds,
 } from './task-editor.domain';
+import type { TaskEditorApiInterface } from './task-editor-api.domain';
 
 const isProgressSettled = and([isSaved, stateIn('#taskEditor.open.progress.idle')]);
 
@@ -63,6 +65,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
+      skipOccurrence: createTaskEditorRequest(taskApi, attemptOccurrenceSkip),
       restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
@@ -80,6 +83,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
       isSameTypedField,
       isRedoMark,
+      isRedoSkip,
     },
     actions: {
       copySteps: input => copyEventSteps(effects, input),
@@ -101,6 +105,7 @@ export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEd
       recordReplayedAction: assign(toReplayedActionContents),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
+      recordSkipUnconfirmed: assign({ unconfirmedChange: 'skip' }),
       recordRestoreUnconfirmed: assign({ unconfirmedChange: 'restore' }),
       recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
       clearSelection: assign({ selectedKeys: [] }),

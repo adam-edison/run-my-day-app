@@ -1,4 +1,4 @@
-import { toPresetLabel } from '@run-my-day/core/task';
+import { toDraftRepeatText } from '@run-my-day/core/task';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Clock from 'lucide-react-native/icons/clock';
 import { useState } from 'react';
@@ -18,7 +18,7 @@ export function DueFields(props: DueFieldsProps) {
   const userToday = useUserToday();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isTimeListOpen, setIsTimeListOpen] = useState(false);
-  const repeatLabel = toPresetLabel(repeat.preset, due.date) || 'Custom';
+  const repeatText = repeat.preset === 'none' ? '' : toDraftRepeatText(repeat, due.date);
 
   return (
     <View style={styles.section}>
@@ -78,9 +78,7 @@ export function DueFields(props: DueFieldsProps) {
           onClose={() => setIsPickerOpen(false)}
         />
       ) : (
-        repeat.preset !== 'none' && (
-          <ThemedText variant="muted">{`Repeats: ${repeatLabel}`}</ThemedText>
-        )
+        repeatText !== '' && <ThemedText variant="muted">{`Repeats: ${repeatText}`}</ThemedText>
       )}
     </View>
   );

@@ -1,4 +1,10 @@
-import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
+import {
+  optionalRepeatSchema,
+  type Step,
+  type StepUpdate,
+  type Task,
+  type TaskIdRequest,
+} from '@run-my-day/core/task';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -186,7 +192,16 @@ export class TaskRepository implements TaskRepositoryInterface {
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
-    return { id, title, status, createdAt: createdAt.toISOString(), steps, due, repeat };
+    const savedRepeat = optionalRepeatSchema.parse(repeat);
+    return {
+      id,
+      title,
+      status,
+      createdAt: createdAt.toISOString(),
+      steps,
+      due,
+      repeat: savedRepeat,
+    };
   }
 }
 

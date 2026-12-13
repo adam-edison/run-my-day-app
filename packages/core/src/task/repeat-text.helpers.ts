@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
-import { z } from 'zod';
 
-import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { type DayOfTheWeek, dayNames, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { isCalendarDate } from './calendar-date.helpers';
 import { toMonthlyOn, toPresetRule } from './repeat-pattern.helpers';
 import {
   type CalendarRule,
@@ -12,6 +12,7 @@ import {
   type Repeat,
   type RepeatEnds,
   rulePresetSchema,
+  frequencyUnits,
 } from './repeat.domain';
 
 export const shortDayNames: Record<DayOfTheWeek, string> = {
@@ -22,16 +23,6 @@ export const shortDayNames: Record<DayOfTheWeek, string> = {
   friday: 'Fri',
   saturday: 'Sat',
   sunday: 'Sun',
-};
-
-const dayNames: Record<DayOfTheWeek, string> = {
-  monday: 'Monday',
-  tuesday: 'Tuesday',
-  wednesday: 'Wednesday',
-  thursday: 'Thursday',
-  friday: 'Friday',
-  saturday: 'Saturday',
-  sunday: 'Sunday',
 };
 
 const positionNames: Record<MonthlyPosition, string> = {
@@ -48,13 +39,6 @@ const unitNames: Record<CompletionUnit, { one: string; many: string; every: stri
   months: { one: 'month', many: 'months', every: 'monthly' },
   years: { one: 'year', many: 'years', every: 'yearly' },
 };
-
-const frequencyUnits = {
-  daily: 'days',
-  weekly: 'weeks',
-  monthly: 'months',
-  yearly: 'years',
-} as const;
 
 export const monthNames = [
   'January',
@@ -84,11 +68,10 @@ const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
 
 const workdays = daysOfTheWeek.slice(0, 5).join();
 
-const dateSchema = z.iso.date();
-
-export function toRepeatText(repeat: Repeat): string {
+export function toRepeatText(repeat: Repeat, dueDate: string | null): string {
   if (repeat.type === 'specificDates') {
-    const count = repeat.dates.length;
+    const coming = repeat.dates.filter(date => dueDate === null || date >= dueDate);
+    const count = coming.length;
     return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
   }
 
@@ -106,7 +89,7 @@ export function toRepeatText(repeat: Repeat): string {
 export function toPresetLabel(preset: string, dueDate: string): string {
   const parsed = rulePresetSchema.safeParse(preset);
 
-  if (!parsed.success || !dateSchema.safeParse(dueDate).success) {
+  if (!parsed.success || !isCalendarDate(dueDate)) {
     return '';
   }
 
@@ -116,7 +99,7 @@ export function toPresetLabel(preset: string, dueDate: string): string {
 }
 
 export function toMonthlyOnLabel(choice: MonthlyOnChoice, dueDate: string): string {
-  if (!dateSchema.safeParse(dueDate).success) {
+  if (!isCalendarDate(dueDate)) {
     return '';
   }
 

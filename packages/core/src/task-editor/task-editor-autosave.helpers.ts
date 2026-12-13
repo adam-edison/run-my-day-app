@@ -5,7 +5,7 @@ import { toRepeatDraftForDue } from '../task/repeat-due-change.helpers';
 import { toRepeatDraft } from '../task/repeat-draft.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
-import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
+import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import {
   parseTaskChanges,
   toDueDraft,
@@ -106,6 +106,7 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'saveRefused',
     'markRefused',
     'completeRefused',
+    'skipRefused',
     'restoreRefused',
     'deleteRefused',
   ]);

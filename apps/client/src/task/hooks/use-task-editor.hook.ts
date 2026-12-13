@@ -1,10 +1,4 @@
-import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import {
-  type ChosenTaskStatus,
-  type DueDraft,
-  type RepeatDraft,
-  toSkippedOccurrence,
-} from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, RepeatDraft } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
   type StepDraft,
@@ -84,17 +78,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'dueChanged', draft: { ...latest, due } });
     },
-    skipOccurrence(today: string, firstDayOfWeek: DayOfTheWeek): void {
-      const latest = actor.getSnapshot().context.draft;
-      const { due, repeat } = latest;
-      const skipped = toSkippedOccurrence({ due, repeat, today, firstDayOfWeek });
-
-      if (skipped.type === 'skipped') {
-        send({
-          type: 'dueChanged',
-          draft: { ...latest, due: skipped.due, repeat: skipped.repeat },
-        });
-      }
+    skipOccurrence(): void {
+      send({ type: 'occurrenceSkipConfirmed' });
     },
     undo(): void {
       send({ type: 'undoRequested' });

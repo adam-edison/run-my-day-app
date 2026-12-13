@@ -1,4 +1,8 @@
-import { toLastProgressEventIds, toStatusChangedEvents } from '@run-my-day/core/activity-log';
+import {
+  toLastProgressEventIds,
+  toStatusChangedEvents,
+  toTaskEditedEvents,
+} from '@run-my-day/core/activity-log';
 import {
   applyStepProgress,
   completeAllSteps,
@@ -53,9 +57,9 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, steps, status);
   }
 
-  async restoreProgress({ id, status, steps, due }: RestoreProgressRequest): Promise<Task> {
+  async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const { title, repeat } = before;
+    const { title } = before;
 
     if (!hasDueForRepeat({ due, repeat })) {
       throw new RepeatNeedsDueError();
@@ -70,7 +74,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
     if (lastEventIds.length === 0) {
       const occurredAt = this.readTime();
-      const restoreEvents = toStatusChangedEvents(before, after, occurredAt);
+      const restoreEvents = [
+        ...toStatusChangedEvents(before, after, occurredAt),
+        ...toTaskEditedEvents(before, after, occurredAt),
+      ];
       await this.activityLogRepository.addEvents(restoreEvents, this.userId);
     }
 

@@ -89,6 +89,25 @@ describe('days of the month', () => {
     expect(dates).toEqual(['2027-01-21', '2027-02-18']);
   });
 
+  it('lands monthly on the last Thursday on January 28 and February 25, due Thursday December 31', () => {
+    const dates = toUpcomingDates({
+      repeat: {
+        type: 'dueDates',
+        rule: {
+          frequency: 'monthly',
+          interval: 1,
+          on: { type: 'position', position: -1, day: 'thursday' },
+        },
+        ends: { type: 'never' },
+      },
+      dueDate: '2026-12-31',
+      firstDayOfWeek: 'monday',
+      lastDate: '2027-02-28',
+    });
+
+    expect(dates).toEqual(['2027-01-28', '2027-02-25']);
+  });
+
   it('moves yearly on February 29 from 2028 to 2032', () => {
     const repeat = {
       type: 'dueDates' as const,

@@ -10,11 +10,8 @@ import { historyRegion } from './task-editor-history.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
-import type {
-  TaskEditorApiInterface,
-  TaskEditorEffects,
-  TaskEditorInput,
-} from './task-editor.domain';
+import type { TaskEditorEffects, TaskEditorInput } from './task-editor.domain';
+import type { TaskEditorApiInterface } from './task-editor-api.domain';
 
 const change = { actions: 'raiseChange' } as const;
 

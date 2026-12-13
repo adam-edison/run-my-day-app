@@ -11,6 +11,7 @@ import type {
 } from '@run-my-day/core/task';
 import type {
   CompleteTaskResult,
+  SkipOccurrenceResult,
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -42,6 +43,11 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   ...REJECTION_BY_CODE,
   ...TASK_REJECTION_BY_CODE,
   CONFLICT: 'doneStepLocked',
+};
+
+const SKIP_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  ...TASK_REJECTION_BY_CODE,
+  BAD_REQUEST: 'noLaterOccurrence',
 };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
@@ -112,6 +118,15 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'completed', task };
     } catch (error) {
       return this.toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async skipOccurrence(request: TaskIdRequest, signal: AbortSignal): Promise<SkipOccurrenceResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.skipOccurrence(request, { signal });
+      return { type: 'skipped', task };
+    } catch (error) {
+      return this.toRejection(error, SKIP_REJECTION_BY_CODE);
     }
   }
 

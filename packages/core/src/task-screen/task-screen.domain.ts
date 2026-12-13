@@ -1,5 +1,8 @@
-import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
+import type {
+  DayAndTimeHistory,
+  DayAndTimeHistoryApiInterface,
+  DayAndTimeVersion,
+} from '../day-and-time/day-and-time.domain';
 import type {
   CreateTaskRequest,
   DueStatus,
@@ -84,6 +87,5 @@ export const initialTaskScreenContents: TaskScreenContext = {
 
 export interface TaskScreenInput {
   taskApi: TaskApiInterface;
-  dayAndTimeApi: DayAndTimeApiInterface;
-  deviceTimeZone: string;
+  dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }

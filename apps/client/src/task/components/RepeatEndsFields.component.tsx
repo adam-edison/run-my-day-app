@@ -29,7 +29,7 @@ export function RepeatEndsFields({ repeat, canEdit, onChangeRepeat }: RepeatEnds
       )}
       {repeat.ends === 'afterCount' && (
         <FormField
-          label="Repeat count"
+          label="Times left"
           value={repeat.endCount}
           keyboardType="number-pad"
           editable={canEdit}

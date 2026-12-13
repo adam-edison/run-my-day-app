@@ -29,6 +29,7 @@ export function DueShortcuts({
         <IconButton
           key={shortcut}
           label={label}
+          caption={label}
           icon={icon}
           disabled={!canEdit}
           onPress={() => onChooseShortcut(shortcut)}
@@ -37,6 +38,7 @@ export function DueShortcuts({
       {isRepeating && (
         <IconButton
           label="Skip the occurrence"
+          caption="Skip the occurrence"
           icon={SquareArrowRight}
           disabled={!canEdit || !canSkip}
           onPress={onSkipOccurrence}
@@ -47,5 +49,5 @@ export function DueShortcuts({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-around', gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
 });

@@ -116,7 +116,7 @@ describe('repeat presets in the date picker', () => {
     ]);
   });
 
-  it('explains Repeat by next to it for a saved repeat by completion date', async () => {
+  it('shows the repeat text of a saved repeat by completion date, and explains Repeat by next to it', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -142,7 +142,7 @@ describe('repeat presets in the date picker', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup();
 
-    expect(await screen.findByText('Repeats: Custom')).toBeOnTheScreen();
+    expect(await screen.findByText('Repeats: 7 days after completion')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Open the date picker' }));
 
     expect(screen.getByRole('button', { name: 'Repeat by, By completion date' })).toBeOnTheScreen();

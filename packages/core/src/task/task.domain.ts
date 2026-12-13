@@ -125,6 +125,7 @@ export const taskProgressSchema = z.strictObject({
   status: taskStatusSchema,
   steps: z.array(stepProgressSchema),
   due: optionalDueSchema,
+  repeat: optionalRepeatSchema,
 });
 
 export const restoreProgressRequestSchema = taskIdRequestSchema.extend(taskProgressSchema.shape);
@@ -221,3 +222,5 @@ export interface DueStatusInput {
 }
 
 export type CompletionMoment = Omit<DueStatusInput, 'due'>;
+
+export type SkippedTask = { type: 'skipped'; task: Task } | { type: 'ended' };

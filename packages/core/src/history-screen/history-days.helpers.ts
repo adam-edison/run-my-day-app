@@ -175,7 +175,7 @@ function toRepeatChangeText(repeat: Repeat | null): string {
     return 'Repeat removed';
   }
 
-  const text = toRepeatText(repeat);
+  const text = toRepeatText(repeat, null);
   return `Repeats ${text}`;
 }
 

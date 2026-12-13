@@ -12,7 +12,7 @@ import {
   toFailureContents,
   toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
-import { loadOrSaveFirstSettings } from '../day-and-time-screen/first-use-settings.helpers';
+import { saveFirstSettings } from '../day-and-time-screen/first-use-settings.helpers';
 import {
   initialCreateAccountContents,
   type CreateAccountEvent,
@@ -115,19 +115,19 @@ function createCreateAccountRequest(authentication: AuthenticationInterface) {
 function createFirstSettingsRequest(settingsClients: FirstSettingsClients) {
   return fromCallback<CreateAccountEvent>(({ sendBack }) => {
     const controller = new AbortController();
-    const saved = saveFirstSettings(settingsClients, controller.signal);
+    const saved = finishFirstSettings(settingsClients, controller.signal);
     void saved.then(sendBack);
 
     return () => controller.abort();
   });
 }
 
-async function saveFirstSettings(
+async function finishFirstSettings(
   settingsClients: FirstSettingsClients,
   signal: AbortSignal
 ): Promise<CreateAccountEvent> {
-  const saving = loadOrSaveFirstSettings({ ...settingsClients, signal });
-  await saving.catch(() => []);
+  const saving = saveFirstSettings({ ...settingsClients, signal });
+  await saving.catch(() => undefined);
   return { type: 'firstSettingsFinished' };
 }
 

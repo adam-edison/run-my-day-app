@@ -19,6 +19,8 @@ export interface RepeatFieldsProps {
 
 export interface RepeatCustomFieldsProps extends RepeatFieldsProps {
   firstDayOfWeek: DayOfTheWeek;
+  focusDate: string;
+  today: string;
 }
 
 export type RepeatEndsFieldsProps = Omit<RepeatFieldsProps, 'dueDate' | 'repeatError'>;
@@ -32,8 +34,9 @@ export interface RepeatDaysProps {
 export interface DuePickerProps extends RepeatFieldsProps {
   due: DueDraft;
   userToday: UserToday;
+  canSkipOccurrence: boolean;
   onChangeDue: (due: DueDraft) => void;
-  onSkipOccurrence: (today: string, firstDayOfWeek: DayOfTheWeek) => void;
+  onSkipOccurrence: () => void;
   onClose: () => void;
 }
 
@@ -54,6 +57,7 @@ export interface DueShortcutsProps {
 export interface DueCalendarProps {
   label: string;
   focusDate: string;
+  today: string;
   chosenDates: string[];
   shadedDates: string[];
   firstDayOfWeek: DayOfTheWeek;
@@ -73,7 +77,7 @@ export interface CalendarDayProps {
 export interface CalendarHeaderProps {
   month: string;
   onChangeMonth: (month: string) => void;
-  onShowCurrentMonth: () => void;
+  onShowThisMonth: () => void;
 }
 
 export interface DueTimeListProps {

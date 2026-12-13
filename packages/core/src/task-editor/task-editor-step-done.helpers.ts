@@ -3,23 +3,19 @@ import { assertEvent } from 'xstate';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
-  StepStatus,
-  Task,
   TaskIdRequest,
 } from '../task/task.domain';
-import type { Repeat, RepeatDraft } from '../task/repeat.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
-import { toDueDraft } from './task-changes.helpers';
+import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import type {
   HistoryEntry,
   ProgressAction,
-  TaskDraft,
-  TaskEditorContext,
+  TaskEditorEvent,
   TaskEditorPieceInput,
 } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'progressRestored']);
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'occurrenceSkipped', 'progressRestored']);
   const { task } = event;
   const draft = toDraftWithSavedProgress(context, task);
   const savedProgress = toTaskProgress(task);
@@ -37,16 +33,8 @@ export function toRecordedProgress({ context }: TaskEditorPieceInput) {
 }
 
 export function toPendingActionContents({ event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepDoneConfirmed', 'taskCompleteConfirmed']);
-  const pendingAction: ProgressAction =
-    event.type === 'stepDoneConfirmed'
-      ? {
-          type: 'markStepDone',
-          stepId: event.stepId,
-          timeSpentSeconds: event.timeSpentSeconds,
-        }
-      : { type: 'completeTask' };
-  return { pendingAction, isReplaying: false };
+  assertEvent(event, ['stepDoneConfirmed', 'taskCompleteConfirmed', 'occurrenceSkipConfirmed']);
+  return { pendingAction: toProgressAction(event), isReplaying: false };
 }
 
 export function toReplayedActionContents({ event }: TaskEditorPieceInput) {
@@ -59,23 +47,9 @@ export function isRedoMark({ event }: TaskEditorPieceInput): boolean {
   return event.action.type === 'markStepDone';
 }
 
-export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task): TaskDraft {
-  const { draft, savedStatus } = context;
-  const status = draft.status === savedStatus ? task.status : draft.status;
-  const savedDue = toDueDraft(context.savedProgress.due);
-  const isDueUnchanged = JSON.stringify(draft.due) === JSON.stringify(savedDue);
-  const due = isDueUnchanged ? toDueDraft(task.due) : draft.due;
-  const savedEntries = task.steps.map(step => [step.id, step.status] as const);
-  const savedStatuses = new Map(savedEntries);
-  const repeat = toDraftRepeatWithCount(draft.repeat, task.repeat);
-  return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };
-}
-
-export function keepCurrentProgress(restored: TaskDraft, current: TaskDraft): TaskDraft {
-  const status = current.status === 'done' ? current.status : restored.status;
-  const currentEntries = current.steps.map(step => [step.key, step.status] as const);
-  const currentStatuses = new Map(currentEntries);
-  return { ...withStepStatuses(restored, currentStatuses), status };
+export function isRedoSkip({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'progressRedoRequested');
+  return event.action.type === 'skipOccurrence';
 }
 
 export const progressRegion = {
@@ -93,11 +67,21 @@ export const progressRegion = {
           target: 'completing',
           actions: ['clearErrors', 'recordPendingAction'],
         },
+        occurrenceSkipConfirmed: {
+          guard: 'isSaved',
+          target: 'skipping',
+          actions: ['clearErrors', 'recordPendingAction'],
+        },
         progressRestoreRequested: { target: 'restoring', actions: 'clearErrors' },
         progressRedoRequested: [
           {
             guard: 'isRedoMark',
             target: 'marking',
+            actions: ['clearErrors', 'recordReplayedAction'],
+          },
+          {
+            guard: 'isRedoSkip',
+            target: 'skipping',
             actions: ['clearErrors', 'recordReplayedAction'],
           },
           { target: 'completing', actions: ['clearErrors', 'recordReplayedAction'] },
@@ -134,6 +118,17 @@ export const progressRegion = {
         completeUnconfirmed: { target: 'idle', actions: 'recordCompleteUnconfirmed' },
       },
     },
+    skipping: {
+      invoke: { src: 'skipOccurrence', input: readCompleteRequest },
+      on: {
+        occurrenceSkipped: {
+          target: 'idle',
+          actions: ['recordProgressHistory', 'recordStepMarkedDone'],
+        },
+        skipRefused: { target: 'idle', actions: 'recordRefusal' },
+        skipUnconfirmed: { target: 'idle', actions: 'recordSkipUnconfirmed' },
+      },
+    },
   },
 } as const;
 
@@ -147,14 +142,6 @@ function readStepDoneRequest({ context }: TaskEditorPieceInput): MarkStepDoneReq
   return { id: context.taskId, stepId: action.stepId, timeSpentSeconds: action.timeSpentSeconds };
 }
 
-function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): TaskDraft {
-  const steps = draft.steps.map(step => ({
-    ...step,
-    status: statuses.get(step.key) ?? step.status,
-  }));
-  return { ...draft, steps };
-}
-
 function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestoreProgressRequest {
   assertEvent(event, 'progressRestoreRequested');
   return { id: context.taskId, ...event.progress };
@@ -164,12 +151,18 @@ function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.taskId };
 }
 
-function toDraftRepeatWithCount(draft: RepeatDraft, saved: Repeat | null): RepeatDraft {
-  const isCounted = saved !== null && saved.type !== 'specificDates' && draft.ends === 'afterCount';
-
-  if (!isCounted || saved.ends.type !== 'afterCount') {
-    return draft;
+function toProgressAction(
+  event: Extract<
+    TaskEditorEvent,
+    { type: 'stepDoneConfirmed' | 'taskCompleteConfirmed' | 'occurrenceSkipConfirmed' }
+  >
+): ProgressAction {
+  if (event.type === 'stepDoneConfirmed') {
+    const { stepId, timeSpentSeconds } = event;
+    return { type: 'markStepDone', stepId, timeSpentSeconds };
   }
 
-  return { ...draft, endCount: String(saved.ends.count) };
+  return event.type === 'taskCompleteConfirmed'
+    ? { type: 'completeTask' }
+    : { type: 'skipOccurrence' };
 }

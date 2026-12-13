@@ -1,11 +1,8 @@
-import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import {
-  type DueDraft,
-  type RepeatDraft,
-  type SkippedOccurrenceInput,
-  toMonthlyOnLabel,
+  hasLaterOccurrence,
+  isCalendarDate,
+  toPreviewDates,
   toShortcutDate,
-  toSkippedOccurrence,
 } from '@run-my-day/core/task';
 import X from 'lucide-react-native/icons/x';
 import { View } from 'react-native';
@@ -19,16 +16,13 @@ import { DueCalendar } from './DueCalendar.component';
 import { DueShortcuts } from './DueShortcuts.component';
 import { RepeatFields } from './RepeatFields.component';
 
-const maxShadedDates = 60;
-
-const shadedMonths = 3;
-
 export function DuePicker({
   due,
   userToday,
   repeat,
   repeatError,
   canEdit,
+  canSkipOccurrence,
   onChangeDue,
   onChangeRepeat,
   onSkipOccurrence,
@@ -39,8 +33,9 @@ export function DuePicker({
   const isDueValid = isCalendarDate(due.date);
   const focusDate = isDueValid ? due.date : today;
   const isRepeating = repeat.preset !== 'none';
-  const canSkip = isDueValid && isSkippable({ due, repeat, today, firstDayOfWeek });
-  const shadedDates = isDueValid ? toShadedDates(due, repeat, firstDayOfWeek) : [];
+  const preview = { dueDate: due.date, repeat, firstDayOfWeek };
+  const canSkip = canSkipOccurrence && isDueValid && hasLaterOccurrence(preview);
+  const shadedDates = isDueValid && isRepeating ? toPreviewDates(preview) : [];
 
   return (
     <View role="group" aria-label="Date picker" style={styles.picker}>
@@ -57,11 +52,12 @@ export function DuePicker({
         onChooseShortcut={shortcut =>
           onChangeDue({ ...due, date: toShortcutDate(shortcut, today) })
         }
-        onSkipOccurrence={() => onSkipOccurrence(today, firstDayOfWeek)}
+        onSkipOccurrence={onSkipOccurrence}
       />
       <DueCalendar
         label="Calendar"
         focusDate={focusDate}
+        today={today}
         chosenDates={[due.date]}
         shadedDates={shadedDates}
         firstDayOfWeek={firstDayOfWeek}
@@ -71,6 +67,8 @@ export function DuePicker({
       <RepeatFields
         repeat={repeat}
         dueDate={due.date}
+        focusDate={focusDate}
+        today={today}
         repeatError={repeatError}
         firstDayOfWeek={firstDayOfWeek}
         canEdit={canEdit}
@@ -78,46 +76,6 @@ export function DuePicker({
       />
     </View>
   );
-}
-
-function toShadedDates(due: DueDraft, repeat: RepeatDraft, firstDayOfWeek: DayOfTheWeek): string[] {
-  if (repeat.preset === 'none') {
-    return [];
-  }
-
-  const lastDate = toLastShadedDate(due.date);
-  const dates: string[] = [];
-  let current = { due, repeat };
-
-  while (dates.length < maxShadedDates) {
-    const today = current.due.date;
-    const next = toSkippedOccurrence({ ...current, today, firstDayOfWeek });
-
-    if (next.type === 'ended' || next.due.date > lastDate) {
-      return dates;
-    }
-
-    dates.push(next.due.date);
-    current = next;
-  }
-
-  return dates;
-}
-
-function isSkippable(input: SkippedOccurrenceInput): boolean {
-  const skipped = toSkippedOccurrence(input);
-  return skipped.type === 'skipped';
-}
-
-function isCalendarDate(date: string): boolean {
-  return toMonthlyOnLabel('day', date) !== '';
-}
-
-function toLastShadedDate(date: string): string {
-  const [year = 0, month = 1] = date.split('-').map(Number);
-  const monthIndex = year * 12 + month - 1 + shadedMonths;
-  const lastMonth = String((monthIndex % 12) + 1).padStart(2, '0');
-  return `${Math.floor(monthIndex / 12)}-${lastMonth}-31`;
 }
 
 const useStyles = themedStyles(colors => ({

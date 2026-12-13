@@ -4,7 +4,7 @@ import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.doma
 import { restartRecurringTask } from '../../src/task/task-progress.helpers';
 
 describe('a recurring task at the end of its repeat', () => {
-  it('counts down the times left, then stays Done with its due date unchanged', () => {
+  it('counts down the times left, then stays Done with its due date unchanged and its repeat removed', () => {
     const history: DayAndTimeHistory = [
       {
         effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -52,6 +52,6 @@ describe('a recurring task at the end of its repeat', () => {
         ends: { type: 'afterCount', count: 1 },
       },
     ]);
-    expect(ended).toBe(lastCompleted);
+    expect(ended).toEqual({ ...lastCompleted, repeat: null });
   });
 });

@@ -6,15 +6,14 @@ import type {
   TaskIdRequest,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { AttemptTaskEditorRequest, TaskEditorEvent } from './task-editor.domain';
 import type {
-  AttemptTaskEditorRequest,
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
-  TaskEditorEvent,
-} from './task-editor.domain';
+} from './task-editor-api.domain';
 
 export function createTaskEditorRequest<Request extends TaskIdRequest>(
   taskApi: TaskEditorApiInterface,
@@ -80,6 +79,21 @@ export async function attemptTaskComplete(
       : { type: 'completeRefused', rejection: result.rejection };
   } catch {
     return { type: 'completeUnconfirmed' };
+  }
+}
+
+export async function attemptOccurrenceSkip(
+  taskApi: TaskEditorApiInterface,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.skipOccurrence(request, signal);
+    return result.type === 'skipped'
+      ? { type: 'occurrenceSkipped', task: result.task }
+      : { type: 'skipRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'skipUnconfirmed' };
   }
 }
 

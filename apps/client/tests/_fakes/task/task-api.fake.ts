@@ -10,6 +10,7 @@ import {
   type MarkStepDoneRequest,
   applyStepProgress,
   restartRecurringTask,
+  skipRecurringOccurrence,
   type RestoreProgressRequest,
   type Step,
   type Task,
@@ -24,6 +25,7 @@ import type {
   MarkStepDoneResult,
   RestoreProgressResult,
   SaveTaskResult,
+  SkipOccurrenceResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
@@ -47,6 +49,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly savedRequests: UpdateTaskRequest[] = [];
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly completedTasks: TaskIdRequest[] = [];
+  readonly skippedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
   private readonly now: string;
@@ -123,6 +126,22 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return task === null ? notFound : { type: 'completed', task };
   }
 
+  async skipOccurrence(request: TaskIdRequest): Promise<SkipOccurrenceResult> {
+    this.skippedTasks.push(request);
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return notFound;
+    }
+
+    const skipped = skipRecurringOccurrence(task, { history, now: this.now });
+    if (skipped.type === 'ended') {
+      return { type: 'rejected', rejection: 'noLaterOccurrence' };
+    }
+
+    Object.assign(task, skipped.task);
+    return { type: 'skipped', task: { ...task } };
+  }
+
   async restoreProgress(request: RestoreProgressRequest): Promise<RestoreProgressResult> {
     const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
     if (task === undefined) {
@@ -132,6 +151,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.steps = applyStepProgress(task.steps, request.steps);
     task.status = request.status;
     task.due = request.due;
+    task.repeat = request.repeat;
     return { type: 'restored', task: { ...task } };
   }
 

@@ -11,18 +11,13 @@ import {
   type RepeatPreset,
   repeatSchema,
   rulePresetSchema,
+  frequencyUnits,
 } from './repeat.domain';
+import { isCalendarDate } from './calendar-date.helpers';
 import { toMonthlyOn, toPresetRule } from './repeat-pattern.helpers';
 import type { Due, Task } from './task.domain';
 
 const rulePresets = rulePresetSchema.options;
-
-const frequencyUnits = {
-  daily: 'days',
-  weekly: 'weeks',
-  monthly: 'months',
-  yearly: 'years',
-} as const;
 
 export const emptyRepeatDraft: RepeatDraft = {
   preset: 'none',
@@ -67,8 +62,14 @@ export function withDraftRepeat<Changes extends { due: Due | null; repeat: Repea
 }
 
 export function parseDraftRepeat(draft: RepeatDraft, dueDate: string) {
-  const draftRepeat = draft.preset === 'none' ? null : toDraftRepeat(draft, dueDate);
+  const isRepeating = draft.preset !== 'none' && isCalendarDate(dueDate);
+  const draftRepeat = isRepeating ? toDraftRepeat(draft, dueDate) : null;
   return repeatSchema.safeParse(draftRepeat);
+}
+
+export function isSameValue(first: unknown, second: unknown): boolean {
+  const firstText = toCanonicalText(first);
+  return firstText === toCanonicalText(second);
 }
 
 export function toRepeatDraft(repeat: Repeat | null, dueDate: string | null): RepeatDraft {
@@ -187,12 +188,23 @@ function toPreset(rule: CalendarRule, dueDate: string | null): RepeatPreset {
     return 'custom';
   }
 
-  const ruleText = JSON.stringify(rule);
   const match = rulePresets.find(preset => {
     const presetRule = toPresetRule(preset, dueDate);
-    return JSON.stringify(presetRule) === ruleText;
+    return isSameValue(presetRule, rule);
   });
   return match ?? 'custom';
+}
+
+function toCanonicalText(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+      return item;
+    }
+
+    const entries = Object.entries(item);
+    const sorted = [...entries].sort(([first], [second]) => first.localeCompare(second));
+    return Object.fromEntries(sorted);
+  });
 }
 
 function toNumber(text: string): number {

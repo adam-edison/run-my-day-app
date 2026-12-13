@@ -1,17 +1,14 @@
 import type {
   DueDraft,
-  MarkStepDoneRequest,
-  RestoreProgressRequest,
   SavedTask,
   StepStatus,
   Task,
   TaskIdRequest,
-  TaskRejection,
   TaskProgress,
   TaskStatus,
-  UpdateTaskRequest,
 } from '../task/task.domain';
 import type { RepeatDraft } from '../task/repeat.domain';
+import type { TaskEditorRejection, TaskEditorApiInterface } from './task-editor-api.domain';
 
 export interface StepDraft {
   key: string;
@@ -45,37 +42,6 @@ export interface StepPasteInput {
 
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
 
-export type TaskEditorRejection = TaskRejection | 'notFound' | 'doneStepLocked' | 'settingsMissing';
-
-export interface TaskEditorRefusal {
-  type: 'rejected';
-  rejection: TaskEditorRejection;
-}
-
-export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
-
-export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEditorRefusal;
-
-export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
-
-export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
-
-export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
-
-export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
-
-export interface TaskEditorApiInterface {
-  getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
-  saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
-  markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
-  completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
-  restoreProgress(
-    request: RestoreProgressRequest,
-    signal: AbortSignal
-  ): Promise<RestoreProgressResult>;
-  deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
-}
-
 export interface TaskEditorEffects {
   copySteps(steps: StepDraft[]): void;
 }
@@ -91,7 +57,7 @@ type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'skip' | 'restore' | 'delete';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -122,7 +88,8 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
 
 export type ProgressAction =
   | { type: 'markStepDone'; stepId: string; timeSpentSeconds: number | null }
-  | { type: 'completeTask' };
+  | { type: 'completeTask' }
+  | { type: 'skipOccurrence' };
 
 export type HistoryEntry =
   | { kind: 'draft'; draft: TaskDraft }
@@ -186,6 +153,10 @@ export type TaskEditorEvent =
   | { type: 'taskCompleted'; task: Task }
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }
+  | { type: 'occurrenceSkipConfirmed' }
+  | { type: 'occurrenceSkipped'; task: Task }
+  | { type: 'skipRefused'; rejection: TaskEditorRejection }
+  | { type: 'skipUnconfirmed' }
   | { type: 'progressRestoreRequested'; progress: TaskProgress }
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }

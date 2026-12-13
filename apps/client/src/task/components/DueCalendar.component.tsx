@@ -1,5 +1,10 @@
-import { daysOfTheWeek } from '@run-my-day/core/day-and-time';
-import { shortDayNames, toCalendarWeeks } from '@run-my-day/core/task';
+import {
+  isInMonth,
+  shortDayNames,
+  toCalendarMonth,
+  toCalendarWeeks,
+  toWeekdayOrder,
+} from '@run-my-day/core/task';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,26 +17,26 @@ import { CalendarHeader } from './CalendarHeader.component';
 export function DueCalendar({
   label,
   focusDate,
+  today,
   chosenDates,
   shadedDates,
   firstDayOfWeek,
   canEdit,
   onPressDate,
 }: DueCalendarProps) {
-  const focusMonth = focusDate.slice(0, 7);
+  const focusMonth = toCalendarMonth(focusDate);
   const [shown, setShown] = useState({ focusMonth, month: focusMonth });
   const month = shown.focusMonth === focusMonth ? shown.month : focusMonth;
 
   const weeks = toCalendarWeeks(month, firstDayOfWeek);
-  const start = daysOfTheWeek.indexOf(firstDayOfWeek);
-  const weekdays = [...daysOfTheWeek.slice(start), ...daysOfTheWeek.slice(0, start)];
+  const weekdays = toWeekdayOrder(firstDayOfWeek);
 
   return (
     <View role="group" aria-label={label} style={styles.calendar}>
       <CalendarHeader
         month={month}
         onChangeMonth={chosen => setShown({ focusMonth, month: chosen })}
-        onShowCurrentMonth={() => setShown({ focusMonth, month: focusMonth })}
+        onShowThisMonth={() => setShown({ focusMonth, month: toCalendarMonth(today) })}
       />
       <View style={styles.week} aria-hidden>
         {weekdays.map(day => (
@@ -46,7 +51,7 @@ export function DueCalendar({
             <CalendarDay
               key={date}
               date={date}
-              isInMonth={date.startsWith(month)}
+              isInMonth={isInMonth(date, month)}
               isChosen={chosenDates.includes(date)}
               isShaded={shadedDates.includes(date)}
               canEdit={canEdit}

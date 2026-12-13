@@ -24,6 +24,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
   settingsMissing: 'Save your day and time settings in Settings, then complete the task again.',
+  noLaterOccurrence: 'This repeat has no later date to skip to.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
@@ -45,6 +46,7 @@ const unsavedReasons: Record<SaveStatus, string> = {
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
   complete: 'The server did not confirm that the task is done. Open the task again to check.',
+  skip: 'The server did not confirm the skipped date. Open the task again to check.',
   restore: 'The server did not confirm the undo. Open the task again to check.',
   delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };

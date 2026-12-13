@@ -1,9 +1,9 @@
+import { toDateLabel, toDayOfMonth } from '@run-my-day/core/task';
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import type { CalendarDayProps } from '../repeat.domain';
-import { toDateLabel } from '../task.messages';
 
 export function CalendarDay({
   date,
@@ -14,14 +14,13 @@ export function CalendarDay({
   onPressDate,
 }: CalendarDayProps) {
   const styles = useStyles();
-  const dayText = date.slice(-2);
-  const day = Number(dayText);
+  const day = toDayOfMonth(date);
 
   return (
     <Pressable
       role="button"
       aria-label={toDateLabel(date)}
-      aria-selected={isChosen}
+      aria-pressed={isChosen}
       disabled={!canEdit}
       style={[styles.day, isShaded && styles.shadedDay, isChosen && styles.chosenDay]}
       onPress={() => onPressDate(date)}

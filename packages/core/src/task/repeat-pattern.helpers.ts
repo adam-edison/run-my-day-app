@@ -68,12 +68,12 @@ export function toMonthlyOnChoices(dueDate: string): MonthlyOnChoice[] {
   return ['day', ...withLast, 'lastDay'];
 }
 
+export function toDayOfTheWeek(date: Temporal.PlainDate): DayOfTheWeek {
+  return daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
+}
+
 function toPosition(day: number): Exclude<MonthlyPosition, -1> {
   const week = Math.ceil(day / daysPerWeek);
   const index = Math.min(week, positions.length) - 1;
   return positions[index] ?? 4;
-}
-
-function toDayOfTheWeek(date: Temporal.PlainDate): DayOfTheWeek {
-  return daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
 }

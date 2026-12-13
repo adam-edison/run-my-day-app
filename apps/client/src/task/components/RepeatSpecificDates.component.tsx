@@ -8,7 +8,8 @@ import { DueCalendar } from './DueCalendar.component';
 
 export function RepeatSpecificDates({
   repeat,
-  dueDate,
+  focusDate,
+  today,
   firstDayOfWeek,
   canEdit,
   onChangeRepeat,
@@ -20,7 +21,8 @@ export function RepeatSpecificDates({
       <ThemedText variant="muted">{SPECIFIC_DATES_HINT}</ThemedText>
       <DueCalendar
         label="Specific dates"
-        focusDate={dueDate}
+        focusDate={focusDate}
+        today={today}
         chosenDates={dates}
         shadedDates={[]}
         firstDayOfWeek={firstDayOfWeek}

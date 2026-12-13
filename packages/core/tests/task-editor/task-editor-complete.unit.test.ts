@@ -161,6 +161,7 @@ describe('completing a task in the task editor machine', () => {
         status: 'started',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
+        repeat: null,
       },
       expect.any(AbortSignal)
     );

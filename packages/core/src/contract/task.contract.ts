@@ -57,6 +57,14 @@ export const taskContract = {
     })
     .input(taskIdRequestSchema)
     .output(taskSchema),
+  skipOccurrence: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/skip-occurrence',
+      summary: 'Move a recurring task to its next due date without completing it',
+    })
+    .input(taskIdRequestSchema)
+    .output(taskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
     .input(taskIdRequestSchema)

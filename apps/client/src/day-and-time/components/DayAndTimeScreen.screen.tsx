@@ -5,6 +5,7 @@ import {
   isKnownTimeZone,
   listTimeZoneChoices,
   toPrimaryTimeZone,
+  dayNames,
 } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeDraft } from '@run-my-day/core/day-and-time-screen';
 import { StyleSheet, View } from 'react-native';
@@ -14,7 +15,6 @@ import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import type { Choice } from '../../form/form.domain';
 import { Card } from '../../layout/components/Card.component';
-import { DAY_LABELS } from '../day-and-time.messages';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useDayAndTimeScreen } from '../hooks/use-day-and-time-screen.hook';
@@ -37,7 +37,7 @@ const timeZoneChoices: Choice[] = listTimeZoneChoices().map(({ timeZone, label }
 
 const firstDayChoices: Choice[] = daysOfTheWeek.map(day => ({
   value: day,
-  label: DAY_LABELS[day],
+  label: dayNames[day],
 }));
 
 export function DayAndTimeScreen() {

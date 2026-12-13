@@ -4,6 +4,7 @@ import type { TaskControllerInput } from './task.domain';
 import {
   DayAndTimeSettingsMissingError,
   DoneStepChangedError,
+  NoLaterOccurrenceError,
   RepeatNeedsDueError,
   StepNotFoundError,
   TaskNotFoundError,
@@ -43,6 +44,10 @@ export class TaskController {
         const result = context.scope.cradle.taskProgressService.completeTask(input);
         return this.resolveTask(result);
       }),
+      skipOccurrence: tasks.skipOccurrence.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskRecurrenceService.skipOccurrence(input);
+        return this.resolveTask(result);
+      }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
         await this.resolveTask(result);
@@ -72,7 +77,7 @@ export class TaskController {
       return new ORPCError('PRECONDITION_FAILED', { message: error.message });
     }
 
-    if (error instanceof RepeatNeedsDueError) {
+    if (error instanceof RepeatNeedsDueError || error instanceof NoLaterOccurrenceError) {
       return new ORPCError('BAD_REQUEST', { message: error.message });
     }
 

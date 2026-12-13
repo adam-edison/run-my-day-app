@@ -1,4 +1,4 @@
-import { monthNames, type TaskRejection } from '@run-my-day/core/task';
+import type { TaskRejection } from '@run-my-day/core/task';
 
 import type { Choice } from '../form/form.domain';
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -51,13 +51,3 @@ export const SKIP_WEEKENDS_HINT = 'Saturday and Sunday dates are dropped, and co
 export const MONTH_DAY_HINT = 'A month without this day, such as the 31st in April, is skipped.';
 
 export const SPECIFIC_DATES_HINT = 'Press each date the task is due on.';
-
-export function toMonthLabel(month: string): string {
-  const [year, monthNumber] = month.split('-');
-  return `${monthNames[Number(monthNumber) - 1] ?? ''} ${year ?? ''}`;
-}
-
-export function toDateLabel(date: string): string {
-  const [year, month, day] = date.split('-');
-  return `${monthNames[Number(month) - 1] ?? ''} ${Number(day)}, ${year ?? ''}`;
-}

@@ -3,10 +3,19 @@ import { z } from 'zod';
 
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
 
-const wholeNumberSchema = z
-  .int('Enter a whole number, such as 7.')
-  .min(1, 'Enter a number from 1 to 999.')
-  .max(999, 'Enter a number from 1 to 999.');
+const intervalSchema = z
+  .int('Enter how often it repeats as a whole number, such as 7.')
+  .min(1, 'Enter how often it repeats as a number from 1 to 999.')
+  .max(999, 'Enter how often it repeats as a number from 1 to 999.');
+
+const timesLeftSchema = z
+  .int('Enter the times left as a whole number, such as 5.')
+  .min(1, 'Enter the times left as a number from 1 to 999.')
+  .max(999, 'Enter the times left as a number from 1 to 999.');
+
+const sameWeekdayError =
+  'Every 7, 14, or 21 days always lands on the same day of the week. ' +
+  'Turn off Skip weekends or change the number.';
 
 const dayOfTheWeekSchema = z.enum(daysOfTheWeek);
 
@@ -41,7 +50,7 @@ const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const yearlyRuleSchema = z
   .strictObject({
     frequency: z.literal('yearly'),
-    interval: wholeNumberSchema,
+    interval: intervalSchema,
     month: z.int().min(1).max(12),
     day: dayOfTheMonthSchema,
   })
@@ -53,11 +62,11 @@ const yearlyRuleSchema = z
 const dailyRuleSchema = z
   .strictObject({
     frequency: z.literal('daily'),
-    interval: wholeNumberSchema,
+    interval: intervalSchema,
     skipWeekends: z.boolean(),
   })
   .refine(({ interval, skipWeekends }) => !skipWeekends || interval % 7 !== 0, {
-    error: 'A multiple of 7 days keeps one weekday. Turn off Skip weekends.',
+    error: sameWeekdayError,
     path: ['skipWeekends'],
   });
 
@@ -65,23 +74,30 @@ export const calendarRuleSchema = z.discriminatedUnion('frequency', [
   dailyRuleSchema,
   z.strictObject({
     frequency: z.literal('weekly'),
-    interval: wholeNumberSchema,
+    interval: intervalSchema,
     days: repeatDaysSchema,
   }),
   z.strictObject({
     frequency: z.literal('monthly'),
-    interval: wholeNumberSchema,
+    interval: intervalSchema,
     on: monthlyOnSchema,
   }),
   yearlyRuleSchema,
 ]);
+
+export const frequencyUnits = {
+  daily: 'days',
+  weekly: 'weeks',
+  monthly: 'months',
+  yearly: 'years',
+} as const;
 
 export const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
 const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
   z.strictObject({ type: z.literal('onDate'), date: z.iso.date('Enter the end date.') }),
-  z.strictObject({ type: z.literal('afterCount'), count: wholeNumberSchema }),
+  z.strictObject({ type: z.literal('afterCount'), count: timesLeftSchema }),
 ]);
 
 const repeatDateSchema = z.iso.date();
@@ -95,7 +111,7 @@ export const repeatSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('dueDates'), rule: calendarRuleSchema, ends: repeatEndsSchema }),
   z.strictObject({
     type: z.literal('completionDate'),
-    interval: wholeNumberSchema,
+    interval: intervalSchema,
     unit: completionUnitSchema,
     ends: repeatEndsSchema,
   }),
@@ -192,20 +208,11 @@ export interface UpcomingDatesInput {
   lastDate: string;
 }
 
-export interface DraftDue {
-  date: string;
-  time: string;
-}
-
-export interface SkippedOccurrenceInput {
-  due: DraftDue;
+export interface PreviewDatesInput {
+  dueDate: string;
   repeat: RepeatDraft;
-  today: string;
   firstDayOfWeek: DayOfTheWeek;
 }
-
-export type SkippedOccurrence =
-  { type: 'skipped'; due: DraftDue; repeat: RepeatDraft } | { type: 'ended' };
 
 function toSortedDates(dates: string[]): string[] {
   const unique = new Set(dates);

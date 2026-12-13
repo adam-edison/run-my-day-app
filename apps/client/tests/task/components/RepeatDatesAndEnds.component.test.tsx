@@ -73,7 +73,7 @@ describe('specific dates and repeat ends in the date picker', () => {
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(screen.getByRole('button', { name: 'Repeat ends, Endless' }));
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
-    await user.type(screen.getByLabelText('Repeat count'), '5');
+    await user.type(screen.getByLabelText('Times left'), '5');
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));

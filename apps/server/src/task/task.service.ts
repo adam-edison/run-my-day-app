@@ -95,13 +95,14 @@ export class TaskService implements TaskServiceInterface {
     }
 
     const savedSteps = keepStepProgress(before.steps, steps);
+    const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
     const update = {
       id,
       title,
-      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      status: savedStatus,
       steps: savedSteps,
       due,
-      repeat,
+      repeat: savedStatus === 'canceled' ? null : repeat,
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();

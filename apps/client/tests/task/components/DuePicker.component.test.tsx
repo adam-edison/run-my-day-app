@@ -39,6 +39,39 @@ describe('the date picker in the task editor', () => {
     expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-17');
   });
 
+  it('shows Today, Tomorrow, Next week, Next month, and Skip the occurrence as text under their icons', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-14', time: null },
+      repeat: {
+        type: 'dueDates' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
+        ends: { type: 'never' as const },
+      },
+      title: 'Take out recycling',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Take out recycling',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
+    const shortcuts = screen.getByLabelText('Date shortcuts');
+
+    for (const name of ['Today', 'Tomorrow', 'Next week', 'Next month', 'Skip the occurrence']) {
+      expect(within(shortcuts).getByText(name)).toBeOnTheScreen();
+    }
+  });
+
   it('shows March 2027 on the calendar after March 5, 2027 is typed while the picker is open', async () => {
     const task = {
       id: 'a',
@@ -66,7 +99,7 @@ describe('the date picker in the task editor', () => {
     await user.type(screen.getByLabelText('Due date'), '2027-03-05');
 
     expect(screen.getByText('March 2027')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'March 5, 2027', selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'March 5, 2027' })).toHaveProp('aria-pressed', true);
   });
 
   it('saves December 22 as the due date when that day is pressed on the calendar', async () => {

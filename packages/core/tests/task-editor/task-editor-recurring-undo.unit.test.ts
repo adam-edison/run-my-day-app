@@ -58,6 +58,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: { date: '2026-12-18', time: null },
+        repeat: {
+          type: 'dueDates',
+          rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
+          ends: { type: 'never' },
+        },
       },
       expect.any(AbortSignal)
     );
