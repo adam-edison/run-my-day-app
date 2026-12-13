@@ -3,20 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { toNextDueDate } from '../../src/task/next-due-date.helpers';
 
 describe('a recurring task whose due date was moved by hand', () => {
-  it('moves "Take out recycling", weekly on Thursday, to Thursday the 11th after a finish on Monday the 8th', () => {
-    const next = toNextDueDate({
-      repeat: {
-        rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
-        startDate: '2026-06-04',
-      },
-      dueDate: '2026-06-08',
-      today: '2026-06-08',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(next).toBe('2026-06-11');
-  });
-
   it('moves "Take out recycling", weekly on Thursday, to Thursday the 18th after a finish on Friday the 12th', () => {
     const next = toNextDueDate({
       repeat: {

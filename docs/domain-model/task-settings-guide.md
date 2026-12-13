@@ -49,26 +49,24 @@ A chosen day of the month skips each month without it. The last day of the month
 
 ### Moving the due date of a recurring task
 
-Moving the due date never changes the repeat rule by itself.
+Moving the due date never changes the repeat rule by itself. The moved due date takes the place of the occurrence it came from, so that occurrence does not come back.
 
-Example: "Take out recycling", weekly on Thursday.
-
-| You move the due date                     | You finish it on the new due date, and the next due date is |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| from Thursday the 11th to Monday the 8th  | Thursday the 11th                                           |
-| from Thursday the 11th to Friday the 12th | Thursday the 18th                                           |
+| Task                                   | You move the due date                     | You finish it on the new due date, and the next due date is |
+| -------------------------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| Take out recycling, weekly on Thursday | from Thursday the 11th to Monday the 8th  | Thursday the 18th                                           |
+| Take out recycling, weekly on Thursday | from Thursday the 11th to Friday the 12th | Thursday the 18th                                           |
+| Payday, every 2 weeks on Friday        | from Friday Dec 25 to Thursday Dec 24     | Friday Jan 8                                                |
 
 To take it out on Mondays from now on, change the rule to weekly on Monday.
 
 A pattern every 2 or more weeks, months, or years also fixes which weeks, months, or years count. When you move its due date, Run My Day asks whether to move only this due date or shift the schedule, and shows the next due date for each choice.
 
-| Task                                   | You move the due date            | Only this due date: next | Shift the schedule: next |
-| -------------------------------------- | -------------------------------- | ------------------------ | ------------------------ |
-| Sprint review, every 2 weeks on Monday | Monday Dec 28 to Monday Jan 4    | Monday Jan 11            | Monday Jan 18            |
-| Sprint review, every 2 weeks on Monday | Monday Dec 28 to Monday Dec 21   | Monday Dec 28            | Monday Jan 4             |
-| Payday, every 2 weeks on Friday        | Friday Dec 25 to Thursday Dec 24 | Friday Jan 8             | Thursday Jan 7           |
+| Task                                   | You move the due date          | Only this due date: next | Shift the schedule: next |
+| -------------------------------------- | ------------------------------ | ------------------------ | ------------------------ |
+| Sprint review, every 2 weeks on Monday | Monday Dec 28 to Monday Jan 4  | Monday Jan 11            | Monday Jan 18            |
+| Sprint review, every 2 weeks on Monday | Monday Dec 28 to Monday Dec 21 | Monday Jan 11            | Monday Jan 4             |
 
-A lengthened sprint shifts the schedule. A payday moved for a holiday moves only that due date.
+A lengthened or shortened sprint shifts the schedule. Shifting keeps the chosen days, and counts the following weeks from the week of the new due date.
 
 ### Cadences that change often
 

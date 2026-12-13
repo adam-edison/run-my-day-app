@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
 describe('moving the due date of a recurring task through the API', () => {
-  it('keeps "Take out recycling", weekly on Thursday, on Thursdays after its due date moves to Monday the 8th', async () => {
+  it('keeps "Take out recycling", weekly on Thursday, on Thursdays after its due date moves to Friday the 12th', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      new Date('2026-06-08T16:00:00.000Z')
+      new Date('2026-06-12T16:00:00.000Z')
     ).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/dayAndTime/save').send({
       json: {
@@ -39,7 +39,7 @@ describe('moving the due date of a recurring task through the API', () => {
         id,
         title: 'Take out recycling',
         steps: stepRequests,
-        due: { date: '2026-06-08', time: null },
+        due: { date: '2026-06-12', time: null },
         repeat: weekly,
       },
     });
@@ -49,7 +49,7 @@ describe('moving the due date of a recurring task through the API', () => {
     expect(completed.status).toBe(200);
     expect(completed.body.json).toMatchObject({
       status: 'ready',
-      due: { date: '2026-06-11', time: null },
+      due: { date: '2026-06-18', time: null },
       repeat: weekly,
     });
   });

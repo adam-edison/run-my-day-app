@@ -63,9 +63,9 @@ A calendar pattern sets the next due date to its next occurrence after the later
 
 A chosen day of the month skips each month without that day, such as the 31st in April. February 29 skips the years without it. To repeat at the end of every month, choose the last day of the month.
 
-The due date and the repeat rule are independent of each other. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. To repeat on another day, you change the repeat rule.
+The due date and the repeat rule are independent of each other. Moving the due date by hand moves only that due date, and the dates after it still follow the rule. The moved due date takes the place of the occurrence it came from: after you complete it, the next due date is the next occurrence after both the moved due date and the occurrence it replaced. To repeat on another day, you change the repeat rule.
 
-A calendar pattern every 2 or more weeks, months, or years also fixes which weeks, months, or years count. It counts from the due date the task has when you set the rule. When you move the due date of such a task, Run My Day asks whether to move only this due date or to shift the schedule, and shows the next due date for each choice. Shifting the schedule counts the following weeks, months, or years from the new due date.
+A calendar pattern every 2 or more weeks, months, or years also fixes which weeks, months, or years count. It counts from the due date the task has when you set the rule. When you move the due date of such a task, Run My Day asks whether to move only this due date or to shift the schedule, and shows the next due date for each choice. Shifting the schedule counts the following weeks, months, or years from the week, month, or year of the new due date. The chosen days stay the same.
 
 Canceling a recurring task ends its repeat. The task stays Canceled, and its due date does not move.
 
