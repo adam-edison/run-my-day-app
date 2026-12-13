@@ -102,7 +102,7 @@ describe('client RPC adapters for the task editor', () => {
       [
         '/rpc/tasks/restoreProgress',
         'orpc',
-        { json: { id, status: 'ready', steps: [], due: null } },
+        { json: { id, status: 'ready', steps: [], due: null, repeat: null } },
       ],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
