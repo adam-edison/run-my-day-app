@@ -8,7 +8,6 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ChoiceFieldProps } from '../form.domain';
-import { Button } from './Button.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
@@ -51,7 +50,7 @@ export function ChoiceField({
         </Pressable>
       </View>
       <FormErrorMessage message={errorMessage} />
-      <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <Dialog title={label} isOpen={isOpen} isDismissible onClose={() => setIsOpen(false)}>
         <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
           {choices.map(choice => (
             <Pressable
@@ -68,7 +67,6 @@ export function ChoiceField({
             </Pressable>
           ))}
         </ScrollView>
-        <Button title="Cancel" onPress={() => setIsOpen(false)} />
       </Dialog>
     </View>
   );

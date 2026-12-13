@@ -131,4 +131,35 @@ describe('custom repeat settings in the task editor', () => {
     expect(screen.getByLabelText('Every')).toHaveDisplayValue('7');
     expect(taskApi.savedRequests).toEqual([]);
   });
+
+  it('closes the Unit choices with the close button and keeps Weeks', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-31', time: null },
+      repeat: null,
+      title: 'Quarterly invoice',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Quarterly invoice',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Repeats, Does not repeat' }));
+    await user.press(screen.getByRole('radio', { name: 'Custom' }));
+    await user.press(screen.getByRole('button', { name: 'Unit, Weeks' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('radio', { name: 'Months' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Unit, Weeks' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeOnTheScreen();
+  });
 });
