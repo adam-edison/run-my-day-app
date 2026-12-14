@@ -12,6 +12,10 @@ export const READ_WAITING_WORKER =
   'navigator.serviceWorker.getRegistration()' +
   '.then(registration => registration.waiting !== null)';
 
+export const JOIN_SERVICE_WORKER_UPDATE =
+  'navigator.serviceWorker.getRegistration()' +
+  ".then(registration => registration.update().then(() => 'updated', () => 'failed'))";
+
 export async function createAccount(page: Page, email: string): Promise<void> {
   await page.goto('/create-account');
   await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });

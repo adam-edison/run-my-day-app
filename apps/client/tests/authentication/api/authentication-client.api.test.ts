@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AuthenticationClient } from '../../../src/authentication/api/authentication.client';
 import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
 import { SessionStateClient } from '../../../src/authentication/api/session-state.client';
+import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { installBrowserWindow } from '../../_fixtures/authentication/browser-window';
 import { startHttpServer } from '../../_fixtures/http-server';
@@ -20,6 +21,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
@@ -59,6 +61,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
@@ -94,6 +97,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
@@ -108,6 +112,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
@@ -121,6 +126,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });
@@ -139,6 +145,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: 'http://127.0.0.1',
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const error = new Error('Unexpected failure');
     vi.spyOn(serverConnection, 'fetch').mockRejectedValueOnce(error);
@@ -157,6 +164,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const sessionState = new SessionStateClient({ betterAuth });
@@ -191,6 +199,7 @@ describe('authentication client', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });

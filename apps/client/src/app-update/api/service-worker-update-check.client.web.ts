@@ -21,7 +21,7 @@ async function checkServiceWorkerUpdate(serviceWorkerUrl: string): Promise<void>
   }
 
   const registration = await navigator.serviceWorker.getRegistration();
-  await registration?.update();
+  await registration?.update().catch(() => undefined);
 }
 
 async function isServiceWorkerUrlAnswering(serviceWorkerUrl: string): Promise<boolean> {

@@ -1,6 +1,7 @@
 import { fillSignIn } from './_fixtures/account';
 import {
   createAccount,
+  JOIN_SERVICE_WORKER_UPDATE,
   openAppWithServiceWorker,
   READ_WAITING_WORKER,
   stubLowestSupportedVersion,
@@ -84,9 +85,11 @@ test.describe('unsupported build message', () => {
     await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
 
     await removeServiceWorkerBuild(webDirectory);
+    await page.evaluate('window.isPageKept = true');
     await page.getByRole('button', { name: 'Reload' }).click();
 
-    await page.evaluate('new Promise(resolve => setTimeout(resolve, 500))');
+    expect(await page.evaluate(JOIN_SERVICE_WORKER_UPDATE)).toBe('failed');
     await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
+    expect(await page.evaluate('window.isPageKept')).toBe(true);
   });
 });

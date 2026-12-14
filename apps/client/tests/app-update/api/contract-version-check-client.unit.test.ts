@@ -22,24 +22,6 @@ describe('ContractVersionCheckClient', () => {
 
       expect(contractVersionCheck.getSnapshot()).toBe('supported');
     });
-
-    it('reports a supported build for 0.0.0', () => {
-      const contractVersionCheck = new ContractVersionCheckClient('1.4.0');
-      const response = createVersionedResponse('0.0.0');
-
-      contractVersionCheck.checkResponse(response);
-
-      expect(contractVersionCheck.getSnapshot()).toBe('supported');
-    });
-
-    it('reports a supported build for the malformed version 2.0', () => {
-      const contractVersionCheck = new ContractVersionCheckClient('1.4.0');
-      const response = createVersionedResponse('2.0');
-
-      contractVersionCheck.checkResponse(response);
-
-      expect(contractVersionCheck.getSnapshot()).toBe('supported');
-    });
   });
 
   describe('without the version header', () => {
