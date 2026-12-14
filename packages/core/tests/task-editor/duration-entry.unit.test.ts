@@ -53,4 +53,11 @@ describe('duration entry by digits', () => {
   it('shows the digits 1, 3, 0 as 00h 01m 30s', () => {
     expect(formatDurationDigits('130')).toBe('00h 01m 30s');
   });
+
+  it('suggests 120h 00m 00s for a 120-hour estimate and reads it back as 120 hours', () => {
+    const suggested = toDurationDigits(432_000);
+
+    expect(formatDurationDigits(suggested)).toBe('120h 00m 00s');
+    expect(toDurationSeconds(suggested)).toBe(432_000);
+  });
 });

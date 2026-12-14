@@ -22,8 +22,10 @@ export function deleteDurationDigit(digits: string): string {
 
 export function toDurationParts(digits: string): DurationParts {
   const padded = digits.padStart(MAX_DIGITS, '0');
-  const [hours = 0, minutes = 0, seconds = 0] = padded.match(/\d{2}/g)?.map(Number) ?? [];
-  return { hours, minutes, seconds };
+  const hours = padded.slice(0, -4);
+  const minutes = padded.slice(-4, -2);
+  const seconds = padded.slice(-2);
+  return { hours: Number(hours), minutes: Number(minutes), seconds: Number(seconds) };
 }
 
 export function formatDurationDigits(digits: string): string {
