@@ -1,6 +1,29 @@
 import { rawTimeZones } from '@vvo/tzdb';
 
-import { type TimeZoneChoice, utcStandInTimeZone, utcTimeZoneNames } from './day-and-time.domain';
+import type { TimeZoneChoice } from './day-and-time.domain';
+
+const utcTimeZoneNames = new Set([
+  'UTC',
+  'Etc/UTC',
+  'UCT',
+  'Etc/UCT',
+  'Universal',
+  'Etc/Universal',
+  'Zulu',
+  'Etc/Zulu',
+  'GMT',
+  'Etc/GMT',
+  'GMT0',
+  'Etc/GMT0',
+  'GMT+0',
+  'Etc/GMT+0',
+  'GMT-0',
+  'Etc/GMT-0',
+  'Greenwich',
+  'Etc/Greenwich',
+]);
+
+const utcStandInTimeZone = 'Africa/Abidjan';
 
 const timeZoneNames = rawTimeZones.flatMap(zone =>
   zone.group.map(name => ({ name, primaryTimeZone: zone.name }))

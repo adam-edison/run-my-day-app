@@ -20,10 +20,6 @@ export const timeZoneModes = ['automatic', 'fixed'] as const;
 
 export const defaultTimeZoneMode = 'automatic';
 
-export const utcTimeZoneNames = new Set(['UTC', 'Etc/UTC']);
-
-export const utcStandInTimeZone = 'Africa/Abidjan';
-
 const dayStartsAtSchema = z.iso.time({ precision: -1 });
 
 const firstDayOfWeekSchema = z.enum(daysOfTheWeek);

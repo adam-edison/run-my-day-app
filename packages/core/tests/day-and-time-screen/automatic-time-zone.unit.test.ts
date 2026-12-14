@@ -2,7 +2,10 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createActor } from 'xstate';
 
 import { createAutomaticTimeZoneMachine } from '../../src/day-and-time-screen/automatic-time-zone.machine';
-import { toAutomaticTimeZoneRequests } from '../../src/day-and-time-screen/day-and-time-draft.helpers';
+import {
+  toAutomaticTimeZoneRequests,
+  toDayAndTimeDraft,
+} from '../../src/day-and-time-screen/day-and-time-draft.helpers';
 
 describe('automatic time zone', () => {
   it('asks to save the device zone when Automatic is on and the device moved to Pacific', () => {
@@ -37,13 +40,29 @@ describe('automatic time zone', () => {
     ]);
   });
 
-  it('saves Africa/Abidjan for a device that reports UTC or Etc/UTC', () => {
+  it('saves Africa/Abidjan for a device that reports UTC, Etc/UTC, GMT, or Etc/GMT', () => {
     const requests = [
       ...toAutomaticTimeZoneRequests([], 'UTC'),
       ...toAutomaticTimeZoneRequests([], 'Etc/UTC'),
+      ...toAutomaticTimeZoneRequests([], 'GMT'),
+      ...toAutomaticTimeZoneRequests([], 'Etc/GMT'),
     ];
 
-    expect(requests.map(request => request.timeZone)).toEqual(['Africa/Abidjan', 'Africa/Abidjan']);
+    expect(requests.map(request => request.timeZone)).toEqual([
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+    ]);
+  });
+
+  it('shows Africa/Abidjan on the settings screen for a UTC device with no settings', () => {
+    expect(toDayAndTimeDraft([], 'UTC')).toEqual({
+      dayStartsAt: '04:00',
+      timeZoneMode: 'automatic',
+      timeZone: 'Africa/Abidjan',
+      firstDayOfWeek: 'monday',
+    });
   });
 
   it('saves nothing when the time zone is fixed, unchanged, or unknown', () => {
