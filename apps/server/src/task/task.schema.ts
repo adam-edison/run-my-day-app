@@ -12,9 +12,7 @@ export const task = pgTable(
   'task',
   {
     ...createSharedColumns(),
-    creationOrder: bigint('creation_order', { mode: 'number' })
-      .notNull()
-      .generatedAlwaysAsIdentity(),
+    sequence: bigint('sequence', { mode: 'number' }).generatedAlwaysAsIdentity(),
     title: text('title').notNull(),
     status: text('status').$type<TaskStatus>().notNull(),
     dueDate: date('due_date', { mode: 'string' }),
@@ -32,10 +30,10 @@ export const task = pgTable(
       'task_repeat_has_a_due_date',
       sql`${table.repeat} is null or ${table.dueDate} is not null`
     ),
-    index('task_user_id_created_at_creation_order_index').on(
+    index('task_user_id_created_at_sequence_index').on(
       table.userId,
       table.createdAt,
-      table.creationOrder
+      table.sequence
     ),
     createSignedInUserPolicy(table.userId),
   ]

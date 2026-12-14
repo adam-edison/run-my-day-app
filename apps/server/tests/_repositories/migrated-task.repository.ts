@@ -22,15 +22,19 @@ export class MigratedTaskRepository {
     const result = await this.database.execute<{ id: string }>(
       sql`insert into "task" ("user_id", "title") values (${userId}, ${title}) returning "id"`
     );
-    return this.readInsertedId(result.rows);
+    const [row] = result.rows;
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no task after inserting it');
+    }
+
+    return row.id;
   }
 
-  async insertReadyTask({ userId, title }: MigratedTask): Promise<string> {
-    const result = await this.database.execute<{ id: string }>(
-      sql`insert into "task" ("user_id", "title", "status")
-        values (${userId}, ${title}, 'ready') returning "id"`
+  async insertReadyTask({ userId, title }: MigratedTask): Promise<void> {
+    await this.database.execute(
+      sql`insert into "task" ("user_id", "title", "status") values (${userId}, ${title}, 'ready')`
     );
-    return this.readInsertedId(result.rows);
   }
 
   async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
@@ -55,15 +59,5 @@ export class MigratedTaskRepository {
         select 'step' as "item", "status" from "step" where "task_id" = ${taskId}`
     );
     return result.rows;
-  }
-
-  private readInsertedId(rows: { id: string }[]): string {
-    const [row] = rows;
-
-    if (row === undefined) {
-      throw new Error('PostgreSQL returned no task after inserting it');
-    }
-
-    return row.id;
   }
 }

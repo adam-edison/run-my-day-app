@@ -1,4 +1,5 @@
-export interface TaskAtTheSameTime {
-  id: string;
-  title: string;
+export interface TasksAtTheSameTime {
+  userId: string;
+  createdAt: Date;
+  tasks: { id: string; title: string }[];
 }

@@ -8,10 +8,14 @@ describe('task creation order with PostgreSQL', () => {
   it('reads back two tasks saved with the same creation time in their saved order', async () => {
     const userId = await createTestUser();
     const tasks = new TestTaskRepository({ databaseClient: createAppDatabaseClient() });
-    await tasks.createTasksAtTheSameTime(userId, [
-      { id: 'ffffffff-ffff-4fff-bfff-ffffffffffff', title: 'Water plants' },
-      { id: '00000000-0000-4000-8000-000000000000', title: 'Call the dentist' },
-    ]);
+    await tasks.createTasksAtTheSameTime({
+      userId,
+      createdAt: new Date('2026-06-01T09:00:00Z'),
+      tasks: [
+        { id: 'ffffffff-ffff-4fff-bfff-ffffffffffff', title: 'Water plants' },
+        { id: '00000000-0000-4000-8000-000000000000', title: 'Call the dentist' },
+      ],
+    });
 
     const saved = await tasks.findTasks(userId);
 

@@ -1,5 +1,5 @@
 {
-  "id": "2c3ce8f5-b3ba-4993-841d-2834827ea4bd",
+  "id": "a24b2410-0ff8-48ea-90dc-46e4c14f6a51",
   "prevId": "2907b98b-056d-4df1-b086-f2ed860a2cc9",
   "version": "7",
   "dialect": "postgresql",
@@ -876,14 +876,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "creation_order": {
-          "name": "creation_order",
+        "sequence": {
+          "name": "sequence",
           "type": "bigint",
           "primaryKey": false,
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "task_creation_order_seq",
+            "name": "task_sequence_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -925,8 +925,8 @@
         }
       },
       "indexes": {
-        "task_user_id_created_at_creation_order_index": {
-          "name": "task_user_id_created_at_creation_order_index",
+        "task_user_id_created_at_sequence_index": {
+          "name": "task_user_id_created_at_sequence_index",
           "columns": [
             {
               "expression": "user_id",
@@ -941,7 +941,7 @@
               "nulls": "last"
             },
             {
-              "expression": "creation_order",
+              "expression": "sequence",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
