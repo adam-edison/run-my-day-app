@@ -37,7 +37,9 @@ describe('due date and due time in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.type(await screen.findByLabelText('Due date'), '2026-12-19');
+    await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
     await user.type(screen.getByLabelText('Due time'), '17:00');
+    await user.press(screen.getByRole('button', { name: 'Close the time picker' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
@@ -102,6 +104,7 @@ describe('due date and due time in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.type(await screen.findByLabelText('Due time'), '17:00');
+    await user.press(screen.getByRole('button', { name: 'Close the time picker' }));
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
     expect(screen.getByText('Enter a due date for this time.')).toBeOnTheScreen();
@@ -109,7 +112,7 @@ describe('due date and due time in the task editor', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('opens the date sheet in place of the task actions while typing a date, then the time sheet', async () => {
+  it('opens the date picker for a typed due date and the time picker for a typed due time', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -126,16 +129,14 @@ describe('due date and due time in the task editor', () => {
 
     await user.type(await screen.findByLabelText('Due date'), '2026-12-19');
 
-    expect(await screen.findByRole('button', { name: 'Close the date picker' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Add step' })).not.toBeOnTheScreen();
+    expect(screen.getByLabelText('Date')).toHaveDisplayValue('2026-12-19');
+    expect(screen.getByRole('button', { name: 'Close the date picker' })).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
     await user.type(screen.getByLabelText('Due time'), '17:00');
 
-    expect(await screen.findByRole('radio', { name: '17', checked: true })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Time')).toHaveDisplayValue('17:00');
+    expect(screen.getByRole('radio', { name: '17', checked: true })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Close the date picker' })).not.toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Close the time picker' }));
-
-    expect(await screen.findByRole('button', { name: 'Add step' })).toBeOnTheScreen();
   });
 });

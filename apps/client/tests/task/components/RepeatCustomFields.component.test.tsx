@@ -160,8 +160,9 @@ describe('custom repeat settings in the date picker', () => {
     await user.clear(screen.getByLabelText('Every'));
     await user.type(screen.getByLabelText('Every'), '7');
 
-    expect(await screen.findByText('Enter a due date for this repeat.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Every')).toHaveDisplayValue('7');
+    await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
+    expect(await screen.findByText('Enter a due date for this repeat.')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 

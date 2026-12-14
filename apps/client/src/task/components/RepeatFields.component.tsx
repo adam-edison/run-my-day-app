@@ -1,22 +1,26 @@
 import { repeatPresetSchema, toPresetLabel } from '@run-my-day/core/task';
-import X from 'lucide-react-native/icons/x';
 import { StyleSheet, View } from 'react-native';
 
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { IconButton } from '../../form/components/IconButton.component';
 import { spacing } from '../../theme/theme.domain';
-import type { RepeatCustomFieldsProps } from '../repeat.domain';
+import type { RepeatPresetFieldsProps } from '../repeat.domain';
 import { REPEAT_PRESET_CHOICES } from '../task.messages';
-import { RepeatCustomFields } from './RepeatCustomFields.component';
-import { RepeatEndsFields } from './RepeatEndsFields.component';
+import { RepeatEndsChoice } from './RepeatEndsChoice.component';
+import { RepeatEndsInputs } from './RepeatEndsInputs.component';
 
-export function RepeatFields(props: RepeatCustomFieldsProps) {
-  const { repeat, dueDate, repeatError, canEdit, onChangeRepeat } = props;
+export function RepeatFields({
+  repeat,
+  dueDate,
+  repeatError,
+  canEdit,
+  onChangeRepeat,
+  onEditCustom,
+}: RepeatPresetFieldsProps) {
   const { preset } = repeat;
   const isRepeating = preset !== 'none';
   const isCustom = preset === 'custom';
-  const hasEnds = isRepeating && !(isCustom && repeat.type === 'specificDates');
+  const hasEnds = isRepeating && !isCustom;
   const presetChoices = REPEAT_PRESET_CHOICES.map(choice => ({
     ...choice,
     label: toPresetLabel(choice.value, dueDate) || choice.label,
@@ -28,29 +32,37 @@ export function RepeatFields(props: RepeatCustomFieldsProps) {
         <View style={styles.choice}>
           <ChoiceField
             label="Repeat"
+            isLabelShown={false}
             choices={presetChoices}
             selectedValue={preset}
             emptyLabel="Does not repeat"
             disabled={!canEdit}
-            onChoose={value =>
-              onChangeRepeat({ ...repeat, preset: repeatPresetSchema.parse(value) })
-            }
+            clearLabel="Remove the repeat"
+            onChoose={value => {
+              const chosen = repeatPresetSchema.parse(value);
+              onChangeRepeat({ ...repeat, preset: chosen });
+              if (chosen === 'custom') {
+                onEditCustom();
+              }
+            }}
+            onClear={isRepeating ? () => onChangeRepeat({ ...repeat, preset: 'none' }) : undefined}
           />
         </View>
-        {isRepeating && (
-          <IconButton
-            label="Remove the repeat"
-            icon={X}
-            disabled={!canEdit}
-            onPress={() => onChangeRepeat({ ...repeat, preset: 'none' })}
-          />
+        {hasEnds && (
+          <View style={styles.choice}>
+            <RepeatEndsChoice
+              repeat={repeat}
+              isLabelShown={false}
+              canEdit={canEdit}
+              onChangeRepeat={onChangeRepeat}
+            />
+          </View>
         )}
       </View>
-      {isCustom && <RepeatCustomFields {...props} />}
       {hasEnds && (
-        <RepeatEndsFields repeat={repeat} canEdit={canEdit} onChangeRepeat={onChangeRepeat} />
+        <RepeatEndsInputs repeat={repeat} canEdit={canEdit} onChangeRepeat={onChangeRepeat} />
       )}
-      {!isCustom && <FormErrorMessage message={repeatError} />}
+      <FormErrorMessage message={repeatError} />
     </View>
   );
 }

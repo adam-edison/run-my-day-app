@@ -38,7 +38,7 @@ export function DueShortcuts({
       {isRepeating && (
         <IconButton
           label="Skip the occurrence"
-          caption="Skip the occurrence"
+          caption="Skip"
           icon={SquareArrowRight}
           disabled={!canEdit || !canSkip}
           onPress={onSkipOccurrence}

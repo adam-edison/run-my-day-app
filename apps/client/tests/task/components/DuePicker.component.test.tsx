@@ -39,7 +39,7 @@ describe('the date picker in the task editor', () => {
     expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-17');
   });
 
-  it('shows Today, Tomorrow, Next week, Next month, and Skip the occurrence as text under their icons', async () => {
+  it('shows Today, Tomorrow, Next week, Next month, and Skip as text under their icons', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -67,12 +67,12 @@ describe('the date picker in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
     const shortcuts = screen.getByLabelText('Date shortcuts');
 
-    for (const name of ['Today', 'Tomorrow', 'Next week', 'Next month', 'Skip the occurrence']) {
+    for (const name of ['Today', 'Tomorrow', 'Next week', 'Next month', 'Skip']) {
       expect(within(shortcuts).getByText(name)).toBeOnTheScreen();
     }
   });
 
-  it('shows March 2027 on the calendar after March 5, 2027 is typed while the picker is open', async () => {
+  it('shows March 2027 on the calendar after March 5, 2027 is typed in the date picker', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -95,8 +95,8 @@ describe('the date picker in the task editor', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
     expect(screen.getByText('December 2026')).toBeOnTheScreen();
-    await user.clear(screen.getByLabelText('Due date'));
-    await user.type(screen.getByLabelText('Due date'), '2027-03-05');
+    await user.clear(screen.getByLabelText('Date'));
+    await user.type(screen.getByLabelText('Date'), '2027-03-05');
 
     expect(screen.getByText('March 2027')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'March 5, 2027' })).toHaveProp('aria-pressed', true);

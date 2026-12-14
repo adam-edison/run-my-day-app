@@ -1,78 +1,72 @@
-import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { Dialog } from '../../layout/components/Dialog.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { ChoiceFieldProps } from '../form.domain';
+import { spacing } from '../../theme/theme.domain';
+import type { ChoiceFieldProps, ChoiceRowInput } from '../form.domain';
+import { ChoiceButton } from './ChoiceButton.component';
+import { ChoiceDialog } from './ChoiceDialog.component';
+import { ChoiceLabel } from './ChoiceLabel.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
   label,
   description,
+  isLabelShown = true,
+  isCompact = false,
   choices,
   selectedValue,
   emptyLabel,
   errorMessage = null,
   disabled,
+  clearLabel,
   onChoose,
+  onClear,
 }: ChoiceFieldProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
   const selected = choices.find(choice => choice.value === selectedValue);
-  const valueLabel = selected?.label ?? emptyLabel;
 
   return (
     <View style={styles.field}>
-      <View style={styles.row}>
-        <View style={styles.text}>
-          <ThemedText style={styles.label}>{label}</ThemedText>
-          {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
-        </View>
-        <Pressable
-          role="button"
-          aria-label={`${label}, ${valueLabel}`}
+      <View style={toRowStyle(styles, { isLabelShown, isCompact })}>
+        <ChoiceLabel
+          label={label}
+          description={isCompact ? undefined : description}
+          isShown={isLabelShown}
+        />
+        <ChoiceButton
+          label={label}
+          valueLabel={selected?.label ?? emptyLabel}
+          isBare={!isLabelShown}
           disabled={disabled}
-          style={[styles.button, disabled && styles.disabledButton]}
+          clearLabel={clearLabel}
           onPress={() => setIsOpen(true)}
-        >
-          <Text style={styles.value}>{valueLabel}</Text>
-          <ChevronDown
-            size={15}
-            color={colors.foreground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
-        </Pressable>
+          onClear={onClear}
+        />
       </View>
       <FormErrorMessage message={errorMessage} />
-      <Dialog title={label} isOpen={isOpen} isDismissible onClose={() => setIsOpen(false)}>
-        <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
-          {choices.map(choice => (
-            <Pressable
-              key={choice.value}
-              role="radio"
-              aria-checked={choice.value === selectedValue}
-              style={[styles.choice, choice.value === selectedValue && styles.selectedChoice]}
-              onPress={() => {
-                setIsOpen(false);
-                onChoose(choice.value);
-              }}
-            >
-              <Text style={styles.choiceText}>{choice.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </Dialog>
+      <ChoiceDialog
+        label={label}
+        description={isCompact ? description : undefined}
+        choices={choices}
+        selectedValue={selectedValue}
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        onChoose={onChoose}
+      />
     </View>
   );
 }
 
-const useStyles = themedStyles((colors, sizes) => ({
+function toRowStyle(
+  styles: ReturnType<typeof useStyles>,
+  { isLabelShown, isCompact }: ChoiceRowInput
+): StyleProp<ViewStyle> {
+  return [isLabelShown ? styles.row : styles.bareRow, isCompact && styles.compactRow];
+}
+
+const useStyles = themedStyles(() => ({
   field: { gap: spacing.sm },
   row: {
     flexDirection: 'row',
@@ -83,30 +77,6 @@ const useStyles = themedStyles((colors, sizes) => ({
     columnGap: spacing.xxl,
     paddingVertical: spacing.lg,
   },
-  text: { flexShrink: 1, gap: 4, minWidth: 0 },
-  label: { fontFamily: fontFamily.medium },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    minWidth: 140,
-    height: sizes.inputHeight,
-    paddingLeft: 18,
-    paddingRight: 14,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-  },
-  disabledButton: { opacity: 0.5 },
-  value: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.button },
-  choices: { maxHeight: 360 },
-  choice: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radius.row,
-  },
-  selectedChoice: { backgroundColor: colors.background },
-  choiceText: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
+  bareRow: { flexDirection: 'row' },
+  compactRow: { paddingVertical: 0 },
 }));

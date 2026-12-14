@@ -1,6 +1,7 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { DateShortcut, DialPoint, DueDraft, RepeatDraft } from '@run-my-day/core/task';
-import type { ComponentType } from 'react';
+import type { ComponentRef, ComponentType, RefObject } from 'react';
+import type { TextInput } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 
@@ -25,6 +26,10 @@ export interface RepeatCustomFieldsProps extends RepeatFieldsProps {
 
 export type RepeatEndsFieldsProps = Omit<RepeatFieldsProps, 'dueDate' | 'repeatError'>;
 
+export interface RepeatEndsChoiceProps extends RepeatEndsFieldsProps {
+  isLabelShown: boolean;
+}
+
 export interface RepeatDaysProps {
   days: DayOfTheWeek[];
   canEdit: boolean;
@@ -33,10 +38,22 @@ export interface RepeatDaysProps {
 
 export type DuePickerKind = 'date' | 'time';
 
-export interface DuePickerToggle {
-  kind: DuePickerKind;
+export type DueFieldRefs = Record<DuePickerKind, RefObject<ComponentRef<typeof TextInput> | null>>;
+
+export interface DueDialogState {
   openPicker: DuePickerKind | null;
-  setOpenPicker: (openPicker: DuePickerKind | null) => void;
+  isOpenedByFocus: boolean;
+  openOnFocus: (kind: DuePickerKind) => void;
+  openOnPress: (kind: DuePickerKind) => void;
+  close: () => void;
+}
+
+export interface RepeatPresetFieldsProps extends RepeatFieldsProps {
+  onEditCustom: () => void;
+}
+
+export interface RepeatCustomPageProps extends RepeatCustomFieldsProps {
+  onBack: () => void;
 }
 
 export interface DuePickerProps extends RepeatFieldsProps {
@@ -45,6 +62,7 @@ export interface DuePickerProps extends RepeatFieldsProps {
   canSkipOccurrence: boolean;
   onChangeDue: (due: DueDraft) => void;
   onSkipOccurrence: () => void;
+  onEditCustom: () => void;
 }
 
 export interface DueShortcutChoice {

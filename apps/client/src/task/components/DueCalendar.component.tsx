@@ -65,7 +65,7 @@ export function DueCalendar({
 }
 
 const styles = StyleSheet.create({
-  calendar: { gap: spacing.xs },
-  week: { flexDirection: 'row', gap: spacing.xs },
+  calendar: { gap: spacing.xxs },
+  week: { flexDirection: 'row', gap: spacing.xxs },
   weekday: { flex: 1, textAlign: 'center' },
 });

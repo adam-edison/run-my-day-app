@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { dueDateDialog, dueTimeDialog, typeDueDate } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -20,9 +21,11 @@ test.describe('task repeats', () => {
 
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
 
-    await page.getByLabel('Due date').fill('2099-01-15');
+    await typeDueDate(page, '2099-01-15');
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
     await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
+    await page.getByRole('button', { name: 'Close the date picker' }).click();
 
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -73,6 +76,7 @@ test.describe('task repeats', () => {
     await page.getByRole('button', { name: 'Tomorrow' }).click();
     await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('button', { name: 'Close the date picker' }).click();
 
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -92,7 +96,7 @@ test.describe('task repeats', () => {
     await expect(task).toContainText('daily ·');
   });
 
-  test('opens each picker sheet on focus, moves with Tab, and closes with Escape or a click outside', async ({
+  test('opens each picker dialog on focus, moves with Tab, and closes with Escape or a click outside', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'tab@example.com', password: 'a-long-test-password' };
@@ -108,34 +112,23 @@ test.describe('task repeats', () => {
 
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
 
-    await page.getByLabel('Due date').focus();
+    await page.getByLabel('Due date', { exact: true }).focus();
 
-    await expect(page.getByRole('group', { name: 'Date' })).toBeVisible();
-    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeHidden();
-
-    await page.getByLabel('Due date').press('Tab');
-
-    await expect(page.getByLabel('Due time')).toBeFocused();
-    await expect(page.getByRole('group', { name: 'Time' })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Date' })).toBeHidden();
+    await expect(dueDateDialog(page).getByLabel('Date', { exact: true })).toBeFocused();
 
     await page.keyboard.press('Escape');
 
-    await expect(page.getByRole('group', { name: 'Time' })).toBeHidden();
-    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
+    await expect(dueDateDialog(page)).toBeHidden();
+    await expect(page.getByLabel('Due date', { exact: true })).toBeFocused();
 
-    await page.getByLabel('Due date').focus();
-    await page
-      .getByRole('group', { name: 'Date' })
-      .getByRole('button', { name: 'Tomorrow' })
-      .click();
+    await page.keyboard.press('Tab');
 
-    await expect(page.getByRole('group', { name: 'Date' })).toBeVisible();
+    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toBeFocused();
 
-    await page.getByRole('textbox', { name: 'Title' }).click();
+    await page.mouse.click(5, 5);
 
-    await expect(page.getByRole('group', { name: 'Date' })).toBeHidden();
-    await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
+    await expect(dueTimeDialog(page)).toBeHidden();
+    await expect(dueDateDialog(page)).toBeHidden();
   });
 
   test('chooses hour 17 on the clock, drags the hand to minute 47, and finds 17:47 after reloading', async ({
@@ -154,11 +147,11 @@ test.describe('task repeats', () => {
 
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
 
-    await page.getByLabel('Due date').fill('2026-12-21');
-    await page.getByLabel('Due time').focus();
-    await page.getByRole('radio', { name: '17', exact: true }).click();
+    await typeDueDate(page, '2026-12-21');
+    await page.getByRole('button', { name: 'Open the time picker' }).click();
+    await dueTimeDialog(page).getByRole('radio', { name: '17', exact: true }).click();
 
-    await expect(page.getByLabel('Due time')).toHaveValue('17:00');
+    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toHaveValue('17:00');
 
     const face = await page.getByRole('radiogroup', { name: 'Minute' }).boundingBox();
     const centerX = (face?.x ?? 0) + (face?.width ?? 0) / 2;
@@ -169,16 +162,18 @@ test.describe('task repeats', () => {
     await page.mouse.move(centerX - 80, centerY - 17, { steps: 5 });
     await page.mouse.up();
 
-    await expect(page.getByLabel('Due time')).toHaveValue('17:47');
-    await expect(page.getByRole('group', { name: 'Time' })).toBeHidden();
+    await expect(dueTimeDialog(page)).toBeHidden();
+    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:47');
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
-    await expect(page.getByLabel('Due time')).toHaveValue('17:47');
+    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:47');
   });
 
-  test('changes a weekly repeat to Custom and keeps Custom after saving', async ({ page }) => {
+  test('changes a weekly repeat to Custom, opens the custom repeat page, and keeps Custom', async ({
+    page,
+  }) => {
     const account = { name: 'Ada', email: 'custom@example.com', password: 'a-long-test-password' };
 
     await page.goto('/create-account');
@@ -192,7 +187,8 @@ test.describe('task repeats', () => {
 
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
 
-    await page.getByLabel('Due date').fill('2099-01-15');
+    await typeDueDate(page, '2099-01-15');
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
     await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
 
@@ -201,8 +197,40 @@ test.describe('task repeats', () => {
     await page.getByRole('button', { name: 'Repeat, Weekly on Thursday' }).click();
     await page.getByRole('radio', { name: 'Custom' }).click();
 
+    await expect(dueDateDialog(page).getByText('Custom repeat')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back to the date picker' }).click();
+
     await expect(page.getByRole('button', { name: 'Repeat, Custom' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Repeat, Custom' })).toBeVisible();
+  });
+
+  test('fits the date picker with a daily repeat and an end date inside a 1280 by 600 window', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'fits@example.com', password: 'a-long-test-password' };
+
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByLabel('Task title').fill('Stretch');
+    await page.getByLabel('Task title').press('Enter');
+    await page.getByRole('link', { name: 'Stretch', exact: true }).click();
+
+    await typeDueDate(page, '2099-01-15');
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+    await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('button', { name: 'Repeat ends, Endless' }).click();
+    await page.getByRole('radio', { name: 'End by a date' }).click();
+
+    await expect(page.getByRole('textbox', { name: 'End date' })).toBeVisible();
+
+    const box = await dueDateDialog(page).boundingBox();
+
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(600);
   });
 });

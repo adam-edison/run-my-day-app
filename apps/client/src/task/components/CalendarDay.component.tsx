@@ -38,7 +38,7 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     justifyContent: 'center',
     aspectRatio: 1,
-    maxHeight: 40,
+    maxHeight: 32,
     borderRadius: radius.pill,
   },
   shadedDay: { backgroundColor: `${colors.primary}4D` },

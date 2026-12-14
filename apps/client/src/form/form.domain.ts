@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from 'react';
-import type { TextInputProps } from 'react-native';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { TextInput, TextInputProps } from 'react-native';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -7,19 +7,13 @@ export interface FormErrorMessageProps {
 }
 
 export interface FormFieldProps extends TextInputProps {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   isLabelShown?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
   isRequired?: boolean;
-  isHighlighted?: boolean;
-}
-
-export interface InputStyleInput {
-  hasLeading: boolean;
-  hasTrailing: boolean;
-  isHighlighted: boolean;
 }
 
 export interface FieldDescriptionInput {
@@ -61,15 +55,50 @@ export interface ChoicePillProps {
   onPress: () => void;
 }
 
+export interface ChoiceButtonProps {
+  label: string;
+  valueLabel: string;
+  isBare: boolean;
+  disabled: boolean;
+  clearLabel?: string;
+  onPress: () => void;
+  onClear?: () => void;
+}
+
+export interface ChoiceLabelProps {
+  label: string;
+  description?: string;
+  isShown: boolean;
+}
+
+export interface ChoiceRowInput {
+  isLabelShown: boolean;
+  isCompact: boolean;
+}
+
+export interface ChoiceDialogProps {
+  label: string;
+  description?: string;
+  choices: Choice[];
+  selectedValue: string | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onChoose: (value: string) => void;
+}
+
 export interface ChoiceFieldProps {
   label: string;
   description?: string;
+  isLabelShown?: boolean;
+  isCompact?: boolean;
   choices: Choice[];
   selectedValue: string | null;
   emptyLabel: string;
   errorMessage?: string | null;
   disabled: boolean;
+  clearLabel?: string;
   onChoose: (value: string) => void;
+  onClear?: () => void;
 }
 
 export interface IconButtonProps {

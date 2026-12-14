@@ -5,7 +5,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FieldDescriptionInput, FormFieldProps, InputStyleInput } from '../form.domain';
+import type { FieldDescriptionInput, FormFieldProps } from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function FormField({
@@ -15,7 +15,6 @@ export function FormField({
   trailing,
   errorMessage = null,
   isRequired = true,
-  isHighlighted = false,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
@@ -23,11 +22,11 @@ export function FormField({
 
   const errorId = useId();
   const description = describeField({ message: errorMessage, id: errorId, isRequired });
-  const inputStyle = toInputStyle(styles, {
-    hasLeading: leading !== undefined,
-    hasTrailing: trailing !== undefined,
-    isHighlighted,
-  });
+  const inputStyle = [
+    styles.input,
+    leading !== undefined && styles.inputWithLeading,
+    trailing !== undefined && styles.inputWithTrailing,
+  ];
 
   return (
     <View style={styles.field}>
@@ -46,18 +45,6 @@ export function FormField({
       <FormErrorMessage message={errorMessage} nativeID={errorId} />
     </View>
   );
-}
-
-function toInputStyle(
-  styles: ReturnType<typeof useStyles>,
-  { hasLeading, hasTrailing, isHighlighted }: InputStyleInput
-) {
-  return [
-    styles.input,
-    hasLeading && styles.inputWithLeading,
-    hasTrailing && styles.inputWithTrailing,
-    isHighlighted && styles.highlightedInput,
-  ];
 }
 
 function describeField({ message, id, isRequired }: FieldDescriptionInput) {
@@ -89,7 +76,6 @@ const useStyles = themedStyles((colors, sizes) => ({
   },
   inputWithLeading: { paddingLeft: 46 },
   inputWithTrailing: { paddingRight: 52 },
-  highlightedInput: { borderColor: colors.primary },
   leading: { position: 'absolute', left: 18, zIndex: 1 },
   trailing: { position: 'absolute', right: 4, zIndex: 1 },
 }));

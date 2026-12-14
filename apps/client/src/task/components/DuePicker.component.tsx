@@ -20,6 +20,7 @@ export function DuePicker({
   onChangeDue,
   onChangeRepeat,
   onSkipOccurrence,
+  onEditCustom,
 }: DuePickerProps) {
   const { today, firstDayOfWeek } = userToday;
   const isDueValid = isCalendarDate(due.date);
@@ -53,12 +54,10 @@ export function DuePicker({
       <RepeatFields
         repeat={repeat}
         dueDate={due.date}
-        focusDate={focusDate}
-        today={today}
         repeatError={repeatError}
-        firstDayOfWeek={firstDayOfWeek}
         canEdit={canEdit}
         onChangeRepeat={onChangeRepeat}
+        onEditCustom={onEditCustom}
       />
     </>
   );

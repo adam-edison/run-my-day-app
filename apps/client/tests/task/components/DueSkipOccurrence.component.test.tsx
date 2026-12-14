@@ -35,7 +35,7 @@ describe('skip the occurrence in the date picker', () => {
     await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
     await user.press(screen.getByRole('button', { name: 'Skip the occurrence' }));
 
-    expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Date')).toHaveDisplayValue('2026-12-21');
     expect(taskApi.skippedTasks).toEqual([{ id: 'a' }]);
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-21', time: null }]);
     expect(taskApi.tasks.map(saved => saved.status)).toEqual(['ready']);
@@ -69,7 +69,7 @@ describe('skip the occurrence in the date picker', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Open the date picker' }));
     await user.press(screen.getByRole('button', { name: 'Skip the occurrence' }));
-    expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Date')).toHaveDisplayValue('2026-12-21');
     await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 

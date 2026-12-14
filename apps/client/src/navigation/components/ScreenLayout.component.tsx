@@ -10,14 +10,12 @@ import { ScreenHeader } from './ScreenHeader.component';
 
 export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
   const [footer, setFooter] = useState<ReactNode>(null);
-  const [sheet, setSheet] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const slots = useMemo(() => ({ setFooter, setSheet, setHeaderActions, setCount }), []);
+  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
   const reportScroll = useContext(PageScrollContext);
-  const shownFooter = sheet ?? footer;
-  const hasFooter = shownFooter !== null;
+  const hasFooter = footer !== null;
   const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
 
   return (
@@ -38,7 +36,7 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
           style={styles.footer}
           onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}
         >
-          <View style={[styles.column, isWide && styles.wideColumn]}>{shownFooter}</View>
+          <View style={[styles.column, isWide && styles.wideColumn]}>{footer}</View>
         </View>
       )}
     </KeyboardAvoidingView>
