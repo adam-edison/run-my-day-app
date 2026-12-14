@@ -7,10 +7,9 @@ import {
   type RefusalReason,
 } from '@run-my-day/core/authentication';
 import type { CreateAccountFailure } from '@run-my-day/core/create-account';
-import type { SignInFailure } from '@run-my-day/core/sign-in';
-import type { SignOutFailure } from '@run-my-day/core/sign-out';
 
 import { SERVER_UNREACHABLE_MESSAGE } from '../server-connection/server-connection.domain';
+import type { AuthenticationFormFailure } from './authentication.domain';
 
 const PASSWORD_PROBLEM_MESSAGES: Record<PasswordProblem, string> = {
   tooShort: `Use at least ${MIN_PASSWORD_LENGTH} characters.`,
@@ -37,7 +36,7 @@ const ACCOUNT_CREATION_UNREACHABLE_MESSAGE =
 export const AUTHENTICATION_UNREACHABLE_MESSAGE = `${SERVER_UNREACHABLE_MESSAGE}.`;
 
 export function toErrorMessage(
-  failure: SignInFailure | CreateAccountFailure | SignOutFailure | null,
+  failure: AuthenticationFormFailure | null,
   unreachableMessage: string
 ): string {
   if (failure === null) {
@@ -58,21 +57,41 @@ export function toErrorMessage(
 }
 
 export function toCreateAccountMessages(password: string, failure: CreateAccountFailure | null) {
-  const refusalMessage = toPasswordRefusalMessage(failure);
-  const passwordMessage = toTypedPasswordMessage(password) ?? refusalMessage;
-  const formFailure = refusalMessage === null ? failure : null;
+  const passwordHint = toPasswordHint(password);
+  const passwordError = toPasswordError(password, failure);
+  const formFailure = toFormFailure(failure);
   const errorMessage = toErrorMessage(formFailure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
 
-  return { errorMessage, passwordMessage };
+  return { errorMessage, passwordHint, passwordError };
 }
 
-function toTypedPasswordMessage(password: string): string | null {
+function toPasswordHint(password: string): string {
+  if (checkPasswordLength(password) === 'tooLong') {
+    return PASSWORD_PROBLEM_MESSAGES.tooLong;
+  }
+
+  return PASSWORD_PROBLEM_MESSAGES.tooShort;
+}
+
+function toPasswordError(password: string, failure: CreateAccountFailure | null): string | null {
+  if (failure?.type !== 'passwordProblem') {
+    return toPasswordRefusalMessage(failure);
+  }
+
   const length = checkPasswordLength(password);
-  if (password === '' || length === 'allowed') {
+  if (length === 'allowed') {
     return null;
   }
 
   return PASSWORD_PROBLEM_MESSAGES[length];
+}
+
+function toFormFailure(failure: CreateAccountFailure | null): AuthenticationFormFailure | null {
+  if (failure?.type === 'passwordProblem' || toPasswordRefusalMessage(failure) !== null) {
+    return null;
+  }
+
+  return failure;
 }
 
 function toPasswordRefusalMessage(failure: CreateAccountFailure | null): string | null {

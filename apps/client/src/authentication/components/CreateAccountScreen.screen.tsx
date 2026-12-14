@@ -28,10 +28,9 @@ export function CreateAccountScreen() {
         autoComplete="new-password"
         onChangeText={form.changePassword}
         onSubmit={form.submit}
-        errorMessage={form.passwordMessage}
-        aboveInput={
-          form.passwordScore !== null && <PasswordStrengthMeter score={form.passwordScore} />
-        }
+        errorMessage={form.passwordError}
+        hint={form.passwordHint}
+        aboveInput={<PasswordStrengthMeter score={form.passwordScore} />}
       />
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton

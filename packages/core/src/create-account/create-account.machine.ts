@@ -33,7 +33,7 @@ export function createCreateAccountMachine(
     },
     actions: {
       recordEmptyAccount: assign(toEmptyAccountContents),
-      clearFailure: assign({ failure: null }),
+      recordPasswordProblem: assign({ failure: { type: 'passwordProblem' } }),
       recordAccount: assign(toAccountContents),
       recordRefusal: assign(toRefusalContents),
       recordCrash: assign(toCrashContents),
@@ -47,7 +47,7 @@ export function createCreateAccountMachine(
         on: {
           submitted: [
             { guard: 'accountEmpty', actions: 'recordEmptyAccount' },
-            { guard: 'passwordRefused', actions: 'clearFailure' },
+            { guard: 'passwordRefused', actions: 'recordPasswordProblem' },
             { target: 'creatingAccount', actions: 'recordAccount' },
           ],
         },

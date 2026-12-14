@@ -13,14 +13,24 @@ export interface FormFieldProps extends TextInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
-  errorPlacement?: 'aboveInput' | 'belowInput';
+  hint?: string;
   aboveInput?: ReactNode;
   isRequired?: boolean;
 }
 
-export interface FieldDescriptionInput {
-  message: string | null;
+export interface FormFieldMessageProps {
+  hint: string;
+  errorMessage: string | null;
+  nativeID: string;
+}
+
+export interface FieldMessageInput {
+  hint: string | undefined;
+  errorMessage: string | null;
   id: string;
+}
+
+export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
 }
 

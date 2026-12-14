@@ -18,10 +18,14 @@ const segmentScores: PasswordScore[] = [0, 1, 2, 3, 4];
 
 const lowestFairScore = 2;
 
+const noScore = -1;
+
 export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const fillColor = score < lowestFairScore ? colors.destructive : colors.primary;
+  const filledScore = score ?? noScore;
+  const fillColor = filledScore < lowestFairScore ? colors.destructive : colors.primary;
+  const label = score === null ? 'Strength:' : `Strength: ${strengthLabels[score]}`;
 
   return (
     <View style={styles.meter}>
@@ -29,11 +33,11 @@ export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
         {segmentScores.map(segmentScore => (
           <View
             key={segmentScore}
-            style={[styles.segment, segmentScore <= score && { backgroundColor: fillColor }]}
+            style={[styles.segment, segmentScore <= filledScore && { backgroundColor: fillColor }]}
           />
         ))}
       </View>
-      <ThemedText variant="muted">{`Strength: ${strengthLabels[score]}`}</ThemedText>
+      <ThemedText variant="muted">{label}</ThemedText>
     </View>
   );
 }

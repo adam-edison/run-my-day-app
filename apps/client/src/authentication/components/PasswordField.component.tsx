@@ -20,6 +20,7 @@ export function PasswordField({
   onChangeText,
   onSubmit,
   errorMessage = null,
+  hint,
   aboveInput,
 }: PasswordFieldProps) {
   const [isShown, setIsShown] = useState(false);
@@ -49,7 +50,7 @@ export function PasswordField({
       onSubmitEditing={onSubmit}
       trailing={toggle}
       errorMessage={errorMessage}
-      errorPlacement="aboveInput"
+      hint={hint}
       aboveInput={aboveInput}
     />
   );

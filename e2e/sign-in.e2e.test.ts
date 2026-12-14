@@ -47,25 +47,28 @@ test.describe('email sign-in', () => {
     const signUpPath = '**/api/auth/sign-up/email';
 
     await page.goto('/create-account');
+    const form = page.getByRole('form', { name: 'Create an account' });
     await fillNewAccount(page, { name: 'Lin', email: 'lin@example.com', password: 'x'.repeat(8) });
 
-    await expect(page.getByText('Use at least 16 characters.')).toBeVisible();
-    await expect(page.getByText('Strength: Very weak')).toBeVisible();
+    await expect(form.getByText('Use at least 16 characters.')).toBeVisible();
+    await expect(form.getByRole('alert')).toBeHidden();
+    await expect(form.getByText('Strength: Very weak')).toBeVisible();
 
     const shortSignUp = page.waitForRequest(signUpPath, { timeout: 1000 });
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await form.getByRole('button', { name: 'Create account' }).click();
 
     await expect(shortSignUp).rejects.toThrow('Timeout');
-    await expect(page.getByText('Use at least 16 characters.')).toBeVisible();
+    await expect(form.getByRole('alert')).toHaveText('Use at least 16 characters.');
 
-    const passwordField = page.getByLabel('Password', { exact: true });
+    const passwordField = form.getByLabel('Password', { exact: true });
     await passwordField.fill('correct horse battery staple');
 
-    await expect(page.getByText('Use at least 16 characters.')).toBeHidden();
-    await expect(page.getByText('Strength: Very strong')).toBeVisible();
+    await expect(form.getByRole('alert')).toBeHidden();
+    await expect(form.getByText('Use at least 16 characters.')).toBeVisible();
+    await expect(form.getByText('Strength: Very strong')).toBeVisible();
 
     const longSignUp = page.waitForRequest(signUpPath);
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await form.getByRole('button', { name: 'Create account' }).click();
 
     await longSignUp;
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
@@ -77,16 +80,28 @@ test.describe('email sign-in', () => {
     await page.goto('/create-account');
     const form = page.getByRole('form', { name: 'Create an account' });
     const passwordField = form.getByLabel('Password', { exact: true });
-    await passwordField.fill('x'.repeat(8));
 
     const label = await form.getByText('Password', { exact: true }).boundingBox();
-    const message = await form.getByText('Use at least 16 characters.').boundingBox();
-    const meter = await form.getByText('Strength: Very weak').boundingBox();
+    const hint = await form.getByText('Use at least 16 characters.').boundingBox();
+    const meter = await form.getByText('Strength:', { exact: true }).boundingBox();
     const field = await passwordField.boundingBox();
 
-    expect(label!.y).toBeLessThan(message!.y);
-    expect(message!.y).toBeLessThan(meter!.y);
+    expect(label!.y).toBeLessThan(hint!.y);
+    expect(hint!.y).toBeLessThan(meter!.y);
     expect(meter!.y + meter!.height).toBeLessThanOrEqual(field!.y);
+  });
+
+  test('keeps the password field in place when typing starts', async ({ page }) => {
+    await page.goto('/create-account');
+    const form = page.getByRole('form', { name: 'Create an account' });
+    const passwordField = form.getByLabel('Password', { exact: true });
+    const emptyField = await passwordField.boundingBox();
+
+    await passwordField.pressSequentially('x');
+    await expect(form.getByText(/^Strength: /)).toBeVisible();
+
+    const typedField = await passwordField.boundingBox();
+    expect(typedField!.y).toBe(emptyField!.y);
   });
 
   test('keeps the sign-in fields after the server ends the session', async ({ page }) => {

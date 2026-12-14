@@ -4,7 +4,7 @@ import { createActor } from 'xstate';
 import { createCreateAccountMachine } from '../../src/create-account/create-account.machine';
 
 describe('create account with a short password', () => {
-  it('stays on the form and sends no sign-up', () => {
+  it('stays on the form with a password problem and sends no sign-up', () => {
     const signUps: unknown[] = [];
     const authentication = {
       signIn: () => Promise.resolve({ type: 'succeeded' as const }),
@@ -22,7 +22,10 @@ describe('create account with a short password', () => {
       account: { name: 'Ada', email: 'ada@example.com', password: 'x'.repeat(8) },
     });
 
-    expect(actor.getSnapshot()).toMatchObject({ value: 'editing', context: { failure: null } });
+    expect(actor.getSnapshot()).toMatchObject({
+      value: 'editing',
+      context: { failure: { type: 'passwordProblem' } },
+    });
     expect(signUps).toEqual([]);
   });
 });

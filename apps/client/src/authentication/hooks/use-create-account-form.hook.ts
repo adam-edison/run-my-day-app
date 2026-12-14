@@ -24,13 +24,14 @@ export function useCreateAccountForm() {
   }
 
   const account = { name, email, password };
-  const { errorMessage, passwordMessage } = toCreateAccountMessages(password, failure);
+  const { errorMessage, passwordHint, passwordError } = toCreateAccountMessages(password, failure);
   const isSending = snapshot.value === 'creatingAccount';
 
   return {
     account,
     errorMessage,
-    passwordMessage,
+    passwordHint,
+    passwordError,
     passwordScore,
     isSending,
     changeName,
