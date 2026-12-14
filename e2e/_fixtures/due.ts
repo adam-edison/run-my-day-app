@@ -17,5 +17,5 @@ export async function typeDueDate(page: Page, date: string): Promise<void> {
 export async function typeDueTime(page: Page, time: string): Promise<void> {
   await page.getByLabel('Due time', { exact: true }).click();
   await dueTimeDialog(page).getByLabel('Time', { exact: true }).fill(time);
-  await page.getByRole('button', { name: 'Close the time picker' }).click();
+  await page.getByRole('button', { name: 'Set time' }).click();
 }

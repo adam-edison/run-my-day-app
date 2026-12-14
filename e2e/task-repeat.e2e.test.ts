@@ -131,7 +131,7 @@ test.describe('task repeats', () => {
     await expect(dueDateDialog(page)).toBeHidden();
   });
 
-  test('chooses hour 17 on the clock, drags the hand to minute 47, and finds 17:47 after reloading', async ({
+  test('chooses hour 17 on the clock, drags the hand to minute 47, presses Set time, and finds 17:47 after reloading', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'clock@example.com', password: 'a-long-test-password' };
@@ -161,6 +161,9 @@ test.describe('task repeats', () => {
     await page.mouse.down();
     await page.mouse.move(centerX - 80, centerY - 17, { steps: 5 });
     await page.mouse.up();
+
+    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toHaveValue('17:47');
+    await page.getByRole('button', { name: 'Set time' }).click();
 
     await expect(dueTimeDialog(page)).toBeHidden();
     await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:47');

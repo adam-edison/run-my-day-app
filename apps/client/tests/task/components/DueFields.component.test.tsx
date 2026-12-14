@@ -1,4 +1,4 @@
-import { act, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -133,7 +133,8 @@ describe('due date and due time in the task editor', () => {
     expect(screen.getByRole('button', { name: 'Close the date picker' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Close the date picker' }));
-    await user.type(screen.getByLabelText('Due time'), '17:00');
+    await fireEvent(screen.getByLabelText('Due time'), 'focus');
+    await user.type(screen.getByLabelText('Time'), '17:00');
 
     expect(screen.getByLabelText('Time')).toHaveDisplayValue('17:00');
     expect(screen.getByRole('radio', { name: '17', checked: true })).toBeOnTheScreen();

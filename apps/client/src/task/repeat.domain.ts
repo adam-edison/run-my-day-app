@@ -113,7 +113,6 @@ export interface DueClockProps {
   time: string;
   canEdit: boolean;
   onChangeTime: (time: string) => void;
-  onChooseTime: (time: string) => void;
 }
 
 interface DialChoice {

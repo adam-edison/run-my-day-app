@@ -28,8 +28,11 @@ export function ChoiceButton({
         style={styles.open}
         onPress={onPress}
       >
-        <Text style={styles.value}>{valueLabel}</Text>
+        <Text numberOfLines={1} style={styles.value}>
+          {valueLabel}
+        </Text>
         <ChevronDown
+          style={styles.icon}
           size={15}
           color={colors.foreground}
           strokeWidth={iconStrokeWidth}
@@ -63,8 +66,9 @@ const useStyles = themedStyles((colors, sizes) => ({
     backgroundColor: colors.card,
     overflow: 'hidden',
   },
-  bareFrame: { flexGrow: 1, minWidth: 0 },
+  bareFrame: { flex: 1, minWidth: 0 },
   disabledFrame: { opacity: 0.5 },
+  icon: { flexShrink: 0 },
   open: {
     flex: 1,
     flexDirection: 'row',
@@ -73,15 +77,22 @@ const useStyles = themedStyles((colors, sizes) => ({
     gap: 10,
     height: '100%',
     paddingLeft: 18,
+    minWidth: 0,
     paddingRight: 14,
   },
   clear: {
     alignItems: 'center',
     justifyContent: 'center',
     width: 40,
+    flexShrink: 0,
     height: '100%',
     borderLeftWidth: 1,
     borderLeftColor: colors.input,
   },
-  value: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.button },
+  value: {
+    flexShrink: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.button,
+  },
 }));

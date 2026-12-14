@@ -39,7 +39,7 @@ const minuteChoices = dialMinuteMarks.map(minute => ({
   }),
 }));
 
-export function DueClock({ time, canEdit, onChangeTime, onChooseTime }: DueClockProps) {
+export function DueClock({ time, canEdit, onChangeTime }: DueClockProps) {
   const [mode, setMode] = useState<DueClockMode>('hour');
   const [dragMinute, setDragMinute] = useState<number | null>(null);
   const view = toClockView(time, dragMinute);
@@ -70,7 +70,7 @@ export function DueClock({ time, canEdit, onChangeTime, onChooseTime }: DueClock
           onPressValue={minute => {
             const chosen = toPartsTime({ hour: view.hour, minute });
             setDragMinute(null);
-            onChooseTime(chosen);
+            onChangeTime(chosen);
           }}
           onDragMinute={setDragMinute}
         />

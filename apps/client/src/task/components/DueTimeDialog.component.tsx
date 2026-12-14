@@ -1,6 +1,11 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../task.domain';
 import { DueClock } from './DueClock.component';
 
@@ -13,6 +18,8 @@ export function DueTimeDialog({
   onChangeDue,
   onClose,
 }: DueDialogProps) {
+  const [draftTime, setDraftTime] = useState(due.time);
+
   return (
     <Dialog
       title="Choose the due time"
@@ -22,26 +29,33 @@ export function DueTimeDialog({
       header={<ThemedText variant="label">Due time</ThemedText>}
       onClose={onClose}
     >
-      <FormField
-        label="Time"
-        isLabelShown={false}
-        placeholder="HH:MM"
-        value={due.time}
-        errorMessage={dueTimeError}
-        isRequired={false}
-        editable={canEdit}
-        autoFocus={shouldFocusField}
-        onChangeText={time => onChangeDue({ ...due, time })}
-      />
-      <DueClock
-        time={due.time}
-        canEdit={canEdit}
-        onChangeTime={time => onChangeDue({ ...due, time })}
-        onChooseTime={time => {
-          onClose();
-          onChangeDue({ ...due, time });
-        }}
-      />
+      <View style={styles.body}>
+        <FormField
+          label="Time"
+          isLabelShown={false}
+          placeholder="HH:MM"
+          value={draftTime}
+          errorMessage={draftTime === due.time ? dueTimeError : null}
+          isRequired={false}
+          editable={canEdit}
+          autoFocus={shouldFocusField}
+          onChangeText={setDraftTime}
+        />
+        <DueClock time={draftTime} canEdit={canEdit} onChangeTime={setDraftTime} />
+        <Button
+          title="Set time"
+          variant="primary"
+          disabled={!canEdit}
+          onPress={() => {
+            onClose();
+            onChangeDue({ ...due, time: draftTime });
+          }}
+        />
+      </View>
     </Dialog>
   );
 }
+
+const styles = StyleSheet.create({
+  body: { gap: spacing.sm },
+});
