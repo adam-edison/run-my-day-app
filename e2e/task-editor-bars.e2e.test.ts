@@ -53,6 +53,7 @@ test.describe('task editor bars', () => {
     await expect(lastStep).toBeVisible();
     await page.mouse.move(195, 300);
 
+    await expect.poll(() => bottomEdge(lastStep)).toBeGreaterThan(844);
     await expect.poll(() => bottomEdge(editorBar)).toBe(844);
     await expect.poll(() => scrollToEndAndMeasureGap(page, lastStep, editorBar)).toBeGreaterThan(0);
 

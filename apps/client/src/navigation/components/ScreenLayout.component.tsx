@@ -2,6 +2,7 @@ import { type ReactNode, useContext, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
@@ -13,6 +14,7 @@ import { ScreenHeader } from './ScreenHeader.component';
 export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
+  const { isKeyboardShown } = useKeyboardVisibility();
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -45,7 +47,7 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
               styles.column,
               isWide && styles.wideColumn,
               styles.footerSheet,
-              { paddingBottom: bottom },
+              { paddingBottom: isKeyboardShown ? 0 : bottom },
             ]}
           >
             {footer}
