@@ -1,6 +1,6 @@
 import { type Repeat, type TaskStatus, taskStatusSchema } from '@run-my-day/core/task';
 import { sql } from 'drizzle-orm';
-import { check, date, index, jsonb, pgTable, text, time } from 'drizzle-orm/pg-core';
+import { bigint, check, date, index, jsonb, pgTable, text, time } from 'drizzle-orm/pg-core';
 
 import {
   createKnownValueCheck,
@@ -12,6 +12,9 @@ export const task = pgTable(
   'task',
   {
     ...createSharedColumns(),
+    creationOrder: bigint('creation_order', { mode: 'number' })
+      .notNull()
+      .generatedAlwaysAsIdentity(),
     title: text('title').notNull(),
     status: text('status').$type<TaskStatus>().notNull(),
     dueDate: date('due_date', { mode: 'string' }),
@@ -29,7 +32,11 @@ export const task = pgTable(
       'task_repeat_has_a_due_date',
       sql`${table.repeat} is null or ${table.dueDate} is not null`
     ),
-    index('task_user_id_created_at_id_index').on(table.userId, table.createdAt, table.id),
+    index('task_user_id_created_at_creation_order_index').on(
+      table.userId,
+      table.createdAt,
+      table.creationOrder
+    ),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
 import { TaskRepository } from '../../src/task/task.repository';
 import { task } from '../../src/task/task.schema';
+import type { TaskAtTheSameTime } from './test-task.domain';
 
 export class TestTaskRepository {
   private readonly databaseClient: DatabaseClientInterface;
@@ -46,6 +47,26 @@ export class TestTaskRepository {
       run: transaction => transaction.insert(task).values(values).returning({ id: task.id }),
     });
     return rows[0]?.id ?? '';
+  }
+
+  async createTasksAtTheSameTime(userId: string, tasks: TaskAtTheSameTime[]): Promise<void> {
+    const createdAt = new Date('2026-06-01T09:00:00Z');
+    await this.databaseClient.runAsUser({
+      userId,
+      run: async transaction => {
+        for (const { id, title } of tasks) {
+          await transaction.insert(task).values({ id, userId, title, status: 'ready', createdAt });
+        }
+      },
+    });
+  }
+
+  findTasks(userId: string): Promise<Task[]> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).findTasks(userId),
+    });
   }
 
   readTask(userId: string, id: string): Promise<Task> {

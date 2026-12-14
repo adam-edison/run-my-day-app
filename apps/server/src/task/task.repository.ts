@@ -66,7 +66,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       .select(taskColumns)
       .from(task)
       .where(ownedByUser)
-      .orderBy(task.createdAt, task.id);
+      .orderBy(task.createdAt, task.creationOrder);
     const taskIds = rows.map(row => row.id);
     const stepsByTask = await this.findStepsByTask(taskIds, userId);
 
