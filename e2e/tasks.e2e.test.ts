@@ -1,4 +1,5 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
+import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task list', () => {
@@ -69,16 +70,16 @@ test.describe('task list', () => {
 
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
-    await page.getByLabel('Due date').fill('2099-01-15');
-    await page.getByLabel('Due time').fill('17:00');
+    await typeDueDate(page, '2099-01-15');
+    await typeDueTime(page, '17:00');
 
     await expect(page.getByText('Saving…')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
-    await expect(page.getByLabel('Due date')).toHaveValue('2099-01-15');
-    await expect(page.getByLabel('Due time')).toHaveValue('17:00');
+    await expect(page.getByLabel('Due date', { exact: true })).toHaveValue('2099-01-15');
+    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:00');
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
 

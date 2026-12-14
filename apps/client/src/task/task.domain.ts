@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, DueDraft, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
 import type {
   StepDraft,
   StepMode,
@@ -8,6 +8,7 @@ import type {
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { DueFieldsProps } from './due.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -46,14 +47,6 @@ export interface TaskEditorScreenProps {
 
 export interface DueLabelProps {
   task: TaskSummary;
-}
-
-export interface DueFieldsProps {
-  due: DueDraft;
-  dueDateError: string | null;
-  dueTimeError: string | null;
-  canEdit: boolean;
-  onChangeDue: (due: DueDraft) => void;
 }
 
 export interface TaskEditorFormProps

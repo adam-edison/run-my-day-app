@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from 'react';
-import type { TextInputProps } from 'react-native';
+import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { TextInput, TextInputProps } from 'react-native';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -7,6 +7,7 @@ export interface FormErrorMessageProps {
 }
 
 export interface FormFieldProps extends TextInputProps {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   isLabelShown?: boolean;
   leading?: ReactNode;
@@ -60,6 +61,7 @@ export interface IconButtonProps {
   label: string;
   icon: ComponentType<IconProps>;
   disabled?: boolean;
+  isSkippedByTab?: boolean;
   onPress: () => void;
 }
 

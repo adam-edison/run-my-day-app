@@ -1,4 +1,5 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
+import type { View } from 'react-native';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -11,10 +12,19 @@ export interface ScreenSlots {
   setCount: (count: number | null) => void;
 }
 
+export type ViewElement = ComponentRef<typeof View>;
+
+export interface EscapeListenerInput {
+  onEscape: () => void;
+  insideRef?: RefObject<ViewElement | null>;
+}
+
 export type DialogProps = PropsWithChildren<{
   title: string;
   isOpen: boolean;
   isDismissible?: boolean;
+  closeLabel?: string;
+  header?: ReactNode;
   onClose: () => void;
 }>;
 

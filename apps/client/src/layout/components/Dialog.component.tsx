@@ -1,15 +1,27 @@
 import X from 'lucide-react-native/icons/x';
+import { useRef } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { DialogProps } from '../layout.domain';
+import { useEscapeKey } from '../hooks/use-escape-key.hook';
+import type { DialogProps, ViewElement } from '../layout.domain';
 
-export function Dialog({ title, isOpen, isDismissible = false, onClose, children }: DialogProps) {
+export function Dialog({
+  title,
+  isOpen,
+  isDismissible = false,
+  closeLabel = 'Close',
+  header,
+  onClose,
+  children,
+}: DialogProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const dialogRef = useRef<ViewElement>(null);
+  useEscapeKey(isOpen && isDismissible, onClose, dialogRef);
 
   return (
     <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onClose}>
@@ -17,13 +29,22 @@ export function Dialog({ title, isOpen, isDismissible = false, onClose, children
         {isDismissible && (
           <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
         )}
-        <View role="dialog" aria-label={title} aria-modal style={styles.dialog}>
+        <View ref={dialogRef} role="dialog" aria-label={title} aria-modal style={styles.dialog}>
           <View style={styles.header}>
-            <ThemedText variant="sectionTitle" style={styles.title}>
-              {title}
-            </ThemedText>
+            {header === undefined ? (
+              <ThemedText variant="sectionTitle" style={styles.title}>
+                {title}
+              </ThemedText>
+            ) : (
+              <View style={styles.title}>{header}</View>
+            )}
             {isDismissible && (
-              <Pressable role="button" aria-label="Close" style={styles.close} onPress={onClose}>
+              <Pressable
+                role="button"
+                aria-label={closeLabel}
+                style={styles.close}
+                onPress={onClose}
+              >
                 <X
                   size={18}
                   color={colors.mutedForeground}
@@ -45,7 +66,8 @@ const useStyles = themedStyles(colors => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
     backgroundColor: colors.scrim,
   },
   dialog: {
