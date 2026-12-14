@@ -36,7 +36,7 @@ describe('due dialog focus', () => {
       today: '2026-12-13',
     });
 
-    expect(actor.getSnapshot().value).toBe('open');
+    expect(actor.getSnapshot().value).toEqual({ open: 'date' });
   });
 
   it('opens the other field on focus right after a dialog closes', () => {
@@ -56,7 +56,10 @@ describe('due dialog focus', () => {
       today: '2026-12-13',
     });
 
-    expect(actor.getSnapshot()).toMatchObject({ value: 'open', context: { field: 'time' } });
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: 'hour' },
+      context: { field: 'time' },
+    });
   });
 
   it('reopens when the field that already has focus is pressed', () => {
@@ -77,7 +80,7 @@ describe('due dialog focus', () => {
     });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'date' },
       context: { field: 'date', draft: '2026-12-20' },
     });
   });

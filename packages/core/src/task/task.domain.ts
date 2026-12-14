@@ -16,7 +16,7 @@ const estimateSecondsSchema = z.int().positive();
 
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
-const dueTimeSchema = z.iso.time({
+export const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });

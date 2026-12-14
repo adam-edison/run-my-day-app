@@ -31,7 +31,7 @@ describe('due dialog calendar', () => {
     actor.send({ type: 'shortcutChosen', shortcut: 'tomorrow', today: '2026-12-13' });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'date' },
       context: { draft: '2026-12-14', month: '2026-12' },
     });
     expect(effects.setDue).not.toHaveBeenCalled();

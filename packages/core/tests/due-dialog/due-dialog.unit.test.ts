@@ -14,7 +14,7 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'date' },
       context: { field: 'date', draft: '2026-12-20', error: null },
     });
   });
@@ -30,7 +30,7 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'hour' },
       context: { field: 'time', draft: '09:30' },
     });
   });
@@ -92,7 +92,7 @@ describe('due dialog machine', () => {
     actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'date' },
       context: { error: 'Enter the date as year-month-day, such as 2026-12-18.' },
     });
     expect(effects.setDue).not.toHaveBeenCalled();
@@ -111,7 +111,7 @@ describe('due dialog machine', () => {
     actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'hour' },
       context: { error: 'Enter the time as hours:minutes, such as 17:00.' },
     });
   });
@@ -124,7 +124,7 @@ describe('due dialog machine', () => {
     actor.send({ type: 'setPressed', due: { date: '', time: '' } });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: 'open',
+      value: { open: 'hour' },
       context: { error: 'Set the due date first.' },
     });
   });
