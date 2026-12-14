@@ -68,10 +68,19 @@
     "varlock": "^1.25.0",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "@esbuild-kit/esm-loader": "npm:tsx@^4.23.15",
+    "glob": "^14.0.9",
+    "jsdom": "^31.3.0",
+    "test-exclude": "^8.0.0"
+  },
   "allowScripts": {
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
-    "esbuild@0.18.20": true,
-    "esbuild@0.25.12": true
+    "esbuild@0.25.12": true,
+    "@parcel/watcher": false,
+    "cpu-features": false,
+    "protobufjs": false,
+    "ssh2": false
   }
 }
