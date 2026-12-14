@@ -49,6 +49,7 @@ import type {
 } from './day-and-time/day-and-time.domain';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
+import { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -91,6 +92,7 @@ interface AppServices {
   orpcClient: OrpcClient;
   appRouter: AppRouter;
   requestScopeMiddleware: RequestScopeMiddleware;
+  contractVersionMiddleware: ContractVersionMiddleware;
   signedInUserMiddleware: SignedInUserMiddleware;
   authenticationMiddleware: AuthenticationMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
@@ -197,6 +199,7 @@ function addRequestServices(container: AppContainer): void {
 function addMiddlewares(container: AppContainer): void {
   container.register({
     requestScopeMiddleware: asClass(RequestScopeMiddleware).singleton(),
+    contractVersionMiddleware: asClass(ContractVersionMiddleware).singleton(),
     signedInUserMiddleware: asClass(SignedInUserMiddleware).singleton(),
     authenticationMiddleware: asClass(AuthenticationMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),

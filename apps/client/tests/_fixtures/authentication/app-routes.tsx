@@ -3,6 +3,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import type { AppClients } from '../../../src/app.domain';
+import { UnsupportedBuildMessage } from '../../../src/app-update/components/UnsupportedBuildMessage.component';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
 import { CreateAccountScreen } from '../../../src/authentication/components/CreateAccountScreen.screen';
 import { SignInScreen } from '../../../src/authentication/components/SignInScreen.screen';
@@ -46,6 +47,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
       'tasks/[id]': () => <Text>Task editor screen</Text>,
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
+      'unsupported-build': UnsupportedBuildMessage,
     },
     { initialUrl }
   );

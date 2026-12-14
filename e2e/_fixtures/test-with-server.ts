@@ -1,5 +1,4 @@
 import { once } from 'node:events';
-import { resolve } from 'node:path';
 
 import { expect, test as base } from '@playwright/test';
 
@@ -11,13 +10,17 @@ import {
   findFreeServerAddress,
   startServerChild,
 } from '../../apps/server/tests/_fixtures/server-child';
-import type { ServerFixtures } from './server.domain';
+import type { ServerFixtures, WebBuildFixtures } from './server.domain';
+import { provideWebDirectory } from './web-build';
 
-const WEB_BUILD_FOLDER = resolve(import.meta.dirname, '../../apps/client/dist');
 const POSTGRES_START_TIMEOUT_MILLISECONDS = 120_000;
 const SERVER_START_TIMEOUT_MILLISECONDS = 15_000;
 
-export const test = base.extend<object, ServerFixtures>({
+export const test = base.extend<WebBuildFixtures, ServerFixtures>({
+  isWebBuildCopied: [false, { option: true }],
+
+  webDirectory: async ({ isWebBuildCopied }, use) => provideWebDirectory(isWebBuildCopied, use),
+
   testPostgres: [
     async ({ browser: _browser }, use) => {
       const testPostgres = await startTestPostgres();
@@ -31,11 +34,11 @@ export const test = base.extend<object, ServerFixtures>({
     { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
   ],
 
-  baseURL: async ({ testPostgres }, use) => {
+  baseURL: async ({ testPostgres, webDirectory }, use) => {
     const serverAddress = await findFreeServerAddress();
     const { baseUrl } = serverAddress;
     const serverEnv = createServerEnv(testPostgres.settings, serverAddress);
-    const env = { ...serverEnv, WEB_DIRECTORY: WEB_BUILD_FOLDER };
+    const env = { ...serverEnv, WEB_DIRECTORY: webDirectory };
     const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
     const closed = once(child, 'close');
 

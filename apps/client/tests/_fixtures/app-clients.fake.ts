@@ -26,6 +26,12 @@ import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
+import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
+import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
+import type {
+  AppUpdateInterface,
+  ContractVersionCheckInterface,
+} from '../../src/app-update/app-update.domain';
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
@@ -39,12 +45,22 @@ interface AppClientFakes {
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
+  contractVersionCheck?: ContractVersionCheckInterface;
+  appUpdate?: AppUpdateInterface;
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients };
+  const appUpdateClients = createAppUpdateClientsFake(fakes);
+  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+}
+
+function createAppUpdateClientsFake({
+  contractVersionCheck = new ContractVersionCheckClient(),
+  appUpdate = new AppUpdateFake(),
+}: AppClientFakes) {
+  return { contractVersionCheck, appUpdate };
 }
 
 function createDataClientsFake({

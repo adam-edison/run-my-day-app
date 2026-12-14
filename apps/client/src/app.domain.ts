@@ -11,6 +11,10 @@ import type {
   RememberedSignInInterface,
   SessionStateInterface,
 } from './authentication/authentication.domain';
+import type {
+  AppUpdateInterface,
+  ContractVersionCheckInterface,
+} from './app-update/app-update.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
@@ -29,4 +33,6 @@ export interface AppClients {
   authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;
   rememberedSignIn: RememberedSignInInterface;
+  contractVersionCheck: ContractVersionCheckInterface;
+  appUpdate: AppUpdateInterface;
 }

@@ -1,6 +1,7 @@
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
+import { AppUpdateClient } from './app-update/api/app-update.client';
 import { AuthenticationClient } from './authentication/api/authentication.client';
 import { AuthenticationEffectsClient } from './authentication/api/authentication-effects.client';
 import { BetterAuthClient } from './authentication/api/better-auth.client';
@@ -47,5 +48,7 @@ export function createAppClients(): AppClients {
     authenticationEffects,
     sessionState,
     rememberedSignIn,
+    contractVersionCheck: serverConnection.contractVersionCheck,
+    appUpdate: new AppUpdateClient(),
   };
 }

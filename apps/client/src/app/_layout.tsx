@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { createAppClients } from '../app.container';
 import { AppClientsContext } from '../app.context';
+import { UpdateBar } from '../app-update/components/UpdateBar.component';
 import { ProtectedStack } from '../authentication/components/ProtectedStack.component';
 
 export { ErrorBoundary } from 'expo-router';
@@ -27,6 +28,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <AppClientsContext value={clients}>
+        <UpdateBar />
         <ProtectedStack />
       </AppClientsContext>
     </GestureHandlerRootView>

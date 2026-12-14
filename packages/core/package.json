@@ -10,6 +10,7 @@
     "./authentication": "./src/authentication/authentication.ts",
     "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
     "./contract": "./src/contract/contract.ts",
+    "./contract-version": "./src/contract-version/contract-version.ts",
     "./create-account": "./src/create-account/create-account.ts",
     "./day-and-time": "./src/day-and-time/day-and-time.ts",
     "./day-and-time-screen": "./src/day-and-time-screen/day-and-time-screen.ts",
