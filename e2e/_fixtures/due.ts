@@ -14,6 +14,18 @@ export async function typeDueDate(page: Page, date: string): Promise<void> {
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
+export async function dragClockHandTo(page: Page, x: number, y: number): Promise<void> {
+  const minuteFace = dueTimeDialog(page).getByRole('radiogroup', { name: 'Minute' });
+  const face = await minuteFace.boundingBox();
+  const centerX = (face?.x ?? 0) + (face?.width ?? 0) / 2;
+  const centerY = (face?.y ?? 0) + (face?.height ?? 0) / 2;
+
+  await page.mouse.move(centerX - 35, centerY + 20);
+  await page.mouse.down();
+  await page.mouse.move(centerX + x, centerY + y, { steps: 5 });
+  await page.mouse.up();
+}
+
 export async function typeDueTime(page: Page, time: string): Promise<void> {
   await page.getByLabel('Due time', { exact: true }).click();
   await dueTimeDialog(page).getByLabel('Time', { exact: true }).fill(time);

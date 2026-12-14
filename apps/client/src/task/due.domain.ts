@@ -1,5 +1,12 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type { DueCalendarSettings, DueField } from '@run-my-day/core/due-dialog';
+import type {
+  ClockMode,
+  ClockView,
+  DialPoint,
+  DialRadii,
+  DueCalendarSettings,
+  DueField,
+} from '@run-my-day/core/due-dialog';
 import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
@@ -65,9 +72,13 @@ export interface DueDialogProps {
   field: DueField;
   draft: string;
   error: string | null;
+  clockMode: ClockMode;
   canEdit: boolean;
   calendar: DueCalendarControls;
   onChangeDraft: (draft: string) => void;
+  onChooseHour: (hour: number) => void;
+  onChooseMinute: (minute: number) => void;
+  onChooseClockMode: (mode: ClockMode) => void;
   onSet: () => void;
   onDismiss: () => void;
 }
@@ -111,6 +122,39 @@ export interface DueShortcutChoice {
   shortcut: DateShortcut;
   label: string;
   icon: ComponentType<IconProps>;
+}
+
+export const dialRadius: DialRadii = { outer: 108, inner: 72 };
+
+export interface DueClockProps {
+  time: string;
+  mode: ClockMode;
+  canEdit: boolean;
+  onChooseHour: (hour: number) => void;
+  onChooseMinute: (minute: number) => void;
+  onChooseMode: (mode: ClockMode) => void;
+}
+
+interface DialChoice {
+  value: number;
+  label: string;
+  point: DialPoint;
+}
+
+export interface DueClockFaceProps {
+  label: string;
+  choices: DialChoice[];
+  chosenValue: number | null;
+  handPoint: DialPoint | null;
+  canEdit: boolean;
+  onPressValue: (value: number) => void;
+  onDragMinute?: (minute: number) => void;
+}
+
+export interface DueClockHeaderProps {
+  view: ClockView;
+  mode: ClockMode;
+  onChangeMode: (mode: ClockMode) => void;
 }
 
 export interface DueFieldInputProps {

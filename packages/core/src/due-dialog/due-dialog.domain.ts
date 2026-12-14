@@ -29,8 +29,41 @@ type DueDialogEvent =
   | { type: 'shortcutChosen'; shortcut: DateShortcut; today: string }
   | { type: 'monthShifted'; change: number }
   | { type: 'thisMonthPressed'; today: string }
+  | { type: 'hourChosen'; hour: number }
+  | { type: 'minuteChosen'; minute: number }
+  | { type: 'hourModeChosen' }
+  | { type: 'minuteModeChosen' }
   | { type: 'setPressed'; due: DueDraft }
   | { type: 'dismissed' };
+
+export type ClockMode = 'hour' | 'minute';
+
+export interface TimeParts {
+  hour: number;
+  minute: number;
+}
+
+export interface ClockView extends TimeParts {
+  hasTime: boolean;
+  hourText: string;
+  minuteText: string;
+}
+
+export interface DialPoint {
+  x: number;
+  y: number;
+}
+
+export interface DialRadii {
+  outer: number;
+  inner: number;
+}
+
+export interface DialPointInput {
+  index: number;
+  count: number;
+  radius: number;
+}
 
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
