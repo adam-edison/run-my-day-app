@@ -61,7 +61,7 @@ The presets fill in a pattern from the due date: daily, weekly on the due date's
 
 An occurrence is one date that a repeat falls on. The due date is always the first occurrence: each pattern counts from the due date the task has now.
 
-Completing a recurring task moves its due date:
+Completing a recurring task keeps the same task: no copy is made, its steps go back to Ready, and the completion is recorded in its History. Completing a recurring task moves its due date:
 
 - **By due dates:** to the next occurrence after the old due date, even when that date has passed. A task completed late stays overdue until it catches up.
 - **By completion date:** N days, weeks, months, or years after the day you complete the task.
