@@ -21,6 +21,7 @@ describe('undoing and redoing step changes in the task editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -97,6 +98,7 @@ describe('undoing and redoing step changes in the task editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {

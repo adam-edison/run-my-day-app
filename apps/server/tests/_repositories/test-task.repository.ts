@@ -1,4 +1,8 @@
+import type { Task } from '@run-my-day/core/task';
+import { sql } from 'drizzle-orm';
+
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
+import { TaskRepository } from '../../src/task/task.repository';
 import { task } from '../../src/task/task.schema';
 
 export class TestTaskRepository {
@@ -13,6 +17,42 @@ export class TestTaskRepository {
     await this.databaseClient.runAsUser({
       userId,
       run: transaction => transaction.insert(task).values(values),
+    });
+  }
+
+  async createTaskWithRepeatOnly(userId: string): Promise<void> {
+    const repeat = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
+      ends: { type: 'never' as const },
+    };
+    const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
+    await this.databaseClient.runAsUser({
+      userId,
+      run: transaction => transaction.insert(task).values(values),
+    });
+  }
+
+  async createTaskWithStoredRepeat(userId: string, repeat: unknown): Promise<string> {
+    const values = {
+      userId,
+      title: 'Water plants',
+      status: 'ready' as const,
+      dueDate: '2026-06-01',
+      repeat: sql`${JSON.stringify(repeat)}::jsonb`,
+    };
+    const rows = await this.databaseClient.runAsUser({
+      userId,
+      run: transaction => transaction.insert(task).values(values).returning({ id: task.id }),
+    });
+    return rows[0]?.id ?? '';
+  }
+
+  readTask(userId: string, id: string): Promise<Task> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).getTask({ id }, userId),
     });
   }
 }

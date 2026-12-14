@@ -33,6 +33,7 @@ describe('History days with status changes', () => {
         title: 'Errands',
         status: 'done' as const,
         due: null,
+        repeat: null,
         steps: [
           {
             id: stepId,

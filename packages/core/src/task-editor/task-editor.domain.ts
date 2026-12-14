@@ -15,6 +15,7 @@ import type {
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { Repeat } from '../task/repeat.domain';
 
 export interface StepDraft {
   key: string;
@@ -28,6 +29,7 @@ export interface TaskDraft {
   status: TaskStatus;
   steps: StepDraft[];
   due: DueDraft;
+  repeat: Repeat | null;
 }
 
 export interface DurationParts {
@@ -121,9 +123,13 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
   selectedKeys: string[];
 }
 
+export type ProgressAction =
+  | { type: 'markStepDone'; stepId: string; timeSpentSeconds: number | null }
+  | { type: 'completeTask' };
+
 export type HistoryEntry =
   | { kind: 'draft'; draft: TaskDraft }
-  | { kind: 'progress'; before: TaskProgress; after: TaskProgress };
+  | { kind: 'progress'; before: TaskProgress; action: ProgressAction };
 
 export interface TaskEditorContext extends TaskEditorContents {
   taskId: string;
@@ -135,6 +141,8 @@ export interface TaskEditorContext extends TaskEditorContents {
   retryCount: number;
   selectedKeys: string[];
   savedProgress: TaskProgress;
+  pendingAction: ProgressAction;
+  isReplaying: boolean;
   undoEntries: HistoryEntry[];
   redoEntries: HistoryEntry[];
   typingField: string | null;
@@ -182,6 +190,7 @@ export type TaskEditorEvent =
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }
   | { type: 'progressRestoreRequested'; progress: TaskProgress }
+  | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }
   | { type: 'restoreUnconfirmed' }

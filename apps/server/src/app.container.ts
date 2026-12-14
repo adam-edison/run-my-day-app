@@ -62,6 +62,7 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { TaskController } from './task/task.controller';
 import type {
   TaskProgressServiceInterface,
+  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInterface,
 } from './task/task.domain';
@@ -69,6 +70,7 @@ import { TaskRepository } from './task/task.repository';
 import { EditEventIdClient } from './activity-log/edit-event-id.client';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskProgressService } from './task/task-progress.service';
+import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
@@ -107,6 +109,7 @@ interface AppServices {
   taskController: TaskController;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
@@ -184,6 +187,7 @@ function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
+    taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
     editEventIdClient: asClass(EditEventIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),

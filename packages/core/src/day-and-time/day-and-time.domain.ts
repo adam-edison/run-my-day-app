@@ -57,6 +57,16 @@ export const dayAndTimeHistorySchema = z.array(dayAndTimeVersionSchema);
 
 export type DayOfTheWeek = (typeof daysOfTheWeek)[number];
 
+export const dayNames: Record<DayOfTheWeek, string> = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
 export type TimeZoneMode = (typeof timeZoneModes)[number];
 
 export type SaveDayAndTimeRequest = z.input<typeof saveDayAndTimeRequestSchema>;

@@ -21,11 +21,16 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       title: 'Submit form',
       steps: longer,
       due: { date: '2026-12-18', time: '17:00' },
+      repeat: null,
       editEventId: null,
     });
-    const second = await client
-      .patch(path)
-      .send({ title: 'Submit form', steps, due: null, editEventId: first.body.editEventId });
+    const second = await client.patch(path).send({
+      title: 'Submit form',
+      steps,
+      due: null,
+      repeat: null,
+      editEventId: first.body.editEventId,
+    });
     const log = await client.get('/api/activity-log');
 
     expect([first.status, second.status, log.status]).toEqual([200, 200, 200]);
@@ -52,6 +57,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       title: 'Submit form',
       steps: [...steps, addedStep],
       due: null,
+      repeat: null,
       editEventId: '2b4d6f8a-0c1e-4a3c-9e5f-7a9b1c3d5e6f',
     };
 

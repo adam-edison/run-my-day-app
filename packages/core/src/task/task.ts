@@ -1,3 +1,4 @@
+export * from './repeat.domain';
 export * from './task.domain';
 export {
   isInMonth,
@@ -14,6 +15,7 @@ export {
   isDoneStepChanged,
   keepStepProgress,
   markStepDone,
+  restartRecurringTask,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';

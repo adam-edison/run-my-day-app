@@ -3,6 +3,8 @@ import { Temporal } from 'temporal-polyfill';
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
+import { toRepeatText } from '../task/repeat-text.helpers';
+import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
 import type {
@@ -158,13 +160,23 @@ function toTaskEditParts(
   event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
   today: string
 ): string[] {
-  const { title, steps, stepOrder, due } = event.changes;
+  const { title, steps, stepOrder, due, repeat } = event.changes;
   return [
     title === undefined ? '' : `Renamed from ${title.old}`,
     due === undefined ? '' : toDueChangeText(due.new, today),
+    repeat === undefined ? '' : toRepeatChangeText(repeat.new),
     steps === undefined ? '' : 'Steps changed',
     stepOrder === undefined ? '' : 'Steps reordered',
   ];
+}
+
+function toRepeatChangeText(repeat: Repeat | null): string {
+  if (repeat === null) {
+    return 'Repeat removed';
+  }
+
+  const text = toRepeatText(repeat, null);
+  return `Repeats ${text}`;
 }
 
 function toStepEditParts(

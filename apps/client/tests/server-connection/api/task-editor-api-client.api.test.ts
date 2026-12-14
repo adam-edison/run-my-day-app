@@ -11,6 +11,7 @@ describe('client RPC adapters for the task editor', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      repeat: null,
       status: 'ready' as const,
       due: null,
       title: 'Pay rent',
@@ -63,7 +64,10 @@ describe('client RPC adapters for the task editor', () => {
     const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
     const due = { date: '2026-12-18', time: '17:00' };
     await expect(
-      taskApi.saveTask({ id, title: 'Pay December rent', steps, due, editEventId: null }, signal)
+      taskApi.saveTask(
+        { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },
+        signal
+      )
     ).resolves.toEqual({
       type: 'saved',
       savedTask: {
@@ -75,7 +79,7 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
-    const progress = { status: 'ready' as const, steps: [] };
+    const progress = { status: 'ready' as const, steps: [], due: null, repeat: null };
     await expect(taskApi.restoreProgress({ id, ...progress }, signal)).resolves.toEqual({
       type: 'restored',
       task,
@@ -90,10 +94,16 @@ describe('client RPC adapters for the task editor', () => {
       [
         '/rpc/tasks/update',
         'orpc',
-        { json: { id, title: 'Pay December rent', steps, due, editEventId: null } },
+        {
+          json: { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },
+        },
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
-      ['/rpc/tasks/restoreProgress', 'orpc', { json: { id, status: 'ready', steps: [] } }],
+      [
+        '/rpc/tasks/restoreProgress',
+        'orpc',
+        { json: { id, status: 'ready', steps: [], due: null, repeat: null } },
+      ],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);
@@ -130,7 +140,10 @@ describe('client RPC adapters for the task editor', () => {
     for (const { rejection } of failures) {
       const steps = [{ title: 'Pay rent', estimateSeconds: 300 }];
       await expect(
-        taskApi.saveTask({ id, title: 'Pay rent', steps, due: null, editEventId: null }, signal)
+        taskApi.saveTask(
+          { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null },
+          signal
+        )
       ).resolves.toEqual({
         type: 'rejected',
         rejection,

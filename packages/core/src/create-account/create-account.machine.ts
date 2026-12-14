@@ -12,20 +12,26 @@ import {
   toFailureContents,
   toUnexpectedErrorContents,
 } from '../authentication/authentication.helpers';
+import { saveFirstSettings } from '../day-and-time-screen/first-use-settings.helpers';
 import {
   initialCreateAccountContents,
   type CreateAccountEvent,
+  type FirstSettingsClients,
   type CreateAccountMachineTypes,
   type CreateAccountPieceInput,
 } from './create-account.domain';
 
 export function createCreateAccountMachine(
   authentication: AuthenticationInterface,
-  effects: SignInEffects
+  effects: SignInEffects,
+  settingsClients: FirstSettingsClients
 ) {
   return setup({
     types: {} as CreateAccountMachineTypes,
-    actors: { signUp: createCreateAccountRequest(authentication) },
+    actors: {
+      signUp: createCreateAccountRequest(authentication),
+      saveFirstSettings: createFirstSettingsRequest(settingsClients),
+    },
     guards: { accountEmpty: hasEmptySubmittedAccount },
     actions: {
       recordEmptyAccount: assign(toEmptyAccountContents),
@@ -49,10 +55,14 @@ export function createCreateAccountMachine(
       creatingAccount: {
         invoke: { src: 'signUp', input: readAccount },
         on: {
-          accepted: { target: 'accountCreated', actions: 'afterSignIn' },
+          accepted: { target: 'savingFirstSettings' },
           refused: { target: 'editing', actions: 'recordRefusal' },
           crashed: { target: 'editing', actions: 'recordCrash' },
         },
+      },
+      savingFirstSettings: {
+        invoke: { src: 'saveFirstSettings' },
+        on: { firstSettingsFinished: { target: 'accountCreated', actions: 'afterSignIn' } },
       },
       accountCreated: { type: 'final' },
     },
@@ -100,6 +110,25 @@ function createCreateAccountRequest(authentication: AuthenticationInterface) {
 
     return () => controller.abort();
   });
+}
+
+function createFirstSettingsRequest(settingsClients: FirstSettingsClients) {
+  return fromCallback<CreateAccountEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    const saved = finishFirstSettings(settingsClients, controller.signal);
+    void saved.then(sendBack);
+
+    return () => controller.abort();
+  });
+}
+
+async function finishFirstSettings(
+  settingsClients: FirstSettingsClients,
+  signal: AbortSignal
+): Promise<CreateAccountEvent> {
+  const saving = saveFirstSettings({ ...settingsClients, signal });
+  await saving.catch(() => undefined);
+  return { type: 'firstSettingsFinished' };
 }
 
 async function attemptCreateAccount(

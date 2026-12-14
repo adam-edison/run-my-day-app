@@ -81,3 +81,9 @@ export interface DayAndTimeScreenPieceInput {
   context: DayAndTimeScreenContext;
   event: DayAndTimeScreenEvent;
 }
+
+export interface FirstUseSettingsInput {
+  dayAndTimeApi: DayAndTimeApiInterface;
+  deviceTimeZone: string;
+  signal: AbortSignal;
+}
