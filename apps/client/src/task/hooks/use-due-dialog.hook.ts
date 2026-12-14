@@ -1,5 +1,16 @@
-import { type ClockMode, createDueDialogMachine, type DueField } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
+import {
+  type ClockMode,
+  createDueDialogMachine,
+  type DueField,
+  toShownPreset,
+} from '@run-my-day/core/due-dialog';
+import {
+  type DateShortcut,
+  type DueDraft,
+  type Repeat,
+  type RepeatPreset,
+  toPresetChoices,
+} from '@run-my-day/core/task';
 import { useMachine } from '@xstate/react';
 import { createRef, useEffect, useRef, useState } from 'react';
 
@@ -8,9 +19,10 @@ import type {
   DueDialogInput,
   DueFieldRefs,
   FocusRequest,
+  RepeatControls,
 } from '../due.domain';
 
-export function useDueDialog({ due, calendarSettings, onChangeDue }: DueDialogInput) {
+export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
   const changeDue = useRef(onChangeDue);
   changeDue.current = onChangeDue;
@@ -18,7 +30,8 @@ export function useDueDialog({ due, calendarSettings, onChangeDue }: DueDialogIn
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [machine] = useState(() =>
     createDueDialogMachine({
-      setDue: (nextDue: DueDraft) => changeDue.current(nextDue, 'tapped'),
+      setDue: (nextDue: DueDraft, nextRepeat: Repeat | null) =>
+        changeDue.current(nextDue, 'tapped', nextRepeat),
       returnFocus: (field: DueField) => setFocusRequest({ field }),
     })
   );
@@ -31,6 +44,12 @@ export function useDueDialog({ due, calendarSettings, onChangeDue }: DueDialogIn
     onChooseShortcut: (shortcut: DateShortcut) => send({ type: 'shortcutChosen', shortcut, today }),
     onShiftMonth: (change: number) => send({ type: 'monthShifted', change }),
     onShowThisMonth: () => send({ type: 'thisMonthPressed', today }),
+  };
+  const preset = toShownPreset(snapshot.context);
+  const repeatControls: RepeatControls = {
+    preset,
+    choices: toPresetChoices({ preset, dueDate: draft, repeat: snapshot.context.repeat }),
+    onChoosePreset: (chosen: RepeatPreset) => send({ type: 'presetChosen', preset: chosen }),
   };
 
   useEffect(() => {
@@ -45,15 +64,17 @@ export function useDueDialog({ due, calendarSettings, onChangeDue }: DueDialogIn
     draft,
     error,
     calendar,
+    repeat: repeatControls,
     clockMode,
-    focusField: (focused: DueField) => send({ type: 'fieldFocused', field: focused, due, today }),
-    open: (opened: DueField) => send({ type: 'opened', field: opened, due, today }),
+    focusField: (focused: DueField) =>
+      send({ type: 'fieldFocused', field: focused, due, repeat, today }),
+    open: (opened: DueField) => send({ type: 'opened', field: opened, due, repeat, today }),
     changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
     chooseHour: (hour: number) => send({ type: 'hourChosen', hour }),
     chooseMinute: (minute: number) => send({ type: 'minuteChosen', minute }),
     chooseClockMode: (mode: ClockMode) =>
       send({ type: mode === 'hour' ? 'hourModeChosen' : 'minuteModeChosen' }),
-    set: () => send({ type: 'setPressed', due }),
+    set: () => send({ type: 'setPressed', due, repeat }),
     dismiss: () => send({ type: 'dismissed' }),
   };
 }

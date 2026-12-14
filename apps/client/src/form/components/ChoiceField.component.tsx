@@ -1,4 +1,5 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -19,7 +20,9 @@ export function ChoiceField({
   emptyLabel,
   errorMessage = null,
   disabled,
+  clearLabel,
   onChoose,
+  onClear,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -34,21 +37,39 @@ export function ChoiceField({
           <ThemedText style={styles.label}>{label}</ThemedText>
           {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
         </View>
-        <Pressable
-          role="button"
-          aria-label={`${label}, ${valueLabel}`}
-          disabled={disabled}
-          style={[styles.button, disabled && styles.disabledButton]}
-          onPress={() => setIsOpen(true)}
-        >
-          <Text style={styles.value}>{valueLabel}</Text>
-          <ChevronDown
-            size={15}
-            color={colors.foreground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
-        </Pressable>
+        <View style={[styles.button, disabled && styles.disabledButton]}>
+          <Pressable
+            role="button"
+            aria-label={`${label}, ${valueLabel}`}
+            disabled={disabled}
+            style={styles.open}
+            onPress={() => setIsOpen(true)}
+          >
+            <Text style={styles.value}>{valueLabel}</Text>
+            <ChevronDown
+              size={15}
+              color={colors.foreground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          </Pressable>
+          {onClear !== undefined && (
+            <Pressable
+              role="button"
+              aria-label={clearLabel}
+              disabled={disabled}
+              style={styles.clear}
+              onPress={onClear}
+            >
+              <X
+                size={15}
+                color={colors.mutedForeground}
+                strokeWidth={iconStrokeWidth}
+                aria-hidden
+              />
+            </Pressable>
+          )}
+        </View>
       </View>
       <FormErrorMessage message={errorMessage} />
       <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
@@ -89,20 +110,42 @@ const useStyles = themedStyles((colors, sizes) => ({
   label: { fontFamily: fontFamily.medium },
   button: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+    alignItems: 'stretch',
+    flexShrink: 1,
     minWidth: 140,
-    height: sizes.inputHeight,
-    paddingLeft: 18,
-    paddingRight: 14,
+    maxWidth: '100%',
+    minHeight: sizes.inputHeight,
     borderWidth: 1,
     borderColor: colors.input,
     borderRadius: radius.pill,
     backgroundColor: colors.card,
+    overflow: 'hidden',
   },
   disabledButton: { opacity: 0.5 },
-  value: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.button },
+  open: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexShrink: 1,
+    flexGrow: 1,
+    gap: 10,
+    paddingVertical: spacing.sm,
+    paddingLeft: 18,
+    paddingRight: 14,
+  },
+  clear: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 40,
+    borderLeftWidth: 1,
+    borderLeftColor: colors.input,
+  },
+  value: {
+    flexShrink: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.button,
+  },
   choices: { maxHeight: 360 },
   choice: {
     paddingHorizontal: spacing.lg,

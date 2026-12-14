@@ -7,20 +7,29 @@ import type {
   DueCalendarSettings,
   DueField,
 } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
+import type {
+  DateShortcut,
+  DueDraft,
+  Repeat,
+  RepeatPreset,
+  RepeatPresetChoice,
+} from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { TextInput } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 
+type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => void;
+
 export interface DueFieldsProps {
   due: DueDraft;
+  repeat: Repeat | null;
   dueDateError: string | null;
   dueTimeError: string | null;
   canEdit: boolean;
   calendarSettings: DueCalendarSettings;
-  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
+  onChangeDue: DueChange;
 }
 
 interface DueFieldTexts {
@@ -64,8 +73,19 @@ export interface FocusRequest {
 
 export interface DueDialogInput {
   due: DueDraft;
+  repeat: Repeat | null;
   calendarSettings: DueCalendarSettings;
-  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
+  onChangeDue: DueChange;
+}
+
+export interface RepeatControls {
+  preset: RepeatPreset;
+  choices: RepeatPresetChoice[];
+  onChoosePreset: (preset: RepeatPreset) => void;
+}
+
+export interface RepeatFieldProps extends RepeatControls {
+  canEdit: boolean;
 }
 
 export interface DueDialogProps {
@@ -75,6 +95,7 @@ export interface DueDialogProps {
   clockMode: ClockMode;
   canEdit: boolean;
   calendar: DueCalendarControls;
+  repeat: RepeatControls;
   onChangeDraft: (draft: string) => void;
   onChooseHour: (hour: number) => void;
   onChooseMinute: (minute: number) => void;

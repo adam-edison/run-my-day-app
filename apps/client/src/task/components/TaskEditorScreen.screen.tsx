@@ -113,6 +113,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         canComplete={canMarkStepDone}
         onCompleteTask={editor.completeTask}
         due={state.due}
+        repeat={state.repeat}
         dueDateError={state.dueDateError}
         dueTimeError={state.dueTimeError}
         calendarSettings={editor.calendarSettings}

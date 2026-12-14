@@ -120,6 +120,37 @@ export const repeatSchema = z.discriminatedUnion('type', [
 
 export const optionalRepeatSchema = repeatSchema.nullable();
 
+export const repeatPresetSchema = z.enum([
+  'none',
+  'daily',
+  'weekly',
+  'weekdays',
+  'monthly',
+  'yearly',
+  'custom',
+]);
+
+export const rulePresetSchema = repeatPresetSchema.exclude(['none', 'custom']);
+
+export type RepeatPreset = z.infer<typeof repeatPresetSchema>;
+
+export type RulePreset = z.infer<typeof rulePresetSchema>;
+
+export interface RepeatPresetChoice {
+  value: RepeatPreset;
+  label: string;
+}
+
+export interface RepeatChange {
+  repeat: Repeat | null;
+}
+
+export interface PresetRepeatInput {
+  preset: RepeatPreset;
+  dueDate: string;
+  repeat: Repeat | null;
+}
+
 export type Repeat = z.infer<typeof repeatSchema>;
 
 export type CalendarRule = z.infer<typeof calendarRuleSchema>;
