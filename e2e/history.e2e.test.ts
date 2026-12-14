@@ -32,4 +32,32 @@ test.describe('History', () => {
     await expect(rename).toContainText('Pay December rent');
     await expect(add).toContainText('Pay rent');
   });
+
+  test('wraps every filter button inside a 390 by 844 window with no sideways scrolling', async ({
+    page,
+  }) => {
+    const account = { name: 'Ada', email: 'filters@example.com', password: 'a-long-test-password' };
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page
+      .getByRole('tablist', { name: 'Areas' })
+      .getByRole('tab', { name: 'Progress' })
+      .click();
+
+    const filters = page.getByRole('group', { name: 'Show' });
+    await expect(filters.getByRole('button', { name: 'All', exact: true })).toBeVisible();
+
+    for (const label of ['All', 'Routines', 'Steps', 'Tasks', 'Metrics']) {
+      const box = await filters.getByRole('button', { name: label, exact: true }).boundingBox();
+      const edges = box && { left: box.x, right: box.x + box.width };
+
+      expect(edges?.left).toBeGreaterThanOrEqual(0);
+      expect(edges?.right).toBeLessThanOrEqual(390);
+    }
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBe(390);
+  });
 });
