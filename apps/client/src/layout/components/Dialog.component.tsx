@@ -66,7 +66,8 @@ const useStyles = themedStyles(colors => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
     backgroundColor: colors.scrim,
   },
   dialog: {
