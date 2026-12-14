@@ -2,6 +2,29 @@ import { rawTimeZones } from '@vvo/tzdb';
 
 import type { TimeZoneChoice } from './day-and-time.domain';
 
+const utcTimeZoneNames = new Set([
+  'UTC',
+  'Etc/UTC',
+  'UCT',
+  'Etc/UCT',
+  'Universal',
+  'Etc/Universal',
+  'Zulu',
+  'Etc/Zulu',
+  'GMT',
+  'Etc/GMT',
+  'GMT0',
+  'Etc/GMT0',
+  'GMT+0',
+  'Etc/GMT+0',
+  'GMT-0',
+  'Etc/GMT-0',
+  'Greenwich',
+  'Etc/Greenwich',
+]);
+
+const utcStandInTimeZone = 'Africa/Abidjan';
+
 const timeZoneNames = rawTimeZones.flatMap(zone =>
   zone.group.map(name => ({ name, primaryTimeZone: zone.name }))
 );
@@ -32,6 +55,11 @@ export function toPrimaryTimeZone(timeZone: string): string {
   }
 
   return primaryTimeZone;
+}
+
+export function toDeviceTimeZones(deviceTimeZone: string): string[] {
+  const timeZone = utcTimeZoneNames.has(deviceTimeZone) ? utcStandInTimeZone : deviceTimeZone;
+  return isKnownTimeZone(timeZone) ? [toPrimaryTimeZone(timeZone)] : [];
 }
 
 export function toPrimaryTimeZoneOr<Fallback>(
