@@ -81,7 +81,7 @@ export interface DueDialogInput {
 export interface RepeatControls {
   preset: RepeatPreset;
   choices: RepeatPresetChoice[];
-  onChoosePreset: (preset: RepeatPreset) => void;
+  onChoosePreset: (preset: string) => void;
 }
 
 export interface RepeatFieldProps extends RepeatControls {

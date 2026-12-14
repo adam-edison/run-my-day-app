@@ -8,7 +8,7 @@ import {
   type DateShortcut,
   type DueDraft,
   type Repeat,
-  type RepeatPreset,
+  repeatPresetSchema,
   toPresetChoices,
 } from '@run-my-day/core/task';
 import { useMachine } from '@xstate/react';
@@ -49,7 +49,10 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const repeatControls: RepeatControls = {
     preset,
     choices: toPresetChoices({ preset, dueDate: draft, repeat: snapshot.context.repeat }),
-    onChoosePreset: (chosen: RepeatPreset) => send({ type: 'presetChosen', preset: chosen }),
+    onChoosePreset: (chosen: string) => {
+      const chosenPreset = repeatPresetSchema.parse(chosen);
+      send({ type: 'presetChosen', preset: chosenPreset });
+    },
   };
 
   useEffect(() => {

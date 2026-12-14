@@ -20,9 +20,8 @@ export function ChoiceField({
   emptyLabel,
   errorMessage = null,
   disabled,
-  clearLabel,
+  clear,
   onChoose,
-  onClear,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -53,13 +52,13 @@ export function ChoiceField({
               aria-hidden
             />
           </Pressable>
-          {onClear !== undefined && (
+          {clear !== undefined && (
             <Pressable
               role="button"
-              aria-label={clearLabel}
+              aria-label={clear.label}
               disabled={disabled}
               style={styles.clear}
-              onPress={onClear}
+              onPress={clear.onPress}
             >
               <X
                 size={15}

@@ -54,9 +54,13 @@ export interface ChoiceFieldProps {
   emptyLabel: string;
   errorMessage?: string | null;
   disabled: boolean;
-  clearLabel?: string;
+  clear?: ChoiceClear;
   onChoose: (value: string) => void;
-  onClear?: () => void;
+}
+
+interface ChoiceClear {
+  label: string;
+  onPress: () => void;
 }
 
 export interface IconButtonProps {

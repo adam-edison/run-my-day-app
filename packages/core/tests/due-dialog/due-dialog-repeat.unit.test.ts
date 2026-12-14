@@ -63,7 +63,7 @@ describe('repeat preset in the due date dialog', () => {
     expect(effects.setDue).not.toHaveBeenCalled();
   });
 
-  it('removes the repeat when Does not repeat is chosen', () => {
+  it('removes the repeat when the repeat is removed before Set date', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
@@ -84,7 +84,7 @@ describe('repeat preset in the due date dialog', () => {
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-14', time: '' }, null);
   });
 
-  it('keeps the chosen days and shows no preset when only the due date moves', () => {
+  it('keeps the chosen days and shows the repeat as custom when only the due date moves', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
@@ -134,5 +134,51 @@ describe('repeat preset in the due date dialog', () => {
         ends: { type: 'afterCount', count: 3 },
       }
     );
+  });
+
+  it('sets daily and every weekday from a Monday due date', () => {
+    const { actor, effects } = startDueDialog();
+    const due = { date: '2026-12-14', time: '' };
+
+    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'presetChosen', preset: 'daily' });
+    actor.send({ type: 'setPressed', due, repeat: null });
+    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'presetChosen', preset: 'weekdays' });
+    actor.send({ type: 'setPressed', due, repeat: null });
+
+    expect(effects.setDue.mock.calls.map(([, repeat]) => repeat)).toEqual([
+      {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+      {
+        type: 'dueDates',
+        rule: {
+          frequency: 'weekly',
+          interval: 1,
+          days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+        },
+        ends: { type: 'never' },
+      },
+    ]);
+  });
+
+  it('sets no repeat when a preset is chosen and the due date is emptied', () => {
+    const { actor, effects } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '2026-12-14', time: '' },
+      repeat: null,
+      today: '2026-12-14',
+    });
+    actor.send({ type: 'presetChosen', preset: 'weekly' });
+    actor.send({ type: 'draftChanged', draft: '' });
+    actor.send({ type: 'setPressed', due: { date: '2026-12-14', time: '' }, repeat: null });
+
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
   });
 });

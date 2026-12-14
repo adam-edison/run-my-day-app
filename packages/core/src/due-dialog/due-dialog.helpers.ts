@@ -58,9 +58,9 @@ export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): Repe
 
 export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
   assertEvent(event, 'setPressed');
-  const { field, preset } = context;
+  const { preset } = context;
 
-  if (field === 'time' || preset === null) {
+  if (preset === null) {
     return { repeat: event.repeat };
   }
 
