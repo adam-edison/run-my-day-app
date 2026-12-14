@@ -7,7 +7,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { Choice, ChoiceFieldProps, ChoiceSearch } from '../form.domain';
+import type { ChoiceFieldProps } from '../form.domain';
 import { Button } from './Button.component';
 import { ChoiceSearchField } from './ChoiceSearchField.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
@@ -29,7 +29,7 @@ export function ChoiceField({
   const [searchText, setSearchText] = useState('');
   const selected = choices.find(choice => choice.value === selectedValue);
   const valueLabel = selected?.label ?? emptyLabel;
-  const shownChoices = toShownChoices(choices, search, searchText);
+  const shownChoices = search === undefined ? choices : search.filter(searchText);
 
   return (
     <View style={styles.field}>
@@ -88,18 +88,6 @@ export function ChoiceField({
       </Dialog>
     </View>
   );
-}
-
-function toShownChoices(
-  choices: Choice[],
-  search: ChoiceSearch | undefined,
-  text: string
-): Choice[] {
-  if (search === undefined || text.trim() === '') {
-    return choices;
-  }
-
-  return search.filter(text);
 }
 
 const useStyles = themedStyles((colors, sizes) => ({

@@ -1,4 +1,6 @@
 import Search from 'lucide-react-native/icons/search';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -15,6 +17,13 @@ export function ChoiceSearchField({
   const colors = useThemeColors();
   const searchedText = text.trim();
   const isNoMatchShown = searchedText !== '' && !hasMatches;
+  const noMatchMessage = isNoMatchShown ? search.toNoMatchMessage(searchedText) : null;
+
+  useEffect(() => {
+    if (noMatchMessage !== null && Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(noMatchMessage);
+    }
+  }, [noMatchMessage]);
 
   return (
     <>
@@ -36,9 +45,9 @@ export function ChoiceSearchField({
         }
         onChangeText={onChangeText}
       />
-      {isNoMatchShown && (
+      {noMatchMessage !== null && (
         <ThemedText variant="muted" aria-live="polite">
-          {search.toNoMatchMessage(searchedText)}
+          {noMatchMessage}
         </ThemedText>
       )}
     </>

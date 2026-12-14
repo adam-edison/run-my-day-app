@@ -86,7 +86,7 @@ export function DayAndTimeScreen() {
         search={{
           label: 'Search time zones',
           filter: text => filterTimeZoneChoices(timeZoneOptions, text).map(toChoice),
-          toNoMatchMessage: text => `No time zone matches ${text}.`,
+          toNoMatchMessage: text => `No time zone matches "${text}".`,
         }}
         onChoose={value => {
           const change = toTimeZoneChange(value, deviceTimeZone);

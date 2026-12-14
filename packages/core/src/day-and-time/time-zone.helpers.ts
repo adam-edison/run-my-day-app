@@ -1,7 +1,7 @@
 import { type RawTimeZone, rawTimeZones } from '@vvo/tzdb';
 import { Temporal } from 'temporal-polyfill';
 
-import type { OffsetTimeZoneChoice, TimeZoneChoice } from './day-and-time.domain';
+import type { TimeZoneChoice, ZoneOffset } from './day-and-time.domain';
 
 const NANOSECONDS_PER_MINUTE = 60_000_000_000;
 
@@ -74,20 +74,29 @@ export function toPrimaryTimeZoneOr<Fallback>(
   return primaryTimeZoneByName.get(timeZone) ?? fallback;
 }
 
-export function listTimeZoneChoices(moment: string): TimeZoneChoice[] {
+export function listTimeZoneChoices(
+  moment: string,
+  zones: RawTimeZone[] = rawTimeZones
+): TimeZoneChoice[] {
   const instant = Temporal.Instant.from(moment);
-  const choices = rawTimeZones.map(zone => toTimeZoneChoice(zone, instant));
-  return choices.sort(compareTimeZoneChoices).map(({ timeZone, label, searchTerms }) => ({
-    timeZone,
-    label,
-    searchTerms,
-  }));
+  const zoneOffsets = zones.flatMap(zone => toZoneOffsets(zone, instant));
+  const sortedZoneOffsets = zoneOffsets.sort(compareZoneOffsets);
+  return sortedZoneOffsets.map(toTimeZoneChoice);
 }
 
-function toTimeZoneChoice(zone: RawTimeZone, instant: Temporal.Instant): OffsetTimeZoneChoice {
-  const offsetInMinutes = toOffsetInMinutes(zone.name, instant);
-  const gmtOffset = formatGmtOffset(offsetInMinutes);
+function toZoneOffsets(zone: RawTimeZone, instant: Temporal.Instant): ZoneOffset[] {
   const place = [zone.alternativeName, ...zone.mainCities.slice(0, 1)].join(' - ');
+
+  try {
+    const { offsetNanoseconds } = instant.toZonedDateTimeISO(zone.name);
+    return [{ zone, place, offsetInMinutes: offsetNanoseconds / NANOSECONDS_PER_MINUTE }];
+  } catch {
+    return [];
+  }
+}
+
+function toTimeZoneChoice({ zone, place, offsetInMinutes }: ZoneOffset): TimeZoneChoice {
+  const gmtOffset = formatGmtOffset(offsetInMinutes);
   const placeNames = zone.group.map(toPlaceName);
   return {
     timeZone: zone.name,
@@ -99,13 +108,7 @@ function toTimeZoneChoice(zone: RawTimeZone, instant: Temporal.Instant): OffsetT
       zone.countryName,
       ...placeNames,
     ],
-    offsetInMinutes,
   };
-}
-
-function toOffsetInMinutes(timeZone: string, instant: Temporal.Instant): number {
-  const { offsetNanoseconds } = instant.toZonedDateTimeISO(timeZone);
-  return offsetNanoseconds / NANOSECONDS_PER_MINUTE;
 }
 
 function formatGmtOffset(offsetInMinutes: number): string {
@@ -126,6 +129,6 @@ function toPlaceName(timeZone: string): string {
   return lastPart.replaceAll('_', ' ');
 }
 
-function compareTimeZoneChoices(first: OffsetTimeZoneChoice, second: OffsetTimeZoneChoice): number {
-  return first.offsetInMinutes - second.offsetInMinutes || first.label.localeCompare(second.label);
+function compareZoneOffsets(first: ZoneOffset, second: ZoneOffset): number {
+  return first.offsetInMinutes - second.offsetInMinutes || first.place.localeCompare(second.place);
 }

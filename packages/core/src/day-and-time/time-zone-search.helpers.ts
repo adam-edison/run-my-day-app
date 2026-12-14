@@ -6,10 +6,7 @@ const spaces = /\s+/g;
 
 const letterOrDigit = /[a-z0-9]/;
 
-export function filterTimeZoneChoices<Choice extends TimeZoneChoice>(
-  choices: Choice[],
-  search: string
-): Choice[] {
+export function filterTimeZoneChoices(choices: TimeZoneChoice[], search: string): TimeZoneChoice[] {
   const searchText = toSearchText(search);
   const query = searchText.replace(spaces, '');
 

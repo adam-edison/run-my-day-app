@@ -58,7 +58,7 @@ export interface ChoiceFieldProps {
   onChoose: (value: string) => void;
 }
 
-export interface ChoiceSearch {
+interface ChoiceSearch {
   label: string;
   filter: (text: string) => Choice[];
   toNoMatchMessage: (text: string) => string;

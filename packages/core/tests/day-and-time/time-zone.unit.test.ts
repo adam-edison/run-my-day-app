@@ -1,3 +1,4 @@
+import { rawTimeZones } from '@vvo/tzdb';
 import { describe, expect, it } from 'vitest';
 
 import { saveDayAndTimeRequestSchema } from '../../src/day-and-time/day-and-time.domain';
@@ -97,6 +98,17 @@ describe('time zone choices', () => {
       .filter(label => label.startsWith('(GMT+5:30)'));
 
     expect(labels).toEqual(['(GMT+5:30) India Time - Colombo', '(GMT+5:30) India Time - Mumbai']);
+  });
+
+  it('leaves out Mars/Olympus_Mons, a zone the device does not know, and keeps Kolkata', () => {
+    const kolkata = rawTimeZones.find(zone => zone.name === 'Asia/Kolkata');
+    const zones = kolkata === undefined ? [] : [{ ...kolkata, name: 'Mars/Olympus_Mons' }, kolkata];
+
+    const timeZones = listTimeZoneChoices('2026-12-14T12:00:00Z', zones).map(
+      choice => choice.timeZone
+    );
+
+    expect(timeZones).toEqual(['Asia/Kolkata']);
   });
 });
 

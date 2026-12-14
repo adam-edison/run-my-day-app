@@ -164,7 +164,7 @@ describe('day and time settings screen', () => {
     await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
     await user.type(screen.getByLabelText('Search time zones'), 'xyzzy');
 
-    expect(screen.getByText('No time zone matches xyzzy.')).toBeOnTheScreen();
+    expect(screen.getByText('No time zone matches "xyzzy".')).toBeOnTheScreen();
     expect(screen.queryAllByRole('radio')).toEqual([]);
   });
 
