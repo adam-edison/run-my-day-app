@@ -21,6 +21,8 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+   - Estimate the ticket's reviewable lines: the lines that its branch will add or change, without `package-lock.json`, binary files, and markdown.
+   - When the estimate is over 400 lines, propose a split into tickets that each fit, and wait for the developer's approval. Create the approved tickets in the build order, and start with the first one.
 5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
