@@ -6,6 +6,10 @@ const spaces = /\s+/g;
 
 const letterOrDigit = /[a-z0-9]/;
 
+const offsetQuery = /^(?:gmt|utc)?(?:([+-]?)(\d{1,2})(?::(\d{2}))?)?$/;
+
+const MINUTES_PER_HOUR = 60;
+
 export function filterTimeZoneChoices(choices: TimeZoneChoice[], search: string): TimeZoneChoice[] {
   const searchText = toSearchText(search);
   const query = searchText.replace(spaces, '');
@@ -14,7 +18,19 @@ export function filterTimeZoneChoices(choices: TimeZoneChoice[], search: string)
     return choices;
   }
 
+  const match = offsetQuery.exec(query);
+
+  if (match !== null) {
+    const offsetInMinutes = toOffsetInMinutes(match);
+    return choices.filter(choice => choice.offsetInMinutes === offsetInMinutes);
+  }
+
   return choices.filter(choice => choice.searchTerms.some(term => isMatch(query, term)));
+}
+
+function toOffsetInMinutes([, sign = '', hours = '0', minutes = '0']: RegExpExecArray): number {
+  const minutesAway = Number(hours) * MINUTES_PER_HOUR + Number(minutes);
+  return sign === '-' ? -minutesAway : minutesAway;
 }
 
 function toSearchText(text: string): string {

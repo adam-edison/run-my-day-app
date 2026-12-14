@@ -133,11 +133,57 @@ describe('time zone search', () => {
     expect(searchTimeZones('sao paulo', '2026-12-14T12:00:00Z')).toEqual(['America/Sao_Paulo']);
   });
 
-  it('finds only the GMT+5:30 zones by "gmt+5:30"', () => {
-    expect(searchTimeZones('gmt+5:30', '2026-12-14T12:00:00Z')).toEqual([
-      'Asia/Colombo',
-      'Asia/Kolkata',
-    ]);
+  it.each(['gmt+5:30', '+5:30', '5:30', 'UTC+5:30', 'utc +5:30'])(
+    'finds only the GMT+5:30 zones Colombo and Kolkata by "%s"',
+    search => {
+      expect(searchTimeZones(search, '2026-12-14T12:00:00Z')).toEqual([
+        'Asia/Colombo',
+        'Asia/Kolkata',
+      ]);
+    }
+  );
+
+  it.each(['-11', 'gmt-11', 'UTC-11'])(
+    'finds only the GMT-11 zones Midway, Pago Pago, and Niue by "%s"',
+    search => {
+      expect(searchTimeZones(search, '2026-12-14T12:00:00Z')).toEqual([
+        'Pacific/Midway',
+        'Pacific/Pago_Pago',
+        'Pacific/Niue',
+      ]);
+    }
+  );
+
+  it.each(['-5', 'gmt-5', 'utc-5', 'GMT-5'])(
+    'finds the 16 GMT-5 zones in December, including New York and Lima, by "%s"',
+    search => {
+      const timeZones = searchTimeZones(search, '2026-12-14T12:00:00Z');
+
+      expect(timeZones).toHaveLength(16);
+      expect(timeZones).toEqual(expect.arrayContaining(['America/New_York', 'America/Lima']));
+    }
+  );
+
+  it.each(['UTC', 'utc', 'GMT', 'gmt', 'gmt+0', 'utc-0'])(
+    'finds the 25 GMT+0 zones in December, including Abidjan and London, by "%s"',
+    search => {
+      const timeZones = searchTimeZones(search, '2026-12-14T12:00:00Z');
+
+      expect(timeZones).toHaveLength(25);
+      expect(timeZones).toEqual(expect.arrayContaining(['Africa/Abidjan', 'Europe/London']));
+    }
+  );
+
+  it('finds only the GMT+5 zones, not GMT+5:30 or GMT+5:45, by "+5"', () => {
+    const timeZones = searchTimeZones('+5', '2026-12-14T12:00:00Z');
+
+    expect(timeZones).toContain('Asia/Karachi');
+    expect(timeZones).not.toContain('Asia/Kolkata');
+    expect(timeZones).not.toContain('Asia/Kathmandu');
+  });
+
+  it('finds nothing by "+13:15", an offset no zone has', () => {
+    expect(searchTimeZones('+13:15', '2026-12-14T12:00:00Z')).toEqual([]);
   });
 
   it('finds nothing by "xyzzy"', () => {

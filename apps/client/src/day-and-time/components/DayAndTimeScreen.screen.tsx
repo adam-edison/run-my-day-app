@@ -130,6 +130,7 @@ function toTimeZoneOptions(
   const automatic = {
     timeZone: AUTOMATIC,
     label: `Automatic: ${deviceChoice.label}`,
+    offsetInMinutes: deviceChoice.offsetInMinutes,
     searchTerms: ['Automatic', ...deviceChoice.searchTerms],
   };
   return [automatic, ...timeZoneChoices];

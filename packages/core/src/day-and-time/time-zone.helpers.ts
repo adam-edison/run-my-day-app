@@ -101,6 +101,7 @@ function toTimeZoneChoice({ zone, place, offsetInMinutes }: ZoneOffset): TimeZon
   return {
     timeZone: zone.name,
     label: `(${gmtOffset}) ${place}`,
+    offsetInMinutes,
     searchTerms: [
       gmtOffset,
       zone.alternativeName,
