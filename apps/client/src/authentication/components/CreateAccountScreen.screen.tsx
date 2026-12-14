@@ -29,8 +29,10 @@ export function CreateAccountScreen() {
         onChangeText={form.changePassword}
         onSubmit={form.submit}
         errorMessage={form.passwordMessage}
+        aboveInput={
+          form.passwordScore !== null && <PasswordStrengthMeter score={form.passwordScore} />
+        }
       />
-      {form.passwordScore !== null && <PasswordStrengthMeter score={form.passwordScore} />}
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton
         title="Create account"

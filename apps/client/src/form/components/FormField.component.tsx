@@ -14,6 +14,8 @@ export function FormField({
   leading,
   trailing,
   errorMessage = null,
+  errorPlacement = 'belowInput',
+  aboveInput,
   isRequired = true,
   ...inputProps
 }: FormFieldProps) {
@@ -28,10 +30,14 @@ export function FormField({
     leading !== undefined && styles.inputWithLeading,
     trailing !== undefined && { paddingRight: trailingWidth + trailingGap },
   ];
+  const error = <FormErrorMessage message={errorMessage} nativeID={errorId} />;
+  const errorSlots = { aboveInput: null, belowInput: null, [errorPlacement]: error };
 
   return (
     <View style={styles.field}>
       {isLabelShown && <ThemedText variant="label">{label}</ThemedText>}
+      {errorSlots.aboveInput}
+      {aboveInput}
       <View style={styles.control}>
         {leading !== undefined && <View style={styles.leading}>{leading}</View>}
         <TextInput
@@ -50,7 +56,7 @@ export function FormField({
           </View>
         )}
       </View>
-      <FormErrorMessage message={errorMessage} nativeID={errorId} />
+      {errorSlots.belowInput}
     </View>
   );
 }

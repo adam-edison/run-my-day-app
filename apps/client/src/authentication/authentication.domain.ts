@@ -1,5 +1,6 @@
 import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
 import type { createAuthClient } from 'better-auth/client';
+import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -14,6 +15,7 @@ export interface PasswordFieldProps {
   onChangeText: (password: string) => void;
   onSubmit: () => void;
   errorMessage?: string | null;
+  aboveInput?: ReactNode;
 }
 
 export type PasswordScore = 0 | 1 | 2 | 3 | 4;

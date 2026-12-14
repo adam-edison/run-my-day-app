@@ -71,6 +71,24 @@ test.describe('email sign-in', () => {
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   });
 
+  test('shows the length rule and the strength meter between the label and the password field', async ({
+    page,
+  }) => {
+    await page.goto('/create-account');
+    const form = page.getByRole('form', { name: 'Create an account' });
+    const passwordField = form.getByLabel('Password', { exact: true });
+    await passwordField.fill('x'.repeat(8));
+
+    const label = await form.getByText('Password', { exact: true }).boundingBox();
+    const message = await form.getByText('Use at least 16 characters.').boundingBox();
+    const meter = await form.getByText('Strength: Very weak').boundingBox();
+    const field = await passwordField.boundingBox();
+
+    expect(label!.y).toBeLessThan(message!.y);
+    expect(message!.y).toBeLessThan(meter!.y);
+    expect(meter!.y + meter!.height).toBeLessThanOrEqual(field!.y);
+  });
+
   test('keeps the sign-in fields after the server ends the session', async ({ page }) => {
     const account = { name: 'Grace', email: 'grace@example.com', password: 'a-long-test-password' };
 

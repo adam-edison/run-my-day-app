@@ -39,7 +39,7 @@ export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  meter: { gap: spacing.xs },
-  segments: { flexDirection: 'row', gap: spacing.xs },
+  meter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  segments: { flex: 1, flexDirection: 'row', gap: spacing.xs },
   segment: { flex: 1, height: 4, borderRadius: radius.pill, backgroundColor: colors.border },
 }));

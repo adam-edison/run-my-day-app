@@ -27,7 +27,7 @@ describe('CreateAccountScreen', () => {
   });
 
   describe('with a password of 8 characters', () => {
-    it('names the length rule under the password field', async () => {
+    it('names the length rule for the password field', async () => {
       const clients = createAppClientsFake();
 
       await openAuthenticationForm(clients, '/create-account');
@@ -38,6 +38,20 @@ describe('CreateAccountScreen', () => {
         'accessibilityHint',
         'Use at least 16 characters.'
       );
+    });
+
+    it('shows the length rule and the strength meter above the password field', async () => {
+      const passwordStrength = new PasswordStrengthFake({ password: 0 });
+      const clients = createAppClientsFake({ passwordStrength });
+
+      await openAuthenticationForm(clients, '/create-account');
+      await typePassword('password');
+      await screen.findByText('Strength: Very weak');
+
+      const page = JSON.stringify(screen.toJSON());
+      const fieldAt = page.indexOf('"aria-label":"Password"');
+      expect(page.indexOf('Use at least 16 characters.')).toBeLessThan(fieldAt);
+      expect(page.indexOf('Strength: Very weak')).toBeLessThan(fieldAt);
     });
 
     it('sends no request when Create account is pressed', async () => {
@@ -56,7 +70,7 @@ describe('CreateAccountScreen', () => {
   });
 
   describe('with a password of 129 characters', () => {
-    it('names the maximum length under the password field', async () => {
+    it('names the maximum length for the password field', async () => {
       const clients = createAppClientsFake();
 
       await openAuthenticationForm(clients, '/create-account');
@@ -97,7 +111,7 @@ describe('CreateAccountScreen', () => {
   });
 
   describe('when the server refuses the password', () => {
-    it('shows the server reason under the password field instead of a general message', async () => {
+    it('shows the server reason for the password field instead of a general message', async () => {
       const authentication = new LongerPasswordAuthenticationFake();
       const clients = createAppClientsFake({ authentication });
 

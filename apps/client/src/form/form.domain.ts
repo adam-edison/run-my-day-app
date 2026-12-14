@@ -13,6 +13,8 @@ export interface FormFieldProps extends TextInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
+  errorPlacement?: 'aboveInput' | 'belowInput';
+  aboveInput?: ReactNode;
   isRequired?: boolean;
 }
 
