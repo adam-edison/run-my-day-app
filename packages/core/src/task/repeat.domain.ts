@@ -14,7 +14,7 @@ const timesLeftSchema = z
   .max(999, 'Enter the times left as a number from 1 to 999.');
 
 const sameWeekdayError =
-  'Every 7, 14, or 21 days always lands on the same day of the week. ' +
+  'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
   'Turn off Skip weekends or change the number.';
 
 const dayOfTheWeekSchema = z.enum(daysOfTheWeek);

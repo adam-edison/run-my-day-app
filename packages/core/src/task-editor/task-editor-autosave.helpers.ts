@@ -1,6 +1,7 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { isRepeatKept } from '../task/repeat-rules.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
@@ -140,7 +141,7 @@ function toSaveTiming(event: TaskEditorEvent): SaveTiming {
 }
 
 function withRepeatRules(draft: TaskDraft): TaskDraft {
-  const hasNoDue = draft.due.date.trim() === '';
-  const isCanceled = draft.status === 'canceled';
-  return hasNoDue || isCanceled ? { ...draft, repeat: null } : draft;
+  const hasDueDate = draft.due.date.trim() !== '';
+  const isKept = isRepeatKept({ hasDueDate, status: draft.status });
+  return isKept ? draft : { ...draft, repeat: null };
 }

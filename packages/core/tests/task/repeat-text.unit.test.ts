@@ -5,22 +5,16 @@ import { toRepeatText } from '../../src/task/repeat-text.helpers';
 describe('repeat text', () => {
   it('describes daily patterns, with and without skipped weekends', () => {
     const texts = [
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'daily', interval: 3, skipWeekends: true },
-          ends: { type: 'never' },
-        },
-        null
-      ),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 3, skipWeekends: true },
+        ends: { type: 'never' },
+      }),
     ];
 
     expect(texts).toEqual(['daily', 'every 3 days, skipping weekends']);
@@ -28,70 +22,49 @@ describe('repeat text', () => {
 
   it('describes weekly, every weekday, monthly, and yearly patterns', () => {
     const texts = [
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
-          ends: { type: 'never' },
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 2, days: ['monday', 'friday'] },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: {
+          frequency: 'weekly',
+          interval: 1,
+          days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
         },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'weekly', interval: 2, days: ['monday', 'friday'] },
-          ends: { type: 'never' },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 17 } },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'monthly', interval: 3, on: { type: 'lastDay' } },
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: {
+          frequency: 'monthly',
+          interval: 1,
+          on: { type: 'position', position: -1, day: 'thursday' },
         },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: {
-            frequency: 'weekly',
-            interval: 1,
-            days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-          },
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 17 } },
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'monthly', interval: 3, on: { type: 'lastDay' } },
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: {
-            frequency: 'monthly',
-            interval: 1,
-            on: { type: 'position', position: -1, day: 'thursday' },
-          },
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'yearly', interval: 1, month: 12, day: 17 },
-          ends: { type: 'never' },
-        },
-        null
-      ),
+        ends: { type: 'never' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'yearly', interval: 1, month: 12, day: 17 },
+        ends: { type: 'never' },
+      }),
     ];
 
     expect(texts).toEqual([
@@ -107,21 +80,15 @@ describe('repeat text', () => {
 
   it('describes repeats by completion date and by specific dates', () => {
     const texts = [
-      toRepeatText(
-        { type: 'completionDate', interval: 7, unit: 'days', ends: { type: 'never' } },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'completionDate',
-          interval: 1,
-          unit: 'months',
-          ends: { type: 'never' },
-        },
-        null
-      ),
-      toRepeatText({ type: 'specificDates', dates: ['2026-12-16'] }, null),
-      toRepeatText({ type: 'specificDates', dates: ['2026-12-16', '2026-12-18'] }, null),
+      toRepeatText({ type: 'completionDate', interval: 7, unit: 'days', ends: { type: 'never' } }),
+      toRepeatText({
+        type: 'completionDate',
+        interval: 1,
+        unit: 'months',
+        ends: { type: 'never' },
+      }),
+      toRepeatText({ type: 'specificDates', dates: ['2026-12-16'] }),
+      toRepeatText({ type: 'specificDates', dates: ['2026-12-16', '2026-12-18'] }),
     ];
 
     expect(texts).toEqual([
@@ -132,42 +99,24 @@ describe('repeat text', () => {
     ]);
   });
 
-  it('counts only the specific dates from the due date Friday, December 18, on', () => {
-    const repeat = {
-      type: 'specificDates' as const,
-      dates: ['2026-12-11', '2026-12-16', '2026-12-18', '2026-12-25'],
-    };
-
-    expect(toRepeatText(repeat, '2026-12-18')).toBe('on 2 specific dates');
-  });
-
   it('adds the end date or the times left', () => {
     const texts = [
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'onDate', date: '2027-01-31' },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'dueDates',
-          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 1 },
-        },
-        null
-      ),
-      toRepeatText(
-        {
-          type: 'completionDate',
-          interval: 3,
-          unit: 'days',
-          ends: { type: 'afterCount', count: 5 },
-        },
-        null
-      ),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'onDate', date: '2027-01-31' },
+      }),
+      toRepeatText({
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'afterCount', count: 1 },
+      }),
+      toRepeatText({
+        type: 'completionDate',
+        interval: 3,
+        unit: 'days',
+        ends: { type: 'afterCount', count: 5 },
+      }),
     ];
 
     expect(texts).toEqual([

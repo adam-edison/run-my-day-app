@@ -3,7 +3,7 @@ import { Temporal } from 'temporal-polyfill';
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
-import { toRepeatText } from '../task/repeat-text.helpers';
+import { toRepeatText, toTimesLeftText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
@@ -30,7 +30,8 @@ export function toHistoryDays({
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
   const titles = toEventTitles(newestFirst, tasks);
-  const moment = { history, today };
+  const statusMoments = toStatusMoments(events);
+  const moment = { history, today, statusMoments };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
@@ -51,6 +52,16 @@ export function toHistoryDays({
   }
 
   return days;
+}
+
+function toStatusMoments(events: ActivityEvent[]): Set<string> {
+  const statusEvents = events.filter(event => event.eventType === 'statusChanged');
+  const keys = statusEvents.map(toMomentKey);
+  return new Set(keys);
+}
+
+function toMomentKey(event: ActivityEvent): string {
+  return `${event.itemId} ${event.occurredAt}`;
 }
 
 function isShown(
@@ -138,12 +149,12 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
   const timeZone = toTimeZoneAt(moment.history, event.occurredAt);
   const clock = instant.toZonedDateTimeISO(timeZone).toPlainTime();
   const minute = String(clock.minute).padStart(2, '0');
-  const change = toChangeText(event, moment.today);
+  const change = toChangeText(event, moment);
   const time = `${clock.hour}:${minute}`;
   return { id: event.id, time, title, kind: event.itemType, change };
 }
 
-function toChangeText(event: ActivityEvent, today: string): string {
+function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
   if (event.eventType === 'statusChanged') {
     return toStatusChangeText(event);
   }
@@ -152,30 +163,36 @@ function toChangeText(event: ActivityEvent, today: string): string {
     return event.eventType === 'added' ? 'Added' : 'Deleted';
   }
 
-  const parts = event.itemType === 'task' ? toTaskEditParts(event, today) : toStepEditParts(event);
+  const parts = event.itemType === 'task' ? toTaskEditParts(event, moment) : toStepEditParts(event);
   return parts.filter(part => part !== '').join(' · ');
 }
 
 function toTaskEditParts(
   event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
-  today: string
+  moment: HistoryMoment
 ): string[] {
   const { title, steps, stepOrder, due, repeat } = event.changes;
+  const momentKey = toMomentKey(event);
+  const isStatusMoment = moment.statusMoments.has(momentKey);
   return [
     title === undefined ? '' : `Renamed from ${title.old}`,
-    due === undefined ? '' : toDueChangeText(due.new, today),
-    repeat === undefined ? '' : toRepeatChangeText(repeat.new),
+    due === undefined ? '' : toDueChangeText(due.new, moment.today),
+    repeat === undefined ? '' : toRepeatChangeText(repeat.new, isStatusMoment),
     steps === undefined ? '' : 'Steps changed',
     stepOrder === undefined ? '' : 'Steps reordered',
   ];
 }
 
-function toRepeatChangeText(repeat: Repeat | null): string {
+function toRepeatChangeText(repeat: Repeat | null, isStatusMoment: boolean): string {
   if (repeat === null) {
-    return 'Repeat removed';
+    return isStatusMoment ? 'Repeat ended' : 'Repeat removed';
   }
 
-  const text = toRepeatText(repeat, null);
+  if (isStatusMoment && repeat.type !== 'specificDates' && repeat.ends.type === 'afterCount') {
+    return toTimesLeftText(repeat.ends.count);
+  }
+
+  const text = toRepeatText(repeat);
   return `Repeats ${text}`;
 }
 

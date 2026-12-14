@@ -1,5 +1,5 @@
 import type { AuthenticationOutcome, NewAccount } from '../authentication/authentication';
-import type { DayAndTimeApiInterface } from '../day-and-time-screen/day-and-time-screen.domain';
+import type { FirstUseSettingsInput } from '../day-and-time-screen/day-and-time-screen.domain';
 
 type CreateAccountRejection = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
 
@@ -35,7 +35,4 @@ export const initialCreateAccountContents: CreateAccountContents = {
   unexpectedError: null,
 };
 
-export interface FirstSettingsClients {
-  dayAndTimeApi: DayAndTimeApiInterface;
-  deviceTimeZone: string;
-}
+export type FirstSettingsClients = Omit<FirstUseSettingsInput, 'signal'>;

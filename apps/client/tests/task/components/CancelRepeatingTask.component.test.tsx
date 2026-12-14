@@ -43,12 +43,12 @@ describe('canceling a repeating task from the status menu', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Canceled' }));
 
-    expect(screen.getByText('Cancel this repeating task?')).toBeOnTheScreen();
-    expect(screen.getByText('Its repeat ends, and it will not come back.')).toBeOnTheScreen();
+    expect(screen.getByText('Cancel this recurring task?')).toBeOnTheScreen();
+    expect(screen.getByText('The repeat ends, and the task will not come back.')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Keep task' }));
 
-    expect(screen.queryByText('Cancel this repeating task?')).toBeNull();
+    expect(screen.queryByText('Cancel this recurring task?')).toBeNull();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
 
@@ -90,7 +90,7 @@ describe('canceling a repeating task from the status menu', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Canceled' }));
 
-    expect(screen.queryByText('Cancel this repeating task?')).toBeNull();
+    expect(screen.queryByText('Cancel this recurring task?')).toBeNull();
     expect(await screen.findByRole('button', { name: 'Status, Canceled' })).toBeOnTheScreen();
   });
 });

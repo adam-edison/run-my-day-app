@@ -54,10 +54,9 @@ const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
 
 const workdays = daysOfTheWeek.slice(0, 5).join();
 
-export function toRepeatText(repeat: Repeat, dueDate: string | null): string {
+export function toRepeatText(repeat: Repeat): string {
   if (repeat.type === 'specificDates') {
-    const coming = repeat.dates.filter(date => dueDate === null || date >= dueDate);
-    const count = coming.length;
+    const count = repeat.dates.length;
     return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
   }
 
@@ -70,6 +69,10 @@ export function toRepeatText(repeat: Repeat, dueDate: string | null): string {
   }
 
   return `${toRuleText(repeat.rule)}${endsText}`;
+}
+
+export function toTimesLeftText(count: number): string {
+  return `${count} ${count === 1 ? 'time' : 'times'} left`;
 }
 
 function toRuleText(rule: CalendarRule): string {
@@ -120,7 +123,8 @@ function toEndsText(ends: RepeatEnds): string {
   }
 
   if (ends.type === 'afterCount') {
-    return `, ${ends.count} ${ends.count === 1 ? 'time' : 'times'} left`;
+    const timesLeft = toTimesLeftText(ends.count);
+    return `, ${timesLeft}`;
   }
 
   return '';
