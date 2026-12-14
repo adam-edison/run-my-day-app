@@ -32,9 +32,7 @@ Build one ticket at a time.
      gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id 47fc9ee4
      ```
 
-   - Write numbered steps that start at "Open the app". Give each step its expected result.
-   - Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
-   - Mark each behavior that `docs/domain-model` does not state with `[assumption]`.
+   - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
    - Open the file with `subl /tmp/test-steps-<number>.md`. Ask the developer to correct it, and wait for the answer before building.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
