@@ -3,6 +3,7 @@ import { EmailField } from './EmailField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { PasswordField } from './PasswordField.component';
+import { PasswordStrengthMeter } from './PasswordStrengthMeter.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useCreateAccountForm } from '../hooks/use-create-account-form.hook';
 
@@ -27,7 +28,9 @@ export function CreateAccountScreen() {
         autoComplete="new-password"
         onChangeText={form.changePassword}
         onSubmit={form.submit}
+        errorMessage={form.passwordMessage}
       />
+      {form.passwordScore !== null && <PasswordStrengthMeter score={form.passwordScore} />}
       <FormErrorMessage message={form.errorMessage} />
       <SubmitButton
         title="Create account"

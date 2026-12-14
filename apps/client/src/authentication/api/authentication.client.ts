@@ -17,6 +17,8 @@ import type {
 const REFUSAL_BY_CODE = new Map<string, RefusalReason>([
   ['INVALID_EMAIL_OR_PASSWORD' satisfies BetterAuthErrorCode, 'wrongCredentials'],
   ['USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' satisfies BetterAuthErrorCode, 'accountExists'],
+  ['PASSWORD_TOO_SHORT' satisfies BetterAuthErrorCode, 'passwordTooShort'],
+  ['PASSWORD_TOO_LONG' satisfies BetterAuthErrorCode, 'passwordTooLong'],
 ]);
 
 export class AuthenticationClient implements AuthenticationInterface {

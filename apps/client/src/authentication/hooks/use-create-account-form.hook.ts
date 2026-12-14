@@ -3,7 +3,8 @@ import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { ACCOUNT_CREATION_UNREACHABLE_MESSAGE, toErrorMessage } from '../authentication.messages';
+import { toCreateAccountMessages } from '../authentication.messages';
+import { usePasswordStrength } from './use-password-strength.hook';
 
 export function useCreateAccountForm() {
   const [name, changeName] = useState('');
@@ -16,18 +17,21 @@ export function useCreateAccountForm() {
   );
   const [snapshot, send] = useMachine(machine);
   const { failure, unexpectedError } = snapshot.context;
+  const passwordScore = usePasswordStrength(password);
 
   if (unexpectedError !== null) {
     throw unexpectedError.error;
   }
 
   const account = { name, email, password };
-  const errorMessage = toErrorMessage(failure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
+  const { errorMessage, passwordMessage } = toCreateAccountMessages(password, failure);
   const isSending = snapshot.value === 'creatingAccount';
 
   return {
     account,
     errorMessage,
+    passwordMessage,
+    passwordScore,
     isSending,
     changeName,
     changeEmail,

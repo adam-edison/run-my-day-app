@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@run-my-day/core/authentication';
 import { betterAuth } from 'better-auth';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 
@@ -19,7 +20,6 @@ import { UnauthorizedError } from './authentication.error';
 const SECONDS_PER_DAY = 86_400;
 const SECONDS_PER_HOUR = 3600;
 const SESSION_LIFETIME_DAYS = 365;
-const MIN_PASSWORD_LENGTH = 16;
 const CLIENT_ADDRESS_HEADER = 'x-run-my-day-client-address';
 
 interface BetterAuthClientInput {
@@ -67,7 +67,11 @@ export class BetterAuthClient implements AuthenticationClientInterface {
       basePath: AUTHENTICATION_PATH,
       logger: this.createBetterAuthLogger(loggerClient),
       database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
-      emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
+      emailAndPassword: {
+        enabled: true,
+        minPasswordLength: MIN_PASSWORD_LENGTH,
+        maxPasswordLength: MAX_PASSWORD_LENGTH,
+      },
       session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
       rateLimit: {
         enabled: true,

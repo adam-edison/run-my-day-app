@@ -13,6 +13,21 @@ export interface PasswordFieldProps {
   autoComplete: 'current-password' | 'new-password';
   onChangeText: (password: string) => void;
   onSubmit: () => void;
+  errorMessage?: string | null;
+}
+
+export type PasswordScore = 0 | 1 | 2 | 3 | 4;
+
+export interface PasswordStrengthMeterProps {
+  score: PasswordScore;
+}
+
+export interface PasswordEstimator {
+  score(password: string): PasswordScore;
+}
+
+export interface PasswordStrengthInterface {
+  loadEstimator(): Promise<PasswordEstimator>;
 }
 
 export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
