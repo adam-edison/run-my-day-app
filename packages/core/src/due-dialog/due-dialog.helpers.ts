@@ -5,9 +5,8 @@ import {
   toDayAndTimeHistory,
   toFirstDayOfWeekAt,
 } from '../day-and-time/user-date.helpers';
-import { isCalendarDate } from '../task/calendar-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
-import { type DueDraft, dueDraftSchema } from '../task/task.domain';
+import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
 import type {
   DialogDueInput,
   DueCalendarSettings,
@@ -28,7 +27,7 @@ export function toDueCalendarSettings({
 }
 
 export function toDraftMonth(draft: string, shownMonth: string): string {
-  return isCalendarDate(draft) ? toCalendarMonth(draft) : shownMonth;
+  return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
 }
 
 export function toDialogDueInput({ context, event }: DueDialogPieceInput): DialogDueInput {

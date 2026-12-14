@@ -1,5 +1,5 @@
 import { toDateLabel, toDayOfMonth } from '@run-my-day/core/task';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
@@ -9,28 +9,32 @@ export function CalendarDay({ date, isInMonth, isChosen, canEdit, onPressDate }:
   const styles = useStyles();
 
   return (
-    <Pressable
-      role="button"
-      aria-label={toDateLabel(date)}
-      aria-pressed={isChosen}
-      disabled={!canEdit}
-      style={[styles.day, isChosen && styles.chosenDay]}
-      onPress={() => onPressDate(date)}
-    >
-      <Text style={[styles.text, !isInMonth && styles.outsideText, isChosen && styles.chosenText]}>
-        {toDayOfMonth(date)}
-      </Text>
-    </Pressable>
+    <View style={styles.cell}>
+      <Pressable
+        role="button"
+        aria-label={toDateLabel(date)}
+        aria-pressed={isChosen}
+        disabled={!canEdit}
+        style={[styles.day, isChosen && styles.chosenDay]}
+        onPress={() => onPressDate(date)}
+      >
+        <Text
+          style={[styles.text, !isInMonth && styles.outsideText, isChosen && styles.chosenText]}
+        >
+          {toDayOfMonth(date)}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
+  cell: { flex: 1, minWidth: 0, alignItems: 'center' },
   day: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    aspectRatio: 1,
-    maxHeight: 30,
+    width: 30,
+    height: 30,
     borderRadius: radius.pill,
   },
   chosenDay: { backgroundColor: colors.primary },

@@ -14,7 +14,7 @@ const storedTitleSchema = canonicalTitleSchema.refine(
 
 const estimateSecondsSchema = z.int().positive();
 
-const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
+export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
 const dueTimeSchema = z.iso.time({
   precision: -1,

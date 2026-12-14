@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { isCalendarDate } from '../../src/task/calendar-date.helpers';
-import { toCalendarWeeks, toShortcutDate } from '../../src/task/due-picker.helpers';
+import {
+  isInMonth,
+  toCalendarWeeks,
+  toDateLabel,
+  toDayOfMonth,
+  toMonthTitle,
+  toShiftedMonth,
+  toShortcutDate,
+  toWeekdayHeaders,
+} from '../../src/task/due-picker.helpers';
 
 describe('date shortcuts', () => {
   it('picks today, tomorrow, next week, and next month from Sunday, December 13', () => {
@@ -49,12 +57,35 @@ describe('calendar weeks', () => {
     expect(weeks[0]?.[0]).toBe('2026-11-29');
     expect(weeks[5]?.at(-1)).toBe('2027-01-09');
   });
+
+  it('orders the weekday headers from Sunday when weeks start on Sunday', () => {
+    const headers = toWeekdayHeaders('sunday');
+
+    expect(headers.map(({ letter }) => letter)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S']);
+    expect(headers[0]?.day).toBe('sunday');
+  });
 });
 
-describe('calendar date check', () => {
-  it('accepts 2026-12-05 and refuses 2027-02-30, 2026-12-5, and 2026-13-40', () => {
-    const texts = ['2026-12-05', '2027-02-30', '2026-12-5', '2026-13-40'];
+describe('calendar dates', () => {
+  it('shows the month before January 2027 as December 2026, and the month after December 2026 as January 2027', () => {
+    expect([toShiftedMonth('2027-01', -1), toShiftedMonth('2026-12', 1)]).toEqual([
+      '2026-12',
+      '2027-01',
+    ]);
+  });
 
-    expect(texts.map(isCalendarDate)).toEqual([true, false, false, false]);
+  it('names December 2026, the day December 17, 2026, and its day of the month, 17', () => {
+    expect([
+      toMonthTitle('2026-12'),
+      toDateLabel('2026-12-17'),
+      toDayOfMonth('2026-12-17'),
+    ]).toEqual(['December 2026', 'December 17, 2026', 17]);
+  });
+
+  it('places November 30 outside December 2026 and December 1 inside it', () => {
+    expect([isInMonth('2026-11-30', '2026-12'), isInMonth('2026-12-01', '2026-12')]).toEqual([
+      false,
+      true,
+    ]);
   });
 });
