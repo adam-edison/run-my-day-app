@@ -19,6 +19,7 @@ describe('step list while selecting', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {
@@ -62,6 +63,7 @@ describe('step list while selecting', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Clean kitchen',
       steps: [
         {

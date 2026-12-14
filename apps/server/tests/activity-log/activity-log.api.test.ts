@@ -14,9 +14,9 @@ describe('activity log API', () => {
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const { id } = create.body.json;
     const steps = toStepRequests(create.body.json.steps);
-    const update = await client
-      .post('/rpc/tasks/update')
-      .send({ json: { id, title: 'Pay December rent', steps, due: null, editEventId: null } });
+    const update = await client.post('/rpc/tasks/update').send({
+      json: { id, title: 'Pay December rent', steps, due: null, repeat: null, editEventId: null },
+    });
     const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
@@ -77,6 +77,7 @@ describe('activity log API', () => {
         title: 'Submit form',
         steps,
         due: { date: '2026-12-18', time: null },
+        repeat: null,
         editEventId: null,
       },
     });
@@ -86,6 +87,7 @@ describe('activity log API', () => {
         title: 'Submit form',
         steps,
         due: { date: '2026-12-19', time: '17:00' },
+        repeat: null,
         editEventId: null,
       },
     });
@@ -127,7 +129,7 @@ describe('activity log API', () => {
     const steps = toStepRequests(create.body.json.steps);
     const update = await client
       .post('/rpc/tasks/update')
-      .send({ json: { id, title: 'Pay rent', steps, due: null, editEventId: null } });
+      .send({ json: { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null } });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
     expect([create.status, update.status, list.status]).toEqual([200, 200, 200]);
@@ -147,6 +149,7 @@ describe('activity log API', () => {
         title: 'Pay rent',
         steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
         due: null,
+        repeat: null,
         editEventId: null,
       },
     });

@@ -1,6 +1,6 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
-import { keepCurrentProgress } from './task-editor-step-done.helpers';
+import { keepCurrentProgress } from './task-editor-saved-progress.helpers';
 import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {
@@ -56,7 +56,7 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
   const entry = context.redoEntries.at(-1);
 
   if (entry?.kind === 'progress') {
-    return { type: 'progressRestoreRequested' as const, progress: entry.after };
+    return { type: 'progressRedoRequested' as const, action: entry.action };
   }
 
   return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
@@ -121,6 +121,10 @@ function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
 
   if (previous.due.time !== draft.due.time) {
     return 'dueTime';
+  }
+
+  if (JSON.stringify(previous.repeat) !== JSON.stringify(draft.repeat)) {
+    return 'repeat';
   }
 
   const titleEntries = previous.steps.map(step => [step.key, step.title] as const);

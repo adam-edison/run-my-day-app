@@ -20,6 +20,7 @@ describe('undoing typed changes in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -38,12 +39,12 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay rent!', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay rent!', status: 'ready' as const, steps, due, repeat: null },
     });
     await vi.advanceTimersByTimeAsync(500);
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay rent!!', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay rent!!', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
@@ -76,6 +77,7 @@ describe('undoing typed changes in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -94,12 +96,12 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
     });
     await vi.advanceTimersByTimeAsync(1000);
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent now', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay the rent now', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({ type: 'undoRequested' });
 
@@ -118,6 +120,7 @@ describe('undoing typed changes in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -139,11 +142,11 @@ describe('undoing typed changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps: renamed, due },
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps: renamed, due, repeat: null },
       timing: 'typed',
     });
     actor.send({ type: 'undoRequested' });

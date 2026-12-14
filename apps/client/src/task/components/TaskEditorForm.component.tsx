@@ -17,6 +17,7 @@ export function TaskEditorForm({
   canEdit,
   onChangeTitle,
   status,
+  isRepeating,
   onChangeStatus,
   canComplete,
   onCompleteTask,
@@ -47,6 +48,7 @@ export function TaskEditorForm({
       />
       <StatusMenu
         status={status}
+        isRepeating={isRepeating}
         canEdit={canEdit}
         canComplete={canComplete}
         onChangeStatus={onChangeStatus}

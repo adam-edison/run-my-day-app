@@ -10,6 +10,7 @@ export interface ActivityLogRepositoryInterface {
   addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
   findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
+  findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]>;
   replaceEvent(event: ActivityEvent, userId: string): Promise<void>;
   deleteEvent(id: string, userId: string): Promise<void>;
 }

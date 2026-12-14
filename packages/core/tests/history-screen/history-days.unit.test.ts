@@ -150,6 +150,7 @@ describe('History days', () => {
           status: 'ready' as const,
           steps: twoSteps,
           due: null,
+          repeat: null,
         },
       ],
       dayAndTimeHistory: [],

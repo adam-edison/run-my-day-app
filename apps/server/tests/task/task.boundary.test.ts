@@ -92,6 +92,7 @@ describe('tasks with PostgreSQL', () => {
       title: 'Pay someone else’s rent',
       steps: toStepRequests(create.body.steps),
       due: null,
+      repeat: null,
     });
     const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
@@ -120,6 +121,7 @@ describe('tasks with PostgreSQL', () => {
       title: '  Pay December rent  ',
       steps: toStepRequests(create.body.steps),
       due: null,
+      repeat: null,
     });
     const get = await client.get(path);
     const deleted = await client.delete(path);

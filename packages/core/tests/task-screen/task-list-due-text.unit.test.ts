@@ -20,6 +20,7 @@ describe('due text in task list items', () => {
         title: 'Pay rent',
         steps,
         due: { date: '2026-12-16', time: '17:00' },
+        repeat: null,
       },
       {
         id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
@@ -28,6 +29,7 @@ describe('due text in task list items', () => {
         title: 'Renew passport',
         steps,
         due: { date: '2027-01-04', time: null },
+        repeat: null,
       },
       {
         id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
@@ -36,6 +38,7 @@ describe('due text in task list items', () => {
         title: 'Water plants',
         steps,
         due: null,
+        repeat: null,
       },
     ];
 
@@ -69,6 +72,7 @@ describe('due text in task list items', () => {
         },
       ],
       due: { date: '2026-12-12', time: '01:01' },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -107,6 +111,7 @@ describe('due text in task list items', () => {
         },
       ],
       due: { date: '2026-12-19', time: '08:00' },
+      repeat: null,
     };
 
     const items = toTaskListItems({

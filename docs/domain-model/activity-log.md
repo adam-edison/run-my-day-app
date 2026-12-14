@@ -30,7 +30,7 @@ A step is an item of its own. Adding, deleting, renaming, or changing the estima
     -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
 ```
 
-An undo removes the event it reverses, so the log keeps only what still stands. A redo records the change again as a new event.
+An undo removes the events it reverses, so the log keeps only what still stands. Undoing the completion of a recurring task removes its status changes and its due date move together. A redo records the change again as a new event.
 
 ```text
 15:00  you mark "Floor" done with 5 min  -> event: Floor done, 5 min

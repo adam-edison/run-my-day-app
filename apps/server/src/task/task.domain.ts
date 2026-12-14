@@ -2,6 +2,7 @@ import type {
   CreateTaskRequest,
   Due,
   MarkStepDoneRequest,
+  Repeat,
   RestoreProgressRequest,
   SavedTask,
   StepUpdate,
@@ -18,6 +19,7 @@ import type {
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends CreateTaskRequest {
@@ -31,6 +33,7 @@ export interface TaskUpdate extends TaskIdRequest {
   status: TaskStatus;
   steps: StepUpdate[];
   due: Due | null;
+  repeat: Repeat | null;
 }
 
 export interface TaskRepositoryInterface {
@@ -50,6 +53,17 @@ export interface TaskServiceInterface {
   deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
+export interface TaskRecurrenceServiceInterface {
+  restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+}
+
+export interface TaskRecurrenceServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  dayAndTimeRepository: DayAndTimeRepositoryInterface;
+}
+
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   completeTask(request: TaskIdRequest): Promise<Task>;
@@ -65,6 +79,7 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;
 }
 

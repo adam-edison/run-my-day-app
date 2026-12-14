@@ -1,7 +1,7 @@
 import {
-  isReversalOf,
-  type NewActivityEvent,
+  toLastProgressEventIds,
   toStatusChangedEvents,
+  toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
   applyStepProgress,
@@ -20,6 +20,7 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskProgressServiceInterface,
+  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInput,
 } from './task.domain';
@@ -29,6 +30,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
+  private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly userId: string;
 
   constructor(input: TaskServiceInput) {
@@ -36,6 +38,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     this.taskRepository = input.taskRepository;
     this.activityLogRepository = input.activityLogRepository;
     this.clockClient = input.clockClient;
+    this.taskRecurrenceService = input.taskRecurrenceService;
   }
 
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
@@ -53,17 +56,29 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, steps, status);
   }
 
-  async restoreProgress({ id, status, steps }: RestoreProgressRequest): Promise<Task> {
+  async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const { title } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
-    const { title, due } = before;
-    const update = { id, title, status, steps: restoredSteps, due };
+    const update = { id, title, status, steps: restoredSteps, due, repeat };
     const after = await this.taskRepository.updateTask(update, this.userId);
-    const occurredAt = this.readTime();
-    const events = toStatusChangedEvents(before, after, occurredAt);
-    for (const event of events) {
-      await this.recordOrRemove(event);
+    const itemIds = [id, ...before.steps.map(step => step.id)];
+    const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
+    const lastEventIds = toLastProgressEventIds(events, restoredSteps);
+
+    if (lastEventIds.length === 0) {
+      const occurredAt = this.readTime();
+      const restoreEvents = [
+        ...toStatusChangedEvents(before, after, occurredAt),
+        ...toTaskEditedEvents(before, after, occurredAt),
+      ];
+      await this.activityLogRepository.addEvents(restoreEvents, this.userId);
     }
+
+    for (const eventId of lastEventIds) {
+      await this.activityLogRepository.deleteEvent(eventId, this.userId);
+    }
+
     return after;
   }
 
@@ -79,26 +94,13 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
-    const { id, title, due } = before;
-    const after = await this.taskRepository.updateTask(
-      { id, title, status, steps, due },
-      this.userId
-    );
+    const { id, title, due, repeat } = before;
+    const update = { id, title, status, steps, due, repeat };
+    const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
-    return after;
-  }
-
-  private async recordOrRemove(event: NewActivityEvent): Promise<void> {
-    const [latest] = await this.activityLogRepository.findLatestEvents(event.itemId, this.userId);
-
-    if (latest !== undefined && isReversalOf(latest, event)) {
-      await this.activityLogRepository.deleteEvent(latest.id, this.userId);
-      return;
-    }
-
-    await this.activityLogRepository.addEvents([event], this.userId);
+    return this.taskRecurrenceService.restartIfRecurring(after, occurredAt);
   }
 
   private readTime(): string {
