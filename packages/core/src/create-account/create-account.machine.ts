@@ -33,7 +33,7 @@ export function createCreateAccountMachine(
     },
     actions: {
       recordEmptyAccount: assign(toEmptyAccountContents),
-      recordPasswordProblem: assign(toPasswordProblemContents),
+      clearFailure: assign({ failure: null }),
       recordAccount: assign(toAccountContents),
       recordRefusal: assign(toRefusalContents),
       recordCrash: assign(toCrashContents),
@@ -47,7 +47,7 @@ export function createCreateAccountMachine(
         on: {
           submitted: [
             { guard: 'accountEmpty', actions: 'recordEmptyAccount' },
-            { guard: 'passwordRefused', actions: 'recordPasswordProblem' },
+            { guard: 'passwordRefused', actions: 'clearFailure' },
             { target: 'creatingAccount', actions: 'recordAccount' },
           ],
         },
@@ -82,17 +82,6 @@ function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
 function hasSubmittedPasswordProblem({ event }: CreateAccountPieceInput): boolean {
   assertEvent(event, 'submitted');
   return checkPasswordLength(event.account.password) !== 'allowed';
-}
-
-function toPasswordProblemContents({ event }: CreateAccountPieceInput) {
-  assertEvent(event, 'submitted');
-  const problem = checkPasswordLength(event.account.password);
-
-  if (problem === 'allowed') {
-    return {};
-  }
-
-  return { failure: { type: 'passwordProblem' as const, problem } };
 }
 
 function toAccountContents({ event }: CreateAccountPieceInput) {

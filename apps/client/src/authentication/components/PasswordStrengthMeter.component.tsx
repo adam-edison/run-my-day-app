@@ -16,12 +16,12 @@ const strengthLabels: Record<PasswordScore, string> = {
 
 const segmentScores: PasswordScore[] = [0, 1, 2, 3, 4];
 
-const lowestStrongScore = 3;
+const lowestFairScore = 2;
 
 export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const fillColor = score < lowestStrongScore ? colors.destructive : colors.primary;
+  const fillColor = score < lowestFairScore ? colors.destructive : colors.primary;
 
   return (
     <View style={styles.meter}>

@@ -23,7 +23,7 @@ export interface PasswordStrengthMeterProps {
 }
 
 export interface PasswordEstimator {
-  score(password: string): PasswordScore;
+  score(password: string, userInputs: string[]): PasswordScore;
 }
 
 export interface PasswordStrengthInterface {

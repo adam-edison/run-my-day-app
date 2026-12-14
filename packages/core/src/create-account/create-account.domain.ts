@@ -1,15 +1,9 @@
-import type {
-  AuthenticationOutcome,
-  NewAccount,
-  PasswordProblem,
-} from '../authentication/authentication';
+import type { AuthenticationOutcome, NewAccount } from '../authentication/authentication';
 
 type CreateAccountRejection = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
 
 export type CreateAccountFailure =
-  | CreateAccountRejection
-  | { type: 'emptyFields'; labels: string[] }
-  | { type: 'passwordProblem'; problem: PasswordProblem };
+  CreateAccountRejection | { type: 'emptyFields'; labels: string[] };
 
 interface CreateAccountContents {
   account: NewAccount;

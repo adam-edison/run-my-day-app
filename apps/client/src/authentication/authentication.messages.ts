@@ -18,8 +18,8 @@ const PASSWORD_PROBLEM_MESSAGES: Record<PasswordProblem, string> = {
 };
 
 const PASSWORD_REFUSAL_MESSAGES: Record<PasswordRefusalReason, string> = {
-  passwordTooShort: 'The server needs a longer password.',
-  passwordTooLong: 'The server needs a shorter password.',
+  passwordTooShort: 'This password is too short. Use a longer password.',
+  passwordTooLong: 'This password is too long. Use a shorter password.',
 };
 
 const REFUSAL_MESSAGES: Record<RefusalReason, string> = {
@@ -54,16 +54,13 @@ export function toErrorMessage(
     return `Fill in: ${labels}`;
   }
 
-  if (failure.type === 'passwordProblem') {
-    return PASSWORD_PROBLEM_MESSAGES[failure.problem];
-  }
-
   return unreachableMessage;
 }
 
 export function toCreateAccountMessages(password: string, failure: CreateAccountFailure | null) {
-  const passwordMessage = toTypedPasswordMessage(password) ?? toPasswordRefusalMessage(failure);
-  const formFailure = isPasswordFailure(failure) ? null : failure;
+  const refusalMessage = toPasswordRefusalMessage(failure);
+  const passwordMessage = toTypedPasswordMessage(password) ?? refusalMessage;
+  const formFailure = refusalMessage === null ? failure : null;
   const errorMessage = toErrorMessage(formFailure, ACCOUNT_CREATION_UNREACHABLE_MESSAGE);
 
   return { errorMessage, passwordMessage };
@@ -84,14 +81,6 @@ function toPasswordRefusalMessage(failure: CreateAccountFailure | null): string 
   }
 
   return null;
-}
-
-function isPasswordFailure(failure: CreateAccountFailure | null): boolean {
-  if (failure?.type === 'passwordProblem') {
-    return true;
-  }
-
-  return failure?.type === 'refused' && isPasswordRefusal(failure.reason);
 }
 
 function isPasswordRefusal(reason: RefusalReason): reason is PasswordRefusalReason {

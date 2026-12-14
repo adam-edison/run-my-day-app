@@ -21,6 +21,8 @@ const REFUSAL_BY_CODE = new Map<string, RefusalReason>([
   ['PASSWORD_TOO_LONG' satisfies BetterAuthErrorCode, 'passwordTooLong'],
 ]);
 
+const SIGN_IN_PASSWORD_REFUSALS = new Set<RefusalReason>(['passwordTooShort', 'passwordTooLong']);
+
 export class AuthenticationClient implements AuthenticationInterface {
   private readonly betterAuth: BetterAuthInterface;
 
@@ -28,9 +30,13 @@ export class AuthenticationClient implements AuthenticationInterface {
     this.betterAuth = betterAuth;
   }
 
-  signIn(credentials: SignInCredentials, signal?: AbortSignal): Promise<AuthenticationOutcome> {
+  async signIn(
+    credentials: SignInCredentials,
+    signal?: AbortSignal
+  ): Promise<AuthenticationOutcome> {
     const request = this.betterAuth.client.signIn.email(credentials, { signal });
-    return this.attemptRequest(request);
+    const outcome = await this.attemptRequest(request);
+    return this.toSignInOutcome(outcome);
   }
 
   signUp(account: NewAccount, signal?: AbortSignal): Promise<AuthenticationOutcome> {
@@ -62,6 +68,14 @@ export class AuthenticationClient implements AuthenticationInterface {
 
     const reason = this.toRefusalReason(result.error.code);
     return { type: 'refused', reason };
+  }
+
+  private toSignInOutcome(outcome: AuthenticationOutcome): AuthenticationOutcome {
+    if (outcome.type === 'refused' && SIGN_IN_PASSWORD_REFUSALS.has(outcome.reason)) {
+      return { type: 'refused', reason: 'wrongCredentials' };
+    }
+
+    return outcome;
   }
 
   private toUnreachableOutcome(error: unknown): AuthenticationOutcome {

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import type { PasswordEstimator, PasswordScore } from '../authentication.domain';
 
-export function usePasswordStrength(password: string): PasswordScore | null {
+export function usePasswordStrength(password: string, userInputs: string[]): PasswordScore | null {
   const { passwordStrength } = useAppClients();
   const [estimator, setEstimator] = useState<PasswordEstimator | null>(null);
 
@@ -27,5 +27,5 @@ export function usePasswordStrength(password: string): PasswordScore | null {
     return null;
   }
 
-  return estimator.score(password);
+  return estimator.score(password, userInputs);
 }

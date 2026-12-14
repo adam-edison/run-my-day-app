@@ -17,7 +17,7 @@ export function useCreateAccountForm() {
   );
   const [snapshot, send] = useMachine(machine);
   const { failure, unexpectedError } = snapshot.context;
-  const passwordScore = usePasswordStrength(password);
+  const passwordScore = usePasswordStrength(password, [name, email]);
 
   if (unexpectedError !== null) {
     throw unexpectedError.error;

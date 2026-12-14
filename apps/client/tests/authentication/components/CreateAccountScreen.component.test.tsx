@@ -107,11 +107,9 @@ describe('CreateAccountScreen', () => {
         password: 'a-long-test-password',
       });
 
-      expect(await screen.findByText('The server needs a longer password.')).toBeOnTheScreen();
-      expect(screen.getByLabelText('Password')).toHaveProp(
-        'accessibilityHint',
-        'The server needs a longer password.'
-      );
+      const message = 'This password is too short. Use a longer password.';
+      expect(await screen.findByText(message)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Password')).toHaveProp('accessibilityHint', message);
       expect(screen.queryByText('The server could not complete the request.')).toBeNull();
     });
   });

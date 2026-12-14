@@ -44,12 +44,7 @@ test.describe('email sign-in', () => {
   test('refuses a short password before sending, then creates the account with a long one', async ({
     page,
   }) => {
-    const signUpPaths: string[] = [];
-    page.on('request', request => {
-      if (request.url().endsWith('/api/auth/sign-up/email')) {
-        signUpPaths.push(request.url());
-      }
-    });
+    const signUpPath = '**/api/auth/sign-up/email';
 
     await page.goto('/create-account');
     await fillNewAccount(page, { name: 'Lin', email: 'lin@example.com', password: 'x'.repeat(8) });
@@ -57,10 +52,11 @@ test.describe('email sign-in', () => {
     await expect(page.getByText('Use at least 16 characters.')).toBeVisible();
     await expect(page.getByText('Strength: Very weak')).toBeVisible();
 
+    const shortSignUp = page.waitForRequest(signUpPath, { timeout: 1000 });
     await page.getByRole('button', { name: 'Create account' }).click();
 
+    await expect(shortSignUp).rejects.toThrow('Timeout');
     await expect(page.getByText('Use at least 16 characters.')).toBeVisible();
-    expect(signUpPaths).toEqual([]);
 
     const passwordField = page.getByLabel('Password', { exact: true });
     await passwordField.fill('correct horse battery staple');
@@ -68,10 +64,11 @@ test.describe('email sign-in', () => {
     await expect(page.getByText('Use at least 16 characters.')).toBeHidden();
     await expect(page.getByText('Strength: Very strong')).toBeVisible();
 
+    const longSignUp = page.waitForRequest(signUpPath);
     await page.getByRole('button', { name: 'Create account' }).click();
 
+    await longSignUp;
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-    expect(signUpPaths).toHaveLength(1);
   });
 
   test('keeps the sign-in fields after the server ends the session', async ({ page }) => {

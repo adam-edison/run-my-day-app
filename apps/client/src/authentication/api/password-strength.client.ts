@@ -29,8 +29,8 @@ export class PasswordStrengthClient implements PasswordStrengthInterface {
     });
 
     return {
-      score(password: string): PasswordScore {
-        return factory.check(password).score;
+      score(password: string, userInputs: string[]): PasswordScore {
+        return factory.check(password, userInputs).score;
       },
     };
   }
