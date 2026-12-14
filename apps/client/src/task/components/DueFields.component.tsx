@@ -45,6 +45,7 @@ export function DueFields({
           draft={dialog.draft}
           error={dialog.error}
           canEdit={canEdit}
+          calendar={dialog.calendar}
           onChangeDraft={dialog.changeDraft}
           onSet={dialog.set}
           onDismiss={dialog.dismiss}
