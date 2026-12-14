@@ -9,20 +9,16 @@ import {
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
-import type {
-  TaskEditorApiInterface,
-  TaskEditorEffects,
-  TaskEditorInput,
-} from './task-editor.domain';
+import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-editor.domain';
 
 const change = { actions: 'raiseChange' } as const;
 
 export function createTaskEditorMachine(
-  taskApi: TaskEditorApiInterface,
+  apis: TaskEditorApis,
   effects: TaskEditorEffects,
   input: TaskEditorInput
 ) {
-  return setupTaskEditor(taskApi, effects).createMachine({
+  return setupTaskEditor(apis, effects).createMachine({
     id: 'taskEditor',
     context: createTaskEditorContext(input),
     initial: 'loading',

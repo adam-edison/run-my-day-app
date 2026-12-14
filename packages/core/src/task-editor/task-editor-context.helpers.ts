@@ -17,5 +17,6 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     undoEntries: [],
     redoEntries: [],
     typingField: null,
+    dayAndTimeHistory: [],
   };
 }

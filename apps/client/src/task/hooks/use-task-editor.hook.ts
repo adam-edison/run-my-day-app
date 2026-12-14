@@ -1,3 +1,4 @@
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import type { ChosenTaskStatus, DueDraft } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
@@ -14,10 +15,10 @@ import { useAppClients } from '../../app.context';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
-  const { taskApi, copiedSteps, ids } = useAppClients();
+  const { taskApi, dayAndTimeApi, deviceTimeZone, clock, copiedSteps, ids } = useAppClients();
   const [machine] = useState(() =>
     createTaskEditorMachine(
-      taskApi,
+      { taskApi, dayAndTimeApi },
       { copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied) },
       { id, editEventId: ids.createId() }
     )
@@ -25,7 +26,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
   const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
-  const { rejection, unconfirmedChange, selectedKeys } = snapshot.context;
+  const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
+  const calendarSettings = toDueCalendarSettings({
+    dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
   const stepActions = useStepActions(actor);
   const blockedLeave = useRef<(() => void) | null>(null);
   const errors = { titleError, stepsError, dueDateError, dueTimeError };
@@ -56,6 +62,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   return {
     stepActions,
     state,
+    calendarSettings,
     retryLoad(): void {
       send({ type: 'retried' });
     },

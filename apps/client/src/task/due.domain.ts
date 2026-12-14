@@ -1,14 +1,18 @@
-import type { DueField } from '@run-my-day/core/due-dialog';
-import type { DueDraft } from '@run-my-day/core/task';
+import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
+import type { DueCalendarSettings, DueField } from '@run-my-day/core/due-dialog';
+import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
-import type { ComponentRef, RefObject } from 'react';
+import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { TextInput } from 'react-native';
+
+import type { IconProps } from '../form/form.domain';
 
 export interface DueFieldsProps {
   due: DueDraft;
   dueDateError: string | null;
   dueTimeError: string | null;
   canEdit: boolean;
+  calendarSettings: DueCalendarSettings;
   onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 
@@ -53,6 +57,7 @@ export interface FocusRequest {
 
 export interface DueDialogInput {
   due: DueDraft;
+  calendarSettings: DueCalendarSettings;
   onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 
@@ -61,9 +66,51 @@ export interface DueDialogProps {
   draft: string;
   error: string | null;
   canEdit: boolean;
+  calendar: DueCalendarControls;
   onChangeDraft: (draft: string) => void;
   onSet: () => void;
   onDismiss: () => void;
+}
+
+export interface DueCalendarControls {
+  month: string;
+  firstDayOfWeek: DayOfTheWeek;
+  onChooseShortcut: (shortcut: DateShortcut) => void;
+  onShiftMonth: (change: number) => void;
+  onShowThisMonth: () => void;
+}
+
+export interface DueDatePickerProps extends DueCalendarControls {
+  draft: string;
+  canEdit: boolean;
+  onPressDate: (date: string) => void;
+}
+
+export type DueCalendarProps = Omit<DueDatePickerProps, 'onChooseShortcut'>;
+
+export interface CalendarHeaderProps {
+  month: string;
+  onShiftMonth: (change: number) => void;
+  onShowThisMonth: () => void;
+}
+
+export interface CalendarDayProps {
+  date: string;
+  isInMonth: boolean;
+  isChosen: boolean;
+  canEdit: boolean;
+  onPressDate: (date: string) => void;
+}
+
+export interface DueShortcutsProps {
+  canEdit: boolean;
+  onChooseShortcut: (shortcut: DateShortcut) => void;
+}
+
+export interface DueShortcutChoice {
+  shortcut: DateShortcut;
+  label: string;
+  icon: ComponentType<IconProps>;
 }
 
 export interface DueFieldInputProps {

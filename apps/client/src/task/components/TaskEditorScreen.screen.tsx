@@ -114,6 +114,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         due={state.due}
         dueDateError={state.dueDateError}
         dueTimeError={state.dueTimeError}
+        calendarSettings={editor.calendarSettings}
         onChangeDue={editor.changeDue}
         steps={state.steps}
         stepsError={state.stepsError}

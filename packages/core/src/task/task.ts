@@ -1,4 +1,12 @@
 export * from './task.domain';
+export {
+  isInMonth,
+  toCalendarWeeks,
+  toDateLabel,
+  toDayOfMonth,
+  toMonthTitle,
+  toWeekdayHeaders,
+} from './due-picker.helpers';
 export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './task-estimate.helpers';
 export {
   applyStepProgress,

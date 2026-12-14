@@ -7,12 +7,14 @@ import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { type DueDialogProps, dueFieldTexts } from '../due.domain';
+import { DueDatePicker } from './DueDatePicker.component';
 
 export function DueDialog({
   field,
   draft,
   error,
   canEdit,
+  calendar,
   onChangeDraft,
   onSet,
   onDismiss,
@@ -41,6 +43,14 @@ export function DueDialog({
           onChangeText={onChangeDraft}
           {...enterProps}
         />
+        {field === 'date' && (
+          <DueDatePicker
+            {...calendar}
+            draft={draft}
+            canEdit={canEdit}
+            onPressDate={onChangeDraft}
+          />
+        )}
         <Button title={texts.setTitle} variant="primary" disabled={!canEdit} onPress={onSet} />
       </View>
     </Dialog>

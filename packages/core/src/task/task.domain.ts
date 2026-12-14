@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 
 const canonicalTitleSchema = z
   .string()
@@ -14,7 +14,7 @@ const storedTitleSchema = canonicalTitleSchema.refine(
 
 const estimateSecondsSchema = z.int().positive();
 
-const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
+export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
 const dueTimeSchema = z.iso.time({
   precision: -1,
@@ -201,4 +201,11 @@ export interface DueStatusInput {
   due: Due;
   history: DayAndTimeHistory;
   now: string;
+}
+
+export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
+
+export interface WeekdayHeader {
+  day: DayOfTheWeek;
+  letter: string;
 }

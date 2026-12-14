@@ -1,7 +1,34 @@
 import { assertEvent } from 'xstate';
 
-import { type DueDraft, dueDraftSchema } from '../task/task.domain';
-import type { DialogDueInput, DueDialogPieceInput, DueField } from './due-dialog.domain';
+import {
+  toCalendarDate,
+  toDayAndTimeHistory,
+  toFirstDayOfWeekAt,
+} from '../day-and-time/user-date.helpers';
+import { toCalendarMonth } from '../task/due-picker.helpers';
+import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
+import type {
+  DialogDueInput,
+  DueCalendarSettings,
+  DueCalendarSettingsInput,
+  DueDialogPieceInput,
+  DueField,
+} from './due-dialog.domain';
+
+export function toDueCalendarSettings({
+  dayAndTimeHistory,
+  deviceTimeZone,
+  now,
+}: DueCalendarSettingsInput): DueCalendarSettings {
+  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
+  const today = toCalendarDate(history, now);
+  const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
+  return { today, firstDayOfWeek };
+}
+
+export function toDraftMonth(draft: string, shownMonth: string): string {
+  return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
+}
 
 export function toDialogDueInput({ context, event }: DueDialogPieceInput): DialogDueInput {
   assertEvent(event, 'setPressed');

@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  isInMonth,
+  toCalendarWeeks,
+  toDateLabel,
+  toDayOfMonth,
+  toMonthTitle,
+  toShiftedMonth,
+  toShortcutDate,
+  toWeekdayHeaders,
+} from '../../src/task/due-picker.helpers';
+
+describe('date shortcuts', () => {
+  it('picks today, tomorrow, next week, and next month from Sunday, December 13', () => {
+    const shortcuts = ['today', 'tomorrow', 'nextWeek', 'nextMonth'] as const;
+
+    const dates = shortcuts.map(shortcut => toShortcutDate(shortcut, '2026-12-13'));
+
+    expect(dates).toEqual(['2026-12-13', '2026-12-14', '2026-12-20', '2027-01-13']);
+  });
+
+  it('picks February 28 as next month from January 31', () => {
+    expect(toShortcutDate('nextMonth', '2027-01-31')).toBe('2027-02-28');
+  });
+
+  it('picks next year as tomorrow and next week from December 31', () => {
+    const dates = [
+      toShortcutDate('tomorrow', '2026-12-31'),
+      toShortcutDate('nextWeek', '2026-12-31'),
+    ];
+
+    expect(dates).toEqual(['2027-01-01', '2027-01-07']);
+  });
+});
+
+describe('calendar weeks', () => {
+  it('starts December 2026 on Monday, November 30, with weeks starting on Monday', () => {
+    const weeks = toCalendarWeeks('2026-12', 'monday');
+
+    expect(weeks).toHaveLength(6);
+    expect(weeks[0]).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06',
+    ]);
+    expect(weeks[5]?.at(-1)).toBe('2027-01-10');
+  });
+
+  it('starts December 2026 on Sunday, November 29, with weeks starting on Sunday', () => {
+    const weeks = toCalendarWeeks('2026-12', 'sunday');
+
+    expect(weeks[0]?.[0]).toBe('2026-11-29');
+    expect(weeks[5]?.at(-1)).toBe('2027-01-09');
+  });
+
+  it('orders the weekday headers from Sunday when weeks start on Sunday', () => {
+    const headers = toWeekdayHeaders('sunday');
+
+    expect(headers.map(({ letter }) => letter)).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S']);
+    expect(headers[0]?.day).toBe('sunday');
+  });
+});
+
+describe('calendar dates', () => {
+  it('shows the month before January 2027 as December 2026, and the month after December 2026 as January 2027', () => {
+    expect([toShiftedMonth('2027-01', -1), toShiftedMonth('2026-12', 1)]).toEqual([
+      '2026-12',
+      '2027-01',
+    ]);
+  });
+
+  it('names December 2026, the day December 17, 2026, and its day of the month, 17', () => {
+    expect([
+      toMonthTitle('2026-12'),
+      toDateLabel('2026-12-17'),
+      toDayOfMonth('2026-12-17'),
+    ]).toEqual(['December 2026', 'December 17, 2026', 17]);
+  });
+
+  it('places November 30 outside December 2026 and December 1 inside it', () => {
+    expect([isInMonth('2026-11-30', '2026-12'), isInMonth('2026-12-01', '2026-12')]).toEqual([
+      false,
+      true,
+    ]);
+  });
+});
