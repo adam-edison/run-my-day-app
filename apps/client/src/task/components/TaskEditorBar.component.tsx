@@ -1,16 +1,12 @@
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import Plus from 'lucide-react-native/icons/plus';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius } from '../../theme/theme.domain';
 import type { TaskEditorBarProps } from '../task.domain';
 import { UndoRedoButtons } from './UndoRedoButtons.component';
 
 export function TaskEditorBar({ undoControls, canEdit, onAddStep, onSelect }: TaskEditorBarProps) {
-  const styles = useStyles();
-
   return (
     <View role="toolbar" aria-label="Task actions" style={styles.bar}>
       <LabeledIconButton
@@ -32,12 +28,6 @@ export function TaskEditorBar({ undoControls, canEdit, onAddStep, onSelect }: Ta
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  bar: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
-  },
-}));
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row' },
+});

@@ -5,12 +5,11 @@ import Copy from 'lucide-react-native/icons/copy';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
 import { PasteMenu } from './PasteMenu.component';
 import { UndoRedoButtons } from './UndoRedoButtons.component';
@@ -28,7 +27,6 @@ export function StepSelectionBar({
   onPaste,
   onDone,
 }: StepSelectionBarProps) {
-  const styles = useStyles();
   const [isPasteMenuOpen, setIsPasteMenuOpen] = useState(false);
   const isAllSelected = stepCount > 0 && selectedSteps.length === stepCount;
   const hasDoneStep = selectedSteps.some(step => step.status === 'done');
@@ -99,14 +97,8 @@ function toStepCount(count: number): string {
   return count === 1 ? '1 step' : `${count} steps`;
 }
 
-const useStyles = themedStyles(colors => ({
-  bar: {
-    paddingTop: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
-  },
+const styles = StyleSheet.create({
+  bar: { paddingTop: spacing.md },
   status: { paddingHorizontal: spacing.md },
   actions: { flexDirection: 'row' },
-}));
+});
