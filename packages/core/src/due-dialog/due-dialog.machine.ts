@@ -6,7 +6,7 @@ import {
   type DueDialogPieceInput,
   initialDueDialogContents,
 } from './due-dialog.domain';
-import { readDraftIssues, toDialogDue } from './due-dialog.helpers';
+import { readDraftIssues, toDialogDue, toDialogDueInput } from './due-dialog.helpers';
 
 export function createDueDialogMachine(effects: DueDialogEffects) {
   return setup({
@@ -20,8 +20,9 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       forgetReturningFocus: assign({ returningFocusTo: null }),
       recordDraft: assign(toDraftContents),
       recordDraftError: assign(toDraftErrorContents),
-      setDue: ({ context }) => {
-        const dialogDue = toDialogDue(context);
+      setDue: piece => {
+        const input = toDialogDueInput(piece);
+        const dialogDue = toDialogDue(input);
         effects.setDue(dialogDue);
       },
       returnFocus: ({ context }) => effects.returnFocus(context.field),
@@ -59,15 +60,15 @@ function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
   return context.returningFocusTo === event.field;
 }
 
-function isDraftInvalid({ context }: DueDialogPieceInput): boolean {
-  return readDraftIssues(context).length > 0;
+function isDraftInvalid(piece: DueDialogPieceInput): boolean {
+  const input = toDialogDueInput(piece);
+  return readDraftIssues(input).length > 0;
 }
 
 function toOpenContents({ event }: DueDialogPieceInput) {
   assertEvent(event, ['fieldFocused', 'opened']);
   return {
     field: event.field,
-    due: event.due,
     draft: event.due[event.field],
     error: null,
     returningFocusTo: null,
@@ -79,7 +80,8 @@ function toDraftContents({ event }: DueDialogPieceInput) {
   return { draft: event.draft, error: null };
 }
 
-function toDraftErrorContents({ context }: DueDialogPieceInput) {
-  const [issue] = readDraftIssues(context);
+function toDraftErrorContents(piece: DueDialogPieceInput) {
+  const input = toDialogDueInput(piece);
+  const [issue] = readDraftIssues(input);
   return { error: issue?.message ?? null };
 }

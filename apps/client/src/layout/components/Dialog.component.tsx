@@ -13,7 +13,6 @@ export function Dialog({
   title,
   isOpen,
   isDismissible = false,
-  closeLabel = 'Close',
   header,
   onClose,
   children,
@@ -39,12 +38,7 @@ export function Dialog({
               <View style={styles.title}>{header}</View>
             )}
             {isDismissible && (
-              <Pressable
-                role="button"
-                aria-label={closeLabel}
-                style={styles.close}
-                onPress={onClose}
-              >
+              <Pressable role="button" aria-label="Close" style={styles.close} onPress={onClose}>
                 <X
                   size={18}
                   color={colors.mutedForeground}

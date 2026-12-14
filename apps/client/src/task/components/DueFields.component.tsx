@@ -1,4 +1,4 @@
-import type { DueField } from '@run-my-day/core/due-dialog';
+import { type DueField, toClearedDue } from '@run-my-day/core/due-dialog';
 import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
@@ -29,10 +29,13 @@ export function DueFields({
             value={due[field]}
             errorMessage={errors[field]}
             canEdit={canEdit}
-            onChangeText={value => onChangeDue({ ...due, [field]: value })}
-            onFocus={() => dialog.focusField(field)}
-            onOpen={() => dialog.open(field)}
-            onClear={() => onChangeDue({ ...due, [field]: '' })}
+            onChangeText={value => onChangeDue({ ...due, [field]: value }, 'typed')}
+            onFocus={() => canEdit && dialog.focusField(field)}
+            onOpen={() => canEdit && dialog.open(field)}
+            onClear={() => {
+              const clearedDue = toClearedDue(due, field);
+              onChangeDue(clearedDue, 'tapped');
+            }}
           />
         </View>
       ))}

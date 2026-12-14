@@ -12,7 +12,7 @@ export function useDueDialog({ due, onChangeDue }: DueDialogInput) {
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [machine] = useState(() =>
     createDueDialogMachine({
-      setDue: (nextDue: DueDraft) => changeDue.current(nextDue),
+      setDue: (nextDue: DueDraft) => changeDue.current(nextDue, 'tapped'),
       returnFocus: (field: DueField) => setFocusRequest({ field }),
     })
   );
@@ -33,7 +33,7 @@ export function useDueDialog({ due, onChangeDue }: DueDialogInput) {
     focusField: (focused: DueField) => send({ type: 'fieldFocused', field: focused, due }),
     open: (opened: DueField) => send({ type: 'opened', field: opened, due }),
     changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
-    set: () => send({ type: 'setPressed' }),
+    set: () => send({ type: 'setPressed', due }),
     dismiss: () => send({ type: 'dismissed' }),
   };
 }

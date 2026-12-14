@@ -69,7 +69,7 @@ const optionalDueSchema = dueSchema.nullable();
 export const dueDraftSchema = z
   .strictObject({ date: z.string().trim(), time: z.string().trim() })
   .refine(({ date, time }) => date !== '' || time === '', {
-    error: 'Enter a due date for this time.',
+    error: 'Set the due date first.',
     path: ['time'],
   })
   .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))

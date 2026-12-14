@@ -1,5 +1,6 @@
 import type { DueField } from '@run-my-day/core/due-dialog';
 import type { DueDraft } from '@run-my-day/core/task';
+import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, RefObject } from 'react';
 import type { TextInput } from 'react-native';
 
@@ -8,7 +9,7 @@ export interface DueFieldsProps {
   dueDateError: string | null;
   dueTimeError: string | null;
   canEdit: boolean;
-  onChangeDue: (due: DueDraft) => void;
+  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 
 interface DueFieldTexts {
@@ -52,7 +53,7 @@ export interface FocusRequest {
 
 export interface DueDialogInput {
   due: DueDraft;
-  onChangeDue: (due: DueDraft) => void;
+  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 
 export interface DueDialogProps {

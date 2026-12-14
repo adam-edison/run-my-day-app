@@ -23,7 +23,6 @@ export type DialogProps = PropsWithChildren<{
   title: string;
   isOpen: boolean;
   isDismissible?: boolean;
-  closeLabel?: string;
   header?: ReactNode;
   onClose: () => void;
 }>;

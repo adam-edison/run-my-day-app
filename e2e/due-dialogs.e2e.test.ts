@@ -37,7 +37,6 @@ test.describe('due date and due time dialogs', () => {
     await expect(dueDateDialog(page)).toBeHidden();
     await expect(dueDate).toHaveValue('2099-01-15');
     await expect(dueDate).toBeFocused();
-    await expect(dueDateDialog(page)).toBeHidden();
 
     await page.keyboard.press('Enter');
     await expect(dueDateDialog(page).getByLabel('Date', { exact: true })).toBeFocused();

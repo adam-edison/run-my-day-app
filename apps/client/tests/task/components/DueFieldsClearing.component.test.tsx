@@ -76,16 +76,16 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await user.type(within(dialog).getByLabelText('Time'), '17:00');
     await user.press(within(dialog).getByRole('button', { name: 'Set time' }));
 
-    expect(within(dialog).getByText('Enter a due date for this time.')).toBeOnTheScreen();
+    expect(within(dialog).getByText('Set the due date first.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Due time')).toHaveDisplayValue('');
   });
 
-  it('clears a saved due date when the date dialog sets an empty date', async () => {
+  it('clears the due date and the due time when the date dialog sets an empty date', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
-      due: { date: '2026-12-19', time: null },
+      due: { date: '2026-12-19', time: '17:00' },
       title: 'Submit form',
       steps: [
         {
@@ -108,11 +108,44 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.getByLabelText('Due date')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('');
     expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
   });
 
-  it('clears the due time and the due date at once with their clear buttons', async () => {
+  it('clears the due date and the due time at once with the due date clear button', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-19', time: '17:00' },
+      title: 'Submit form',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Submit form',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(await screen.findByRole('button', { name: 'Clear the due date' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
+    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('');
+    expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the due time' })).toBeNull();
+    expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
+  });
+
+  it('clears only the due time with the due time clear button', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -134,14 +167,12 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('button', { name: 'Clear the due time' }));
-    await user.press(screen.getByRole('button', { name: 'Clear the due date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-19');
     expect(screen.getByLabelText('Due time')).toHaveDisplayValue('');
-    expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Clear the due time' })).toBeNull();
-    expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
+    expect(taskApi.savedRequests.map(request => request.due)).toEqual([
+      { date: '2026-12-19', time: null },
+    ]);
   });
 });

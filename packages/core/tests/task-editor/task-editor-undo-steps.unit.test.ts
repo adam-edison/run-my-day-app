@@ -73,6 +73,7 @@ describe('undoing step changes in the task editor machine', () => {
     });
     actor.send({
       type: 'dueChanged',
+      timing: 'typed',
       draft: {
         title: 'Clean kitchen',
         status: 'ready' as const,

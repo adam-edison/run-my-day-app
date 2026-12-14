@@ -7,19 +7,24 @@ export interface DueDialogEffects {
   returnFocus(field: DueField): void;
 }
 
-export interface DueDialogContext {
+interface DueDialogContext {
   field: DueField;
-  due: DueDraft;
   draft: string;
   error: string | null;
   returningFocusTo: DueField | null;
+}
+
+export interface DialogDueInput {
+  due: DueDraft;
+  field: DueField;
+  draft: string;
 }
 
 type DueDialogEvent =
   | { type: 'fieldFocused'; field: DueField; due: DueDraft }
   | { type: 'opened'; field: DueField; due: DueDraft }
   | { type: 'draftChanged'; draft: string }
-  | { type: 'setPressed' }
+  | { type: 'setPressed'; due: DueDraft }
   | { type: 'dismissed' };
 
 export interface DueDialogMachineTypes {
@@ -34,7 +39,6 @@ export interface DueDialogPieceInput {
 
 export const initialDueDialogContents: DueDialogContext = {
   field: 'date',
-  due: { date: '', time: '' },
   draft: '',
   error: null,
   returningFocusTo: null,

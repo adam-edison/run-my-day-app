@@ -140,7 +140,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
-  | { type: 'dueChanged'; draft: TaskDraft }
+  | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | DraftChangedEvent
   | { type: 'undoRequested' }
