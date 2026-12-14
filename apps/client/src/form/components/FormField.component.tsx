@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -21,11 +21,12 @@ export function FormField({
   const colors = useThemeColors();
 
   const errorId = useId();
+  const [trailingWidth, setTrailingWidth] = useState(trailingButtonWidth);
   const description = describeField({ message: errorMessage, id: errorId, isRequired });
   const inputStyle = [
     styles.input,
     leading !== undefined && styles.inputWithLeading,
-    trailing !== undefined && styles.inputWithTrailing,
+    trailing !== undefined && { paddingRight: trailingWidth + trailingGap },
   ];
 
   return (
@@ -40,7 +41,14 @@ export function FormField({
           placeholderTextColor={colors.mutedForeground}
           style={inputStyle}
         />
-        {trailing !== undefined && <View style={styles.trailing}>{trailing}</View>}
+        {trailing !== undefined && (
+          <View
+            style={styles.trailing}
+            onLayout={({ nativeEvent }) => setTrailingWidth(nativeEvent.layout.width)}
+          >
+            {trailing}
+          </View>
+        )}
       </View>
       <FormErrorMessage message={errorMessage} nativeID={errorId} />
     </View>
@@ -75,7 +83,9 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontSize: fontSize.body,
   },
   inputWithLeading: { paddingLeft: 46 },
-  inputWithTrailing: { paddingRight: 52 },
   leading: { position: 'absolute', left: 18, zIndex: 1 },
-  trailing: { position: 'absolute', right: 4, zIndex: 1 },
+  trailing: { position: 'absolute', right: 4, zIndex: 1, flexDirection: 'row' },
 }));
+
+const trailingButtonWidth = 32;
+const trailingGap = 20;

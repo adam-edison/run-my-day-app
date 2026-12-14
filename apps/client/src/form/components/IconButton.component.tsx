@@ -5,7 +5,13 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius } from '../../theme/theme.domain';
 import type { IconButtonProps } from '../form.domain';
 
-export function IconButton({ label, icon: Icon, disabled, onPress }: IconButtonProps) {
+export function IconButton({
+  label,
+  icon: Icon,
+  disabled,
+  isSkippedByTab = false,
+  onPress,
+}: IconButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
@@ -13,6 +19,7 @@ export function IconButton({ label, icon: Icon, disabled, onPress }: IconButtonP
     <Pressable
       role="button"
       aria-label={label}
+      tabIndex={isSkippedByTab ? -1 : 0}
       disabled={disabled}
       style={[styles.button, disabled && styles.disabledButton]}
       onPress={onPress}

@@ -131,9 +131,9 @@ export const isUnsaved = or([
 ]);
 
 function toSaveTiming(event: TaskEditorEvent): SaveTiming {
-  if (event.type === 'stepsChanged') {
+  if (event.type === 'stepsChanged' || event.type === 'dueChanged') {
     return event.timing;
   }
 
-  return event.type === 'titleChanged' || event.type === 'dueChanged' ? 'typed' : 'tapped';
+  return event.type === 'titleChanged' ? 'typed' : 'tapped';
 }

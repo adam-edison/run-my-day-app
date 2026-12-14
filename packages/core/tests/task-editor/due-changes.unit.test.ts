@@ -67,7 +67,7 @@ describe('due date and time in the task editor', () => {
       titleError: null,
       stepsError: null,
       dueDateError: null,
-      dueTimeError: 'Enter a due date for this time.',
+      dueTimeError: 'Set the due date first.',
     });
   });
 

@@ -42,6 +42,7 @@ describe('limits on undo and redo in the task editor machine', () => {
     actor.send({ type: 'undoRequested' });
     actor.send({
       type: 'dueChanged',
+      timing: 'typed',
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,

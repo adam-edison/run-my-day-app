@@ -1,5 +1,6 @@
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
+import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -50,8 +51,8 @@ test.describe('design screenshots', () => {
     }
 
     await page.getByRole('link', { name: 'Book car service', exact: true }).click();
-    await page.getByLabel('Due date').fill('2099-01-15');
-    await page.getByLabel('Due time').fill('17:00');
+    await typeDueDate(page, '2099-01-15');
+    await typeDueTime(page, '17:00');
     await page.getByRole('button', { name: 'Back to tasks' }).click();
     await expect(page.getByText('due 15 Jan 2099 17:00')).toBeVisible();
 
