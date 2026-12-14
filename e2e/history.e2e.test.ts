@@ -52,11 +52,17 @@ test.describe('History', () => {
 
     for (const label of ['All', 'Routines', 'Steps', 'Tasks', 'Metrics']) {
       const box = await filters.getByRole('button', { name: label, exact: true }).boundingBox();
-      const edges = box && { left: box.x, right: box.x + box.width };
 
-      expect(edges?.left).toBeGreaterThanOrEqual(0);
-      expect(edges?.right).toBeLessThanOrEqual(390);
+      expect(box).not.toBeNull();
+      if (box === null) continue;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
     }
+    const all = await filters.getByRole('button', { name: 'All', exact: true }).boundingBox();
+    const metrics = await filters
+      .getByRole('button', { name: 'Metrics', exact: true })
+      .boundingBox();
+    expect(metrics?.y).toBeGreaterThanOrEqual((all?.y ?? 0) + (all?.height ?? 0));
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(pageWidth).toBe(390);
   });

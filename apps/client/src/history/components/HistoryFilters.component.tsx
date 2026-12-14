@@ -84,6 +84,8 @@ export function HistoryFilters({
   );
 }
 
+const kindHeight = 32;
+
 const useStyles = themedStyles(colors => ({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   search: {
@@ -113,11 +115,11 @@ const useStyles = themedStyles(colors => ({
     flexWrap: 'wrap',
     gap: 2,
     padding: spacing.xs,
-    borderRadius: radius.pill,
+    borderRadius: kindHeight / 2 + spacing.xs,
     backgroundColor: colors.accent,
   },
   kind: {
-    height: 32,
+    height: kindHeight,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
