@@ -19,6 +19,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -47,6 +48,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -75,6 +77,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -111,6 +114,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: '09:00' },
+      repeat: null,
     };
 
     const items = toTaskListItems({

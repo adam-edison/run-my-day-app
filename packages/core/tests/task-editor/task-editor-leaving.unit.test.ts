@@ -20,6 +20,7 @@ describe('leaving and deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -45,6 +46,7 @@ describe('leaving and deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -67,6 +69,7 @@ describe('leaving and deleting in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
@@ -86,6 +89,7 @@ describe('leaving and deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -103,7 +107,13 @@ describe('leaving and deleting in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: '', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: '',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
     });
     actor.send({ type: 'leaveRequested' });
 
@@ -131,6 +141,7 @@ describe('leaving and deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -154,6 +165,7 @@ describe('leaving and deleting in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
@@ -173,6 +185,7 @@ describe('leaving and deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -195,6 +208,7 @@ describe('leaving and deleting in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'deleteRequested' });

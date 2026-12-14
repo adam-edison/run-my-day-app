@@ -21,6 +21,7 @@ describe('completing a task in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: dishesId,
@@ -81,6 +82,7 @@ describe('completing a task in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -111,6 +113,7 @@ describe('completing a task in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'started' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: stepId,
@@ -139,8 +142,7 @@ describe('completing a task in the task editor machine', () => {
       .mockResolvedValue({ type: 'completed', task: completedTask });
     const restoreProgress = vi
       .fn<TaskEditorApiInterface['restoreProgress']>()
-      .mockResolvedValueOnce({ type: 'restored', task })
-      .mockResolvedValueOnce({ type: 'restored', task: completedTask });
+      .mockResolvedValue({ type: 'restored', task });
     const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
 
     actor.send({ type: 'taskCompleteConfirmed' });
@@ -153,18 +155,17 @@ describe('completing a task in the task editor machine', () => {
     actor.send({ type: 'redoRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(restoreProgress.mock.calls.map(([request]) => request)).toEqual([
+    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
       {
         id: task.id,
         status: 'started',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        due: null,
+        repeat: null,
       },
-      {
-        id: task.id,
-        status: 'done',
-        steps: [{ id: stepId, status: 'done', timeSpentSeconds: 1200 }],
-      },
-    ]);
+      expect.any(AbortSignal)
+    );
+    expect(completeTask).toHaveBeenCalledTimes(2);
     expect(actor.getSnapshot().context.draft.status).toBe('done');
   });
 });

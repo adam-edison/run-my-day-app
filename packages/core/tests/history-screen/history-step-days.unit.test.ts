@@ -46,6 +46,7 @@ describe('History days with step edits', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         due: null,
+        repeat: null,
         steps: [
           {
             id: floorId,

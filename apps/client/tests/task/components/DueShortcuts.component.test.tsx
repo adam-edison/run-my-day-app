@@ -21,6 +21,7 @@ describe('date shortcuts in the due date dialog', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Renew passport',
       steps: [
         {
@@ -60,6 +61,7 @@ describe('date shortcuts in the due date dialog', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       title: 'Renew passport',
       steps: [
         {

@@ -1,0 +1,131 @@
+import { Temporal } from 'temporal-polyfill';
+
+import { dayNames, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import {
+  type CalendarRule,
+  type CompletionUnit,
+  frequencyUnits,
+  type MonthlyOn,
+  type MonthlyPosition,
+  type Repeat,
+  type RepeatEnds,
+} from './repeat.domain';
+
+const positionNames: Record<MonthlyPosition, string> = {
+  1: '1st',
+  2: '2nd',
+  3: '3rd',
+  4: '4th',
+  [-1]: 'last',
+};
+
+const unitNames: Record<CompletionUnit, { one: string; many: string; every: string }> = {
+  days: { one: 'day', many: 'days', every: 'daily' },
+  weeks: { one: 'week', many: 'weeks', every: 'weekly' },
+  months: { one: 'month', many: 'months', every: 'monthly' },
+  years: { one: 'year', many: 'years', every: 'yearly' },
+};
+
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
+  zero: 'th',
+  one: 'st',
+  two: 'nd',
+  few: 'rd',
+  many: 'th',
+  other: 'th',
+};
+
+const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
+
+const workdays = daysOfTheWeek.slice(0, 5).join();
+
+export function toRepeatText(repeat: Repeat): string {
+  if (repeat.type === 'specificDates') {
+    const count = repeat.dates.length;
+    return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
+  }
+
+  const endsText = toEndsText(repeat.ends);
+
+  if (repeat.type === 'completionDate') {
+    const names = unitNames[repeat.unit];
+    const unit = repeat.interval === 1 ? names.one : names.many;
+    return `${repeat.interval} ${unit} after completion${endsText}`;
+  }
+
+  return `${toRuleText(repeat.rule)}${endsText}`;
+}
+
+export function toTimesLeftText(count: number): string {
+  return `${count} ${count === 1 ? 'time' : 'times'} left`;
+}
+
+function toRuleText(rule: CalendarRule): string {
+  if (rule.frequency === 'weekly' && rule.interval === 1 && rule.days.join() === workdays) {
+    return 'every weekday';
+  }
+
+  const names = unitNames[frequencyUnits[rule.frequency]];
+  const every = rule.interval === 1 ? names.every : `every ${rule.interval} ${names.many}`;
+
+  if (rule.frequency === 'daily') {
+    return rule.skipWeekends ? `${every}, skipping weekends` : every;
+  }
+
+  return `${every} on ${toPatternText(rule)}`;
+}
+
+function toPatternText(rule: Exclude<CalendarRule, { frequency: 'daily' }>): string {
+  if (rule.frequency === 'weekly') {
+    const list = new Intl.ListFormat('en', { type: 'conjunction' });
+    const names = rule.days.map(day => dayNames[day]);
+    return list.format(names);
+  }
+
+  if (rule.frequency === 'monthly') {
+    return `the ${toMonthlyText(rule.on)}`;
+  }
+
+  return `${monthNames[rule.month - 1] ?? ''} ${rule.day}`;
+}
+
+function toMonthlyText(on: MonthlyOn): string {
+  if (on.type === 'day') {
+    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
+  }
+
+  if (on.type === 'lastDay') {
+    return 'last day';
+  }
+
+  return `${positionNames[on.position]} ${dayNames[on.day]}`;
+}
+
+function toEndsText(ends: RepeatEnds): string {
+  if (ends.type === 'onDate') {
+    const date = Temporal.PlainDate.from(ends.date);
+    return `, until ${monthNames[date.month - 1] ?? ''} ${date.day}, ${date.year}`;
+  }
+
+  if (ends.type === 'afterCount') {
+    const timesLeft = toTimesLeftText(ends.count);
+    return `, ${timesLeft}`;
+  }
+
+  return '';
+}

@@ -18,6 +18,7 @@ describe('retry delays in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -42,6 +43,7 @@ describe('retry delays in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
     await vi.advanceTimersByTimeAsync(1000 + 2000 + 4000 + 8000 + 16000);

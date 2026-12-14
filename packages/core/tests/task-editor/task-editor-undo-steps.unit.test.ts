@@ -22,6 +22,7 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: dishesId,
@@ -58,6 +59,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         steps: [longerDishes, floor],
         due: noDue,
+        repeat: null,
       },
       timing: 'tapped',
     });
@@ -68,6 +70,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         steps: [floor, longerDishes],
         due: noDue,
+        repeat: null,
       },
       timing: 'tapped',
     });
@@ -79,6 +82,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         steps: [floor, longerDishes],
         due,
+        repeat: null,
       },
     });
     await vi.advanceTimersByTimeAsync(1000);
@@ -90,6 +94,7 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready',
       steps: [longerDishes, floor],
       due: noDue,
+      repeat: null,
     });
 
     actor.send({ type: 'undoRequested' });
@@ -115,6 +120,7 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready',
       steps: [floor, longerDishes],
       due,
+      repeat: null,
     });
   });
 
@@ -126,6 +132,7 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: dishesId,
@@ -144,7 +151,7 @@ describe('undoing step changes in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Clean the kitchen', status: 'ready' as const, steps, due },
+      draft: { title: 'Clean the kitchen', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
