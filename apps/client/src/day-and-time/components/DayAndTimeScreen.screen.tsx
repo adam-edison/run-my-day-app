@@ -2,9 +2,8 @@ import {
   type DayAndTimeRejection,
   type DayOfTheWeek,
   daysOfTheWeek,
-  isKnownTimeZone,
   listTimeZoneChoices,
-  toPrimaryTimeZone,
+  toDeviceTimeZones,
 } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeDraft } from '@run-my-day/core/day-and-time-screen';
 import { StyleSheet, View } from 'react-native';
@@ -111,7 +110,8 @@ export function DayAndTimeScreen() {
 }
 
 function toDevicePrimaryTimeZone(deviceTimeZone: string): string | null {
-  return isKnownTimeZone(deviceTimeZone) ? toPrimaryTimeZone(deviceTimeZone) : null;
+  const [timeZone = null] = toDeviceTimeZones(deviceTimeZone);
+  return timeZone;
 }
 
 function toTimeZoneChoices(deviceTimeZone: string): Choice[] {

@@ -43,7 +43,9 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     const [first, ...later] = await this.dayAndTimeRepository.findHistory(this.userId);
 
     if (first === undefined) {
-      throw new Error('Every account stores its day and time settings when it is created');
+      throw new Error(
+        'The app stores the day and time settings before a recurring task is completed'
+      );
     }
 
     return [first, ...later];

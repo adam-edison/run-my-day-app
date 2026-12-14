@@ -11,6 +11,7 @@ import {
   toDaysBetween,
 } from '../_fixtures/repeat-arbitraries';
 import { toNextOccurrence } from '../../src/task/next-occurrence.helpers';
+import { isRepeatComingDue } from '../../src/task/repeat-coming-due.helpers';
 
 describe('next occurrence properties', () => {
   it('lands after the old due date by due dates, and after today by completion date', () => {
@@ -136,6 +137,37 @@ describe('next occurrence properties', () => {
         expect(nextDate.day).toBeGreaterThanOrEqual(8);
         expect(nextDate.day).toBeLessThanOrEqual(14);
       })
+    );
+  });
+
+  it('finds a next due date exactly when a late-month or February 29 repeat can come due again', () => {
+    const lateMonthRules = fc.oneof(
+      fc.record({
+        frequency: fc.constant('monthly' as const),
+        interval: fc.integer({ min: 1, max: 60 }),
+        on: fc.record({ type: fc.constant('day' as const), day: fc.integer({ min: 29, max: 31 }) }),
+      }),
+      fc.record({
+        frequency: fc.constant('yearly' as const),
+        interval: fc.integer({ min: 1, max: 50 }),
+        month: fc.constant(2),
+        day: fc.constant(29),
+      })
+    );
+
+    fc.assert(
+      fc.property(lateMonthRules, dates, (rule, dueDate) => {
+        const repeat = { type: 'dueDates' as const, rule, ends: { type: 'never' as const } };
+        const isComingDue = isRepeatComingDue({ due: { date: dueDate }, repeat });
+        const input = { repeat, dueDate, today: dueDate, firstDayOfWeek: 'monday' as const };
+
+        if (isComingDue) {
+          expect(toNextOccurrence(input).type).toBe('moved');
+        } else {
+          expect(() => toNextOccurrence(input)).toThrow();
+        }
+      }),
+      { numRuns: 300 }
     );
   });
 });

@@ -10,7 +10,7 @@ A task title must contain text. The app trims leading and trailing whitespace us
 
 A task has an ordered list of steps, with at least one step. A new task gets one step with the same title as the task. A task's estimate is the sum of its steps' estimates.
 
-A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel. Creating an account stores these settings with their defaults and the time zone of the device you sign up on.
+A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel. When your account has no stored settings, the app stores the defaults with your device's time zone. A device that reports UTC stores Africa/Abidjan, which keeps UTC time all year.
 
 ```text
 Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thursday.
@@ -70,6 +70,8 @@ Completing a recurring task keeps the same task: no copy is made, its steps go b
 A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year.
 
 Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.
+
+A repeat must be able to come due again. A repeat, or a move of its due date, that leaves no later date is refused: every 12 months on the 31st cannot start from April 30, because April has no 31st.
 
 A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
 

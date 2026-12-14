@@ -1,6 +1,6 @@
 import { rawTimeZones } from '@vvo/tzdb';
 
-import type { TimeZoneChoice } from './day-and-time.domain';
+import { type TimeZoneChoice, utcStandInTimeZone, utcTimeZoneNames } from './day-and-time.domain';
 
 const timeZoneNames = rawTimeZones.flatMap(zone =>
   zone.group.map(name => ({ name, primaryTimeZone: zone.name }))
@@ -32,6 +32,11 @@ export function toPrimaryTimeZone(timeZone: string): string {
   }
 
   return primaryTimeZone;
+}
+
+export function toDeviceTimeZones(deviceTimeZone: string): string[] {
+  const timeZone = utcTimeZoneNames.has(deviceTimeZone) ? utcStandInTimeZone : deviceTimeZone;
+  return isKnownTimeZone(timeZone) ? [toPrimaryTimeZone(timeZone)] : [];
 }
 
 export function toPrimaryTimeZoneOr<Fallback>(

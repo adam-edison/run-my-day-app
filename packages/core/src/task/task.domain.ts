@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
 
 const canonicalTitleSchema = z
@@ -88,6 +89,8 @@ export const stepRequestSchema = z.strictObject({
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
 
+const repeatNeverDue = { error: 'This repeat would never come due again.', path: ['due', 'date'] };
+
 const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
@@ -98,7 +101,8 @@ const taskChangesShape = {
 
 export const taskDraftSchema = z
   .strictObject({ ...taskChangesShape, due: dueDraftSchema })
-  .refine(hasDueForRepeat, repeatNeedsDue);
+  .refine(hasDueForRepeat, repeatNeedsDue)
+  .refine(isRepeatComingDue, repeatNeverDue);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
@@ -108,7 +112,8 @@ export const updateTaskRequestSchema = taskIdRequestSchema
     status: chosenTaskStatusSchema.optional(),
     editEventId: z.uuid().nullable().default(null),
   })
-  .refine(hasDueForRepeat, repeatNeedsDue);
+  .refine(hasDueForRepeat, repeatNeedsDue)
+  .refine(isRepeatComingDue, repeatNeverDue);
 
 const stepProgressSchema = z.strictObject({
   id: z.uuid(),

@@ -26,6 +26,30 @@ describe('task repeat API edge cases', () => {
     expect(get.body.json.repeat).toBeNull();
   });
 
+  it('refuses every 12 months on the 31st from April 30 and keeps the task one-time', async () => {
+    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
+    const { id, steps } = create.body.json;
+    const update = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Pay rent',
+        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+        due: { date: '2027-04-30', time: null },
+        repeat: {
+          type: 'dueDates',
+          rule: { frequency: 'monthly', interval: 12, on: { type: 'day', day: 31 } },
+          ends: { type: 'never' },
+        },
+      },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([update.status, get.status]).toEqual([400, 200]);
+    expect(JSON.stringify(update.body)).toContain('This repeat would never come due again.');
+    expect(get.body.json.repeat).toBeNull();
+  });
+
   it('keeps a Done task Done with its typed due date when a repeat is added to it', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',

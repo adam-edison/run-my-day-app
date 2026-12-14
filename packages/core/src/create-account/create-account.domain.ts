@@ -1,5 +1,4 @@
 import type { AuthenticationOutcome, NewAccount } from '../authentication/authentication';
-import type { FirstUseSettingsInput } from '../day-and-time-screen/day-and-time-screen.domain';
 
 type CreateAccountRejection = Exclude<AuthenticationOutcome, { type: 'succeeded' }>;
 
@@ -15,7 +14,6 @@ interface CreateAccountContents {
 export type CreateAccountEvent =
   | { type: 'submitted'; account: NewAccount }
   | { type: 'accepted' }
-  | { type: 'firstSettingsFinished' }
   | { type: 'refused'; rejection: CreateAccountRejection }
   | { type: 'crashed'; error: unknown };
 
@@ -34,5 +32,3 @@ export const initialCreateAccountContents: CreateAccountContents = {
   failure: null,
   unexpectedError: null,
 };
-
-export type FirstSettingsClients = Omit<FirstUseSettingsInput, 'signal'>;
