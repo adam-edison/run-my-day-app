@@ -30,6 +30,13 @@ export interface RepeatEndsChoiceProps extends RepeatEndsFieldsProps {
   isLabelShown: boolean;
 }
 
+export interface RepeatEndDateDialogProps {
+  endDate: string;
+  canEdit: boolean;
+  onChooseDate: (endDate: string) => void;
+  onClose: () => void;
+}
+
 export interface RepeatDaysProps {
   days: DayOfTheWeek[];
   canEdit: boolean;

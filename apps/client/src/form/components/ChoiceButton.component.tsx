@@ -28,7 +28,7 @@ export function ChoiceButton({
         style={styles.open}
         onPress={onPress}
       >
-        <Text numberOfLines={1} style={styles.value}>
+        <Text numberOfLines={2} style={styles.value}>
           {valueLabel}
         </Text>
         <ChevronDown
@@ -94,5 +94,6 @@ const useStyles = themedStyles((colors, sizes) => ({
     color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.button,
+    lineHeight: 18,
   },
 }));

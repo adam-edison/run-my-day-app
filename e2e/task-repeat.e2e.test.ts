@@ -236,4 +236,43 @@ test.describe('task repeats', () => {
     expect(box?.y).toBeGreaterThanOrEqual(0);
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(600);
   });
+
+  test('chooses January 31, 2099 on the end date calendar and finds it after reloading', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'end-date@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByLabel('Task title').fill('Stretch');
+    await page.getByLabel('Task title').press('Enter');
+    await page.getByRole('link', { name: 'Stretch', exact: true }).click();
+
+    await typeDueDate(page, '2099-01-15');
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+    await page.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
+    await page.getByRole('button', { name: 'Repeat ends, Endless' }).click();
+    await page.getByRole('radio', { name: 'End by a date' }).click();
+    await page.getByRole('textbox', { name: 'End date' }).fill('2099-01-20');
+    await page.getByRole('button', { name: 'Open the end date picker' }).click();
+    await page
+      .getByRole('group', { name: 'End date calendar' })
+      .getByRole('button', { name: 'January 31, 2099' })
+      .click();
+
+    await expect(page.getByRole('textbox', { name: 'End date' })).toHaveValue('2099-01-31');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Open the date picker' }).click();
+
+    await expect(page.getByRole('textbox', { name: 'End date' })).toHaveValue('2099-01-31');
+    await expect(page.getByRole('button', { name: 'Repeat, Weekly on Thursday' })).toBeVisible();
+  });
 });
