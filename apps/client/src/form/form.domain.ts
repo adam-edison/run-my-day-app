@@ -54,7 +54,21 @@ export interface ChoiceFieldProps {
   emptyLabel: string;
   errorMessage?: string | null;
   disabled: boolean;
+  search?: ChoiceSearch;
   onChoose: (value: string) => void;
+}
+
+export interface ChoiceSearch {
+  label: string;
+  filter: (text: string) => Choice[];
+  toNoMatchMessage: (text: string) => string;
+}
+
+export interface ChoiceSearchFieldProps {
+  search: ChoiceSearch;
+  text: string;
+  hasMatches: boolean;
+  onChangeText: (text: string) => void;
 }
 
 export interface IconButtonProps {

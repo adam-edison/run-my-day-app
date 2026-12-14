@@ -7,8 +7,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { ChoiceFieldProps } from '../form.domain';
+import type { Choice, ChoiceFieldProps, ChoiceSearch } from '../form.domain';
 import { Button } from './Button.component';
+import { ChoiceSearchField } from './ChoiceSearchField.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
@@ -19,13 +20,16 @@ export function ChoiceField({
   emptyLabel,
   errorMessage = null,
   disabled,
+  search,
   onChoose,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const selected = choices.find(choice => choice.value === selectedValue);
   const valueLabel = selected?.label ?? emptyLabel;
+  const shownChoices = toShownChoices(choices, search, searchText);
 
   return (
     <View style={styles.field}>
@@ -39,21 +43,33 @@ export function ChoiceField({
           aria-label={`${label}, ${valueLabel}`}
           disabled={disabled}
           style={[styles.button, disabled && styles.disabledButton]}
-          onPress={() => setIsOpen(true)}
+          onPress={() => {
+            setSearchText('');
+            setIsOpen(true);
+          }}
         >
           <Text style={styles.value}>{valueLabel}</Text>
           <ChevronDown
             size={15}
             color={colors.foreground}
             strokeWidth={iconStrokeWidth}
+            style={styles.chevron}
             aria-hidden
           />
         </Pressable>
       </View>
       <FormErrorMessage message={errorMessage} />
       <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        {search !== undefined && (
+          <ChoiceSearchField
+            search={search}
+            text={searchText}
+            hasMatches={shownChoices.length > 0}
+            onChangeText={setSearchText}
+          />
+        )}
         <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
-          {choices.map(choice => (
+          {shownChoices.map(choice => (
             <Pressable
               key={choice.value}
               role="radio"
@@ -72,6 +88,18 @@ export function ChoiceField({
       </Dialog>
     </View>
   );
+}
+
+function toShownChoices(
+  choices: Choice[],
+  search: ChoiceSearch | undefined,
+  text: string
+): Choice[] {
+  if (search === undefined || text.trim() === '') {
+    return choices;
+  }
+
+  return search.filter(text);
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
@@ -93,7 +121,9 @@ const useStyles = themedStyles((colors, sizes) => ({
     justifyContent: 'space-between',
     gap: 10,
     minWidth: 140,
-    height: sizes.inputHeight,
+    maxWidth: '100%',
+    minHeight: sizes.inputHeight,
+    paddingVertical: spacing.sm,
     paddingLeft: 18,
     paddingRight: 14,
     borderWidth: 1,
@@ -102,7 +132,13 @@ const useStyles = themedStyles((colors, sizes) => ({
     backgroundColor: colors.card,
   },
   disabledButton: { opacity: 0.5 },
-  value: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.button },
+  chevron: { flexShrink: 0 },
+  value: {
+    flexShrink: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.button,
+  },
   choices: { maxHeight: 360 },
   choice: {
     paddingHorizontal: spacing.lg,

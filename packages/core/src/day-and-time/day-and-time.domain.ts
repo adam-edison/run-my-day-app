@@ -76,4 +76,9 @@ export interface DayAndTimeHistoryApiInterface {
 export interface TimeZoneChoice {
   timeZone: string;
   label: string;
+  searchTerms: string[];
+}
+
+export interface OffsetTimeZoneChoice extends TimeZoneChoice {
+  offsetInMinutes: number;
 }
