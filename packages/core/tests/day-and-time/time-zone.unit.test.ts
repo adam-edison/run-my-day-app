@@ -7,7 +7,11 @@ import {
   listTimeZoneChoices,
   toPrimaryTimeZone,
 } from '../../src/day-and-time/time-zone.helpers';
-import { searchTimeZones, toTimeZoneLabel } from '../_fixtures/day-and-time/time-zone-choices';
+import {
+  searchTimeZoneLabels,
+  searchTimeZones,
+  toTimeZoneLabel,
+} from '../_fixtures/day-and-time/time-zone-choices';
 
 describe('primary time zone', () => {
   it('turns Asia/Calcutta into Asia/Kolkata', () => {
@@ -155,21 +159,23 @@ describe('time zone search', () => {
   );
 
   it.each(['-5', 'gmt-5', 'utc-5', 'GMT-5'])(
-    'finds the 16 GMT-5 zones in December, including New York and Lima, by "%s"',
+    'finds only GMT-5 zones in December, including New York and Lima, by "%s"',
     search => {
+      const labels = searchTimeZoneLabels(search, '2026-12-14T12:00:00Z');
       const timeZones = searchTimeZones(search, '2026-12-14T12:00:00Z');
 
-      expect(timeZones).toHaveLength(16);
+      expect(labels.filter(label => !label.startsWith('(GMT-5) '))).toEqual([]);
       expect(timeZones).toEqual(expect.arrayContaining(['America/New_York', 'America/Lima']));
     }
   );
 
   it.each(['UTC', 'utc', 'GMT', 'gmt', 'gmt+0', 'utc-0'])(
-    'finds the 25 GMT+0 zones in December, including Abidjan and London, by "%s"',
+    'finds only GMT+0 zones in December, including Abidjan and London, by "%s"',
     search => {
+      const labels = searchTimeZoneLabels(search, '2026-12-14T12:00:00Z');
       const timeZones = searchTimeZones(search, '2026-12-14T12:00:00Z');
 
-      expect(timeZones).toHaveLength(25);
+      expect(labels.filter(label => !label.startsWith('(GMT+0) '))).toEqual([]);
       expect(timeZones).toEqual(expect.arrayContaining(['Africa/Abidjan', 'Europe/London']));
     }
   );
@@ -190,8 +196,11 @@ describe('time zone search', () => {
     expect(searchTimeZones('xyzzy', '2026-12-14T12:00:00Z')).toEqual([]);
   });
 
-  it('keeps all 317 zones for a search of only spaces', () => {
-    expect(searchTimeZones('  ', '2026-12-14T12:00:00Z')).toHaveLength(317);
+  it('keeps every listed zone, in order, for a search of only spaces', () => {
+    const timeZones = searchTimeZones('  ', '2026-12-14T12:00:00Z');
+    const listed = listTimeZoneChoices('2026-12-14T12:00:00Z').map(choice => choice.timeZone);
+
+    expect(timeZones).toEqual(listed);
   });
 
   it('finds nothing by "ork city", whose first letter only appears inside words', () => {

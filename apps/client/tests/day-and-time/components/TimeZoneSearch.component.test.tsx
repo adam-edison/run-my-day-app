@@ -48,7 +48,7 @@ describe('time zone search', () => {
     expect(screen.queryAllByRole('radio')).toEqual([]);
   });
 
-  it('lists only the three GMT-11 zones after typing "-11"', async () => {
+  it('lists only GMT-11 zones, including Midway, Pago Pago, and Niue, after typing "-11"', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
     await openSettings(createAppClientsFake({ deviceTimeZone }));
@@ -56,7 +56,9 @@ describe('time zone search', () => {
     await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
     await user.type(screen.getByLabelText('Search time zones'), '-11');
 
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toHaveTextContent(/^\(GMT-11\) /);
+    }
     expect(
       screen.getByRole('radio', { name: '(GMT-11) American Samoa Time - Midway' })
     ).toBeOnTheScreen();
@@ -66,7 +68,7 @@ describe('time zone search', () => {
     expect(screen.getByRole('radio', { name: '(GMT-11) Niue Time - Alofi' })).toBeOnTheScreen();
   });
 
-  it('lists Automatic first and Abidjan among the GMT+0 zones after typing "UTC" on a UTC device', async () => {
+  it('lists Automatic first, then only GMT+0 zones including Abidjan, after typing "UTC" on a UTC device', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('UTC');
 
     await openSettings(createAppClientsFake({ deviceTimeZone }));
@@ -78,9 +80,11 @@ describe('time zone search', () => {
     );
     await user.type(screen.getByLabelText('Search time zones'), 'UTC');
 
-    const radios = screen.getAllByRole('radio');
-    expect(radios).toHaveLength(26);
-    expect(radios[0]).toHaveTextContent('Automatic: (GMT+0) Greenwich Mean Time - Abidjan');
+    const [automatic, ...zones] = screen.getAllByRole('radio');
+    expect(automatic).toHaveTextContent('Automatic: (GMT+0) Greenwich Mean Time - Abidjan');
+    for (const zone of zones) {
+      expect(zone).toHaveTextContent(/^\(GMT\+0\) /);
+    }
     expect(
       screen.getByRole('radio', { name: '(GMT+0) Greenwich Mean Time - Abidjan' })
     ).toBeOnTheScreen();

@@ -11,3 +11,9 @@ export function searchTimeZones(text: string, moment: string): string[] {
   const matches = filterTimeZoneChoices(choices, text);
   return matches.map(choice => choice.timeZone);
 }
+
+export function searchTimeZoneLabels(text: string, moment: string): string[] {
+  const choices = listTimeZoneChoices(moment);
+  const matches = filterTimeZoneChoices(choices, text);
+  return matches.map(choice => choice.label);
+}
