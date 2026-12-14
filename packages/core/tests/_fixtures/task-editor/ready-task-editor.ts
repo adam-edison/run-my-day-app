@@ -35,7 +35,12 @@ export async function startReadyEditor({
     restoreProgress,
     deleteTask: vi.fn().mockResolvedValue({ type: 'deleted' }),
   };
-  const machine = createTaskEditorMachine(taskApi, { copySteps }, { id: task.id, editEventId });
+  const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };
+  const machine = createTaskEditorMachine(
+    { taskApi, dayAndTimeApi },
+    { copySteps },
+    { id: task.id, editEventId }
+  );
   const actor = createActor(machine);
   actor.start();
   onTestFinished(() => {

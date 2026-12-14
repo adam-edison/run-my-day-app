@@ -150,7 +150,7 @@ describe('undoing step changes in the task editor machine', () => {
     await vi.advanceTimersByTimeAsync(0);
     const reopened = createActor(
       createTaskEditorMachine(
-        taskApi,
+        { taskApi, dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) } },
         { copySteps: vi.fn() },
         {
           id: task.id,

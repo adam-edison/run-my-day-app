@@ -1,12 +1,10 @@
 import { vi } from 'vitest';
 import { createActor } from 'xstate';
 
-import type { DayAndTimeVersion } from '../../../src/day-and-time/day-and-time';
 import { createDueDialogMachine } from '../../../src/due-dialog/due-dialog';
 
-export function startDueDialog(dayAndTimeHistory: DayAndTimeVersion[] = []) {
+export function startDueDialog() {
   const effects = { setDue: vi.fn(), returnFocus: vi.fn() };
-  const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue(dayAndTimeHistory) };
-  const actor = createActor(createDueDialogMachine(effects, dayAndTimeApi)).start();
+  const actor = createActor(createDueDialogMachine(effects)).start();
   return { actor, effects };
 }

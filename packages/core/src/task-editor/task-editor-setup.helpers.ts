@@ -34,14 +34,14 @@ import {
   attemptTaskComplete,
   attemptProgressRestore,
   attemptTaskDelete,
-  attemptTaskLoad,
   attemptTaskSave,
   createTaskEditorRequest,
+  createTaskLoadRequest,
 } from './task-editor-requests.helpers';
 import { toRecordedProgress, toStepMarkedDoneContents } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
 import {
-  type TaskEditorApiInterface,
+  type TaskEditorApis,
   type TaskEditorEffects,
   type TaskEditorMachineTypes,
   typedChangeSaveDelayMilliseconds,
@@ -49,11 +49,12 @@ import {
 
 const isProgressSettled = and([isSaved, stateIn('#taskEditor.open.progress.idle')]);
 
-export function setupTaskEditor(taskApi: TaskEditorApiInterface, effects: TaskEditorEffects) {
+export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects) {
+  const { taskApi } = apis;
   return setup({
     types: {} as TaskEditorMachineTypes,
     actors: {
-      loadTask: createTaskEditorRequest(taskApi, attemptTaskLoad),
+      loadTask: createTaskLoadRequest(apis),
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),

@@ -1,31 +1,22 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, setup } from 'xstate';
 
-import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
 import { toCalendarMonth, toShiftedMonth, toShortcutDate } from '../task/due-picker.helpers';
 import {
   type DueDialogEffects,
-  type DueDialogEvent,
   type DueDialogMachineTypes,
   type DueDialogPieceInput,
   initialDueDialogContents,
 } from './due-dialog.domain';
 import { readDraftIssues, toDialogDue, toDialogDueInput, toDraftMonth } from './due-dialog.helpers';
 
-export function createDueDialogMachine(
-  effects: DueDialogEffects,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface
-) {
+export function createDueDialogMachine(effects: DueDialogEffects) {
   return setup({
     types: {} as DueDialogMachineTypes,
-    actors: {
-      loadDayAndTime: createDayAndTimeLoadRequest(dayAndTimeApi),
-    },
     guards: {
       isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
     },
     actions: {
-      recordDayAndTime: assign(toDayAndTimeContents),
       openDialog: assign(toOpenContents),
       forgetReturningFocus: assign({ returningFocusTo: null }),
       recordDraft: assign(toDraftContents),
@@ -43,8 +34,6 @@ export function createDueDialogMachine(
     },
   }).createMachine({
     context: initialDueDialogContents,
-    invoke: { src: 'loadDayAndTime' },
-    on: { dayAndTimeLoaded: { actions: 'recordDayAndTime' } },
     initial: 'closed',
     states: {
       closed: {
@@ -81,11 +70,6 @@ function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
 function isDraftInvalid(piece: DueDialogPieceInput): boolean {
   const input = toDialogDueInput(piece);
   return readDraftIssues(input).length > 0;
-}
-
-function toDayAndTimeContents({ event }: DueDialogPieceInput) {
-  assertEvent(event, 'dayAndTimeLoaded');
-  return { dayAndTimeHistory: event.dayAndTimeHistory };
 }
 
 function toOpenContents({ event }: DueDialogPieceInput) {
@@ -126,17 +110,4 @@ function toDraftErrorContents(piece: DueDialogPieceInput) {
   const input = toDialogDueInput(piece);
   const [issue] = readDraftIssues(input);
   return { error: issue?.message ?? null };
-}
-
-function createDayAndTimeLoadRequest(dayAndTimeApi: DayAndTimeHistoryApiInterface) {
-  return fromCallback<DueDialogEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const listing = dayAndTimeApi.listDayAndTimeHistory(controller.signal);
-    void listing.then(
-      dayAndTimeHistory => sendBack({ type: 'dayAndTimeLoaded', dayAndTimeHistory }),
-      () => undefined
-    );
-
-    return () => controller.abort();
-  });
 }

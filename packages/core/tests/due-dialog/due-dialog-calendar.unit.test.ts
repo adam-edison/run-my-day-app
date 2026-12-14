@@ -109,17 +109,4 @@ describe('due dialog calendar', () => {
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-24', time: '' });
   });
-
-  it('keeps the day and time settings it loads', async () => {
-    const version = {
-      effectiveFrom: '2026-12-01T00:00:00.000Z',
-      dayStartsAt: '04:00',
-      timeZoneMode: 'fixed' as const,
-      timeZone: 'Asia/Tokyo',
-      firstDayOfWeek: 'sunday' as const,
-    };
-    const { actor } = startDueDialog([version]);
-
-    await expect.poll(() => actor.getSnapshot().context.dayAndTimeHistory).toEqual([version]);
-  });
 });

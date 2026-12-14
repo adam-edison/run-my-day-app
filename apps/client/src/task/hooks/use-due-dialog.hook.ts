@@ -1,13 +1,8 @@
-import {
-  createDueDialogMachine,
-  type DueField,
-  toDueCalendarSettings,
-} from '@run-my-day/core/due-dialog';
+import { createDueDialogMachine, type DueField } from '@run-my-day/core/due-dialog';
 import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
 import { useMachine } from '@xstate/react';
 import { createRef, useEffect, useRef, useState } from 'react';
 
-import { useAppClients } from '../../app.context';
 import type {
   DueCalendarControls,
   DueDialogInput,
@@ -15,28 +10,20 @@ import type {
   FocusRequest,
 } from '../due.domain';
 
-export function useDueDialog({ due, onChangeDue }: DueDialogInput) {
-  const { dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+export function useDueDialog({ due, calendarSettings, onChangeDue }: DueDialogInput) {
+  const { today, firstDayOfWeek } = calendarSettings;
   const changeDue = useRef(onChangeDue);
   changeDue.current = onChangeDue;
   const [fieldRefs] = useState<DueFieldRefs>(() => ({ date: createRef(), time: createRef() }));
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [machine] = useState(() =>
-    createDueDialogMachine(
-      {
-        setDue: (nextDue: DueDraft) => changeDue.current(nextDue, 'tapped'),
-        returnFocus: (field: DueField) => setFocusRequest({ field }),
-      },
-      dayAndTimeApi
-    )
+    createDueDialogMachine({
+      setDue: (nextDue: DueDraft) => changeDue.current(nextDue, 'tapped'),
+      returnFocus: (field: DueField) => setFocusRequest({ field }),
+    })
   );
   const [snapshot, send] = useMachine(machine);
-  const { field, draft, error, month, dayAndTimeHistory } = snapshot.context;
-  const { today, firstDayOfWeek } = toDueCalendarSettings({
-    dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
-    now: clock.now().toISOString(),
-  });
+  const { field, draft, error, month } = snapshot.context;
   const calendar: DueCalendarControls = {
     month,
     firstDayOfWeek,

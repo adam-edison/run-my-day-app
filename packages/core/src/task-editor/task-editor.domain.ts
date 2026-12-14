@@ -1,4 +1,8 @@
 import type {
+  DayAndTimeHistoryApiInterface,
+  DayAndTimeVersion,
+} from '../day-and-time/day-and-time.domain';
+import type {
   DueDraft,
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -134,6 +138,7 @@ export interface TaskEditorContext extends TaskEditorContents {
   undoEntries: HistoryEntry[];
   redoEntries: HistoryEntry[];
   typingField: string | null;
+  dayAndTimeHistory: DayAndTimeVersion[];
 }
 
 export type TaskEditorEvent =
@@ -162,7 +167,7 @@ export type TaskEditorEvent =
   | { type: 'changesDiscarded' }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
-  | { type: 'loaded'; task: Task }
+  | { type: 'loaded'; task: Task; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
@@ -190,6 +195,11 @@ interface DraftChangedEvent {
   previous: TaskDraft;
   timing: SaveTiming;
   origin: DraftChangeOrigin;
+}
+
+export interface TaskEditorApis {
+  taskApi: TaskEditorApiInterface;
+  dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
 export interface TaskEditorInput extends TaskIdRequest {

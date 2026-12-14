@@ -1,5 +1,5 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
-import type { DueField } from '@run-my-day/core/due-dialog';
+import type { DueCalendarSettings, DueField } from '@run-my-day/core/due-dialog';
 import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
@@ -12,6 +12,7 @@ export interface DueFieldsProps {
   dueDateError: string | null;
   dueTimeError: string | null;
   canEdit: boolean;
+  calendarSettings: DueCalendarSettings;
   onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 
@@ -56,6 +57,7 @@ export interface FocusRequest {
 
 export interface DueDialogInput {
   due: DueDraft;
+  calendarSettings: DueCalendarSettings;
   onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
 }
 

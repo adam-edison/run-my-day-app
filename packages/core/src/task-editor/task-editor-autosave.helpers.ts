@@ -110,7 +110,8 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
   const { title, status, steps, due } = event.task;
   const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due) };
-  return { draft, savedStatus: status, savedProgress: toTaskProgress(event.task) };
+  const savedProgress = toTaskProgress(event.task);
+  return { draft, savedStatus: status, savedProgress, dayAndTimeHistory: event.dayAndTimeHistory };
 }
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {

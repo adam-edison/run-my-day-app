@@ -14,9 +14,10 @@ export function DueFields({
   dueDateError,
   dueTimeError,
   canEdit,
+  calendarSettings,
   onChangeDue,
 }: DueFieldsProps) {
-  const dialog = useDueDialog({ due, onChangeDue });
+  const dialog = useDueDialog({ due, calendarSettings, onChangeDue });
   const errors = { date: dueDateError, time: dueTimeError };
 
   return (

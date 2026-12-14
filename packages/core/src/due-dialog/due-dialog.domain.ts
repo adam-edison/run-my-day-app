@@ -14,7 +14,6 @@ interface DueDialogContext {
   error: string | null;
   returningFocusTo: DueField | null;
   month: string;
-  dayAndTimeHistory: DayAndTimeVersion[];
 }
 
 export interface DialogDueInput {
@@ -23,7 +22,7 @@ export interface DialogDueInput {
   draft: string;
 }
 
-export type DueDialogEvent =
+type DueDialogEvent =
   | { type: 'fieldFocused'; field: DueField; due: DueDraft; today: string }
   | { type: 'opened'; field: DueField; due: DueDraft; today: string }
   | { type: 'draftChanged'; draft: string }
@@ -31,8 +30,7 @@ export type DueDialogEvent =
   | { type: 'monthShifted'; change: number }
   | { type: 'thisMonthPressed'; today: string }
   | { type: 'setPressed'; due: DueDraft }
-  | { type: 'dismissed' }
-  | { type: 'dayAndTimeLoaded'; dayAndTimeHistory: DayAndTimeVersion[] };
+  | { type: 'dismissed' };
 
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
@@ -61,5 +59,4 @@ export const initialDueDialogContents: DueDialogContext = {
   error: null,
   returningFocusTo: null,
   month: '',
-  dayAndTimeHistory: [],
 };

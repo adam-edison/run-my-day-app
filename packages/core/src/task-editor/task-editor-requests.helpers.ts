@@ -1,5 +1,6 @@
 import { fromCallback } from 'xstate';
 
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -13,6 +14,7 @@ import type {
   MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
+  TaskEditorApis,
   TaskEditorEvent,
 } from './task-editor.domain';
 
@@ -29,17 +31,14 @@ export function createTaskEditorRequest<Request extends TaskIdRequest>(
   });
 }
 
-export async function attemptTaskLoad(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.getTask(request, signal);
-    return toLoadEvent(result);
-  } catch {
-    return { type: 'loadFailed' };
-  }
+export function createTaskLoadRequest({ taskApi, dayAndTimeApi }: TaskEditorApis) {
+  return fromCallback<TaskEditorEvent, TaskIdRequest>(({ input, sendBack }) => {
+    const controller = new AbortController();
+    const answer = attemptTaskLoad({ taskApi, dayAndTimeApi }, input, controller.signal);
+    void answer.then(sendBack);
+
+    return () => controller.abort();
+  });
 }
 
 export async function attemptTaskSave(
@@ -111,9 +110,27 @@ export async function attemptTaskDelete(
   }
 }
 
-function toLoadEvent(result: LoadTaskResult): TaskEditorEvent {
+async function attemptTaskLoad(
+  { taskApi, dayAndTimeApi }: TaskEditorApis,
+  request: TaskIdRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const taskLoad = taskApi.getTask(request, signal);
+    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+    const [result, dayAndTimeHistory] = await Promise.all([taskLoad, history]);
+    return toLoadEvent(result, dayAndTimeHistory);
+  } catch {
+    return { type: 'loadFailed' };
+  }
+}
+
+function toLoadEvent(
+  result: LoadTaskResult,
+  dayAndTimeHistory: DayAndTimeVersion[]
+): TaskEditorEvent {
   if (result.type === 'loaded') {
-    return { type: 'loaded', task: result.task };
+    return { type: 'loaded', task: result.task, dayAndTimeHistory };
   }
 
   return { type: 'loadRefused', rejection: result.rejection };
