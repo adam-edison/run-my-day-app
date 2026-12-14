@@ -7,15 +7,20 @@ import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { type DueDialogProps, dueFieldTexts } from '../due.domain';
+import { DueClock } from './DueClock.component';
 import { DueDatePicker } from './DueDatePicker.component';
 
 export function DueDialog({
   field,
   draft,
   error,
+  clockMode,
   canEdit,
   calendar,
   onChangeDraft,
+  onChooseHour,
+  onChooseMinute,
+  onChooseClockMode,
   onSet,
   onDismiss,
 }: DueDialogProps) {
@@ -49,6 +54,16 @@ export function DueDialog({
             draft={draft}
             canEdit={canEdit}
             onPressDate={onChangeDraft}
+          />
+        )}
+        {field === 'time' && (
+          <DueClock
+            time={draft}
+            mode={clockMode}
+            canEdit={canEdit}
+            onChooseHour={onChooseHour}
+            onChooseMinute={onChooseMinute}
+            onChooseMode={onChooseClockMode}
           />
         )}
         <Button title={texts.setTitle} variant="primary" disabled={!canEdit} onPress={onSet} />
