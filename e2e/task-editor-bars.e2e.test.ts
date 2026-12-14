@@ -62,4 +62,14 @@ test.describe('task editor bars', () => {
 
     await expect.poll(() => bottomEdge(selectionBar)).toBe(844);
   });
+
+  test('clip the app frame, so a phone browser keeps its address bar still while steps scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/sign-in');
+    const appFrame = page.locator('#root');
+
+    await expect(appFrame).toHaveCSS('overflow', 'hidden');
+  });
 });
