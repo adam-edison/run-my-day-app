@@ -45,9 +45,13 @@ export function DueFields({
           field={dialog.openField}
           draft={dialog.draft}
           error={dialog.error}
+          clockMode={dialog.clockMode}
           canEdit={canEdit}
           calendar={dialog.calendar}
           onChangeDraft={dialog.changeDraft}
+          onChooseHour={dialog.chooseHour}
+          onChooseMinute={dialog.chooseMinute}
+          onChooseClockMode={dialog.chooseClockMode}
           onSet={dialog.set}
           onDismiss={dialog.dismiss}
         />

@@ -1,6 +1,7 @@
-import { assertEvent, assign, setup } from 'xstate';
+import { assertEvent, assign, not, setup } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth, toShortcutDate } from '../task/due-picker.helpers';
+import { isClockTime, toClockView, toPartsTime } from './due-clock.helpers';
 import {
   type DueDialogEffects,
   type DueDialogMachineTypes,
@@ -15,6 +16,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     guards: {
       isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
+      isDraftClockTime: isDraftClockTime,
+      isTimeField: isTimeField,
     },
     actions: {
       openDialog: assign(toOpenContents),
@@ -23,6 +26,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordShortcutDate: assign(toShortcutContents),
       shiftMonth: assign(toShiftedMonthContents),
       showThisMonth: assign(toThisMonthContents),
+      recordHour: assign(toHourContents),
+      recordMinute: assign(toMinuteContents),
       recordDraftError: assign(toDraftErrorContents),
       setDue: piece => {
         const input = toDialogDueInput(piece);
@@ -46,11 +51,34 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
         },
       },
       open: {
+        initial: 'starting',
+        states: {
+          starting: {
+            always: [{ guard: 'isTimeField', target: 'hour' }, { target: 'date' }],
+          },
+          date: {
+            on: {
+              shortcutChosen: { actions: 'recordShortcutDate' },
+              monthShifted: { actions: 'shiftMonth' },
+              thisMonthPressed: { actions: 'showThisMonth' },
+            },
+          },
+          hour: {
+            on: {
+              hourChosen: { target: 'minute', actions: 'recordHour' },
+              minuteModeChosen: { guard: 'isDraftClockTime', target: 'minute' },
+            },
+          },
+          minute: {
+            always: { guard: not('isDraftClockTime'), target: 'hour' },
+            on: {
+              hourModeChosen: { target: 'hour' },
+              minuteChosen: { actions: 'recordMinute' },
+            },
+          },
+        },
         on: {
           draftChanged: { actions: 'recordDraft' },
-          shortcutChosen: { actions: 'recordShortcutDate' },
-          monthShifted: { actions: 'shiftMonth' },
-          thisMonthPressed: { actions: 'showThisMonth' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
             { target: 'closed', actions: ['setDue', 'recordReturningFocus', 'returnFocus'] },
@@ -70,6 +98,14 @@ function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
 function isDraftInvalid(piece: DueDialogPieceInput): boolean {
   const input = toDialogDueInput(piece);
   return readDraftIssues(input).length > 0;
+}
+
+function isDraftClockTime({ context }: DueDialogPieceInput): boolean {
+  return isClockTime(context.draft);
+}
+
+function isTimeField({ context }: DueDialogPieceInput): boolean {
+  return context.field === 'time';
 }
 
 function toOpenContents({ event }: DueDialogPieceInput) {
@@ -104,6 +140,17 @@ function toShiftedMonthContents({ context, event }: DueDialogPieceInput) {
 function toThisMonthContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'thisMonthPressed');
   return { month: toCalendarMonth(event.today) };
+}
+
+function toHourContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'hourChosen');
+  return { draft: toPartsTime({ hour: event.hour, minute: 0 }), error: null };
+}
+
+function toMinuteContents({ context, event }: DueDialogPieceInput) {
+  assertEvent(event, 'minuteChosen');
+  const { hour } = toClockView(context.draft);
+  return { draft: toPartsTime({ hour, minute: event.minute }), error: null };
 }
 
 function toDraftErrorContents(piece: DueDialogPieceInput) {
