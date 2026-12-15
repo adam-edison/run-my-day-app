@@ -20,3 +20,4 @@ export {
   toTaskProgress,
 } from './task-progress.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
+export { toRepeatText } from './repeat-text.helpers';
