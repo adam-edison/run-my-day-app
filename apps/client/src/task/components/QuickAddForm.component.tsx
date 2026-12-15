@@ -27,6 +27,7 @@ export function QuickAddForm({
   onChangeTitle,
   onAddTask,
   onOpenDetails,
+  closeLabel,
   onClose,
 }: QuickAddFormProps) {
   const styles = useStyles();
@@ -45,7 +46,9 @@ export function QuickAddForm({
           value={draft.title}
           errorMessage={titleError}
           valueStyle={styles.title}
-          trailing={isSaving ? undefined : <IconButton label="Close" icon={X} onPress={onClose} />}
+          trailing={
+            isSaving ? undefined : <IconButton label={closeLabel} icon={X} onPress={onClose} />
+          }
           onChangeText={onChangeTitle}
           editable={canAddTask}
           autoFocus={autoFocus}

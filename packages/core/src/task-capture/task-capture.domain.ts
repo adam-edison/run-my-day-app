@@ -10,7 +10,6 @@ export interface TaskCaptureEffects {
 type TaskCapturePhase = 'ready' | 'saving' | 'saved' | 'saveUnconfirmed';
 
 interface TaskCaptureContents extends NewTaskErrors {
-  dayAndTimeHistory: DayAndTimeVersion[];
   saveRejection: TaskRejection | null;
 }
 
@@ -20,6 +19,7 @@ export interface TaskCaptureState extends TaskCaptureContents {
 }
 
 export interface TaskCaptureContext extends TaskCaptureContents {
+  dayAndTimeHistory: DayAndTimeVersion[];
   request: CreateTaskRequest;
   opensTask: boolean;
 }

@@ -23,6 +23,7 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changeStatus: (status: NewTaskStatus) => change({ status }),
     changeDue: (due: DueDraft, repeat: Repeat | null) => change({ due, repeat }),
     clear: () => setDraft(emptyDraft),
+    discard: () => change(emptyDraft),
   };
 }
 

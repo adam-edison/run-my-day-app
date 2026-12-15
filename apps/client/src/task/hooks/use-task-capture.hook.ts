@@ -19,14 +19,13 @@ export function useTaskCapture(onClose: () => void) {
   const [snapshot, send] = useMachine(machine);
   const newTask = useNewTaskDraft(CAPTURE_DRAFT_KEY, () => send({ type: 'draftChanged' }));
 
-  const { titleError, dueError, saveRejection, dayAndTimeHistory } = snapshot.context;
+  const { titleError, dueError, saveRejection } = snapshot.context;
   const state: TaskCaptureState = {
     phase: snapshot.value,
     draft: newTask.draft,
     titleError,
     dueError,
     saveRejection,
-    dayAndTimeHistory,
   };
 
   return {

@@ -50,7 +50,8 @@ export function TasksScreen() {
         onChangeTitle={newTask.changeTitle}
         onAddTask={() => submitTask(false)}
         onOpenDetails={() => submitTask(true)}
-        onClose={newTask.clear}
+        closeLabel="Clear"
+        onClose={newTask.discard}
       />
       <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
       <TaskList view={taskListView} tasks={items} onRetry={refreshTasks} />

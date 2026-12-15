@@ -16,6 +16,7 @@ export interface QuickAddFormProps {
   onChangeTitle: (title: string) => void;
   onAddTask: () => void;
   onOpenDetails: () => void;
+  closeLabel: string;
   onClose: () => void;
 }
 

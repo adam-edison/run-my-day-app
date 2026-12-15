@@ -36,6 +36,7 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
         onChangeTitle={newTask.changeTitle}
         onAddTask={() => submitTask(false)}
         onOpenDetails={() => submitTask(true)}
+        closeLabel="Close"
         onClose={onClose}
       />
     </Dialog>
