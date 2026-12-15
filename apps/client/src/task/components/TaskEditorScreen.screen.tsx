@@ -19,7 +19,7 @@ import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
 const repeatedStepMessage =
-  'The server refused these steps because one appears twice. ' + 'Open the task again to save.';
+  'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
@@ -29,7 +29,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
-  timeSpentTooLong: 'The server refused this time spent. Enter a shorter time.',
+  timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {

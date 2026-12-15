@@ -34,9 +34,9 @@ test.describe('step save refusals', () => {
     await title.pressSequentially(' now');
 
     await expect(alert).toHaveText(
-      'The server refused these steps because one appears twice. Open the task again to save.'
+      'The server rejected these steps because one appears twice. Your changes are not saved.'
     );
-    await expect(page.getByText('Not saved.')).toBeVisible();
+    await expect(page.getByText('Not saved.', { exact: true })).toBeVisible();
     await expect(title).toHaveValue('Clean kitchen now');
     await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(390);
 
@@ -78,7 +78,7 @@ test.describe('step save refusals', () => {
     await page.getByRole('checkbox', { name: 'Mark Clean kitchen done' }).click();
     await page.getByRole('button', { name: 'Mark done' }).click();
 
-    await expect(alert).toHaveText('The server refused this time spent. Enter a shorter time.');
+    await expect(alert).toHaveText('The server rejected this time spent. Enter a shorter time.');
     await expect(page.getByRole('checkbox', { name: 'Mark Clean kitchen done' })).not.toBeChecked();
 
     const laundry = await page.request.post('/api/tasks', {

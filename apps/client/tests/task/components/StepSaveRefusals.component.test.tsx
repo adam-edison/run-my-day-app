@@ -43,7 +43,7 @@ describe('step save refusals in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server refused these steps because one appears twice. Open the task again to save.'
+      'The server rejected these steps because one appears twice. Your changes are not saved.'
     );
     expect(screen.getByText('Not saved.')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
@@ -110,7 +110,7 @@ describe('step save refusals in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Mark done' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server refused this time spent. Enter a shorter time.'
+      'The server rejected this time spent. Enter a shorter time.'
     );
     expect(screen.getByRole('checkbox', { name: 'Mark Buy stamps done' })).not.toBeChecked();
   });
