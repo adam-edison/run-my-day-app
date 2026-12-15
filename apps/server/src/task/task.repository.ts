@@ -135,16 +135,20 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
-    const rows = steps.map((stepUpdate, position) => ({
-      ...stepUpdate,
-      taskId,
-      position,
-      userId,
-    }));
-
-    const savedRows = await this.transaction.insert(step).values(rows).returning(stepColumns);
+    const rows = steps.map((stepUpdate, position) => ({ ...stepUpdate, taskId, position, userId }));
+    const keptRows = await this.insertFreeSteps(rows);
+    const keptPositions = keptRows.map(row => row.position);
+    const takenRows = rows.filter(row => !keptPositions.includes(row.position));
+    const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
+    const newRows = takenRows.length === 0 ? [] : await this.insertFreeSteps(rowsWithNewIds);
+    const savedRows = [...keptRows, ...newRows];
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
     return orderedRows.map(this.toStep);
+  }
+
+  private insertFreeSteps(rows: (typeof step.$inferInsert)[]) {
+    const insert = this.transaction.insert(step).values(rows);
+    return insert.onConflictDoNothing({ target: step.id }).returning(stepColumns);
   }
 
   private async findStepsByTask(taskIds: string[], userId: string): Promise<Map<string, Step[]>> {
