@@ -14,7 +14,9 @@ const storedTitleSchema = canonicalTitleSchema.refine(
   'Remove surrounding whitespace.'
 );
 
-const estimateSecondsSchema = z.int().positive();
+export const maxStepEstimateSeconds = 24 * 60 * 60;
+
+const estimateSecondsSchema = z.int().positive().max(maxStepEstimateSeconds);
 
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 

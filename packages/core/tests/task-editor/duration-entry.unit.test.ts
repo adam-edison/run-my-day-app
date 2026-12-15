@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   appendDurationDigit,
+  appendEstimateDigit,
   deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,
@@ -24,6 +25,22 @@ describe('duration entry by digits', () => {
 
   it('ignores a seventh digit', () => {
     expect(appendDurationDigit('123456', '7')).toBe('123456');
+  });
+
+  it('takes the digits 2, 4, 0, 0, 0, 0 as an estimate of 24 hours', () => {
+    expect(appendEstimateDigit('24000', '0')).toBe('240000');
+  });
+
+  it('ignores a digit that makes an estimate of 25 hours', () => {
+    expect(appendEstimateDigit('25000', '0')).toBe('25000');
+  });
+
+  it('ignores a digit that makes an estimate of 23h 59m 99s, which is over 24 hours', () => {
+    expect(appendEstimateDigit('23599', '9')).toBe('23599');
+  });
+
+  it('lets a time spent reach 99h 59m 59s, past the estimate limit', () => {
+    expect(appendDurationDigit('99595', '9')).toBe('995959');
   });
 
   it('removes the last typed digit on backspace', () => {

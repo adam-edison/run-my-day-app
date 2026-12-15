@@ -1,5 +1,5 @@
 import {
-  appendDurationDigit,
+  appendEstimateDigit,
   deleteDurationDigit,
   formatDurationDigits,
   toDurationSeconds,
@@ -16,7 +16,7 @@ export function useDurationEntry(onChoose: (estimateSeconds: number) => void) {
     hasDigits: digits !== '',
     error,
     typeDigit(digit: string): void {
-      const typed = appendDurationDigit(digits, digit);
+      const typed = appendEstimateDigit(digits, digit);
       setDigits(typed);
       setError(null);
     },

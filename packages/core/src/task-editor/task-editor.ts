@@ -23,6 +23,7 @@ export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
+  appendEstimateDigit,
   deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,

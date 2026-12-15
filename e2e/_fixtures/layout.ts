@@ -8,6 +8,7 @@ import type {
   EditorRepeatParts,
   HistoryLayout,
   HistoryParts,
+  StepLengthDialogLayout,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
@@ -126,6 +127,18 @@ export async function readHistoryLayout(
       boxes.slice(index + 1).every(other => isBoxApart(box, other))
     ),
     isSearchTextWhole: await search.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
+}
+
+export async function readStepLengthDialogLayout(page: Page): Promise<StepLengthDialogLayout> {
+  const dialog = page.getByRole('dialog', { name: 'Step length' });
+  const length = dialog.getByLabel('Length', { exact: true });
+  const parts = dialog.getByRole('button').or(length);
+
+  return {
+    isDialogOnScreen: await isInsideScreen(page, dialog),
+    arePartsInsideDialog: await isEachInside(parts, dialog),
+    isLengthTextWhole: await length.evaluate(element => element.scrollWidth <= element.clientWidth),
   };
 }
 
