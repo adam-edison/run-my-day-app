@@ -26,7 +26,9 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
-  taskLocked: 'A Done or Canceled task cannot be edited. Your changes are not saved.',
+  taskLocked:
+    'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
+    'Your changes are not saved.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {

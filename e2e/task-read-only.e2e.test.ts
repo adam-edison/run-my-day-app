@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
-import { readReadOnlyEditorLayout } from './_fixtures/layout';
+import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -60,7 +60,11 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.keyboard.press('Tab');
     await expect(priority).not.toBeFocused();
     await expect(due).not.toBeFocused();
+    await expect.poll(() => isFocusInReadOnlyFields(page)).toBe(false);
+    await page.getByRole('button', { name: 'Status, Canceled' }).focus();
+    await page.keyboard.press('Shift+Tab');
     await expect(title).not.toBeFocused();
+    await expect.poll(() => isFocusInReadOnlyFields(page)).toBe(false);
 
     await page.reload();
     await expect(page.getByRole('button', { name: 'Status, Canceled' })).toBeVisible();

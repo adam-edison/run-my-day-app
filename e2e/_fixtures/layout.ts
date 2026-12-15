@@ -202,6 +202,10 @@ export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEdit
   };
 }
 
+export async function isFocusInReadOnlyFields(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.activeElement?.closest('[aria-disabled="true"]') != null);
+}
+
 async function readShownOpacity(part: Locator): Promise<number> {
   return part.evaluate(element => {
     let opacity = 1;

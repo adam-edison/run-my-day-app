@@ -55,6 +55,7 @@ export function TaskEditorForm({
           errorMessage={titleError}
           onChangeText={onChangeTitle}
           editable={canEdit}
+          focusable={canEdit}
         />
       </ReadOnlyFields>
       <StatusMenu

@@ -150,4 +150,34 @@ describe('a Done or Canceled task through the API', () => {
     expect(renamed.status).toBe(423);
     expect(get.body.json).toMatchObject({ title: 'Pay rent', status: 'done' });
   });
+
+  it('refuses a progress restore that keeps a Done task Done, and allows the undo to Ready', async () => {
+    const client = openTaskApi('7f1c5e6a-3b8d-4cae-8f40-5b6c7d8e9fa0').set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
+    const { id, steps } = create.body.json;
+    await client.post('/rpc/tasks/complete').send({ json: { id } });
+
+    const keptDone = await client.post('/rpc/tasks/restoreProgress').send({
+      json: {
+        id,
+        status: 'done',
+        steps: [{ id: steps[0].id, status: 'done', timeSpentSeconds: 300 }],
+        due: { date: '2026-12-18', time: null },
+        repeat: null,
+      },
+    });
+    const undone = await client.post('/rpc/tasks/restoreProgress').send({
+      json: {
+        id,
+        status: 'ready',
+        steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
+        due: null,
+        repeat: null,
+      },
+    });
+
+    expect(keptDone.status).toBe(423);
+    expect(undone.status).toBe(200);
+    expect(undone.body.json).toMatchObject({ status: 'ready', due: null });
+  });
 });

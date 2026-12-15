@@ -4,12 +4,10 @@ import { spacing } from '../../theme/theme.domain';
 import type { ReadOnlyFieldsProps } from '../form.domain';
 
 export function ReadOnlyFields({ isReadOnly, children }: ReadOnlyFieldsProps) {
-  const lock = isReadOnly ? { inert: true } : {};
-
   return (
     <View
-      {...lock}
       aria-disabled={isReadOnly}
+      pointerEvents={isReadOnly ? 'none' : 'auto'}
       style={[styles.fields, isReadOnly && styles.readOnly]}
     >
       {children}

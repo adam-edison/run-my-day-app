@@ -63,6 +63,11 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
+
+    if (isTerminalStatus(before.status) && status === before.status) {
+      throw new TaskLockedError();
+    }
+
     const { title, priority } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
     const update = { id, title, status, priority, steps: restoredSteps, due, repeat };
