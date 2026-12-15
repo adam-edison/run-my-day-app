@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
+import {
+  repeatedStepMessage,
+  stepTooLongMessage,
+  timeSpentTooLongMessage,
+} from '../task/step-limits.domain';
 import type { TaskEditorRejection } from './task-editor.domain';
 
 const issuePathPartSchema = z.union([z.string(), z.number()]);
 
-const issueSchema = z.object({ path: z.array(issuePathPartSchema) });
+const issueSchema = z.object({ message: z.string(), path: z.array(issuePathPartSchema) });
 
 const refusalDataSchema = z.object({ issues: z.array(issueSchema) });
 
@@ -13,16 +18,17 @@ export function toStepRefusals(data: unknown): TaskEditorRejection[] {
   return issues.flatMap(toStepRefusal);
 }
 
-function toStepRefusal({ path }: z.infer<typeof issueSchema>): TaskEditorRejection[] {
+function toStepRefusal({ message, path }: z.infer<typeof issueSchema>): TaskEditorRejection[] {
   const field = path.at(-1);
 
-  if (path.join('.') === 'steps') {
+  if (path.join('.') === 'steps' && message === repeatedStepMessage) {
     return ['repeatedStep'];
   }
 
-  if (field === 'estimateSeconds') {
+  if (field === 'estimateSeconds' && message === stepTooLongMessage) {
     return ['stepTooLong'];
   }
 
-  return field === 'timeSpentSeconds' ? ['timeSpentTooLong'] : [];
+  const isTimeSpentTooLong = field === 'timeSpentSeconds' && message === timeSpentTooLongMessage;
+  return isTimeSpentTooLong ? ['timeSpentTooLong'] : [];
 }

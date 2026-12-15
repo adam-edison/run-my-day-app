@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+export const maxStepEstimateSeconds = 24 * 60 * 60;
+
+export const stepTooLongMessage = 'A step can be at most 24 hours.';
+
+export const timeSpentTooLongMessage = 'A time spent can be at most 2,147,483,647 seconds.';
+
+export const repeatedStepMessage = 'Each step can appear once.';
+
+export const stepEstimateSecondsSchema = z
+  .int()
+  .min(1, 'Enter at least 1 second.')
+  .max(maxStepEstimateSeconds, stepTooLongMessage);
+
+export const timeSpentSecondsSchema = z
+  .int()
+  .positive()
+  .max(2_147_483_647, timeSpentTooLongMessage)
+  .nullable();

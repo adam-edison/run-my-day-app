@@ -61,7 +61,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
     expect(savedGarden.body).toEqual(garden.body);
   });
 
-  it('saves a step that another device deleted as a new step with the typed title', async () => {
+  it('saves a step that another device deleted as a new step with its ID and the typed title', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.83');
     const create = await client.post('/api/tasks').send({ title: 'Clean kitchen' });
@@ -86,7 +86,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
     expect(saved.body.steps).toEqual([
       { ...dishes, status: 'ready', timeSpentSeconds: null },
       {
-        id: expect.any(String),
+        id: floorId,
         title: 'Mop floor',
         estimateSeconds: 900,
         status: 'ready',

@@ -1,12 +1,8 @@
 import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
-import {
-  dueSchema,
-  stepStatusSchema,
-  taskStatusSchema,
-  timeSpentSecondsSchema,
-} from '../task/task.domain';
+import { timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 
 const taskTitleValueSchema = z.string().min(1);

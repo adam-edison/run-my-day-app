@@ -157,14 +157,20 @@ describe('client RPC adapters for the task editor', () => {
 
   it('reports a repeated step, a step too long, and a time spent too long from 400 issues', async () => {
     const issueReplies = [
-      { path: ['steps'] },
-      { path: ['steps', 0, 'estimateSeconds'] },
-      { path: ['timeSpentSeconds'] },
-      { path: ['steps', 0, 'timeSpentSeconds'] },
+      { path: ['steps'], message: 'Each step can appear once.' },
+      { path: ['steps', 0, 'estimateSeconds'], message: 'A step can be at most 24 hours.' },
+      {
+        path: ['timeSpentSeconds'],
+        message: 'A time spent can be at most 2,147,483,647 seconds.',
+      },
+      {
+        path: ['steps', 0, 'timeSpentSeconds'],
+        message: 'A time spent can be at most 2,147,483,647 seconds.',
+      },
     ].values();
     const origin = await startHttpServer((_request, response) => {
       const issue = issueReplies.next().value;
-      const data = { issues: [{ ...issue, message: 'Refused' }] };
+      const data = { issues: [issue] };
       const error = { defined: false, code: 'BAD_REQUEST', status: 400, message: 'Refused', data };
       response.writeHead(400, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ json: error }));
