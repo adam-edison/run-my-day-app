@@ -3,7 +3,7 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
 
 const laidOut = {
   isPageInsideScreenWidth: true,

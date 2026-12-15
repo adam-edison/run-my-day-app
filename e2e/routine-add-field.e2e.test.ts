@@ -1,7 +1,7 @@
 import { addTasksAndOpenRoutine } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('routine add field', () => {
   test('moves a highlight through the matches with the arrow keys, adds the highlighted task with Enter, and closes the list with Escape', async ({
