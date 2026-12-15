@@ -31,14 +31,8 @@ export function toDraftQuery({
   return { filter, sorts };
 }
 
-export function hasUnsavedEdits(context: TaskViewPickerContext): boolean {
-  if (context.draft === null) {
-    return false;
-  }
-
-  const saved = toDraftQuery({ ...context, draft: null });
-  const savedText = toQueryText(saved);
-  return toQueryText(context.draft) !== savedText;
+export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolean {
+  return toQueryText(first) === toQueryText(second);
 }
 
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {

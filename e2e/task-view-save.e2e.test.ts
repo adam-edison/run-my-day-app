@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('saving task views', () => {
-  test('sorts, saves a filtered view, finds it after a reload, and fits the sort list and Save view dialog at desktop and phone widths', async ({
+  test('sorts, saves a filtered view, saves its next sort change by itself, and fits the sort list, Save view dialog, and save status at desktop and phone widths', async ({
     page,
   }) => {
     const account = {
@@ -18,6 +18,7 @@ test.describe('saving task views', () => {
     const sorts = page.getByLabel('Sorts', { exact: true });
     const sortButtons = sorts.getByRole('button');
     const dialog = page.getByRole('dialog', { name: 'Save view' });
+    const resetButton = page.getByRole('button', { name: 'Reset' });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
     const laidOut = {
       arePartsOnScreen: true,
@@ -88,5 +89,26 @@ test.describe('saving task views', () => {
     await page.getByLabel('Views', { exact: true }).getByRole('button', { name: longName }).click();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to boss/]);
     await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
+
+    await page.getByRole('button', { name: 'Sort, 1 sort' }).click();
+    await sorts.getByRole('button', { name: 'Direction, Descending' }).click();
+    await page.getByRole('menuitem', { name: 'Ascending' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
+    await expect
+      .poll(() =>
+        readTaskViewsLayout(page, {
+          parts: [page.getByRole('status'), resetButton],
+          list: page.getByRole('status'),
+          rows: page.getByRole('status'),
+        })
+      )
+      .toEqual(laidOut);
+
+    await page.reload();
+    await page.getByRole('button', { name: 'View, All tasks' }).click();
+    await page.getByLabel('Views', { exact: true }).getByRole('button', { name: longName }).click();
+    await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/]);
+    await expect(resetButton).toBeHidden();
   });
 });

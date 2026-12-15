@@ -6,6 +6,7 @@ import type {
   TaskViewSort,
 } from '@run-my-day/core/task-view';
 import { toOptions } from '@run-my-day/core/task-view-builder';
+import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
 import { PRIORITY_MENU_LABELS } from '../task/task.messages';
 
@@ -88,6 +89,13 @@ export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
   FILTER_PROPERTY_ORDER.filter(
     (property): property is TaskViewSort['property'] => property !== 'id'
   );
+
+export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
+  saved: 'All changes saved',
+  saving: 'Saving…',
+  invalid: 'Not saved. Choose a value for each filter.',
+  retrying: 'Not saved yet. The app keeps trying to reach the server.',
+};
 
 export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';
 

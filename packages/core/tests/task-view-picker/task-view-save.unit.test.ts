@@ -39,7 +39,7 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
-    expect(done.value).toBe('ready');
+    expect(done.value).toEqual({ ready: 'idle' });
     expect(done.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(done.context.taskViews).toEqual([saved]);
     expect(done.context.isSaveOpen).toBe(false);
@@ -75,41 +75,12 @@ describe('saving a task view', () => {
     expect(actor.getSnapshot().context.saveProblems).toEqual([
       { field: 'name', message: 'Enter a name.' },
     ]);
-    expect(actor.getSnapshot().value).toBe('ready');
+    expect(actor.getSnapshot().value).toEqual({ ready: 'idle' });
     expect(createTaskView).not.toHaveBeenCalled();
   });
 
-  it('starts the name at "Replies" for the chosen view, and renames it to "Answers" without creating another', async () => {
-    const replies = {
-      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      name: 'Replies',
-      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
-      sorts: [],
-    };
-    const renamed = { ...replies, name: 'Answers' };
-    const createTaskView = vi.fn<TaskViewApiInterface['createTaskView']>();
-    const updateTaskView = vi
-      .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValue(renamed);
-    const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
-
-    actor.send({ type: 'viewChosen', id: replies.id });
-    actor.send({ type: 'saveOpened' });
-    const startName = actor.getSnapshot().context.saveName;
-    actor.send({ type: 'saveNameChanged', name: 'Answers' });
-    actor.send({ type: 'saveRequested' });
-    const done = await waitFor(
-      actor,
-      snapshot => snapshot.context.taskViews[0]?.name === 'Answers'
-    );
-
-    expect(startName).toBe('Replies');
-    expect(createTaskView).not.toHaveBeenCalled();
-    expect(done.context.taskViews).toEqual([renamed]);
-  });
-
-  it('keeps the created view chosen when its first save fails, so the next save updates it', async () => {
+  it('closes the dialog and keeps saving the created view when its first save fails', async () => {
+    vi.useFakeTimers();
     const created = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -134,12 +105,15 @@ describe('saving a task view', () => {
     actor.send({ type: 'saveOpened' });
     actor.send({ type: 'saveNameChanged', name: 'Replies' });
     actor.send({ type: 'saveRequested' });
-    const failed = await waitFor(actor, snapshot => snapshot.context.hasSaveFailed);
-    actor.send({ type: 'saveRequested' });
-    const done = await waitFor(actor, snapshot => snapshot.context.draft === null);
+    await vi.advanceTimersByTimeAsync(0);
+    const failed = actor.getSnapshot();
+    await vi.advanceTimersByTimeAsync(5000);
+    const done = actor.getSnapshot();
+    vi.useRealTimers();
 
+    expect(failed.value).toEqual({ ready: 'retrying' });
+    expect(failed.context.isSaveOpen).toBe(false);
     expect(failed.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
-    expect(failed.context.draft?.sorts).toEqual([{ property: 'due', direction: 'ascending' }]);
     expect(createTaskView).toHaveBeenCalledOnce();
     expect(updateTaskView).toHaveBeenLastCalledWith(
       {
@@ -150,6 +124,7 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
+    expect(done.value).toEqual({ ready: 'idle' });
     expect(done.context.taskViews).toEqual([saved]);
   });
 });

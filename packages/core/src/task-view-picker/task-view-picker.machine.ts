@@ -1,14 +1,34 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, fromCallback, not, raise, setup } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
 import { toDraftQuery } from './picked-tasks.helpers';
-import { createTaskViewSaveRequest, toSaveProblems } from './task-view-save.helpers';
+import {
+  createTaskViewAutosaveRequest,
+  draftChangeTransitions,
+  isDraftSaved,
+  isDraftSent,
+  isDraftUnfinished,
+  isOnSavedView,
+  taskViewAutosaveStates,
+  toAutosavedViews,
+  toUnsavedView,
+} from './task-view-autosave.helpers';
+import {
+  createTaskViewSaveRequest,
+  isNewViewReady,
+  toCreatedView,
+  toNewViewInput,
+  toNewViewProblems,
+  toSavedNewView,
+} from './task-view-save.helpers';
 import {
   initialTaskViewPickerContext,
   type TaskViewApiInterface,
   type TaskViewPickerEvent,
   type TaskViewPickerMachineTypes,
+  taskViewRetryDelayMilliseconds,
+  taskViewSaveDelayMilliseconds,
 } from './task-view-picker.domain';
 
 export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
@@ -17,13 +37,19 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
     actors: {
       loadTaskViews: createTaskViewLoadRequest(taskViewApi),
       saveTaskView: createTaskViewSaveRequest(taskViewApi),
+      autosaveTaskView: createTaskViewAutosaveRequest(taskViewApi),
+    },
+    delays: {
+      taskViewSaveDelay: taskViewSaveDelayMilliseconds,
+      taskViewRetryDelay: taskViewRetryDelayMilliseconds,
     },
     guards: {
-      canSave: ({ context, event }) => {
-        assertEvent(event, 'saveRequested');
-        const query = toDraftQuery(context);
-        return toSaveProblems(context.saveName, query).length === 0;
-      },
+      isNewViewReady,
+      isOnAllTasks: not(isOnSavedView),
+      isOnSavedView,
+      isDraftSaved,
+      isDraftSent,
+      isDraftUnfinished,
     },
     actions: {
       recordLoadedViews: assign(({ context, event }) => {
@@ -33,9 +59,11 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const chosenViewId = isChosenViewKept ? context.chosenViewId : null;
         return { taskViews, routineTaskIds, chosenViewId };
       }),
-      recordChosenView: assign(({ event }) => {
+      recordChosenView: assign(({ context, event }) => {
         assertEvent(event, 'viewChosen');
-        return { chosenViewId: event.id, draft: null };
+        const view = context.taskViews.find(item => item.id === event.id);
+        const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
+        return { chosenViewId: event.id, draft: null, openedQuery };
       }),
       recordSearch: assign(({ event }) => {
         assertEvent(event, 'searched');
@@ -53,35 +81,20 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const sorts = toEditedSorts(query.sorts, event.edit);
         return { draft: { ...query, sorts } };
       }),
-      recordSaveProblems: assign(({ context }) => {
-        const query = toDraftQuery(context);
-        return { saveProblems: toSaveProblems(context.saveName, query), hasSaveFailed: false };
-      }),
+      resetDraft: assign(({ context }) => ({ draft: context.openedQuery })),
+      announceDraftChange: raise({ type: 'draftChanged' }),
+      clearDraft: assign({ draft: null, unsavedView: null }),
+      recordUnsavedView: assign(toUnsavedView),
+      recordAutosavedView: assign(toAutosavedViews),
+      recordNewViewProblems: assign(toNewViewProblems),
       clearSaveProblems: assign({ saveProblems: [], hasSaveFailed: false }),
       recordSaveName: assign(({ event }) => {
         assertEvent(event, 'saveNameChanged');
         return { saveName: event.name };
       }),
-      recordCreatedView: assign(({ context, event }) => {
-        assertEvent(event, 'viewCreated');
-        const draft = toDraftQuery(context);
-        return {
-          taskViews: [...context.taskViews, event.view],
-          chosenViewId: event.view.id,
-          draft,
-        };
-      }),
-      recordSavedView: assign(({ context, event }) => {
-        assertEvent(event, 'viewSaved');
-        const { view } = event;
-        const taskViews = context.taskViews.map(item => (item.id === view.id ? view : item));
-        return { taskViews, chosenViewId: view.id, draft: null, saveName: '', isSaveOpen: false };
-      }),
-      openSave: assign(({ context }) => {
-        const chosenView = context.taskViews.find(view => view.id === context.chosenViewId);
-        const saveName = context.saveName === '' ? (chosenView?.name ?? '') : context.saveName;
-        return { isSaveOpen: true, saveName, saveProblems: [], hasSaveFailed: false };
-      }),
+      recordCreatedView: assign(toCreatedView),
+      recordSavedView: assign(toSavedNewView),
+      openSave: assign({ isSaveOpen: true, saveProblems: [], hasSaveFailed: false }),
       closeSave: assign({ isSaveOpen: false }),
       recordSaveFailure: assign({ hasSaveFailed: true }),
       recordFind: assign(({ event }) => {
@@ -90,14 +103,16 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       }),
     },
   }).createMachine({
+    id: 'taskViewPicker',
     context: initialTaskViewPickerContext,
     initial: 'loading',
     on: {
       viewChosen: { actions: 'recordChosenView' },
       searched: { actions: 'recordSearch' },
       viewsFound: { actions: 'recordFind' },
-      filterEdited: { actions: 'recordFilterEdit' },
-      sortsEdited: { actions: 'recordSortsEdit' },
+      filterEdited: { actions: ['recordFilterEdit', 'announceDraftChange'] },
+      sortsEdited: { actions: ['recordSortsEdit', 'announceDraftChange'] },
+      viewReset: { actions: ['resetDraft', 'announceDraftChange'] },
     },
     states: {
       loading: {
@@ -109,33 +124,40 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       },
       loadFailed: { on: { refreshed: 'loading' } },
       ready: {
+        initial: 'idle',
         on: {
-          refreshed: 'loading',
+          draftChanged: draftChangeTransitions,
           saveOpened: { actions: 'openSave' },
           saveClosed: { actions: 'closeSave' },
           saveNameChanged: { actions: 'recordSaveName' },
-          saveRequested: [
-            { guard: 'canSave', target: 'saving', actions: 'clearSaveProblems' },
-            { actions: 'recordSaveProblems' },
-          ],
         },
-      },
-      saving: {
-        invoke: {
-          src: 'saveTaskView',
-          input: ({ context }) => ({
-            name: context.saveName,
-            query: toDraftQuery(context),
-            viewId: context.taskViews.some(view => view.id === context.chosenViewId)
-              ? context.chosenViewId
-              : null,
-          }),
-        },
-        on: {
-          saveClosed: { actions: 'closeSave' },
-          viewCreated: { actions: 'recordCreatedView' },
-          viewSaved: { target: 'ready', actions: 'recordSavedView' },
-          saveFailed: { target: 'ready', actions: 'recordSaveFailure' },
+        states: {
+          idle: {
+            on: {
+              refreshed: '#taskViewPicker.loading',
+              saveRequested: [
+                { guard: 'isNewViewReady', target: 'creating', actions: 'clearSaveProblems' },
+                { actions: 'recordNewViewProblems' },
+              ],
+            },
+          },
+          creating: {
+            invoke: { src: 'saveTaskView', input: toNewViewInput },
+            on: {
+              draftChanged: {},
+              viewCreated: { actions: 'recordCreatedView' },
+              viewSaved: { target: 'idle', actions: 'recordSavedView' },
+              saveFailed: [
+                {
+                  guard: 'isOnSavedView',
+                  target: 'retrying',
+                  actions: ['closeSave', 'recordUnsavedView'],
+                },
+                { target: 'idle', actions: 'recordSaveFailure' },
+              ],
+            },
+          },
+          ...taskViewAutosaveStates,
         },
       },
     },

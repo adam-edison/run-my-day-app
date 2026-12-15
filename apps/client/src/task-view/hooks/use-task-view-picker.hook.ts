@@ -3,7 +3,9 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import { toConditionCount } from '@run-my-day/core/task-view-builder';
 import {
   createTaskViewPickerMachine,
-  hasUnsavedEdits,
+  isCreatingTaskView,
+  isNewViewEdited,
+  isViewChangedSinceOpened,
   toDraftQuery,
   toFoundChoices,
   toPickedTasks,
@@ -12,6 +14,8 @@ import {
   type TaskViewPickerEvent,
   type TaskViewPickerSnapshot,
   toTaskViewChoices,
+  toTaskViewPickerPhase,
+  toTaskViewSaveStatus,
 } from '@run-my-day/core/task-view-picker';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
@@ -24,8 +28,9 @@ import {
   type SaveViewProps,
   type SortListProps,
   type TaskViewListProps,
+  type ViewSaveProps,
 } from '../task-view.domain';
-import { SAVE_FAILED_MESSAGE } from '../task-view.messages';
+import { SAVE_FAILED_MESSAGE, VIEW_SAVE_STATUS_TEXTS } from '../task-view.messages';
 
 export function useTaskViewPicker(
   allTasks: TaskListItem[],
@@ -54,7 +59,7 @@ export function useTaskViewPicker(
   const choices = toTaskViewChoices(taskViews, { ...input, tasks: allTasks });
 
   const viewListProps: TaskViewListProps = {
-    phase: snapshot.value,
+    phase: toTaskViewPickerPhase(snapshot),
     allTasksCount: shownTasks.length,
     choices: toFoundChoices(choices, find),
     chosenViewId: chosenView?.id ?? null,
@@ -79,6 +84,7 @@ export function useTaskViewPicker(
     onEdit: edit => send({ type: 'sortsEdited', edit }),
   };
   const saveViewProps = toSaveViewProps(snapshot, send);
+  const viewSaveProps = toViewSaveProps(snapshot, send);
 
   return {
     isQueried,
@@ -91,23 +97,39 @@ export function useTaskViewPicker(
     filterBuilderProps,
     sortListProps,
     saveViewProps,
+    viewSaveProps,
     searchTasks(text: string): void {
       send({ type: 'searched', search: text });
     },
   };
 }
 
+function toViewSaveProps(
+  snapshot: TaskViewPickerSnapshot,
+  send: (event: TaskViewPickerEvent) => void
+): ViewSaveProps {
+  const status = toTaskViewSaveStatus(snapshot);
+  const isResetShown = isViewChangedSinceOpened(snapshot.context);
+  const isStatusShown = isResetShown || status !== 'saved';
+  return {
+    statusText: isStatusShown ? VIEW_SAVE_STATUS_TEXTS[status] : null,
+    isResetShown,
+    onReset: () => send({ type: 'viewReset' }),
+  };
+}
+
 function toSaveViewProps(
-  { context, value }: TaskViewPickerSnapshot,
+  snapshot: TaskViewPickerSnapshot,
   send: (event: TaskViewPickerEvent) => void
 ): SaveViewProps {
+  const { context } = snapshot;
   const nameProblem = context.saveProblems.find(problem => problem.field === 'name');
   const filterProblem = context.saveProblems.find(problem => problem.field === 'filter');
   const failure = context.hasSaveFailed ? SAVE_FAILED_MESSAGE : null;
   return {
-    isEdited: hasUnsavedEdits(context),
+    isEdited: isNewViewEdited(context),
     isOpen: context.isSaveOpen,
-    isSaving: value === 'saving',
+    isSaving: isCreatingTaskView(snapshot),
     name: context.saveName,
     nameProblem: nameProblem?.message ?? null,
     problem: filterProblem?.message ?? failure,

@@ -1,3 +1,5 @@
+import type { SnapshotFrom } from 'xstate';
+
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
 import type {
@@ -10,6 +12,7 @@ import type {
   TaskViewFilterEdit,
   TaskViewSortEdit,
 } from '../task-view-builder/task-view-builder.domain';
+import type { createTaskViewPickerMachine } from './task-view-picker.machine';
 
 export interface TaskViewApiInterface {
   listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
@@ -23,6 +26,8 @@ export interface TaskViewPickerContext {
   routineTaskIds: string[];
   chosenViewId: string | null;
   draft: TaskViewQuery | null;
+  openedQuery: TaskViewQuery | null;
+  unsavedView: UpdateTaskViewRequest | null;
   search: string;
   find: string;
   isSaveOpen: boolean;
@@ -45,6 +50,10 @@ export type TaskViewPickerEvent =
   | { type: 'viewsFound'; find: string }
   | { type: 'filterEdited'; edit: TaskViewFilterEdit }
   | { type: 'sortsEdited'; edit: TaskViewSortEdit }
+  | { type: 'draftChanged' }
+  | { type: 'viewReset' }
+  | { type: 'viewAutosaved'; view: TaskView }
+  | { type: 'autosaveFailed' }
   | { type: 'saveOpened' }
   | { type: 'saveClosed' }
   | { type: 'saveNameChanged'; name: string }
@@ -58,12 +67,20 @@ export interface TaskViewPickerMachineTypes {
   events: TaskViewPickerEvent;
 }
 
-export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready' | 'saving';
-
-export interface TaskViewPickerSnapshot {
+export interface TaskViewPickerPieceInput {
   context: TaskViewPickerContext;
-  value: TaskViewPickerPhase;
+  event: TaskViewPickerEvent;
 }
+
+export type TaskViewPickerSnapshot = SnapshotFrom<ReturnType<typeof createTaskViewPickerMachine>>;
+
+export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready';
+
+export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying';
+
+export const taskViewSaveDelayMilliseconds = 1000;
+
+export const taskViewRetryDelayMilliseconds = 5000;
 
 export interface TaskViewSaveInput {
   name: string;
@@ -103,6 +120,8 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   routineTaskIds: [],
   chosenViewId: null,
   draft: null,
+  openedQuery: null,
+  unsavedView: null,
   search: '',
   find: '',
   isSaveOpen: false,

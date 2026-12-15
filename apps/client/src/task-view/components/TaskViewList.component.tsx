@@ -19,7 +19,7 @@ export function TaskViewList({
   onRetry,
 }: TaskViewListProps) {
   const styles = useStyles();
-  const isLoaded = phase === 'ready' || phase === 'saving';
+  const isLoaded = phase === 'ready';
 
   return (
     <View role="group" aria-label="Views" style={styles.list}>

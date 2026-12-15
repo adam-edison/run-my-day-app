@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { SearchField } from '../../form/components/SearchField.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
@@ -22,6 +23,7 @@ export function TaskViewTools({
   filterBuilderProps,
   sortListProps,
   saveViewProps,
+  viewSaveProps,
 }: TaskViewToolsProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -62,6 +64,14 @@ export function TaskViewTools({
           <Button title="Save view" onPress={saveViewProps.onOpen} />
         </View>
       )}
+      {viewSaveProps.statusText !== null && (
+        <View style={styles.status}>
+          <ThemedText variant="muted" role="status" style={styles.statusText}>
+            {viewSaveProps.statusText}
+          </ThemedText>
+          {viewSaveProps.isResetShown && <Button title="Reset" onPress={viewSaveProps.onReset} />}
+        </View>
+      )}
       <SaveViewDialog save={saveViewProps} />
     </>
   );
@@ -71,4 +81,6 @@ const useStyles = themedStyles(() => ({
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   search: { flex: 1, minWidth: 0 },
   save: { alignSelf: 'flex-start' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  statusText: { flexShrink: 1 },
 }));
