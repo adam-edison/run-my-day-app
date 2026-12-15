@@ -28,6 +28,8 @@ import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
+import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
+import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
@@ -37,6 +39,7 @@ import type {
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
+  taskViewApi?: TaskViewApiInterface;
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
@@ -68,6 +71,7 @@ function createAppUpdateClientsFake({
 
 function createDataClientsFake({
   taskApi = new TaskApiFake(),
+  taskViewApi = new TaskViewApiFake(),
   healthApi = new HealthApiFake(),
   historyApi = new HistoryApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
@@ -76,7 +80,17 @@ function createDataClientsFake({
   ids = new IdClientFake(),
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
-  return { taskApi, copiedSteps, healthApi, historyApi, dayAndTimeApi, deviceTimeZone, clock, ids };
+  return {
+    taskApi,
+    taskViewApi,
+    copiedSteps,
+    healthApi,
+    historyApi,
+    dayAndTimeApi,
+    deviceTimeZone,
+    clock,
+    ids,
+  };
 }
 
 function createAuthenticationClientsFake({

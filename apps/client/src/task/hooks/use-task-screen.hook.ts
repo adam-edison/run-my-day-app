@@ -40,6 +40,7 @@ export function useTaskScreen() {
 
   return {
     state,
+    allItems: items,
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
     changeTitle(value: string): void {

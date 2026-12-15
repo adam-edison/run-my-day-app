@@ -20,7 +20,7 @@ type TaskSummary = Pick<
   'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;

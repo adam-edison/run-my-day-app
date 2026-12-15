@@ -118,3 +118,17 @@ export interface PriorityMenuLayout {
   isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
 }
+
+export interface TaskViewsLayout {
+  arePartsOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsApart: boolean;
+  isEachViewRowOnOneLine: boolean;
+  areViewRowsInsideTheList: boolean;
+}
+
+export interface TaskViewsParts {
+  parts: Locator[];
+  list: Locator;
+  rows: Locator;
+}

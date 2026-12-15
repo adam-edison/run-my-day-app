@@ -1,5 +1,5 @@
 import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import type { TextInput, TextInputProps } from 'react-native';
+import type { StyleProp, TextInput, TextInputProps, ViewStyle } from 'react-native';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -32,6 +32,13 @@ export interface FieldMessageInput {
 
 export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
+}
+
+export interface SearchFieldProps {
+  label: string;
+  value: string;
+  style?: StyleProp<ViewStyle>;
+  onChangeText: (value: string) => void;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';

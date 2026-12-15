@@ -1,8 +1,9 @@
 import { historyKindChoices, historyRangeChoices } from '@run-my-day/core/history-screen';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import Search from 'lucide-react-native/icons/search';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+
+import { SearchField } from '../../form/components/SearchField.component';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -23,22 +24,12 @@ export function HistoryFilters({
 
   return (
     <View style={styles.bar}>
-      <View style={styles.search}>
-        <Search
-          size={17}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
-        <TextInput
-          aria-label="Search history"
-          placeholder="Search history"
-          placeholderTextColor={colors.mutedForeground}
-          value={filter.search}
-          style={styles.searchInput}
-          onChangeText={onSearch}
-        />
-      </View>
+      <SearchField
+        label="Search history"
+        value={filter.search}
+        style={styles.search}
+        onChangeText={onSearch}
+      />
       <View role="group" aria-label="Show" style={styles.kinds}>
         {historyKindChoices.map(choice => {
           const isChosen = choice.value === filter.kind;
@@ -88,27 +79,7 @@ const kindHeight = 32;
 
 const useStyles = themedStyles(colors => ({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
-  search: {
-    flexGrow: 1,
-    flexBasis: 220,
-    maxWidth: 360,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    height: 44,
-    paddingHorizontal: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-  },
-  searchInput: {
-    flex: 1,
-    height: '100%',
-    color: colors.foreground,
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.body,
-  },
+  search: { flexGrow: 1, flexBasis: 220, maxWidth: 360 },
   kinds: {
     flexShrink: 1,
     flexDirection: 'row',
