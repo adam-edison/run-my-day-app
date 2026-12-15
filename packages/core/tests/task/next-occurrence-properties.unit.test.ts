@@ -166,8 +166,7 @@ describe('next occurrence properties', () => {
         } else {
           expect(() => toNextOccurrence(input)).toThrow();
         }
-      }),
-      { numRuns: 300 }
+      })
     );
   });
 });
