@@ -50,6 +50,15 @@ test.describe('step length limit', () => {
     await expect(dialog.getByRole('alert')).toHaveText('A step can be at most 24 hours.');
     await expect(length).toHaveValue('26h 00m 00s');
 
+    for (let count = 0; count < 6; count += 1) {
+      await page.keyboard.press('Backspace');
+    }
+    await page.keyboard.type('235999');
+    await page.keyboard.press('Enter');
+
+    await expect(length).toHaveValue('23h 59m 99s');
+    await expect(dialog.getByRole('alert')).toHaveText('A step can be at most 24 hours.');
+
     await page.setViewportSize({ width: 360, height: 640 });
 
     await expect
@@ -61,26 +70,16 @@ test.describe('step length limit', () => {
         isLengthTextWhole: true,
       });
 
-    for (let count = 0; count < 6; count += 1) {
-      await dialog.getByRole('button', { name: 'Delete the last digit' }).click();
-    }
-    for (const key of ['2', '3', '5', '9', '9', '9', 'OK']) {
-      await dialog.getByRole('button', { name: key, exact: true }).click();
-    }
-
-    await expect(length).toHaveValue('23h 59m 99s');
-    await expect(dialog.getByRole('alert')).toHaveText('A step can be at most 24 hours.');
+    await expect(length).toBeFocused();
 
     for (let count = 0; count < 6; count += 1) {
-      await dialog.getByRole('button', { name: 'Delete the last digit' }).click();
+      await page.keyboard.press('Backspace');
     }
-    for (const digit of ['2', '4', '0', '0', '0', '0']) {
-      await dialog.getByRole('button', { name: digit, exact: true }).click();
-    }
+    await page.keyboard.type('240000');
 
     await expect(length).toHaveValue('24h 00m 00s');
 
-    await page.getByRole('button', { name: 'OK' }).click();
+    await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText('1 step · 24 h')).toBeVisible();
