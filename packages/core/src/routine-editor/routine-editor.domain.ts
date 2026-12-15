@@ -81,6 +81,7 @@ export type RoutineEditorEvent =
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'nameChanged'; name: string }
+  | { type: 'draftRestored'; draft: RoutineDraft }
   | { type: 'entryMoved'; key: string; toIndex: number }
   | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
   | { type: 'taskTitleChanged' }

@@ -2,6 +2,7 @@ export type {
   EntryDraft,
   EntryMode,
   LoadRoutineResult,
+  RoutineDraft,
   RoutineEditorApiInterface,
   RoutineEditorEffects,
   RoutineEditorRejection,

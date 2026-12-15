@@ -30,10 +30,14 @@ export function toRoutine(id: string, name: string, tasks: Task[]): Routine {
   return { id, createdAt: '2026-12-10T10:00:00.000Z', name, entries };
 }
 
-export function createRoutineClients(routines: Routine[], tasks: Task[]) {
+export function createRoutineClients(
+  routines: Routine[],
+  tasks: Task[],
+  fakes: Parameters<typeof createAppClientsFake>[0] = {}
+) {
   const taskApi = new TaskApiFake(tasks);
   const routineApi = new RoutineApiFake(routines, taskApi);
-  const clients = createAppClientsFake({ taskApi, routineApi });
+  const clients = createAppClientsFake({ ...fakes, taskApi, routineApi });
   return { clients, taskApi, routineApi };
 }
 
