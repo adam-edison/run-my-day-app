@@ -1,4 +1,5 @@
-import type { CreateTaskRequest, TaskRejection, TaskSaveEvent } from '../task/task.domain';
+import type { CreateTaskRequest } from '../task/new-task.domain';
+import type { TaskRejection, TaskSaveEvent } from '../task/task.domain';
 
 export interface TaskCaptureEffects {
   closeCapture(): void;
@@ -34,7 +35,7 @@ export interface TaskCapturePieceInput {
 }
 
 export const initialTaskCaptureContents: TaskCaptureContext = {
-  request: { title: '' },
+  request: { title: '', status: 'ready', due: null, repeat: null },
   titleError: null,
   saveRejection: null,
 };

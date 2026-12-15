@@ -1,6 +1,6 @@
 import { ORPCError } from '@orpc/client';
 import type {
-  CreateTaskRequest,
+  CreateTaskInput,
   CreateTaskResult,
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -57,7 +57,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     return this.serverConnection.rpc.tasks.list({}, { signal });
   }
 
-  async createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
+  async createTask(request: CreateTaskInput, signal: AbortSignal): Promise<CreateTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };

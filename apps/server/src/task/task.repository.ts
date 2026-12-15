@@ -46,10 +46,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ steps, due, repeat = null, userId, ...fields }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, status, priority, userId })
+      .values({ ...fields, ...toDueColumns(due), repeat, userId })
       .returning(taskColumns);
 
     if (row === undefined) {
@@ -104,14 +104,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({
-        title,
-        status,
-        priority,
-        dueDate: due?.date ?? null,
-        dueTime: due?.time ?? null,
-        repeat,
-      })
+      .set({ title, status, priority, ...toDueColumns(due), repeat })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -230,4 +223,8 @@ function ownedSteps(taskIds: string[], userId: string) {
   const belongsToTasks = inArray(step.taskId, taskIds);
   const ownedByUser = eq(step.userId, userId);
   return and(belongsToTasks, ownedByUser);
+}
+
+function toDueColumns(due: NewTask['due']) {
+  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
 }

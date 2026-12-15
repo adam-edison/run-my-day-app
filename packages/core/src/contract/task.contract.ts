@@ -1,8 +1,8 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
+import { createTaskRequestSchema } from '../task/new-task.domain';
 import {
-  createTaskRequestSchema,
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
   savedTaskSchema,

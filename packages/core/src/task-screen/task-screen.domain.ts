@@ -1,6 +1,6 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { CreateTaskRequest } from '../task/new-task.domain';
 import type {
-  CreateTaskRequest,
   DueStatus,
   Task,
   TaskCreateApiInterface,
@@ -75,7 +75,7 @@ export interface TaskScreenPieceInput {
 export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
   dayAndTimeHistory: [],
-  request: { title: '' },
+  request: { title: '', status: 'ready', due: null, repeat: null },
   titleError: null,
   saveRejection: null,
   refreshPending: false,

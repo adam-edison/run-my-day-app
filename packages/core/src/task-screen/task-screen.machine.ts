@@ -4,7 +4,8 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import type { CreateTaskRequest, Task } from '../task/task.domain';
+import type { CreateTaskRequest } from '../task/new-task.domain';
+import type { Task } from '../task/task.domain';
 import {
   initialTaskScreenContents,
   type TaskApiInterface,

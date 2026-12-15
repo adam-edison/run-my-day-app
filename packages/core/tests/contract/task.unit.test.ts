@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { createTaskRequestSchema } from '../../src/task/new-task.domain';
 import {
-  createTaskRequestSchema,
   taskIdRequestSchema,
   taskSchema,
   taskTitleSchema,

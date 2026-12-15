@@ -1,6 +1,7 @@
 import { assertEvent, assign, setup } from 'xstate';
 
-import type { CreateTaskRequest, TaskCreateApiInterface } from '../task/task.domain';
+import type { CreateTaskRequest } from '../task/new-task.domain';
+import type { TaskCreateApiInterface } from '../task/task.domain';
 import {
   createTaskSaveRequest,
   isTitleInvalid,

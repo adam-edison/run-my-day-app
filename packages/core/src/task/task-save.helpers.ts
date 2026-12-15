@@ -1,7 +1,11 @@
 import { fromCallback } from 'xstate';
 
 import {
+  type CreateTaskInput,
   type CreateTaskRequest,
+  createTaskRequestSchema,
+} from './new-task.domain';
+import {
   type CreateTaskResult,
   type TaskCreateApiInterface,
   type TaskSaveEvent,
@@ -18,11 +22,11 @@ export function readTitleError(title: string): string {
 }
 
 export function toCreateTaskRequest(title: string): CreateTaskRequest {
-  return { title: taskTitleSchema.parse(title) };
+  return createTaskRequestSchema.parse({ title });
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
-  return fromCallback<TaskSaveEvent, CreateTaskRequest>(({ input, sendBack }) => {
+  return fromCallback<TaskSaveEvent, CreateTaskInput>(({ input, sendBack }) => {
     const controller = new AbortController();
     const answer = attemptTaskSave(taskApi, input, controller.signal);
     void answer.then(sendBack);
@@ -33,7 +37,7 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
 async function attemptTaskSave(
   taskApi: TaskCreateApiInterface,
-  request: CreateTaskRequest,
+  request: CreateTaskInput,
   signal: AbortSignal
 ): Promise<TaskSaveEvent> {
   try {

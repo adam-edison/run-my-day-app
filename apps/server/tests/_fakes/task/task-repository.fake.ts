@@ -8,7 +8,15 @@ import { TaskNotFoundError } from '../../../src/task/task.error';
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({
+    title,
+    status,
+    priority,
+    steps,
+    due = null,
+    repeat = null,
+    userId,
+  }: NewTask): Promise<Task> {
     const createdAt = new Date().toISOString();
     const task = {
       id: randomUUID(),
@@ -17,8 +25,8 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       priority,
       createdAt,
       steps: toSteps(steps),
-      due: null,
-      repeat: null,
+      due,
+      repeat,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);

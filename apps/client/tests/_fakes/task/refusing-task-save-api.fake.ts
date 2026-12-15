@@ -1,4 +1,4 @@
-import type { CreateTaskRequest, CreateTaskResult, TaskRejection } from '@run-my-day/core/task';
+import type { CreateTaskInput, CreateTaskResult, TaskRejection } from '@run-my-day/core/task';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import { TaskApiFake } from './task-api.fake';
@@ -12,7 +12,7 @@ export class RefusingTaskSaveApiFake extends TaskApiFake implements TaskApiInter
   }
 
   override async createTask(
-    _request: CreateTaskRequest,
+    _request: CreateTaskInput,
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
