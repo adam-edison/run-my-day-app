@@ -209,7 +209,7 @@ describe('SignInScreen', () => {
 
     expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeOnTheScreen();
     expect(screen.getByRole('heading', { name: 'Error: Unexpected failure' })).toBeOnTheScreen();
-    expect(reportError).toHaveBeenCalledWith('Caught error:', failure, expect.anything());
+    expect(reportError.mock.calls).toEqual([['Caught error:', failure, expect.anything()]]);
   });
 
   describe('with empty fields', () => {
