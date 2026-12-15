@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { countTextLines } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
@@ -8,7 +9,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('due date first in the task list row', () => {
-  test('leads with the due date, then the short repeat, and fits one line at desktop, phone, and small phone width for an overdue task with a long title', async ({
+  test('leads with the due date, then the short repeat, fits one line at each width, and cuts a long title to one line', async ({
     page,
   }) => {
     const account = {
@@ -108,5 +109,16 @@ test.describe('due date first in the task list row', () => {
     await expect(claimDue).toBeVisible();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(laidOut);
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+      { width: 360, height: 680 },
+      { width: 375, height: 660 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(() => countTextLines(claim.getByText(longTitle))).toBe(1);
+      await expect(claim).toHaveAccessibleName(longTitle);
+    }
   });
 });

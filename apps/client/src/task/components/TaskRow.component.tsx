@@ -30,7 +30,9 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
         <TaskStatusIcon status={task.status} />
       </View>
       <View style={styles.details}>
-        <ThemedText style={styles.title}>{task.title}</ThemedText>
+        <ThemedText numberOfLines={1} style={styles.title}>
+          {task.title}
+        </ThemedText>
         <View style={styles.secondLine}>
           {task.dueText !== null && (
             <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />

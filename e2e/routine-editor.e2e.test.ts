@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { isAbove, isInsideScreen } from './_fixtures/boxes';
+import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -80,7 +80,7 @@ test.describe('routine editor', () => {
     await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
   });
 
-  test('shows entries as task rows and fits a long name, long titles, and a name error at each screen size', async ({
+  test('shows entries as task rows with each long title on one line, and fits a long name and a name error at each screen size', async ({
     page,
   }) => {
     const account = {
@@ -138,6 +138,8 @@ test.describe('routine editor', () => {
     ]) {
       await page.setViewportSize(viewport);
       await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+      await expect.poll(() => countTextLines(firstRow.getByText(`Shower ${longPart}`))).toBe(1);
+      await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}`);
       const footer = page.getByRole('toolbar', { name: 'Routine actions' });
       await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
     }
