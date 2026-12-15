@@ -68,10 +68,13 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
   };
 }
 
-export async function readDueDialogScroll(page: Page): Promise<DueDialogScroll> {
+export async function readDueDialogScroll(
+  page: Page,
+  anchor: Locator = dueDateDialog(page).getByRole('group', { name: 'Calendar' })
+): Promise<DueDialogScroll> {
   const dialog = dueDateDialog(page);
-  const edges = await dialog.getByRole('group', { name: 'Calendar' }).evaluate(calendar => {
-    let middle = calendar.parentElement;
+  const edges = await anchor.evaluate(part => {
+    let middle = part.parentElement;
     while (middle !== null && !['auto', 'scroll'].includes(getComputedStyle(middle).overflowY)) {
       middle = middle.parentElement;
     }

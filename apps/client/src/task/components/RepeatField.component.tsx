@@ -1,13 +1,20 @@
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import type { RepeatFieldProps } from '../repeat.domain';
 
-export function RepeatField({ preset, choices, canEdit, onChoosePreset }: RepeatFieldProps) {
+export function RepeatField({
+  preset,
+  choices,
+  boxText,
+  canEdit,
+  onChoosePreset,
+}: RepeatFieldProps) {
   return (
     <ChoiceField
       label="Repeat"
       choices={choices}
       selectedValue={preset}
       emptyLabel="Does not repeat"
+      shownValue={boxText}
       disabled={!canEdit}
       isStacked
       clear={

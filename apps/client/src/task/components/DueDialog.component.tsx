@@ -11,6 +11,8 @@ import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../due.domain';
 import { DueDatePicker } from './DueDatePicker.component';
 import { DueTimeField } from './DueTimeField.component';
+import { RepeatCustomHeader } from './RepeatCustomHeader.component';
+import { RepeatCustomPage } from './RepeatCustomPage.component';
 import { RepeatEndsField } from './RepeatEndsField.component';
 import { RepeatField } from './RepeatField.component';
 
@@ -22,6 +24,7 @@ export function DueDialog({
   time,
   repeat,
   repeatEnds,
+  custom,
   onChangeDraft,
   onSet,
   setPresses,
@@ -47,11 +50,22 @@ export function DueDialog({
         edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
         count: setPresses,
       }}
-      header={<ThemedText variant="label">Due</ThemedText>}
-      footer={<Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />}
+      header={
+        custom === null ? (
+          <ThemedText variant="label">Due</ThemedText>
+        ) : (
+          <RepeatCustomHeader onBack={custom.onBack} />
+        )
+      }
+      footer={
+        custom === null ? (
+          <Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />
+        ) : null
+      }
       onClose={onDismiss}
     >
-      <View style={styles.body}>
+      {custom !== null && <RepeatCustomPage {...custom} canEdit={canEdit} />}
+      <View style={[styles.body, custom !== null && styles.hidden]}>
         <View style={styles.row}>
           <View style={styles.cell}>
             <FormField
@@ -90,6 +104,7 @@ function toErrorEdge(topError: string | null, endsError: string | null | undefin
 
 const styles = StyleSheet.create({
   body: { gap: spacing.xs },
+  hidden: { display: 'none' },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1, minWidth: 0 },
 });

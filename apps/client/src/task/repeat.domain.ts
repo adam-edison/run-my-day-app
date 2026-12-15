@@ -1,4 +1,5 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
+import type { CustomRepeatDraft } from '@run-my-day/core/due-dialog';
 import type { RepeatEndsDraft, RepeatPreset, RepeatPresetChoice } from '@run-my-day/core/task';
 
 import type { Choice } from '../form/form.domain';
@@ -6,7 +7,40 @@ import type { Choice } from '../form/form.domain';
 export interface RepeatControls {
   preset: RepeatPreset;
   choices: RepeatPresetChoice[];
+  boxText: string | undefined;
   onChoosePreset: (preset: string) => void;
+}
+
+interface CustomRepeatCalendarControls {
+  month: string;
+  firstDate: string;
+  firstDayOfWeek: DayOfTheWeek;
+  onShiftMonth: (change: number) => void;
+  onShowThisMonth: () => void;
+  onPressDate: (date: string) => void;
+}
+
+export interface CustomRepeatControls {
+  draft: CustomRepeatDraft;
+  error: string | null;
+  days: DayOfTheWeek[];
+  monthlyOnChoices: Choice[];
+  calendar: CustomRepeatCalendarControls;
+  onChooseType: (type: string) => void;
+  onChangeInterval: (interval: string) => void;
+  onChooseUnit: (unit: string) => void;
+  onToggleSkipWeekends: () => void;
+  onToggleDay: (day: DayOfTheWeek) => void;
+  onChooseMonthlyOn: (monthlyOn: string) => void;
+  onBack: () => void;
+}
+
+export interface CustomRepeatPageProps extends CustomRepeatControls {
+  canEdit: boolean;
+}
+
+export interface RepeatCustomHeaderProps {
+  onBack: () => void;
 }
 
 export interface RepeatFieldProps extends RepeatControls {
@@ -62,3 +96,24 @@ export const repeatEndsChoices: Choice[] = [
   { value: 'onDate', label: 'End by a date' },
   { value: 'afterCount', label: 'End by a repeat count' },
 ];
+
+export const repeatTypeChoices: Choice[] = [
+  { value: 'dueDates', label: 'By due dates' },
+  { value: 'completionDate', label: 'By completion date' },
+  { value: 'specificDates', label: 'By specific dates' },
+];
+
+export const repeatUnitChoices: Choice[] = [
+  { value: 'days', label: 'Day' },
+  { value: 'weeks', label: 'Week' },
+  { value: 'months', label: 'Month' },
+  { value: 'years', label: 'Year' },
+];
+
+export const repeatTypeHint = 'Due dates keep the rhythm. Completion date keeps the gap.';
+
+export const skipWeekendsHint = 'Saturday and Sunday dates are dropped, and counting goes on.';
+
+export const monthDayHint = 'A month without this day, such as the 31st in April, is skipped.';
+
+export const specificDatesHint = 'Press each date the task is due on.';

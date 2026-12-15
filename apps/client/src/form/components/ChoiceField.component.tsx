@@ -4,18 +4,19 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Dialog } from '../../layout/components/Dialog.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { Choice, ChoiceFieldProps } from '../form.domain';
 import { Button } from './Button.component';
+import { ChoiceFieldLabel } from './ChoiceFieldLabel.component';
 import { ChoiceSearchField } from './ChoiceSearchField.component';
 import { useChoiceAfterClose } from '../hooks/use-choice-after-close.hook';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
   label,
+  isLabelShown,
   description,
   choices,
   selectedValue,
@@ -40,10 +41,7 @@ export function ChoiceField({
   return (
     <View style={styles.field}>
       <View style={[styles.row, isStacked && styles.stackedRow]}>
-        <View style={styles.text}>
-          <ThemedText style={styles.label}>{label}</ThemedText>
-          {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
-        </View>
+        {isLabelShown !== false && <ChoiceFieldLabel label={label} description={description} />}
         <View style={[styles.button, disabled && styles.disabledButton]}>
           <Pressable
             role="button"
@@ -142,8 +140,6 @@ const useStyles = themedStyles((colors, sizes) => ({
     paddingVertical: 0,
     rowGap: spacing.xs,
   },
-  text: { flexShrink: 1, gap: 4, minWidth: 0 },
-  label: { fontFamily: fontFamily.medium },
   button: {
     flexDirection: 'row',
     alignItems: 'stretch',

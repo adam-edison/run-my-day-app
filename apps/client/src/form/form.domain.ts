@@ -60,6 +60,7 @@ export interface Choice {
 
 export interface ChoiceFieldProps {
   label: string;
+  isLabelShown?: boolean;
   description?: string;
   choices: Choice[];
   selectedValue: string | null;
@@ -90,6 +91,19 @@ export interface ChoiceSearchFieldProps {
   text: string;
   hasMatches: boolean;
   onChangeText: (text: string) => void;
+}
+
+export interface ChoiceFieldLabelProps {
+  label: string;
+  description: string | undefined;
+}
+
+export interface ChoicePillProps {
+  label: string;
+  text: string;
+  isChosen: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
 }
 
 export interface IconButtonProps {
