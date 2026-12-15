@@ -1,5 +1,11 @@
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
-import type { ChosenTaskStatus, DueDraft, Repeat, TaskPriority } from '@run-my-day/core/task';
+import {
+  type ChosenTaskStatus,
+  type DueDraft,
+  type Repeat,
+  type TaskPriority,
+  toNextDueText,
+} from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
   type SaveTiming,
@@ -18,6 +24,7 @@ import {
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import type { CompletionView } from '../completion.domain';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
@@ -33,6 +40,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const status = toTaskEditorStatus(snapshot);
   const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
+  const { completedDue } = snapshot.context;
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
@@ -53,6 +61,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     ...status,
     rejection,
     unconfirmedChange,
+    completedDue,
     selectedKeys,
   };
 
@@ -75,6 +84,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     stepActions,
     state,
     calendarSettings,
+    completion: toCompletionView(state, calendarSettings.today),
     retryLoad(): void {
       send({ type: 'retried' });
     },
@@ -97,6 +107,9 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const latest = actor.getSnapshot().context.draft;
       const draft = { ...latest, due, repeat: repeat === undefined ? latest.repeat : repeat };
       send({ type: 'dueChanged', draft, timing });
+    },
+    closeCompletion(): void {
+      send({ type: 'completionClosed' });
     },
     undo(): void {
       send({ type: 'undoRequested' });
@@ -124,5 +137,19 @@ export function useTaskEditor(id: string, onDone: () => void) {
     confirmDelete(): void {
       send({ type: 'deleteConfirmed' });
     },
+  };
+}
+
+function toCompletionView(state: TaskEditorState, calendarToday: string): CompletionView {
+  const { completionPhase, due } = state;
+  const isMoving = completionPhase === 'moving';
+  const nextDue = { date: due.date, time: due.time === '' ? null : due.time };
+  const nextDueText =
+    completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, calendarToday });
+  return {
+    status: isMoving ? 'done' : state.status,
+    completedDue: isMoving ? state.completedDue : null,
+    isSlidingIn: completionPhase === 'moved',
+    nextDueText,
   };
 }
