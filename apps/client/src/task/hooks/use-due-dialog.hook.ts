@@ -43,10 +43,9 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const [snapshot, send] = useMachine(machine);
   const { field, draft, error, month } = snapshot.context;
   const clockMode: ClockMode = snapshot.matches({ open: 'minute' }) ? 'minute' : 'hour';
-  const isCalendarShown = snapshot.matches('open') && field === 'date';
   const calendar: DueCalendarControls = {
     month,
-    shadedDates: isCalendarShown
+    shadedDates: snapshot.matches('open')
       ? toShadedDialogDates({ ...snapshot.context, firstDayOfWeek })
       : [],
     firstDayOfWeek,

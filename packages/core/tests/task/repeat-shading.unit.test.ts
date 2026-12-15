@@ -33,7 +33,7 @@ describe('shaded repeat dates on the calendar', () => {
     expect(dates).toEqual(['2026-12-21', '2026-12-28', '2027-01-04']);
   });
 
-  it('shades only Monday to Friday for every weekday', () => {
+  it('shades the 26 weekdays from Friday, January 1, to Friday, February 5, skipping weekends', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
@@ -49,13 +49,11 @@ describe('shaded repeat dates on the calendar', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(dates.slice(0, 6)).toEqual([
+    expect([dates.length, dates[0], dates[1], dates.at(-1)]).toEqual([
+      26,
       '2027-01-01',
       '2027-01-04',
-      '2027-01-05',
-      '2027-01-06',
-      '2027-01-07',
-      '2027-01-08',
+      '2027-02-05',
     ]);
   });
 

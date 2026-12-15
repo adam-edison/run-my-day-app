@@ -28,7 +28,7 @@ describe('shaded repeat dates in the due date dialog', () => {
     expect(afterChoice).toEqual(['2026-12-21', '2026-12-28', '2027-01-04']);
   });
 
-  it('shades the dates of the saved repeat when the dialog opens', () => {
+  it('shades January 14 for a saved monthly repeat after the calendar moves to January', () => {
     const { actor } = startDueDialog();
 
     actor.send({
@@ -88,5 +88,23 @@ describe('shaded repeat dates in the due date dialog', () => {
     expect(
       toShadedDialogDates({ ...actor.getSnapshot().context, firstDayOfWeek: 'monday' })
     ).toEqual([]);
+  });
+
+  it('shades nothing in the due time dialog', () => {
+    const dates = toShadedDialogDates({
+      field: 'time',
+      draft: '2026-12-14',
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+      preset: null,
+      ends: null,
+      month: '2026-12',
+      firstDayOfWeek: 'monday',
+    });
+
+    expect(dates).toEqual([]);
   });
 });

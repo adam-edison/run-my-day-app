@@ -72,7 +72,12 @@ export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: Due
 }
 
 export function toShadedDialogDates(input: ShadedDialogDatesInput): string[] {
-  const { draft, month, firstDayOfWeek } = input;
+  const { field, draft, month, firstDayOfWeek } = input;
+
+  if (field !== 'date') {
+    return [];
+  }
+
   const { repeat } = toDraftRepeat(input);
   return toShadedDates({ repeat, dueDate: draft, month, firstDayOfWeek });
 }

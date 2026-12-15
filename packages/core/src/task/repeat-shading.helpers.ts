@@ -1,8 +1,6 @@
-import { Temporal } from 'temporal-polyfill';
-
 import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { toCalendarWeeks } from './due-picker.helpers';
-import { toNextOccurrence } from './next-occurrence.helpers';
+import { isAfter, toNextOccurrence } from './next-occurrence.helpers';
 import {
   type NextOccurrence,
   type Repeat,
@@ -53,8 +51,4 @@ function toFollowingOccurrence(
   firstDayOfWeek: DayOfTheWeek
 ): NextOccurrence {
   return toNextOccurrence({ repeat, dueDate, today: dueDate, firstDayOfWeek });
-}
-
-function isAfter(date: string, other: string): boolean {
-  return Temporal.PlainDate.compare(date, other) > 0;
 }
