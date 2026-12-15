@@ -78,7 +78,7 @@ export const progressRegion = {
       on: {
         stepMarkedDone: {
           target: 'idle',
-          actions: ['recordProgressHistory', 'recordStepMarkedDone'],
+          actions: ['recordCompletion', 'recordProgressHistory', 'recordStepMarkedDone'],
         },
         markRefused: { target: 'idle', actions: 'recordRefusal' },
         markUnconfirmed: { target: 'idle', actions: 'recordStepDoneUnconfirmed' },
@@ -97,7 +97,7 @@ export const progressRegion = {
       on: {
         taskCompleted: {
           target: 'idle',
-          actions: ['recordProgressHistory', 'recordStepMarkedDone'],
+          actions: ['recordCompletion', 'recordProgressHistory', 'recordStepMarkedDone'],
         },
         completeRefused: { target: 'idle', actions: 'recordRefusal' },
         completeUnconfirmed: { target: 'idle', actions: 'recordCompleteUnconfirmed' },

@@ -46,7 +46,9 @@ import {
   toStepMarkedDoneContents,
 } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
+import { isRecurringCompletion, toCompletionContents } from './task-editor-completion.helpers';
 import {
+  completionMoveDelayMilliseconds,
   type TaskEditorApis,
   type TaskEditorEffects,
   type TaskEditorMachineTypes,
@@ -67,7 +69,11 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
       deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
-    delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
+    delays: {
+      typedChangeSaveDelay: typedChangeSaveDelayMilliseconds,
+      retryDelay: toRetryDelay,
+      completionMoveDelay: completionMoveDelayMilliseconds,
+    },
     guards: {
       isDraftInvalid,
       isEventDraftInvalid,
@@ -81,6 +87,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
       isSameTypedField,
       isRedoMark,
+      isRecurringCompletion,
     },
     actions: {
       copySteps: input => copyEventSteps(effects, input),
@@ -97,6 +104,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordRefusal: assign(toRefusalContents),
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
+      recordCompletion: assign(toCompletionContents),
       recordProgressHistory: assign(toRecordedProgress),
       recordPendingAction: assign(toPendingActionContents),
       recordReplayedAction: assign(toReplayedActionContents),

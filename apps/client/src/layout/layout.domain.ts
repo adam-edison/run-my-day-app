@@ -92,6 +92,7 @@ export type MenuFieldProps = PropsWithChildren<{
   valueLabel: string;
   leading?: ReactNode;
   canChoose: boolean;
+  isSlidingIn?: boolean;
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
 }>;

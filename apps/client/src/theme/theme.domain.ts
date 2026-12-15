@@ -151,3 +151,7 @@ export const spacing = {
 export const rowMinHeight = 60;
 
 export const iconStrokeWidth = 1.75;
+
+export const slideInMilliseconds = 250;
+
+export const slideInDistance = 16;
