@@ -8,7 +8,23 @@ import {
   type DueDialogPieceInput,
   initialDueDialogContents,
 } from './due-dialog.domain';
-import { readDraftIssues, toDialogDue, toDialogDueInput, toDraftMonth } from './due-dialog.helpers';
+import {
+  readDraftIssues,
+  toDialogDue,
+  toDialogDueInput,
+  toDialogRepeat,
+  toDraftMonth,
+} from './due-dialog.helpers';
+import {
+  isEndsInvalid,
+  toEndCalendarContents,
+  toEndCountContents,
+  toEndDateContents,
+  toEndsChoiceContents,
+  toEndsErrorContents,
+  toEndThisMonthContents,
+  toShiftedEndMonthContents,
+} from './due-dialog-ends-context.helpers';
 
 export function createDueDialogMachine(effects: DueDialogEffects) {
   return setup({
@@ -16,6 +32,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     guards: {
       isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
+      isEndsInvalid: isEndsInvalid,
       isDraftClockTime: isDraftClockTime,
       isTimeField: isTimeField,
     },
@@ -24,15 +41,24 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       forgetReturningFocus: assign({ returningFocusTo: null }),
       recordDraft: assign(toDraftContents),
       recordShortcutDate: assign(toShortcutContents),
+      recordPreset: assign(toPresetContents),
       shiftMonth: assign(toShiftedMonthContents),
       showThisMonth: assign(toThisMonthContents),
       recordHour: assign(toHourContents),
       recordMinute: assign(toMinuteContents),
       recordDraftError: assign(toDraftErrorContents),
+      recordEndsChoice: assign(toEndsChoiceContents),
+      recordEndDate: assign(toEndDateContents),
+      recordEndCount: assign(toEndCountContents),
+      openEndCalendar: assign(toEndCalendarContents),
+      shiftEndMonth: assign(toShiftedEndMonthContents),
+      showEndThisMonth: assign(toEndThisMonthContents),
+      recordEndsError: assign(toEndsErrorContents),
       setDue: piece => {
         const input = toDialogDueInput(piece);
         const dialogDue = toDialogDue(input);
-        effects.setDue(dialogDue);
+        const { repeat } = toDialogRepeat(piece, dialogDue);
+        effects.setDue(dialogDue, repeat);
       },
       returnFocus: ({ context }) => effects.returnFocus(context.field),
       recordReturningFocus: assign(({ context }) => ({ returningFocusTo: context.field })),
@@ -59,8 +85,21 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           date: {
             on: {
               shortcutChosen: { actions: 'recordShortcutDate' },
+              presetChosen: { actions: 'recordPreset' },
               monthShifted: { actions: 'shiftMonth' },
               thisMonthPressed: { actions: 'showThisMonth' },
+              endsChosen: { actions: 'recordEndsChoice' },
+              endDateChanged: { actions: 'recordEndDate' },
+              endCountChanged: { actions: 'recordEndCount' },
+              endCalendarOpened: { target: 'endCalendar', actions: 'openEndCalendar' },
+            },
+          },
+          endCalendar: {
+            on: {
+              endMonthShifted: { actions: 'shiftEndMonth' },
+              endThisMonthPressed: { actions: 'showEndThisMonth' },
+              endDatePressed: { target: 'date', actions: 'recordEndDate' },
+              endCalendarClosed: { target: 'date' },
             },
           },
           hour: {
@@ -81,6 +120,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           draftChanged: { actions: 'recordDraft' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
+            { guard: 'isEndsInvalid', actions: 'recordEndsError' },
             { target: 'closed', actions: ['setDue', 'recordReturningFocus', 'returnFocus'] },
           ],
           dismissed: { target: 'closed', actions: ['recordReturningFocus', 'returnFocus'] },
@@ -118,18 +158,29 @@ function toOpenContents({ event }: DueDialogPieceInput) {
     error: null,
     returningFocusTo: null,
     month: toDraftMonth(draft, todayMonth),
+    repeat: event.repeat,
+    preset: null,
+    ends: null,
+    endsError: null,
+    endMonth: '',
   };
+}
+
+function toPresetContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'presetChosen');
+  return { preset: event.preset, endsError: null };
 }
 
 function toDraftContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'draftChanged');
-  return { draft: event.draft, error: null, month: toDraftMonth(event.draft, context.month) };
+  const month = toDraftMonth(event.draft, context.month);
+  return { draft: event.draft, error: null, endsError: null, month };
 }
 
 function toShortcutContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'shortcutChosen');
   const draft = toShortcutDate(event.shortcut, event.today);
-  return { draft, error: null, month: toCalendarMonth(draft) };
+  return { draft, error: null, endsError: null, month: toCalendarMonth(draft) };
 }
 
 function toShiftedMonthContents({ context, event }: DueDialogPieceInput) {

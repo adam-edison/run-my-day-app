@@ -1,0 +1,22 @@
+import type { Page } from '@playwright/test';
+
+export async function addAndOpenTask(page: Page, title: string): Promise<void> {
+  await page.getByLabel('Task title').fill(title);
+  await page.getByLabel('Task title').press('Enter');
+  await page.getByRole('link', { name: title, exact: true }).click();
+}
+
+export async function completeAllSteps(page: Page, status: string): Promise<void> {
+  await page.getByRole('button', { name: `Status, ${status}` }).click();
+  await page.getByRole('menuitem', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Complete all steps' }).click();
+}
+
+export async function openHistory(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Back to tasks' }).click();
+  await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Progress' }).click();
+}
+
+export async function openPlan(page: Page): Promise<void> {
+  await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Plan' }).click();
+}

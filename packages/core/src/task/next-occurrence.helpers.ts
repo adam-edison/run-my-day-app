@@ -39,6 +39,10 @@ export function toNextOccurrence(input: NextOccurrenceInput): NextOccurrence {
   return toEndedOccurrence(repeat, repeat.ends, dueDate);
 }
 
+export function isAfter(date: string, other: string): boolean {
+  return Temporal.PlainDate.compare(date, other) > 0;
+}
+
 function toNextDate({ repeat, dueDate, today, firstDayOfWeek }: RuleOccurrenceInput): string {
   if (repeat.type === 'completionDate') {
     const completed = Temporal.PlainDate.from(today);
@@ -115,10 +119,6 @@ function toMonthlyPattern(on: MonthlyOn): Omit<RuleParts, 'freq' | 'interval'> {
   }
 
   return { byDay: [`${on.position}${weekdayCodes[on.day]}`] };
-}
-
-function isAfter(date: string, other: string): boolean {
-  return Temporal.PlainDate.compare(date, other) > 0;
 }
 
 function isWeekend(date: string): boolean {

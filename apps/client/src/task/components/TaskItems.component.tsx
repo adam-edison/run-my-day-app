@@ -7,6 +7,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
 import { DueLabel } from './DueLabel.component';
+import { RepeatLabel } from './RepeatLabel.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
 export function TaskItems({ tasks }: TaskItemsProps) {
@@ -25,6 +26,7 @@ export function TaskItems({ tasks }: TaskItemsProps) {
                 <ThemedText style={styles.title}>{task.title}</ThemedText>
                 {task.dueText !== null && (
                   <View style={styles.due}>
+                    {task.repeatText !== null && <RepeatLabel repeatText={task.repeatText} />}
                     <DueLabel task={task} />
                   </View>
                 )}
@@ -55,7 +57,14 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   details: { flex: 1 },
-  due: { alignItems: 'flex-start', paddingBottom: 6 },
+  due: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    rowGap: spacing.xs,
+    columnGap: spacing.sm,
+    paddingBottom: 6,
+  },
   title: {
     paddingVertical: 6,
     color: colors.foreground,

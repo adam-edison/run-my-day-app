@@ -7,20 +7,24 @@ import type {
   DueCalendarSettings,
   DueField,
 } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, DueDraft } from '@run-my-day/core/task';
+import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { TextInput } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
+import type { RepeatControls, RepeatEndsControls } from './repeat.domain';
+
+type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => void;
 
 export interface DueFieldsProps {
   due: DueDraft;
+  repeat: Repeat | null;
   dueDateError: string | null;
   dueTimeError: string | null;
   canEdit: boolean;
   calendarSettings: DueCalendarSettings;
-  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
+  onChangeDue: DueChange;
 }
 
 interface DueFieldTexts {
@@ -64,8 +68,9 @@ export interface FocusRequest {
 
 export interface DueDialogInput {
   due: DueDraft;
+  repeat: Repeat | null;
   calendarSettings: DueCalendarSettings;
-  onChangeDue: (due: DueDraft, timing: SaveTiming) => void;
+  onChangeDue: DueChange;
 }
 
 export interface DueDialogProps {
@@ -75,6 +80,8 @@ export interface DueDialogProps {
   clockMode: ClockMode;
   canEdit: boolean;
   calendar: DueCalendarControls;
+  repeat: RepeatControls;
+  repeatEnds: RepeatEndsControls | null;
   onChangeDraft: (draft: string) => void;
   onChooseHour: (hour: number) => void;
   onChooseMinute: (minute: number) => void;
@@ -85,6 +92,7 @@ export interface DueDialogProps {
 
 export interface DueCalendarControls {
   month: string;
+  shadedDates: string[];
   firstDayOfWeek: DayOfTheWeek;
   onChooseShortcut: (shortcut: DateShortcut) => void;
   onShiftMonth: (change: number) => void;
@@ -109,6 +117,7 @@ export interface CalendarDayProps {
   date: string;
   isInMonth: boolean;
   isChosen: boolean;
+  isShaded: boolean;
   canEdit: boolean;
   onPressDate: (date: string) => void;
 }

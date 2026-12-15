@@ -105,7 +105,7 @@ A repeat needs a due date. Clearing the due date of a recurring task also remove
 
 ### Canceling
 
-Canceling a recurring task ends its repeat. The task stays Canceled and does not come back. Its due date does not move.
+Canceling a recurring task keeps its repeat. The task stays Canceled and does not come back while it is Canceled. Its due date does not move. "Stretch", daily, due Monday, canceled on Monday, stays Canceled and due Monday. Set back to Ready and completed on Tuesday, it is next due Tuesday.
 
 ### If missed: owe all, stay overdue, or move on
 

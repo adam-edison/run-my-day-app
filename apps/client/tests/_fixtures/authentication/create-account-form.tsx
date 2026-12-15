@@ -21,6 +21,12 @@ export async function submitNewAccount(clients: AppClients, newAccount: NewAccou
   await tapCreateAccount();
 }
 
+export async function typePassword(password: string): Promise<void> {
+  const user = userEvent.setup();
+  const passwordField = screen.getByLabelText('Password');
+  await user.type(passwordField, password);
+}
+
 export async function tapCreateAccount(): Promise<void> {
   const user = userEvent.setup();
   const createButton = screen.getByRole('button', { name: 'Create account' });

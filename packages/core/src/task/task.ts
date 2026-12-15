@@ -19,4 +19,4 @@ export {
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
-export { isRepeatKept } from './repeat-rules.helpers';
+export { toPresetChoices } from './repeat-preset.helpers';

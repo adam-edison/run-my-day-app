@@ -1,4 +1,21 @@
-import type { AuthenticationOutcome } from './authentication.domain';
+import {
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  type AuthenticationOutcome,
+  type PasswordLength,
+} from './authentication.domain';
+
+export function checkPasswordLength(password: string): PasswordLength {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return 'tooShort';
+  }
+
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return 'tooLong';
+  }
+
+  return 'allowed';
+}
 
 export function hasEmptyFields(fields: Record<string, string>): boolean {
   const values = Object.values(fields);

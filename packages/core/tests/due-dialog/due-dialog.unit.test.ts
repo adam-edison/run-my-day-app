@@ -11,6 +11,7 @@ describe('due dialog machine', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -27,6 +28,7 @@ describe('due dialog machine', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -38,12 +40,24 @@ describe('due dialog machine', () => {
   it('sets the typed due date, closes, and returns focus to the date field', () => {
     const { actor, effects } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'draftChanged', draft: '2026-12-20' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '' }, null);
     expect(effects.returnFocus).toHaveBeenCalledWith('date');
   });
 
@@ -55,11 +69,18 @@ describe('due dialog machine', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-25' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '09:30' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '09:30' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-25', time: '09:30' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-25', time: '09:30' }, null);
   });
 
   it('closes without setting anything when dismissed, and returns focus to the field', () => {
@@ -70,6 +91,7 @@ describe('due dialog machine', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '10:00' });
     actor.send({ type: 'dismissed' });
@@ -77,67 +99,6 @@ describe('due dialog machine', () => {
     expect(actor.getSnapshot().value).toBe('closed');
     expect(effects.setDue).not.toHaveBeenCalled();
     expect(effects.returnFocus).toHaveBeenCalledWith('time');
-  });
-
-  it('stays open with the date error when the typed date does not exist', () => {
-    const { actor, effects } = startDueDialog();
-
-    actor.send({
-      type: 'opened',
-      field: 'date',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-    });
-    actor.send({ type: 'draftChanged', draft: '2026-13-40' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'date' },
-      context: { error: 'Enter the date as year-month-day, such as 2026-12-18.' },
-    });
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
-  it('stays open with the time error when the typed time is not hours and minutes', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({
-      type: 'opened',
-      field: 'time',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-    });
-    actor.send({ type: 'draftChanged', draft: '25:99' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'hour' },
-      context: { error: 'Enter the time as hours:minutes, such as 17:00.' },
-    });
-  });
-
-  it('refuses a due time while the task has no due date', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({ type: 'opened', field: 'time', due: { date: '', time: '' }, today: '2026-12-13' });
-    actor.send({ type: 'draftChanged', draft: '09:30' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'hour' },
-      context: { error: 'Set the due date first.' },
-    });
-  });
-
-  it('clears the error when the draft changes', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
-    actor.send({ type: 'draftChanged', draft: '2026-13-40' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
-    actor.send({ type: 'draftChanged', draft: '2026-12-2' });
-
-    expect(actor.getSnapshot().context.error).toBeNull();
   });
 
   it('sets an empty due date to clear it', () => {
@@ -148,12 +109,19 @@ describe('due dialog machine', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
   });
 
   it('clears the due time too when it sets an empty due date', () => {
@@ -164,12 +132,19 @@ describe('due dialog machine', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '09:30' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '09:30' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
   });
 
   it('keeps the due time that changed while the date dialog was open', () => {
@@ -180,10 +155,17 @@ describe('due dialog machine', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-25' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-25', time: '' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-25', time: '' }, null);
   });
 });

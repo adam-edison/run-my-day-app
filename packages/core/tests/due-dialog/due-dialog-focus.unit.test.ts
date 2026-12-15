@@ -6,13 +6,20 @@ describe('due dialog focus', () => {
   it('does not reopen when focus returns to the field after closing', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'dismissed' });
     actor.send({
       type: 'fieldFocused',
       field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
@@ -21,19 +28,27 @@ describe('due dialog focus', () => {
   it('reopens on the next focus after the returning focus', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'dismissed' });
     actor.send({
       type: 'fieldFocused',
       field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({
       type: 'fieldFocused',
       field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot().value).toEqual({ open: 'date' });
@@ -47,6 +62,7 @@ describe('due dialog focus', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'dismissed' });
     actor.send({
@@ -54,6 +70,7 @@ describe('due dialog focus', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -70,6 +87,7 @@ describe('due dialog focus', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'dismissed' });
     actor.send({
@@ -77,6 +95,7 @@ describe('due dialog focus', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot()).toMatchObject({

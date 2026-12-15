@@ -9,6 +9,8 @@ import { spacing } from '../../theme/theme.domain';
 import { type DueDialogProps, dueFieldTexts } from '../due.domain';
 import { DueClock } from './DueClock.component';
 import { DueDatePicker } from './DueDatePicker.component';
+import { RepeatEndsField } from './RepeatEndsField.component';
+import { RepeatField } from './RepeatField.component';
 
 export function DueDialog({
   field,
@@ -17,6 +19,8 @@ export function DueDialog({
   clockMode,
   canEdit,
   calendar,
+  repeat,
+  repeatEnds,
   onChangeDraft,
   onChooseHour,
   onChooseMinute,
@@ -55,6 +59,10 @@ export function DueDialog({
             canEdit={canEdit}
             onPressDate={onChangeDraft}
           />
+        )}
+        {field === 'date' && <RepeatField {...repeat} canEdit={canEdit} />}
+        {field === 'date' && repeatEnds !== null && (
+          <RepeatEndsField {...repeatEnds} canEdit={canEdit} />
         )}
         {field === 'time' && (
           <DueClock
