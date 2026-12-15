@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { dueDateDialog } from './due';
-import type { Box, DueDialogLayout } from './layout.domain';
+import type { Box, DueDialogLayout, TaskRowLayout, TaskRowParts } from './layout.domain';
 import { shadedDays } from './shading';
 
 export async function bottomEdge(locator: Locator): Promise<number> {
@@ -47,6 +47,55 @@ export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> 
     areShadedDaysInsideCalendar: await isEachInside(shaded, calendar),
     areShadedDaysRoundInTheirCells: await isEachRoundInItsCell(shaded),
   };
+}
+
+export async function readTaskRowLayout(
+  page: Page,
+  { row, lineParts, estimate }: TaskRowParts
+): Promise<TaskRowLayout> {
+  const parts = [...lineParts, estimate];
+  const rowBox = await row.boundingBox();
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const lineBoxes = boxes.slice(0, lineParts.length);
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+  const lineCounts = await Promise.all(parts.map(countTextLines));
+
+  return {
+    isRowOnScreen: await isInsideScreen(page, row),
+    isPageInsideScreenWidth,
+    arePartsInsideRow: boxes.every(box => isBoxWithin(box, rowBox)),
+    arePartsSideBySide: boxes
+      .slice(1)
+      .every((right, index) => isBoxLeftOf(boxes[index] ?? null, right)),
+    areLinePartsCentered: hasLevelCenters(lineBoxes),
+    isEachPartOnOneLine: lineCounts.every(count => count <= 1),
+  };
+}
+
+async function countTextLines(part: Locator): Promise<number> {
+  return part.evaluate(element => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const tops = new Set<number>();
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        tops.add(Math.round(rect.top));
+      }
+    }
+    return tops.size;
+  });
+}
+
+function hasLevelCenters(boxes: (Box | null)[]): boolean {
+  const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
+  return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
+}
+
+function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
+  return left !== null && right !== null && left.x + left.width <= right.x;
 }
 
 async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
