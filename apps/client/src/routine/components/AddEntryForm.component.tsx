@@ -1,4 +1,5 @@
 import { toTaskSummaryText } from '@run-my-day/core/task';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AddForm } from '../../form/components/AddForm.component';
@@ -27,6 +28,7 @@ export function AddEntryForm({
   const highlight = useMatchHighlight({ matchingTasks, onChooseTask, onSubmitTitle });
   const { shownTasks, highlightedTask } = highlight;
   const isOpen = shownTasks.length > 0;
+  const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
   const comboboxAria: object = {
     'aria-controls': isOpen ? LIST_ID : undefined,
     'aria-activedescendant': highlightedTask && toOptionId(highlightedTask.id),
@@ -66,8 +68,10 @@ export function AddEntryForm({
               disabled={!canAdd || isAdding}
               style={StyleSheet.flatten([
                 styles.option,
-                task === highlightedTask && styles.highlighted,
+                (task.id === hoveredTaskId || task === highlightedTask) && styles.highlighted,
               ])}
+              onHoverIn={() => setHoveredTaskId(task.id)}
+              onHoverOut={() => setHoveredTaskId(null)}
               onPress={() => onChooseTask(task)}
             >
               <ThemedText style={styles.title}>{task.title}</ThemedText>
@@ -103,7 +107,7 @@ const useStyles = themedStyles(colors => ({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  highlighted: { backgroundColor: colors.accent },
+  highlighted: { backgroundColor: colors.highlight },
   title: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
   summary: { fontSize: fontSize.caption },
 }));
