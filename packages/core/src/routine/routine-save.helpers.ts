@@ -8,6 +8,14 @@ import {
   routineNameSchema,
 } from './routine.domain';
 
+export function isNameInvalid(name: string): boolean {
+  return !routineNameSchema.safeParse(name).success;
+}
+
+export function toCreateRoutineRequest(name: string): CreateRoutineRequest {
+  return { name: routineNameSchema.parse(name) };
+}
+
 export function readNameError(name: string): string {
   const parsed = routineNameSchema.safeParse(name);
   return parsed.error?.issues[0]?.message ?? 'Enter a valid name.';

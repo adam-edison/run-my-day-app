@@ -29,6 +29,7 @@ export interface RoutineScreenState extends RoutineScreenContents {
 
 export interface RoutineScreenContext extends RoutineScreenContents {
   request: CreateRoutineRequest;
+  isRefreshWaiting: boolean;
 }
 
 export type RoutineScreenEvent =
@@ -54,4 +55,5 @@ export const initialRoutineScreenContents: RoutineScreenContext = {
   request: { name: '' },
   nameError: null,
   saveRejection: null,
+  isRefreshWaiting: false,
 };

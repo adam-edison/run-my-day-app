@@ -1,5 +1,7 @@
 import type { TaskRejection } from '@run-my-day/core/task';
 
+import type { AddFormTexts } from '../form/form.domain';
+
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it and try again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to add this task.',
@@ -15,3 +17,10 @@ const UNCONFIRMED_TASK = 'The server did not confirm the task.';
 export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to check whether it was added.`;
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
+
+export const ADD_TASK_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task',
+  fieldLabel: 'Task title',
+  placeholder: 'Add a task, press Enter',
+  savingMessage: 'Adding task…',
+};
