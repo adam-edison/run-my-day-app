@@ -67,7 +67,7 @@ Completing a recurring task keeps the same task: no copy is made, its steps go b
 - **By completion date:** N days, weeks, months, or years after the day you complete the task.
 - **By specific dates:** to the next listed date after the old due date.
 
-A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year.
+A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
 
 Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.
 
