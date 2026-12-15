@@ -57,6 +57,7 @@ describe('History days and the day start', () => {
             time: '2:00',
             title: 'Pay rent',
             kind: 'task',
+            kindLabel: 'Task',
             change: 'Due 18 Dec 17:00',
           },
         ],

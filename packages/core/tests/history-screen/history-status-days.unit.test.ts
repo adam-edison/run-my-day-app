@@ -69,6 +69,7 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Errands',
         kind: 'task',
+        kindLabel: 'Task',
         change: 'Status changed to Done',
       },
       {
@@ -76,6 +77,7 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Buy stamps',
         kind: 'step',
+        kindLabel: 'Step',
         change: 'Done · 35 min',
       },
     ]);

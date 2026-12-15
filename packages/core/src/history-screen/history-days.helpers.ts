@@ -7,16 +7,16 @@ import { toRepeatText, toTimesLeftText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
-import type {
-  HistoryDay,
-  HistoryDaysInput,
-  HistoryEntry,
-  HistoryMoment,
+import { isShown } from './history-filter.helpers';
+import {
+  type HistoryDay,
+  type HistoryDaysInput,
+  type HistoryEntry,
+  historyKindLabels,
+  type HistoryMoment,
 } from './history-screen.domain';
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
 
 export function toHistoryDays({
   events,
@@ -62,32 +62,6 @@ function toStatusMoments(events: ActivityEvent[]): Set<string> {
 
 function toMomentKey(event: ActivityEvent): string {
   return `${event.itemId} ${event.occurredAt}`;
-}
-
-function isShown(
-  entry: HistoryEntry,
-  date: string,
-  { filter, today }: { filter: HistoryDaysInput['filter']; today: string }
-): boolean {
-  const search = filter.search.trim().toLowerCase();
-  const matchesSearch = search === '' || entry.title.toLowerCase().includes(search);
-  const matchesKind = filter.kind === 'all' || filter.kind === entry.kind;
-  return matchesSearch && matchesKind && isInRange(date, filter.range, today);
-}
-
-function isInRange(
-  date: string,
-  range: HistoryDaysInput['filter']['range'],
-  today: string
-): boolean {
-  if (range === 'allTime') {
-    return true;
-  }
-
-  const days = rangeDays[range];
-  const firstDay = Temporal.PlainDate.from(today).subtract({ days: days - 1 });
-  const day = Temporal.PlainDate.from(date);
-  return Temporal.PlainDate.compare(day, firstDay) >= 0;
 }
 
 function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {
@@ -151,7 +125,8 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
   const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment);
   const time = `${clock.hour}:${minute}`;
-  return { id: event.id, time, title, kind: event.itemType, change };
+  const kindLabel = historyKindLabels[event.itemType];
+  return { id: event.id, time, title, kind: event.itemType, kindLabel, change };
 }
 
 function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
