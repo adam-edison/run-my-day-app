@@ -86,4 +86,20 @@ describe('task comment list', () => {
     expect(commentApi.deleteComment).toHaveBeenCalledOnce();
     expect(actor.getSnapshot().context.comments).toEqual([]);
   });
+
+  it('removes a comment that was already deleted elsewhere when its delete is confirmed', async () => {
+    const bought = {
+      id: '22222222-2222-4222-8222-222222222222',
+      createdAt: '2026-12-04T15:00:00.000Z',
+      text: 'Bought a new valve',
+    };
+    const deleteComment = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
+    const { actor } = await startCommentList([bought], { deleteComment });
+
+    actor.send({ type: 'deleteRequested', commentId: bought.id });
+    actor.send({ type: 'deleteConfirmed' });
+    await waitFor(actor, snapshot => snapshot.value === 'ready');
+
+    expect(actor.getSnapshot().context).toMatchObject({ comments: [], rejection: null });
+  });
 });

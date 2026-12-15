@@ -77,9 +77,8 @@ export async function attemptCommentDelete(
 ): Promise<TaskCommentListEvent> {
   try {
     const result = await commentApi.deleteComment(request, signal);
-    return result.type === 'deleted'
-      ? { type: 'deleted' }
-      : { type: 'deleteRefused', rejection: result.rejection };
+    const isGone = result.type === 'deleted' || result.rejection === 'notFound';
+    return isGone ? { type: 'deleted' } : { type: 'deleteRefused', rejection: result.rejection };
   } catch {
     return { type: 'deleteUnconfirmed' };
   }
