@@ -24,7 +24,7 @@ test.describe('day and time settings', () => {
 
     await expect(dayStartsAt).toHaveText('4:00');
     await expect(page.getByRole('button', { name: 'Time zone' })).toHaveText(
-      'Automatic (Eastern Time - New York City)'
+      /^Automatic: \(GMT-[45]\) Eastern Time - New York City$/
     );
 
     await dayStartsAt.click();
@@ -36,6 +36,36 @@ test.describe('day and time settings', () => {
     await page.reload();
 
     await expect(dayStartsAt).toHaveText('6:00');
+  });
+
+  test('chooses Kolkata by typing "mumba" in the time zone search, and finds it after reloading', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'search-time-zone@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await chooseFromAccountMenu(page, 'Settings');
+
+    const timeZone = page.getByRole('button', { name: 'Time zone' });
+    await timeZone.click();
+    await page.getByRole('textbox', { name: 'Search time zones' }).fill('mumba');
+
+    const kolkata = page.getByRole('radio', { name: '(GMT+5:30) India Time - Mumbai' });
+    await expect(page.getByRole('radio')).toHaveCount(1);
+    await kolkata.click();
+
+    await expect(timeZone).toHaveText('(GMT+5:30) India Time - Mumbai');
+    await expect(page.getByText('Saving…')).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(timeZone).toHaveText('(GMT+5:30) India Time - Mumbai');
   });
 
   test('follows a device in Los Angeles when the time zone is Automatic', async ({
@@ -68,7 +98,7 @@ test.describe('day and time settings', () => {
     await chooseFromAccountMenu(phone, 'Settings');
 
     await expect(phone.getByRole('button', { name: 'Time zone' })).toHaveText(
-      'Automatic (Pacific Time - Los Angeles)'
+      /^Automatic: \(GMT-[78]\) Pacific Time - Los Angeles$/
     );
     await expect(phone.getByRole('button', { name: 'Day starts at' })).toHaveText('6:00');
 

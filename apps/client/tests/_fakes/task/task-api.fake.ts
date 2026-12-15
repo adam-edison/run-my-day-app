@@ -103,7 +103,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     task.status = toStatusAfterSteps(task.steps, request.status ?? task.status);
-    task.repeat = task.status === 'canceled' ? null : request.repeat;
+    task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
     return { type: 'saved', savedTask: { task: { ...task }, editEventId } };

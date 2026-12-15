@@ -15,7 +15,9 @@ describe('day and time settings screen', () => {
 
     expect(await screen.findByRole('button', { name: 'Day starts at, 4:00' })).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Time zone, Automatic (Eastern Time - New York City)' })
+      screen.getByRole('button', {
+        name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
+      })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'First day of the week, Monday' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
@@ -29,12 +31,12 @@ describe('day and time settings screen', () => {
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
-        name: 'Time zone, Automatic (Eastern European Time - Kyiv)',
+        name: 'Time zone, Automatic: (GMT+2) Eastern European Time - Kyiv',
       })
     );
 
     expect(
-      screen.getByRole('radio', { name: 'Automatic (Eastern European Time - Kyiv)' })
+      screen.getByRole('radio', { name: 'Automatic: (GMT+2) Eastern European Time - Kyiv' })
     ).toBeChecked();
   });
 
@@ -60,7 +62,7 @@ describe('day and time settings screen', () => {
 
     expect(await screen.findByRole('button', { name: 'Day starts at, 5:00' })).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' })
+      screen.getByRole('button', { name: 'Time zone, (GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'First day of the week, Sunday' })).toBeOnTheScreen();
   });
@@ -93,18 +95,20 @@ describe('day and time settings screen', () => {
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
-        name: 'Time zone, Automatic (Eastern Time - New York City)',
+        name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
       })
     );
-    await user.press(screen.getByRole('radio', { name: 'Pacific Time - Los Angeles' }));
+    await user.press(screen.getByRole('radio', { name: '(GMT-8) Pacific Time - Los Angeles' }));
 
     expect(
-      await screen.findByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' })
+      await screen.findByRole('button', { name: 'Time zone, (GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Time zone, Pacific Time - Los Angeles' }));
     await user.press(
-      screen.getByRole('radio', { name: 'Automatic (Eastern Time - New York City)' })
+      screen.getByRole('button', { name: 'Time zone, (GMT-8) Pacific Time - Los Angeles' })
+    );
+    await user.press(
+      screen.getByRole('radio', { name: 'Automatic: (GMT-5) Eastern Time - New York City' })
     );
 
     expect(dayAndTimeApi.savedRequests).toEqual([
