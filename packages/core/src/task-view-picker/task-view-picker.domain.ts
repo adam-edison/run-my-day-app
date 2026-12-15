@@ -27,7 +27,13 @@ export interface TaskViewPickerContext {
   find: string;
   isSaveOpen: boolean;
   saveName: string;
-  saveProblems: string[];
+  saveProblems: TaskViewSaveProblem[];
+  hasSaveFailed: boolean;
+}
+
+export interface TaskViewSaveProblem {
+  field: 'name' | 'filter';
+  message: string;
 }
 
 export type TaskViewPickerEvent =
@@ -41,7 +47,8 @@ export type TaskViewPickerEvent =
   | { type: 'sortsEdited'; edit: TaskViewSortEdit }
   | { type: 'saveOpened' }
   | { type: 'saveClosed' }
-  | { type: 'saveRequested'; name: string }
+  | { type: 'saveNameChanged'; name: string }
+  | { type: 'saveRequested' }
   | { type: 'viewCreated'; view: TaskView }
   | { type: 'viewSaved'; view: TaskView }
   | { type: 'saveFailed' };
@@ -101,4 +108,5 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   isSaveOpen: false,
   saveName: '',
   saveProblems: [],
+  hasSaveFailed: false,
 };

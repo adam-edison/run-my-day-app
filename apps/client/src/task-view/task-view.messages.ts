@@ -89,6 +89,8 @@ export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
     (property): property is TaskViewSort['property'] => property !== 'id'
   );
 
+export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';
+
 export function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
   const options = toOptions(property);
   return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));

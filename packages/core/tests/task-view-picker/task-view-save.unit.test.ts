@@ -25,7 +25,8 @@ describe('saving a task view', () => {
 
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'priority' } });
     actor.send({ type: 'saveOpened' });
-    actor.send({ type: 'saveRequested', name: ' Replies ' });
+    actor.send({ type: 'saveNameChanged', name: ' Replies ' });
+    actor.send({ type: 'saveRequested' });
     const done = await waitFor(actor, snapshot => snapshot.context.draft === null);
 
     expect(createTaskView).toHaveBeenCalledWith({ name: ' Replies ' }, expect.any(AbortSignal));
@@ -44,24 +45,41 @@ describe('saving a task view', () => {
     expect(done.context.isSaveOpen).toBe(false);
   });
 
+  it('keeps the typed name "Replies" after the save dialog closes and opens again', async () => {
+    const actor = await startTaskViewPicker({});
+
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
+    actor.send({ type: 'saveOpened' });
+    actor.send({ type: 'saveNameChanged', name: 'Replies' });
+    actor.send({ type: 'saveClosed' });
+    actor.send({ type: 'saveOpened' });
+
+    expect(actor.getSnapshot().context.isSaveOpen).toBe(true);
+    expect(actor.getSnapshot().context.saveName).toBe('Replies');
+  });
+
   it('refuses a filter with no value chosen, and a blank name, without calling the server', async () => {
     const createTaskView = vi.fn<TaskViewApiInterface['createTaskView']>();
     const actor = await startTaskViewPicker({ createTaskView });
 
     actor.send({ type: 'filterEdited', edit: { type: 'conditionAdded', groupPath: [] } });
-    actor.send({ type: 'saveRequested', name: 'Replies' });
+    actor.send({ type: 'saveNameChanged', name: 'Replies' });
+    actor.send({ type: 'saveRequested' });
     const unfinished = actor.getSnapshot().context.saveProblems;
     actor.send({ type: 'filterEdited', edit: { type: 'cleared' } });
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
-    actor.send({ type: 'saveRequested', name: '   ' });
+    actor.send({ type: 'saveNameChanged', name: '   ' });
+    actor.send({ type: 'saveRequested' });
 
-    expect(unfinished).toEqual(['Choose a value for each filter.']);
-    expect(actor.getSnapshot().context.saveProblems).toEqual(['Enter a name.']);
+    expect(unfinished).toEqual([{ field: 'filter', message: 'Choose a value for each filter.' }]);
+    expect(actor.getSnapshot().context.saveProblems).toEqual([
+      { field: 'name', message: 'Enter a name.' },
+    ]);
     expect(actor.getSnapshot().value).toBe('ready');
     expect(createTaskView).not.toHaveBeenCalled();
   });
 
-  it('updates the chosen view "Replies" without creating another', async () => {
+  it('starts the name at "Replies" for the chosen view, and renames it to "Answers" without creating another', async () => {
     const replies = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -77,12 +95,16 @@ describe('saving a task view', () => {
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
-    actor.send({ type: 'saveRequested', name: 'Answers' });
+    actor.send({ type: 'saveOpened' });
+    const startName = actor.getSnapshot().context.saveName;
+    actor.send({ type: 'saveNameChanged', name: 'Answers' });
+    actor.send({ type: 'saveRequested' });
     const done = await waitFor(
       actor,
       snapshot => snapshot.context.taskViews[0]?.name === 'Answers'
     );
 
+    expect(startName).toBe('Replies');
     expect(createTaskView).not.toHaveBeenCalled();
     expect(done.context.taskViews).toEqual([renamed]);
   });
@@ -98,17 +120,36 @@ describe('saving a task view', () => {
     const createTaskView = vi
       .fn<TaskViewApiInterface['createTaskView']>()
       .mockResolvedValue(created);
+    const saved = {
+      ...created,
+      sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
+    };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockRejectedValue(new Error('The server did not answer'));
+      .mockRejectedValueOnce(new Error('The server did not answer'))
+      .mockResolvedValue(saved);
     const actor = await startTaskViewPicker({ createTaskView, updateTaskView });
 
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
-    actor.send({ type: 'saveRequested', name: 'Replies' });
-    const failed = await waitFor(actor, snapshot => snapshot.context.saveProblems.length > 0);
+    actor.send({ type: 'saveOpened' });
+    actor.send({ type: 'saveNameChanged', name: 'Replies' });
+    actor.send({ type: 'saveRequested' });
+    const failed = await waitFor(actor, snapshot => snapshot.context.hasSaveFailed);
+    actor.send({ type: 'saveRequested' });
+    const done = await waitFor(actor, snapshot => snapshot.context.draft === null);
 
-    expect(failed.context.saveProblems).toEqual(['Could not save the view. Try again.']);
     expect(failed.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(failed.context.draft?.sorts).toEqual([{ property: 'due', direction: 'ascending' }]);
+    expect(createTaskView).toHaveBeenCalledOnce();
+    expect(updateTaskView).toHaveBeenLastCalledWith(
+      {
+        id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+        name: 'Replies',
+        filter: { type: 'group', match: 'all', conditions: [] },
+        sorts: [{ property: 'due', direction: 'ascending' }],
+      },
+      expect.any(AbortSignal)
+    );
+    expect(done.context.taskViews).toEqual([saved]);
   });
 });

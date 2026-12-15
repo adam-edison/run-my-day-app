@@ -129,11 +129,13 @@ export interface SaveViewProps {
   isEdited: boolean;
   isOpen: boolean;
   isSaving: boolean;
-  problems: string[];
-  initialName: string;
+  name: string;
+  nameProblem: string | null;
+  problem: string | null;
   onOpen: () => void;
   onClose: () => void;
-  onSave: (name: string) => void;
+  onNameChange: (name: string) => void;
+  onSave: () => void;
 }
 
 export interface SaveViewDialogProps {

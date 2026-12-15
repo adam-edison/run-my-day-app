@@ -62,7 +62,7 @@ export function TaskViewTools({
           <Button title="Save view" onPress={saveViewProps.onOpen} />
         </View>
       )}
-      {saveViewProps.isOpen && <SaveViewDialog save={saveViewProps} />}
+      <SaveViewDialog save={saveViewProps} />
     </>
   );
 }

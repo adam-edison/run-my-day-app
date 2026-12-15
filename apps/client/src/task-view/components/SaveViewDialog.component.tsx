@@ -1,14 +1,10 @@
-import { useState } from 'react';
-
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import type { SaveViewDialogProps } from '../task-view.domain';
 
 export function SaveViewDialog({ save }: SaveViewDialogProps) {
-  const [name, setName] = useState(save.initialName);
-  const [problem] = save.problems;
-
   return (
     <Dialog
       title="Save view"
@@ -19,18 +15,19 @@ export function SaveViewDialog({ save }: SaveViewDialogProps) {
           title="Save"
           busyTitle="Saving…"
           isBusy={save.isSaving}
-          onPress={() => save.onSave(name)}
+          onPress={save.onSave}
         />
       }
       onClose={save.onClose}
     >
       <FormField
         label="Name"
-        value={name}
-        errorMessage={problem ?? null}
-        onChangeText={setName}
-        onSubmitEditing={() => save.onSave(name)}
+        value={save.name}
+        errorMessage={save.nameProblem}
+        onChangeText={save.onNameChange}
+        onSubmitEditing={save.onSave}
       />
+      <FormErrorMessage message={save.problem} nativeID="save-view-problem" />
     </Dialog>
   );
 }

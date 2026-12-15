@@ -11,8 +11,6 @@ import {
   type TaskViewPickerMachineTypes,
 } from './task-view-picker.domain';
 
-const saveFailedMessage = 'Could not save the view. Try again.';
-
 export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
   return setup({
     types: {} as TaskViewPickerMachineTypes,
@@ -24,7 +22,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       canSave: ({ context, event }) => {
         assertEvent(event, 'saveRequested');
         const query = toDraftQuery(context);
-        return toSaveProblems(event.name, query).length === 0;
+        return toSaveProblems(context.saveName, query).length === 0;
       },
     },
     actions: {
@@ -55,14 +53,14 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const sorts = toEditedSorts(query.sorts, event.edit);
         return { draft: { ...query, sorts } };
       }),
-      recordSaveProblems: assign(({ context, event }) => {
-        assertEvent(event, 'saveRequested');
+      recordSaveProblems: assign(({ context }) => {
         const query = toDraftQuery(context);
-        return { saveName: event.name, saveProblems: toSaveProblems(event.name, query) };
+        return { saveProblems: toSaveProblems(context.saveName, query), hasSaveFailed: false };
       }),
+      clearSaveProblems: assign({ saveProblems: [], hasSaveFailed: false }),
       recordSaveName: assign(({ event }) => {
-        assertEvent(event, 'saveRequested');
-        return { saveName: event.name, saveProblems: [] };
+        assertEvent(event, 'saveNameChanged');
+        return { saveName: event.name };
       }),
       recordCreatedView: assign(({ context, event }) => {
         assertEvent(event, 'viewCreated');
@@ -79,9 +77,13 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const taskViews = context.taskViews.map(item => (item.id === view.id ? view : item));
         return { taskViews, chosenViewId: view.id, draft: null, saveName: '', isSaveOpen: false };
       }),
-      openSave: assign({ isSaveOpen: true, saveProblems: [] }),
-      closeSave: assign({ isSaveOpen: false, saveProblems: [] }),
-      recordSaveFailure: assign({ saveProblems: [saveFailedMessage] }),
+      openSave: assign(({ context }) => {
+        const chosenView = context.taskViews.find(view => view.id === context.chosenViewId);
+        const saveName = context.saveName === '' ? (chosenView?.name ?? '') : context.saveName;
+        return { isSaveOpen: true, saveName, saveProblems: [], hasSaveFailed: false };
+      }),
+      closeSave: assign({ isSaveOpen: false }),
+      recordSaveFailure: assign({ hasSaveFailed: true }),
       recordFind: assign(({ event }) => {
         assertEvent(event, 'viewsFound');
         return { find: event.find };
@@ -111,8 +113,9 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
           refreshed: 'loading',
           saveOpened: { actions: 'openSave' },
           saveClosed: { actions: 'closeSave' },
+          saveNameChanged: { actions: 'recordSaveName' },
           saveRequested: [
-            { guard: 'canSave', target: 'saving', actions: 'recordSaveName' },
+            { guard: 'canSave', target: 'saving', actions: 'clearSaveProblems' },
             { actions: 'recordSaveProblems' },
           ],
         },
@@ -129,6 +132,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
           }),
         },
         on: {
+          saveClosed: { actions: 'closeSave' },
           viewCreated: { actions: 'recordCreatedView' },
           viewSaved: { target: 'ready', actions: 'recordSavedView' },
           saveFailed: { target: 'ready', actions: 'recordSaveFailure' },

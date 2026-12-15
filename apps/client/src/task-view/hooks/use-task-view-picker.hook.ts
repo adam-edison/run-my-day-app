@@ -3,6 +3,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import { toConditionCount } from '@run-my-day/core/task-view-builder';
 import {
   createTaskViewPickerMachine,
+  hasUnsavedEdits,
   toDraftQuery,
   toFoundChoices,
   toPickedTasks,
@@ -24,6 +25,7 @@ import {
   type SortListProps,
   type TaskViewListProps,
 } from '../task-view.domain';
+import { SAVE_FAILED_MESSAGE } from '../task-view.messages';
 
 export function useTaskViewPicker(
   allTasks: TaskListItem[],
@@ -76,7 +78,7 @@ export function useTaskViewPicker(
     sorts,
     onEdit: edit => send({ type: 'sortsEdited', edit }),
   };
-  const saveViewProps = toSaveViewProps(snapshot, chosenView?.name ?? '', send);
+  const saveViewProps = toSaveViewProps(snapshot, send);
 
   return {
     isQueried,
@@ -97,18 +99,22 @@ export function useTaskViewPicker(
 
 function toSaveViewProps(
   { context, value }: TaskViewPickerSnapshot,
-  initialName: string,
   send: (event: TaskViewPickerEvent) => void
 ): SaveViewProps {
+  const nameProblem = context.saveProblems.find(problem => problem.field === 'name');
+  const filterProblem = context.saveProblems.find(problem => problem.field === 'filter');
+  const failure = context.hasSaveFailed ? SAVE_FAILED_MESSAGE : null;
   return {
-    isEdited: context.draft !== null,
+    isEdited: hasUnsavedEdits(context),
     isOpen: context.isSaveOpen,
     isSaving: value === 'saving',
-    problems: context.saveProblems,
-    initialName,
+    name: context.saveName,
+    nameProblem: nameProblem?.message ?? null,
+    problem: filterProblem?.message ?? failure,
     onOpen: () => send({ type: 'saveOpened' }),
     onClose: () => send({ type: 'saveClosed' }),
-    onSave: name => send({ type: 'saveRequested', name }),
+    onNameChange: name => send({ type: 'saveNameChanged', name }),
+    onSave: () => send({ type: 'saveRequested' }),
   };
 }
 

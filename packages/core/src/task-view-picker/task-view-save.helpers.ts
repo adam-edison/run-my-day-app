@@ -6,6 +6,7 @@ import type {
   TaskViewApiInterface,
   TaskViewPickerEvent,
   TaskViewSaveInput,
+  TaskViewSaveProblem,
   TaskViewSaveRun,
 } from './task-view-picker.domain';
 
@@ -13,14 +14,18 @@ const unfinishedFilterMessage = 'Choose a value for each filter.';
 
 const savedViewSchema = updateTaskViewRequestSchema.omit({ id: true });
 
-export function toSaveProblems(name: string, query: TaskViewQuery): string[] {
+export function toSaveProblems(name: string, query: TaskViewQuery): TaskViewSaveProblem[] {
   if (hasUnfinishedCondition(query.filter)) {
-    return [unfinishedFilterMessage];
+    return [{ field: 'filter', message: unfinishedFilterMessage }];
   }
 
   const parsed = savedViewSchema.safeParse({ name, ...query });
-  const messages = parsed.success ? [] : parsed.error.issues.map(issue => issue.message);
-  return messages.slice(0, 1);
+  const issues = parsed.success ? [] : parsed.error.issues;
+  const problems = issues.map(({ path, message }) => ({
+    field: path[0] === 'name' ? ('name' as const) : ('filter' as const),
+    message,
+  }));
+  return problems.slice(0, 1);
 }
 
 export function createTaskViewSaveRequest(taskViewApi: TaskViewApiInterface) {

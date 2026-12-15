@@ -31,6 +31,16 @@ export function toDraftQuery({
   return { filter, sorts };
 }
 
+export function hasUnsavedEdits(context: TaskViewPickerContext): boolean {
+  if (context.draft === null) {
+    return false;
+  }
+
+  const saved = toDraftQuery({ ...context, draft: null });
+  const savedText = toQueryText(saved);
+  return toQueryText(context.draft) !== savedText;
+}
+
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
   const { filter, sorts } = toDraftQuery(context);
   const finishedFilter = toFinishedFilter(filter);
@@ -80,4 +90,18 @@ function toSearchedTasks<SearchedTask extends Task>(
     const titles = [task.title, ...task.steps.map(step => step.title)];
     return titles.some(title => title.toLocaleLowerCase().includes(text));
   });
+}
+
+function toQueryText(query: TaskViewQuery): string {
+  return JSON.stringify(query, toSortedKeys);
+}
+
+function toSortedKeys(_key: string, value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const entries = Object.entries(value);
+  entries.sort(([first], [second]) => first.localeCompare(second));
+  return Object.fromEntries(entries);
 }

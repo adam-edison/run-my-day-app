@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('saving task views', () => {
-  test('sorts, saves a filtered view, finds it after a reload, and fits in the easiest and hardest case', async ({
+  test('sorts, saves a filtered view, finds it after a reload, and fits the sort list and Save view dialog at desktop and phone widths', async ({
     page,
   }) => {
     const account = {

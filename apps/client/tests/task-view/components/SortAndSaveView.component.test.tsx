@@ -62,7 +62,7 @@ describe('sorting and saving a task view', () => {
     expect(screen.getByRole('button', { name: 'Sort, 1 sort' })).toBeOnTheScreen();
   });
 
-  it('asks for a name and a finished filter, then saves "Replies" and chooses it', async () => {
+  it('asks for a finished filter, keeps the typed name, asks for a name, then saves "Replies"', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake([
       {
@@ -104,6 +104,10 @@ describe('sorting and saving a task view', () => {
     await user.type(within(filters).getByLabelText('Value'), 'reply');
     await user.press(screen.getByRole('button', { name: 'Save view' }));
     const secondDialog = await screen.findByLabelText('Save view');
+
+    expect(within(secondDialog).getByLabelText('Name')).toHaveDisplayValue('Replies');
+
+    await user.clear(within(secondDialog).getByLabelText('Name'));
     await user.press(within(secondDialog).getByRole('button', { name: 'Save' }));
 
     expect(within(secondDialog).getByText('Enter a name.')).toBeOnTheScreen();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { hasUnsavedEdits } from '../../src/task-view-picker/task-view-picker';
 import { startTaskViewPicker } from '../_fixtures/task-view/started-task-view-picker';
 
 describe('a task view being edited', () => {
@@ -48,5 +49,16 @@ describe('a task view being edited', () => {
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [{ property: 'priority', direction: 'ascending' }],
     });
+  });
+
+  it('counts a sort added and then removed on All tasks as no unsaved edit', async () => {
+    const actor = await startTaskViewPicker({});
+
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
+    const isEditedWithSort = hasUnsavedEdits(actor.getSnapshot().context);
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortRemoved', index: 0 } });
+
+    expect(isEditedWithSort).toBe(true);
+    expect(hasUnsavedEdits(actor.getSnapshot().context)).toBe(false);
   });
 });

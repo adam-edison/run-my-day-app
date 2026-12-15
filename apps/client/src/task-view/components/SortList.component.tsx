@@ -29,7 +29,7 @@ export function SortList({ sorts, onEdit }: SortListProps) {
           label: FILTER_PROPERTY_LABELS[property],
         }));
         return (
-          <View key={sort.property} style={styles.row}>
+          <View key={index} style={styles.row}>
             <ThemedText variant="muted" style={styles.lead}>
               {index === 0 ? 'Sort by' : 'Then by'}
             </ThemedText>
