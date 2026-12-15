@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AnchoredDialog } from '../../layout/components/AnchoredDialog.component';
+import { useAnchorTop } from '../../layout/hooks/use-anchor-top.hook';
 import type { ViewElement } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -17,7 +18,7 @@ export function TaskViewTitle({ chosenName, onChoose, ...listProps }: TaskViewTi
   const titleRef = useRef<ViewElement>(null);
   const wasOpen = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [top, setTop] = useState<number | null>(null);
+  const top = useAnchorTop(titleRef, isOpen);
 
   useEffect(() => {
     if (wasOpen.current && !isOpen) {
@@ -34,14 +35,7 @@ export function TaskViewTitle({ chosenName, onChoose, ...listProps }: TaskViewTi
           role="button"
           aria-label={`View, ${chosenName}`}
           style={styles.title}
-          onPress={() => {
-            setTop(null);
-            setIsOpen(true);
-            titleRef.current?.measureInWindow((...box: number[]) => {
-              const [, y = 0, , height = 0] = box;
-              setTop(y + height + spacing.sm);
-            });
-          }}
+          onPress={() => setIsOpen(true)}
         >
           <ThemedText variant="sectionTitle" numberOfLines={1} style={styles.name}>
             {chosenName}
