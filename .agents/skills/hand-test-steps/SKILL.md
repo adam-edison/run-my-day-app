@@ -11,8 +11,9 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 
 - Start the title with "Hand test for #<number>:", followed by the ticket title.
 - Number the steps, and start at "Open the app".
-- Give each step one action. Split "do this, then that" into two steps, each with its own expected result.
-- Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
+- Check only what a person has to judge: how the change looks, reads, and feels, on one real path through the ticket's scope. Automated tests check the rules, such as validation, reload, undo, History entries, and server errors, so leave those out.
+- Keep to about five steps. Put the actions of one path into one step when only its end result needs judging.
+- Include a phone-width step when the change adds or moves anything on screen.
 - Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
 - Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
 - After the steps, list the nearby cases that need no step, and the related open tickets that stay separate.
