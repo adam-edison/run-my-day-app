@@ -1,6 +1,11 @@
 import { Temporal } from 'temporal-polyfill';
 
-import type { HistoryEntry, HistoryFilter, HistoryRange } from './history-screen.domain';
+import {
+  type HistoryEntry,
+  type HistoryFilter,
+  historyKindLabels,
+  type HistoryRange,
+} from './history-screen.domain';
 
 const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
 
@@ -10,7 +15,7 @@ export function isShown(
   { filter, today }: { filter: HistoryFilter; today: string }
 ): boolean {
   const search = filter.search.trim().toLowerCase();
-  const shownTexts = [entry.title, entry.change, entry.kindLabel];
+  const shownTexts = [entry.title, entry.change, historyKindLabels[entry.kind]];
   const matchesSearch = shownTexts.some(text => text.toLowerCase().includes(search));
   const matchesKind = filter.kind === 'all' || filter.kind === entry.kind;
   return matchesSearch && matchesKind && isInRange(date, filter.range, today);

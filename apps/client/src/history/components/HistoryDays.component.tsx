@@ -1,3 +1,4 @@
+import { historyKindLabels } from '@run-my-day/core/history-screen';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import { View } from 'react-native';
@@ -44,7 +45,7 @@ export function HistoryDays({ days }: HistoryDaysProps) {
                   </ThemedText>
                 </View>
                 <ThemedText variant="muted" style={styles.kind}>
-                  {entry.kindLabel}
+                  {historyKindLabels[entry.kind]}
                 </ThemedText>
               </View>
             );

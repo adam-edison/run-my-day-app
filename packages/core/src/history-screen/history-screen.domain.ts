@@ -53,7 +53,6 @@ export interface HistoryEntry {
   time: string;
   title: string;
   kind: HistoryItemKind;
-  kindLabel: string;
   change: string;
 }
 

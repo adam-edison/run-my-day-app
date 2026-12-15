@@ -71,7 +71,6 @@ describe('History days', () => {
             time: '9:30',
             title: 'Pay December rent',
             kind: 'task',
-            kindLabel: 'Task',
             change: 'Deleted',
           },
           {
@@ -79,7 +78,6 @@ describe('History days', () => {
             time: '9:00',
             title: 'Pay December rent',
             kind: 'task',
-            kindLabel: 'Task',
             change: 'Renamed from Pay rent',
           },
         ],
@@ -93,7 +91,6 @@ describe('History days', () => {
             time: '10:00',
             title: 'Pay rent',
             kind: 'task',
-            kindLabel: 'Task',
             change: 'Added',
           },
         ],

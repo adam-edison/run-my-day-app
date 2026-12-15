@@ -51,7 +51,7 @@ Some values are fields on their item, updated by the item's own events:
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
-History lists the activity log's events by day, newest first. Each event shows its time, the item it is about, and what happened. A search filters the events by every text that they show: the item's title, what happened, and the kind of item. Filters narrow the events by kind of item and by date range. The kinds of item are routines, steps, tasks, and metrics. With the steps filter, each step run shows its routine or task, its start time, its estimate at the time, its real time, and Done or Skipped. A Group by run switch groups the step runs under each run, with the run's total real time.
+History lists the activity log's events by day, newest first. Each event shows its time, the item it is about, and what happened. A search filters the events by their item's title, what happened, and the kind of item. Filters narrow the events by kind of item and by date range. The kinds of item are routines, steps, tasks, and metrics. With the steps filter, each step run shows its routine or task, its start time, its estimate at the time, its real time, and Done or Skipped. A Group by run switch groups the step runs under each run, with the run's total real time.
 
 ```text
 Search "stretch", Group by run on

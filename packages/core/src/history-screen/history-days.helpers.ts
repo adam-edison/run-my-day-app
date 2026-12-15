@@ -8,12 +8,11 @@ import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
 import { isShown } from './history-filter.helpers';
-import {
-  type HistoryDay,
-  type HistoryDaysInput,
-  type HistoryEntry,
-  historyKindLabels,
-  type HistoryMoment,
+import type {
+  HistoryDay,
+  HistoryDaysInput,
+  HistoryEntry,
+  HistoryMoment,
 } from './history-screen.domain';
 
 const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -125,8 +124,7 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
   const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment);
   const time = `${clock.hour}:${minute}`;
-  const kindLabel = historyKindLabels[event.itemType];
-  return { id: event.id, time, title, kind: event.itemType, kindLabel, change };
+  return { id: event.id, time, title, kind: event.itemType, change };
 }
 
 function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
