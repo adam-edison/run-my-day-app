@@ -53,7 +53,7 @@ describe('the due date dialog in the task editor', () => {
     expect(await screen.findByText('due tomorrow')).toBeOnTheScreen();
   });
 
-  it('sets a typed date and time together in the date dialog and shows both in the Due field', async () => {
+  it('sets a typed date and time together with Enter in the Time field and shows both in the Due field', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -80,8 +80,7 @@ describe('the due date dialog in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.type(within(dialog).getByLabelText('Date'), '2026-12-19');
-    await user.type(within(dialog).getByLabelText('Time'), '08:00');
-    await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
+    await user.type(within(dialog).getByLabelText('Time'), '08:00', { submitEditing: true });
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();

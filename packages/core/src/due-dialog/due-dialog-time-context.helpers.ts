@@ -3,8 +3,16 @@ import { assertEvent } from 'xstate';
 import { isClockTime, toClockView, toPartsTime } from './due-clock.helpers';
 import type { DueDialogPieceInput } from './due-dialog.domain';
 
-export function isDraftClockTime({ context }: DueDialogPieceInput): boolean {
+export function isTimeDraftClockTime({ context }: DueDialogPieceInput): boolean {
   return isClockTime(context.timeDraft);
+}
+
+export function toClockOpenContents({ context }: DueDialogPieceInput) {
+  return { clockStartTime: context.timeDraft, clockStartError: context.timeError };
+}
+
+export function toRestoredTimeContents({ context }: DueDialogPieceInput) {
+  return { timeDraft: context.clockStartTime, timeError: context.clockStartError };
 }
 
 export function toTimeContents({ event }: DueDialogPieceInput) {

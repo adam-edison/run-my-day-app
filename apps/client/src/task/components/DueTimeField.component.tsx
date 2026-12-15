@@ -3,6 +3,7 @@ import Clock from 'lucide-react-native/icons/clock';
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
+import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import type { DueTimeFieldProps } from '../due.domain';
 import { DueClock } from './DueClock.component';
@@ -20,7 +21,10 @@ export function DueTimeField({
   onChooseClockMode,
   onSetClock,
   onCloseClock,
+  onSet,
 }: DueTimeFieldProps) {
+  const enterProps = useEnterKey(onSet);
+
   return (
     <>
       <FormField
@@ -32,6 +36,7 @@ export function DueTimeField({
         isRequired={false}
         editable={canEdit}
         onChangeText={onChange}
+        {...enterProps}
         trailing={
           <IconButton
             label="Open the clock"

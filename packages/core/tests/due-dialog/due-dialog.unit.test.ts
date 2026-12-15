@@ -77,7 +77,7 @@ describe('due dialog machine', () => {
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '' }, null);
   });
 
-  it('sets the typed due date, closes, and returns focus to the date field', () => {
+  it('sets the typed due date, closes, and returns focus to the Due field', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({

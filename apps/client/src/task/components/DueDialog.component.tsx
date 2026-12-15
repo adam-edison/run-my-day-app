@@ -51,7 +51,7 @@ export function DueDialog({
             />
           </View>
           <View style={styles.cell}>
-            <DueTimeField {...time} canEdit={canEdit} />
+            <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />

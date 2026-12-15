@@ -19,6 +19,7 @@ interface DueDialogContext {
   timeDraft: string;
   timeError: string | null;
   clockStartTime: string;
+  clockStartError: string | null;
   isReturningFocus: boolean;
   month: string;
   repeat: Repeat | null;
@@ -145,6 +146,7 @@ export const initialDueDialogContents: DueDialogContext = {
   timeDraft: '',
   timeError: null,
   clockStartTime: '',
+  clockStartError: null,
   isReturningFocus: false,
   month: '',
   repeat: null,

@@ -50,6 +50,7 @@ export interface DueTimeControls {
 
 export interface DueTimeFieldProps extends DueTimeControls {
   canEdit: boolean;
+  onSet: () => void;
 }
 
 export interface DueDialogProps {

@@ -40,4 +40,30 @@ describe('due dialog clock choices and errors', () => {
 
     expect(actor.getSnapshot().context).toMatchObject({ timeDraft: '06:00', timeError: null });
   });
+
+  it('brings back the typed time and its error when the clock closes without Set time', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-20', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
+    actor.send({ type: 'timeChanged', time: '8' });
+    actor.send({
+      type: 'setPressed',
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
+    actor.send({ type: 'clockOpened' });
+    actor.send({ type: 'hourChosen', hour: 6 });
+    actor.send({ type: 'clockClosed' });
+
+    expect(actor.getSnapshot().context).toMatchObject({
+      timeDraft: '8',
+      timeError: 'Enter the time as hours:minutes, such as 17:00.',
+    });
+  });
 });
