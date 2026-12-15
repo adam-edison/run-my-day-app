@@ -22,7 +22,7 @@ test.describe('due date calendar', () => {
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
-    const dueDate = page.getByLabel('Due date', { exact: true });
+    const dueDate = page.getByLabel('Due', { exact: true });
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await expect(dueDateDialog(page).getByText('December 2026')).toBeVisible();
     const dialogBox = await dueDateDialog(page).boundingBox();

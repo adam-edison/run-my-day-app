@@ -10,9 +10,18 @@ export interface Box {
 export interface DueDialogLayout {
   isDialogOnScreen: boolean;
   isCalendarOnScreen: boolean;
+  isTimeBesideDate: boolean;
+  areDateAndTimeTextsUncut: boolean;
   areFieldsStacked: boolean;
   areShadedDaysInsideCalendar: boolean;
   areShadedDaysRoundInTheirCells: boolean;
+}
+
+export interface DueClockLayout {
+  isDialogOnScreen: boolean;
+  isDialOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  isSetTimeBelowDial: boolean;
 }
 
 export interface TaskRowLayout {

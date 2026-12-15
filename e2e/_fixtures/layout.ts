@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { dueDateDialog } from './due';
+import { dueDateDialog, dueTimeDialog } from './due';
 import type {
   Box,
+  DueClockLayout,
   DueDialogLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
@@ -39,8 +40,10 @@ export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> 
   const dialog = dueDateDialog(page);
   const calendar = dialog.getByRole('group', { name: 'Calendar' });
   const shaded = shadedDays(calendar);
+  const date = dialog.getByLabel('Date', { exact: true });
+  const time = dialog.getByLabel('Time', { exact: true });
   const fields = [
-    dialog.getByLabel('Date', { exact: true }),
+    date,
     calendar,
     dialog.getByRole('button', { name: /^Repeat, / }),
     dialog.getByRole('button', { name: /^Repeat ends, / }),
@@ -50,9 +53,27 @@ export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> 
   return {
     isDialogOnScreen: await isInsideScreen(page, dialog),
     isCalendarOnScreen: await isInsideScreen(page, calendar),
+    isTimeBesideDate: await isBesideAndLevel(date, time),
+    areDateAndTimeTextsUncut: (await Promise.all([date, time].map(isTextUncut))).every(Boolean),
     areFieldsStacked: await isStacked(fields),
     areShadedDaysInsideCalendar: await isEachInside(shaded, calendar),
     areShadedDaysRoundInTheirCells: await isEachRoundInItsCell(shaded),
+  };
+}
+
+export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
+  const dialog = dueTimeDialog(page);
+  const dial = dialog.getByRole('radiogroup', { name: 'Hour' });
+  const setTime = dialog.getByRole('button', { name: 'Set time' });
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+
+  return {
+    isDialogOnScreen: await isInsideScreen(page, dialog),
+    isDialOnScreen: await isInsideScreen(page, dial),
+    isPageInsideScreenWidth,
+    isSetTimeBelowDial: await isStacked([dial, setTime]),
   };
 }
 
@@ -104,6 +125,15 @@ export async function readEditorRepeatLayout(
     isRepeatBelowDueFields: dueBoxes.every(box => isBoxAbove(box, repeatBox)),
     isRepeatAboveSteps: isBoxAbove(repeatBox, await steps.boundingBox()),
   };
+}
+
+async function isBesideAndLevel(left: Locator, right: Locator): Promise<boolean> {
+  const boxes = await Promise.all([left.boundingBox(), right.boundingBox()]);
+  return isBoxLeftOf(boxes[0], boxes[1]) && hasLevelCenters(boxes);
+}
+
+async function isTextUncut(field: Locator): Promise<boolean> {
+  return field.evaluate(element => element.scrollWidth <= element.clientWidth);
 }
 
 async function countTextLines(part: Locator): Promise<number> {

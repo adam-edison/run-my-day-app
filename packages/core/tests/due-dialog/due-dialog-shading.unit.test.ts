@@ -9,7 +9,6 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -33,7 +32,6 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: {
         type: 'dueDates',
@@ -54,7 +52,6 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -74,7 +71,6 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: {
         type: 'dueDates',
@@ -88,23 +84,5 @@ describe('shaded repeat dates in the due date dialog', () => {
     expect(
       toShadedDialogDates({ ...actor.getSnapshot().context, firstDayOfWeek: 'monday' })
     ).toEqual([]);
-  });
-
-  it('shades nothing in the due time dialog', () => {
-    const dates = toShadedDialogDates({
-      field: 'time',
-      draft: '2026-12-14',
-      repeat: {
-        type: 'dueDates',
-        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'never' },
-      },
-      preset: null,
-      ends: null,
-      month: '2026-12',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(dates).toEqual([]);
   });
 });

@@ -3,18 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
 describe('due dialog clock', () => {
-  it('opens the time dialog on the hour mode', () => {
+  it('opens the clock on the hour mode from the date dialog', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
 
-    expect(actor.getSnapshot().value).toEqual({ open: 'hour' });
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: { clock: 'hour' } },
+      context: { draft: '2026-12-20', timeDraft: '09:30' },
+    });
   });
 
   it('chooses hour 17 at 17:00 and moves to the minute mode', () => {
@@ -22,16 +25,16 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 17 });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'minute' },
-      context: { draft: '17:00' },
+      value: { open: { clock: 'minute' } },
+      context: { timeDraft: '17:00' },
     });
   });
 
@@ -40,17 +43,17 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 17 });
     actor.send({ type: 'minuteChosen', minute: 15 });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'minute' },
-      context: { draft: '17:15' },
+      value: { open: { clock: 'minute' } },
+      context: { timeDraft: '17:15' },
     });
   });
 
@@ -59,33 +62,39 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 17 });
     actor.send({ type: 'minuteChosen', minute: 45 });
     actor.send({ type: 'minuteChosen', minute: 46 });
     actor.send({ type: 'minuteChosen', minute: 47 });
 
-    expect(actor.getSnapshot().context.draft).toBe('17:47');
+    expect(actor.getSnapshot().context.timeDraft).toBe('17:47');
   });
 
-  it('sets 09:00 from the hour alone', () => {
+  it('returns to the date dialog with 09:00 after Set time, and sets the date and 09:00', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 9 });
+    actor.send({ type: 'clockSet' });
+
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: 'date' },
+      context: { timeDraft: '09:00' },
+    });
+
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-20', time: '17:00' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',
@@ -95,17 +104,39 @@ describe('due dialog clock', () => {
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '09:00' }, null);
   });
 
-  it('discards the clock choice when dismissed', () => {
+  it('keeps the time from before the clock opened when the clock is closed', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'timeChanged', time: '8' });
+    actor.send({ type: 'clockOpened' });
+    actor.send({ type: 'hourChosen', hour: 17 });
+    actor.send({ type: 'clockClosed' });
+
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: 'date' },
+      context: { timeDraft: '8' },
+    });
+    expect(effects.setDue).not.toHaveBeenCalled();
+  });
+
+  it('discards the clock choice when the date dialog is dismissed', () => {
+    const { actor, effects } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-20', time: '17:00' },
+      today: '2026-12-13',
+      repeat: null,
+    });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 8 });
+    actor.send({ type: 'clockSet' });
     actor.send({ type: 'dismissed' });
 
     expect(actor.getSnapshot().value).toBe('closed');
@@ -117,18 +148,18 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'minuteModeChosen' });
     actor.send({ type: 'hourModeChosen' });
     actor.send({ type: 'hourChosen', hour: 8 });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'minute' },
-      context: { draft: '08:00' },
+      value: { open: { clock: 'minute' } },
+      context: { timeDraft: '08:00' },
     });
   });
 
@@ -137,65 +168,58 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'minuteModeChosen' });
 
-    expect(actor.getSnapshot().value).toEqual({ open: 'hour' });
+    expect(actor.getSnapshot().value).toEqual({ open: { clock: 'hour' } });
   });
 
-  it('opens on the hour mode again after closing on the minute mode', () => {
+  it('opens on the hour mode again after Set time on the minute mode', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'minuteModeChosen' });
-    actor.send({ type: 'dismissed' });
-    actor.send({
-      type: 'opened',
-      field: 'time',
-      due: { date: '2026-12-20', time: '17:15' },
-      today: '2026-12-13',
-      repeat: null,
-    });
+    actor.send({ type: 'clockSet' });
+    actor.send({ type: 'clockOpened' });
 
-    expect(actor.getSnapshot().value).toEqual({ open: 'hour' });
+    expect(actor.getSnapshot().value).toEqual({ open: { clock: 'hour' } });
   });
 
-  it('goes back to the hour mode and keeps the typed draft when the draft stops being a time', () => {
+  it('goes back to the hour mode and keeps the typed time when it stops being a time', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
+    actor.send({ type: 'clockOpened' });
     actor.send({ type: 'hourChosen', hour: 17 });
-    actor.send({ type: 'draftChanged', draft: '1' });
+    actor.send({ type: 'timeChanged', time: '1' });
     actor.send({ type: 'minuteChosen', minute: 15 });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'hour' },
-      context: { draft: '1' },
+      value: { open: { clock: 'hour' } },
+      context: { timeDraft: '1' },
     });
   });
 
-  it('does not change the date draft when an hour is chosen in the date dialog', () => {
+  it('does not change the time when an hour is chosen while the clock is closed', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -204,7 +228,7 @@ describe('due dialog clock', () => {
 
     expect(actor.getSnapshot()).toMatchObject({
       value: { open: 'date' },
-      context: { draft: '2026-12-20' },
+      context: { draft: '2026-12-20', timeDraft: '' },
     });
   });
 });

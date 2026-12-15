@@ -15,7 +15,6 @@ import type {
   DueCalendarSettings,
   DueCalendarSettingsInput,
   DueDialogPieceInput,
-  DueField,
   ShadedDialogDatesInput,
   ShownEndsInput,
   ShownPresetInput,
@@ -37,23 +36,13 @@ export function toDraftMonth(draft: string, shownMonth: string): string {
   return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
 }
 
-export function toDialogDueInput({ context, event }: DueDialogPieceInput): DialogDueInput {
-  assertEvent(event, 'setPressed');
-  return { due: event.due, field: context.field, draft: context.draft };
-}
-
-export function toDialogDue({ due, field, draft }: DialogDueInput): DueDraft {
-  return draft.trim() === '' ? toClearedDue(due, field) : { ...due, [field]: draft };
-}
-
-export function toClearedDue(due: DueDraft, field: DueField): DueDraft {
-  return field === 'date' ? { date: '', time: '' } : { ...due, time: '' };
+export function toDialogDue({ draft, timeDraft }: DialogDueInput): DueDraft {
+  return draft.trim() === '' ? { date: '', time: '' } : { date: draft, time: timeDraft };
 }
 
 export function readDraftIssues(input: DialogDueInput) {
   const dialogDue = toDialogDue(input);
-  const issues = dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
-  return issues.filter(({ path }) => path[0] === input.field);
+  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
 }
 
 export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): RepeatPreset {
@@ -72,12 +61,7 @@ export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: Due
 }
 
 export function toShadedDialogDates(input: ShadedDialogDatesInput): string[] {
-  const { field, draft, month, firstDayOfWeek } = input;
-
-  if (field !== 'date') {
-    return [];
-  }
-
+  const { draft, month, firstDayOfWeek } = input;
   const { repeat } = toDraftRepeat(input);
   return toShadedDates({ repeat, dueDate: draft, month, firstDayOfWeek });
 }
@@ -94,8 +78,7 @@ export function isLastTimeChosen(
 export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
   const { event } = piece;
   assertEvent(event, 'setPressed');
-  const input = toDialogDueInput(piece);
-  const due = toDialogDue(input);
+  const due = toDialogDue(piece.context);
   const { repeat } = toDialogRepeat(piece, due);
   const { today, firstDayOfWeek } = event;
   return readEndsIssues({ repeat, dueDate: due.date, today, firstDayOfWeek });

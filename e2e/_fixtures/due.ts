@@ -11,7 +11,7 @@ export function dueTimeDialog(page: Page): Locator {
 }
 
 export async function typeDueDate(page: Page, date: string): Promise<void> {
-  await page.getByLabel('Due date', { exact: true }).click();
+  await page.getByLabel('Due', { exact: true }).click();
   await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
@@ -29,9 +29,9 @@ export async function dragClockHandTo(page: Page, x: number, y: number): Promise
 }
 
 export async function typeDueTime(page: Page, time: string): Promise<void> {
-  await page.getByLabel('Due time', { exact: true }).click();
-  await dueTimeDialog(page).getByLabel('Time', { exact: true }).fill(time);
-  await dueTimeDialog(page).getByRole('button', { name: 'Set time' }).click();
+  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
+  await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
 export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {

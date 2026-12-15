@@ -5,7 +5,6 @@ export type {
   DialRadii,
   DueCalendarSettings,
   DueDialogEffects,
-  DueField,
 } from './due-dialog.domain';
 export {
   dialHourRings,
@@ -18,7 +17,6 @@ export {
 } from './due-clock.helpers';
 export {
   isEndsShown,
-  toClearedDue,
   isLastTimeChosen,
   toDueCalendarSettings,
   toShadedDialogDates,

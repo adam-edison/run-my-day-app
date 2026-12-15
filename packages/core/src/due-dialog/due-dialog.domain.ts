@@ -8,18 +8,18 @@ import type {
 } from '../task/repeat.domain';
 import type { DateShortcut, DueDraft } from '../task/task.domain';
 
-export type DueField = keyof DueDraft;
-
 export interface DueDialogEffects {
   setDue(due: DueDraft, repeat: Repeat | null): void;
-  returnFocus(field: DueField): void;
+  returnFocus(): void;
 }
 
 interface DueDialogContext {
-  field: DueField;
   draft: string;
   error: string | null;
-  returningFocusTo: DueField | null;
+  timeDraft: string;
+  timeError: string | null;
+  clockStartTime: string;
+  isReturningFocus: boolean;
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
@@ -29,16 +29,19 @@ interface DueDialogContext {
 }
 
 export interface DialogDueInput {
-  due: DueDraft;
-  field: DueField;
   draft: string;
+  timeDraft: string;
 }
 
 type DueDialogEvent =
-  | { type: 'fieldFocused'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
-  | { type: 'opened'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'draftChanged'; draft: string }
+  | { type: 'timeChanged'; time: string }
+  | { type: 'clockOpened' }
+  | { type: 'clockSet' }
+  | { type: 'clockClosed' }
   | { type: 'shortcutChosen'; shortcut: DateShortcut; today: string }
   | { type: 'monthShifted'; change: number }
   | { type: 'thisMonthPressed'; today: string }
@@ -56,7 +59,6 @@ type DueDialogEvent =
   | { type: 'endCalendarClosed' }
   | {
       type: 'setPressed';
-      due: DueDraft;
       repeat: Repeat | null;
       today: string;
       firstDayOfWeek: DayOfTheWeek;
@@ -110,7 +112,6 @@ export interface EndsIssueInput extends DueCalendarSettings {
 export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
 
 export interface ShadedDialogDatesInput extends ShownEndsInput {
-  field: DueField;
   month: string;
   firstDayOfWeek: DayOfTheWeek;
 }
@@ -139,10 +140,12 @@ export interface DueCalendarSettings {
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
 export const initialDueDialogContents: DueDialogContext = {
-  field: 'date',
   draft: '',
   error: null,
-  returningFocusTo: null,
+  timeDraft: '',
+  timeError: null,
+  clockStartTime: '',
+  isReturningFocus: false,
   month: '',
   repeat: null,
   preset: null,

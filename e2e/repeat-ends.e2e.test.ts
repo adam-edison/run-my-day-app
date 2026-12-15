@@ -25,7 +25,7 @@ test.describe('repeat ends', () => {
     const today = dayFromToday(0);
     const tomorrow = dayFromToday(1);
     const dialog = dueDateDialog(page);
-    const dueDate = page.getByLabel('Due date', { exact: true });
+    const dueDate = page.getByLabel('Due', { exact: true });
     const timesLeft = dialog.getByRole('textbox', { name: 'Times left' });
     const endDate = dialog.getByRole('textbox', { name: 'End date' });
     const endCalendar = page.getByRole('dialog', { name: 'Choose the end date' });
@@ -39,7 +39,6 @@ test.describe('repeat ends', () => {
 
     await addAndOpenTask(page, 'Take antibiotics');
     await expect(dueDate).toHaveValue('');
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('');
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();

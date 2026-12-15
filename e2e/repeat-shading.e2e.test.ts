@@ -47,6 +47,8 @@ test.describe('repeat shading', () => {
     const allLaidOut = {
       isDialogOnScreen: true,
       isCalendarOnScreen: true,
+      isTimeBesideDate: true,
+      areDateAndTimeTextsUncut: true,
       areFieldsStacked: true,
       areShadedDaysInsideCalendar: true,
       areShadedDaysRoundInTheirCells: true,
@@ -58,8 +60,7 @@ test.describe('repeat shading', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
-    await expect(page.getByLabel('Due date', { exact: true })).toHaveValue('');
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('');
+    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
 
     await openDialog.click();
     await expect(calendar.getByText(toMonthLabel(today))).toBeVisible();
