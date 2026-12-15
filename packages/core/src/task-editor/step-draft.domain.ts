@@ -16,3 +16,7 @@ export interface StepPasteInput {
 }
 
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
+
+export interface KeyedDraft {
+  key: string;
+}

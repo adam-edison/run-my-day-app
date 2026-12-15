@@ -2,7 +2,6 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -39,7 +38,7 @@ import type {
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
-  routineApi?: RoutineApiInterface;
+  routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;

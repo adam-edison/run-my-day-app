@@ -1,10 +1,7 @@
-import type {
-  SaveStatus,
-  TaskEditorRejection,
-  UnconfirmedTaskChange,
-} from '@run-my-day/core/task-editor';
+import type { TaskEditorRejection, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
+import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
@@ -23,22 +20,6 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
-};
-
-const saveStatusTexts: Record<SaveStatus, string> = {
-  saved: 'All changes saved',
-  saving: 'Saving…',
-  invalid: 'Not saved. Fix the errors below to save.',
-  retrying: 'Not saved yet. The app keeps trying to reach the server.',
-  refused: 'Not saved.',
-};
-
-const unsavedReasons: Record<SaveStatus, string> = {
-  saved: '',
-  saving: '',
-  invalid: 'A field has an error, so your changes are not saved.',
-  retrying: 'The app could not reach the server, so your changes are not saved.',
-  refused: 'The server refused your changes, so they are not saved.',
 };
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
@@ -103,7 +84,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <TaskEditorForm
         title={state.title}
         titleError={state.titleError}
-        saveStatusText={saveStatusTexts[saveStatus]}
+        saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}
         errorMessage={errorMessage}
         canEdit={canEdit}
         onChangeTitle={editor.changeTitle}
@@ -133,7 +114,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       />
       <LeaveTaskConfirmation
         isOpen={isLeaveOpen}
-        reason={unsavedReasons[saveStatus]}
+        reason={UNSAVED_REASONS[saveStatus]}
         onLeave={editor.leaveWithoutChange}
         onCancel={editor.cancelLeave}
       />

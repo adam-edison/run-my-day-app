@@ -1,5 +1,10 @@
 import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
-import type { StepDeletion, StepPasteInput, StepPastePosition } from './step-draft.domain';
+import type {
+  KeyedDraft,
+  StepDeletion,
+  StepPasteInput,
+  StepPastePosition,
+} from './step-draft.domain';
 import type { StepDraft } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
@@ -35,7 +40,11 @@ export function changeStepEstimateDraft(
   return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
 }
 
-export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
+export function moveStepDraft<Draft extends KeyedDraft>(
+  steps: Draft[],
+  key: string,
+  toIndex: number
+): Draft[] {
   const step = steps.find(candidate => candidate.key === key);
   const isInRange = toIndex >= 0 && toIndex < steps.length;
 
@@ -57,7 +66,10 @@ export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeleti
   return { type: 'deleted', steps: remaining };
 }
 
-export function toSelectedStepDrafts(steps: StepDraft[], selectedKeys: string[]): StepDraft[] {
+export function toSelectedStepDrafts<Draft extends KeyedDraft>(
+  steps: Draft[],
+  selectedKeys: string[]
+): Draft[] {
   return steps.filter(step => selectedKeys.includes(step.key));
 }
 

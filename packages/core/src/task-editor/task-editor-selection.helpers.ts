@@ -4,12 +4,12 @@ import type { TaskEditorPieceInput } from './task-editor.domain';
 
 export function toToggledSelection({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'stepToggled');
-  const isSelected = context.selectedKeys.includes(event.key);
-  const selectedKeys = isSelected
-    ? context.selectedKeys.filter(key => key !== event.key)
-    : [...context.selectedKeys, event.key];
-
+  const selectedKeys = toggleKey(context.selectedKeys, event.key);
   return { selectedKeys };
+}
+
+export function toggleKey(keys: string[], toggledKey: string): string[] {
+  return keys.includes(toggledKey) ? keys.filter(key => key !== toggledKey) : [...keys, toggledKey];
 }
 
 export function toAllSelected({ event }: TaskEditorPieceInput) {

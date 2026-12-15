@@ -8,10 +8,10 @@ import {
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { usePreventRemove } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
@@ -33,7 +33,6 @@ export function useTaskEditor(id: string, onDone: () => void) {
     now: clock.now().toISOString(),
   });
   const stepActions = useStepActions(actor);
-  const blockedLeave = useRef<(() => void) | null>(null);
   const errors = { titleError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,
@@ -44,22 +43,15 @@ export function useTaskEditor(id: string, onDone: () => void) {
     selectedKeys,
   };
 
-  usePreventRemove(status.isLeaveBlocked, ({ repeat }) => {
-    blockedLeave.current = repeat;
-    send({ type: 'leaveRequested' });
+  const leaveActions = useBlockedLeave({
+    isLeaveBlocked: status.isLeaveBlocked,
+    isDone: status.phase === 'done',
+    onDone,
+    send,
   });
 
-  useEffect(() => {
-    if (status.phase !== 'done') {
-      return;
-    }
-
-    const repeatLeave = blockedLeave.current;
-    blockedLeave.current = null;
-    (repeatLeave ?? onDone)();
-  }, [status.phase, onDone]);
-
   return {
+    ...leaveActions,
     stepActions,
     state,
     calendarSettings,
@@ -87,17 +79,6 @@ export function useTaskEditor(id: string, onDone: () => void) {
     },
     redo(): void {
       send({ type: 'redoRequested' });
-    },
-    requestLeave(): void {
-      blockedLeave.current = null;
-      send({ type: 'leaveRequested' });
-    },
-    cancelLeave(): void {
-      blockedLeave.current = null;
-      send({ type: 'leaveCanceled' });
-    },
-    leaveWithoutChange(): void {
-      send({ type: 'changesDiscarded' });
     },
     requestDelete(): void {
       send({ type: 'deleteRequested' });

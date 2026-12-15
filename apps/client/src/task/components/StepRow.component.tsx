@@ -1,9 +1,7 @@
 import { formatEstimate } from '@run-my-day/core/task';
-import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { IconButton } from '../../form/components/IconButton.component';
+import { MoveButtons } from '../../form/components/MoveButtons.component';
 import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -87,20 +85,13 @@ export function StepRow({
           </ThemedText>
         </Pressable>
       </View>
-      <View style={styles.actions}>
-        <IconButton
-          label={`Move ${name} up`}
-          icon={ChevronUp}
-          disabled={!canChangeStep || index === 0}
-          onPress={() => onMoveStep(step.key, index - 1)}
-        />
-        <IconButton
-          label={`Move ${name} down`}
-          icon={ChevronDown}
-          disabled={!canChangeStep || position === stepCount}
-          onPress={() => onMoveStep(step.key, index + 1)}
-        />
-      </View>
+      <MoveButtons
+        name={name}
+        index={index}
+        count={stepCount}
+        canMove={canChangeStep}
+        onMove={toIndex => onMoveStep(step.key, toIndex)}
+      />
     </View>
   );
 }
@@ -117,7 +108,6 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.xs },
   number: {
     paddingVertical: TITLE_PADDING,
     color: colors.mutedForeground,

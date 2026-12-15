@@ -1,6 +1,8 @@
 import type { RoutineRejection } from '@run-my-day/core/routine';
+import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
+import { CAPTURE_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task/task.messages';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -22,3 +24,26 @@ export const ADD_ROUTINE_TEXTS: AddFormTexts = {
   placeholder: 'Add a routine, press Enter',
   savingMessage: 'Adding routine…',
 };
+
+const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
+  invalidName: 'The server rejected this name. Edit it to save again.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
+  forbidden: 'You do not have permission to edit this routine.',
+  notFound: 'This routine could not be found.',
+  taskMissing: 'A task in this routine was deleted. Open the routine again to see its tasks.',
+  tooLong: 'A routine can be at most 24 hours.',
+};
+
+export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
+  return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
+}
+
+export function toTaskAddError(problem: TaskAddProblem | null): string | null {
+  if (problem === null) {
+    return null;
+  }
+
+  return problem.type === 'refused'
+    ? toTaskSaveError(problem.rejection)
+    : CAPTURE_UNCONFIRMED_MESSAGE;
+}

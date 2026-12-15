@@ -2,8 +2,16 @@ import type {
   CreateRoutineRequest,
   CreateRoutineResult,
   Routine,
+  RoutineIdRequest,
   RoutineRejection,
+  UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
+import type {
+  LoadRoutineResult,
+  RoutineEditorApiInterface,
+  RoutineEditorRejection,
+  SaveRoutineResult,
+} from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
@@ -16,7 +24,14 @@ const CREATE_REJECTION_BY_CODE: Partial<Record<string, RoutineRejection>> = {
   FORBIDDEN: 'forbidden',
 };
 
-export class RoutineApiClient implements RoutineApiInterface {
+const EDIT_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
+  ...CREATE_REJECTION_BY_CODE,
+  NOT_FOUND: 'notFound',
+  CONFLICT: 'taskMissing',
+  UNPROCESSABLE_CONTENT: 'tooLong',
+};
+
+export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
 
   constructor({ serverConnection }: RoutineApiClientInput) {
@@ -36,6 +51,27 @@ export class RoutineApiClient implements RoutineApiInterface {
       return { type: 'created', routine };
     } catch (error) {
       return toRejection(error, CREATE_REJECTION_BY_CODE);
+    }
+  }
+
+  async getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult> {
+    try {
+      const routine = await this.serverConnection.rpc.routines.get(request, { signal });
+      return { type: 'loaded', routine };
+    } catch (error) {
+      return toRejection(error, EDIT_REJECTION_BY_CODE);
+    }
+  }
+
+  async saveRoutine(
+    request: UpdateRoutineRequest,
+    signal: AbortSignal
+  ): Promise<SaveRoutineResult> {
+    try {
+      const routine = await this.serverConnection.rpc.routines.update(request, { signal });
+      return { type: 'saved', routine };
+    } catch (error) {
+      return toRejection(error, EDIT_REJECTION_BY_CODE);
     }
   }
 }

@@ -1,0 +1,127 @@
+import { fillNewAccount } from './_fixtures/account';
+import { isInsideScreen } from './_fixtures/boxes';
+import { readRoutineListLayout } from './_fixtures/layout';
+import { expect, test } from './_fixtures/test-with-server';
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test.describe('routine editor', () => {
+  test('creates a routine with two tasks, reorders them, and finds the new order after a reload', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'routine-editor@example.com',
+      password: 'a-long-test-password',
+    };
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const taskField = page.getByLabel('Task title');
+    const parts = {
+      form: page.getByRole('form', { name: 'Add a task' }),
+      rows: entries.getByRole('listitem'),
+    };
+    const laidOut = {
+      isPageInsideScreenWidth: true,
+      areRowsInsideScreenWidth: true,
+      areTextsInsideRows: true,
+      arePartsApart: true,
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(taskField).toBeVisible();
+    await page.goto('/routines');
+    await page.getByLabel('Routine name').fill('Morning routine');
+    await page.getByLabel('Routine name').press('Enter');
+    await page.getByRole('link', { name: 'Morning routine' }).click();
+
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
+
+    await taskField.fill('Shower');
+    await taskField.press('Enter');
+    await expect(entries.getByText('Shower')).toBeVisible();
+    await taskField.fill('Vitamins');
+    await taskField.press('Enter');
+    await expect(entries.getByText('Vitamins')).toBeVisible();
+    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Move Shower down' }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+
+    await page.reload();
+
+    await expect(entries.getByRole('listitem')).toHaveText([/Vitamins/, /Shower/]);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+
+    await page.getByRole('button', { name: 'Back to routines' }).click();
+
+    await expect(page).toHaveURL('/routines');
+    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+  });
+
+  test('fits a long name, long task titles, and a name error at the smallest phone sizes', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'routine-editor-fit@example.com',
+      password: 'a-long-test-password',
+    };
+    const longPart = 'before the early train on the days with a gym class and a long meeting';
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const taskField = page.getByLabel('Task title');
+    const nameField = page.getByLabel('Name', { exact: true });
+    const parts = {
+      form: page.getByRole('form', { name: 'Add a task' }),
+      rows: entries.getByRole('listitem'),
+    };
+    const laidOut = {
+      isPageInsideScreenWidth: true,
+      areRowsInsideScreenWidth: true,
+      areTextsInsideRows: true,
+      arePartsApart: true,
+    };
+    const titles = ['Shower', 'Pack the gym bag', 'Vitamins', 'Make the bed', 'Read the news'];
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(taskField).toBeVisible();
+    await page.goto('/routines');
+    await page.getByLabel('Routine name').fill('Morning');
+    await page.getByLabel('Routine name').press('Enter');
+    await page.getByRole('link', { name: 'Morning' }).click();
+    await expect(nameField).toHaveValue('Morning');
+
+    for (const title of titles) {
+      await taskField.fill(`${title} ${longPart}`);
+      await taskField.press('Enter');
+      await expect(entries.getByText(`${title} ${longPart}`)).toBeVisible();
+    }
+    await nameField.fill(`Morning routine ${longPart}`);
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await nameField.fill('');
+    await expect(page.getByText('Enter a name.')).toBeVisible();
+
+    for (const viewport of [
+      { width: 360, height: 680 },
+      { width: 375, height: 660 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+      const footer = page.getByRole('toolbar', { name: 'Routine actions' });
+      await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
+    }
+
+    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await expect
+      .poll(() => isInsideScreen(page, page.getByRole('toolbar', { name: 'Selected tasks' })))
+      .toBe(true);
+  });
+});

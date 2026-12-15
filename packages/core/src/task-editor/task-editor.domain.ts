@@ -74,6 +74,8 @@ export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused'
 
 export type SaveTiming = 'typed' | 'tapped';
 
+export type AutosaveState = 'waiting' | 'saving' | 'resuming' | 'invalid' | 'retrying' | 'refused';
+
 type DraftChangeOrigin = 'edit' | 'history';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';

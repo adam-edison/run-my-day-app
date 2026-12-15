@@ -1,18 +1,10 @@
 import type { TaskEditorSnapshot } from './task-editor-actor.domain';
+import { findSaveStatus } from './save-status.helpers';
 import type { SaveStatus, StepMode, TaskEditorPhase, TaskEditorStatus } from './task-editor.domain';
 
 const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;
 
 const stepModes: StepMode[] = ['editing', 'dragging', 'selecting'];
-
-const saveStatuses = [
-  ['waiting', 'saving'],
-  ['saving', 'saving'],
-  ['resuming', 'saving'],
-  ['invalid', 'invalid'],
-  ['retrying', 'retrying'],
-  ['refused', 'refused'],
-] as const;
 
 export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStatus {
   const phase = toPhase(snapshot);
@@ -40,6 +32,5 @@ function toStepMode(snapshot: TaskEditorSnapshot): StepMode {
 }
 
 function toSaveStatus(snapshot: TaskEditorSnapshot): SaveStatus {
-  const match = saveStatuses.find(([state]) => snapshot.matches({ open: { autosave: state } }));
-  return match?.[1] ?? 'saved';
+  return findSaveStatus(state => snapshot.matches({ open: { autosave: state } }));
 }

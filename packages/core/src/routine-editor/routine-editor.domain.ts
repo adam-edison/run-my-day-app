@@ -1,0 +1,126 @@
+import type {
+  Routine,
+  RoutineIdRequest,
+  RoutineRejection,
+  UpdateRoutineRequest,
+} from '../routine/routine.domain';
+import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
+import type { Task, TaskRejection } from '../task/task.domain';
+import type { TaskApiInterface } from '../task-screen/task-screen.domain';
+
+export interface EntryDraft {
+  key: string;
+  task: Task;
+}
+
+export interface RoutineDraft {
+  name: string;
+  entries: EntryDraft[];
+}
+
+export type RoutineEditorRejection = RoutineRejection | 'notFound' | 'taskMissing' | 'tooLong';
+
+interface RoutineEditorRefusal {
+  type: 'rejected';
+  rejection: RoutineEditorRejection;
+}
+
+export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEditorRefusal;
+
+export type SaveRoutineResult = { type: 'saved'; routine: Routine } | RoutineEditorRefusal;
+
+export interface RoutineEditorApiInterface {
+  getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult>;
+  saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
+}
+
+export interface RoutineEditorApis {
+  routineApi: RoutineEditorApiInterface;
+  taskApi: TaskApiInterface;
+}
+
+export interface RoutineEditorEffects {
+  createKey(): string;
+  clearTaskTitle(): void;
+}
+
+export type EntryMode = 'editing' | 'selecting';
+
+export type TaskAddProblem =
+  { type: 'refused'; rejection: TaskRejection } | { type: 'unconfirmed' };
+
+export type RoutineEditorPhase = 'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'done';
+
+interface RoutineEditorStatus {
+  phase: RoutineEditorPhase;
+  saveStatus: SaveStatus;
+  entryMode: EntryMode;
+  isAddingTask: boolean;
+  isLeaveBlocked: boolean;
+}
+
+export interface RoutineEditorContext {
+  routineId: string;
+  draft: RoutineDraft;
+  tasks: Task[];
+  nameError: string | null;
+  entriesError: string | null;
+  rejection: RoutineEditorRejection | null;
+  taskTitleError: string | null;
+  taskAddProblem: TaskAddProblem | null;
+  selectedKeys: string[];
+  retryCount: number;
+  hasPendingChange: boolean;
+  isLeaving: boolean;
+}
+
+export type RoutineEditorEvent =
+  | { type: 'retried' }
+  | { type: 'loaded'; routine: Routine; tasks: Task[] }
+  | { type: 'loadRefused'; rejection: RoutineEditorRejection }
+  | { type: 'loadFailed' }
+  | { type: 'nameChanged'; name: string }
+  | { type: 'entriesChanged'; entries: EntryDraft[] }
+  | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
+  | { type: 'taskChosen'; task: Task }
+  | { type: 'newTaskRequested'; title: string }
+  | { type: 'taskCreated'; task: Task }
+  | { type: 'taskCreateRefused'; rejection: TaskRejection }
+  | { type: 'taskCreateUnconfirmed' }
+  | { type: 'selectStarted' }
+  | { type: 'entryToggled'; key: string }
+  | { type: 'allSelected' }
+  | { type: 'noneSelected' }
+  | { type: 'selectedRemoved' }
+  | { type: 'selectEnded' }
+  | { type: 'saved'; routine: Routine }
+  | { type: 'saveRefused'; rejection: RoutineEditorRejection }
+  | { type: 'saveUnconfirmed' }
+  | { type: 'leaveRequested' }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' };
+
+export type AttemptRoutineEditorRequest<Input> = (
+  input: Input,
+  signal: AbortSignal
+) => Promise<RoutineEditorEvent>;
+
+export interface RoutineEditorMachineTypes {
+  context: RoutineEditorContext;
+  events: RoutineEditorEvent;
+}
+
+export interface RoutineEditorPieceInput {
+  context: RoutineEditorContext;
+  event: RoutineEditorEvent;
+}
+
+export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
+  tasks: Task[];
+  nameError: string | null;
+  entriesError: string | null;
+  rejection: RoutineEditorRejection | null;
+  taskTitleError: string | null;
+  taskAddProblem: TaskAddProblem | null;
+  selectedKeys: string[];
+}
