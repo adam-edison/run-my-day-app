@@ -15,6 +15,7 @@ export interface TaskApiInterface extends TaskCreateApiInterface {
 export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
   dueText: string | null;
+  repeatText: string | null;
 }
 
 export interface TaskListItemsInput {
