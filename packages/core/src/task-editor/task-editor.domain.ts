@@ -3,6 +3,7 @@ import type {
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type {
+  Due,
   DueDraft,
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -17,6 +18,7 @@ import type {
 } from '../task/task.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
+import type { StepLimitRefusal } from '../task/step-limits.domain';
 
 export interface StepDraft {
   key: string;
@@ -34,12 +36,9 @@ export interface TaskDraft {
   repeat: Repeat | null;
 }
 
-export type TaskEditorRejection = TaskRejection | 'notFound' | 'doneStepLocked';
+export type TaskEditorRejection = TaskRejection | 'notFound' | 'doneStepLocked' | StepLimitRefusal;
 
-export interface TaskEditorRefusal {
-  type: 'rejected';
-  rejection: TaskEditorRejection;
-}
+export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
@@ -92,7 +91,10 @@ interface TaskEditorFieldErrors {
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
+  completedDue: Due | null;
 }
+
+export type CompletionPhase = 'hidden' | 'moving' | 'moved';
 
 export interface TaskEditorStatus {
   phase: TaskEditorPhase;
@@ -102,6 +104,7 @@ export interface TaskEditorStatus {
   canUndo: boolean;
   canRedo: boolean;
   isSavingProgress: boolean;
+  completionPhase: CompletionPhase;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -144,6 +147,7 @@ export type TaskEditorEvent =
   | DraftChangedEvent
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
+  | { type: 'completionClosed' }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }
   | { type: 'dragEnded' }
@@ -225,5 +229,7 @@ export const noFieldErrors: TaskEditorFieldErrors = {
 };
 
 export const typedChangeSaveDelayMilliseconds = 1000;
+
+export const completionMoveDelayMilliseconds = 1000;
 
 export const longestRetryDelayMilliseconds = 30_000;
