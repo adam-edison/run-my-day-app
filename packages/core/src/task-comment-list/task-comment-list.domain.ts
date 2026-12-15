@@ -30,6 +30,7 @@ export interface TaskCommentApiInterface {
 
 export interface TaskCommentListEffects {
   clearNewText(): void;
+  setEditText(text: string): void;
 }
 
 type TaskCommentListPhase =

@@ -19,9 +19,10 @@ export async function startCommentList(
     ...api,
   };
   const clearNewText = vi.fn();
+  const setEditText = vi.fn();
   const machine = createTaskCommentListMachine(
     commentApi,
-    { clearNewText },
+    { clearNewText, setEditText },
     { taskId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11' }
   );
   const actor = createActor(machine).start();
@@ -29,5 +30,5 @@ export async function startCommentList(
     actor.stop();
   });
   await waitFor(actor, snapshot => snapshot.value !== 'loading');
-  return { actor, commentApi, clearNewText };
+  return { actor, commentApi, clearNewText, setEditText };
 }

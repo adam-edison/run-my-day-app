@@ -14,7 +14,14 @@ import {
   type UnconfirmedCommentChange,
   type UnconfirmedCommentEventType,
 } from './task-comment-list.domain';
-import { toAddedContents, toDeletedContents, toEditedContents } from './comment-list.helpers';
+import {
+  isRequestedCommentShown,
+  toAddedContents,
+  toDeletedContents,
+  toEditedContents,
+  toEditTextSetter,
+  toOpenEditContents,
+} from './comment-list.helpers';
 import {
   attemptCommentAdd,
   attemptCommentDelete,
@@ -44,7 +51,7 @@ export function createTaskCommentListMachine(
       editComment: createTaskCommentRequest(commentApi, attemptCommentEdit),
       deleteComment: createTaskCommentRequest(commentApi, attemptCommentDelete),
     },
-    guards: { textInvalid: isSubmittedTextInvalid },
+    guards: { textInvalid: isSubmittedTextInvalid, commentShown: isRequestedCommentShown },
     actions: {
       recordLoadedComments: assign(toLoadedContents),
       clearMessages: assign({ ...clearedMessages, textError: null, editTextError: null }),
@@ -53,6 +60,7 @@ export function createTaskCommentListMachine(
       recordAddedComment: assign(toAddedContents),
       clearNewText: () => effects.clearNewText(),
       openEdit: assign(toOpenEditContents),
+      setEditText: toEditTextSetter(effects),
       closeEdit: assign({ editingCommentId: null }),
       recordEditRequest: assign(toEditRequestContents),
       recordEditedComment: assign(toEditedContents),
@@ -87,7 +95,11 @@ export function createTaskCommentListMachine(
             { guard: 'textInvalid', actions: 'recordTextError' },
             { target: 'adding', actions: 'recordAddRequest' },
           ],
-          editRequested: { target: 'editing', actions: 'openEdit' },
+          editRequested: {
+            guard: 'commentShown',
+            target: 'editing',
+            actions: ['openEdit', 'setEditText'],
+          },
           deleteRequested: { target: 'confirmingDelete', actions: 'openDelete' },
         },
       },
@@ -161,11 +173,6 @@ function toAddRequestContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, 'submitted');
   const text = commentTextSchema.parse(event.text);
   return { ...clearedMessages, addRequest: { taskId: context.taskId, text }, textError: null };
-}
-
-function toOpenEditContents({ event }: TaskCommentListPieceInput) {
-  assertEvent(event, 'editRequested');
-  return { ...clearedMessages, editingCommentId: event.commentId, editTextError: null };
 }
 
 function toEditRequestContents({ context, event }: TaskCommentListPieceInput) {
