@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
+import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 
 export function createRequiredTextSchemas(fieldWord: string) {
@@ -35,7 +36,7 @@ export const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
-export const timeSpentSecondsSchema = z.int().positive().nullable();
+export const timeSpentSecondsSchema = z.int().positive().max(2_147_483_647).nullable();
 
 export const taskStatusSchema = z.enum([
   'inbox',
@@ -114,7 +115,7 @@ const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
-  steps: z.array(stepRequestSchema).min(1),
+  steps: z.array(stepRequestSchema).min(1).refine(hasUniqueStepIds, 'Each step can appear once.'),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
 };
