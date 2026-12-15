@@ -109,6 +109,18 @@ export function toRepeatLabel(repeat: Repeat): string {
   return toSentence(text);
 }
 
+export function toMonthlyText(on: MonthlyOn): string {
+  if (on.type === 'day') {
+    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
+  }
+
+  if (on.type === 'lastDay') {
+    return 'last day';
+  }
+
+  return `${positionNames[on.position]} ${dayNames[on.day]}`;
+}
+
 function toShortRuleText(rule: CalendarRule): string {
   if (rule.frequency === 'daily' && rule.skipWeekends && rule.interval === 1) {
     return 'weekdays';
@@ -170,18 +182,6 @@ function toPatternText(rule: Exclude<CalendarRule, { frequency: 'daily' }>): str
   }
 
   return `${monthNames[rule.month - 1] ?? ''} ${rule.day}`;
-}
-
-function toMonthlyText(on: MonthlyOn): string {
-  if (on.type === 'day') {
-    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
-  }
-
-  if (on.type === 'lastDay') {
-    return 'last day';
-  }
-
-  return `${positionNames[on.position]} ${dayNames[on.day]}`;
 }
 
 function toEndsText(ends: RepeatEnds): string {

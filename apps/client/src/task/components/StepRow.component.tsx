@@ -65,6 +65,7 @@ export function StepRow({
               placeholderTextColor={colors.mutedForeground}
               value={step.title}
               editable={canEdit}
+              focusable={canEdit}
               multiline
               submitBehavior="submit"
               style={[styles.title, StyleSheet.absoluteFill]}

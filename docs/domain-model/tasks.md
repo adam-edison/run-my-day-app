@@ -67,7 +67,7 @@ Completing a recurring task keeps the same task: no copy is made, its steps go b
 - **By completion date:** N days, weeks, months, or years after the day you complete the task.
 - **By specific dates:** to the next listed date after the old due date.
 
-A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year.
+A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
 
 Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.
 
@@ -84,6 +84,20 @@ A repeat needs a due date. Clearing the due date of a recurring task also remove
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, and steps stay as they are until its status changes to one that is not terminal. A Done task changes back only by undoing its completion. Deleting a task with a terminal status stays possible, because deleting is not an edit.
+
+```text
+"Pay rent", Done
+  you rename it "Pay March rent"  -> refused, it stays "Pay rent"
+  you undo its completion         -> Ready
+  you rename it "Pay March rent"  -> saved
+
+"Call the bank", Canceled
+  you set its due date to Friday  -> refused, it keeps no due date
+  you set its status to Ready     -> saved
+  you set its due date to Friday  -> saved
+```
 
 The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
 

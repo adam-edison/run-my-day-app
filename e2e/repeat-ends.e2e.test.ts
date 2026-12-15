@@ -125,9 +125,7 @@ test.describe('repeat ends', () => {
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
@@ -139,9 +137,7 @@ test.describe('repeat ends', () => {
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
     await expect(saved).toBeVisible();
 
     await openHistory(page);
@@ -194,9 +190,7 @@ test.describe('repeat ends', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
     await expect(saved).toBeVisible();
     await openHistory(page);
     await expect(

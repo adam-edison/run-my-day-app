@@ -1,5 +1,5 @@
 import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle } from 'react-native';
+import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
 
@@ -66,6 +66,8 @@ export interface Choice {
 
 export interface ChoiceFieldProps {
   label: string;
+  buttonRef?: Ref<ComponentRef<typeof View>>;
+  isLabelShown?: boolean;
   description?: string;
   choices: Choice[];
   selectedValue: string | null;
@@ -98,7 +100,29 @@ export interface ChoiceSearchFieldProps {
   onChangeText: (text: string) => void;
 }
 
+export interface ChoiceFieldLabelProps {
+  label: string;
+  description: string | undefined;
+}
+
+export interface CheckboxFieldProps {
+  label: string;
+  hint: string;
+  isChecked: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
+export interface ChoicePillProps {
+  label: string;
+  text: string;
+  isChosen: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
 export interface IconButtonProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   label: string;
   icon: ComponentType<IconProps>;
   caption?: string;
@@ -189,4 +213,9 @@ export interface LeaveConfirmationProps {
 export interface AltArrowMoveInput {
   handleRef: RefObject<ViewElement | null>;
   onMove: ((offset: number) => void) | undefined;
+}
+
+export interface ReadOnlyFieldsProps {
+  isReadOnly: boolean;
+  children: ReactNode;
 }

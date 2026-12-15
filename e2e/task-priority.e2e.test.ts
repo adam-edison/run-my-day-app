@@ -85,12 +85,7 @@ test.describe('task priority', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeEnabled();
-
-    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
-    await expect(menu).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
 
     await openHistory(page);
     await expect(page.getByLabel('Search history')).toBeVisible();
