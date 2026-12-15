@@ -23,7 +23,7 @@ test.describe('History search', () => {
     const noMatch = page.getByText('Nothing matches the search and filters.');
     const filters = page
       .getByRole('group', { name: 'Show' })
-      .locator('xpath=../..')
+      .getByRole('button')
       .or(page.getByRole('button', { name: /^Date range, / }));
     const historyParts = { search, filters, entries };
     const allLaidOut = {
