@@ -29,7 +29,7 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
   const boxes = await Promise.all((await apartParts.all()).map(part => part.boundingBox()));
   const lines = await Promise.all((await chips.all()).map(chip => countTextLines(chip)));
   const titleBox = await title.boundingBox();
-  const closeBox = await form.getByRole('button', { name: 'Close' }).boundingBox();
+  const closeBox = await form.getByRole('button', { name: /^(Close|Clear)$/ }).boundingBox();
   const addBox = await form.getByRole('button', { name: 'Add task' }).boundingBox();
   const dateChip = form.getByRole('button', { name: /^Date/ });
 

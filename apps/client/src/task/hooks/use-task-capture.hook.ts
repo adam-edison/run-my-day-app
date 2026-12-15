@@ -33,7 +33,7 @@ export function useTaskCapture(onClose: () => void) {
     state,
     newTask,
     calendarSettings: toDueCalendarSettings({
-      dayAndTimeHistory,
+      dayAndTimeHistory: snapshot.context.dayAndTimeHistory,
       deviceTimeZone: deviceTimeZone.readTimeZone(),
       now: clock.now().toISOString(),
     }),

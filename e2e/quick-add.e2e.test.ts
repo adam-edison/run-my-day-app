@@ -83,7 +83,7 @@ test.describe('Quick add', () => {
     await title.fill('Pay rent');
     await form.getByRole('button', { name: 'Status, Ready' }).click();
     await page.getByRole('menuitem', { name: 'Started' }).click();
-    await form.getByRole('button', { name: 'Close' }).click();
+    await form.getByRole('button', { name: 'Clear' }).click();
     await expect(title).toHaveValue('');
     await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toHaveCount(0);
