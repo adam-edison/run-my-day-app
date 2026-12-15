@@ -1,4 +1,13 @@
-export type RefusalReason = 'wrongCredentials' | 'accountExists' | 'other';
+export const MIN_PASSWORD_LENGTH = 16;
+export const MAX_PASSWORD_LENGTH = 128;
+
+export type PasswordProblem = 'tooShort' | 'tooLong';
+
+export type PasswordLength = PasswordProblem | 'allowed';
+
+export type PasswordRefusalReason = 'passwordTooShort' | 'passwordTooLong';
+
+export type RefusalReason = 'wrongCredentials' | 'accountExists' | PasswordRefusalReason | 'other';
 
 type AuthenticationRejection =
   { type: 'refused'; reason: RefusalReason } | { type: 'serverUnreachable' };

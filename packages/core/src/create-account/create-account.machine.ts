@@ -7,6 +7,7 @@ import type {
   SignInEffects,
 } from '../authentication/authentication';
 import {
+  checkPasswordLength,
   hasEmptyFields,
   toEmptyFieldsFailure,
   toFailureContents,
@@ -26,9 +27,13 @@ export function createCreateAccountMachine(
   return setup({
     types: {} as CreateAccountMachineTypes,
     actors: { signUp: createCreateAccountRequest(authentication) },
-    guards: { accountEmpty: hasEmptySubmittedAccount },
+    guards: {
+      accountEmpty: hasEmptySubmittedAccount,
+      passwordRefused: hasSubmittedPasswordProblem,
+    },
     actions: {
       recordEmptyAccount: assign(toEmptyAccountContents),
+      recordPasswordProblem: assign({ failure: { type: 'passwordProblem' } }),
       recordAccount: assign(toAccountContents),
       recordRefusal: assign(toRefusalContents),
       recordCrash: assign(toCrashContents),
@@ -42,6 +47,7 @@ export function createCreateAccountMachine(
         on: {
           submitted: [
             { guard: 'accountEmpty', actions: 'recordEmptyAccount' },
+            { guard: 'passwordRefused', actions: 'recordPasswordProblem' },
             { target: 'creatingAccount', actions: 'recordAccount' },
           ],
         },
@@ -71,6 +77,11 @@ function toEmptyAccountContents({ event }: CreateAccountPieceInput) {
   const failure = toEmptyFieldsFailure(fields);
 
   return { failure };
+}
+
+function hasSubmittedPasswordProblem({ event }: CreateAccountPieceInput): boolean {
+  assertEvent(event, 'submitted');
+  return checkPasswordLength(event.account.password) !== 'allowed';
 }
 
 function toAccountContents({ event }: CreateAccountPieceInput) {
