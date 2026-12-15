@@ -7,6 +7,7 @@ import type {
   RuleRepeat,
 } from '../task/repeat.domain';
 import type { DateShortcut, DueDraft } from '../task/task.domain';
+import type { CustomRepeatDraft } from './custom-repeat.domain';
 
 export interface DueDialogEffects {
   setDue(due: DueDraft, repeat: Repeat | null): void;
@@ -25,6 +26,7 @@ interface DueDialogContext {
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
+  custom: CustomRepeatDraft | null;
   ends: RepeatEndsDraft | null;
   endsBeforePicker: RepeatEndsDraft | null;
   endsError: string | null;
@@ -42,6 +44,7 @@ type DueDialogEvent =
   | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
+  | { type: 'customChosen'; today: string }
   | { type: 'draftChanged'; draft: string }
   | { type: 'timeChanged'; time: string }
   | { type: 'clockOpened' }
@@ -103,6 +106,7 @@ export interface ShownPresetInput {
   draft: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
+  custom: CustomRepeatDraft | null;
 }
 
 export interface ShownEndsInput extends ShownPresetInput {
@@ -124,6 +128,7 @@ export interface ShadedDialogDatesInput extends ShownEndsInput {
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
   events: DueDialogEvent;
+  children: { customRepeat: 'customRepeat' };
 }
 
 export interface DueDialogPieceInput {
@@ -156,6 +161,7 @@ export const initialDueDialogContents: DueDialogContext = {
   month: '',
   repeat: null,
   preset: null,
+  custom: null,
   ends: null,
   endsBeforePicker: null,
   endsError: null,

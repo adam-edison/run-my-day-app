@@ -62,6 +62,7 @@ export function DueFields({
           time={dialog.time}
           repeat={dialog.repeat}
           repeatEnds={dialog.repeatEnds}
+          custom={dialog.custom}
           setPresses={dialog.setPresses}
           onChangeDraft={dialog.changeDraft}
           onSet={dialog.set}

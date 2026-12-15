@@ -5,18 +5,20 @@ import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { useReturnAddress } from '../hooks/use-return-address.hook';
 import { useSignedInState } from '../hooks/use-signed-in-state.hook';
 
 export function ProtectedStack() {
   const { sessionState } = useAppClients();
-  const { isSignedIn } = useSignedInState(sessionState);
+  const { isSignedIn, isExpired } = useSignedInState(sessionState);
+  useReturnAddress(isSignedIn, isExpired);
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
   const colors = useThemeColors();
 
   return (
-    <AppNavigation isShown={isAppShown}>
+    <AppNavigation isShown={isAppShown} isExpired={isExpired}>
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >

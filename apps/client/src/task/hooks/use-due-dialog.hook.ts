@@ -4,6 +4,7 @@ import {
   isEndsShown,
   isLastTimeChosen,
   lastTimeNote,
+  toCustomBoxText,
   toEditedEnds,
   toEndCalendarHint,
   toEndsBoxText,
@@ -29,6 +30,7 @@ import type {
   DueTimeControls,
 } from '../due.domain';
 import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
+import { useCustomRepeat } from './use-custom-repeat.hook';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
@@ -102,12 +104,18 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const preset = toShownPreset(snapshot.context);
   const repeatControls: RepeatControls = {
     preset,
-    choices: toPresetChoices({ preset, dueDate: draft, repeat: snapshot.context.repeat }),
+    choices: toPresetChoices(draft),
+    boxText: preset === 'custom' ? toCustomBoxText(snapshot.context) : undefined,
     onChoosePreset: (chosen: string) => {
       const chosenPreset = repeatPresetSchema.parse(chosen);
-      send({ type: 'presetChosen', preset: chosenPreset });
+      send(
+        chosenPreset === 'custom'
+          ? { type: 'customChosen', today }
+          : { type: 'presetChosen', preset: chosenPreset }
+      );
     },
   };
+  const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings);
 
   useEffect(() => {
     if (focusRequests > 0) {
@@ -124,6 +132,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     time,
     repeat: repeatControls,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
+    custom,
     focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
     open: () => send({ type: 'opened', due, repeat, today }),
     changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),

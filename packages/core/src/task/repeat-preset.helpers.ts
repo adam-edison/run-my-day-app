@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
 import {
   type CalendarRule,
   type PresetRepeatInput,
@@ -13,7 +14,7 @@ import {
   repeatSchema,
   rulePresetSchema,
 } from './repeat.domain';
-import { toRepeatLabel, toRuleLabel } from './repeat-text.helpers';
+import { toRuleLabel } from './repeat-text.helpers';
 import { dueDateSchema } from './task.domain';
 
 const rulePresets = rulePresetSchema.options;
@@ -27,6 +28,8 @@ const presetLabels: Record<RulePreset, string> = {
 };
 
 const neverEnds: RepeatEnds = { type: 'never' };
+
+export const customLabel = 'Custom';
 
 export function toRepeatPreset(repeat: Repeat | null, dueDate: string): RepeatPreset {
   if (repeat === null) {
@@ -59,22 +62,13 @@ export function toPresetRepeat({ preset, dueDate, repeat }: PresetRepeatInput): 
   return { repeat: { type: 'dueDates', rule, ends } };
 }
 
-export function toPresetChoices({
-  preset,
-  dueDate,
-  repeat,
-}: PresetRepeatInput): RepeatPresetChoice[] {
+export function toPresetChoices(dueDate: string): RepeatPresetChoice[] {
   const hasDate = isDueDate(dueDate);
   const choices: RepeatPresetChoice[] = rulePresets.map(value => ({
     value,
     label: hasDate ? toPresetLabel(value, dueDate) : presetLabels[value],
   }));
-
-  if (preset !== 'custom' || repeat === null) {
-    return choices;
-  }
-
-  return [...choices, { value: 'custom', label: toRepeatLabel(repeat) }];
+  return [...choices, { value: 'custom', label: customLabel }];
 }
 
 function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {
@@ -89,8 +83,7 @@ function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {
   }
 
   if (preset === 'weekly') {
-    const day = daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
-    return { frequency: 'weekly', interval: 1, days: [day] };
+    return { frequency: 'weekly', interval: 1, days: [toDayOfTheWeek(dueDate)] };
   }
 
   if (preset === 'monthly') {
