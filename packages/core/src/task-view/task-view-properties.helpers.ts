@@ -1,6 +1,7 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
+import { toDueMoment } from '../task/due-status.helpers';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
-import { taskStatusSchema } from '../task/task.domain';
+import { type Due, taskStatusSchema } from '../task/task.domain';
 import {
   checkboxProperty,
   dateProperty,
@@ -9,13 +10,17 @@ import {
   optionProperty,
   textProperty,
 } from './task-view-property-types.helpers';
-import type { TaskViewProperty, TaskViewPropertyDefinition } from './task-view.domain';
+import type {
+  TaskViewMoment,
+  TaskViewProperty,
+  TaskViewPropertyDefinition,
+} from './task-view.domain';
 
 export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefinition> = {
   title: textProperty(task => task.title),
   status: optionProperty(taskStatusSchema, task => task.status),
   due: dateProperty(
-    task => task.due?.date ?? null,
+    (task, moment) => (task.due === null ? null : toDueDay(task.due, moment)),
     task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)
   ),
   repeat: checkboxProperty(task => task.repeat !== null),
@@ -28,3 +33,13 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
   id: idProperty(task => task.id),
   routine: checkboxProperty((task, moment) => moment.routineTaskIds.has(task.id)),
 };
+
+function toDueDay(due: Due, { history, now }: TaskViewMoment): string {
+  if (due.time === null) {
+    return due.date;
+  }
+
+  const dueMoment = toDueMoment({ due, history, now }, due.time);
+  const dueMomentText = dueMoment.toString();
+  return toUserDate(history, dueMomentText);
+}

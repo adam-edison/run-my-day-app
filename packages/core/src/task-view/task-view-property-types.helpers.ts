@@ -92,5 +92,5 @@ export function idProperty(read: TaskViewRead): TaskViewPropertyDefinition {
   const id = z.uuid();
   const ids = z.array(id).min(1);
   const operationSchema = z.strictObject({ operator: z.enum(optionListOperators), value: ids });
-  return { operationSchema, read, sortValue: null };
+  return { operationSchema, read, sortValue: read };
 }

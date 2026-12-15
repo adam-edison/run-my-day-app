@@ -63,15 +63,11 @@ function isInList(value: TaskViewValue, operand: TaskViewResolvedOperand): boole
 }
 
 function compareOrdered(value: TaskViewValue, operand: TaskViewResolvedOperand): number {
-  if (typeof value === 'string' && typeof operand === 'string') {
-    return value.localeCompare(operand);
-  }
-
-  if (typeof value === 'number' && typeof operand === 'number') {
-    return value - operand;
-  }
-
-  return Number.NaN;
+  const isSameKind =
+    typeof value === typeof operand && (typeof value === 'string' || typeof value === 'number');
+  return isSameKind && value !== null && !Array.isArray(operand) && operand !== undefined
+    ? compareTaskViewValues(value, operand)
+    : Number.NaN;
 }
 
 function toTextPair(value: TaskViewValue, operand: TaskViewResolvedOperand): TaskViewTextPair {

@@ -4,7 +4,7 @@ import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
 import { toNewYorkContext, toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
 
 describe('task view properties', () => {
-  it('matches "due today" by your day, so at 1:00 on calendar Friday Thursday is still today', () => {
+  it('matches "due today" by your day at 1:00 on calendar Friday, a 02:00 Friday due time included', () => {
     const tasks = [
       toViewTask({ title: 'Pay rent', due: { date: '2026-12-17', time: null } }),
       toViewTask({ title: 'Book flight', due: { date: '2026-12-18', time: '02:00' } }),
@@ -23,7 +23,7 @@ describe('task view properties', () => {
       toNewYorkContext('2026-12-18T06:00:00.000Z')
     );
 
-    expect(toTitles(shown)).toEqual(['Pay rent']);
+    expect(toTitles(shown)).toEqual(['Pay rent', 'Book flight']);
   });
 
   it('matches tasks without a due date with "is empty"', () => {

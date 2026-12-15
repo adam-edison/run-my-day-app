@@ -26,9 +26,8 @@ export function toTaskViewTasks(
   const moment: TaskViewMoment = { ...context, today };
   const shownTasks = tasks.filter(task => isShownByInboxRule(filter, task));
   const matchingTasks = shownTasks.filter(task => isGroupMatch(filter, task, moment));
-  const sortedTasks = matchingTasks.map((task, index) => ({
+  const sortedTasks = matchingTasks.map(task => ({
     task,
-    index,
     values: sorts.map(sort => toSortValue(sort, task, moment)),
   }));
   sortedTasks.sort((first, second) => compareSortedTasks(first, second, sorts));
@@ -94,8 +93,7 @@ function resolveOperand(
 }
 
 function toSortValue({ property }: TaskViewSort, task: Task, moment: TaskViewMoment) {
-  const { sortValue } = taskViewProperties[property];
-  return sortValue === null ? null : sortValue(task, moment);
+  return taskViewProperties[property].sortValue(task, moment);
 }
 
 function compareSortedTasks(
@@ -115,8 +113,7 @@ function compareSortedTasks(
     }
   }
 
-  const createdOrder = Temporal.Instant.compare(first.task.createdAt, second.task.createdAt);
-  return createdOrder === 0 ? first.index - second.index : createdOrder;
+  return Temporal.Instant.compare(first.task.createdAt, second.task.createdAt);
 }
 
 function compareSortValues(
