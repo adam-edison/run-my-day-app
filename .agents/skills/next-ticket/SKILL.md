@@ -40,7 +40,7 @@ Build one ticket at a time.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
    - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
-   - To take new commits from a lower branch, merge it into the branch above with `git merge`. Never rebase a pushed branch, because force pushes are blocked.
+   - To take new commits from main or a lower branch, run `gh stack rebase`, then `gh stack push`. Force pushes to stack branches are allowed; force pushes to main and develop stay blocked.
 7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
    - A branch holds only its ticket's scope. When a question or finding needs work outside that scope, such as a missing piece that this ticket depends on, file it as its own ticket before this one in the build order, and build it on its own branch first.
 8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
@@ -56,7 +56,7 @@ Build one ticket at a time.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
    - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
-14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or merge the branch below it in a stack. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
+14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or, in a stack, run `gh stack rebase` and `gh stack push`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
 15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Open the hand test file again with `subl -b`.
 
