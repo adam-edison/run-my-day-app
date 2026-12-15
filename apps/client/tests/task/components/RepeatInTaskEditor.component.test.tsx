@@ -12,6 +12,7 @@ describe('the repeat in the task editor', () => {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
+        priority: 'none' as const,
         title: 'Water plants',
         steps: [
           {
@@ -43,6 +44,7 @@ describe('the repeat in the task editor', () => {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
         status: 'ready' as const,
+        priority: 'none' as const,
         title: 'Renew passport',
         steps: [
           {
@@ -70,6 +72,7 @@ describe('the repeat in the task editor', () => {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
         status: 'ready' as const,
+        priority: 'none' as const,
         title: 'Take out recycling',
         steps: [
           {

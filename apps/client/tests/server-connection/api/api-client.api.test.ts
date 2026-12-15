@@ -14,6 +14,7 @@ describe('client RPC adapters', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       repeat: null,
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       title: 'Pay rent',
       steps: [
@@ -63,6 +64,7 @@ describe('client RPC adapters', () => {
               createdAt: '2026-12-10T10:00:00.000Z',
               repeat: null,
               status: 'ready' as const,
+              priority: 'none' as const,
               due: null,
               title: 'Pay rent',
               steps: [

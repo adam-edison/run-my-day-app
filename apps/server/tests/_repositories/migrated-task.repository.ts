@@ -37,6 +37,13 @@ export class MigratedTaskRepository {
     );
   }
 
+  async insertReadyTaskWithNoPriority({ userId, title }: MigratedTask): Promise<void> {
+    await this.database.execute(
+      sql`insert into "task" ("user_id", "title", "status", "priority")
+        values (${userId}, ${title}, 'ready', 'none')`
+    );
+  }
+
   async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
     await this.database.execute(
       sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds")
