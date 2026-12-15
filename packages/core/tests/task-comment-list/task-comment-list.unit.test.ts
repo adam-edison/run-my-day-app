@@ -50,7 +50,7 @@ describe('task comment list', () => {
     expect(clearNewText).not.toHaveBeenCalled();
   });
 
-  it('replaces an edited comment and closes the edit', async () => {
+  it('opens an edit with the saved text, then replaces the comment and closes the edit', async () => {
     const worn = {
       id: '11111111-1111-4111-8111-111111111111',
       createdAt: '2026-12-03T15:00:00.000Z',
@@ -58,9 +58,10 @@ describe('task comment list', () => {
     };
     const old = { ...worn, text: 'Plumber says the valve is old' };
     const editComment = vi.fn().mockResolvedValue({ type: 'edited', comment: old });
-    const { actor } = await startCommentList([worn], { editComment });
+    const { actor, setEditText } = await startCommentList([worn], { editComment });
 
     actor.send({ type: 'editRequested', commentId: worn.id });
+    expect(setEditText).toHaveBeenCalledWith('Plumber says the valve is worn');
     actor.send({ type: 'editSubmitted', text: 'Plumber says the valve is old' });
     await waitFor(actor, snapshot => snapshot.value === 'ready');
 
