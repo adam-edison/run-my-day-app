@@ -18,11 +18,18 @@ export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProp
 
         if (item.type === 'condition') {
           return (
-            <View key={key} role="listitem">
+            <View key={key} role="listitem" style={styles.item}>
+              {index > 0 && (
+                <FilterConnector
+                  index={index}
+                  group={group}
+                  groupPath={groupPath}
+                  onEdit={onEdit}
+                />
+              )}
               <FilterConditionRow
                 condition={item}
                 place={{ groupPath, index }}
-                group={group}
                 tasks={tasks}
                 onEdit={onEdit}
               />
@@ -32,8 +39,10 @@ export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProp
 
         const nestedPath = [...groupPath, index];
         return (
-          <View key={key} role="listitem" style={styles.nestedRow}>
-            <FilterConnector index={index} group={group} groupPath={groupPath} onEdit={onEdit} />
+          <View key={key} role="listitem" style={styles.item}>
+            {index > 0 && (
+              <FilterConnector index={index} group={group} groupPath={groupPath} onEdit={onEdit} />
+            )}
             <View role="group" aria-label="Filter group" style={styles.nested}>
               <FilterGroup group={item} groupPath={nestedPath} tasks={tasks} onEdit={onEdit} />
               <View style={styles.actions}>
@@ -58,11 +67,8 @@ export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProp
 
 const useStyles = themedStyles(colors => ({
   list: { gap: spacing.sm },
-  nestedRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: spacing.xs },
+  item: { gap: spacing.sm },
   nested: {
-    flexGrow: 1,
-    flexBasis: 240,
-    minWidth: 0,
     gap: spacing.sm,
     padding: spacing.sm,
     borderRadius: radius.row,

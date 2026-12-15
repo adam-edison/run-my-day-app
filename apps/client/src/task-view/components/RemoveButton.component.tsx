@@ -19,7 +19,7 @@ export function RemoveButton({ label, onPress }: RemoveButtonProps) {
 
 const useStyles = themedStyles(() => ({
   remove: {
-    width: 36,
+    width: 32,
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',

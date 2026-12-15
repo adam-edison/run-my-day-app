@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { readTaskViewsLayout } from './_fixtures/task-view-layout';
+import { readWhichRowsAreOnOneLine, readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -90,6 +90,9 @@ test.describe('task view filters', () => {
           })
         )
         .toEqual(laidOut);
+      expect(
+        await readWhichRowsAreOnOneLine(filters.getByRole('button', { name: /^Remove filter / }))
+      ).toEqual([true, true, true]);
       for (const button of await filterButtons.all()) {
         await button.scrollIntoViewIfNeeded();
         expect(

@@ -19,6 +19,7 @@ export function FilterBuilder({
 
   return (
     <View role="group" aria-label="Filters" style={styles.builder}>
+      {filter.conditions.length > 0 && <ThemedText variant="muted">Where</ThemedText>}
       {filter.conditions.length > 0 && (
         <FilterGroup group={filter} groupPath={[]} tasks={tasks} onEdit={onEdit} />
       )}
@@ -49,13 +50,7 @@ export function FilterBuilder({
 }
 
 const useStyles = themedStyles(colors => ({
-  builder: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-  },
+  builder: { gap: spacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   spacer: { flexGrow: 1 },
   clear: {

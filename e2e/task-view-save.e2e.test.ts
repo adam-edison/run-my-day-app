@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { readTaskViewsLayout } from './_fixtures/task-view-layout';
+import { readTaskViewsLayout, readWhichRowsAreOnOneLine } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -46,6 +46,9 @@ test.describe('saving task views', () => {
     await sorts.getByRole('button', { name: 'Direction, Ascending' }).click();
     await page.getByRole('menuitem', { name: 'Descending' }).click();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to boss/]);
+    await sorts.getByRole('button', { name: 'Add sort' }).click();
+    await sorts.getByRole('button', { name: 'Sort field, Status' }).click();
+    await page.getByRole('menuitem', { name: 'In a routine' }).click();
 
     for (const viewport of [
       { width: 1280, height: 800 },
@@ -61,8 +64,12 @@ test.describe('saving task views', () => {
           })
         )
         .toEqual(laidOut);
+      expect(
+        await readWhichRowsAreOnOneLine(sorts.getByRole('button', { name: /^Remove sort / }))
+      ).toEqual([true, true]);
     }
 
+    await sorts.getByRole('button', { name: 'Remove sort In a routine' }).click();
     await page.getByRole('button', { name: 'Save view' }).click();
     await dialog.getByLabel('Name').fill(longName);
     for (const viewport of [{ width: 393, height: 659 }]) {

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { SortListProps } from '../task-view.domain';
 import {
   FILTER_PROPERTY_LABELS,
@@ -23,6 +23,7 @@ export function SortList({ sorts, onEdit }: SortListProps) {
   return (
     <View role="group" aria-label="Sorts" style={styles.list}>
       {sorts.length === 0 && <ThemedText variant="muted">Sorted by date created.</ThemedText>}
+      {sorts.length > 0 && <ThemedText variant="muted">Sort by</ThemedText>}
       {sorts.map((sort, index) => {
         const choices = [sort.property, ...unsorted].map(property => ({
           value: property,
@@ -30,9 +31,6 @@ export function SortList({ sorts, onEdit }: SortListProps) {
         }));
         return (
           <View key={index} style={styles.row}>
-            <ThemedText variant="muted" style={styles.lead}>
-              {index === 0 ? 'Sort by' : 'Then by'}
-            </ThemedText>
             <ChoiceMenuButton
               label="Sort field"
               value={sort.property}
@@ -41,20 +39,18 @@ export function SortList({ sorts, onEdit }: SortListProps) {
                 onEdit({ type: 'sortChanged', index, sort: { ...sort, property } })
               }
             />
-            <View style={styles.direction}>
-              <ChoiceMenuButton
-                label="Direction"
-                value={sort.direction}
-                choices={SORT_DIRECTION_CHOICES}
-                onChoose={direction =>
-                  onEdit({ type: 'sortChanged', index, sort: { ...sort, direction } })
-                }
-              />
-              <RemoveButton
-                label={`Remove sort ${FILTER_PROPERTY_LABELS[sort.property]}`}
-                onPress={() => onEdit({ type: 'sortRemoved', index })}
-              />
-            </View>
+            <ChoiceMenuButton
+              label="Direction"
+              value={sort.direction}
+              choices={SORT_DIRECTION_CHOICES}
+              onChoose={direction =>
+                onEdit({ type: 'sortChanged', index, sort: { ...sort, direction } })
+              }
+            />
+            <RemoveButton
+              label={`Remove sort ${FILTER_PROPERTY_LABELS[sort.property]}`}
+              onPress={() => onEdit({ type: 'sortRemoved', index })}
+            />
           </View>
         );
       })}
@@ -68,15 +64,7 @@ export function SortList({ sorts, onEdit }: SortListProps) {
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  list: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-  },
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
-  lead: { width: 76 },
-  direction: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+const useStyles = themedStyles(() => ({
+  list: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 }));

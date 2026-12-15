@@ -57,7 +57,6 @@ export interface FilterGroupProps {
 export interface FilterConditionRowProps {
   condition: TaskViewCondition;
   place: TaskViewFilterPlace;
-  group: TaskViewGroup;
   tasks: TaskListItem[];
   onEdit: (edit: TaskViewFilterEdit) => void;
 }

@@ -29,6 +29,18 @@ export async function readTaskViewsLayout(
   };
 }
 
+export async function readWhichRowsAreOnOneLine(removeButtons: Locator): Promise<boolean[]> {
+  return removeButtons.evaluateAll(buttons =>
+    buttons.map(button => {
+      const parts = [...(button.parentElement?.children ?? [])];
+      const allBoxes = parts.map(part => part.getBoundingClientRect());
+      const boxes = allBoxes.filter(box => box.height > 0);
+      const firstBottom = Math.min(...boxes.map(box => box.bottom));
+      return boxes.every(box => box.top < firstBottom);
+    })
+  );
+}
+
 export async function readTaskViewDialogPlace(
   page: Page,
   title: Locator,
