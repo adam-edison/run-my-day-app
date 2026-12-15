@@ -17,12 +17,18 @@ import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
+const repeatedStepMessage =
+  'The server refused these steps because one appears twice. ' + 'Open the task again to save.';
+
 const rejectionMessages: Record<TaskEditorRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  repeatedStep: repeatedStepMessage,
+  stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
+  timeSpentTooLong: 'The server refused this time spent. Enter a shorter time.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
