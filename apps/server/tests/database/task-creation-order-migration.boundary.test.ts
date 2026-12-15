@@ -26,7 +26,7 @@ describe('task creation order migration', () => {
       await migratedTasks.insertReadyTask({ userId, title: 'Water plants' });
       await migratedTasks.insertReadyTask({ userId, title: 'Call the dentist' });
       await migrateTestDatabase(settings);
-      await migratedTasks.insertReadyTask({ userId, title: 'Pay rent' });
+      await migratedTasks.insertReadyTaskWithNoPriority({ userId, title: 'Pay rent' });
 
       const saved = await tasks.findTasks(userId);
 

@@ -15,6 +15,7 @@ import type {
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 
 export interface StepDraft {
@@ -27,6 +28,7 @@ export interface StepDraft {
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepDraft[];
   due: DueDraft;
   repeat: Repeat | null;
@@ -136,6 +138,7 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
+  | { type: 'priorityChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | DraftChangedEvent

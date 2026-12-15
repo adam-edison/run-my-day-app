@@ -4,14 +4,14 @@ import { type Due, type DueDraft, taskDraftSchema } from '../task/task.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
+export function parseTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({ title, status, steps: stepRequests, due, repeat });
+  return taskDraftSchema.safeParse({ title, status, priority, steps: stepRequests, due, repeat });
 }
 
-export function toTaskChanges({ title, status, steps, due, repeat }: TaskDraft) {
+export function toTaskChanges({ title, status, priority, steps, due, repeat }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({ title, status, steps: stepRequests, due, repeat });
+  return taskDraftSchema.parse({ title, status, priority, steps: stepRequests, due, repeat });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
