@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "gh pr list --state merged --limit 5 --json number,title --jq '\"Merged pull requests, newest first: \" + (map(\"#\\(.number) \\(.title)\") | join(\"; \"))'"
+            "command": "gh pr list --state merged --limit 5 --search \"sort:updated-desc\" --json number,title --jq '\"Merged pull requests, newest first: \" + (map(\"#\\(.number) \\(.title)\") | join(\"; \"))'"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -c 'if .stop_hook_active then empty else {decision: \"block\", reason: \"Before ending this turn: run gh pr list --state merged --limit 5 and act on any pull request merged since you last checked (clean up its worktree, start the next ticket, set up port 3100). Then, if work waits on the developer or a subagent, check the build order (GitHub project 4) for fully orthogonal tickets and start them while the subagent limit has room, and ask the questions future tickets need. If you already did, or nothing qualifies, end the turn.\"} end'"
+            "command": "jq -c 'if .stop_hook_active then empty else {decision: \"block\", reason: \"Before ending this turn: run gh pr list --state merged --limit 5 --search sort:updated-desc and act on any pull request merged since you last checked (clean up its worktree, start the next ticket, set up port 3100). Then, if work waits on the developer or a subagent, check the build order (GitHub project 4) for fully orthogonal tickets and start them while the subagent limit has room, and ask the questions future tickets need. If you already did, or nothing qualifies, end the turn.\"} end'"
           },
           {
             "type": "command",
