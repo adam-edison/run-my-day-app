@@ -43,6 +43,11 @@ export const historyRangeChoices: { value: HistoryRange; label: string }[] = [
   { value: 'allTime', label: 'All time' },
 ];
 
+export const historyKindLabels: Record<HistoryItemKind, string> = {
+  task: 'Task',
+  step: 'Step',
+};
+
 export interface HistoryEntry {
   id: string;
   time: string;

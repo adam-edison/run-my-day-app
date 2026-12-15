@@ -6,6 +6,8 @@ import type {
   DueDialogLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
+  HistoryLayout,
+  HistoryParts,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
@@ -104,6 +106,32 @@ export async function readEditorRepeatLayout(
     isRepeatBelowDueFields: dueBoxes.every(box => isBoxAbove(box, repeatBox)),
     isRepeatAboveSteps: isBoxAbove(repeatBox, await steps.boundingBox()),
   };
+}
+
+export async function readHistoryLayout(
+  page: Page,
+  { search, filters, entries }: HistoryParts
+): Promise<HistoryLayout> {
+  const parts = [search, ...(await filters.all()), ...(await entries.all())];
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+
+  return {
+    arePartsOnScreen: onScreen.every(Boolean),
+    isPageInsideScreenWidth,
+    arePartsApart: boxes.every((box, index) =>
+      boxes.slice(index + 1).every(other => isBoxApart(box, other))
+    ),
+    isSearchTextWhole: await search.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
+}
+
+function isBoxApart(one: Box | null, other: Box | null): boolean {
+  const isSideBySide = isBoxLeftOf(one, other) || isBoxLeftOf(other, one);
+  return isSideBySide || isBoxAbove(one, other) || isBoxAbove(other, one);
 }
 
 async function countTextLines(part: Locator): Promise<number> {
