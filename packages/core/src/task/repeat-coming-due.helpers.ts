@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 
-import type { Repeat } from './repeat.domain';
+import type { RepeatDueInput } from './repeat.domain';
 
 const calendarCycleYears = 400;
 
@@ -10,13 +10,7 @@ const cycleStartYear = 2000;
 
 const shortestMonthDays = 28;
 
-export function isRepeatComingDue({
-  due,
-  repeat,
-}: {
-  due: { date: string } | null;
-  repeat: Repeat | null;
-}): boolean {
+export function isRepeatComingDue({ due, repeat }: RepeatDueInput): boolean {
   if (due === null || repeat === null || repeat.type !== 'dueDates') {
     return true;
   }
@@ -33,6 +27,15 @@ export function isRepeatComingDue({
   }
 
   return true;
+}
+
+export function isEndOnOrAfterDue({ due, repeat }: RepeatDueInput): boolean {
+  if (due === null || repeat === null || repeat.type === 'specificDates') {
+    return true;
+  }
+
+  const { ends } = repeat;
+  return ends.type !== 'onDate' || Temporal.PlainDate.compare(ends.date, due.date) >= 0;
 }
 
 function hasMonthWithDay(start: Temporal.PlainDate, interval: number, day: number): boolean {

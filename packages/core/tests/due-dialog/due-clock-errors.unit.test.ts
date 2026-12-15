@@ -30,7 +30,13 @@ describe('due dialog clock choices and errors', () => {
       repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '25:99' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
     actor.send({ type: 'hourChosen', hour: 6 });
 
     expect(actor.getSnapshot().context).toMatchObject({ draft: '06:00', error: null });
@@ -47,7 +53,13 @@ describe('due dialog clock choices and errors', () => {
       repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 8 });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot()).toMatchObject({
       value: { open: 'minute' },

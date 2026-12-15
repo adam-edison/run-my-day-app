@@ -1,0 +1,28 @@
+import { Dialog } from '../../layout/components/Dialog.component';
+import type { RepeatEndDateDialogProps } from '../due.domain';
+import { DueCalendar } from './DueCalendar.component';
+
+export function RepeatEndDateDialog({
+  endDate,
+  month,
+  firstDayOfWeek,
+  canEdit,
+  onShiftMonth,
+  onShowThisMonth,
+  onPressDate,
+  onClose,
+}: RepeatEndDateDialogProps) {
+  return (
+    <Dialog title="Choose the end date" isOpen isDismissible onClose={onClose}>
+      <DueCalendar
+        draft={endDate}
+        month={month}
+        firstDayOfWeek={firstDayOfWeek}
+        canEdit={canEdit}
+        onPressDate={onPressDate}
+        onShiftMonth={onShiftMonth}
+        onShowThisMonth={onShowThisMonth}
+      />
+    </Dialog>
+  );
+}

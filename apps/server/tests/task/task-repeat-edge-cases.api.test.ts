@@ -46,7 +46,7 @@ describe('task repeat API edge cases', () => {
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect([update.status, get.status]).toEqual([400, 200]);
-    expect(JSON.stringify(update.body)).toContain('This repeat would never come due again.');
+    expect(JSON.stringify(update.body)).toContain('This task would never come due again.');
     expect(get.body.json.repeat).toBeNull();
   });
 
