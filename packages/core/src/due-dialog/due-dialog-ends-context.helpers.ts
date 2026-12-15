@@ -2,8 +2,8 @@ import { assertEvent } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth } from '../task/due-picker.helpers';
 import type { DueDialogPieceInput } from './due-dialog.domain';
-import { readDialogEndsIssues, toDraftMonth } from './due-dialog.helpers';
-import { readCountIssues, toCompletedCount, toEditedEnds } from './due-dialog-ends.helpers';
+import { readDialogEndsIssues, toDraftCompletedCount, toDraftMonth } from './due-dialog.helpers';
+import { readCountIssues, toEditedEnds } from './due-dialog-ends.helpers';
 
 export function isEndsInvalid(piece: DueDialogPieceInput): boolean {
   return readDialogEndsIssues(piece).length > 0;
@@ -78,6 +78,6 @@ export function toEndThisMonthContents({ event }: DueDialogPieceInput) {
 
 function readContextCountIssues(context: DueDialogPieceInput['context']): string[] {
   const { count } = toEditedEnds(context);
-  const completedCount = toCompletedCount(context.repeat);
+  const completedCount = toDraftCompletedCount(context);
   return readCountIssues(count, completedCount);
 }

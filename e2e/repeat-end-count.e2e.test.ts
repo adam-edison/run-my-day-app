@@ -26,7 +26,7 @@ test.describe('repeat end count', () => {
     const tomorrow = dayFromToday(1);
     const dialog = dueDateDialog(page);
     const countPanel = repeatCountDialog(page);
-    const times = countPanel.getByRole('textbox', { name: 'Times' });
+    const times = countPanel.getByRole('textbox', { name: 'Number of times' });
     const dueDate = page.getByLabel('Due', { exact: true });
     const saved = page.getByText('All changes saved');
     const card = page.getByRole('form', { name: 'Edit task' });
@@ -68,12 +68,12 @@ test.describe('repeat end count', () => {
     await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
     await setRepeatCount(page, 'Ends after 3 times', '1');
     await expect(
-      countPanel.getByText('Choose more times than this task has already been done.')
+      countPanel.getByText('Choose more than 1 time, because this task has been done 1 time.')
     ).toBeVisible();
 
     await times.fill('10');
     await expect(
-      countPanel.getByText('Choose more times than this task has already been done.')
+      countPanel.getByText('Choose more than 1 time, because this task has been done 1 time.')
     ).toBeHidden();
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
     await expect(repeatEndsBox(page, 'Ends after 10 times')).toBeVisible();

@@ -48,7 +48,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     expect(screen.getByRole('radio', { name: 'End by a repeat count' })).toBeOnTheScreen();
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
     const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Times'), '2');
+    await user.type(within(countPanel).getByLabelText('Number of times'), '2');
     await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
     expect(screen.queryByLabelText('Choose the repeat count')).toBeNull();
     expect(

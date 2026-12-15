@@ -8,12 +8,12 @@ const intervalSchema = z
   .min(1, 'Enter how often it repeats as a number from 1 to 999.')
   .max(999, 'Enter how often it repeats as a number from 1 to 999.');
 
-const endCountSchema = z
+export const endCountSchema = z
   .int('Enter the number of times as a whole number, such as 5.')
-  .min(1, 'Enter the number of times as a number from 1 to 999.')
-  .max(999, 'Enter the number of times as a number from 1 to 999.');
+  .min(1, 'Enter a number of times from 1 to 999.')
+  .max(999, 'Enter a number of times from 1 to 999.');
 
-const completedCountSchema = z.int().min(0).max(998);
+const completedCountSchema = z.int().min(0);
 
 const sameWeekdayError =
   'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
@@ -109,7 +109,7 @@ export const repeatEndsSchema = z.discriminatedUnion('type', [
       completedCount: completedCountSchema,
     })
     .refine(({ count, completedCount }) => count > completedCount, {
-      error: 'Choose more times than this task has already been done.',
+      error: ({ input }) => toBelowCompletionsMessage(input),
       path: ['count'],
     }),
 ]);
@@ -225,4 +225,10 @@ export interface RuleParts {
 function toSortedDates(dates: string[]): string[] {
   const unique = new Set(dates);
   return [...unique].sort();
+}
+
+function toBelowCompletionsMessage(input: unknown): string {
+  const { completedCount } = z.object({ completedCount: z.int() }).parse(input);
+  const times = `${completedCount} ${completedCount === 1 ? 'time' : 'times'}`;
+  return `Choose more than ${times}, because this task has been done ${times}.`;
 }

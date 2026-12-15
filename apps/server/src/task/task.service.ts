@@ -12,10 +12,13 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   isDoneStepChanged,
+  keepCompletions,
+  optionalRepeatSchema,
   isLockedTaskEdited,
   keepStepProgress,
   type SavedTask,
   type Task,
+  type TaskEdit,
   type TaskIdRequest,
   toStatusAfterSteps,
   type UpdateTaskRequest,
@@ -32,7 +35,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneStepChangedError, TaskLockedError } from './task.error';
+import { DoneStepChangedError, EndCountBelowCompletionsError, TaskLockedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -92,16 +95,10 @@ export class TaskService implements TaskServiceInterface {
     const { id, title, status, priority, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const savedPriority = priority ?? before.priority;
-    const savedRepeat = due === null ? null : repeat;
+    const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
     const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };
 
-    if (isLockedTaskEdited(before, edit)) {
-      throw new TaskLockedError();
-    }
-
-    if (isDoneStepChanged(before.steps, steps)) {
-      throw new DoneStepChangedError();
-    }
+    refuseEdit(before, edit);
 
     const savedSteps = keepStepProgress(before.steps, steps);
     const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
@@ -193,5 +190,19 @@ export class TaskService implements TaskServiceInterface {
 
   private readTime(): string {
     return this.clockClient.now().toISOString();
+  }
+}
+
+function refuseEdit(before: Task, edit: TaskEdit): void {
+  if (isLockedTaskEdited(before, edit)) {
+    throw new TaskLockedError();
+  }
+
+  if (isDoneStepChanged(before.steps, edit.steps)) {
+    throw new DoneStepChangedError();
+  }
+
+  if (!optionalRepeatSchema.safeParse(edit.repeat).success) {
+    throw new EndCountBelowCompletionsError();
   }
 }

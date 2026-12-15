@@ -84,7 +84,7 @@ describe('task repeat last time API', () => {
     const lastTime = {
       ...saved,
       due: { date: '2026-12-18', time: null },
-      repeat: { ...saved.repeat, ends: { type: 'afterCount', count: 1, completedCount: 0 } },
+      repeat: saved.repeat,
     };
 
     const moved = await client.post('/rpc/tasks/update').send({ json: lastTime });
@@ -92,7 +92,7 @@ describe('task repeat last time API', () => {
     expect(moved.status).toBe(200);
     expect([moved.body.json.task.due, moved.body.json.task.repeat]).toEqual([
       { date: '2026-12-18', time: null },
-      lastTime.repeat,
+      { ...saved.repeat, ends: { type: 'afterCount', count: 2, completedCount: 1 } },
     ]);
   });
 });

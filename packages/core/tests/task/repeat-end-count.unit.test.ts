@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.domain';
 import { toRepeatText } from '../../src/task/repeat-text.helpers';
-import { restartRecurringTask } from '../../src/task/task-progress.helpers';
+import { restartRecurringTask, toStatusAfterSteps } from '../../src/task/task-progress.helpers';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
 describe('a repeat that ends after a number of times', () => {
-  it('keeps 3 times and counts 1 done when "Antibiotics" is completed on Dec 16', () => {
+  it('shows 0 done, then keeps 3 times and counts 1 done when "Antibiotics" is completed on Dec 16', () => {
     const history: DayAndTimeHistory = [
       {
         effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -41,6 +41,7 @@ describe('a repeat that ends after a number of times', () => {
 
     const restarted = restartRecurringTask(task, { history, now: '2026-12-16T15:00:00.000Z' });
 
+    expect(toRepeatText(task.repeat)).toBe('daily, 3 times · 0 done, 3 left');
     expect(restarted.due).toEqual({ date: '2026-12-17', time: null });
     expect(restarted.repeat && toRepeatText(restarted.repeat)).toBe(
       'daily, 3 times · 1 done, 2 left'
@@ -86,7 +87,65 @@ describe('a repeat that ends after a number of times', () => {
 
     expect(actor.getSnapshot().value).toEqual({ open: 'endCount' });
     expect(actor.getSnapshot().context.countError).toBe(
-      'Choose more times than this task has already been done.'
+      'Choose more than 1 time, because this task has been done 1 time.'
     );
+  });
+
+  it('starts over with no completions when the pattern changes from daily to weekly', () => {
+    const { actor, effects } = startDueDialog();
+    const repeat = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+      ends: { type: 'afterCount' as const, count: 10, completedCount: 1 },
+    };
+    const due = { date: '2026-12-17', time: '' };
+
+    actor.send({ type: 'opened', due, repeat, today: '2026-12-17' });
+    actor.send({ type: 'presetChosen', preset: 'weekly' });
+    actor.send({ type: 'setPressed', repeat, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    const [, savedRepeat] = effects.setDue.mock.lastCall ?? [];
+
+    expect(toRepeatText(savedRepeat)).toBe('weekly on Thursday, 10 times · 0 done, 10 left');
+  });
+
+  it('counts nothing when every step of "Vitamins" is skipped', () => {
+    const history: DayAndTimeHistory = [
+      {
+        effectiveFrom: '2026-01-01T00:00:00.000Z',
+        timeZoneMode: 'fixed',
+        dayStartsAt: '04:00',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    ];
+    const repeat = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+      ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
+    };
+    const steps = [
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Take a pill',
+        estimateSeconds: 60,
+        status: 'skipped' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-01T10:00:00.000Z',
+      title: 'Vitamins',
+      status: toStatusAfterSteps(steps, 'started'),
+      priority: 'none' as const,
+      due: { date: '2026-12-16', time: null },
+      repeat,
+      steps,
+    };
+
+    const after = restartRecurringTask(task, { history, now: '2026-12-16T15:00:00.000Z' });
+
+    expect(after.repeat).toEqual(repeat);
+    expect(after.due).toEqual({ date: '2026-12-16', time: null });
   });
 });

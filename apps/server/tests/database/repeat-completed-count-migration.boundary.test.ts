@@ -11,7 +11,7 @@ import { TestTaskRepository } from '../_repositories/test-task.repository';
 import { TestUserRepository } from '../_repositories/test-user.repository';
 
 describe('repeat completed count migration', () => {
-  it('keeps the number of an end after 3 times and counts no completions', async () => {
+  it('keeps the number of an end after 3 times and counts no completions, in tasks and in History', async () => {
     const settings = await createEmptyTestDatabase();
     await migrateBefore(settings, '0017_repeat_completed_count');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
@@ -24,17 +24,41 @@ describe('repeat completed count migration', () => {
 
     try {
       const userId = await users.createUser({ name: 'Test user', email: 'old@example.com' });
-      await migratedTasks.insertRepeatingTask({
+      const taskId = await migratedTasks.insertRepeatingTask({
         userId,
         title: 'Antibiotics',
         repeat: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3 } },
       });
+      await migratedTasks.insertRepeatEdit({
+        userId,
+        taskId,
+        title: 'Antibiotics',
+        old: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3 } },
+        new: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 2 } },
+      });
       await migrateTestDatabase(settings);
 
       const saved = await tasks.findTasks(userId);
+      const changes = await migratedTasks.findRepeatChanges(taskId);
 
       expect(saved.map(({ repeat }) => repeat)).toEqual([
         { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3, completedCount: 0 } },
+      ]);
+      expect(changes).toEqual([
+        {
+          repeat: {
+            old: {
+              type: 'dueDates',
+              rule,
+              ends: { type: 'afterCount', count: 3, completedCount: 0 },
+            },
+            new: {
+              type: 'dueDates',
+              rule,
+              ends: { type: 'afterCount', count: 2, completedCount: 0 },
+            },
+          },
+        },
       ]);
     } finally {
       await databaseClient.close();

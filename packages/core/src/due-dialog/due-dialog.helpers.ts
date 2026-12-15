@@ -9,6 +9,7 @@ import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { toRepeatLabel } from '../task/repeat-text.helpers';
+import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
 import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
 import type {
@@ -25,7 +26,6 @@ import {
   isLastTime,
   readEndsIssues,
   endlessDraft,
-  toCompletedCount,
   toEditedEnds,
   withDraftEnds,
 } from './due-dialog-ends.helpers';
@@ -67,6 +67,11 @@ export function isEndsShown(context: ShownPresetInput): boolean {
 export function toCustomBoxText(context: ShownEndsInput): string {
   const { repeat } = toDraftRepeat({ ...context, ends: endlessDraft });
   return repeat === null ? customLabel : toRepeatLabel(repeat);
+}
+
+export function toDraftCompletedCount(context: ShownEndsInput): number {
+  const { repeat } = toDraftRepeat(context);
+  return toCompletedCount(repeat);
 }
 
 export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
@@ -116,16 +121,17 @@ function readDraftIssues(input: DialogDueInput) {
 
 function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   const { draft, repeat, preset, ends, custom } = input;
-  const completedCount = toCompletedCount(repeat);
 
   if (preset === 'custom' && custom !== null) {
     const isDueDate = dueDateSchema.safeParse(draft).success;
     const chosen = isDueDate ? toCustomRepeat(custom, draft) : null;
     const editedEnds = toEditedEnds(input);
-    return { repeat: withDraftEnds(chosen, editedEnds, completedCount) };
+    const ended = withDraftEnds(chosen, editedEnds);
+    return { repeat: keepCompletions(repeat, ended) };
   }
 
   const chosen =
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
-  return { repeat: withDraftEnds(chosen, ends, completedCount) };
+  const ended = withDraftEnds(chosen, ends);
+  return { repeat: keepCompletions(repeat, ended) };
 }

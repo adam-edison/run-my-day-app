@@ -25,3 +25,10 @@ export class StepNotFoundError extends Error {
     this.name = 'StepNotFoundError';
   }
 }
+
+export class EndCountBelowCompletionsError extends Error {
+  constructor() {
+    super('A repeat must end after more times than the task has been done.');
+    this.name = 'EndCountBelowCompletionsError';
+  }
+}

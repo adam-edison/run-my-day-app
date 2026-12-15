@@ -46,7 +46,7 @@ describe('a repeat count of 1 in the due date dialog', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
     const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Times'), '1');
+    await user.type(within(countPanel).getByLabelText('Number of times'), '1');
     await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
     expect(
       within(dialog).getByText('This will be the last time this task comes due.')

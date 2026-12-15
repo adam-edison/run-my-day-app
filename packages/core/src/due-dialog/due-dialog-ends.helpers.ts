@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { toNextOccurrence } from '../task/next-occurrence.helpers';
 import {
+  endCountSchema,
   type Repeat,
   type RepeatEnds,
   type RepeatEndsDraft,
@@ -19,24 +20,12 @@ export function toEditedEnds({ ends, repeat }: ShownEndsInput): RepeatEndsDraft 
   return ends ?? toEndsDraft(repeat);
 }
 
-export function withDraftEnds(
-  repeat: Repeat | null,
-  ends: RepeatEndsDraft | null,
-  completedCount: number
-) {
+export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | null) {
   if (ends === null || repeat === null || repeat.type === 'specificDates') {
     return repeat;
   }
 
-  return { ...repeat, ends: toEnds(ends, completedCount) };
-}
-
-export function toCompletedCount(repeat: Repeat | null): number {
-  if (repeat === null || repeat.type === 'specificDates' || repeat.ends.type !== 'afterCount') {
-    return 0;
-  }
-
-  return repeat.ends.completedCount;
+  return { ...repeat, ends: toEnds(ends, 0) };
 }
 
 export function toFirstEndDate(dueDate: string): string {
@@ -120,14 +109,13 @@ function toEndDateBoxText(date: string, today: string): string {
 }
 
 function toEndCountBoxText(count: string): string {
-  const issues = readCountIssues(count, 0);
+  const text = count.trim();
+  const times = Number(text);
 
-  if (issues.length > 0) {
+  if (text === '' || !endCountSchema.safeParse(times).success) {
     return 'End by a repeat count';
   }
 
-  const text = count.trim();
-  const times = Number(text);
   return `Ends after ${times} ${times === 1 ? 'time' : 'times'}`;
 }
 

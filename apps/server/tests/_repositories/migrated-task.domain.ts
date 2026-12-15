@@ -22,3 +22,12 @@ export interface MigratedStatus extends Record<string, unknown> {
 export interface MigratedRepeatingTask extends MigratedTask {
   repeat: object;
 }
+
+export interface MigratedRepeatEdit extends MigratedTaskStep {
+  old: object;
+  new: object;
+}
+
+export interface MigratedRepeatChange extends Record<string, unknown> {
+  repeat: { old: object; new: object };
+}

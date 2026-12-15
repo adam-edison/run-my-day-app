@@ -37,7 +37,7 @@ test.describe('repeat ends', () => {
     const dueDate = page.getByLabel('Due', { exact: true });
     const endCalendar = endDateDialog(page);
     const countPanel = repeatCountDialog(page);
-    const timesLeft = countPanel.getByRole('textbox', { name: 'Times' });
+    const timesLeft = countPanel.getByRole('textbox', { name: 'Number of times' });
     const lastTime = dialog.getByText('This will be the last time this task comes due.');
     const saved = page.getByText('All changes saved');
 
@@ -70,9 +70,7 @@ test.describe('repeat ends', () => {
 
     await timesLeft.fill('0');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
-    await expect(
-      countPanel.getByText('Enter the number of times as a number from 1 to 999.')
-    ).toBeVisible();
+    await expect(countPanel.getByText('Enter a number of times from 1 to 999.')).toBeVisible();
 
     await timesLeft.fill('1');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
