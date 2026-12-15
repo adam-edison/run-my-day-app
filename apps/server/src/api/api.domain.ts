@@ -15,6 +15,7 @@ import type {
   TaskRecurrenceServiceInterface,
   TaskServiceInterface,
 } from '../task/task.domain';
+import type { TaskViewServiceInterface } from '../task-view/task-view.domain';
 
 interface ApiServices {
   signedInUser: SignedInUser;
@@ -25,6 +26,7 @@ interface ApiServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   routineService: RoutineServiceInterface;
+  taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
 }
@@ -38,6 +40,7 @@ export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
+  taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
 }
