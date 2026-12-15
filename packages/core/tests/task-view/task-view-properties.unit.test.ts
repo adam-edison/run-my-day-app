@@ -163,6 +163,32 @@ describe('task view properties', () => {
     expect(toTitles(excluded)).toEqual(['Call bank']);
   });
 
+  it('matches high and urgent priority with "is any of", and sorts urgent first', () => {
+    const tasks = [
+      toViewTask({ title: 'Reply to boss', priority: 'high' }),
+      toViewTask({ title: 'Newsletter', priority: 'none' }),
+      toViewTask({ title: 'Fix outage', priority: 'urgent' }),
+      toViewTask({ title: 'Invoice', priority: 'low' }),
+    ];
+    const condition = {
+      type: 'condition' as const,
+      property: 'priority' as const,
+      operator: 'isAnyOf' as const,
+      value: ['high', 'urgent'],
+    };
+
+    const shown = toTaskViewTasks(
+      {
+        filter: { type: 'group', match: 'all', conditions: [condition] },
+        sorts: [{ property: 'priority', direction: 'descending' }],
+      },
+      tasks,
+      toNewYorkContext('2026-12-15T15:00:00.000Z')
+    );
+
+    expect(toTitles(shown)).toEqual(['Fix outage', 'Reply to boss']);
+  });
+
   it('matches recurring tasks with "repeat is true"', () => {
     const tasks = [
       toViewTask({

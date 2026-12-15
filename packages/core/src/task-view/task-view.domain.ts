@@ -17,6 +17,7 @@ const nameSchemas = createRequiredTextSchemas('name');
 export const taskViewPropertySchema = z.enum([
   'title',
   'status',
+  'priority',
   'due',
   'repeat',
   'estimate',
