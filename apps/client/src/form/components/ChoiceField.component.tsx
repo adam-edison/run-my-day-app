@@ -16,6 +16,7 @@ import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
   label,
+  buttonRef,
   isLabelShown,
   description,
   choices,
@@ -44,6 +45,7 @@ export function ChoiceField({
         {isLabelShown !== false && <ChoiceFieldLabel label={label} description={description} />}
         <View style={[styles.button, disabled && styles.disabledButton]}>
           <Pressable
+            ref={buttonRef}
             role="button"
             aria-label={`${label}, ${boxLabel}`}
             disabled={disabled}

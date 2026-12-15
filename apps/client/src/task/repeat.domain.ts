@@ -1,6 +1,8 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { CustomRepeatDraft } from '@run-my-day/core/due-dialog';
 import type { RepeatEndsDraft, RepeatPreset, RepeatPresetChoice } from '@run-my-day/core/task';
+import type { ComponentRef, RefObject } from 'react';
+import type { View } from 'react-native';
 
 import type { Choice } from '../form/form.domain';
 
@@ -44,6 +46,7 @@ export interface RepeatCustomHeaderProps {
 }
 
 export interface RepeatFieldProps extends RepeatControls {
+  buttonRef: RefObject<ComponentRef<typeof View> | null>;
   canEdit: boolean;
 }
 

@@ -1,5 +1,5 @@
 import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import type { TextInput, TextInputProps } from 'react-native';
+import type { TextInput, TextInputProps, View } from 'react-native';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -60,6 +60,7 @@ export interface Choice {
 
 export interface ChoiceFieldProps {
   label: string;
+  buttonRef?: Ref<ComponentRef<typeof View>>;
   isLabelShown?: boolean;
   description?: string;
   choices: Choice[];
@@ -107,6 +108,7 @@ export interface ChoicePillProps {
 }
 
 export interface IconButtonProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   label: string;
   icon: ComponentType<IconProps>;
   caption?: string;

@@ -34,6 +34,7 @@ test.describe('custom repeat page', () => {
       'Custom',
     ]);
     await page.getByRole('radio', { name: 'Custom', exact: true }).click();
+    await expect(backToDateDialog(page)).toBeFocused();
 
     await expect(dialog.getByRole('button', { name: 'Repeat by, By due dates' })).toBeVisible();
     await expect(
@@ -80,7 +81,7 @@ test.describe('custom repeat page', () => {
     await backToDateDialog(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, Every 2 weeks on Friday' })
-    ).toBeVisible();
+    ).toBeFocused();
     await expect(dialog.getByRole('button', { name: 'Repeat ends, Never' })).toBeVisible();
 
     await chooseCustom(page, 'Every 2 weeks on Friday');

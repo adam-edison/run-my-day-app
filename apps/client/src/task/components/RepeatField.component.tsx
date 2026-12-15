@@ -5,12 +5,14 @@ export function RepeatField({
   preset,
   choices,
   boxText,
+  buttonRef,
   canEdit,
   onChoosePreset,
 }: RepeatFieldProps) {
   return (
     <ChoiceField
       label="Repeat"
+      buttonRef={buttonRef}
       choices={choices}
       selectedValue={preset}
       emptyLabel="Does not repeat"

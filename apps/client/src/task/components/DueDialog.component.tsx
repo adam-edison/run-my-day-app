@@ -33,6 +33,17 @@ export function DueDialog({
   const enterProps = useEnterKey(onSet);
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
   const isPhone = useScreenSizeName() === 'phone';
+  const repeatRef = useRef<ComponentRef<typeof View>>(null);
+  const isCustomOpen = custom !== null;
+  const wasCustomOpen = useRef(isCustomOpen);
+
+  useEffect(() => {
+    if (wasCustomOpen.current && !isCustomOpen) {
+      repeatRef.current?.focus();
+    }
+
+    wasCustomOpen.current = isCustomOpen;
+  }, [isCustomOpen]);
 
   useEffect(() => {
     if (!isPhone) {
@@ -87,7 +98,7 @@ export function DueDialog({
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        <RepeatField {...repeat} canEdit={canEdit} />
+        <RepeatField {...repeat} buttonRef={repeatRef} canEdit={canEdit} />
         {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
       </View>
     </Dialog>
