@@ -11,4 +11,5 @@ export interface CompletionToastProps {
   nextDueText: string | null;
   canUndo: boolean;
   onUndo: () => void;
+  onClose: () => void;
 }

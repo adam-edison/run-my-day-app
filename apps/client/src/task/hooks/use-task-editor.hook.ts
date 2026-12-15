@@ -96,6 +96,9 @@ export function useTaskEditor(id: string, onDone: () => void) {
       const draft = { ...latest, due, repeat: repeat === undefined ? latest.repeat : repeat };
       send({ type: 'dueChanged', draft, timing });
     },
+    closeCompletion(): void {
+      send({ type: 'completionClosed' });
+    },
     undo(): void {
       send({ type: 'undoRequested' });
     },

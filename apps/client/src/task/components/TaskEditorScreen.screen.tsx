@@ -103,6 +103,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       nextDueText={completion.nextDueText}
       canUndo={state.canUndo}
       onUndo={editor.undo}
+      onClose={editor.closeCompletion}
     />
   );
 

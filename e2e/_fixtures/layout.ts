@@ -161,7 +161,11 @@ export async function readStepLengthDialogLayout(page: Page): Promise<StepLength
 
 export async function readCompletionToastLayout(page: Page): Promise<CompletionToastLayout> {
   const toast = page.getByRole('status').filter({ hasText: 'Completed. Next due' });
-  const parts = [toast.getByText(/^Completed\. Next due/), toast.getByRole('button')];
+  const parts = [
+    toast.getByText(/^Completed\. Next due/),
+    toast.getByRole('button', { name: 'Undo the completion' }),
+    toast.getByRole('button', { name: 'Close' }),
+  ];
   const toastBox = await toast.boundingBox();
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
   const bar = page.getByRole('toolbar', { name: 'Task actions' });

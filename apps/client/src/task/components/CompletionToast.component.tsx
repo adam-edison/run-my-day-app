@@ -1,11 +1,13 @@
+import X from 'lucide-react-native/icons/x';
 import { Text, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
+import { IconButton } from '../../form/components/IconButton.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import type { CompletionToastProps } from '../completion.domain';
 
-export function CompletionToast({ nextDueText, canUndo, onUndo }: CompletionToastProps) {
+export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: CompletionToastProps) {
   const styles = useStyles();
 
   return (
@@ -19,6 +21,7 @@ export function CompletionToast({ nextDueText, canUndo, onUndo }: CompletionToas
             disabled={!canUndo}
             onPress={onUndo}
           />
+          <IconButton label="Close" icon={X} onPress={onClose} />
         </View>
       )}
     </View>

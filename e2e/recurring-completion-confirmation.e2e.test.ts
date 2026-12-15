@@ -28,7 +28,7 @@ const laidOut = {
 };
 
 test.describe('the completion confirmation of a recurring task', () => {
-  test('shows Done and the struck-through due date, then Ready and the next due date, with a toast that undoes the completion and closes on the next change', async ({
+  test('shows Done and the struck-through due date, then Ready and the next due date, with a toast that undoes the completion, closes by hand, and closes on the next change', async ({
     page,
   }) => {
     const today = dayFromToday(0);
@@ -109,6 +109,13 @@ test.describe('the completion confirmation of a recurring task', () => {
     await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await toast.getByRole('button', { name: 'Close' }).click();
+    await expect(toast).toHaveCount(0);
+    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await page.reload();
+    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
     await addAndOpenTask(page, 'Call the bank');

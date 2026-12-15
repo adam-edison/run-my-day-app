@@ -69,7 +69,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
     expect(taskApi.tasks[0]).toMatchObject({ status: 'ready', due: { date: '2026-12-14' } });
   });
 
-  it('closes the toast when the title changes next', async () => {
+  it('closes the toast with its Close button and keeps the completion, and closes it when the title changes next', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -98,6 +98,22 @@ describe('the completion confirmation of a recurring task in the task editor', (
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
+
+    expect(
+      await screen.findByText('Completed. Next due Tomorrow, Dec 14 09:30.')
+    ).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByText('Completed. Next due Tomorrow, Dec 14 09:30.')).not.toBeOnTheScreen();
+    expect(await screen.findByDisplayValue('2026-12-14 09:30')).toBeOnTheScreen();
+    expect(taskApi.tasks[0]).toMatchObject({ status: 'ready', due: { date: '2026-12-14' } });
+
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByDisplayValue('2026-12-13 09:30')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
 
