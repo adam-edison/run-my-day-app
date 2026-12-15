@@ -1,13 +1,5 @@
 import Delete from 'lucide-react-native/icons/delete';
-import { type RefObject, useRef } from 'react';
-import {
-  type BlurEvent,
-  Pressable,
-  Text,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from 'react-native';
+import { type BlurEvent, Pressable, Text, TextInput, View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -26,10 +18,10 @@ export function DurationKeypad({
   onTypeDigit,
   onDeleteDigit,
   onChoose,
+  inputRef,
 }: DurationKeypadProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const inputRef = useRef<TextInputInstance>(null);
 
   return (
     <>
@@ -65,7 +57,10 @@ export function DurationKeypad({
           label={deleteLabel}
           icon={Delete}
           disabled={!hasDigits}
-          onPress={() => pressKeepingFocus(onDeleteDigit, inputRef)}
+          onPress={() => {
+            onDeleteDigit();
+            inputRef.current?.focus();
+          }}
         />
       </View>
       <View style={styles.keypad}>
@@ -77,7 +72,10 @@ export function DurationKeypad({
                 role="button"
                 aria-label={digit}
                 style={styles.key}
-                onPress={() => pressKeepingFocus(() => onTypeDigit(digit), inputRef)}
+                onPress={() => {
+                  onTypeDigit(digit);
+                  inputRef.current?.focus();
+                }}
               >
                 <Text style={styles.keyText}>{digit}</Text>
               </Pressable>
@@ -87,14 +85,6 @@ export function DurationKeypad({
       </View>
     </>
   );
-}
-
-function pressKeepingFocus(
-  action: () => void,
-  inputRef: RefObject<TextInputInstance | null>
-): void {
-  action();
-  inputRef.current?.focus();
 }
 
 function isFocusMovingToThePage(event: BlurEvent): boolean {

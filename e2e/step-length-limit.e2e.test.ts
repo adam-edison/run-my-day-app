@@ -4,7 +4,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step length limit', () => {
-  test('refuses a step length over 24 hours with a message, then saves 24 hours and keeps it after reloading', async ({
+  test('refuses a step length over 24 hours from Enter and from OK, keeps typing with the keyboard, then saves 24 hours and keeps it after reloading', async ({
     page,
   }) => {
     const account = {
@@ -54,7 +54,7 @@ test.describe('step length limit', () => {
       await page.keyboard.press('Backspace');
     }
     await page.keyboard.type('235999');
-    await page.keyboard.press('Enter');
+    await dialog.getByRole('button', { name: 'OK' }).click();
 
     await expect(length).toHaveValue('23h 59m 99s');
     await expect(dialog.getByRole('alert')).toHaveText('A step can be at most 24 hours.');

@@ -4,7 +4,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step length focus', () => {
-  test('keeps keyboard focus in the Length field after on-screen keys, a disabled delete, a press on the title, and a resize', async ({
+  test('keeps keyboard focus in the Length field after on-screen keys, a disabled delete, a press on the title, and a resize, then saves with Enter', async ({
     page,
   }) => {
     const account = {
