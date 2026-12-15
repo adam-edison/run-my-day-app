@@ -11,6 +11,7 @@ const laidOut = {
   arePartsInsideForm: true,
   arePartsApart: true,
   isCloseInTitleRow: true,
+  areChipsInOneRow: true,
   isTitleAboveChips: true,
   isEachChipOnOneLine: true,
   isDateTextWhole: true,
@@ -90,10 +91,12 @@ test.describe('Quick add', () => {
 
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
+    await expect(capture.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await capture.getByLabel('Task title').fill('Book car service');
     await capture.getByRole('button', { name: 'Add with all details' }).click();
     await expect(capture).toHaveCount(0);
     await expect(editor.getByLabel('Title')).toHaveValue('Book car service');
+    await expect(editor.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
   });
 
   test('fits the quick add box on desktop and phone screens', async ({ page }) => {
@@ -118,7 +121,7 @@ test.describe('Quick add', () => {
     await form.getByLabel('Task title').fill(longTitle);
     await form.getByRole('button', { name: 'Status, Ready' }).click();
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
-    await chooseQuickAddDate(form, page, `${new Date().getFullYear() + 1}-12-18`);
+    await chooseQuickAddDate(form, page, toIsoDate(dayFromToday(10)));
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
@@ -138,10 +141,12 @@ test.describe('Quick add', () => {
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
     const captureForm = quickAddForm(capture);
     await captureForm.getByLabel('Task title').fill(longTitle);
-    await captureForm.getByRole('button', { name: 'Status, Ready' }).click();
+    await captureForm.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
     await chooseQuickAddDate(captureForm, page, `${new Date().getFullYear() + 1}-12-18`);
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
+    await page.setViewportSize({ width: 360, height: 680 });
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
   });
 });

@@ -127,11 +127,11 @@ export function QuickAddForm({
   );
 }
 
-const useStyles = themedStyles(colors => ({
+const useStyles = themedStyles((colors, sizes) => ({
   form: { gap: spacing.md },
   box: {
     gap: spacing.sm,
-    padding: spacing.md,
+    padding: sizes.quickAddPadding,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.base,
@@ -145,12 +145,7 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.cardTitle,
   },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.xs + spacing.xxs,
-  },
+  chips: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   spacer: { flexGrow: 1, flexShrink: 0, minWidth: 0 },
   add: {
     alignItems: 'center',

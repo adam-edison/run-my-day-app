@@ -91,4 +91,21 @@ describe('quick add', () => {
     expect(await screen.findByLabelText('Title')).toHaveDisplayValue('Call the dentist');
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
   });
+
+  it('adds a task from Capture with the Inbox status', async () => {
+    const taskApi = new TaskApiFake();
+    await openTasks(createAppClientsFake({ taskApi }), '/history');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
+    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Task title'), 'Call the dentist', {
+      submitEditing: true,
+    });
+
+    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+    expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
+      ['Call the dentist', 'inbox'],
+    ]);
+  });
 });

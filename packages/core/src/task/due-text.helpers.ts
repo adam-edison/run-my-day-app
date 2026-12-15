@@ -28,6 +28,20 @@ export function toDueText({ due, calendarToday }: DueTextInput): string {
   return `${day}${time}`;
 }
 
+export function toDueChipText({ due, calendarToday }: DueTextInput): string {
+  const today = Temporal.PlainDate.from(calendarToday);
+  const daysAway = today.until(due.date).days;
+
+  if (daysAway >= 0 && daysAway <= nearbyDays) {
+    const day = daysAway === 0 ? 'Today' : toShortDayName(due.date);
+    return due.time === null ? day : `${day} ${due.time}`;
+  }
+
+  const date = toMonthDayText(due.date, calendarToday);
+  const isThisYear = Temporal.PlainDate.from(due.date).year === today.year;
+  return due.time === null || !isThisYear ? date : `${date} ${due.time}`;
+}
+
 export function toNextDueText({ due, calendarToday }: DueTextInput): string {
   const daysAway = Temporal.PlainDate.from(calendarToday).until(due.date).days;
   const word = nearbyWords[daysAway] ?? toShortDayName(due.date);

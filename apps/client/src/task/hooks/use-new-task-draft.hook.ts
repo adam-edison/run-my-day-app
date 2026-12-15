@@ -3,16 +3,14 @@ import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
 
-const emptyDraft: NewTaskDraft = {
-  title: '',
-  status: 'ready',
-  due: { date: '', time: '' },
-  repeat: null,
-};
-
-export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
+export function useNewTaskDraft(
+  keptInputKey: string,
+  firstStatus: NewTaskStatus,
+  onChange: () => void
+) {
+  const emptyDraft = toEmptyDraft(firstStatus);
   const [draft, setDraft] = useState(useKeptInput<NewTaskDraft>(keptInputKey) ?? emptyDraft);
-  const isTouched = draft.title !== '' || draft.due.date !== '' || draft.status !== 'ready';
+  const isTouched = draft.title !== '' || draft.due.date !== '' || draft.status !== firstStatus;
   useKeepOnExpiry(keptInputKey, isTouched ? draft : null);
 
   const change = toDraftChanger(setDraft, onChange);
@@ -25,6 +23,10 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     clear: () => setDraft(emptyDraft),
     discard: () => change(emptyDraft),
   };
+}
+
+function toEmptyDraft(status: NewTaskStatus): NewTaskDraft {
+  return { title: '', status, due: { date: '', time: '' }, repeat: null };
 }
 
 function toDraftChanger(setDraft: Dispatch<SetStateAction<NewTaskDraft>>, onChange: () => void) {

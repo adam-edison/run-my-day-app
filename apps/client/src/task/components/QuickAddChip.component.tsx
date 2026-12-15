@@ -1,6 +1,7 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { Pressable, Text } from 'react-native';
 
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
@@ -18,6 +19,8 @@ export function QuickAddChip({
   const styles = useStyles();
   const colors = useThemeColors();
   const hasMenu = isMenuOpen !== undefined;
+  const isPhone = useScreenSizeName() === 'phone';
+  const isChevronShown = hasMenu && !isPhone;
 
   return (
     <Pressable
@@ -40,7 +43,7 @@ export function QuickAddChip({
           {text}
         </Text>
       )}
-      {hasMenu && (
+      {isChevronShown && (
         <ChevronDown
           size={14}
           color={colors.mutedForeground}
@@ -62,7 +65,7 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     gap: spacing.xs,
     height: 36,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.pill,
@@ -75,7 +78,7 @@ const useStyles = themedStyles(colors => ({
     flexShrink: 1,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
-    fontSize: fontSize.label,
+    fontSize: fontSize.caption,
   },
   chosenText: { color: colors.accentForeground },
 }));

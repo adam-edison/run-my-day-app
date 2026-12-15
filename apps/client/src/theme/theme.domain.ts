@@ -37,6 +37,7 @@ export interface ScreenSizes {
   authenticationCardPadding: number;
   inputHeight: number;
   buttonHeight: number;
+  quickAddPadding: number;
 }
 
 export type ColorSchemeName = 'light' | 'dark';
@@ -103,6 +104,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
     authenticationCardPadding: 36,
     inputHeight: 48,
     buttonHeight: 52,
+    quickAddPadding: 12,
   },
   phone: {
     pageTitle: 26,
@@ -112,6 +114,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
     authenticationCardPadding: 22,
     inputHeight: 52,
     buttonHeight: 56,
+    quickAddPadding: 8,
   },
 };
 

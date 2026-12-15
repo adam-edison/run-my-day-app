@@ -26,7 +26,7 @@ export function useTaskScreen() {
     })
   );
   const [snapshot, send] = useMachine(machine);
-  const newTask = useNewTaskDraft(keptInputKey, () => send({ type: 'draftChanged' }));
+  const newTask = useNewTaskDraft(keptInputKey, 'ready', () => send({ type: 'draftChanged' }));
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 

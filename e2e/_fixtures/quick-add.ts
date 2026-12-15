@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import {
   countTextLines,
+  hasLevelCenters,
   hasNoOverlaps,
   isBoxAbove,
   isBoxWithin,
@@ -38,6 +39,7 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
     arePartsInsideForm: await isEachInside(parts, form),
     arePartsApart: hasNoOverlaps(boxes),
     isCloseInTitleRow: isBoxWithin(closeBox, titleBox),
+    areChipsInOneRow: hasLevelCenters(await chipBoxes(form)),
     isTitleAboveChips: isBoxAbove(titleBox, addBox),
     isEachChipOnOneLine: lines.every(count => count <= 1),
     isDateTextWhole: await dateChip.evaluate(element =>
@@ -45,4 +47,9 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
     ),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
   };
+}
+
+function chipBoxes(form: Locator) {
+  const names = ['Add with all details', /^Status/, /^Date/, 'Add task'];
+  return Promise.all(names.map(name => form.getByRole('button', { name }).boundingBox()));
 }
