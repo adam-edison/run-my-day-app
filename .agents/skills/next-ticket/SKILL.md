@@ -47,7 +47,7 @@ Build one ticket at a time.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
    - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
 9. Turn the automated steps into a permanent end-to-end test.
-   - Write the steps of `/tmp/automated-steps-<number>.md` as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 390 by 844 pixels. Check each step's expected result.
+   - Write the steps of `/tmp/automated-steps-<number>.md` as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 390 by 844 pixels, plus the easiest and hardest display cases from the hand-test-steps skill. Check each step's expected result.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
