@@ -26,3 +26,9 @@ export function openTaskApiWithClock(userId: string, clockClient: ClockClientFak
   const app = appContainer.cradle.appRouter.createApp();
   return request.agent(app);
 }
+
+export async function createTaskThroughApi(userId: string, title: string) {
+  const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+  const create = await client.post('/rpc/tasks/create').send({ json: { title } });
+  return { client, task: create.body.json };
+}

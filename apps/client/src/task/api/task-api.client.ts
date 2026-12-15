@@ -9,15 +9,17 @@ import type {
   TaskRejection,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
-import type {
-  CompleteTaskResult,
-  DeleteTaskResult,
-  LoadTaskResult,
-  MarkStepDoneResult,
-  RestoreProgressResult,
-  SaveTaskResult,
-  TaskEditorApiInterface,
-  TaskEditorRejection,
+import {
+  type CompleteTaskResult,
+  type DeleteTaskResult,
+  type LoadTaskResult,
+  type MarkStepDoneResult,
+  type RestoreProgressResult,
+  type SaveTaskResult,
+  type TaskEditorApiInterface,
+  type TaskEditorRefusal,
+  type TaskEditorRejection,
+  toStepRefusals,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -78,7 +80,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const savedTask = await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved', savedTask };
     } catch (error) {
-      return this.toRejection(error, SAVE_REJECTION_BY_CODE);
+      return this.toEditorRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 
@@ -90,7 +92,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -102,7 +104,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.restoreProgress(request, { signal });
       return { type: 'restored', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -122,6 +124,20 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     } catch (error) {
       return this.toRejection(error, TASK_REJECTION_BY_CODE);
     }
+  }
+
+  private toEditorRejection(
+    error: unknown,
+    rejectionByCode: Partial<Record<string, TaskEditorRejection>>
+  ): TaskEditorRefusal {
+    const isBadRequest = error instanceof ORPCError && error.code === 'BAD_REQUEST';
+    const [stepRefusal] = isBadRequest ? toStepRefusals(error.data) : [];
+
+    if (stepRefusal !== undefined) {
+      return { type: 'rejected', rejection: stepRefusal };
+    }
+
+    return this.toRejection(error, rejectionByCode);
   }
 
   private toRejection<Rejection>(

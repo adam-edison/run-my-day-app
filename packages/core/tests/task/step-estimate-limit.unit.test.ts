@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { stepEstimateSecondsSchema, stepRequestSchema } from '../../src/task/task.domain';
+import { stepEstimateSecondsSchema } from '../../src/task/step-limits.domain';
+import { stepRequestSchema } from '../../src/task/task.domain';
 
 describe('step estimate limit', () => {
   it('accepts "Write the report" with an estimate of 24 h', () => {
