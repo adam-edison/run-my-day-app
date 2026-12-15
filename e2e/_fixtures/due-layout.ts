@@ -1,7 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { dueDateDialog, dueTimeDialog } from './due';
-import { hasLevelCenters, isBoxLeftOf, isBoxWithin, isInsideScreen, isStacked } from './layout';
+import {
+  hasLevelCenters,
+  isBoxLeftOf,
+  isEachInside,
+  isEachRoundInItsCell,
+  isInsideScreen,
+  isPageInsideScreenWidth,
+  isStacked,
+} from './boxes';
 import type { DueClockLayout, DueDialogFrame, DueDialogLayout } from './layout.domain';
 import { shadedDays } from './shading';
 
@@ -57,14 +65,10 @@ export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
   const dialog = dueTimeDialog(page);
   const dial = dialog.getByRole('radiogroup', { name: 'Hour' });
   const setTime = dialog.getByRole('button', { name: 'Set time' });
-  const isPageInsideScreenWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth
-  );
-
   return {
     isDialogOnScreen: await isInsideScreen(page, dialog),
     isDialOnScreen: await isInsideScreen(page, dial),
-    isPageInsideScreenWidth,
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     isSetTimeBelowDial: await isStacked([dial, setTime]),
   };
 }
@@ -97,27 +101,6 @@ async function isBesideAndLevel(left: Locator, right: Locator): Promise<boolean>
 
 async function isTextUncut(field: Locator): Promise<boolean> {
   return field.evaluate(element => element.scrollWidth <= element.clientWidth);
-}
-
-async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
-  const outerBox = await outer.boundingBox();
-  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
-  return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
-}
-
-async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundInItsCell));
-  return results.length > 0 && results.every(Boolean);
-}
-
-async function isRoundInItsCell(item: Locator): Promise<boolean> {
-  const box = await item.boundingBox();
-  const cellBox = await item.locator('..').boundingBox();
-  const radius = await item.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
-  return isCircle && isBoxWithin(box, cellBox);
 }
 
 const maxRowGap = 12;

@@ -2,7 +2,7 @@ import { historyKindChoices, historyRangeChoices } from '@run-my-day/core/histor
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Search from 'lucide-react-native/icons/search';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -39,26 +39,24 @@ export function HistoryFilters({
           onChangeText={onSearch}
         />
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.kindsScroll}>
-        <View role="group" aria-label="Show" style={styles.kinds}>
-          {historyKindChoices.map(choice => {
-            const isChosen = choice.value === filter.kind;
-            return (
-              <Pressable
-                key={choice.value}
-                role="button"
-                aria-pressed={isChosen}
-                style={[styles.kind, isChosen && styles.chosenKind]}
-                onPress={() => onChooseKind(choice.value)}
-              >
-                <Text style={[styles.kindLabel, isChosen && styles.chosenKindLabel]}>
-                  {choice.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </ScrollView>
+      <View role="group" aria-label="Show" style={styles.kinds}>
+        {historyKindChoices.map(choice => {
+          const isChosen = choice.value === filter.kind;
+          return (
+            <Pressable
+              key={choice.value}
+              role="button"
+              aria-pressed={isChosen}
+              style={[styles.kind, isChosen && styles.chosenKind]}
+              onPress={() => onChooseKind(choice.value)}
+            >
+              <Text style={[styles.kindLabel, isChosen && styles.chosenKindLabel]}>
+                {choice.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <Pressable
         role="button"
         aria-label={`Date range, ${rangeLabel ?? ''}`}
@@ -86,6 +84,8 @@ export function HistoryFilters({
   );
 }
 
+const kindHeight = 32;
+
 const useStyles = themedStyles(colors => ({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   search: {
@@ -109,16 +109,17 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
-  kindsScroll: { flexGrow: 0 },
   kinds: {
+    flexShrink: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 2,
     padding: spacing.xs,
-    borderRadius: radius.pill,
+    borderRadius: kindHeight / 2 + spacing.xs,
     backgroundColor: colors.accent,
   },
   kind: {
-    height: 32,
+    height: kindHeight,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
