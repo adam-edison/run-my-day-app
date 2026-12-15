@@ -6,7 +6,11 @@ const LOCAL_SETTINGS = { testTimeout: LOCAL_TIMEOUT_MILLISECONDS };
 export default {
   preset: 'jest-expo',
   testMatch: ['<rootDir>/tests/**/*.component.test.tsx'],
-  setupFilesAfterEnv: ['<rootDir>/tests/_setup/load-react-native.ts'],
+  setupFilesAfterEnv: [
+    '<rootDir>/tests/_setup/load-react-native.ts',
+    '<rootDir>/tests/_setup/fail-on-console-output.ts',
+  ],
+  restoreMocks: true,
   transformIgnorePatterns: [
     '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|temporal-polyfill|temporal-utils))',
     '/node_modules/react-native-reanimated/plugin/',
