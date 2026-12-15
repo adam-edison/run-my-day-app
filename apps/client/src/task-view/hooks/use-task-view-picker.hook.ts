@@ -26,6 +26,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
 import {
   allTasksName,
   type FilterBuilderProps,
@@ -45,6 +46,7 @@ export function useTaskViewPicker(
   const [machine] = useState(() => createTaskViewPickerMachine(taskViewApi));
   const [snapshot, send, actorRef] = useMachine(machine);
   useSaveOnLeave(actorRef, taskViewApi);
+  useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 

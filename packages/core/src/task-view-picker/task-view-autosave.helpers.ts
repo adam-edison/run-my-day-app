@@ -4,6 +4,7 @@ import type { TaskView, UpdateTaskViewRequest } from '../task-view/task-view.dom
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
 import { isChosenViewSaved, isSameQuery, toDraftQuery } from './picked-tasks.helpers';
 import type {
+  KeptTaskViewEdit,
   TaskViewApiInterface,
   TaskViewPickerContext,
   TaskViewPickerEvent,
@@ -90,6 +91,20 @@ export function toAutosavedViews({ context, event }: TaskViewPickerPieceInput) {
 
 export function toReplacedViews(taskViews: TaskView[], view: TaskView): TaskView[] {
   return taskViews.map(item => (item.id === view.id ? view : item));
+}
+
+export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskViewEdit[] {
+  const { draft, saveName } = context;
+  const viewId = isChosenViewSaved(context) ? context.chosenViewId : null;
+  return draft === null && saveName === '' ? [] : [{ viewId, draft, saveName }];
+}
+
+export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
+  assertEvent(event, 'editRestored');
+  const { viewId, draft, saveName } = event.edit;
+  const view = context.taskViews.find(item => item.id === viewId);
+  const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
+  return { chosenViewId: view?.id ?? null, openedQuery, draft, saveName };
 }
 
 export function toPendingTaskViewSave(

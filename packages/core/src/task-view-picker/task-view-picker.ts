@@ -15,4 +15,4 @@ export {
   toTaskViewPickerPhase,
   toTaskViewSaveStatus,
 } from './task-view-picker-status.helpers';
-export { toPendingTaskViewSave } from './task-view-autosave.helpers';
+export { toKeptTaskViewEdit, toPendingTaskViewSave } from './task-view-autosave.helpers';

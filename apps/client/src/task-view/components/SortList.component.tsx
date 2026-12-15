@@ -41,18 +41,20 @@ export function SortList({ sorts, onEdit }: SortListProps) {
                 onEdit({ type: 'sortChanged', index, sort: { ...sort, property } })
               }
             />
-            <ChoiceMenuButton
-              label="Direction"
-              value={sort.direction}
-              choices={SORT_DIRECTION_CHOICES}
-              onChoose={direction =>
-                onEdit({ type: 'sortChanged', index, sort: { ...sort, direction } })
-              }
-            />
-            <RemoveButton
-              label={`Remove sort ${FILTER_PROPERTY_LABELS[sort.property]}`}
-              onPress={() => onEdit({ type: 'sortRemoved', index })}
-            />
+            <View style={styles.direction}>
+              <ChoiceMenuButton
+                label="Direction"
+                value={sort.direction}
+                choices={SORT_DIRECTION_CHOICES}
+                onChoose={direction =>
+                  onEdit({ type: 'sortChanged', index, sort: { ...sort, direction } })
+                }
+              />
+              <RemoveButton
+                label={`Remove sort ${FILTER_PROPERTY_LABELS[sort.property]}`}
+                onPress={() => onEdit({ type: 'sortRemoved', index })}
+              />
+            </View>
           </View>
         );
       })}
@@ -76,4 +78,5 @@ const useStyles = themedStyles(colors => ({
   },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   lead: { width: 76 },
+  direction: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 }));

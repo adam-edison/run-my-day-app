@@ -54,6 +54,7 @@ export type TaskViewPickerEvent =
   | { type: 'sortsEdited'; edit: TaskViewSortEdit }
   | { type: 'draftChanged' }
   | { type: 'viewReset' }
+  | { type: 'editRestored'; edit: KeptTaskViewEdit }
   | { type: 'viewAutosaved'; view: TaskView }
   | { type: 'autosaveRefused' }
   | { type: 'autosaveFailed' }
@@ -68,6 +69,12 @@ export type TaskViewPickerEvent =
 export interface TaskViewPickerMachineTypes {
   context: TaskViewPickerContext;
   events: TaskViewPickerEvent;
+}
+
+export interface KeptTaskViewEdit {
+  viewId: string | null;
+  draft: TaskViewQuery | null;
+  saveName: string;
 }
 
 export interface TaskViewPickerPieceInput {

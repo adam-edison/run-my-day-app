@@ -154,4 +154,30 @@ describe('saving a chosen task view on its own, at the edges', () => {
       },
     ]);
   });
+
+  it('chooses "Replies" again and saves its kept sort after a reload', async () => {
+    const replies = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Replies',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const sorts = [{ property: 'due' as const, direction: 'ascending' as const }];
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: { ...replies, sorts } });
+    const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
+    const draft = { filter: replies.filter, sorts };
+
+    actor.send({ type: 'editRestored', edit: { viewId: replies.id, draft, saveName: '' } });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(actor.getSnapshot().context.chosenViewId).toBe(replies.id);
+    expect(updateTaskView).toHaveBeenCalledWith(
+      { id: replies.id, name: 'Replies', ...draft },
+      expect.any(AbortSignal)
+    );
+    expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');
+  });
 });

@@ -10,6 +10,7 @@ import {
   isDraftUnfinished,
   taskViewAutosaveRegion,
   toAutosavedViews,
+  toRestoredEdit,
   toUnsavedView,
 } from './task-view-autosave.helpers';
 import {
@@ -86,6 +87,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       announceDraftChange: raise({ type: 'draftChanged' }),
       clearDraft: assign({ draft: null, unsavedView: null }),
       recordUnsavedView: assign(toUnsavedView),
+      recordRestoredEdit: assign(toRestoredEdit),
       recordAutosavedView: assign(toAutosavedViews),
       recordNewViewProblems: assign(toNewViewProblems),
       clearSaveProblems: assign({ saveProblems: [], hasSaveFailed: false }),
@@ -114,6 +116,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       filterEdited: { actions: ['recordFilterEdit', 'announceDraftChange'] },
       sortsEdited: { actions: ['recordSortsEdit', 'announceDraftChange'] },
       viewReset: { actions: ['resetDraft', 'announceDraftChange'] },
+      editRestored: { actions: ['recordRestoredEdit', 'announceDraftChange'] },
     },
     states: {
       loading: {

@@ -22,6 +22,7 @@ export function SaveViewDialog({ save }: SaveViewDialogProps) {
     >
       <FormField
         label="Name"
+        autoFocus
         value={save.name}
         errorMessage={save.nameProblem}
         onChangeText={save.onNameChange}
