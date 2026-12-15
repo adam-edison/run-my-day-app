@@ -1,5 +1,6 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toDueMoment } from '../task/due-status.helpers';
+import { taskPrioritySchema } from '../task/task-priority.domain';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { type Due, taskStatusSchema } from '../task/task.domain';
 import {
@@ -19,6 +20,7 @@ import type {
 export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefinition> = {
   title: textProperty(task => task.title),
   status: optionProperty(taskStatusSchema, task => task.status),
+  priority: optionProperty(taskPrioritySchema, task => task.priority),
   due: dateProperty(
     (task, moment) => (task.due === null ? null : toDueDay(task.due, moment)),
     task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)

@@ -58,9 +58,9 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const { title } = before;
+    const { title, priority } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
-    const update = { id, title, status, steps: restoredSteps, due, repeat };
+    const update = { id, title, status, priority, steps: restoredSteps, due, repeat };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
     const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
@@ -94,8 +94,8 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
-    const { id, title, due, repeat } = before;
-    const update = { id, title, status, steps, due, repeat };
+    const { id, title, priority, due, repeat } = before;
+    const update = { id, title, status, priority, steps, due, repeat };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
     const events = toStatusChangedEvents(before, after, occurredAt);

@@ -14,6 +14,7 @@ describe('status events in the activity log', () => {
       repeat: null,
       title: 'Paint the bedroom',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -46,6 +47,7 @@ describe('status events in the activity log', () => {
       repeat: null,
       title: 'Buy stamps',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -99,6 +101,7 @@ describe('status events in the activity log', () => {
       repeat: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

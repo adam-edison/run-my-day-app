@@ -14,7 +14,13 @@ export class TestTaskRepository {
   }
 
   async createTaskWithDueTimeOnly(userId: string): Promise<void> {
-    const values = { userId, title: 'Submit form', status: 'ready' as const, dueTime: '17:00' };
+    const values = {
+      userId,
+      title: 'Submit form',
+      status: 'ready' as const,
+      priority: 'none' as const,
+      dueTime: '17:00',
+    };
     await this.databaseClient.runAsUser({
       userId,
       run: transaction => transaction.insert(task).values(values),
@@ -27,7 +33,13 @@ export class TestTaskRepository {
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
-    const values = { userId, title: 'Water plants', status: 'ready' as const, repeat };
+    const values = {
+      userId,
+      title: 'Water plants',
+      status: 'ready' as const,
+      priority: 'none' as const,
+      repeat,
+    };
     await this.databaseClient.runAsUser({
       userId,
       run: transaction => transaction.insert(task).values(values),
@@ -39,6 +51,7 @@ export class TestTaskRepository {
       userId,
       title: 'Water plants',
       status: 'ready' as const,
+      priority: 'none' as const,
       dueDate: '2026-06-01',
       repeat: sql`${JSON.stringify(repeat)}::jsonb`,
     };
@@ -54,7 +67,14 @@ export class TestTaskRepository {
       userId,
       run: async transaction => {
         for (const { id, title } of tasks) {
-          await transaction.insert(task).values({ id, userId, title, status: 'ready', createdAt });
+          await transaction.insert(task).values({
+            id,
+            userId,
+            title,
+            status: 'ready',
+            priority: 'none',
+            createdAt,
+          });
         }
       },
     });

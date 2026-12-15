@@ -44,9 +44,10 @@ function isInboxNamed(group: TaskViewGroup): boolean {
   );
 }
 
-function isInboxCondition({ property, value }: TaskViewCondition): boolean {
-  const isInboxValue = value === 'inbox' || (Array.isArray(value) && value.includes('inbox'));
-  return property === 'status' && isInboxValue;
+function isInboxCondition({ property, operator, value }: TaskViewCondition): boolean {
+  const isInboxIs = operator === 'is' && value === 'inbox';
+  const isInboxInList = operator === 'isAnyOf' && Array.isArray(value) && value.includes('inbox');
+  return property === 'status' && (isInboxIs || isInboxInList);
 }
 
 function isGroupMatch(group: TaskViewGroup, task: Task, moment: TaskViewMoment): boolean {
