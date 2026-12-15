@@ -18,7 +18,7 @@ export class RememberedSessionStateClient implements SessionStateInterface {
 
   getSnapshot(): SessionState {
     const state = this.session.getSnapshot();
-    return state !== 'signed-in' && this.isExpired ? 'expired' : state;
+    return state === 'signed-out' && this.isExpired ? 'expired' : state;
   }
 
   getUserName(): string {

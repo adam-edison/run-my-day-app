@@ -63,18 +63,6 @@ describe('remembered session state client', () => {
     expect(client.getSnapshot()).toBe('signed-out');
   });
 
-  it('keeps an expired session expired while the next session check runs', () => {
-    const session = new SessionFake('signed-in');
-    const rememberedSignIn = new RememberedSignInFake();
-    const client = new RememberedSessionStateClient(session, rememberedSignIn);
-    onTestFinished(client.subscribe(() => undefined));
-    session.publish('signed-out');
-
-    session.publish('unconfirmed');
-
-    expect(client.getSnapshot()).toBe('expired');
-  });
-
   it('reports signed in again after an expired session signs in', () => {
     const session = new SessionFake('signed-in');
     const rememberedSignIn = new RememberedSignInFake();

@@ -4,6 +4,7 @@ import {
   createTaskEditorMachine,
   type SaveTiming,
   type StepDraft,
+  type TaskDraft,
   type TaskEditorState,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
@@ -12,6 +13,11 @@ import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import {
+  useAddressKey,
+  useKeepOnExpiry,
+  useRestoreKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
@@ -34,6 +40,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
   });
   const stepActions = useStepActions(actor);
   const blockedLeave = useRef<(() => void) | null>(null);
+  const isOpen = snapshot.matches('open');
+  const keptInputKey = useAddressKey('task-draft');
+  useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
+  useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
+    send({ type: 'titleChanged', draft: kept })
+  );
   const errors = { titleError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,

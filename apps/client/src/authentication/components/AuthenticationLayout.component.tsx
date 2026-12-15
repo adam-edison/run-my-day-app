@@ -33,20 +33,18 @@ export function AuthenticationLayout({
           </ThemedText>
           {children}
         </Card>
-        {alternateRoute !== undefined && (
-          <ThemedText variant="muted">
-            {`${alternateRoute.prompt} `}
-            {isSending ? (
-              <ThemedText role="link" aria-disabled style={styles.disabledLink}>
-                {alternateRoute.label}
-              </ThemedText>
-            ) : (
-              <Link href={alternateRoute.href} style={styles.link}>
-                {alternateRoute.label}
-              </Link>
-            )}
-          </ThemedText>
-        )}
+        <ThemedText variant="muted">
+          {`${alternateRoute.prompt} `}
+          {isSending ? (
+            <ThemedText role="link" aria-disabled style={styles.disabledLink}>
+              {alternateRoute.label}
+            </ThemedText>
+          ) : (
+            <Link href={alternateRoute.href} style={styles.link}>
+              {alternateRoute.label}
+            </Link>
+          )}
+        </ThemedText>
       </ScrollView>
     </KeyboardAvoidingView>
   );

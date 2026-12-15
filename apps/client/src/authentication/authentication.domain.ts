@@ -98,6 +98,14 @@ export interface RememberedSignInInterface {
   remove(): void;
 }
 
+export const RETURN_ADDRESS_KEY = 'return-address';
+
+export interface KeptInputInterface {
+  keep(key: string, value: unknown): void;
+  take(key: string): unknown;
+  clear(): void;
+}
+
 export interface SignInReloadInterface {
   reloadSignIn(): void;
 }
