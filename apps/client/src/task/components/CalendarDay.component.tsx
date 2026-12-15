@@ -29,8 +29,8 @@ export function CalendarDay({
         <Text
           style={[
             styles.text,
-            isShaded && styles.shadedText,
             !isInMonth && styles.outsideText,
+            isShaded && styles.shadedText,
             isChosen && styles.chosenText,
           ]}
         >

@@ -8,6 +8,16 @@ export function shadedDays(calendar: Locator): Locator {
   return calendar.getByRole('button', { name: /, comes due again$/ });
 }
 
+export async function readShadedLooks(calendar: Locator): Promise<string[]> {
+  const looks = await shadedDays(calendar).evaluateAll(days =>
+    days.map(day => {
+      const text = day.querySelector('[dir="auto"]') ?? day;
+      return `${getComputedStyle(day).backgroundColor} ${getComputedStyle(text).color}`;
+    })
+  );
+  return [...new Set(looks)];
+}
+
 export async function readShadedLabels(calendar: Locator): Promise<string[]> {
   return shadedDays(calendar).evaluateAll(days =>
     days.map(day => day.getAttribute('aria-label') ?? '')

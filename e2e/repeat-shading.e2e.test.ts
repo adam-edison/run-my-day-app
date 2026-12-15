@@ -14,6 +14,7 @@ import {
   everyNDays,
   monthlyDates,
   readShadedLabels,
+  readShadedLooks,
   shadedDays,
   toShadedLabels,
 } from './_fixtures/shading';
@@ -78,6 +79,7 @@ test.describe('repeat shading', () => {
     await calendar.getByRole('button', { name: 'Show the next month' }).click();
     await expect(calendar.getByText(toMonthLabel(nextMonth))).toBeVisible();
     await expect.poll(() => readShadedLabels(calendar)).toEqual(toShadedLabels(nextMonth, weekly));
+    await expect.poll(() => readShadedLooks(calendar)).toHaveLength(1);
 
     await calendar.getByRole('button', { name: 'Show this month' }).click();
     await expect(calendar.getByText(toMonthLabel(today))).toBeVisible();
