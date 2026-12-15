@@ -23,7 +23,7 @@ Build one ticket at a time.
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
    - Estimate the ticket's source lines: the lines that its branch will add or change, without tests, markdown, generated files such as migration snapshots, `package-lock.json`, and binary files.
    - When the estimate is over 600 lines, propose a split into tickets that each fit, and wait for the developer's approval. Create the approved tickets in the build order, and start with the first one.
-5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`.
+5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
      ```bash
@@ -36,7 +36,7 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Open the file with `subl -b /tmp/test-steps-<number>.md`, which opens it without taking focus. Ask the developer to correct it, and wait for the answer before building.
+   - Open the hand test file with `subl -b /tmp/test-steps-<number>.md`, which opens it without taking focus. Ask the developer to correct it, and wait for the answer before building.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
    - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
@@ -47,7 +47,7 @@ Build one ticket at a time.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
    - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
 9. Turn the automated steps into a permanent end-to-end test.
-   - Write the "Automated steps" of `/tmp/test-steps-<number>.md` as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 390 by 844 pixels. Check each step's expected result.
+   - Write the steps of `/tmp/automated-steps-<number>.md` as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 390 by 844 pixels. Check each step's expected result.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
@@ -58,7 +58,7 @@ Build one ticket at a time.
    - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
 14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or merge the branch below it in a stack. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Open the steps file again with `subl -b`.
+15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Open the hand test file again with `subl -b`.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 
