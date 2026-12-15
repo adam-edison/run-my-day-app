@@ -1,4 +1,6 @@
-import type { TaskRejection } from '@run-my-day/core/task';
+import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
+
+import type { PriorityMark } from './priority.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it and try again.',
@@ -15,3 +17,12 @@ const UNCONFIRMED_TASK = 'The server did not confirm the task.';
 export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to check whether it was added.`;
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
+
+export const PRIORITY_MENU_ORDER: TaskPriority[] = ['urgent', 'high', 'medium', 'low', 'none'];
+
+export const PRIORITY_MARKS: Record<Exclude<TaskPriority, 'none'>, PriorityMark> = {
+  urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },
+  high: { text: 'P2', spoken: 'Priority 2, High' },
+  medium: { text: 'P3', spoken: 'Priority 3, Medium' },
+  low: { text: 'P4', spoken: 'Priority 4, Low' },
+};

@@ -60,10 +60,10 @@ export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> 
 
 export const taskPriorityLabels: Record<z.infer<typeof taskPrioritySchema>, string> = {
   none: 'No priority',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  urgent: 'Urgent',
+  low: 'P4 Low',
+  medium: 'P3 Medium',
+  high: 'P2 High',
+  urgent: 'P1 Urgent',
 };
 
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {

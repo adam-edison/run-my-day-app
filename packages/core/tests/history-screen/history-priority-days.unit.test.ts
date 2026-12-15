@@ -56,7 +56,7 @@ describe('priority changes on the History page', () => {
 
     expect(days[0]?.entries.map(({ change }) => change)).toEqual([
       'Renamed from Call bank · Priority changed to No priority',
-      'Priority changed to Urgent',
+      'Priority changed to P1 Urgent',
     ]);
   });
 });

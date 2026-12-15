@@ -7,6 +7,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
 import { DueLine } from './DueLine.component';
+import { PriorityMark } from './PriorityMark.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
 const rowBorderWidth = 1;
@@ -32,12 +33,17 @@ export function TaskItems({ tasks }: TaskItemsProps) {
               </View>
               <View style={styles.details}>
                 <ThemedText style={styles.title}>{task.title}</ThemedText>
-                {task.dueText !== null && (
-                  <DueLine
-                    dueText={task.dueText}
-                    isOverdue={task.dueStatus === 'overdue'}
-                    repeatText={task.repeatText}
-                  />
+                {(task.dueText !== null || task.priority !== 'none') && (
+                  <View style={styles.secondLine}>
+                    {task.dueText !== null && (
+                      <DueLine
+                        dueText={task.dueText}
+                        isOverdue={task.dueStatus === 'overdue'}
+                        repeatText={task.repeatText}
+                      />
+                    )}
+                    {task.priority !== 'none' && <PriorityMark priority={task.priority} />}
+                  </View>
                 )}
               </View>
               <ThemedText variant="muted" style={styles.caption}>
@@ -71,6 +77,12 @@ const useStyles = themedStyles(colors => ({
     borderLeftColor: colors.destructive,
   },
   details: { flex: 1 },
+  secondLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingBottom: 6,
+  },
   title: {
     paddingVertical: 6,
     color: colors.foreground,

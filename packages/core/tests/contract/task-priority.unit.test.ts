@@ -7,10 +7,10 @@ import {
 } from '../../src/task/task.domain';
 
 describe('task priority definition', () => {
-  it('lists no priority, low, medium, high, and urgent, in that order, with their labels', () => {
+  it('lists no priority, low, medium, high, and urgent, in that order, with their P labels', () => {
     const labels = taskPrioritySchema.options.map(priority => taskPriorityLabels[priority]);
 
-    expect(labels).toEqual(['No priority', 'Low', 'Medium', 'High', 'Urgent']);
+    expect(labels).toEqual(['No priority', 'P4 Low', 'P3 Medium', 'P2 High', 'P1 Urgent']);
   });
 
   it('refuses a save with a priority outside the fixed set', () => {

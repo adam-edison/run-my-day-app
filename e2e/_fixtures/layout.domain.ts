@@ -84,3 +84,12 @@ export interface StepLengthDialogLayout {
   arePartsApart: boolean;
   isLengthTextWhole: boolean;
 }
+
+export interface PriorityMenuLayout {
+  isFieldOnScreen: boolean;
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  areItemsApart: boolean;
+  isEachItemOnOneLine: boolean;
+  isPageInsideScreenWidth: boolean;
+}

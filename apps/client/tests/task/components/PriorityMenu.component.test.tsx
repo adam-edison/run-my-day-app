@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('task priority choice', () => {
-  it('shows No priority, opens a menu of each priority in order, and saves Urgent', async () => {
+  it('shows No priority, opens a menu from P1 Urgent to No priority, and saves P1 Urgent', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -41,27 +41,27 @@ describe('task priority choice', () => {
     await user.press(screen.getByRole('button', { name: 'Priority, No priority' }));
 
     expect(screen.getAllByRole('menuitem').map(item => item.props.accessibilityLabel)).toEqual([
+      'P1 Urgent',
+      'P2 High',
+      'P3 Medium',
+      'P4 Low',
       'No priority',
-      'Low',
-      'Medium',
-      'High',
-      'Urgent',
     ]);
 
-    await user.press(screen.getByRole('menuitem', { name: 'Urgent' }));
+    await user.press(screen.getByRole('menuitem', { name: 'P1 Urgent' }));
 
-    expect(screen.queryByRole('menuitem', { name: 'Urgent' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Priority, Urgent' })).toBeOnTheScreen();
+    expect(screen.queryByRole('menuitem', { name: 'P1 Urgent' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Priority, P1 Urgent' })).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.priority)).toEqual(['urgent']);
     expect(taskApi.tasks.map(saved => saved.priority)).toEqual(['urgent']);
   });
 
   it.each([
-    ['low' as const, 'Low'],
-    ['medium' as const, 'Medium'],
-    ['high' as const, 'High'],
-    ['urgent' as const, 'Urgent'],
+    ['low' as const, 'P4 Low'],
+    ['medium' as const, 'P3 Medium'],
+    ['high' as const, 'P2 High'],
+    ['urgent' as const, 'P1 Urgent'],
   ])('shows the saved %s priority on the Priority button', async (priority, label) => {
     const task = {
       id: 'a',
@@ -111,7 +111,7 @@ describe('task priority choice', () => {
     await screen.findByLabelText('Title');
 
     await user.press(screen.getByRole('button', { name: 'Priority, No priority' }));
-    await user.press(screen.getByRole('menuitem', { name: 'High' }));
+    await user.press(screen.getByRole('menuitem', { name: 'P2 High' }));
     await screen.findByText('All changes saved');
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
