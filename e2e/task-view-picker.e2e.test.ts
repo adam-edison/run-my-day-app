@@ -6,7 +6,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('task view picker', () => {
-  test('picks a view from the panel or the phone sheet, searches tasks, and fits in the easiest and hardest case', async ({
+  test('picks a view from the panel or the phone dialog, searches tasks, and fits in the easiest and hardest case', async ({
     page,
   }) => {
     const account = {
@@ -20,8 +20,8 @@ test.describe('task view picker', () => {
     const taskList = page.getByLabel('Tasks', { exact: true });
     const taskLinks = taskList.getByRole('link');
     const search = page.getByLabel('Search tasks');
-    const sheetTitle = page.getByRole('button', { name: /^View, / });
-    const sheet = page.getByLabel('Choose a view');
+    const viewTitle = page.getByRole('button', { name: /^View, / });
+    const dialog = page.getByLabel('Choose a view');
     const laidOut = {
       arePartsOnScreen: true,
       isPageInsideScreenWidth: true,
@@ -71,23 +71,23 @@ test.describe('task view picker', () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(views).toBeHidden();
-    await sheetTitle.click();
-    await expect(sheet).toBeVisible();
+    await viewTitle.click();
+    await expect(dialog).toBeVisible();
     await expect
-      .poll(() => readTaskViewsLayout(page, { parts: [sheet], list: views, rows: viewRows }))
+      .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
       .toEqual(laidOut);
     await views.getByRole('button', { name: longName }).click();
-    await expect(sheet).toBeHidden();
-    await expect(sheetTitle).toHaveAccessibleName(`View, ${longName}`);
+    await expect(dialog).toBeHidden();
+    await expect(viewTitle).toHaveAccessibleName(`View, ${longName}`);
 
     for (let number = 1; number <= 28; number += 1) {
       const name = `Errand ${String(number).padStart(2, '0')}`;
       await createTaskView(page, name, { type: 'group', match: 'all', conditions: [] });
     }
     await page.reload();
-    await sheetTitle.click();
+    await viewTitle.click();
     await views.getByRole('button', { name: longName }).click();
-    await expect(sheetTitle).toHaveAccessibleName(`View, ${longName}`);
+    await expect(viewTitle).toHaveAccessibleName(`View, ${longName}`);
 
     for (const viewport of [
       { width: 360, height: 680 },
@@ -99,31 +99,31 @@ test.describe('task view picker', () => {
       await expect
         .poll(() =>
           readTaskViewsLayout(page, {
-            parts: [sheetTitle, search],
-            list: sheetTitle,
+            parts: [viewTitle, search],
+            list: viewTitle,
             rows: page.getByRole('heading', { name: longName }),
           })
         )
         .toEqual(laidOut);
 
-      await sheetTitle.click();
+      await viewTitle.click();
       await views.getByLabel('Find a view').fill('');
       await expect(viewRows).toHaveCount(31);
       await expect
-        .poll(() => readTaskViewsLayout(page, { parts: [sheet], list: views, rows: viewRows }))
+        .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
       await views.getByRole('button', { name: 'Errand 28' }).click();
-      await expect(sheet).toBeHidden();
-      await expect(sheetTitle).toHaveAccessibleName('View, Errand 28');
+      await expect(dialog).toBeHidden();
+      await expect(viewTitle).toHaveAccessibleName('View, Errand 28');
 
-      await sheetTitle.click();
+      await viewTitle.click();
       await views.getByLabel('Find a view').fill('everything due this week for the house');
       await expect(viewRows).toHaveText(['All tasks3', `${longName}3`]);
       await expect
-        .poll(() => readTaskViewsLayout(page, { parts: [sheet], list: views, rows: viewRows }))
+        .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
       await views.getByRole('button', { name: longName }).click();
-      await expect(sheet).toBeHidden();
+      await expect(dialog).toBeHidden();
     }
   });
 });

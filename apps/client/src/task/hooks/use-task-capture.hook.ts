@@ -4,9 +4,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
+
+const CAPTURE_TITLE_KEY = 'capture-title';
 
 export function useTaskCapture(onClose: () => void) {
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(useKeptInput<string>(CAPTURE_TITLE_KEY) ?? '');
+  useKeepOnExpiry(CAPTURE_TITLE_KEY, title || null);
 
   const { taskApi } = useAppClients();
   const [machine] = useState(() => createTaskCaptureMachine(taskApi, { closeCapture: onClose }));

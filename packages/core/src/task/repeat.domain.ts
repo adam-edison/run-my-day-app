@@ -92,7 +92,7 @@ export const frequencyUnits = {
   yearly: 'years',
 } as const;
 
-const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
+export const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
 export const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
