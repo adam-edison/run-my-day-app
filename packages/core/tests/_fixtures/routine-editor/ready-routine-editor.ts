@@ -52,8 +52,9 @@ export async function startReadyRoutineEditor({
     saveRoutine,
   };
   const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask };
+  const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };
   const effects = { createKey: () => crypto.randomUUID(), clearTaskTitle: vi.fn() };
-  const machine = createRoutineEditorMachine({ routineApi, taskApi }, effects, {
+  const machine = createRoutineEditorMachine({ routineApi, taskApi, dayAndTimeApi }, effects, {
     id: routine.id,
   });
   const actor = await startOpenActor(machine);

@@ -1,4 +1,8 @@
 import type {
+  DayAndTimeHistoryApiInterface,
+  DayAndTimeVersion,
+} from '../day-and-time/day-and-time.domain';
+import type {
   Routine,
   RoutineIdRequest,
   RoutineRejection,
@@ -37,6 +41,7 @@ export interface RoutineEditorApiInterface {
 export interface RoutineEditorApis {
   routineApi: RoutineEditorApiInterface;
   taskApi: TaskApiInterface;
+  dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
 export interface RoutineEditorEffects {
@@ -63,6 +68,7 @@ export interface RoutineEditorContext {
   routineId: string;
   draft: RoutineDraft;
   tasks: Task[];
+  dayAndTimeHistory: DayAndTimeVersion[];
   nameError: string | null;
   entriesError: string | null;
   rejection: RoutineEditorRejection | null;
@@ -77,7 +83,7 @@ export interface RoutineEditorContext {
 
 export type RoutineEditorEvent =
   | { type: 'retried' }
-  | { type: 'loaded'; routine: Routine; tasks: Task[] }
+  | { type: 'loaded'; routine: Routine; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'nameChanged'; name: string }
@@ -119,6 +125,7 @@ export interface RoutineEditorPieceInput {
 
 export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
   tasks: Task[];
+  dayAndTimeHistory: DayAndTimeVersion[];
   nameError: string | null;
   entriesError: string | null;
   rejection: RoutineEditorRejection | null;

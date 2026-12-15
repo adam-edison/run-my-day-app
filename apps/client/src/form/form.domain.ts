@@ -1,5 +1,7 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle } from 'react-native';
+
+import type { ViewElement } from '../layout/layout.domain';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -159,6 +161,7 @@ export interface RowDragHandleProps {
   name: string;
   height: number;
   isDraggable: boolean;
+  onMove?: (offset: number) => void;
 }
 
 export interface MoveButtonsProps {
@@ -181,4 +184,9 @@ export interface LeaveConfirmationProps {
   reason: string;
   onLeave: () => void;
   onCancel: () => void;
+}
+
+export interface AltArrowMoveInput {
+  handleRef: RefObject<ViewElement | null>;
+  onMove: ((offset: number) => void) | undefined;
 }

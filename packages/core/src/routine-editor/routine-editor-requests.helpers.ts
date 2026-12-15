@@ -8,15 +8,20 @@ import type {
   RoutineEditorEvent,
 } from './routine-editor.domain';
 
-export function createRoutineEditorRequests({ routineApi, taskApi }: RoutineEditorApis) {
+export function createRoutineEditorRequests({
+  routineApi,
+  taskApi,
+  dayAndTimeApi,
+}: RoutineEditorApis) {
   return {
     loadRoutine: fromAttempt<RoutineIdRequest>(async (request, signal) => {
       try {
         const loading = routineApi.getRoutine(request, signal);
         const listing = taskApi.listTasks(signal);
-        const [result, tasks] = await Promise.all([loading, listing]);
+        const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+        const [result, tasks, dayAndTimeHistory] = await Promise.all([loading, listing, history]);
         return result.type === 'loaded'
-          ? { type: 'loaded', routine: result.routine, tasks }
+          ? { type: 'loaded', routine: result.routine, tasks, dayAndTimeHistory }
           : { type: 'loadRefused', rejection: result.rejection };
       } catch {
         return { type: 'loadFailed' };

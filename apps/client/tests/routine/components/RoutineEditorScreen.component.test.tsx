@@ -29,7 +29,7 @@ describe('routine editor', () => {
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
   });
 
-  it('moves a task down and saves the new order', async () => {
+  it('opens a task from the routine and returns to the routine with its tasks unchanged', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const vitamins = toTask('vitamins', 'Vitamins', [1]);
     const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
@@ -37,10 +37,16 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Move Shower down' }));
+    await user.press(await screen.findByRole('link', { name: 'Vitamins' }));
+    expect(await screen.findByDisplayValue('Vitamins')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back' }));
 
-    expect(toSavedTaskIds(routineApi)).toEqual(['vitamins', 'shower']);
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
+    const list = await screen.findByLabelText('Tasks in this routine');
+    const texts = within(list)
+      .getAllByText(/./)
+      .map(text => text.props.children);
+    expect(texts).toEqual(['Shower', '1 step · 10 min', 'Vitamins', '1 step · 1 min']);
+    expect(routineApi.savedRequests).toEqual([]);
   });
 
   it('adds an existing task picked from the matching tasks and clears the field', async () => {

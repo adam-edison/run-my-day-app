@@ -26,6 +26,7 @@ export function createRoutineEditorMachine(
       routineId: id,
       draft: { name: '', entries: [] },
       tasks: [],
+      dayAndTimeHistory: [],
       nameError: null,
       entriesError: null,
       rejection: null,

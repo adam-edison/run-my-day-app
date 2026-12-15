@@ -4,19 +4,20 @@ import {
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
+import { toTaskListItems } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
-import type { EntryActions } from '../routine.domain';
+import type { EntryActions, EntryItem } from '../routine.domain';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
-  const { routineApi, taskApi, ids } = useAppClients();
+  const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   const [taskTitle, setTaskTitle] = useState('');
   const [machine] = useState(() =>
     createRoutineEditorMachine(
-      { routineApi, taskApi },
+      { routineApi, taskApi, dayAndTimeApi },
       { createKey: () => ids.createId(), clearTaskTitle: () => setTaskTitle('') },
       { id }
     )
@@ -28,6 +29,16 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     isDone: state.phase === 'done',
     onDone,
     send,
+  });
+  const taskItems = toTaskListItems({
+    tasks: state.entries.map(entry => entry.task),
+    dayAndTimeHistory: state.dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
+  const entryItems: EntryItem[] = state.entries.flatMap((entry, index) => {
+    const task = taskItems[index];
+    return task === undefined ? [] : [{ entry, task }];
   });
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
@@ -42,6 +53,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   return {
     ...leaveActions,
     state,
+    entryItems,
     taskTitle,
     matchingTasks: toMatchingTasks(state.tasks, taskTitle),
     entryActions,

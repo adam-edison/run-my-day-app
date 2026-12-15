@@ -17,7 +17,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<
+export type TaskSummary = Pick<
   TaskListItem,
   'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
@@ -41,6 +41,13 @@ export interface TaskLoadFailureProps {
 
 export interface TaskItemsProps {
   tasks: TaskSummary[];
+}
+
+export interface TaskRowProps {
+  task: TaskSummary;
+  caption: string;
+  leading?: ReactNode;
+  isLinkDisabled?: boolean;
 }
 
 export interface TaskEditorScreenProps {
