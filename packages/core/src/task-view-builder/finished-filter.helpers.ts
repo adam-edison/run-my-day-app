@@ -1,5 +1,7 @@
+import { z } from 'zod';
+
 import type { TaskViewCondition, TaskViewGroup } from '../task-view/task-view.domain';
-import { toValueKind } from './filter-edits.helpers';
+import { toValueKind } from './filter-conditions.helpers';
 import type { TaskViewFilterItem } from './task-view-builder.domain';
 
 export function toFinishedFilter(group: TaskViewGroup): TaskViewGroup {
@@ -20,9 +22,17 @@ function isFinishedItem(item: TaskViewFilterItem): boolean {
   return item.type === 'group' ? item.conditions.length > 0 : isFinishedCondition(item);
 }
 
+const isoDateSchema = z.iso.date();
+
 function isFinishedCondition({ property, operator, value }: TaskViewCondition): boolean {
-  if (toValueKind(property, operator) === 'none') {
+  const valueKind = toValueKind(property, operator);
+
+  if (valueKind === 'none') {
     return true;
+  }
+
+  if (valueKind === 'date' && typeof value === 'string') {
+    return isoDateSchema.safeParse(value).success;
   }
 
   const isEmptyList = Array.isArray(value) && value.length === 0;

@@ -1,13 +1,5 @@
-import { taskViewProperties } from '../task-view/task-view-properties.helpers';
-import {
-  emptyTaskViewFilter,
-  type TaskViewCondition,
-  type TaskViewGroup,
-  type TaskViewOperand,
-  type TaskViewOperator,
-  type TaskViewProperty,
-  type TaskViewValueKind,
-} from '../task-view/task-view.domain';
+import { emptyTaskViewFilter, type TaskViewGroup } from '../task-view/task-view.domain';
+import { toChangedCondition, toNewCondition } from './filter-conditions.helpers';
 import type {
   TaskViewConditionChange,
   TaskViewFilterEdit,
@@ -15,15 +7,16 @@ import type {
   TaskViewFilterPlace,
 } from './task-view-builder.domain';
 
-const firstProperty: TaskViewProperty = 'title';
+const maxGroupDepth = 3;
 
 export function toEditedFilter(filter: TaskViewGroup, edit: TaskViewFilterEdit): TaskViewGroup {
   if (edit.type === 'conditionAdded') {
-    return addCondition(filter, edit.groupIndex);
+    const condition = toNewCondition('title');
+    return addItem(filter, edit.groupPath, condition);
   }
 
   if (edit.type === 'groupAdded') {
-    return addGroup(filter);
+    return addGroup(filter, edit.groupPath);
   }
 
   if (edit.type === 'itemRemoved') {
@@ -31,7 +24,7 @@ export function toEditedFilter(filter: TaskViewGroup, edit: TaskViewFilterEdit):
   }
 
   if (edit.type === 'matchChanged') {
-    return updateGroup(filter, edit.groupIndex, group => ({ ...group, match: edit.match }));
+    return updateGroup(filter, edit.groupPath, group => ({ ...group, match: edit.match }));
   }
 
   if (edit.type === 'conditionChanged') {
@@ -41,6 +34,10 @@ export function toEditedFilter(filter: TaskViewGroup, edit: TaskViewFilterEdit):
   return emptyTaskViewFilter;
 }
 
+export function isGroupAllowedIn(groupPath: number[]): boolean {
+  return groupPath.length + 2 <= maxGroupDepth;
+}
+
 export function toConditionCount(group: TaskViewGroup): number {
   const counts = group.conditions.map(item =>
     item.type === 'condition' ? 1 : toConditionCount(item)
@@ -48,57 +45,52 @@ export function toConditionCount(group: TaskViewGroup): number {
   return counts.reduce((total, count) => total + count, 0);
 }
 
-export function toOperators(property: TaskViewProperty): TaskViewOperator[] {
-  const { operators } = taskViewProperties[property];
-  return operators.map(choice => choice.operator);
-}
+function addGroup(filter: TaskViewGroup, groupPath: number[]): TaskViewGroup {
+  if (!isGroupAllowedIn(groupPath)) {
+    return filter;
+  }
 
-export function toValueKind(property: TaskViewProperty, operator: TaskViewOperator) {
-  const { operators } = taskViewProperties[property];
-  const choice = operators.find(option => option.operator === operator);
-  return choice?.valueKind ?? 'none';
-}
-
-export function toNewCondition(property: TaskViewProperty): TaskViewCondition {
-  const [firstChoice] = taskViewProperties[property].operators;
-  const operator = firstChoice?.operator ?? 'isEmpty';
-  return toFirstCondition(property, operator);
-}
-
-function addCondition(filter: TaskViewGroup, groupIndex: number | null): TaskViewGroup {
-  const condition = toNewCondition(firstProperty);
-  return updateGroup(filter, groupIndex, group => ({
-    ...group,
-    conditions: [...group.conditions, condition],
-  }));
-}
-
-function addGroup(filter: TaskViewGroup): TaskViewGroup {
-  const condition = toNewCondition(firstProperty);
+  const condition = toNewCondition('title');
   const group: TaskViewGroup = { type: 'group', match: 'all', conditions: [condition] };
-  return { ...filter, conditions: [...filter.conditions, group] };
+  return addItem(filter, groupPath, group);
+}
+
+function addItem(
+  filter: TaskViewGroup,
+  groupPath: number[],
+  item: TaskViewFilterItem
+): TaskViewGroup {
+  return updateGroup(filter, groupPath, group => ({
+    ...group,
+    conditions: [...group.conditions, item],
+  }));
 }
 
 function removeItem(
   filter: TaskViewGroup,
-  { groupIndex, index }: TaskViewFilterPlace
+  { groupPath, index }: TaskViewFilterPlace
 ): TaskViewGroup {
-  const shortened = updateGroup(filter, groupIndex, group => ({
+  const shortened = updateGroup(filter, groupPath, group => ({
     ...group,
     conditions: group.conditions.filter((_item, itemIndex) => itemIndex !== index),
   }));
-  const conditions = shortened.conditions.filter(
-    item => item.type === 'condition' || item.conditions.length > 0
+  return withoutEmptyGroups(shortened);
+}
+
+function withoutEmptyGroups(group: TaskViewGroup): TaskViewGroup {
+  const items = group.conditions.map(item =>
+    item.type === 'group' ? withoutEmptyGroups(item) : item
   );
-  return { ...shortened, conditions };
+  const conditions = items.filter(item => item.type === 'condition' || item.conditions.length > 0);
+  return { ...group, conditions };
 }
 
 function changeCondition(
   filter: TaskViewGroup,
-  { groupIndex, index }: TaskViewFilterPlace,
+  { groupPath, index }: TaskViewFilterPlace,
   change: TaskViewConditionChange
 ): TaskViewGroup {
-  return updateGroup(filter, groupIndex, group => ({
+  return updateGroup(filter, groupPath, group => ({
     ...group,
     conditions: group.conditions.map((item, itemIndex) =>
       itemIndex === index && item.type === 'condition' ? toChangedCondition(item, change) : item
@@ -106,65 +98,19 @@ function changeCondition(
   }));
 }
 
-function toChangedCondition(
-  condition: TaskViewCondition,
-  change: TaskViewConditionChange
-): TaskViewCondition {
-  if (change.type === 'property') {
-    return toNewCondition(change.property);
-  }
-
-  if (change.type === 'value') {
-    return { ...condition, value: change.value };
-  }
-
-  const { property, operator } = condition;
-  const operators = toOperators(property);
-
-  if (!operators.includes(change.operator)) {
-    return condition;
-  }
-
-  const kind = toValueKind(property, operator);
-  const nextKind = toValueKind(property, change.operator);
-  return kind === nextKind
-    ? { ...condition, operator: change.operator }
-    : toFirstCondition(property, change.operator);
-}
-
-function toFirstCondition(
-  property: TaskViewProperty,
-  operator: TaskViewOperator
-): TaskViewCondition {
-  const condition: TaskViewCondition = { type: 'condition', property, operator };
-  const valueKind = toValueKind(property, operator);
-
-  if (valueKind === 'none' || valueKind === 'option') {
-    return condition;
-  }
-
-  const firstValues: Record<Exclude<TaskViewValueKind, 'none' | 'option'>, TaskViewOperand> = {
-    text: '',
-    number: 0,
-    date: { daysFromToday: 0 },
-    options: [],
-    boolean: true,
-    ids: [],
-  };
-  return { ...condition, value: firstValues[valueKind] };
-}
-
 function updateGroup(
-  filter: TaskViewGroup,
-  groupIndex: number | null,
+  group: TaskViewGroup,
+  groupPath: number[],
   update: (group: TaskViewGroup) => TaskViewGroup
 ): TaskViewGroup {
-  if (groupIndex === null) {
-    return update(filter);
+  const [first, ...rest] = groupPath;
+
+  if (first === undefined) {
+    return update(group);
   }
 
-  const conditions = filter.conditions.map((item: TaskViewFilterItem, index) =>
-    index === groupIndex && item.type === 'group' ? update(item) : item
+  const conditions = group.conditions.map((item, index) =>
+    index === first && item.type === 'group' ? updateGroup(item, rest, update) : item
   );
-  return { ...filter, conditions };
+  return { ...group, conditions };
 }

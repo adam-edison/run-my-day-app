@@ -7,8 +7,8 @@ describe('editing a task view filter', () => {
   it('adds a Title contains empty condition, then a group with one condition', () => {
     const empty: TaskViewGroup = { type: 'group', match: 'all', conditions: [] };
 
-    const withCondition = toEditedFilter(empty, { type: 'conditionAdded', groupIndex: null });
-    const withGroup = toEditedFilter(withCondition, { type: 'groupAdded' });
+    const withCondition = toEditedFilter(empty, { type: 'conditionAdded', groupPath: [] });
+    const withGroup = toEditedFilter(withCondition, { type: 'groupAdded', groupPath: [] });
 
     expect(withGroup).toEqual({
       type: 'group',
@@ -33,7 +33,7 @@ describe('editing a task view filter', () => {
 
     const edited = toEditedFilter(filter, {
       type: 'conditionChanged',
-      place: { groupIndex: null, index: 0 },
+      place: { groupPath: [], index: 0 },
       change: { type: 'property', property: 'status' },
     });
 
@@ -46,7 +46,7 @@ describe('editing a task view filter', () => {
       match: 'all',
       conditions: [{ type: 'condition', property: 'title', operator: 'contains', value: 'rent' }],
     };
-    const place = { groupIndex: null, index: 0 };
+    const place = { groupPath: [], index: 0 };
 
     const startsWith = toEditedFilter(filter, {
       type: 'conditionChanged',
@@ -81,10 +81,10 @@ describe('editing a task view filter', () => {
       ],
     };
 
-    const anyMatch = toEditedFilter(filter, { type: 'matchChanged', groupIndex: 1, match: 'any' });
+    const anyMatch = toEditedFilter(filter, { type: 'matchChanged', groupPath: [1], match: 'any' });
     const removed = toEditedFilter(anyMatch, {
       type: 'itemRemoved',
-      place: { groupIndex: 1, index: 0 },
+      place: { groupPath: [1], index: 0 },
     });
 
     expect(anyMatch.conditions[1]).toMatchObject({ type: 'group', match: 'any' });
@@ -109,10 +109,10 @@ describe('editing task view filter groups', () => {
       ],
     };
 
-    const added = toEditedFilter(filter, { type: 'conditionAdded', groupIndex: 1 });
+    const added = toEditedFilter(filter, { type: 'conditionAdded', groupPath: [1] });
     const removed = toEditedFilter(added, {
       type: 'itemRemoved',
-      place: { groupIndex: null, index: 1 },
+      place: { groupPath: [], index: 1 },
     });
     const cleared = toEditedFilter(removed, { type: 'cleared' });
 
@@ -140,7 +140,7 @@ describe('editing task view filter groups', () => {
 
     const edited = toEditedFilter(filter, {
       type: 'conditionChanged',
-      place: { groupIndex: null, index: 0 },
+      place: { groupPath: [], index: 0 },
       change: { type: 'operator', operator: 'isEmpty' },
     });
 
