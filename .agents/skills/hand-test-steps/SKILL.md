@@ -11,8 +11,9 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 
 - Start the title with "Hand test for #<number>:", followed by the ticket title.
 - Write two parts, each with its own numbered steps that start at "Open the app": "## Automated steps" and "## Hand test".
-- The automated steps cover the ticket's scope and the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server. They become a permanent end-to-end test, in step 9 of the next-ticket skill. Give each step one action.
-- The hand test covers only what an end-to-end test cannot judge: how the change looks and reads, how it behaves on a real phone or with browser add-ons such as a password manager, and whether it works the way the developer wants. Keep it to a few steps.
+- The automated steps cover the ticket's scope and every edge case that applies, such as undo, a Done task, a deleted item, a phone-width screen, and an error from the server. They become a permanent end-to-end test, in step 9 of the next-ticket skill. Give each step one action.
+- The automated steps also check the display of each screen the change touches, at desktop and phone width, for the kinds of display bugs found before: content cut off or outside the screen, elements overlapping, a gap under a bar, and text outside its menu or dialog. Use the measuring helpers in `e2e/_fixtures/layout.ts`, and add one when a check needs it.
+- The hand test is one common happy path through the change, in a few steps. The developer judges how it looks, reads, and feels, and whether it works the way they want.
 - Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
 - Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
 - After the steps, list the nearby cases that need no step, and the related open tickets that stay separate.
