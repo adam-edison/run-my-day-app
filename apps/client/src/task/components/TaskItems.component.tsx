@@ -1,14 +1,15 @@
 import { taskStatusLabels, toTaskEstimateText } from '@run-my-day/core/task';
 import { Link } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { TaskItemsProps } from '../task.domain';
-import { DueLabel } from './DueLabel.component';
-import { RepeatLabel } from './RepeatLabel.component';
+import { DueLine } from './DueLine.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
+
+const overdueEdgeWidth = 4;
 
 export function TaskItems({ tasks }: TaskItemsProps) {
   const styles = useStyles();
@@ -18,17 +19,24 @@ export function TaskItems({ tasks }: TaskItemsProps) {
       {tasks.map(task => (
         <View key={task.id} role="listitem">
           <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
-            <Pressable aria-label={task.title} style={styles.row}>
+            <Pressable
+              aria-label={task.title}
+              style={StyleSheet.flatten([
+                styles.row,
+                task.dueStatus === 'overdue' && styles.overdueRow,
+              ])}
+            >
               <View role="img" aria-label={taskStatusLabels[task.status]}>
                 <TaskStatusIcon status={task.status} />
               </View>
               <View style={styles.details}>
                 <ThemedText style={styles.title}>{task.title}</ThemedText>
                 {task.dueText !== null && (
-                  <View style={styles.due}>
-                    {task.repeatText !== null && <RepeatLabel repeatText={task.repeatText} />}
-                    <DueLabel task={task} />
-                  </View>
+                  <DueLine
+                    dueText={task.dueText}
+                    isOverdue={task.dueStatus === 'overdue'}
+                    repeatText={task.repeatText}
+                  />
                 )}
               </View>
               <ThemedText variant="muted" style={styles.caption}>
@@ -56,15 +64,12 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
-  details: { flex: 1 },
-  due: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    rowGap: spacing.xs,
-    columnGap: spacing.sm,
-    paddingBottom: 6,
+  overdueRow: {
+    paddingLeft: spacing.lg - overdueEdgeWidth + 1,
+    borderLeftWidth: overdueEdgeWidth,
+    borderLeftColor: colors.destructive,
   },
+  details: { flex: 1 },
   title: {
     paddingVertical: 6,
     color: colors.foreground,

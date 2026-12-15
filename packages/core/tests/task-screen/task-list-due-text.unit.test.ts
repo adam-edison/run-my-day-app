@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
+
 describe('due text in task list items', () => {
-  it('shows the date, the time, and the year only when it is not this year', () => {
+  it('names a weekday up to 6 days before or after today, and gives other dates a month and day', () => {
     const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -12,35 +13,24 @@ describe('due text in task list items', () => {
         timeSpentSeconds: null,
       },
     ];
-    const tasks = [
-      {
-        id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Pay rent',
-        steps,
-        due: { date: '2026-12-16', time: '17:00' },
-        repeat: null,
-      },
-      {
-        id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Renew passport',
-        steps,
-        due: { date: '2027-01-04', time: null },
-        repeat: null,
-      },
-      {
-        id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Water plants',
-        steps,
-        due: null,
-        repeat: null,
-      },
+    const dueDates = [
+      { date: '2026-12-11', time: null },
+      { date: '2026-12-12', time: '17:00' },
+      { date: '2026-12-18', time: null },
+      { date: '2026-12-24', time: '08:30' },
+      { date: '2026-12-25', time: null },
+      { date: '2027-01-04', time: null },
+      { date: '2025-12-18', time: null },
     ];
+    const tasks = dueDates.map((due, index) => ({
+      id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c1${index}`,
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      title: 'Pay rent',
+      steps,
+      due,
+      repeat: null,
+    }));
 
     const items = toTaskListItems({
       tasks,
@@ -50,8 +40,43 @@ describe('due text in task list items', () => {
     });
 
     expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
-      { dueStatus: 'overdue', dueText: 'due 16 Dec 17:00' },
-      { dueStatus: 'dueLater', dueText: 'due 4 Jan 2027' },
+      { dueStatus: 'overdue', dueText: 'Dec 11' },
+      { dueStatus: 'overdue', dueText: 'Sat 17:00' },
+      { dueStatus: 'dueToday', dueText: 'Today' },
+      { dueStatus: 'dueLater', dueText: 'Thu 08:30' },
+      { dueStatus: 'dueLater', dueText: 'Dec 25' },
+      { dueStatus: 'dueLater', dueText: 'Jan 4 2027' },
+      { dueStatus: 'overdue', dueText: 'Dec 18 2025' },
+    ]);
+  });
+
+  it('shows no due text for a task without a due date', () => {
+    const task = {
+      id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      title: 'Water plants',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Water plants',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+      due: null,
+      repeat: null,
+    };
+
+    const items = toTaskListItems({
+      tasks: [task],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'America/New_York',
+      now: '2026-12-18T15:00:00.000Z',
+    });
+
+    expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
       { dueStatus: null, dueText: null },
     ]);
   });
@@ -91,7 +116,7 @@ describe('due text in task list items', () => {
     });
 
     expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
-      { dueStatus: 'overdue', dueText: 'due today 01:01' },
+      { dueStatus: 'overdue', dueText: 'Today 01:01' },
     ]);
   });
 
@@ -121,6 +146,6 @@ describe('due text in task list items', () => {
       now: '2026-12-18T15:00:00.000Z',
     });
 
-    expect(items.map(item => item.dueText)).toEqual(['due tomorrow 08:00']);
+    expect(items.map(item => item.dueText)).toEqual(['Tomorrow 08:00']);
   });
 });

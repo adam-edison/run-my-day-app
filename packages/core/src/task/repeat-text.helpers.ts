@@ -1,6 +1,11 @@
 import { Temporal } from 'temporal-polyfill';
 
-import { dayNames, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import {
+  type DayOfTheWeek,
+  dayNames,
+  daysOfTheWeek,
+  shortDayNames,
+} from '../day-and-time/day-and-time.domain';
 import {
   type CalendarRule,
   type CompletionUnit,
@@ -24,6 +29,13 @@ const unitNames: Record<CompletionUnit, { one: string; many: string; every: stri
   weeks: { one: 'week', many: 'weeks', every: 'weekly' },
   months: { one: 'month', many: 'months', every: 'monthly' },
   years: { one: 'year', many: 'years', every: 'yearly' },
+};
+
+const shortUnitNames: Record<CompletionUnit, { one: string; many: string }> = {
+  days: { one: 'day', many: 'days' },
+  weeks: { one: 'wk', many: 'wks' },
+  months: { one: 'mo', many: 'mos' },
+  years: { one: 'yr', many: 'yrs' },
 };
 
 const monthNames = [
@@ -71,6 +83,18 @@ export function toRepeatText(repeat: Repeat): string {
   return `${toRuleText(repeat.rule)}${endsText}`;
 }
 
+export function toShortRepeatText(repeat: Repeat): string {
+  if (repeat.type === 'specificDates') {
+    return 'dates';
+  }
+
+  if (repeat.type === 'completionDate') {
+    return `${toShortUnitText(repeat.interval, repeat.unit)} after done`;
+  }
+
+  return toShortRuleText(repeat.rule);
+}
+
 export function toTimesLeftText(count: number): string {
   return `${count} ${count === 1 ? 'time' : 'times'} left`;
 }
@@ -83,6 +107,36 @@ export function toRuleLabel(rule: CalendarRule): string {
 export function toRepeatLabel(repeat: Repeat): string {
   const text = toRepeatText(repeat);
   return toSentence(text);
+}
+
+function toShortRuleText(rule: CalendarRule): string {
+  if (rule.frequency === 'daily' && rule.skipWeekends && rule.interval === 1) {
+    return 'weekdays';
+  }
+
+  if (rule.frequency === 'weekly' && rule.interval === 1) {
+    return toShortDaysText(rule.days);
+  }
+
+  const unit = frequencyUnits[rule.frequency];
+  return rule.interval === 1 ? unitNames[unit].every : toShortUnitText(rule.interval, unit);
+}
+
+function toShortDaysText(days: DayOfTheWeek[]): string {
+  if (days.length === daysOfTheWeek.length) {
+    return 'daily';
+  }
+
+  if (days.join() === workdays) {
+    return 'weekdays';
+  }
+
+  return days.map(day => shortDayNames[day]).join(', ');
+}
+
+function toShortUnitText(interval: number, unit: CompletionUnit): string {
+  const names = shortUnitNames[unit];
+  return `${interval} ${interval === 1 ? names.one : names.many}`;
 }
 
 function toSentence(text: string): string {

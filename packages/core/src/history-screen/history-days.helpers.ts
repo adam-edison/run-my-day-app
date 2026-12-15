@@ -2,7 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import { toDayAndTimeHistory, toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
-import { toDayText } from '../task/due-text.helpers';
+import { toDayText, toShortDayName } from '../task/due-text.helpers';
 import { toRepeatText, toTimesLeftText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
@@ -14,8 +14,6 @@ import type {
   HistoryEntry,
   HistoryMoment,
 } from './history-screen.domain';
-
-const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function toHistoryDays({
   events,
@@ -200,8 +198,7 @@ function toDueChangeText(due: Due | null, today: string): string {
 }
 
 function toDayLabel(date: string, today: string): string {
-  const day = Temporal.PlainDate.from(date);
-  const weekday = weekdayNames[day.dayOfWeek - 1] ?? '';
+  const weekday = toShortDayName(date);
   const dateText = `${weekday} ${toDayText(date, today)}`;
   const yesterday = Temporal.PlainDate.from(today).subtract({ days: 1 }).toString();
 
