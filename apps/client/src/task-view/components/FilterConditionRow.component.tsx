@@ -1,4 +1,8 @@
-import type { TaskViewOperand } from '@run-my-day/core/task-view';
+import type {
+  TaskViewOperand,
+  TaskViewOperator,
+  TaskViewProperty,
+} from '@run-my-day/core/task-view';
 import { toOperators, toValueKind } from '@run-my-day/core/task-view-builder';
 import { View } from 'react-native';
 
@@ -6,9 +10,9 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { FilterConditionRowProps } from '../task-view.domain';
 import {
-  FILTER_OPERATOR_LABELS,
   FILTER_PROPERTY_LABELS,
   FILTER_PROPERTY_ORDER,
+  toOperatorChoice,
 } from '../task-view.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterValueField } from './FilterValueField.component';
@@ -22,12 +26,12 @@ const propertyChoices = FILTER_PROPERTY_ORDER.map(property => ({
 export function FilterConditionRow({ condition, place, tasks, onEdit }: FilterConditionRowProps) {
   const styles = useStyles();
   const operators = toOperators(condition.property);
-  const operatorChoices = operators.map(operator => ({
-    value: operator,
-    label: FILTER_OPERATOR_LABELS[operator],
-  }));
+  const operatorChoices = operators.map(operator =>
+    toPropertyOperatorChoice(condition.property, operator)
+  );
   const propertyLabel = FILTER_PROPERTY_LABELS[condition.property];
-  const operatorLabel = FILTER_OPERATOR_LABELS[condition.operator];
+  const chosenOperator = operatorChoices.find(choice => choice.value === condition.operator);
+  const operatorLabel = chosenOperator?.spokenLabel ?? chosenOperator?.label ?? '';
   const valueText = toValueText(condition.value);
 
   const valueField = (
@@ -70,6 +74,11 @@ export function FilterConditionRow({ condition, place, tasks, onEdit }: FilterCo
       {isListValue && valueField}
     </View>
   );
+}
+
+function toPropertyOperatorChoice(property: TaskViewProperty, operator: TaskViewOperator) {
+  const valueKind = toValueKind(property, operator);
+  return toOperatorChoice(operator, valueKind === 'date');
 }
 
 function toValueText(value: TaskViewOperand | undefined): string {

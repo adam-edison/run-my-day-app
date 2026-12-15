@@ -84,6 +84,7 @@ export interface ChoiceMenuButtonProps<Value extends string> {
 export interface FilterChoice<Value extends string> {
   value: Value;
   label: string;
+  spokenLabel?: string;
 }
 
 export interface ToggleChoicesProps {

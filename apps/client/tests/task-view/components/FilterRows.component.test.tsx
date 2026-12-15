@@ -105,4 +105,37 @@ describe('filter rows and groups', () => {
     expect(within(groups[1]!).queryByRole('button', { name: 'Add group' })).toBeNull();
     expect(within(groups[1]!).getByRole('button', { name: 'Add filter' })).toBeOnTheScreen();
   });
+
+  it('shows "by" and "In 1 week" for a Created date row and reads them out as "is on or before" and "One week from today"', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready',
+        priority: 'none',
+        due: null,
+        repeat: null,
+        title: 'Pay rent',
+        steps: [],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
+    await screen.findByRole('link', { name: 'Pay rent' });
+    await user.press(screen.getByRole('button', { name: 'Filter' }));
+    const filters = screen.getByLabelText('Filters');
+    await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
+    await user.press(within(filters).getByRole('button', { name: 'Field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Created' }));
+    await user.press(within(filters).getByRole('button', { name: 'Condition, is on' }));
+    await user.press(screen.getByRole('menuitem', { name: 'is on or before' }));
+    await user.press(within(filters).getByRole('button', { name: 'Date, Today' }));
+    await user.press(screen.getByRole('menuitem', { name: 'One week from today' }));
+
+    const condition = within(filters).getByRole('button', { name: 'Condition, is on or before' });
+    const date = within(filters).getByRole('button', { name: 'Date, One week from today' });
+    expect(within(condition).getByText('by')).toBeOnTheScreen();
+    expect(within(date).getByText('In 1 week')).toBeOnTheScreen();
+  });
 });

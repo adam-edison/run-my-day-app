@@ -25,7 +25,7 @@ export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   routine: 'In a routine',
 };
 
-export const FILTER_OPERATOR_LABELS: Record<TaskViewOperator, string> = {
+const FILTER_OPERATOR_LABELS: Record<TaskViewOperator, string> = {
   contains: 'contains',
   doesNotContain: 'does not contain',
   is: 'is',
@@ -60,10 +60,37 @@ export const FILTER_DATE_CHOICES: readonly FilterChoice<string>[] = [
   { value: '0', label: 'Today' },
   { value: '1', label: 'Tomorrow' },
   { value: '-1', label: 'Yesterday' },
-  { value: '7', label: 'One week from today' },
-  { value: '-7', label: 'One week ago' },
+  { value: '7', label: 'In 1 week', spokenLabel: 'One week from today' },
+  { value: '-7', label: '1 week ago', spokenLabel: 'One week ago' },
   { value: 'exact', label: 'Exact date' },
 ];
+
+const DATE_OPERATOR_LABELS: Partial<Record<TaskViewOperator, string>> = {
+  is: 'on',
+  isBefore: 'before',
+  isAfter: 'after',
+  isOnOrBefore: 'by',
+  isOnOrAfter: 'since',
+};
+
+const DATE_SPOKEN_OPERATOR_LABELS: Partial<Record<TaskViewOperator, string>> = {
+  is: 'is on',
+};
+
+export function toOperatorChoice(
+  operator: TaskViewOperator,
+  isDateValue: boolean
+): FilterChoice<TaskViewOperator> {
+  const spokenLabel = FILTER_OPERATOR_LABELS[operator];
+  const dateLabel = isDateValue ? DATE_OPERATOR_LABELS[operator] : undefined;
+  return dateLabel === undefined
+    ? { value: operator, label: spokenLabel }
+    : {
+        value: operator,
+        label: dateLabel,
+        spokenLabel: DATE_SPOKEN_OPERATOR_LABELS[operator] ?? spokenLabel,
+      };
+}
 
 export const SORT_DIRECTION_CHOICES: readonly FilterChoice<TaskViewSort['direction']>[] = [
   { value: 'ascending', label: 'Ascending' },
