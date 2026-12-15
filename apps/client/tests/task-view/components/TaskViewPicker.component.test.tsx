@@ -144,7 +144,7 @@ describe('task view picker', () => {
     await openTasks(createAppClientsFake({ taskViewApi }));
     const views = await screen.findByLabelText('Views');
     await within(views).findByRole('button', { name: 'Email' });
-    await user.type(within(views).getByLabelText('Find a view'), 'err');
+    await user.type(screen.getByLabelText('Find a view'), 'err');
 
     expect(within(views).queryByRole('button', { name: 'Email' })).toBeNull();
     expect(within(views).getByRole('button', { name: 'Errands' })).toBeOnTheScreen();

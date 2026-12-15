@@ -6,7 +6,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('task view picker dialog on a phone', () => {
-  test('opens just under the title with every view shown, and closes on Escape or a tap outside, returning focus to the title', async ({
+  test('opens just under the title with every view shown, and closes on Escape, a tap outside, or Close, returning focus to the title', async ({
     page,
   }) => {
     const account = {
@@ -64,7 +64,13 @@ test.describe('task view picker dialog on a phone', () => {
     }
 
     await viewTitle.click();
-    await page.mouse.click(180, 640);
+    const dialogBox = await dialog.boundingBox();
+    await page.mouse.click(180, (dialogBox?.y ?? 0) + (dialogBox?.height ?? 0) + 20);
+    await expect(dialog).toBeHidden();
+    await expect(viewTitle).toBeFocused();
+
+    await viewTitle.click();
+    await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await expect(viewTitle).toBeFocused();
   });
