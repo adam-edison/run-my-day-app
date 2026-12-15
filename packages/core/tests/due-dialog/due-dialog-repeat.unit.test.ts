@@ -14,7 +14,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -28,7 +27,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -37,7 +35,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({
       type: 'setPressed',
-      due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -58,7 +55,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -79,7 +75,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -87,7 +82,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({ type: 'presetChosen', preset: 'none' });
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -106,7 +100,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -115,7 +108,6 @@ describe('repeat preset in the due date dialog', () => {
     const shownPreset = toShownPreset(actor.getSnapshot().context);
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -135,7 +127,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2027-03-31', time: '' },
       repeat,
       today: '2026-12-14',
@@ -144,7 +135,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({ type: 'presetChosen', preset: 'monthly' });
     actor.send({
       type: 'setPressed',
-      due: { date: '2027-03-31', time: '' },
       repeat,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -165,12 +155,12 @@ describe('repeat preset in the due date dialog', () => {
     const due = { date: '2026-12-14', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'setPressed', due, repeat: null, ...settings });
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'setPressed', repeat: null, ...settings });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekdays' });
-    actor.send({ type: 'setPressed', due, repeat: null, ...settings });
+    actor.send({ type: 'setPressed', repeat: null, ...settings });
 
     expect(effects.setDue.mock.calls.map(([, repeat]) => repeat)).toEqual([
       {
@@ -195,7 +185,6 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -204,7 +193,6 @@ describe('repeat preset in the due date dialog', () => {
     actor.send({ type: 'draftChanged', draft: '' });
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',

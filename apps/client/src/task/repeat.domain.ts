@@ -15,23 +15,33 @@ export interface RepeatFieldProps extends RepeatControls {
 
 interface RepeatEndCalendarControls {
   isOpen: boolean;
+  hint: string;
+  firstDate: string;
   month: string;
   firstDayOfWeek: DayOfTheWeek;
-  onOpen: () => void;
   onShiftMonth: (change: number) => void;
   onShowThisMonth: () => void;
   onPressDate: (date: string) => void;
   onClose: () => void;
 }
 
+interface RepeatEndCountControls {
+  isOpen: boolean;
+  draft: string;
+  error: string | null;
+  onChange: (count: string) => void;
+  onSet: () => void;
+  onClose: () => void;
+}
+
 export interface RepeatEndsControls {
   ends: RepeatEndsDraft;
+  boxText: string;
   error: string | null;
   note: string | null;
   calendar: RepeatEndCalendarControls;
+  count: RepeatEndCountControls;
   onChooseEnds: (choice: string) => void;
-  onChangeDate: (date: string) => void;
-  onChangeCount: (count: string) => void;
 }
 
 export interface RepeatEndsFieldProps extends RepeatEndsControls {
@@ -40,6 +50,10 @@ export interface RepeatEndsFieldProps extends RepeatEndsControls {
 
 export interface RepeatEndDateDialogProps extends RepeatEndCalendarControls {
   endDate: string;
+  canEdit: boolean;
+}
+
+export interface RepeatEndCountDialogProps extends RepeatEndCountControls {
   canEdit: boolean;
 }
 

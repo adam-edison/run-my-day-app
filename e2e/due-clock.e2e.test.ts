@@ -1,11 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dragClockHandTo, dueTimeDialog, typeDueDate } from './_fixtures/due';
+import { dragClockHandTo, dueDateDialog, dueTimeDialog, typeDueDate } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
 test.describe('due time clock dial', () => {
-  test('chooses hour 17 on the dial, drags the hand to minute 47, presses Set time, and finds 17:47 after a reload', async ({
+  test('chooses hour 17 on the dial, drags the hand to minute 47, presses Set time and Set date, and finds 17:47 after a reload', async ({
     page,
   }) => {
     const account = {
@@ -22,24 +22,30 @@ test.describe('due time clock dial', () => {
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
     await typeDueDate(page, '2099-01-15');
 
-    await page.getByRole('button', { name: 'Open the due time dialog' }).click();
+    const timeField = dueDateDialog(page).getByLabel('Time', { exact: true });
+    const due = page.getByLabel('Due', { exact: true });
+
+    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Open the clock' }).click();
     await dueTimeDialog(page).getByRole('radio', { name: '17', exact: true }).click();
-    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toHaveValue('17:00');
+    await expect(timeField).toHaveValue('17:00');
     await dragClockHandTo(page, -80, -17);
 
-    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toHaveValue('17:47');
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('');
+    await expect(timeField).toHaveValue('17:47');
+    await expect(due).toHaveValue('2099-01-15');
     await dueTimeDialog(page).getByRole('button', { name: 'Set time' }).click();
 
     await expect(dueTimeDialog(page)).toBeHidden();
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:47');
+    await expect(timeField).toHaveValue('17:47');
+    await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await expect(due).toHaveValue('2099-01-15 17:47');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:47');
+    await expect(due).toHaveValue('2099-01-15 17:47');
   });
 
-  test('chooses hour 08 on the dial, presses Escape, and keeps the due time empty', async ({
+  test('chooses hour 08 on the dial, presses Escape, and keeps the time empty in the date dialog', async ({
     page,
   }) => {
     const account = {
@@ -56,12 +62,16 @@ test.describe('due time clock dial', () => {
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
     await typeDueDate(page, '2099-01-15');
 
-    await page.getByRole('button', { name: 'Open the due time dialog' }).click();
+    const timeField = dueDateDialog(page).getByLabel('Time', { exact: true });
+
+    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Open the clock' }).click();
     await dueTimeDialog(page).getByRole('radio', { name: '08', exact: true }).click();
-    await expect(dueTimeDialog(page).getByLabel('Time', { exact: true })).toHaveValue('08:00');
+    await expect(timeField).toHaveValue('08:00');
     await page.keyboard.press('Escape');
 
     await expect(dueTimeDialog(page)).toBeHidden();
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('');
+    await expect(dueDateDialog(page)).toBeVisible();
+    await expect(timeField).toHaveValue('');
   });
 });

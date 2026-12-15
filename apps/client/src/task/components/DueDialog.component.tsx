@@ -1,85 +1,95 @@
-import { StyleSheet, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import { type DueDialogProps, dueFieldTexts } from '../due.domain';
-import { DueClock } from './DueClock.component';
+import type { DueDialogProps } from '../due.domain';
 import { DueDatePicker } from './DueDatePicker.component';
+import { DueTimeField } from './DueTimeField.component';
 import { RepeatEndsField } from './RepeatEndsField.component';
 import { RepeatField } from './RepeatField.component';
 
 export function DueDialog({
-  field,
   draft,
   error,
-  clockMode,
   canEdit,
   calendar,
+  time,
   repeat,
   repeatEnds,
   onChangeDraft,
-  onChooseHour,
-  onChooseMinute,
-  onChooseClockMode,
   onSet,
+  setPresses,
   onDismiss,
 }: DueDialogProps) {
-  const texts = dueFieldTexts[field];
   const enterProps = useEnterKey(onSet);
+  const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const isPhone = useScreenSizeName() === 'phone';
+
+  useEffect(() => {
+    if (!isPhone) {
+      dateRef.current?.focus();
+    }
+  }, [isPhone]);
 
   return (
     <Dialog
-      title={texts.dialogTitle}
+      title="Choose the due date"
       isOpen
       isDismissible
-      header={<ThemedText variant="label">{texts.label}</ThemedText>}
+      isFullScreenOnPhone
+      scrollRequest={{
+        edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
+        count: setPresses,
+      }}
+      header={<ThemedText variant="label">Due</ThemedText>}
+      footer={<Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />}
       onClose={onDismiss}
     >
       <View style={styles.body}>
-        <FormField
-          label={texts.dialogFieldLabel}
-          isLabelShown={false}
-          placeholder={texts.placeholder}
-          value={draft}
-          errorMessage={error}
-          isRequired={false}
-          editable={canEdit}
-          autoFocus
-          onChangeText={onChangeDraft}
-          {...enterProps}
-        />
-        {field === 'date' && (
-          <DueDatePicker
-            {...calendar}
-            draft={draft}
-            canEdit={canEdit}
-            onPressDate={onChangeDraft}
-          />
-        )}
-        {field === 'date' && <RepeatField {...repeat} canEdit={canEdit} />}
-        {field === 'date' && repeatEnds !== null && (
-          <RepeatEndsField {...repeatEnds} canEdit={canEdit} />
-        )}
-        {field === 'time' && (
-          <DueClock
-            time={draft}
-            mode={clockMode}
-            canEdit={canEdit}
-            onChooseHour={onChooseHour}
-            onChooseMinute={onChooseMinute}
-            onChooseMode={onChooseClockMode}
-          />
-        )}
-        <Button title={texts.setTitle} variant="primary" disabled={!canEdit} onPress={onSet} />
+        <View style={styles.row}>
+          <View style={styles.cell}>
+            <FormField
+              ref={dateRef}
+              label="Date"
+              isLabelShown={false}
+              placeholder="YYYY-MM-DD"
+              value={draft}
+              errorMessage={error}
+              isRequired={false}
+              editable={canEdit}
+              enterKeyHint="done"
+              onChangeText={onChangeDraft}
+              {...enterProps}
+            />
+          </View>
+          <View style={styles.cell}>
+            <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
+          </View>
+        </View>
+        <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
+        <RepeatField {...repeat} canEdit={canEdit} />
+        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
       </View>
     </Dialog>
   );
 }
 
+function toErrorEdge(topError: string | null, endsError: string | null | undefined) {
+  if (endsError !== null && endsError !== undefined) {
+    return 'end';
+  }
+
+  return topError === null ? null : 'start';
+}
+
 const styles = StyleSheet.create({
-  body: { gap: spacing.sm },
+  body: { gap: spacing.xs },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  cell: { flex: 1, minWidth: 0 },
 });

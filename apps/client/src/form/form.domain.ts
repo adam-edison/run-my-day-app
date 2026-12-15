@@ -68,6 +68,9 @@ export interface ChoiceFieldProps {
   disabled: boolean;
   search?: ChoiceSearch;
   clear?: ChoiceClear;
+  isStacked?: boolean;
+  shownValue?: string;
+  isChosenAfterClose?: boolean;
   onChoose: (value: string) => void;
 }
 

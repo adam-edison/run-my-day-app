@@ -10,6 +10,7 @@ export function CalendarDay({
   isInMonth,
   isChosen,
   isShaded,
+  isBeforeFirstDate,
   canEdit,
   onPressDate,
 }: CalendarDayProps) {
@@ -22,8 +23,13 @@ export function CalendarDay({
         role="button"
         aria-label={isShaded ? `${dateLabel}, comes due again` : dateLabel}
         aria-pressed={isChosen}
-        disabled={!canEdit}
-        style={[styles.day, isShaded && styles.shadedDay, isChosen && styles.chosenDay]}
+        disabled={!canEdit || isBeforeFirstDate}
+        style={[
+          styles.day,
+          isShaded && styles.shadedDay,
+          isChosen && styles.chosenDay,
+          isBeforeFirstDate && styles.unavailableDay,
+        ]}
         onPress={() => onPressDate(date)}
       >
         <Text
@@ -52,6 +58,7 @@ const useStyles = themedStyles(colors => ({
   },
   shadedDay: { backgroundColor: colors.accent },
   chosenDay: { backgroundColor: colors.primary },
+  unavailableDay: { opacity: 0.35 },
   text: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.label },
   shadedText: { color: colors.accentForeground },
   outsideText: { color: colors.mutedForeground },
