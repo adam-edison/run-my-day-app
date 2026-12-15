@@ -1,6 +1,8 @@
+import { isTerminalStatus } from '@run-my-day/core/task';
 import type {
   SaveStatus,
   TaskEditorRejection,
+  TaskEditorState,
   UnconfirmedTaskChange,
 } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
@@ -24,6 +26,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  taskLocked: 'A Done or Canceled task cannot be edited. Your changes are not saved.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
@@ -85,11 +88,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     return null;
   }
 
-  const isDeleting = phase === 'deleting';
-  const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
-  const isLeaveOpen = phase === 'confirmingLeave';
-  const canEdit = !isDeleteOpen && !isLeaveOpen;
-  const canMarkStepDone = canEdit && saveStatus === 'saved' && !state.isSavingProgress;
+  const access = toEditAccess(state);
+  const { isDeleting, isDeleteOpen, isLeaveOpen } = access;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
   const undoControls = {
     canUndo: state.canUndo,
@@ -115,12 +115,14 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         titleError={state.titleError}
         saveStatusText={saveStatusTexts[saveStatus]}
         errorMessage={errorMessage}
-        canEdit={canEdit}
+        canEdit={access.canEdit}
+        canChangeStatus={access.canChangeStatus}
+        isReadOnly={access.isReadOnly}
         onChangeTitle={editor.changeTitle}
         status={completion.status}
         isRepeating={state.repeat !== null}
         onChangeStatus={editor.changeStatus}
-        canComplete={canMarkStepDone}
+        canComplete={access.canComplete}
         isSlidingIn={completion.isSlidingIn}
         onCompleteTask={editor.completeTask}
         priority={state.priority}
@@ -134,7 +136,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         steps={state.steps}
         stepsError={state.stepsError}
         stepMode={state.stepMode}
-        canMarkStepDone={canMarkStepDone}
+        canMarkStepDone={access.canMarkStepDone}
         selectedKeys={state.selectedKeys}
         stepActions={stepActions}
         undoControls={undoControls}
@@ -154,6 +156,28 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       />
     </Card>
   );
+}
+
+function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEditorState) {
+  const isDeleting = phase === 'deleting';
+  const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
+  const isLeaveOpen = phase === 'confirmingLeave';
+  const canChangeStatus = !isDeleteOpen && !isLeaveOpen;
+  const isReadOnly = isTerminalStatus(status);
+  const canEdit = canChangeStatus && !isReadOnly;
+  const isSettled = saveStatus === 'saved' && !isSavingProgress;
+  const canComplete = canChangeStatus && isSettled;
+  const canMarkStepDone = canEdit && isSettled;
+  return {
+    isDeleting,
+    isDeleteOpen,
+    isLeaveOpen,
+    canChangeStatus,
+    isReadOnly,
+    canEdit,
+    canComplete,
+    canMarkStepDone,
+  };
 }
 
 function toLoadErrorMessage(rejection: TaskEditorRejection | null): string {

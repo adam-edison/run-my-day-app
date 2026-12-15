@@ -234,6 +234,10 @@ export type Task = z.infer<typeof taskSchema>;
 
 export type SavedTask = z.infer<typeof savedTaskSchema>;
 
+export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
+  steps: StepRequest[];
+};
+
 export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 
 export interface DueTextInput {

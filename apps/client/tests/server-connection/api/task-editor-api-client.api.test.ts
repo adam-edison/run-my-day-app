@@ -119,6 +119,7 @@ describe('client RPC adapters for the task editor', () => {
       { code: 'FORBIDDEN', status: 403, rejection: 'forbidden' },
       { code: 'BAD_REQUEST', status: 400, rejection: 'invalidTitle' },
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'invalidTitle' },
+      { code: 'LOCKED', status: 423, rejection: 'taskLocked' },
     ];
     const replies = failures.values();
     const origin = await startHttpServer((_request, response) => {

@@ -126,3 +126,11 @@ export interface PriorityMenuLayout {
   isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
 }
+
+export interface ReadOnlyEditorLayout {
+  areFieldsGreyed: boolean;
+  isStatusClear: boolean;
+  areFieldsApart: boolean;
+  isPageInsideScreenWidth: boolean;
+  isBarAtBottom: boolean;
+}

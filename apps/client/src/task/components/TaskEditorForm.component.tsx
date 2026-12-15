@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
@@ -16,6 +17,8 @@ export function TaskEditorForm({
   saveStatusText,
   errorMessage,
   canEdit,
+  canChangeStatus,
+  isReadOnly,
   onChangeTitle,
   status,
   isRepeating,
@@ -45,44 +48,48 @@ export function TaskEditorForm({
       <ThemedText variant="muted" aria-live="polite">
         {saveStatusText}
       </ThemedText>
-      <FormField
-        label="Title"
-        value={title}
-        errorMessage={titleError}
-        onChangeText={onChangeTitle}
-        editable={canEdit}
-      />
+      <ReadOnlyFields isReadOnly={isReadOnly}>
+        <FormField
+          label="Title"
+          value={title}
+          errorMessage={titleError}
+          onChangeText={onChangeTitle}
+          editable={canEdit}
+        />
+      </ReadOnlyFields>
       <StatusMenu
         status={status}
         isRepeating={isRepeating}
-        canEdit={canEdit}
+        canEdit={canChangeStatus}
         canComplete={canComplete}
         isSlidingIn={isSlidingIn}
         onChangeStatus={onChangeStatus}
         onCompleteTask={onCompleteTask}
       />
-      <PriorityMenu priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
-      <DueFields
-        due={due}
-        completedDue={completedDue}
-        isSlidingIn={isSlidingIn}
-        repeat={repeat}
-        dueError={dueError}
-        canEdit={canEdit}
-        calendarSettings={calendarSettings}
-        onChangeDue={onChangeDue}
-      />
-      <StepList
-        steps={steps}
-        stepsError={stepsError}
-        canEdit={canEdit}
-        stepMode={stepMode}
-        canMarkStepDone={canMarkStepDone}
-        selectedKeys={selectedKeys}
-        stepActions={stepActions}
-        undoControls={undoControls}
-        toast={toast}
-      />
+      <ReadOnlyFields isReadOnly={isReadOnly}>
+        <PriorityMenu priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
+        <DueFields
+          due={due}
+          completedDue={completedDue}
+          isSlidingIn={isSlidingIn}
+          repeat={repeat}
+          dueError={dueError}
+          canEdit={canEdit}
+          calendarSettings={calendarSettings}
+          onChangeDue={onChangeDue}
+        />
+        <StepList
+          steps={steps}
+          stepsError={stepsError}
+          canEdit={canEdit}
+          stepMode={stepMode}
+          canMarkStepDone={canMarkStepDone}
+          selectedKeys={selectedKeys}
+          stepActions={stepActions}
+          undoControls={undoControls}
+          toast={toast}
+        />
+      </ReadOnlyFields>
       <FormErrorMessage message={errorMessage} />
     </View>
   );
