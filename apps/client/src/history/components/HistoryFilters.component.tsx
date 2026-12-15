@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
-
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';

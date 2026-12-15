@@ -35,7 +35,7 @@ describe('tasks picked by a view and a search', () => {
     expect(toTitles(picked)).toEqual(['Clean kitchen', 'Wash dishes']);
   });
 
-  it('applies the chosen view before the search, and keeps every task for All tasks', () => {
+  it('keeps the tasks that match both the chosen view and the search, and every task for All tasks with no search', () => {
     const tasks = [
       toViewTask({ title: 'Reply to boss', status: 'started' }),
       toViewTask({ title: 'Reply to Sam', status: 'ready' }),

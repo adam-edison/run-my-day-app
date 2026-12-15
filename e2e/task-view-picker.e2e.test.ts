@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
-import { createTaskView, readTaskViewsLayout } from './_fixtures/task-view-layout';
+import { readTaskViewsLayout } from './_fixtures/task-view-layout';
+import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -79,6 +80,15 @@ test.describe('task view picker', () => {
     await expect(sheet).toBeHidden();
     await expect(sheetTitle).toHaveAccessibleName(`View, ${longName}`);
 
+    for (let number = 1; number <= 28; number += 1) {
+      const name = `Errand ${String(number).padStart(2, '0')}`;
+      await createTaskView(page, name, { type: 'group', match: 'all', conditions: [] });
+    }
+    await page.reload();
+    await sheetTitle.click();
+    await views.getByRole('button', { name: longName }).click();
+    await expect(sheetTitle).toHaveAccessibleName(`View, ${longName}`);
+
     for (const viewport of [
       { width: 360, height: 680 },
       { width: 375, height: 660 },
@@ -91,10 +101,20 @@ test.describe('task view picker', () => {
           readTaskViewsLayout(page, {
             parts: [sheetTitle, search],
             list: sheetTitle,
-            rows: sheetTitle.getByRole('heading'),
+            rows: page.getByRole('heading', { name: longName }),
           })
         )
         .toEqual(laidOut);
+
+      await sheetTitle.click();
+      await views.getByLabel('Find a view').fill('');
+      await expect(viewRows).toHaveCount(31);
+      await expect
+        .poll(() => readTaskViewsLayout(page, { parts: [sheet], list: views, rows: viewRows }))
+        .toEqual(laidOut);
+      await views.getByRole('button', { name: 'Errand 28' }).click();
+      await expect(sheet).toBeHidden();
+      await expect(sheetTitle).toHaveAccessibleName('View, Errand 28');
 
       await sheetTitle.click();
       await views.getByLabel('Find a view').fill('everything due this week for the house');
@@ -102,7 +122,7 @@ test.describe('task view picker', () => {
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [sheet], list: views, rows: viewRows }))
         .toEqual(laidOut);
-      await page.keyboard.press('Escape');
+      await views.getByRole('button', { name: longName }).click();
       await expect(sheet).toBeHidden();
     }
   });

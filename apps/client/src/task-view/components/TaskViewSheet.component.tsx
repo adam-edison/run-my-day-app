@@ -1,8 +1,8 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Dialog } from '../../layout/components/Dialog.component';
+import { Sheet } from '../../layout/components/Sheet.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -17,30 +17,26 @@ export function TaskViewSheet({ chosenName, onChoose, ...listProps }: TaskViewSh
 
   return (
     <>
-      <Pressable
-        role="button"
-        aria-label={`View, ${chosenName}`}
-        style={styles.title}
-        onPress={() => setIsOpen(true)}
-      >
-        <ThemedText
-          role="heading"
-          aria-level={2}
-          variant="sectionTitle"
-          numberOfLines={1}
-          style={styles.name}
+      <View role="heading" aria-level={2} style={styles.heading}>
+        <Pressable
+          role="button"
+          aria-label={`View, ${chosenName}`}
+          style={styles.title}
+          onPress={() => setIsOpen(true)}
         >
-          {chosenName}
-        </ThemedText>
-        <ChevronDown
-          size={20}
-          color={colors.foreground}
-          strokeWidth={iconStrokeWidth}
-          style={styles.chevron}
-          aria-hidden
-        />
-      </Pressable>
-      <Dialog title="Choose a view" isOpen={isOpen} isDismissible onClose={() => setIsOpen(false)}>
+          <ThemedText variant="sectionTitle" numberOfLines={1} style={styles.name}>
+            {chosenName}
+          </ThemedText>
+          <ChevronDown
+            size={20}
+            color={colors.foreground}
+            strokeWidth={iconStrokeWidth}
+            style={styles.chevron}
+            aria-hidden
+          />
+        </Pressable>
+      </View>
+      <Sheet title="Choose a view" isOpen={isOpen} onClose={() => setIsOpen(false)}>
         <TaskViewList
           {...listProps}
           onChoose={id => {
@@ -48,17 +44,17 @@ export function TaskViewSheet({ chosenName, onChoose, ...listProps }: TaskViewSh
             onChoose(id);
           }}
         />
-      </Dialog>
+      </Sheet>
     </>
   );
 }
 
 const useStyles = themedStyles(() => ({
+  heading: { alignSelf: 'flex-start', maxWidth: '100%' },
   title: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    alignSelf: 'flex-start',
     maxWidth: '100%',
   },
   name: { flexShrink: 1 },
