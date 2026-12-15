@@ -8,7 +8,6 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -16,7 +15,6 @@ describe('due dialog errors', () => {
     actor.send({ type: 'draftChanged', draft: '2026-13-40' });
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-20', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',
@@ -30,53 +28,72 @@ describe('due dialog errors', () => {
   });
 
   it('stays open with the time error when the typed time is not hours and minutes', () => {
-    const { actor } = startDueDialog();
+    const { actor, effects } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
-    actor.send({ type: 'draftChanged', draft: '25:99' });
+    actor.send({ type: 'timeChanged', time: '25:99' });
     actor.send({
       type: 'setPressed',
-      due: { date: '2026-12-20', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'hour' },
-      context: { error: 'Enter the time as hours:minutes, such as 17:00.' },
+      value: { open: 'date' },
+      context: { error: null, timeError: 'Enter the time as hours:minutes, such as 17:00.' },
     });
+    expect(effects.setDue).not.toHaveBeenCalled();
   });
 
-  it('refuses a due time while the task has no due date', () => {
-    const { actor } = startDueDialog();
+  it('refuses a typed due time and keeps it when the task had no due date', () => {
+    const { actor, effects } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      field: 'time',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
-    actor.send({ type: 'draftChanged', draft: '09:30' });
+    actor.send({ type: 'timeChanged', time: '09:30' });
     actor.send({
       type: 'setPressed',
-      due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',
     });
 
     expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'hour' },
-      context: { error: 'Set the due date first.' },
+      value: { open: 'date' },
+      context: { timeDraft: '09:30', timeError: 'Set the due date first.' },
     });
+    expect(effects.setDue).not.toHaveBeenCalled();
+  });
+
+  it('clears the time error when the time changes', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-20', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
+    actor.send({ type: 'timeChanged', time: '8' });
+    actor.send({
+      type: 'setPressed',
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
+    actor.send({ type: 'timeChanged', time: '08:00' });
+
+    expect(actor.getSnapshot().context.timeError).toBeNull();
   });
 
   it('clears the error when the draft changes', () => {
@@ -84,7 +101,6 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -92,7 +108,6 @@ describe('due dialog errors', () => {
     actor.send({ type: 'draftChanged', draft: '2026-13-40' });
     actor.send({
       type: 'setPressed',
-      due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',

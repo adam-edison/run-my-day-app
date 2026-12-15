@@ -1,5 +1,6 @@
 export * from './repeat.domain';
 export * from './task.domain';
+export * from './task-priority.domain';
 export {
   isInMonth,
   toCalendarWeeks,

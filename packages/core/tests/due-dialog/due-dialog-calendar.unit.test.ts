@@ -8,7 +8,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -22,7 +21,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -36,7 +34,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -55,7 +52,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2027-01-31',
       repeat: null,
@@ -70,7 +66,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -78,7 +73,6 @@ describe('due dialog calendar', () => {
     actor.send({ type: 'draftChanged', draft: '2026-13-40' });
     actor.send({
       type: 'setPressed',
-      due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',
@@ -93,7 +87,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -110,7 +103,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -129,7 +121,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -144,7 +135,6 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      field: 'date',
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -152,7 +142,6 @@ describe('due dialog calendar', () => {
     actor.send({ type: 'draftChanged', draft: '2026-12-24' });
     actor.send({
       type: 'setPressed',
-      due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-13',
       firstDayOfWeek: 'monday',

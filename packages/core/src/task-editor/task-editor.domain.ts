@@ -11,11 +11,11 @@ import type {
   Task,
   TaskIdRequest,
   TaskRejection,
-  TaskPriority,
   TaskProgress,
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 
 export interface StepDraft {

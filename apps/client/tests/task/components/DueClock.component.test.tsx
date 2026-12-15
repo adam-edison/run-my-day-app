@@ -13,8 +13,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('the clock dial in the due time dialog', () => {
-  it('chooses hour 17 and minute 15 on the dial, presses Set time, and saves 17:15', async () => {
+describe('the clock dial in the due date dialog', () => {
+  it('chooses hour 17 and minute 15 on the dial, presses Set time and Set date, and saves 17:15', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -37,24 +37,28 @@ describe('the clock dial in the due time dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due time dialog' }));
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dateDialog = screen.getByLabelText('Choose the due date');
+    await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
     await user.press(within(dialog).getByRole('radio', { name: '17' }));
-    expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
+    expect(within(dateDialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
     await user.press(within(dialog).getByRole('radio', { name: '15' }));
-    expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('17:15');
-    expect(taskApi.savedRequests).toEqual([]);
+    expect(within(dateDialog).getByLabelText('Time')).toHaveDisplayValue('17:15');
     await user.press(within(dialog).getByRole('button', { name: 'Set time' }));
+    expect(screen.queryByLabelText('Choose the due time')).toBeNull();
+    expect(taskApi.savedRequests).toEqual([]);
+    await user.press(within(dateDialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.queryByLabelText('Choose the due time')).toBeNull();
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:15');
+    expect(screen.queryByLabelText('Choose the due date')).toBeNull();
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 17:15');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '17:15' },
     ]);
   });
 
-  it('chooses hour 09 alone on the dial, presses Set time, and saves 09:00', async () => {
+  it('chooses hour 09 alone on the dial, presses Set time and Set date, and saves 09:00', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -77,20 +81,23 @@ describe('the clock dial in the due time dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due time dialog' }));
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dateDialog = screen.getByLabelText('Choose the due date');
+    await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
     expect(within(dialog).getByRole('radio', { name: '17', checked: true })).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('radio', { name: '09' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set time' }));
+    await user.press(within(dateDialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('09:00');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 09:00');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '09:00' },
     ]);
   });
 
-  it('keeps 17:00 when the X closes the dialog after hour 08 is chosen on the dial', async () => {
+  it('keeps 17:00 in the date dialog when the X closes the clock after hour 08 is chosen', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -113,15 +120,17 @@ describe('the clock dial in the due time dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due time dialog' }));
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dateDialog = screen.getByLabelText('Choose the due date');
+    await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
     await user.press(within(dialog).getByRole('radio', { name: '08' }));
-    expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('08:00');
+    expect(within(dateDialog).getByLabelText('Time')).toHaveDisplayValue('08:00');
     await user.press(within(dialog).getByRole('button', { name: 'Close' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due time')).toBeNull();
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:00');
+    expect(within(dateDialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
     expect(taskApi.savedRequests).toEqual([]);
   });
 
@@ -148,15 +157,18 @@ describe('the clock dial in the due time dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due time dialog' }));
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dateDialog = screen.getByLabelText('Choose the due date');
+    await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
     await user.press(within(dialog).getByRole('button', { name: 'Choose the minute, now 15' }));
     expect(within(dialog).getByRole('radio', { name: '15', checked: true })).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Choose the hour, now 17' }));
     await user.press(within(dialog).getByRole('radio', { name: '08' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set time' }));
+    await user.press(within(dateDialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('08:00');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 08:00');
   });
 });

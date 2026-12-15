@@ -8,14 +8,10 @@ import {
   isBoxLeftOf,
   isBoxWithin,
   isEachInside,
-  isEachRoundInItsCell,
   isInsideScreen,
   isPageInsideScreenWidth,
-  isStacked,
 } from './boxes';
-import { dueDateDialog } from './due';
 import type {
-  DueDialogLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
   FilterRowLayout,
@@ -26,7 +22,6 @@ import type {
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
-import { shadedDays } from './shading';
 
 export async function bottomEdge(locator: Locator): Promise<number> {
   const box = await locator.boundingBox();
@@ -50,27 +45,6 @@ export async function scrollToEndAndMeasureGap(
   const isUpperOnScreen = upperBox !== null && upperBox.x >= 0 && upperBox.x < width;
 
   return isUpperOnScreen && lowerBox !== null ? lowerBox.y - (upperBox.y + upperBox.height) : 0;
-}
-
-export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
-  const dialog = dueDateDialog(page);
-  const calendar = dialog.getByRole('group', { name: 'Calendar' });
-  const shaded = shadedDays(calendar);
-  const fields = [
-    dialog.getByLabel('Date', { exact: true }),
-    calendar,
-    dialog.getByRole('button', { name: /^Repeat, / }),
-    dialog.getByRole('button', { name: /^Repeat ends, / }),
-    dialog.getByRole('button', { name: 'Set date' }),
-  ];
-
-  return {
-    isDialogOnScreen: await isInsideScreen(page, dialog),
-    isCalendarOnScreen: await isInsideScreen(page, calendar),
-    areFieldsStacked: await isStacked(fields),
-    areShadedDaysInsideCalendar: await isEachInside(shaded, calendar),
-    areShadedDaysRoundInTheirCells: await isEachRoundInItsCell(shaded),
-  };
 }
 
 export async function readTaskRowLayout(

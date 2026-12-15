@@ -3,10 +3,33 @@ import { assertEvent } from 'xstate';
 import { toCalendarMonth, toShiftedMonth } from '../task/due-picker.helpers';
 import type { DueDialogPieceInput } from './due-dialog.domain';
 import { readDialogEndsIssues, toDraftMonth } from './due-dialog.helpers';
-import { toEditedEnds } from './due-dialog-ends.helpers';
+import { readCountIssues, toEditedEnds } from './due-dialog-ends.helpers';
 
 export function isEndsInvalid(piece: DueDialogPieceInput): boolean {
   return readDialogEndsIssues(piece).length > 0;
+}
+
+export function isEndDateChosen({ event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'endsChosen');
+  return event.choice === 'onDate';
+}
+
+export function isEndCountChosen({ event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'endsChosen');
+  return event.choice === 'afterCount';
+}
+
+export function isEndCountInvalid({ context }: DueDialogPieceInput): boolean {
+  return readCountIssues(toEditedEnds(context).count).length > 0;
+}
+
+export function toCountErrorContents({ context }: DueDialogPieceInput) {
+  const [issue] = readCountIssues(toEditedEnds(context).count);
+  return { countError: issue ?? null };
+}
+
+export function toRestoredEndsContents({ context }: DueDialogPieceInput) {
+  return { ends: context.endsBeforePicker, endsBeforePicker: null, countError: null };
 }
 
 export function toEndsErrorContents(piece: DueDialogPieceInput) {
@@ -16,21 +39,27 @@ export function toEndsErrorContents(piece: DueDialogPieceInput) {
 
 export function toEndsChoiceContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'endsChosen');
-  return { ends: { ...toEditedEnds(context), choice: event.choice }, endsError: null };
+  const edited = toEditedEnds(context);
+  return {
+    ends: { ...edited, choice: event.choice },
+    endsBeforePicker: edited,
+    endsError: null,
+    countError: null,
+  };
 }
 
 export function toEndDateContents({ context, event }: DueDialogPieceInput) {
-  assertEvent(event, ['endDateChanged', 'endDatePressed']);
+  assertEvent(event, 'endDatePressed');
   return { ends: { ...toEditedEnds(context), date: event.date }, endsError: null };
 }
 
 export function toEndCountContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'endCountChanged');
-  return { ends: { ...toEditedEnds(context), count: event.count }, endsError: null };
+  return { ends: { ...toEditedEnds(context), count: event.count }, countError: null };
 }
 
 export function toEndCalendarContents({ context, event }: DueDialogPieceInput) {
-  assertEvent(event, 'endCalendarOpened');
+  assertEvent(event, 'endsChosen');
   const todayMonth = toCalendarMonth(event.today);
   const dueMonth = toDraftMonth(context.draft, todayMonth);
   const { date } = toEditedEnds(context);

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  taskPriorityLabels,
-  taskPrioritySchema,
-  updateTaskRequestSchema,
-} from '../../src/task/task.domain';
+import { updateTaskRequestSchema } from '../../src/task/task.domain';
+import { taskPriorityLabels, taskPrioritySchema } from '../../src/task/task-priority.domain';
 
 describe('task priority definition', () => {
   it('lists no priority, low, medium, high, and urgent, in that order, with their P labels', () => {

@@ -8,7 +8,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     const isShownBefore = isEndsShown(actor.getSnapshot().context);
     actor.send({ type: 'presetChosen', preset: 'daily' });
 
@@ -25,13 +25,13 @@ describe('repeat ends in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '2' });
+    actor.send({ type: 'endCountSet' });
     actor.send({
       type: 'setPressed',
-      due,
       repeat: null,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -48,13 +48,12 @@ describe('repeat ends in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-21' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endDatePressed', date: '2026-12-21' });
     actor.send({
       type: 'setPressed',
-      due,
       repeat: null,
       today: '2026-12-14',
       firstDayOfWeek: 'monday',
@@ -76,21 +75,52 @@ describe('repeat ends in the due date dialog', () => {
     };
     const due = { date: '2026-12-15', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
-    actor.send({ type: 'setPressed', due, repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
+    actor.send({ type: 'setPressed', repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-16', time: '' }, repeat);
   });
 
-  it('opens the end date calendar on the due month, shows the next month, and closes it with the pressed date', () => {
+  it('opens the end date calendar on the due month when End by a date is chosen', () => {
     const { actor } = startDueDialog();
     const due = { date: '2027-01-11', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endCalendarOpened', today: '2026-12-14' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+
+    expect(actor.getSnapshot().value).toEqual({ open: 'endCalendar' });
+    expect(actor.getSnapshot().context.endMonth).toBe('2027-01');
+  });
+
+  it('goes back to Endless when the end date calendar closes with no day pressed', () => {
+    const { actor } = startDueDialog();
+    const due = { date: '2027-01-11', time: '' };
+
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'presetChosen', preset: 'daily' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endCalendarClosed' });
+
+    expect(actor.getSnapshot().value).toEqual({ open: 'date' });
+    expect(toEditedEnds(actor.getSnapshot().context)).toEqual({
+      choice: 'never',
+      date: '',
+      count: '',
+    });
+  });
+
+  it('opens the end date calendar again on the set end month, shows the next month, and closes it with the pressed date', () => {
+    const { actor } = startDueDialog();
+    const due = { date: '2026-12-14', time: '' };
+
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'presetChosen', preset: 'daily' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endMonthShifted', change: 1 });
+    actor.send({ type: 'endDatePressed', date: '2027-01-20' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     const openedMonth = actor.getSnapshot().context.endMonth;
     actor.send({ type: 'endMonthShifted', change: 1 });
     const shiftedMonth = actor.getSnapshot().context.endMonth;
@@ -109,12 +139,13 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '5' });
-    actor.send({ type: 'endsChosen', choice: 'never' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endCountSet' });
+    actor.send({ type: 'endsChosen', choice: 'never', today: '2026-12-14' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
 
     expect(toEditedEnds(actor.getSnapshot().context)).toEqual({
       choice: 'afterCount',

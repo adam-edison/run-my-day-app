@@ -1,5 +1,6 @@
 import { ORPCError } from '@orpc/server';
 
+import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
 import { DoneStepChangedError, StepNotFoundError, TaskNotFoundError } from './task.error';
 
@@ -19,49 +20,41 @@ export class TaskController {
       list: tasks.list.handler(({ context }) => context.scope.cradle.taskService.findTasks()),
       get: tasks.get.handler(({ context, input }) => {
         const result = context.scope.cradle.taskService.getTask(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toTaskApiError);
       }),
       update: tasks.update.handler(({ context, input }) => {
         const result = context.scope.cradle.taskService.updateTask(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toTaskApiError);
       }),
       markStepDone: tasks.markStepDone.handler(({ context, input }) => {
         const result = context.scope.cradle.taskProgressService.markStepDone(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toTaskApiError);
       }),
       restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
         const result = context.scope.cradle.taskProgressService.restoreProgress(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toTaskApiError);
       }),
       complete: tasks.complete.handler(({ context, input }) => {
         const result = context.scope.cradle.taskProgressService.completeTask(input);
-        return this.resolveTask(result);
+        return resolveApiResult(result, toTaskApiError);
       }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
-        await this.resolveTask(result);
+        await resolveApiResult(result, toTaskApiError);
         return {};
       }),
     };
   }
+}
 
-  private async resolveTask<T>(result: Promise<T>): Promise<T> {
-    try {
-      return await result;
-    } catch (error) {
-      throw this.toApiError(error);
-    }
+function toTaskApiError(error: unknown): unknown {
+  if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
+    return new ORPCError('NOT_FOUND');
   }
 
-  private toApiError(error: unknown): unknown {
-    if (error instanceof TaskNotFoundError || error instanceof StepNotFoundError) {
-      return new ORPCError('NOT_FOUND');
-    }
-
-    if (error instanceof DoneStepChangedError) {
-      return new ORPCError('CONFLICT', { message: error.message });
-    }
-
-    return error;
+  if (error instanceof DoneStepChangedError) {
+    return new ORPCError('CONFLICT', { message: error.message });
   }
+
+  return error;
 }

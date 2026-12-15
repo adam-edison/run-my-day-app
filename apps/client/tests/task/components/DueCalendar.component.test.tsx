@@ -52,7 +52,7 @@ describe('calendar in the due date dialog', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-24');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-24');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-24', time: null },
     ]);

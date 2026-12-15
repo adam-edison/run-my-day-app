@@ -5,7 +5,6 @@ import type {
   DialPoint,
   DialRadii,
   DueCalendarSettings,
-  DueField,
 } from '@run-my-day/core/due-dialog';
 import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
@@ -20,51 +19,13 @@ type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => 
 export interface DueFieldsProps {
   due: DueDraft;
   repeat: Repeat | null;
-  dueDateError: string | null;
-  dueTimeError: string | null;
+  dueError: string | null;
   canEdit: boolean;
   calendarSettings: DueCalendarSettings;
   onChangeDue: DueChange;
 }
 
-interface DueFieldTexts {
-  label: string;
-  placeholder: string;
-  dialogTitle: string;
-  dialogFieldLabel: string;
-  setTitle: string;
-  openLabel: string;
-  clearLabel: string;
-}
-
-export const dueFieldTexts: Record<DueField, DueFieldTexts> = {
-  date: {
-    label: 'Due date',
-    placeholder: 'YYYY-MM-DD',
-    dialogTitle: 'Choose the due date',
-    dialogFieldLabel: 'Date',
-    setTitle: 'Set date',
-    openLabel: 'Open the due date dialog',
-    clearLabel: 'Clear the due date',
-  },
-  time: {
-    label: 'Due time',
-    placeholder: 'HH:MM',
-    dialogTitle: 'Choose the due time',
-    dialogFieldLabel: 'Time',
-    setTitle: 'Set time',
-    openLabel: 'Open the due time dialog',
-    clearLabel: 'Clear the due time',
-  },
-};
-
-type DueFieldRef = RefObject<ComponentRef<typeof TextInput> | null>;
-
-export type DueFieldRefs = Record<DueField, DueFieldRef>;
-
-export interface FocusRequest {
-  field: DueField;
-}
+export type DueFieldRef = RefObject<ComponentRef<typeof TextInput> | null>;
 
 export interface DueDialogInput {
   due: DueDraft;
@@ -73,19 +34,35 @@ export interface DueDialogInput {
   onChangeDue: DueChange;
 }
 
-export interface DueDialogProps {
-  field: DueField;
+export interface DueTimeControls {
   draft: string;
   error: string | null;
+  isClockOpen: boolean;
   clockMode: ClockMode;
-  canEdit: boolean;
-  calendar: DueCalendarControls;
-  repeat: RepeatControls;
-  repeatEnds: RepeatEndsControls | null;
-  onChangeDraft: (draft: string) => void;
+  onChange: (time: string) => void;
+  onOpenClock: () => void;
   onChooseHour: (hour: number) => void;
   onChooseMinute: (minute: number) => void;
   onChooseClockMode: (mode: ClockMode) => void;
+  onSetClock: () => void;
+  onCloseClock: () => void;
+}
+
+export interface DueTimeFieldProps extends DueTimeControls {
+  canEdit: boolean;
+  onSet: () => void;
+}
+
+export interface DueDialogProps {
+  draft: string;
+  error: string | null;
+  canEdit: boolean;
+  calendar: DueCalendarControls;
+  time: DueTimeControls;
+  repeat: RepeatControls;
+  repeatEnds: RepeatEndsControls | null;
+  setPresses: number;
+  onChangeDraft: (draft: string) => void;
   onSet: () => void;
   onDismiss: () => void;
 }
@@ -105,7 +82,9 @@ export interface DueDatePickerProps extends DueCalendarControls {
   onPressDate: (date: string) => void;
 }
 
-export type DueCalendarProps = Omit<DueDatePickerProps, 'onChooseShortcut'>;
+export interface DueCalendarProps extends Omit<DueDatePickerProps, 'onChooseShortcut'> {
+  firstDate?: string;
+}
 
 export interface CalendarHeaderProps {
   month: string;
@@ -118,6 +97,7 @@ export interface CalendarDayProps {
   isInMonth: boolean;
   isChosen: boolean;
   isShaded: boolean;
+  isBeforeFirstDate: boolean;
   canEdit: boolean;
   onPressDate: (date: string) => void;
 }
@@ -167,12 +147,10 @@ export interface DueClockHeaderProps {
 }
 
 export interface DueFieldInputProps {
-  field: DueField;
   fieldRef: DueFieldRef;
   value: string;
   errorMessage: string | null;
   canEdit: boolean;
-  onChangeText: (value: string) => void;
   onFocus: () => void;
   onOpen: () => void;
   onClear: () => void;

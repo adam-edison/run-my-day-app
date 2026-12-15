@@ -4,10 +4,10 @@ import { repeatSchema } from '../task/repeat.domain';
 import {
   dueSchema,
   stepStatusSchema,
-  taskPrioritySchema,
   taskStatusSchema,
   timeSpentSecondsSchema,
 } from '../task/task.domain';
+import { taskPrioritySchema } from '../task/task-priority.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 

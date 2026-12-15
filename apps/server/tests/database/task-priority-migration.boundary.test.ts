@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task priority migration', () => {
   it('gives a task created before the migration no priority', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0013_task_priority');
+    await migrateBefore(settings, '0014_task_priority');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

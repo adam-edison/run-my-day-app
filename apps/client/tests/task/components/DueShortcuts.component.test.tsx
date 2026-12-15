@@ -52,7 +52,7 @@ describe('date shortcuts in the due date dialog', () => {
 
     expect(dateField).toHaveDisplayValue('2027-01-18');
     expect(within(dialog).getByText('January 2027')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due date', { exact: true })).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Due', { exact: true })).toHaveDisplayValue('');
     expect(taskApi.savedRequests).toEqual([]);
   });
 

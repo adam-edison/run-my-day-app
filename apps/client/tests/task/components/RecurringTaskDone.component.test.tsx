@@ -80,7 +80,7 @@ describe('a recurring task marked done in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due date'), 'focus');
+    await fireEvent(await screen.findByLabelText('Due'), 'focus');
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.type(within(dialog).getByLabelText('Date'), '2026-12-23');
@@ -93,7 +93,7 @@ describe('a recurring task marked done in the task editor', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-28');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-28');
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-28', time: null }]);
   });
 });

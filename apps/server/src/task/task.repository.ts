@@ -74,6 +74,13 @@ export class TaskRepository implements TaskRepositoryInterface {
     return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
   }
 
+  async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
+    const matchesTasks = ownedTasks(ids, userId);
+    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTasks);
+    const stepsByTask = await this.findStepsByTask(ids, userId);
+    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+  }
+
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
@@ -188,30 +195,18 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   private toTask(
     {
-      id,
-      title,
-      status,
-      priority,
       createdAt,
       dueDate,
       dueTime,
       repeat,
+      ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return {
-      id,
-      title,
-      status,
-      priority,
-      createdAt: createdAt.toISOString(),
-      steps,
-      due,
-      repeat: savedRepeat,
-    };
+    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
   }
 }
 
@@ -219,6 +214,12 @@ function ownedTask(id: string, userId: string) {
   const matchesId = eq(task.id, id);
   const ownedByUser = eq(task.userId, userId);
   return and(matchesId, ownedByUser);
+}
+
+function ownedTasks(ids: string[], userId: string) {
+  const matchesIds = inArray(task.id, ids);
+  const ownedByUser = eq(task.userId, userId);
+  return and(matchesIds, ownedByUser);
 }
 
 function ownedSteps(taskIds: string[], userId: string) {

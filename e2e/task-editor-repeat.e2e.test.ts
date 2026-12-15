@@ -14,7 +14,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('repeat in the task editor', () => {
-  test('shows the repeat under the Due fields after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and fits the overdue task list row on one line', async ({
+  test('shows the repeat under the Due field after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and fits the overdue task list row on one line', async ({
     page,
   }) => {
     const account = {
@@ -27,8 +27,7 @@ test.describe('repeat in the task editor', () => {
     const shortWeekday = toShortWeekdayName(threeDaysAgo);
     const weekly = `weekly on ${weekday}`;
     const dialog = dueDateDialog(page);
-    const dueDate = page.getByLabel('Due date', { exact: true });
-    const dueTime = page.getByLabel('Due time', { exact: true });
+    const dueDate = page.getByLabel('Due', { exact: true });
     const saved = page.getByText('All changes saved');
     const card = page.getByRole('form', { name: 'Edit task' });
     const repeat = card.getByRole('img', { name: /^Repeats / });
@@ -40,12 +39,7 @@ test.describe('repeat in the task editor', () => {
     const editorParts = {
       card,
       repeat,
-      dueFields: [
-        dueDate,
-        dueTime,
-        page.getByRole('button', { name: 'Open the due date dialog' }),
-        page.getByRole('button', { name: 'Open the due time dialog' }),
-      ],
+      dueFields: [dueDate, page.getByRole('button', { name: 'Open the due date dialog' })],
       steps: card.getByText('Steps', { exact: true }),
     };
     const rowParts = {
@@ -82,7 +76,6 @@ test.describe('repeat in the task editor', () => {
 
     await addAndOpenTask(page, 'Take out recycling');
     await expect(dueDate).toHaveValue('');
-    await expect(dueTime).toHaveValue('');
     await expect(repeat).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();

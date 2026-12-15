@@ -45,7 +45,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due date'), 'focus');
+    await fireEvent(await screen.findByLabelText('Due'), 'focus');
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.type(within(dialog).getByLabelText('Date'), '2027-04-30');

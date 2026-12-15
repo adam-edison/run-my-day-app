@@ -16,7 +16,7 @@ test.describe('repeating tasks', () => {
     await page.getByLabel('Task title').fill('Take out recycling');
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
-    await page.getByLabel('Due date', { exact: true }).click();
+    await page.getByLabel('Due', { exact: true }).click();
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -29,7 +29,7 @@ test.describe('repeating tasks', () => {
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
 
-    const dueDate = page.getByLabel('Due date', { exact: true });
+    const dueDate = page.getByLabel('Due', { exact: true });
     await expect(dueDate).toHaveValue('2026-12-21');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(
@@ -60,7 +60,7 @@ test.describe('repeating tasks', () => {
     await page.getByLabel('Task title').fill('Water plants');
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
-    await page.getByLabel('Due date', { exact: true }).click();
+    await page.getByLabel('Due', { exact: true }).click();
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();

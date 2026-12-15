@@ -24,8 +24,33 @@ export type DialogProps = PropsWithChildren<{
   isOpen: boolean;
   isDismissible?: boolean;
   header?: ReactNode;
+  footer?: ReactNode;
+  isFullScreenOnPhone?: boolean;
+  scrollRequest?: DialogScrollRequest;
+  onShow?: () => void;
+  onDismiss?: () => void;
   onClose: () => void;
 }>;
+
+interface DialogScrollRequest {
+  edge: 'start' | 'end' | null;
+  count: number;
+}
+
+export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
+  isDismissible: boolean;
+};
+
+export type DialogContentsProps = Pick<DialogProps, 'footer' | 'scrollRequest' | 'children'>;
+
+export type ScrollingDialogContentsProps = Required<Pick<DialogContentsProps, 'footer'>> &
+  Pick<DialogContentsProps, 'scrollRequest' | 'children'>;
+
+export interface DialogScrollView {
+  offset: number;
+  height: number;
+  contentHeight: number;
+}
 
 export interface MenuItemProps {
   label: string;

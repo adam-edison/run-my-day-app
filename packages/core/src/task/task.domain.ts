@@ -3,16 +3,24 @@ import { z } from 'zod';
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
+import { taskPrioritySchema } from './task-priority.domain';
 
-const canonicalTitleSchema = z
-  .string()
-  .min(1, 'Enter a title.')
-  .refine(title => !title.includes('\0'), 'Remove the unsupported character from the title.');
+export function createRequiredTextSchemas(fieldWord: string) {
+  const canonical = z
+    .string()
+    .min(1, `Enter a ${fieldWord}.`)
+    .refine(
+      text => !text.includes('\0'),
+      `Remove the unsupported character from the ${fieldWord}.`
+    );
+  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
+  const request = z.string().trim().pipe(canonical);
+  return { stored, request };
+}
 
-const storedTitleSchema = canonicalTitleSchema.refine(
-  title => title === title.trim(),
-  'Remove surrounding whitespace.'
-);
+const titleSchemas = createRequiredTextSchemas('title');
+
+const storedTitleSchema = titleSchemas.stored;
 
 export const maxStepEstimateSeconds = 24 * 60 * 60;
 
@@ -38,8 +46,6 @@ export const taskStatusSchema = z.enum([
   'canceled',
 ]);
 
-export const taskPrioritySchema = z.enum(['none', 'low', 'medium', 'high', 'urgent']);
-
 export const stepStatusSchema = z.enum([
   'ready',
   'current',
@@ -58,14 +64,6 @@ export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> 
   canceled: 'Canceled',
 };
 
-export const taskPriorityLabels: Record<z.infer<typeof taskPrioritySchema>, string> = {
-  none: 'No priority',
-  low: 'P4 Low',
-  medium: 'P3 Medium',
-  high: 'P2 High',
-  urgent: 'P1 Urgent',
-};
-
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
   ready: 'Ready',
   current: 'Current',
@@ -77,7 +75,7 @@ export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> 
 
 export const defaultStepEstimateSeconds = 300;
 
-export const taskTitleSchema = z.string().trim().pipe(canonicalTitleSchema);
+export const taskTitleSchema = titleSchemas.request;
 
 export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
 
@@ -208,8 +206,6 @@ export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
-
-export type TaskPriority = z.infer<typeof taskPrioritySchema>;
 
 export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
 

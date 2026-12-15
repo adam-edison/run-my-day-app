@@ -13,7 +13,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('due date and due time dialogs in the task editor', () => {
+describe('the due date dialog in the task editor', () => {
   it('opens the date dialog on focus, sets a typed date, saves it, and shows it in the list', async () => {
     const task = {
       id: 'a',
@@ -37,16 +37,16 @@ describe('due date and due time dialogs in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due date'), 'focus');
+    await fireEvent(await screen.findByLabelText('Due'), 'focus');
     const dialog = screen.getByLabelText('Choose the due date');
-    expect(within(dialog).getByText('Due date')).toBeOnTheScreen();
+    expect(within(dialog).getByText('Due')).toBeOnTheScreen();
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeOnTheScreen();
     await user.type(within(dialog).getByLabelText('Date'), '2026-12-19');
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-19');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: null },
     ]);
@@ -54,13 +54,13 @@ describe('due date and due time dialogs in the task editor', () => {
     expect(await screen.findByText('Tomorrow')).toBeOnTheScreen();
   });
 
-  it('opens the time dialog with its icon and sets the typed time with Enter', async () => {
+  it('sets a typed date and time together with Enter in the Time field and shows both in the Due field', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: null },
+      due: null,
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -77,16 +77,18 @@ describe('due date and due time dialogs in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due time dialog' }));
-    const dialog = screen.getByLabelText('Choose the due time');
-    expect(within(dialog).getByText('Due time')).toBeOnTheScreen();
-    await user.type(within(dialog).getByLabelText('Time'), '17:00', { submitEditing: true });
+    expect(screen.queryByLabelText('Due time')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open the due time dialog' })).toBeNull();
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dialog = screen.getByLabelText('Choose the due date');
+    await user.type(within(dialog).getByLabelText('Date'), '2026-12-19');
+    await user.type(within(dialog).getByLabelText('Time'), '08:00', { submitEditing: true });
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByLabelText('Due time')).toHaveDisplayValue('17:00');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 08:00');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: '17:00' },
+      { date: '2026-12-19', time: '08:00' },
     ]);
   });
 
@@ -123,7 +125,7 @@ describe('due date and due time dialogs in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByLabelText('Due date')).toHaveDisplayValue('2026-12-19');
+    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19');
     expect(taskApi.savedRequests).toEqual([]);
   });
 
@@ -152,7 +154,7 @@ describe('due date and due time dialogs in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
     await user.press(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Due date'));
+    await fireEvent.press(screen.getByLabelText('Due'));
 
     expect(screen.getByLabelText('Choose the due date')).toBeOnTheScreen();
   });

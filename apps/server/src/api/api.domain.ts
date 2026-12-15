@@ -9,6 +9,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
+import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
@@ -23,6 +24,7 @@ interface ApiServices {
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
+  routineService: RoutineServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
 }
@@ -35,6 +37,7 @@ export interface ApiContext {
 export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
+  routineController: { routes: Router<typeof contract.routines, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
 }
@@ -44,3 +47,14 @@ export const api = implement(contract).$context<ApiContext>();
 export const REST_PATH = '/api';
 
 export const API_PATHS = [RPC_PATH, REST_PATH];
+
+export async function resolveApiResult<T>(
+  result: Promise<T>,
+  toApiError: (error: unknown) => unknown
+): Promise<T> {
+  try {
+    return await result;
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
