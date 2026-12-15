@@ -73,6 +73,19 @@ export class TaskRepository implements TaskRepositoryInterface {
     return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
   }
 
+  async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const matchesIds = inArray(task.id, ids);
+    const ownedByUser = eq(task.userId, userId);
+    const matchesTasks = and(matchesIds, ownedByUser);
+    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTasks);
+    const stepsByTask = await this.findStepsByTask(ids, userId);
+    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+  }
+
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
