@@ -24,6 +24,7 @@ test.describe('task view picker dialog on a phone', () => {
       isPageInsideScreenWidth: true,
       arePartsApart: true,
       isEachViewRowOnOneLine: true,
+      areViewRowsApart: true,
       areViewRowsInsideTheList: true,
     };
 
