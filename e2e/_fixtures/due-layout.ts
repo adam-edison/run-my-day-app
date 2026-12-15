@@ -11,6 +11,7 @@ import {
   isStacked,
 } from './boxes';
 import type {
+  CheckboxLayout,
   DueClockLayout,
   DueDialogFrame,
   DueDialogLayout,
@@ -94,6 +95,15 @@ export async function readDueDialogScroll(
   });
   const arrows = await dialog.getByRole('button', { name: 'Scroll to the bottom' }).count();
   return { ...edges, isScrollArrowShown: arrows > 0 };
+}
+
+export async function readCheckboxLayout(checkbox: Locator): Promise<CheckboxLayout> {
+  const box = await checkbox.locator('svg').boundingBox();
+  const label = await checkbox.getByText(/./).boundingBox();
+  return {
+    isBoxSquare: box !== null && Math.abs(box.width - box.height) <= 1,
+    isLabelBesideBox: isBoxLeftOf(box, label) && hasLevelCenters([box, label]),
+  };
 }
 
 export async function isShownInDialogMiddle(part: Locator): Promise<boolean> {

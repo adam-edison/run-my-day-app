@@ -50,7 +50,7 @@ test.describe('custom repeat page', () => {
 
     await skipWeekends.click();
     await expect(skipWeekends).toHaveAttribute('aria-checked', 'true');
-    await skipWeekends.click();
+    await skipWeekends.getByText('Skip weekends').click();
     await expect(skipWeekends).toHaveAttribute('aria-checked', 'false');
 
     await everyField(page).fill('7');

@@ -99,6 +99,14 @@ export interface ChoiceFieldLabelProps {
   description: string | undefined;
 }
 
+export interface CheckboxFieldProps {
+  label: string;
+  hint: string;
+  isChecked: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
 export interface ChoicePillProps {
   label: string;
   text: string;

@@ -1,8 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ChoiceField } from '../../form/components/ChoiceField.component';
-import { ChoicePill } from '../../form/components/ChoicePill.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
+import { CheckboxField } from '../../form/components/CheckboxField.component';
 import { spacing } from '../../theme/theme.domain';
 import { type CustomRepeatPageProps, monthDayHint, skipWeekendsHint } from '../repeat.domain';
 import { RepeatDays } from './RepeatDays.component';
@@ -16,18 +15,13 @@ export function RepeatIntervalFields(props: CustomRepeatPageProps) {
     <View style={styles.section}>
       <RepeatEveryRow {...props} />
       {isDueDates && draft.unit === 'days' && (
-        <View style={styles.skipRow}>
-          <ChoicePill
-            label="Skip weekends"
-            text="Skip weekends"
-            isChosen={draft.skipWeekends}
-            isDisabled={!canEdit}
-            onPress={props.onToggleSkipWeekends}
-          />
-          <ThemedText variant="muted" style={styles.hint}>
-            {skipWeekendsHint}
-          </ThemedText>
-        </View>
+        <CheckboxField
+          label="Skip weekends"
+          hint={skipWeekendsHint}
+          isChecked={draft.skipWeekends}
+          isDisabled={!canEdit}
+          onPress={props.onToggleSkipWeekends}
+        />
       )}
       {isDueDates && draft.unit === 'weeks' && <RepeatDays {...props} />}
       {isDueDates && draft.unit === 'months' && (
@@ -48,6 +42,4 @@ export function RepeatIntervalFields(props: CustomRepeatPageProps) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
-  skipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  hint: { flexGrow: 1, flexBasis: 120 },
 });

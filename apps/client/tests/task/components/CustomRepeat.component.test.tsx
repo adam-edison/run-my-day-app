@@ -41,13 +41,13 @@ describe('the custom repeat page in the due date dialog', () => {
     expect(within(dialog).getByLabelText('Every')).toHaveDisplayValue('3');
   });
 
-  it('checks and unchecks Skip weekends and shows its explanation', async () => {
+  it('checks Skip weekends with its box, unchecks it with its label, and shows its explanation', async () => {
     const { user, dialog } = await openCustomRepeatPage('2027-01-14');
     const skipWeekends = within(dialog).getByRole('checkbox', { name: 'Skip weekends' });
 
     await user.press(skipWeekends);
     expect(skipWeekends).toBeChecked();
-    await user.press(skipWeekends);
+    await user.press(within(skipWeekends).getByText('Skip weekends'));
 
     expect(skipWeekends).not.toBeChecked();
     expect(

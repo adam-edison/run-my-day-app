@@ -8,8 +8,12 @@ import {
   repeatByBox,
 } from './_fixtures/custom-repeat';
 import { dueDateDialog } from './_fixtures/due';
-import { readDueDialogScroll } from './_fixtures/due-layout';
+import { readCheckboxLayout, readDueDialogScroll } from './_fixtures/due-layout';
 import { expect, test } from './_fixtures/test-with-server';
+
+const sameWeekday =
+  'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
+  'Turn off Skip weekends or change the number.';
 
 const noScroll = {
   isMiddleScrolling: false,
@@ -88,6 +92,34 @@ test.describe('custom repeat page fit', () => {
       expect(
         await isInsideScreen(page, dialog.getByRole('button', { name: /^June 6, 2027/ }))
       ).toBe(true);
+    });
+
+    test(`shows the Skip weekends checkbox with its label beside the box, its hint, and the same-weekday error with no scrolling at ${size.width} by ${size.height}`, async ({
+      page,
+    }) => {
+      const dialog = dueDateDialog(page);
+      const skipWeekends = dialog.getByRole('checkbox', { name: 'Skip weekends' });
+      const hint = dialog.getByText('Saturday and Sunday dates are dropped, and counting goes on.');
+      const error = dialog.getByText(sameWeekday);
+
+      await page.setViewportSize(size);
+      await openDateDialogOnNewTask(page, `custom-skip-${size.width}@example.com`, '2027-05-10');
+      await chooseCustom(page, 'Does not repeat');
+      await everyField(page).fill('7');
+      await skipWeekends.click();
+      await backToDateDialog(page).click();
+      await expect(error).toBeVisible();
+
+      await expect(skipWeekends).toHaveAttribute('aria-checked', 'true');
+      expect(await readDueDialogScroll(page, repeatByBox(page, 'By due dates'))).toEqual(noScroll);
+      expect(await readCheckboxLayout(skipWeekends)).toEqual({
+        isBoxSquare: true,
+        isLabelBesideBox: true,
+      });
+      for (const part of [skipWeekends, hint, error]) {
+        expect(await isInsideScreen(page, part)).toBe(true);
+      }
+      expect(await isPageInsideScreenWidth(page)).toBe(true);
     });
 
     test(`keeps every part of 12 months after completion inside the dialog at ${size.width} by ${size.height}`, async ({
