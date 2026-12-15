@@ -76,7 +76,7 @@ describe('task repeat last time API', () => {
       repeat: {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 2 },
+        ends: { type: 'afterCount', count: 2, completedCount: 0 },
       },
     };
     await client.post('/rpc/tasks/update').send({ json: saved });
@@ -84,7 +84,7 @@ describe('task repeat last time API', () => {
     const lastTime = {
       ...saved,
       due: { date: '2026-12-18', time: null },
-      repeat: { ...saved.repeat, ends: { type: 'afterCount', count: 1 } },
+      repeat: { ...saved.repeat, ends: { type: 'afterCount', count: 1, completedCount: 0 } },
     };
 
     const moved = await client.post('/rpc/tasks/update').send({ json: lastTime });

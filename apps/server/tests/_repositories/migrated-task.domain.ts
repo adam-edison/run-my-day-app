@@ -18,3 +18,7 @@ export interface MigratedStatus extends Record<string, unknown> {
   item: 'task' | 'step';
   status: string;
 }
+
+export interface MigratedRepeatingTask extends MigratedTask {
+  repeat: object;
+}

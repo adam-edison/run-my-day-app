@@ -19,12 +19,24 @@ export function toEditedEnds({ ends, repeat }: ShownEndsInput): RepeatEndsDraft 
   return ends ?? toEndsDraft(repeat);
 }
 
-export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | null) {
+export function withDraftEnds(
+  repeat: Repeat | null,
+  ends: RepeatEndsDraft | null,
+  completedCount: number
+) {
   if (ends === null || repeat === null || repeat.type === 'specificDates') {
     return repeat;
   }
 
-  return { ...repeat, ends: toEnds(ends) };
+  return { ...repeat, ends: toEnds(ends, completedCount) };
+}
+
+export function toCompletedCount(repeat: Repeat | null): number {
+  if (repeat === null || repeat.type === 'specificDates' || repeat.ends.type !== 'afterCount') {
+    return 0;
+  }
+
+  return repeat.ends.completedCount;
 }
 
 export function toFirstEndDate(dueDate: string): string {
@@ -47,8 +59,8 @@ export function toEndCalendarHint(dueDate: string, today: string): string {
   return `Choose a date on or after ${dayText}`;
 }
 
-export function readCountIssues(count: string): string[] {
-  const ends = toEnds({ choice: 'afterCount', date: '', count });
+export function readCountIssues(count: string, completedCount: number): string[] {
+  const ends = toEnds({ choice: 'afterCount', date: '', count }, completedCount);
   const parsed = repeatEndsSchema.safeParse(ends);
 
   if (parsed.success) {
@@ -108,7 +120,7 @@ function toEndDateBoxText(date: string, today: string): string {
 }
 
 function toEndCountBoxText(count: string): string {
-  const issues = readCountIssues(count);
+  const issues = readCountIssues(count, 0);
 
   if (issues.length > 0) {
     return 'End by a repeat count';
@@ -148,14 +160,14 @@ function toEndsDraft(repeat: Repeat | null): RepeatEndsDraft {
   return endlessDraft;
 }
 
-function toEnds({ choice, date, count }: RepeatEndsDraft): RepeatEnds {
+function toEnds({ choice, date, count }: RepeatEndsDraft, completedCount: number): RepeatEnds {
   if (choice === 'onDate') {
     return { type: 'onDate', date: date.trim() };
   }
 
   if (choice === 'afterCount') {
     const text = count.trim();
-    return { type: 'afterCount', count: text === '' ? Number.NaN : Number(text) };
+    return { type: 'afterCount', count: text === '' ? Number.NaN : Number(text), completedCount };
   }
 
   return { type: 'never' };

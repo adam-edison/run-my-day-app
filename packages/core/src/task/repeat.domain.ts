@@ -8,10 +8,12 @@ const intervalSchema = z
   .min(1, 'Enter how often it repeats as a number from 1 to 999.')
   .max(999, 'Enter how often it repeats as a number from 1 to 999.');
 
-const timesLeftSchema = z
-  .int('Enter the times left as a whole number, such as 5.')
-  .min(1, 'Enter the times left as a number from 1 to 999.')
-  .max(999, 'Enter the times left as a number from 1 to 999.');
+const endCountSchema = z
+  .int('Enter the number of times as a whole number, such as 5.')
+  .min(1, 'Enter the number of times as a number from 1 to 999.')
+  .max(999, 'Enter the number of times as a number from 1 to 999.');
+
+const completedCountSchema = z.int().min(0).max(998);
 
 const sameWeekdayError =
   'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
@@ -100,7 +102,16 @@ export const repeatEndsSchema = z.discriminatedUnion('type', [
     type: z.literal('onDate'),
     date: z.iso.date('Enter the end date as year-month-day, such as 2026-12-18.'),
   }),
-  z.strictObject({ type: z.literal('afterCount'), count: timesLeftSchema }),
+  z
+    .strictObject({
+      type: z.literal('afterCount'),
+      count: endCountSchema,
+      completedCount: completedCountSchema,
+    })
+    .refine(({ count, completedCount }) => count > completedCount, {
+      error: 'Choose more times than this task has already been done.',
+      path: ['count'],
+    }),
 ]);
 
 export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
@@ -161,6 +172,8 @@ export type Repeat = z.infer<typeof repeatSchema>;
 export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 
 export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
+
+export type EndCount = Extract<RepeatEnds, { type: 'afterCount' }>;
 
 export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
 

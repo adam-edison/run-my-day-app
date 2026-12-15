@@ -7,6 +7,7 @@ import type {
 import type {
   MigratedStatus,
   MigratedStep,
+  MigratedRepeatingTask,
   MigratedTask,
   MigratedTaskStep,
 } from './migrated-task.domain';
@@ -41,6 +42,13 @@ export class MigratedTaskRepository {
     await this.database.execute(
       sql`insert into "task" ("user_id", "title", "status", "priority")
         values (${userId}, ${title}, 'ready', 'none')`
+    );
+  }
+
+  async insertRepeatingTask({ userId, title, repeat }: MigratedRepeatingTask): Promise<void> {
+    await this.database.execute(
+      sql`insert into "task" ("user_id", "title", "status", "priority", "due_date", "repeat")
+        values (${userId}, ${title}, 'ready', 'none', '2026-12-16', ${JSON.stringify(repeat)}::jsonb)`
     );
   }
 

@@ -25,6 +25,7 @@ import {
   isLastTime,
   readEndsIssues,
   endlessDraft,
+  toCompletedCount,
   toEditedEnds,
   withDraftEnds,
 } from './due-dialog-ends.helpers';
@@ -115,15 +116,16 @@ function readDraftIssues(input: DialogDueInput) {
 
 function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   const { draft, repeat, preset, ends, custom } = input;
+  const completedCount = toCompletedCount(repeat);
 
   if (preset === 'custom' && custom !== null) {
     const isDueDate = dueDateSchema.safeParse(draft).success;
     const chosen = isDueDate ? toCustomRepeat(custom, draft) : null;
     const editedEnds = toEditedEnds(input);
-    return { repeat: withDraftEnds(chosen, editedEnds) };
+    return { repeat: withDraftEnds(chosen, editedEnds, completedCount) };
   }
 
   const chosen =
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
-  return { repeat: withDraftEnds(chosen, ends) };
+  return { repeat: withDraftEnds(chosen, ends, completedCount) };
 }

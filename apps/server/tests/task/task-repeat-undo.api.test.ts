@@ -4,7 +4,7 @@ import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { openTaskApiWithClock } from '../_fixtures/task/task-api';
 
 describe('undoing changes to a recurring task through the API', () => {
-  it('brings back 3 times left when the completion of daily ending after 3 times is undone', async () => {
+  it('brings back 0 done when the completion of daily ending after 3 times is undone', async () => {
     const clock = new ClockClientFake(new Date('2026-12-16T15:00:00.000Z'));
     const client = openTaskApiWithClock('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clock).set(
       'X-CSRF-Token',
@@ -31,7 +31,7 @@ describe('undoing changes to a recurring task through the API', () => {
         repeat: {
           type: 'dueDates',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 3 },
+          ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
       },
     });
@@ -48,16 +48,20 @@ describe('undoing changes to a recurring task through the API', () => {
         repeat: {
           type: 'dueDates',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 3 },
+          ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
       },
     });
 
-    expect(completed.body.json.repeat.ends).toEqual({ type: 'afterCount', count: 2 });
+    expect(completed.body.json.repeat.ends).toEqual({
+      type: 'afterCount',
+      count: 3,
+      completedCount: 1,
+    });
     expect(restored.status).toBe(200);
     expect([restored.body.json.due, restored.body.json.repeat.ends]).toEqual([
       { date: '2026-12-16', time: null },
-      { type: 'afterCount', count: 3 },
+      { type: 'afterCount', count: 3, completedCount: 0 },
     ]);
   });
 });

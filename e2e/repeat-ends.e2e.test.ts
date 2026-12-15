@@ -37,7 +37,7 @@ test.describe('repeat ends', () => {
     const dueDate = page.getByLabel('Due', { exact: true });
     const endCalendar = endDateDialog(page);
     const countPanel = repeatCountDialog(page);
-    const timesLeft = countPanel.getByRole('textbox', { name: 'Times left' });
+    const timesLeft = countPanel.getByRole('textbox', { name: 'Times' });
     const lastTime = dialog.getByText('This will be the last time this task comes due.');
     const saved = page.getByText('All changes saved');
 
@@ -71,7 +71,7 @@ test.describe('repeat ends', () => {
     await timesLeft.fill('0');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
     await expect(
-      countPanel.getByText('Enter the times left as a number from 1 to 999.')
+      countPanel.getByText('Enter the number of times as a number from 1 to 999.')
     ).toBeVisible();
 
     await timesLeft.fill('1');
@@ -119,7 +119,7 @@ test.describe('repeat ends', () => {
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(repeatEndsBox(page, 'Ends after 1 time')).toBeVisible();
+    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
@@ -132,7 +132,7 @@ test.describe('repeat ends', () => {
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(repeatEndsBox(page, 'Ends after 1 time')).toBeVisible();
+    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();

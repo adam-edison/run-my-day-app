@@ -68,8 +68,8 @@ export function repeatCountDialog(page: Page): Locator {
 
 export async function setRepeatCount(page: Page, from: string, count: string): Promise<void> {
   await chooseRepeatEnds(page, from, 'End by a repeat count');
-  await expect(repeatCountDialog(page).getByRole('textbox', { name: 'Times left' })).toBeFocused();
-  await repeatCountDialog(page).getByRole('textbox', { name: 'Times left' }).fill(count);
+  await expect(repeatCountDialog(page).getByRole('textbox', { name: 'Times' })).toBeFocused();
+  await repeatCountDialog(page).getByRole('textbox', { name: 'Times' }).fill(count);
   await repeatCountDialog(page).getByRole('button', { name: 'Set', exact: true }).click();
 }
 

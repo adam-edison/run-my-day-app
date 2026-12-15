@@ -48,7 +48,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     expect(screen.getByRole('radio', { name: 'End by a repeat count' })).toBeOnTheScreen();
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
     const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Times left'), '2');
+    await user.type(within(countPanel).getByLabelText('Times'), '2');
     await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
     expect(screen.queryByLabelText('Choose the repeat count')).toBeNull();
     expect(
@@ -61,7 +61,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 2 },
+        ends: { type: 'afterCount', count: 2, completedCount: 0 },
       },
     ]);
   });
@@ -76,7 +76,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount' as const, count: 3 },
+        ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
       title: 'Take antibiotics',
       steps: [
