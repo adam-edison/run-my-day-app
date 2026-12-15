@@ -6,12 +6,14 @@ import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-tim
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useSignedInState } from '../hooks/use-signed-in-state.hook';
+import { ExpiredSessionSignIn } from './ExpiredSessionSignIn.component';
 
 export function ProtectedStack() {
   const { sessionState } = useAppClients();
-  const { isSignedIn } = useSignedInState(sessionState);
+  const { isSignedIn, isExpired } = useSignedInState(sessionState);
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
-  const isAppShown = isSignedIn && isSupportedBuild;
+  const isAppOpen = isSignedIn || isExpired;
+  const isAppShown = isAppOpen && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
   const colors = useThemeColors();
 
@@ -27,7 +29,7 @@ export function ProtectedStack() {
           <Stack.Screen name="history/index" />
           <Stack.Screen name="settings" />
         </Stack.Protected>
-        <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
+        <Stack.Protected guard={isSupportedBuild && !isAppOpen}>
           <Stack.Screen name="sign-in" />
           <Stack.Screen name="create-account" />
         </Stack.Protected>
@@ -35,6 +37,7 @@ export function ProtectedStack() {
           <Stack.Screen name="unsupported-build" />
         </Stack.Protected>
       </Stack>
+      {isAppShown && isExpired && <ExpiredSessionSignIn />}
     </AppNavigation>
   );
 }

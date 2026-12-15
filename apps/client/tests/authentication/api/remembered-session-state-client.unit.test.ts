@@ -38,4 +38,16 @@ describe('remembered session state client', () => {
       { state: 'signed-out', saved: false },
     ]);
   });
+
+  it('forgets the sign-in when the session expires', () => {
+    const session = new SessionFake('signed-in');
+    const rememberedSignIn = new RememberedSignInFake();
+    const client = new RememberedSessionStateClient(session, rememberedSignIn);
+    onTestFinished(client.subscribe(() => {}));
+
+    session.publish('expired');
+
+    expect(rememberedSignIn.isSaved()).toBe(false);
+    expect(rememberedSignIn.removeCount).toBe(1);
+  });
 });

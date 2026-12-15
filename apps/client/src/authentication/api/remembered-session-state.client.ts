@@ -47,7 +47,7 @@ export class RememberedSessionStateClient implements SessionStateInterface {
       this.rememberedSignIn.save();
     }
 
-    if (state === 'signed-out') {
+    if (state === 'signed-out' || state === 'expired') {
       this.rememberedSignIn.remove();
     }
   }

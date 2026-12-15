@@ -49,6 +49,21 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
   );
 }
 
+export async function openSignedInScreens(clients: AppClients, initialUrl: string): Promise<void> {
+  const Wrapper = createAppClientsWrapper(clients);
+
+  await renderAppRoutes(
+    {
+      _layout: () => (
+        <Wrapper>
+          <ProtectedStack />
+        </Wrapper>
+      ),
+    },
+    initialUrl
+  );
+}
+
 function Home() {
   return <Text>Home screen</Text>;
 }

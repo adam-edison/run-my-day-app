@@ -39,7 +39,7 @@ export interface PasswordStrengthInterface {
   loadEstimator(): Promise<PasswordEstimator>;
 }
 
-export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
+export type SessionState = 'signed-in' | 'signed-out' | 'expired' | 'unconfirmed';
 
 export interface SessionStateInterface {
   getSnapshot(): SessionState;
@@ -81,6 +81,9 @@ export interface BetterAuthInterface {
     useSession: {
       readonly value: BetterAuthSessionSnapshot | undefined;
       listen(onChange: () => void): () => void;
+    };
+    $store: {
+      notify(signal: '$sessionSignal'): void;
     };
   };
 }

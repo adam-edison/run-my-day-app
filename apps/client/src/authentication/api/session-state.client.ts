@@ -10,13 +10,24 @@ const UNAUTHORIZED_STATUS = 401;
 
 export class SessionStateClient implements SessionStateInterface {
   private readonly betterAuth: BetterAuthInterface;
+  private hasBeenSignedIn = false;
 
   constructor({ betterAuth }: BetterAuthAdapterInput) {
     this.betterAuth = betterAuth;
   }
 
   getSnapshot(): SessionState {
-    return this.toSessionState(this.betterAuth.client.useSession.value);
+    const state = this.toSessionState(this.betterAuth.client.useSession.value);
+
+    if (state === 'signed-in') {
+      this.hasBeenSignedIn = true;
+    }
+
+    if (state === 'signed-out' && this.hasBeenSignedIn) {
+      return 'expired';
+    }
+
+    return state;
   }
 
   getUserName(): string {
@@ -26,6 +37,10 @@ export class SessionStateClient implements SessionStateInterface {
 
   subscribe(onChange: () => void): () => void {
     return this.betterAuth.client.useSession.listen(onChange);
+  }
+
+  recheck(): void {
+    this.betterAuth.client.$store.notify('$sessionSignal');
   }
 
   private toSessionState(snapshot: BetterAuthSessionSnapshot | undefined): SessionState {
