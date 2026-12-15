@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+
+import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
+
+describe('repeat changes on the History page', () => {
+  it('names a repeat set on a task and a repeat removed from it', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const weekly = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
+      ends: { type: 'never' as const },
+    };
+
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-12T10:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'edited',
+          changes: { repeat: { old: null, new: weekly } },
+        },
+        {
+          id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+          occurredAt: '2026-12-12T11:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'edited',
+          changes: { repeat: { old: weekly, new: null } },
+        },
+      ],
+      tasks: [
+        {
+          id: taskId,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          repeat: null,
+          title: 'Take out recycling',
+          status: 'ready' as const,
+          steps: [
+            {
+              id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+              title: 'Take out recycling',
+              estimateSeconds: 300,
+              status: 'ready' as const,
+              timeSpentSeconds: null,
+            },
+          ],
+          due: { date: '2026-12-17', time: null },
+        },
+      ],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-12T15:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries.map(({ change }) => change)).toEqual([
+      'Repeat removed',
+      'Repeats weekly on Thursday',
+    ]);
+  });
+
+  it('names the times left after a completion and the repeat ended by the last completion', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const twice = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+      ends: { type: 'afterCount' as const, count: 2 },
+    };
+    const once = { ...twice, ends: { type: 'afterCount' as const, count: 1 } };
+
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+          occurredAt: '2026-12-12T10:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'statusChanged',
+          changes: { status: { old: 'ready', new: 'done' } },
+        },
+        {
+          id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-12T10:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'edited',
+          changes: { repeat: { old: twice, new: once } },
+        },
+        {
+          id: '3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f',
+          occurredAt: '2026-12-12T11:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'statusChanged',
+          changes: { status: { old: 'ready', new: 'done' } },
+        },
+        {
+          id: '4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80',
+          occurredAt: '2026-12-12T11:00:00.000Z',
+          itemType: 'task',
+          itemId: taskId,
+          eventType: 'edited',
+          changes: { repeat: { old: once, new: null } },
+        },
+      ],
+      tasks: [
+        {
+          id: taskId,
+          createdAt: '2026-12-01T10:00:00.000Z',
+          repeat: null,
+          title: 'Vitamins',
+          status: 'done' as const,
+          steps: [
+            {
+              id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+              title: 'Vitamins',
+              estimateSeconds: 300,
+              status: 'done' as const,
+              timeSpentSeconds: 300,
+            },
+          ],
+          due: { date: '2026-12-13', time: null },
+        },
+      ],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-12T15:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries.map(({ change }) => change)).toEqual([
+      'Repeat ended',
+      'Status changed to Done',
+      '1 time left',
+      'Status changed to Done',
+    ]);
+  });
+});

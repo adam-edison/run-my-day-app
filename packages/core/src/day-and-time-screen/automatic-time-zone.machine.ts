@@ -19,7 +19,7 @@ export function createAutomaticTimeZoneMachine(dayAndTimeApi: DayAndTimeApiInter
       loadHistory: createHistoryLoadRequest(dayAndTimeApi),
       saveSettings: createSettingsSaveRequest(dayAndTimeApi),
     },
-    guards: { timeZoneChanged: hasTimeZoneChanged },
+    guards: { saveNeeded: isSaveNeeded },
     actions: {
       recordDeviceTimeZone: assign(toDeviceTimeZoneContents),
       recordRequest: assign(toRequestContents),
@@ -35,7 +35,7 @@ export function createAutomaticTimeZoneMachine(dayAndTimeApi: DayAndTimeApiInter
         invoke: { src: 'loadHistory' },
         on: {
           loaded: [
-            { guard: 'timeZoneChanged', target: 'saving', actions: 'recordRequest' },
+            { guard: 'saveNeeded', target: 'saving', actions: 'recordRequest' },
             { target: 'idle' },
           ],
           loadFailed: 'idle',
@@ -54,7 +54,7 @@ function toDeviceTimeZoneContents({ event }: AutomaticTimeZonePieceInput) {
   return { deviceTimeZone: event.deviceTimeZone };
 }
 
-function hasTimeZoneChanged({ context, event }: AutomaticTimeZonePieceInput): boolean {
+function isSaveNeeded({ context, event }: AutomaticTimeZonePieceInput): boolean {
   assertEvent(event, 'loaded');
   const requests = toAutomaticTimeZoneRequests(event.history, context.deviceTimeZone);
   return requests.length > 0;

@@ -16,6 +16,7 @@ import {
   type SavedTask,
   type Task,
   type TaskIdRequest,
+  isRepeatKept,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -26,6 +27,7 @@ import type {
 } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
+  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
@@ -36,6 +38,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly stepEditLogService: StepEditLogServiceInterface;
+  private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
@@ -44,12 +47,14 @@ export class TaskService implements TaskServiceInterface {
     taskRepository,
     activityLogRepository,
     stepEditLogService,
+    taskRecurrenceService,
     clockClient,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
     this.stepEditLogService = stepEditLogService;
+    this.taskRecurrenceService = taskRecurrenceService;
     this.clockClient = clockClient;
   }
 
@@ -83,7 +88,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const { id, title, status, steps, due } = request;
+    const { id, title, status, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
 
     if (isDoneStepChanged(before.steps, steps)) {
@@ -91,12 +96,14 @@ export class TaskService implements TaskServiceInterface {
     }
 
     const savedSteps = keepStepProgress(before.steps, steps);
+    const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
     const update = {
       id,
       title,
-      status: toStatusAfterSteps(savedSteps, status ?? before.status),
+      status: savedStatus,
       steps: savedSteps,
       due,
+      repeat: isRepeatKept({ hasDueDate: due !== null, status: savedStatus }) ? repeat : null,
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
@@ -109,7 +116,11 @@ export class TaskService implements TaskServiceInterface {
     const statusEvents = toStatusChangedEvents(before, task, occurredAt);
     await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const [editEventId = null] = editEventIds;
-    return { task, editEventId };
+    const wasOpen = before.status !== 'done';
+    const restarted = wasOpen
+      ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
+      : task;
+    return { task: restarted, editEventId };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {

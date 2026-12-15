@@ -22,6 +22,16 @@
     ]
   },
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "gh pr list --state merged --limit 5 --json number,title --jq '\"Merged pull requests, newest first: \" + (map(\"#\\(.number) \\(.title)\") | join(\"; \"))'"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

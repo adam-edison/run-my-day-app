@@ -1,9 +1,10 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import { isRepeatKept } from '../task/repeat-rules.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
-import { toDraftWithSavedProgress } from './task-editor-step-done.helpers';
+import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import {
   parseTaskChanges,
   toDueDraft,
@@ -14,6 +15,7 @@ import {
   longestRetryDelayMilliseconds,
   noFieldErrors,
   type SaveTiming,
+  type TaskDraft,
   type TaskEditorEffects,
   type TaskEditorEvent,
   type TaskEditorPieceInput,
@@ -84,10 +86,9 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'stepsDeleted',
   ]);
   const timing = toSaveTiming(event);
-  const { draft } = event;
   return {
     type: 'draftChanged' as const,
-    draft,
+    draft: withRepeatRules(event.draft),
     previous: context.draft,
     timing,
     origin: 'edit' as const,
@@ -108,8 +109,8 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, steps, due } = event.task;
-  const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due) };
+  const { title, status, steps, due, repeat } = event.task;
+  const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due), repeat };
   const savedProgress = toTaskProgress(event.task);
   return { draft, savedStatus: status, savedProgress, dayAndTimeHistory: event.dayAndTimeHistory };
 }
@@ -137,4 +138,10 @@ function toSaveTiming(event: TaskEditorEvent): SaveTiming {
   }
 
   return event.type === 'titleChanged' ? 'typed' : 'tapped';
+}
+
+function withRepeatRules(draft: TaskDraft): TaskDraft {
+  const hasDueDate = draft.due.date.trim() !== '';
+  const isKept = isRepeatKept({ hasDueDate, status: draft.status });
+  return isKept ? draft : { ...draft, repeat: null };
 }
