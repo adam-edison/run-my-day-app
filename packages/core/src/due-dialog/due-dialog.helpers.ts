@@ -20,7 +20,7 @@ import type {
   ShownEndsInput,
   ShownPresetInput,
 } from './due-dialog.domain';
-import { isEndsChanged, readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
+import { isLastTime, readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
 
 export function toDueCalendarSettings({
   dayAndTimeHistory,
@@ -82,16 +82,23 @@ export function toShadedDialogDates(input: ShadedDialogDatesInput): string[] {
   return toShadedDates({ repeat, dueDate: draft, month, firstDayOfWeek });
 }
 
+export function isLastTimeChosen(
+  context: ShownEndsInput,
+  { today, firstDayOfWeek }: DueCalendarSettings
+): boolean {
+  const dueDate = context.draft.trim();
+  const { repeat } = toDraftRepeat({ ...context, draft: dueDate });
+  return isLastTime({ repeat, dueDate, today, firstDayOfWeek });
+}
+
 export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
-  const { context, event } = piece;
+  const { event } = piece;
   assertEvent(event, 'setPressed');
   const input = toDialogDueInput(piece);
   const due = toDialogDue(input);
   const { repeat } = toDialogRepeat(piece, due);
   const { today, firstDayOfWeek } = event;
-  const isChanged = isEndsChanged(context);
-  const dueDate = due.date;
-  return readEndsIssues({ repeat, dueDate, isEndsChanged: isChanged, today, firstDayOfWeek });
+  return readEndsIssues({ repeat, dueDate: due.date, today, firstDayOfWeek });
 }
 
 function toDraftRepeat({ draft, repeat, preset, ends }: ShownEndsInput): RepeatChange {

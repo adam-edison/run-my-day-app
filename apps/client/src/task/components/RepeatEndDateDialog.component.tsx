@@ -1,5 +1,5 @@
 import { Dialog } from '../../layout/components/Dialog.component';
-import type { RepeatEndDateDialogProps } from '../due.domain';
+import type { RepeatEndDateDialogProps } from '../repeat.domain';
 import { DueCalendar } from './DueCalendar.component';
 
 export function RepeatEndDateDialog({

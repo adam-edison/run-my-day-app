@@ -3,6 +3,8 @@ import {
   createDueDialogMachine,
   type DueField,
   isEndsShown,
+  isLastTimeChosen,
+  lastTimeNote,
   toEditedEnds,
   toShadedDialogDates,
   toShownPreset,
@@ -23,9 +25,8 @@ import type {
   DueDialogInput,
   DueFieldRefs,
   FocusRequest,
-  RepeatControls,
-  RepeatEndsControls,
 } from '../due.domain';
+import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
@@ -56,6 +57,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const repeatEnds: RepeatEndsControls = {
     ends: toEditedEnds(snapshot.context),
     error: snapshot.context.endsError,
+    note: isLastTimeChosen(snapshot.context, calendarSettings) ? lastTimeNote : null,
     calendar: {
       isOpen: snapshot.matches({ open: 'endCalendar' }),
       month: snapshot.context.endMonth,

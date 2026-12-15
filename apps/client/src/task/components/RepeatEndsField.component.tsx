@@ -1,9 +1,10 @@
 import { ChoiceField } from '../../form/components/ChoiceField.component';
-import { type RepeatEndsFieldProps, repeatEndsChoices } from '../due.domain';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { type RepeatEndsFieldProps, repeatEndsChoices } from '../repeat.domain';
 import { RepeatEndsInput } from './RepeatEndsInput.component';
 
 export function RepeatEndsField(props: RepeatEndsFieldProps) {
-  const { ends, canEdit, onChooseEnds } = props;
+  const { ends, note, canEdit, onChooseEnds } = props;
 
   return (
     <>
@@ -16,6 +17,7 @@ export function RepeatEndsField(props: RepeatEndsFieldProps) {
         onChoose={onChooseEnds}
       />
       <RepeatEndsInput {...props} />
+      {note !== null && <ThemedText variant="muted">{note}</ThemedText>}
     </>
   );
 }

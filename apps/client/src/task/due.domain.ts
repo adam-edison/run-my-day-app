@@ -7,19 +7,13 @@ import type {
   DueCalendarSettings,
   DueField,
 } from '@run-my-day/core/due-dialog';
-import type {
-  DateShortcut,
-  DueDraft,
-  Repeat,
-  RepeatEndsDraft,
-  RepeatPreset,
-  RepeatPresetChoice,
-} from '@run-my-day/core/task';
+import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { TextInput } from 'react-native';
 
-import type { Choice, IconProps } from '../form/form.domain';
+import type { IconProps } from '../form/form.domain';
+import type { RepeatControls, RepeatEndsControls } from './repeat.domain';
 
 type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => void;
 
@@ -78,51 +72,6 @@ export interface DueDialogInput {
   calendarSettings: DueCalendarSettings;
   onChangeDue: DueChange;
 }
-
-export interface RepeatControls {
-  preset: RepeatPreset;
-  choices: RepeatPresetChoice[];
-  onChoosePreset: (preset: string) => void;
-}
-
-export interface RepeatFieldProps extends RepeatControls {
-  canEdit: boolean;
-}
-
-interface RepeatEndCalendarControls {
-  isOpen: boolean;
-  month: string;
-  firstDayOfWeek: DayOfTheWeek;
-  onOpen: () => void;
-  onShiftMonth: (change: number) => void;
-  onShowThisMonth: () => void;
-  onPressDate: (date: string) => void;
-  onClose: () => void;
-}
-
-export interface RepeatEndsControls {
-  ends: RepeatEndsDraft;
-  error: string | null;
-  calendar: RepeatEndCalendarControls;
-  onChooseEnds: (choice: string) => void;
-  onChangeDate: (date: string) => void;
-  onChangeCount: (count: string) => void;
-}
-
-export interface RepeatEndsFieldProps extends RepeatEndsControls {
-  canEdit: boolean;
-}
-
-export interface RepeatEndDateDialogProps extends RepeatEndCalendarControls {
-  endDate: string;
-  canEdit: boolean;
-}
-
-export const repeatEndsChoices: Choice[] = [
-  { value: 'never', label: 'Endless' },
-  { value: 'onDate', label: 'End by a date' },
-  { value: 'afterCount', label: 'End by a repeat count' },
-];
 
 export interface DueDialogProps {
   field: DueField;

@@ -2,7 +2,7 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days';
 
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
-import type { RepeatEndsFieldProps } from '../due.domain';
+import type { RepeatEndsFieldProps } from '../repeat.domain';
 import { RepeatEndDateDialog } from './RepeatEndDateDialog.component';
 
 export function RepeatEndsInput({
