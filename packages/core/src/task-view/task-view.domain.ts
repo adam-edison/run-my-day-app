@@ -106,8 +106,6 @@ export type TaskViewProperty = z.infer<typeof taskViewPropertySchema>;
 
 export type TaskViewOperator = z.infer<typeof taskViewOperatorSchema>;
 
-export type RelativeDate = z.infer<typeof relativeDateSchema>;
-
 export type TaskViewOperand = z.infer<typeof operandSchema>;
 
 export interface TaskViewOperationInput {
@@ -152,6 +150,7 @@ export interface TaskViewContext {
 
 export interface TaskViewMoment {
   history: DayAndTimeHistory;
+  now: string;
   today: string;
   routineTaskIds: ReadonlySet<string>;
 }
@@ -161,12 +160,11 @@ export type TaskViewRead = (task: Task, moment: TaskViewMoment) => TaskViewValue
 export interface TaskViewPropertyDefinition {
   operationSchema: z.ZodType;
   read: TaskViewRead;
-  sortValue: TaskViewRead | null;
+  sortValue: TaskViewRead;
 }
 
 export interface TaskViewSortedTask {
   task: Task;
-  index: number;
   values: TaskViewValue[];
 }
 
