@@ -8,7 +8,7 @@ import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
 import { FilterBuilder } from '../../task-view/components/FilterBuilder.component';
 import { FilterToggle } from '../../task-view/components/FilterToggle.component';
 import { TaskViewList } from '../../task-view/components/TaskViewList.component';
-import { TaskViewSheet } from '../../task-view/components/TaskViewSheet.component';
+import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -44,7 +44,7 @@ export function TasksScreen() {
   const card = (
     <Card style={styles.card}>
       {isPhone ? (
-        <TaskViewSheet {...viewListProps} chosenName={chosenName} />
+        <TaskViewTitle {...viewListProps} chosenName={chosenName} />
       ) : (
         <ThemedText role="heading" aria-level={2} variant="sectionTitle">
           {chosenName}

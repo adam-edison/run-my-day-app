@@ -66,8 +66,13 @@ export function toCalendarDate(history: DayAndTimeHistory, moment: string): stri
 }
 
 export function toShortDayName(date: string): string {
+  const day = toDayOfTheWeek(date);
+  return shortDayNames[day];
+}
+
+export function toDayOfTheWeek(date: string): DayOfTheWeek {
   const { dayOfWeek } = Temporal.PlainDate.from(date);
-  return shortDayNames[daysOfTheWeek[dayOfWeek - 1] ?? 'monday'];
+  return daysOfTheWeek[dayOfWeek - 1] ?? 'monday';
 }
 
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {

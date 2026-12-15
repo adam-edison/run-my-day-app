@@ -39,3 +39,23 @@ describe('months after completion', () => {
     expect(next).toEqual({ type: 'moved', dueDate: '2028-02-29', repeat });
   });
 });
+
+describe('years after completion', () => {
+  it('moves a 1 year after repeat completed February 29, 2028 to February 28, 2029', () => {
+    const repeat = {
+      type: 'completionDate' as const,
+      interval: 1,
+      unit: 'years' as const,
+      ends: { type: 'never' as const },
+    };
+
+    const next = toNextOccurrence({
+      repeat,
+      dueDate: '2028-02-29',
+      today: '2028-02-29',
+      firstDayOfWeek: 'monday',
+    });
+
+    expect(next).toEqual({ type: 'moved', dueDate: '2029-02-28', repeat });
+  });
+});

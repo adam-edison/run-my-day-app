@@ -2,7 +2,12 @@ import { ORPCError } from '@orpc/server';
 
 import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
-import { DoneStepChangedError, StepNotFoundError, TaskNotFoundError } from './task.error';
+import {
+  DoneStepChangedError,
+  StepNotFoundError,
+  TaskLockedError,
+  TaskNotFoundError,
+} from './task.error';
 
 export class TaskController {
   readonly routes;
@@ -54,6 +59,10 @@ function toTaskApiError(error: unknown): unknown {
 
   if (error instanceof DoneStepChangedError) {
     return new ORPCError('CONFLICT', { message: error.message });
+  }
+
+  if (error instanceof TaskLockedError) {
+    return new ORPCError('LOCKED', { status: 423, message: error.message });
   }
 
   return error;

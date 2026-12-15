@@ -25,6 +25,11 @@ export interface DueDialogFrame {
   areRowGapsClosed: boolean;
 }
 
+export interface CheckboxLayout {
+  isBoxSquare: boolean;
+  isLabelBesideBox: boolean;
+}
+
 export interface DueDialogScroll {
   isMiddleScrolling: boolean;
   isTopShadowShown: boolean;
@@ -136,8 +141,21 @@ export interface TaskViewsLayout {
   areViewRowsInsideTheList: boolean;
 }
 
+export interface TaskViewDialogPlace {
+  isJustUnderTheTitle: boolean;
+  isOnScreen: boolean;
+}
+
 export interface TaskViewsParts {
   parts: Locator[];
   list: Locator;
   rows: Locator;
+}
+
+export interface ReadOnlyEditorLayout {
+  areFieldsGreyed: boolean;
+  isStatusClear: boolean;
+  areFieldsApart: boolean;
+  isPageInsideScreenWidth: boolean;
+  isBarAtBottom: boolean;
 }

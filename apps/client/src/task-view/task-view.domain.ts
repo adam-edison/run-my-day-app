@@ -26,7 +26,7 @@ export interface TaskViewListProps {
   onRetry: () => void;
 }
 
-export interface TaskViewSheetProps extends TaskViewListProps {
+export interface TaskViewTitleProps extends TaskViewListProps {
   chosenName: string;
 }
 

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   countTextLines,
@@ -7,7 +7,7 @@ import {
   isInsideScreen,
   isPageInsideScreenWidth,
 } from './boxes';
-import type { TaskViewsLayout, TaskViewsParts } from './layout.domain';
+import type { TaskViewDialogPlace, TaskViewsLayout, TaskViewsParts } from './layout.domain';
 
 export async function readTaskViewsLayout(
   page: Page,
@@ -26,5 +26,21 @@ export async function readTaskViewsLayout(
     isEachViewRowOnOneLine: rowLineCounts.every(count => count === 1),
     areViewRowsApart: hasNoOverlaps(rowBoxes),
     areViewRowsInsideTheList: await isEachInside(rows, list),
+  };
+}
+
+export async function readTaskViewDialogPlace(
+  page: Page,
+  title: Locator,
+  dialog: Locator
+): Promise<TaskViewDialogPlace> {
+  const titleBox = await title.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  const gap =
+    titleBox === null || dialogBox === null ? -1 : dialogBox.y - titleBox.y - titleBox.height;
+
+  return {
+    isJustUnderTheTitle: gap >= 0 && gap <= 16,
+    isOnScreen: await isInsideScreen(page, dialog),
   };
 }

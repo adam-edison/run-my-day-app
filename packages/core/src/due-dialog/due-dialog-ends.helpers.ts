@@ -13,7 +13,7 @@ import { toMonthDayText } from '../task/due-text.helpers';
 import { dueDateSchema, endBeforeDueMessage } from '../task/task.domain';
 import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
 
-const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
+export const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
 
 export function toEditedEnds({ ends, repeat }: ShownEndsInput): RepeatEndsDraft {
   return ends ?? toEndsDraft(repeat);

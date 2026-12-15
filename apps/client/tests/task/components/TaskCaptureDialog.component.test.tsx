@@ -79,9 +79,7 @@ describe('task capture dialog', () => {
     await user.type(screen.getByLabelText('Task title'), 'Pay rent', { submitEditing: true });
 
     expect(
-      await screen.findByText(
-        'Your session has expired. Sign out and sign in again to add this task.'
-      )
+      await screen.findByText('Your session expired, so this task was not added. Add it again.')
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
     expect(screen.getByLabelText('Task title')).toBeEnabled();

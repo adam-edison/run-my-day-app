@@ -12,6 +12,13 @@ export class DoneStepChangedError extends Error {
   }
 }
 
+export class TaskLockedError extends Error {
+  constructor() {
+    super('A Done or Canceled task cannot be edited, except its status.');
+    this.name = 'TaskLockedError';
+  }
+}
+
 export class StepNotFoundError extends Error {
   constructor() {
     super('Step not found');

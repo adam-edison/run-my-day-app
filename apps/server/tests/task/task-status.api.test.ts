@@ -132,34 +132,6 @@ describe('task status API', () => {
     expect(marked.status).toBe(404);
   });
 
-  it('saves a new title for a Done task and keeps it Done when the save sends no status', async () => {
-    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
-    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
-    const { id, steps } = create.body.json;
-    await client.post('/rpc/tasks/markStepDone').send({
-      json: {
-        id,
-        stepId: steps[0].id,
-        timeSpentSeconds: 2100,
-      },
-    });
-    const update = await client.post('/rpc/tasks/update').send({
-      json: {
-        id,
-        due: null,
-        repeat: null,
-        title: 'Buy 10 stamps',
-        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
-      },
-    });
-
-    expect(update.status).toBe(200);
-    expect([update.body.json.task.title, update.body.json.task.status]).toEqual([
-      'Buy 10 stamps',
-      'done',
-    ]);
-  });
-
   it('completes a task when a save deletes its only step that is not done', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client

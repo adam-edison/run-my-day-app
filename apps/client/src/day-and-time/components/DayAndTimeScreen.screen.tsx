@@ -34,7 +34,7 @@ const dayLabels: Record<DayOfTheWeek, string> = {
 
 const errorMessages: Record<DayAndTimeRejection | 'saveUnconfirmed', string> = {
   invalidSettings: 'The server does not accept this time zone. Choose another time zone.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to save your settings.',
+  unauthorized: 'Your session expired, so your settings were not saved. Choose them again.',
   forbidden: 'You do not have permission to change these settings.',
   saveUnconfirmed: 'The server did not confirm your change. Choose it again to keep it.',
 };

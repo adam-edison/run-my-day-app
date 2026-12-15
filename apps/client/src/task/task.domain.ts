@@ -58,7 +58,13 @@ export interface RepeatLabelProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusMenuProps, PriorityMenuProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends
+    StepListProps,
+    Omit<StatusMenuProps, 'canEdit'>,
+    PriorityMenuProps,
+    Omit<DueFieldsProps, 'canEdit'> {
+  canChangeStatus: boolean;
+  isReadOnly: boolean;
   title: string;
   titleError: string | null;
   saveStatusText: string;
