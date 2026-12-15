@@ -2,6 +2,7 @@ import { ErrorBoundary, Slot } from 'expo-router';
 import { Text } from 'react-native';
 
 import type { AppClients } from '../../../src/app.domain';
+import { UnsupportedBuildMessage } from '../../../src/app-update/components/UnsupportedBuildMessage.component';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
 import { createAppClientsWrapper } from '../app-clients-provider';
 import { renderAppRoutes } from '../app-router';
@@ -42,6 +43,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
       'tasks/[id]': () => <Text>Task editor screen</Text>,
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
+      'unsupported-build': UnsupportedBuildMessage,
     },
     initialUrl
   );

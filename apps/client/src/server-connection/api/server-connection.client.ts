@@ -4,6 +4,7 @@ import { SimpleCsrfProtectionLinkPlugin } from '@orpc/client/plugins';
 import { ResponseValidationPlugin } from '@orpc/contract/plugins';
 import { contract, RPC_PATH } from '@run-my-day/core/contract';
 
+import type { ContractVersionCheckInterface } from '../../app-update/app-update.domain';
 import type {
   RpcClient,
   ServerConnectionClientInput,
@@ -16,17 +17,25 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   readonly serverOrigin: string;
   readonly rpc: RpcClient;
   private readonly requestTimeoutMilliseconds: number;
+  private readonly contractVersionCheck: ContractVersionCheckInterface;
 
-  constructor({ serverOrigin, requestTimeoutMilliseconds }: ServerConnectionClientInput) {
+  constructor({
+    serverOrigin,
+    requestTimeoutMilliseconds,
+    contractVersionCheck,
+  }: ServerConnectionClientInput) {
     this.serverOrigin = serverOrigin;
     this.requestTimeoutMilliseconds = requestTimeoutMilliseconds;
+    this.contractVersionCheck = contractVersionCheck;
     this.rpc = this.createRpcClient();
   }
 
   async fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
     const signal = this.withDeadline(input, init);
     const options = { ...init, signal };
-    return this.attemptFetch(input, options);
+    const response = await this.attemptFetch(input, options);
+    this.contractVersionCheck.checkResponse(response);
+    return response;
   }
 
   private createRpcClient(): RpcClient {
