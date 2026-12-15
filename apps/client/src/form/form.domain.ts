@@ -5,6 +5,7 @@ import type {
   TextInput,
   TextInputProps,
   TextStyle,
+  View,
   ViewStyle,
 } from 'react-native';
 
@@ -78,6 +79,8 @@ export interface Choice {
 
 export interface ChoiceFieldProps {
   label: string;
+  buttonRef?: Ref<ComponentRef<typeof View>>;
+  isLabelShown?: boolean;
   description?: string;
   choices: Choice[];
   selectedValue: string | null;
@@ -110,7 +113,29 @@ export interface ChoiceSearchFieldProps {
   onChangeText: (text: string) => void;
 }
 
+export interface ChoiceFieldLabelProps {
+  label: string;
+  description: string | undefined;
+}
+
+export interface CheckboxFieldProps {
+  label: string;
+  hint: string;
+  isChecked: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
+export interface ChoicePillProps {
+  label: string;
+  text: string;
+  isChosen: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
+}
+
 export interface IconButtonProps {
+  ref?: Ref<ComponentRef<typeof View>>;
   label: string;
   icon: ComponentType<IconProps>;
   caption?: string;
@@ -134,4 +159,9 @@ export interface IconProps {
   color: string;
   strokeWidth: number;
   'aria-hidden'?: boolean;
+}
+
+export interface ReadOnlyFieldsProps {
+  isReadOnly: boolean;
+  children: ReactNode;
 }

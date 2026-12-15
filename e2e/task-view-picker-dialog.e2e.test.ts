@@ -1,0 +1,72 @@
+import { fillNewAccount } from './_fixtures/account';
+import { readTaskViewDialogPlace, readTaskViewsLayout } from './_fixtures/task-view-layout';
+import { createTaskView } from './_fixtures/task-views';
+import { expect, test } from './_fixtures/test-with-server';
+
+test.use({ viewport: { width: 390, height: 844 } });
+
+test.describe('task view picker dialog on a phone', () => {
+  test('opens just under the title with every view shown, and closes on Escape or a tap outside, returning focus to the title', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'task-view-picker-dialog@example.com',
+      password: 'a-long-test-password',
+    };
+    const viewTitle = page.getByRole('button', { name: /^View, / });
+    const dialog = page.getByRole('dialog', { name: 'Choose a view' });
+    const views = dialog.getByLabel('Views', { exact: true });
+    const viewRows = views.getByRole('button');
+    const findBox = dialog.getByLabel('Find a view');
+    const laidOut = {
+      arePartsOnScreen: true,
+      isPageInsideScreenWidth: true,
+      arePartsApart: true,
+      isEachViewRowOnOneLine: true,
+      areViewRowsApart: true,
+      areViewRowsInsideTheList: true,
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(viewTitle).toBeVisible();
+    await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
+    await createTaskView(page, 'Bills', { type: 'group', match: 'all', conditions: [] });
+    await page.reload();
+
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 360, height: 680 },
+      { width: 375, height: 660 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await viewTitle.click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toBeFocused();
+      await expect
+        .poll(() => readTaskViewDialogPlace(page, viewTitle, dialog))
+        .toEqual({ isJustUnderTheTitle: true, isOnScreen: true });
+      await expect
+        .poll(async () =>
+          readTaskViewsLayout(page, {
+            parts: [findBox, ...(await viewRows.all())],
+            list: views,
+            rows: viewRows,
+          })
+        )
+        .toEqual(laidOut);
+      await expect(viewRows).toHaveText(['All tasks0', 'Replies0', 'Bills0']);
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(viewTitle).toBeFocused();
+    }
+
+    await viewTitle.click();
+    await page.mouse.click(180, 640);
+    await expect(dialog).toBeHidden();
+    await expect(viewTitle).toBeFocused();
+  });
+});

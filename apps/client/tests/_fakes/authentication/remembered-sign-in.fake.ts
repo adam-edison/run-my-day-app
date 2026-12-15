@@ -3,23 +3,31 @@ import type { RememberedSignInInterface } from '../../../src/authentication/auth
 export class RememberedSignInFake implements RememberedSignInInterface {
   saveCount = 0;
   removeCount = 0;
-  private saved: boolean;
+  private state: 'saved' | 'expired' | 'none';
 
   constructor(saved = false) {
-    this.saved = saved;
+    this.state = saved ? 'saved' : 'none';
   }
 
   isSaved(): boolean {
-    return this.saved;
+    return this.state === 'saved';
+  }
+
+  hasSignedIn(): boolean {
+    return this.state !== 'none';
   }
 
   save(): void {
-    this.saved = true;
+    this.state = 'saved';
     this.saveCount += 1;
   }
 
+  expire(): void {
+    this.state = 'expired';
+  }
+
   remove(): void {
-    this.saved = false;
+    this.state = 'none';
     this.removeCount += 1;
   }
 }

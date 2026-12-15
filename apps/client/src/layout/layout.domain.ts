@@ -37,9 +37,10 @@ interface DialogScrollRequest {
   count: number;
 }
 
-export type SheetProps = PropsWithChildren<{
+export type AnchoredDialogProps = PropsWithChildren<{
   title: string;
   isOpen: boolean;
+  top: number | null;
   onClose: () => void;
 }>;
 
