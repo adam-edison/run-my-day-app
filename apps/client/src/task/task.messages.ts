@@ -4,7 +4,7 @@ import type { PriorityMark } from './priority.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it and try again.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to add this task.',
+  unauthorized: 'Your session expired, so this task was not added. Add it again.',
   forbidden: 'You do not have permission to add tasks.',
 };
 

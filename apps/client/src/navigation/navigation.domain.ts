@@ -37,7 +37,7 @@ export const navigationAreas: NavigationArea[] = [
   },
 ];
 
-export type AppNavigationProps = PropsWithChildren<{ isShown: boolean }>;
+export type AppNavigationProps = PropsWithChildren<{ isShown: boolean; isExpired?: boolean }>;
 
 export type ScreenLayoutProps = PropsWithChildren<{ title: string; isWide?: boolean }>;
 

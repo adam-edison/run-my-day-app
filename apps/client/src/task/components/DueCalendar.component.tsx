@@ -14,6 +14,7 @@ export function DueCalendar({
   shadedDates,
   firstDayOfWeek,
   firstDate = '',
+  chosenDates = [],
   canEdit,
   onPressDate,
   onShiftMonth,
@@ -39,7 +40,7 @@ export function DueCalendar({
               key={date}
               date={date}
               isInMonth={isInMonth(date, month)}
-              isChosen={date === draft}
+              isChosen={date === draft || chosenDates.includes(date)}
               isShaded={shadedDates.includes(date)}
               isBeforeFirstDate={isBeforeFirstEndDate(date, firstDate)}
               canEdit={canEdit}

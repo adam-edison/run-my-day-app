@@ -19,7 +19,6 @@ import type {
   FilterRowParts,
   HistoryLayout,
   HistoryParts,
-  ReadOnlyEditorLayout,
   StepLengthDialogLayout,
   TaskRowLayout,
   TaskRowParts,
@@ -160,6 +159,22 @@ export async function readStepLengthDialogLayout(page: Page): Promise<StepLength
   };
 }
 
+export async function isSignInFormLaidOut(page: Page): Promise<boolean> {
+  const form = page.getByRole('form', { name: 'Sign in' });
+  const parts = [
+    form.getByRole('heading', { name: 'Sign in' }),
+    form.getByLabel('Email', { exact: true }),
+    form.getByLabel('Password', { exact: true }),
+    form.getByRole('button', { name: 'Sign in', exact: true }),
+  ];
+  const alert = form.getByRole('alert');
+  const shownParts = (await alert.isVisible()) ? [...parts, alert] : parts;
+  const boxes = await Promise.all(shownParts.map(part => part.boundingBox()));
+  const isEachInside = await Promise.all(shownParts.map(part => isInsideScreen(page, part)));
+
+  return hasNoOverlaps(boxes) && isEachInside.every(Boolean) && (await isInsideScreen(page, form));
+}
+
 export async function readCompletionToastLayout(page: Page): Promise<CompletionToastLayout> {
   const toast = page.getByRole('status').filter({ hasText: 'Completed. Next due' });
   const parts = [
@@ -178,40 +193,4 @@ export async function readCompletionToastLayout(page: Page): Promise<CompletionT
     arePartsApart: hasNoOverlaps(boxes),
     isToastAboveBar: isBoxAbove(toastBox, await bar.boundingBox()),
   };
-}
-
-export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEditorLayout> {
-  const form = page.getByRole('form', { name: 'Edit task' });
-  const status = page.getByRole('button', { name: /^Status, / });
-  const fields = [
-    form.getByLabel('Title', { exact: true }),
-    page.getByRole('button', { name: /^Priority, / }),
-    page.getByLabel('Due', { exact: true }),
-    page.getByRole('list', { name: 'Steps' }),
-  ];
-  const opacities = await Promise.all(fields.map(readShownOpacity));
-  const boxes = await Promise.all([status, ...fields].map(part => part.boundingBox()));
-  const bar = page.getByRole('toolbar', { name: 'Task actions' });
-
-  return {
-    areFieldsGreyed: opacities.every(opacity => opacity === 0.5),
-    isStatusClear: (await readShownOpacity(status)) === 1,
-    areFieldsApart: hasNoOverlaps(boxes),
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    isBarAtBottom: (await bottomEdge(bar)) === page.viewportSize()?.height,
-  };
-}
-
-export async function isFocusInReadOnlyFields(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.activeElement?.closest('[aria-disabled="true"]') != null);
-}
-
-async function readShownOpacity(part: Locator): Promise<number> {
-  return part.evaluate(element => {
-    let opacity = 1;
-    for (let node: Element | null = element; node !== null; node = node.parentElement) {
-      opacity *= Number.parseFloat(getComputedStyle(node).opacity);
-    }
-    return opacity;
-  });
 }

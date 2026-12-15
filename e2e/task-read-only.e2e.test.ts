@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
-import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/layout';
+import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 

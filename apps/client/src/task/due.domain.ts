@@ -12,7 +12,7 @@ import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { RepeatControls, RepeatEndsControls } from './repeat.domain';
+import type { CustomRepeatControls, RepeatControls, RepeatEndsControls } from './repeat.domain';
 
 type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => void;
 
@@ -63,6 +63,7 @@ export interface DueDialogProps {
   time: DueTimeControls;
   repeat: RepeatControls;
   repeatEnds: RepeatEndsControls | null;
+  custom: CustomRepeatControls | null;
   setPresses: number;
   onChangeDraft: (draft: string) => void;
   onSet: () => void;
@@ -86,6 +87,7 @@ export interface DueDatePickerProps extends DueCalendarControls {
 
 export interface DueCalendarProps extends Omit<DueDatePickerProps, 'onChooseShortcut'> {
   firstDate?: string;
+  chosenDates?: string[];
 }
 
 export interface CalendarHeaderProps {

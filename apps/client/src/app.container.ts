@@ -6,6 +6,7 @@ import { ContractVersionCheckClient } from './app-update/api/contract-version-ch
 import { AuthenticationClient } from './authentication/api/authentication.client';
 import { AuthenticationEffectsClient } from './authentication/api/authentication-effects.client';
 import { BetterAuthClient } from './authentication/api/better-auth.client';
+import { KeptInputClient } from './authentication/api/kept-input.client';
 import { PasswordStrengthClient } from './authentication/api/password-strength.client';
 import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
@@ -35,9 +36,15 @@ export function createAppClients(): AppClients {
   const authentication = new AuthenticationClient({ betterAuth });
   const rememberedSignIn = new RememberedSignInClient();
   const session = new SessionStateClient({ betterAuth });
-  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
+  serverConnection.onUnauthorized(() => session.recheck());
+  const keptInput = new KeptInputClient();
+  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
   const signInReload = new SignInReloadClient();
-  const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+  const authenticationEffects = new AuthenticationEffectsClient(
+    rememberedSignIn,
+    signInReload,
+    keptInput
+  );
 
   return {
     taskApi: new TaskApiClient({ serverConnection }),
@@ -52,6 +59,7 @@ export function createAppClients(): AppClients {
     authenticationEffects,
     sessionState,
     rememberedSignIn,
+    keptInput,
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),

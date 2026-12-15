@@ -25,6 +25,11 @@ export interface DueDialogFrame {
   areRowGapsClosed: boolean;
 }
 
+export interface CheckboxLayout {
+  isBoxSquare: boolean;
+  isLabelBesideBox: boolean;
+}
+
 export interface DueDialogScroll {
   isMiddleScrolling: boolean;
   isTopShadowShown: boolean;

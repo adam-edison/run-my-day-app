@@ -6,7 +6,7 @@ import { BetterAuthFake } from '../../_fakes/authentication/better-auth.fake';
 describe('session state client', function () {
   it('reports a confirmed session as signed in', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
+      data: { user: { id: 'ada', name: 'Ada' } },
       isPending: false,
       error: null,
     });
@@ -19,7 +19,7 @@ describe('session state client', function () {
 
   it('keeps a confirmed session signed in during a refresh', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
+      data: { user: { id: 'ada', name: 'Ada' } },
       isPending: true,
       error: null,
     });
@@ -32,7 +32,7 @@ describe('session state client', function () {
 
   it("reports the signed-in user's name", function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
+      data: { user: { id: 'ada', name: 'Ada' } },
       isPending: false,
       error: null,
     });
@@ -63,7 +63,7 @@ describe('session state client', function () {
 
   it('reports an unauthorized check as signed out even with cached session data', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
+      data: { user: { id: 'ada', name: 'Ada' } },
       isPending: false,
       error: { status: 401 },
     });
@@ -94,7 +94,7 @@ describe('session state client', function () {
 
   it('reports a failed check as unconfirmed even with cached session data', function () {
     const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
+      data: { user: { id: 'ada', name: 'Ada' } },
       isPending: false,
       error: { status: 503 },
     });
@@ -103,5 +103,18 @@ describe('session state client', function () {
     const state = sessionState.getSnapshot();
 
     expect(state).toBe('unconfirmed');
+  });
+
+  it('asks Better Auth to check the session again', function () {
+    const betterAuth = new BetterAuthFake({
+      data: { user: { id: 'ada', name: 'Ada' } },
+      isPending: false,
+      error: null,
+    });
+    const sessionState = new SessionStateClient({ betterAuth });
+
+    sessionState.recheck();
+
+    expect(betterAuth.notifiedSignals).toEqual(['$sessionSignal']);
   });
 });
