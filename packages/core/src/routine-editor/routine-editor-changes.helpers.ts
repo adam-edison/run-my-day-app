@@ -3,7 +3,7 @@ import { assertEvent } from 'xstate';
 import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
 import { isTitleInvalid, readTitleError } from '../task/task-save.helpers';
 import type { Task } from '../task/task.domain';
-import { addEntryDraft, removeEntryDrafts } from './entry-draft.helpers';
+import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
   RoutineEditorContext,
@@ -43,6 +43,13 @@ export function toCreatedTaskContents({ context, event }: RoutineEditorPieceInpu
   assertEvent(event, 'taskCreated');
   const tasks: Task[] = [...context.tasks, event.task];
   return { tasks, taskAddProblem: null };
+}
+
+export function toRefreshedContents({ context, event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'tasksRefreshed');
+  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
+  const { tasks, dayAndTimeHistory } = event;
+  return { draft: { ...context.draft, entries }, tasks, dayAndTimeHistory };
 }
 
 export function toTaskAddProblemContents({ event }: RoutineEditorPieceInput) {

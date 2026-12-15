@@ -86,6 +86,9 @@ export type RoutineEditorEvent =
   | { type: 'loaded'; routine: Routine; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
+  | { type: 'refreshed' }
+  | { type: 'tasksRefreshed'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
   | { type: 'entryMoved'; key: string; toIndex: number }
   | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }

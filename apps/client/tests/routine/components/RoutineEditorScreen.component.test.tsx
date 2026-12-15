@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
@@ -29,23 +29,48 @@ describe('routine editor', () => {
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
   });
 
-  it('opens a task from the routine and returns to the routine with its tasks unchanged', async () => {
+  it('moves a task down with the screen reader action on its handle and saves the new order', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const vitamins = toTask('vitamins', 'Vitamins', [1]);
     const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
     const { clients, routineApi } = createRoutineClients([routine], [shower, vitamins]);
     await openTasks(clients, '/routines/morning');
-    const user = userEvent.setup();
+
+    const handle = await screen.findByLabelText('Move Shower');
+    await act(() =>
+      fireEvent(handle, 'accessibilityAction', { nativeEvent: { actionName: 'moveDown' } })
+    );
+
+    expect(toSavedTaskIds(routineApi)).toEqual(['vitamins', 'shower']);
+  });
+
+  it('opens a task from the routine, renames it, and returns to the routine showing the new title', async () => {
+    const shower = toTask('shower', 'Shower', [10]);
+    const listedVitamins = toTask('vitamins', 'Vitamins', [1]);
+    const vitaminsStep = {
+      ...listedVitamins.steps[0]!,
+      id: '5b0c8f2e-3d4a-4e6b-9c7d-1a2b3c4d5e6f',
+    };
+    const vitamins = { ...listedVitamins, steps: [vitaminsStep] };
+    const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
+    const { clients, routineApi } = createRoutineClients([routine], [shower, vitamins]);
+    jest.useFakeTimers();
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Vitamins' }));
-    expect(await screen.findByDisplayValue('Vitamins')).toBeOnTheScreen();
+    const titleField = await screen.findByDisplayValue('Vitamins');
+    await user.clear(titleField);
+    await user.type(titleField, 'Take vitamins');
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
     const list = await screen.findByLabelText('Tasks in this routine');
     const texts = within(list)
       .getAllByText(/./)
       .map(text => text.props.children);
-    expect(texts).toEqual(['Shower', '1 step · 10 min', 'Vitamins', '1 step · 1 min']);
+    expect(texts).toEqual(['Shower', '1 step · 10 min', 'Take vitamins', '1 step · 1 min']);
     expect(routineApi.savedRequests).toEqual([]);
   });
 

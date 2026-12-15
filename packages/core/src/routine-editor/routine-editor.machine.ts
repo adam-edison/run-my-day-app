@@ -106,6 +106,20 @@ export function createRoutineEditorMachine(
               },
             },
           },
+          refreshing: {
+            initial: 'idle',
+            states: {
+              idle: { on: { refreshed: 'loading' } },
+              loading: {
+                invoke: { src: 'refreshTasks', input: null },
+                on: {
+                  refreshed: { target: 'loading', reenter: true },
+                  tasksRefreshed: { target: 'idle', actions: 'recordRefreshedTasks' },
+                  refreshFailed: 'idle',
+                },
+              },
+            },
+          },
           dialog: { initial: 'closed', states: leaveDialogStates },
         },
       },

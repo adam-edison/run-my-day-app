@@ -19,32 +19,39 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
   const isOverdue = task.dueStatus === 'overdue';
   const frame = StyleSheet.flatten([styles.frame, isOverdue && styles.overdueFrame]);
   const hasLeading = leading !== undefined;
-  const link = (
+  const contentStyle = StyleSheet.flatten([
+    styles.content,
+    hasLeading ? styles.contentAfterLeading : frame,
+    !hasLeading && isOverdue && styles.overdueContent,
+  ]);
+  const content = (
+    <>
+      <View role="img" aria-label={taskStatusLabels[task.status]}>
+        <TaskStatusIcon status={task.status} />
+      </View>
+      <View style={styles.details}>
+        <ThemedText style={styles.title}>{task.title}</ThemedText>
+        <View style={styles.secondLine}>
+          {task.dueText !== null && (
+            <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />
+          )}
+          <PriorityMark priority={task.priority} />
+        </View>
+      </View>
+      <ThemedText variant="muted" style={styles.caption}>
+        {caption}
+      </ThemedText>
+    </>
+  );
+  const label = toRowLabel(task.title, task.priority);
+  const link = isLinkDisabled ? (
+    <View aria-label={label} style={contentStyle}>
+      {content}
+    </View>
+  ) : (
     <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
-      <Pressable
-        aria-label={toRowLabel(task.title, task.priority)}
-        disabled={isLinkDisabled}
-        style={StyleSheet.flatten([
-          styles.content,
-          hasLeading ? styles.contentAfterLeading : frame,
-          !hasLeading && isOverdue && styles.overdueContent,
-        ])}
-      >
-        <View role="img" aria-label={taskStatusLabels[task.status]}>
-          <TaskStatusIcon status={task.status} />
-        </View>
-        <View style={styles.details}>
-          <ThemedText style={styles.title}>{task.title}</ThemedText>
-          <View style={styles.secondLine}>
-            {task.dueText !== null && (
-              <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />
-            )}
-            <PriorityMark priority={task.priority} />
-          </View>
-        </View>
-        <ThemedText variant="muted" style={styles.caption}>
-          {caption}
-        </ThemedText>
+      <Pressable aria-label={label} style={contentStyle}>
+        {content}
       </Pressable>
     </Link>
   );

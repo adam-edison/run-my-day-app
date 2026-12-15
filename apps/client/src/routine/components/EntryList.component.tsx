@@ -20,7 +20,6 @@ export function EntryList({
   entryActions,
 }: EntryListProps) {
   const isSelecting = entryMode === 'selecting';
-  const tasks = entries.map(({ task }) => ({ task }));
   const canEditEntries = canEdit && !isSelecting;
   useScreenFooter(
     isSelecting ? (
@@ -45,7 +44,7 @@ export function EntryList({
     <View style={styles.section}>
       <View style={styles.header}>
         <ThemedText variant="label">Tasks</ThemedText>
-        <ThemedText variant="muted">{toRoutineSummaryText(tasks)}</ThemedText>
+        <ThemedText variant="muted">{toRoutineSummaryText(entries)}</ThemedText>
       </View>
       {entries.length === 0 ? (
         <ThemedText variant="muted">No tasks yet.</ThemedText>

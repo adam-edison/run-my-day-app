@@ -27,6 +27,16 @@ export function createRoutineEditorRequests({
         return { type: 'loadFailed' };
       }
     }),
+    refreshTasks: fromAttempt<null>(async (_request, signal) => {
+      try {
+        const listing = taskApi.listTasks(signal);
+        const history = dayAndTimeApi.listDayAndTimeHistory(signal);
+        const [tasks, dayAndTimeHistory] = await Promise.all([listing, history]);
+        return { type: 'tasksRefreshed', tasks, dayAndTimeHistory };
+      } catch {
+        return { type: 'refreshFailed' };
+      }
+    }),
     saveRoutine: fromAttempt<UpdateRoutineRequest>(async (request, signal) => {
       try {
         const result = await routineApi.saveRoutine(request, signal);

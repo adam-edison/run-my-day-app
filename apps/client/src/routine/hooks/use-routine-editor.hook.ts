@@ -6,10 +6,11 @@ import {
 import type { Task } from '@run-my-day/core/task';
 import { toTaskListItems } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
+import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { EntryActions, EntryItem } from '../routine.domain';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
@@ -23,6 +24,8 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     )
   );
   const [snapshot, send] = useMachine(machine);
+  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
+  useRefreshOnReturn(refresh);
   const state = toRoutineEditorState(snapshot);
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,

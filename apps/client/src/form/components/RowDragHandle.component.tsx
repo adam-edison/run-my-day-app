@@ -12,14 +12,17 @@ import { useAltArrowMove } from '../hooks/use-alt-arrow-move.hook';
 export function RowDragHandle({ name, height, isDraggable, onMove }: RowDragHandleProps) {
   const colors = useThemeColors();
   const handleRef = useRef<ViewElement>(null);
-  useAltArrowMove({ handleRef, onMove: isDraggable ? onMove : undefined });
+  const move = isDraggable ? onMove : undefined;
+  useAltArrowMove({ handleRef, onMove: move });
 
   return (
     <Sortable.Handle mode={isDraggable ? 'draggable' : 'non-draggable'}>
       <View
         ref={handleRef}
         aria-label={`Move ${name}`}
-        focusable={onMove !== undefined && isDraggable}
+        focusable={move !== undefined}
+        accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
+        onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
         style={[styles.handle, { height }]}
       >
         <GripVertical
@@ -32,6 +35,11 @@ export function RowDragHandle({ name, height, isDraggable, onMove }: RowDragHand
     </Sortable.Handle>
   );
 }
+
+const MOVE_ACTIONS = [
+  { name: 'moveUp', label: 'Move up' },
+  { name: 'moveDown', label: 'Move down' },
+];
 
 const styles = StyleSheet.create({
   handle: { alignItems: 'center', justifyContent: 'center', width: 28 },

@@ -14,6 +14,13 @@ export function removeEntryDrafts(entries: EntryDraft[], keys: string[]): EntryD
   return entries.filter(entry => !keys.includes(entry.key));
 }
 
+export function refreshEntryDrafts(entries: EntryDraft[], tasks: Task[]): EntryDraft[] {
+  return entries.map(entry => ({
+    ...entry,
+    task: tasks.find(task => task.id === entry.task.id) ?? entry.task,
+  }));
+}
+
 export function toMatchingTasks(tasks: Task[], text: string): Task[] {
   const searched = text.trim().toLocaleLowerCase();
 

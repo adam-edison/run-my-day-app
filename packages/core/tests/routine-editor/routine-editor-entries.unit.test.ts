@@ -11,6 +11,31 @@ import {
 } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('routine editor entries', () => {
+  it('shows the latest task details after a refresh, keeping the order and saving nothing', async () => {
+    const shower = toTask('Shower', 600);
+    const vitamins = toTask('Vitamins', 60);
+    const routine = toRoutine('Morning routine', [shower, vitamins]);
+    const { actor, routineApi, taskApi } = await startReadyRoutineEditor({
+      routine,
+      tasks: [shower, vitamins],
+    });
+    const renamed = { ...vitamins, title: 'Take vitamins' };
+    taskApi.listTasks.mockResolvedValue([shower, renamed]);
+
+    actor.send({ type: 'refreshed' });
+
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot().context.tasks.map(task => task.title)).toEqual([
+        'Shower',
+        'Take vitamins',
+      ])
+    );
+    const state = toRoutineEditorState(actor.getSnapshot());
+    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Take vitamins']);
+    expect(state.saveStatus).toBe('saved');
+    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+  });
+
   it('saves the entries in their new order right after a move', async () => {
     const shower = toTask('Shower', 600);
     const vitamins = toTask('Vitamins', 60);

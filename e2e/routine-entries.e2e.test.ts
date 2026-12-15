@@ -21,7 +21,7 @@ test.describe('routine entries', () => {
       form: page.getByRole('form', { name: 'Add a task' }),
       rows: entries.getByRole('listitem'),
     };
-    const remaining = entries.getByRole('link', { name: 'Vitamins' });
+    const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-touch@example.com', ['Shower', 'Vitamins']);
 
     await page.getByRole('button', { name: 'Select tasks' }).tap();
@@ -42,7 +42,7 @@ test.describe('routine entries', () => {
     await expect(entries.getByText('Vitamins', { exact: true })).toBeVisible();
   });
 
-  test('removes a task from the routine by mouse at desktop size and keeps it after a reload', async ({
+  test('removes a task from the routine by mouse at desktop size, ignores a row click while selecting, and keeps it after a reload', async ({
     page,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
@@ -51,11 +51,15 @@ test.describe('routine entries', () => {
       rows: entries.getByRole('listitem'),
     };
     await page.setViewportSize({ width: 1280, height: 800 });
-    const remaining = entries.getByRole('link', { name: 'Vitamins' });
+    const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-mouse@example.com', ['Shower', 'Vitamins']);
 
     await page.getByRole('button', { name: 'Select tasks' }).click();
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
+    await expect(page.getByText('1 selected')).toBeVisible();
+    const routineUrl = page.url();
+    await entries.getByText('Vitamins', { exact: true }).click();
+    await expect(page).toHaveURL(routineUrl);
     await expect(page.getByText('1 selected')).toBeVisible();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
     await expect(page.getByText('0 selected')).toBeVisible();
