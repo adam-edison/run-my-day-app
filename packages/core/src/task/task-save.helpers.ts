@@ -3,26 +3,37 @@ import { fromCallback } from 'xstate';
 import {
   type CreateTaskInput,
   type CreateTaskRequest,
-  createTaskRequestSchema,
+  type NewTaskDraft,
+  newTaskDraftSchema,
+  type NewTaskErrors,
+  type OpenSavedTaskInput,
+  type SavedTaskEvent,
 } from './new-task.domain';
-import {
-  type CreateTaskResult,
-  type TaskCreateApiInterface,
-  type TaskSaveEvent,
-  taskTitleSchema,
-} from './task.domain';
+import type { CreateTaskResult, TaskCreateApiInterface, TaskSaveEvent } from './task.domain';
 
-export function isTitleInvalid(title: string): boolean {
-  return !taskTitleSchema.safeParse(title).success;
+export const noNewTaskErrors: NewTaskErrors = { titleError: null, dueError: null };
+
+export function isNewTaskInvalid(draft: NewTaskDraft): boolean {
+  return !newTaskDraftSchema.safeParse(draft).success;
 }
 
-export function readTitleError(title: string): string {
-  const parsed = taskTitleSchema.safeParse(title);
-  return parsed.error?.issues[0]?.message ?? 'Enter a valid title.';
+export function readNewTaskErrors(draft: NewTaskDraft): NewTaskErrors {
+  const issues = newTaskDraftSchema.safeParse(draft).error?.issues ?? [];
+  const titleIssue = issues.find(issue => issue.path[0] === 'title');
+  const dueIssue = issues.find(issue => issue.path[0] !== 'title');
+  return { titleError: titleIssue?.message ?? null, dueError: dueIssue?.message ?? null };
 }
 
-export function toCreateTaskRequest(title: string): CreateTaskRequest {
-  return createTaskRequestSchema.parse({ title });
+export function toCreateTaskRequest(draft: NewTaskDraft): CreateTaskRequest {
+  return newTaskDraftSchema.parse(draft);
+}
+
+export function openSavedTask(openTask: (id: string) => void) {
+  return ({ context, event }: OpenSavedTaskInput): void => {
+    if (context.opensTask && isSavedEvent(event)) {
+      openTask(event.task.id);
+    }
+  };
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
@@ -33,6 +44,10 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
     return () => controller.abort();
   });
+}
+
+function isSavedEvent(event: { type: string }): event is SavedTaskEvent {
+  return event.type === 'saved';
 }
 
 async function attemptTaskSave(

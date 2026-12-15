@@ -13,6 +13,7 @@ export function Dialog({
   title,
   isOpen,
   isDismissible = false,
+  isHeaderHidden,
   header,
   footer,
   isFullScreenOnPhone = false,
@@ -55,6 +56,7 @@ export function Dialog({
           <DialogHeader
             title={title}
             header={header}
+            isHidden={isHeaderHidden}
             isDismissible={isDismissible}
             onClose={onClose}
           />

@@ -4,31 +4,36 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
+import { useNewTaskDraft } from './use-new-task-draft.hook';
 
-const CAPTURE_TITLE_KEY = 'capture-title';
+const CAPTURE_DRAFT_KEY = 'capture-draft';
 
 export function useTaskCapture(onClose: () => void) {
-  const [title, setTitle] = useState(useKeptInput<string>(CAPTURE_TITLE_KEY) ?? '');
-  useKeepOnExpiry(CAPTURE_TITLE_KEY, title || null);
+  const { taskApi, dayAndTimeApi } = useAppClients();
+  const [machine] = useState(() =>
+    createTaskCaptureMachine(taskApi, dayAndTimeApi, {
+      closeCapture: onClose,
+      openTask: (id: string) => router.navigate({ pathname: '/tasks/[id]', params: { id } }),
+    })
+  );
+  const [snapshot, send] = useMachine(machine);
+  const newTask = useNewTaskDraft(CAPTURE_DRAFT_KEY, () => send({ type: 'draftChanged' }));
 
-  const { taskApi } = useAppClients();
-  const [machine] = useState(() => createTaskCaptureMachine(taskApi, { closeCapture: onClose }));
-  const [snapshot, send, actor] = useMachine(machine);
-
-  const { titleError, saveRejection } = snapshot.context;
-  const state: TaskCaptureState = { phase: snapshot.value, title, titleError, saveRejection };
+  const { titleError, dueError, saveRejection, dayAndTimeHistory } = snapshot.context;
+  const state: TaskCaptureState = {
+    phase: snapshot.value,
+    draft: newTask.draft,
+    titleError,
+    dueError,
+    saveRejection,
+    dayAndTimeHistory,
+  };
 
   return {
     state,
-    changeTitle(value: string): void {
-      if (actor.getSnapshot().value === 'ready') {
-        setTitle(value);
-        send({ type: 'titleChanged' });
-      }
-    },
-    submitTask(): void {
-      send({ type: 'submitted', title });
+    newTask,
+    submitTask(opensTask: boolean): void {
+      send({ type: 'submitted', draft: newTask.draft, opensTask });
     },
     openTasks(): void {
       onClose();

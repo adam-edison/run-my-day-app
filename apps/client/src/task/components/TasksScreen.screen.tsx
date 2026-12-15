@@ -5,18 +5,18 @@ import { Card } from '../../layout/components/Card.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import { AddTaskForm } from './AddTaskForm.component';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
 import type { TaskListView } from '../task.domain';
+import { QuickAddForm } from './QuickAddForm.component';
 import { TaskList } from './TaskList.component';
 import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 
 export function TasksScreen() {
   const {
     state,
+    newTask,
     items,
     areDoneAndCanceledShown,
-    changeTitle,
     submitTask,
     refreshTasks,
     showDoneAndCanceled,
@@ -31,9 +31,10 @@ export function TasksScreen() {
       <ThemedText role="heading" aria-level={2} variant="sectionTitle">
         Tasks
       </ThemedText>
-      <AddTaskForm
-        title={state.title}
+      <QuickAddForm
+        draft={state.draft}
         titleError={state.titleError}
+        dueError={state.dueError}
         saveError={toTaskSaveError(state.saveRejection)}
         canAddTask={state.phase === 'ready'}
         isSaving={state.phase === 'saving'}
@@ -46,8 +47,10 @@ export function TasksScreen() {
               }
             : null
         }
-        onChangeTitle={changeTitle}
-        onSubmitTask={submitTask}
+        onChangeTitle={newTask.changeTitle}
+        onAddTask={() => submitTask(false)}
+        onOpenDetails={() => submitTask(true)}
+        onClose={newTask.clear}
       />
       <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
       <TaskList view={taskListView} tasks={items} onRetry={refreshTasks} />

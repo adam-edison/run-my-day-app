@@ -207,22 +207,10 @@ export interface LeaveTaskConfirmationProps {
   onCancel: () => void;
 }
 
-interface UnconfirmedSave {
+export interface UnconfirmedSave {
   message: string;
   actionTitle: string;
   onAction: () => void;
-}
-
-export interface AddTaskFormProps {
-  title: string;
-  titleError: string | null;
-  saveError: string | null;
-  canAddTask: boolean;
-  isSaving: boolean;
-  unconfirmedSave: UnconfirmedSave | null;
-  autoFocus?: boolean;
-  onChangeTitle: (title: string) => void;
-  onSubmitTask: () => void;
 }
 
 export interface TaskCaptureDialogProps {

@@ -2,10 +2,10 @@ import { Dialog } from '../../layout/components/Dialog.component';
 import { useTaskCapture } from '../hooks/use-task-capture.hook';
 import type { TaskCaptureDialogProps } from '../task.domain';
 import { CAPTURE_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
-import { AddTaskForm } from './AddTaskForm.component';
+import { QuickAddForm } from './QuickAddForm.component';
 
 export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
-  const { state, changeTitle, submitTask, openTasks } = useTaskCapture(onClose);
+  const { state, newTask, submitTask, openTasks } = useTaskCapture(onClose);
   const isSaving = state.phase === 'saving';
 
   return (
@@ -13,11 +13,13 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
       title="Capture a task"
       isOpen
       isDismissible={!isSaving}
+      isHeaderHidden
       onClose={isSaving ? () => undefined : onClose}
     >
-      <AddTaskForm
-        title={state.title}
+      <QuickAddForm
+        draft={state.draft}
         titleError={state.titleError}
+        dueError={state.dueError}
         saveError={toTaskSaveError(state.saveRejection)}
         canAddTask={state.phase === 'ready'}
         isSaving={isSaving}
@@ -31,8 +33,10 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
             : null
         }
         autoFocus
-        onChangeTitle={changeTitle}
-        onSubmitTask={submitTask}
+        onChangeTitle={newTask.changeTitle}
+        onAddTask={() => submitTask(false)}
+        onOpenDetails={() => submitTask(true)}
+        onClose={onClose}
       />
     </Dialog>
   );

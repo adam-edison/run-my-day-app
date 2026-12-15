@@ -123,6 +123,7 @@ export const fontFamily = {
 
 export const fontSize = {
   sectionTitle: 22,
+  cardTitle: 18,
   caption: 13,
   iconLabel: 11,
   keyHint: 12,
@@ -133,6 +134,7 @@ export const fontSize = {
 
 export const radius = {
   row: 12,
+  base: 20,
   card: 28,
   pill: 999,
 };
