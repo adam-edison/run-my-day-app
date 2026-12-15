@@ -1,9 +1,17 @@
 import type { DueCalendarSettings } from '@run-my-day/core/due-dialog';
-import type { DueDraft, NewTaskDraft, NewTaskStatus, Repeat } from '@run-my-day/core/task';
+import type {
+  DueDraft,
+  NewTaskDraft,
+  NewTaskStatus,
+  Repeat,
+  TaskPriority,
+} from '@run-my-day/core/task';
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
 import type { UnconfirmedSave } from './task.domain';
+
+export const QUICK_ADD_COMPACT_WIDTH = 440;
 
 export interface QuickAddFormProps {
   draft: NewTaskDraft;
@@ -17,9 +25,9 @@ export interface QuickAddFormProps {
   autoFocus?: boolean;
   onChangeTitle: (title: string) => void;
   onChangeStatus: (status: NewTaskStatus) => void;
+  onChangePriority: (priority: TaskPriority) => void;
   onChangeDue: (due: DueDraft, repeat: Repeat | null) => void;
   onAddTask: () => void;
-  onOpenDetails: () => void;
   closeLabel: string;
   onClose: () => void;
 }
@@ -30,6 +38,7 @@ export interface QuickAddChipProps {
   text?: string;
   isChosen?: boolean;
   isMenuOpen?: boolean;
+  isExpanded?: boolean;
   canChoose: boolean;
   onPress: (event: GestureResponderEvent) => void;
 }
@@ -40,7 +49,13 @@ export interface NewTaskStatusChipProps {
   onChangeStatus: (status: NewTaskStatus) => void;
 }
 
-export interface DueChipProps {
+export interface PriorityChipProps {
+  priority: TaskPriority;
+  canChoose: boolean;
+  onChangePriority: (priority: TaskPriority) => void;
+}
+
+export interface DueChipsProps {
   due: DueDraft;
   repeat: Repeat | null;
   canChoose: boolean;

@@ -1,10 +1,11 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { useContext } from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { QuickAddCompactContext } from '../quick-add.context';
 import type { QuickAddChipProps } from '../quick-add.domain';
 
 export function QuickAddChip({
@@ -13,37 +14,33 @@ export function QuickAddChip({
   text,
   isChosen = false,
   isMenuOpen,
+  isExpanded,
   canChoose,
   onPress,
 }: QuickAddChipProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const isCompact = useContext(QuickAddCompactContext);
   const hasMenu = isMenuOpen !== undefined;
-  const isPhone = useScreenSizeName() === 'phone';
-  const isChevronShown = hasMenu && !isPhone;
+  const isTextShown = text !== undefined && !isCompact;
 
   return (
     <Pressable
       role="button"
       aria-label={toChipLabel(label, text)}
       aria-haspopup={hasMenu ? 'menu' : undefined}
-      aria-expanded={isMenuOpen}
+      aria-expanded={hasMenu ? isMenuOpen : isExpanded}
       disabled={!canChoose}
-      style={[
-        styles.chip,
-        text === undefined && styles.iconOnly,
-        isChosen && styles.chosen,
-        !canChoose && styles.disabled,
-      ]}
+      style={toChipStyle(styles, { isTextShown, isChosen, canChoose })}
       onPress={onPress}
     >
       {leading}
-      {text !== undefined && (
+      {isTextShown && (
         <Text numberOfLines={1} style={[styles.text, isChosen && styles.chosenText]}>
           {text}
         </Text>
       )}
-      {isChevronShown && (
+      {hasMenu && !isCompact && (
         <ChevronDown
           size={14}
           color={colors.mutedForeground}
@@ -53,6 +50,18 @@ export function QuickAddChip({
       )}
     </Pressable>
   );
+}
+
+function toChipStyle(
+  styles: ReturnType<typeof useStyles>,
+  look: { isTextShown: boolean; isChosen: boolean; canChoose: boolean }
+) {
+  return [
+    styles.chip,
+    !look.isTextShown && styles.iconOnly,
+    look.isChosen && styles.chosen,
+    !look.canChoose && styles.disabled,
+  ];
 }
 
 function toChipLabel(label: string, text: string | undefined): string {

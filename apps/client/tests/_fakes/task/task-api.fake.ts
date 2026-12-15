@@ -66,7 +66,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   }
 
   async createTask(
-    { title, status = 'ready', due = null, repeat = null }: CreateTaskInput,
+    { title, status = 'ready', priority = 'none', due = null, repeat = null }: CreateTaskInput,
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
@@ -77,7 +77,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       id: randomUUID(),
       title,
       status,
-      priority: 'none' as const,
+      priority,
       createdAt,
       steps,
       due,

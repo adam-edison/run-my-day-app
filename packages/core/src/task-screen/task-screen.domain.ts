@@ -33,7 +33,6 @@ export interface TaskListMoment {
 
 export interface TaskScreenEffects {
   clearDraft(): void;
-  openTask(id: string): void;
 }
 
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
@@ -51,13 +50,12 @@ export interface TaskScreenState extends TaskScreenContents {
 
 export interface TaskScreenContext extends TaskScreenContents {
   request: CreateTaskRequest;
-  opensTask: boolean;
   refreshPending: boolean;
 }
 
 export type TaskScreenEvent =
   | { type: 'draftChanged' }
-  | { type: 'submitted'; draft: NewTaskDraft; opensTask: boolean }
+  | { type: 'submitted'; draft: NewTaskDraft }
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
@@ -76,8 +74,7 @@ export interface TaskScreenPieceInput {
 export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
   dayAndTimeHistory: [],
-  request: { title: '', status: 'ready', due: null, repeat: null },
-  opensTask: false,
+  request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
   titleError: null,
   dueError: null,
   saveRejection: null,

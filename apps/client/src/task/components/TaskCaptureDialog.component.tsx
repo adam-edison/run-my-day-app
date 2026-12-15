@@ -36,9 +36,9 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
         autoFocus
         onChangeTitle={newTask.changeTitle}
         onChangeStatus={newTask.changeStatus}
+        onChangePriority={newTask.changePriority}
         onChangeDue={newTask.changeDue}
-        onAddTask={() => submitTask(false)}
-        onOpenDetails={() => submitTask(true)}
+        onAddTask={submitTask}
         closeLabel="Close"
         onClose={onClose}
       />

@@ -4,7 +4,6 @@ import type { TaskRejection, TaskSaveEvent } from '../task/task.domain';
 
 export interface TaskCaptureEffects {
   closeCapture(): void;
-  openTask(id: string): void;
 }
 
 type TaskCapturePhase = 'ready' | 'saving' | 'saved' | 'saveUnconfirmed';
@@ -21,12 +20,11 @@ export interface TaskCaptureState extends TaskCaptureContents {
 export interface TaskCaptureContext extends TaskCaptureContents {
   dayAndTimeHistory: DayAndTimeVersion[];
   request: CreateTaskRequest;
-  opensTask: boolean;
 }
 
 export type TaskCaptureEvent =
   | { type: 'draftChanged' }
-  | { type: 'submitted'; draft: NewTaskDraft; opensTask: boolean }
+  | { type: 'submitted'; draft: NewTaskDraft }
   | { type: 'dayAndTimeLoaded'; dayAndTimeHistory: DayAndTimeVersion[] }
   | TaskSaveEvent;
 
@@ -42,8 +40,7 @@ export interface TaskCapturePieceInput {
 
 export const initialTaskCaptureContents: TaskCaptureContext = {
   dayAndTimeHistory: [],
-  request: { title: '', status: 'ready', due: null, repeat: null },
-  opensTask: false,
+  request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
   titleError: null,
   dueError: null,
   saveRejection: null,

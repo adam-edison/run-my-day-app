@@ -9,19 +9,21 @@ const weeklyRepeat = {
 };
 
 describe('a new task request', () => {
-  it('makes a Ready task with no due date and no repeat from a title alone', () => {
+  it('makes a Ready task with no priority, due date, or repeat from a title alone', () => {
     expect(createTaskRequestSchema.parse({ title: ' Pay rent ' })).toEqual({
       title: 'Pay rent',
       status: 'ready',
+      priority: 'none',
       due: null,
       repeat: null,
     });
   });
 
-  it('keeps a Backlog status, a due date, and a repeat chosen for the new task', () => {
+  it('keeps a Backlog status, a high priority, a due date, and a repeat chosen for the new task', () => {
     const request = createTaskRequestSchema.parse({
       title: 'Confirm catering',
       status: 'backlog',
+      priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
     });
@@ -29,6 +31,7 @@ describe('a new task request', () => {
     expect(request).toEqual({
       title: 'Confirm catering',
       status: 'backlog',
+      priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
     });

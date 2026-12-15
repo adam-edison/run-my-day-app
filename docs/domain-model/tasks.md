@@ -99,7 +99,7 @@ Done and Canceled are terminal statuses. A task with a terminal status cannot be
   you set its due date to Friday  -> saved
 ```
 
-The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
+The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick add, by quick capture, by an import, or by an AI tool gets the Inbox status. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
 
 ```text
 "Prep slides" is Ready. "Call the dentist" is Inbox.
@@ -120,7 +120,7 @@ A task in the inbox is reviewed with one of these actions:
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Ready.
 
-A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
+A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority, unless you choose one when you quick add it.
 
 A task has at most one category and any number of tags. Categories have an order you set. Tags have an order you set. Tags can nest up to three levels deep. A filter on a parent tag also matches tasks tagged with any tag nested under it.
 

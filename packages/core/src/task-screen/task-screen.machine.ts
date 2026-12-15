@@ -18,7 +18,6 @@ import {
   createTaskSaveRequest,
   isNewTaskInvalid,
   noNewTaskErrors,
-  openSavedTask,
   readNewTaskErrors,
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
@@ -50,7 +49,6 @@ export function createTaskScreenMachine(
         }
       }),
       clearDraft: () => effects.clearDraft(),
-      openTaskIfChosen: openSavedTask(effects.openTask),
     },
   }).createMachine({
     context: initialTaskScreenContents,
@@ -81,7 +79,7 @@ export function createTaskScreenMachine(
           refreshed: { actions: 'deferRefresh' },
           saved: {
             target: 'ready',
-            actions: ['recordSavedTask', 'clearDraft', 'openTaskIfChosen', 'refreshIfPending'],
+            actions: ['recordSavedTask', 'clearDraft', 'refreshIfPending'],
           },
           saveRefused: { target: 'ready', actions: ['recordSaveRefusal', 'refreshIfPending'] },
           saveUnconfirmed: { target: 'saveUnconfirmed', actions: 'refreshIfPending' },
@@ -110,7 +108,7 @@ function toDraftErrorContents({ event }: TaskScreenPieceInput) {
 function toRequestContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
   const request = toCreateTaskRequest(event.draft);
-  return { request, opensTask: event.opensTask, saveRejection: null };
+  return { request, saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {

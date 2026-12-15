@@ -1,21 +1,23 @@
-import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Plus from 'lucide-react-native/icons/plus';
+import Send from 'lucide-react-native/icons/send';
 import X from 'lucide-react-native/icons/x';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import { useFocusAfterSave } from '../hooks/use-focus-after-save.hook';
-import type { QuickAddFormProps } from '../quick-add.domain';
-import { DueChip } from './DueChip.component';
+import { QuickAddCompactContext } from '../quick-add.context';
+import { QUICK_ADD_COMPACT_WIDTH, type QuickAddFormProps } from '../quick-add.domain';
+import { DueChips } from './DueChips.component';
 import { NewTaskStatusChip } from './NewTaskStatusChip.component';
+import { PriorityChip } from './PriorityChip.component';
 import { QuickAddChip } from './QuickAddChip.component';
 
 export function QuickAddForm({
@@ -30,85 +32,95 @@ export function QuickAddForm({
   autoFocus = false,
   onChangeTitle,
   onChangeStatus,
+  onChangePriority,
   onChangeDue,
   onAddTask,
-  onOpenDetails,
   closeLabel,
   onClose,
 }: QuickAddFormProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const isPhone = useScreenSizeName() === 'phone';
   const hasTitle = draft.title.trim() !== '';
   const canSubmit = canAddTask && hasTitle;
   const titleRef = useFocusAfterSave(isSaving);
+  const [areMoreShown, setMoreShown] = useState(draft.priority !== 'none');
+  const [boxWidth, setBoxWidth] = useState(0);
 
   return (
     <View role="form" aria-label="Add a task" style={styles.form}>
-      <View style={styles.box}>
-        <FormField
-          ref={titleRef}
-          label="Task title"
-          isLabelShown={false}
-          placeholder="Confirm catering by Fri at noon"
-          value={draft.title}
-          errorMessage={titleError}
-          valueStyle={styles.title}
-          trailing={
-            isSaving ? undefined : <IconButton label={closeLabel} icon={X} onPress={onClose} />
-          }
-          onChangeText={onChangeTitle}
-          editable={canAddTask}
-          autoFocus={autoFocus}
-          aria-busy={isSaving}
-          onSubmitEditing={onAddTask}
-        />
-        <View style={styles.chips}>
-          <QuickAddChip
-            label="Add with all details"
-            leading={
-              <Plus
-                size={16}
-                color={colors.mutedForeground}
-                strokeWidth={iconStrokeWidth}
-                aria-hidden
-              />
+      <View style={styles.box} onLayout={event => setBoxWidth(event.nativeEvent.layout.width)}>
+        <QuickAddCompactContext value={boxWidth < QUICK_ADD_COMPACT_WIDTH}>
+          <FormField
+            ref={titleRef}
+            label="Task title"
+            isLabelShown={false}
+            placeholder="Type here to create a task"
+            value={draft.title}
+            errorMessage={titleError}
+            valueStyle={styles.title}
+            trailing={
+              isSaving ? undefined : <IconButton label={closeLabel} icon={X} onPress={onClose} />
             }
-            canChoose={canSubmit}
-            onPress={onOpenDetails}
+            onChangeText={onChangeTitle}
+            editable={canAddTask}
+            autoFocus={autoFocus}
+            aria-busy={isSaving}
+            onSubmitEditing={onAddTask}
           />
-          <NewTaskStatusChip
-            status={draft.status}
-            canChoose={canAddTask}
-            onChangeStatus={onChangeStatus}
-          />
-          <DueChip
-            due={draft.due}
-            repeat={draft.repeat}
-            canChoose={canAddTask}
-            calendarSettings={calendarSettings}
-            onChangeDue={onChangeDue}
-          />
-          <View style={styles.spacer} />
-          <Pressable
-            role="button"
-            aria-label="Add task"
-            disabled={!canSubmit}
-            style={[styles.add, isPhone && styles.roundAdd, !canSubmit && styles.disabled]}
-            onPress={onAddTask}
-          >
-            {isPhone ? (
-              <ArrowUp
-                size={18}
+          <View style={styles.chips}>
+            <QuickAddChip
+              label="More properties"
+              leading={
+                <Plus
+                  size={16}
+                  color={colors.mutedForeground}
+                  strokeWidth={iconStrokeWidth}
+                  aria-hidden
+                />
+              }
+              isChosen={areMoreShown}
+              isExpanded={areMoreShown}
+              canChoose={canAddTask}
+              onPress={() => setMoreShown(isShown => !isShown)}
+            />
+            <NewTaskStatusChip
+              status={draft.status}
+              canChoose={canAddTask}
+              onChangeStatus={onChangeStatus}
+            />
+            <DueChips
+              due={draft.due}
+              repeat={draft.repeat}
+              canChoose={canAddTask}
+              calendarSettings={calendarSettings}
+              onChangeDue={onChangeDue}
+            />
+            <View style={styles.spacer} />
+            <Pressable
+              role="button"
+              aria-label="Add task"
+              disabled={!canSubmit}
+              style={[styles.add, !canSubmit && styles.disabled]}
+              onPress={onAddTask}
+            >
+              <Send
+                size={17}
                 color={colors.primaryForeground}
                 strokeWidth={iconStrokeWidth}
                 aria-hidden
               />
-            ) : (
-              <Text style={styles.addText}>Add task</Text>
-            )}
-          </Pressable>
-        </View>
+            </Pressable>
+          </View>
+          {areMoreShown && (
+            <View style={styles.chips}>
+              <PriorityChip
+                priority={draft.priority}
+                canChoose={canAddTask}
+                onChangePriority={onChangePriority}
+              />
+            </View>
+          )}
+        </QuickAddCompactContext>
         <FormErrorMessage message={dueError} />
       </View>
       {isSaving && (
@@ -150,16 +162,10 @@ const useStyles = themedStyles((colors, sizes) => ({
   add: {
     alignItems: 'center',
     justifyContent: 'center',
+    width: 36,
     height: 36,
-    paddingHorizontal: spacing.md + spacing.xxs,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
   },
-  roundAdd: { width: 36, paddingHorizontal: 0 },
   disabled: { opacity: 0.45 },
-  addText: {
-    color: colors.primaryForeground,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.label,
-  },
 }));

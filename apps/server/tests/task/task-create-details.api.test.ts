@@ -9,22 +9,28 @@ const weeklyRepeat = {
 };
 
 describe('task creation with details API', () => {
-  it('creates a Ready task with no due date when only a title is sent', async () => {
+  it('creates a Ready task with no priority or due date when only a title is sent', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
 
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Submit form' } });
 
     expect(create.status).toBe(200);
-    expect(create.body.json).toMatchObject({ status: 'ready', due: null, repeat: null });
+    expect(create.body.json).toMatchObject({
+      status: 'ready',
+      priority: 'none',
+      due: null,
+      repeat: null,
+    });
   });
 
-  it('creates a task with a chosen status, due date, and repeat, and reads them back', async () => {
+  it('creates a task with a chosen status, priority, due date, and repeat, and reads them back', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
 
     const create = await client.post('/rpc/tasks/create').send({
       json: {
         title: 'Confirm catering',
         status: 'backlog',
+        priority: 'high',
         due: { date: '2026-12-18', time: '12:00' },
         repeat: weeklyRepeat,
       },
@@ -35,6 +41,7 @@ describe('task creation with details API', () => {
     expect(get.body.json).toMatchObject({
       title: 'Confirm catering',
       status: 'backlog',
+      priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
     });

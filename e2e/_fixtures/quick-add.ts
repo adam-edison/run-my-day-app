@@ -50,6 +50,6 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
 }
 
 function chipBoxes(form: Locator) {
-  const names = ['Add with all details', /^Status/, /^Date/, 'Add task'];
+  const names = ['More properties', /^Status/, /^Date/, /^Repeat/, 'Add task'];
   return Promise.all(names.map(name => form.getByRole('button', { name }).boundingBox()));
 }

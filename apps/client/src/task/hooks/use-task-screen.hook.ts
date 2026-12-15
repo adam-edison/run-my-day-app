@@ -6,7 +6,6 @@ import {
   toTaskListItems,
 } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
@@ -22,11 +21,10 @@ export function useTaskScreen() {
   const [machine] = useState(() =>
     createTaskScreenMachine(taskApi, dayAndTimeApi, {
       clearDraft: () => newTask.clear(),
-      openTask: (id: string) => router.navigate({ pathname: '/tasks/[id]', params: { id } }),
     })
   );
   const [snapshot, send] = useMachine(machine);
-  const newTask = useNewTaskDraft(keptInputKey, 'ready', () => send({ type: 'draftChanged' }));
+  const newTask = useNewTaskDraft(keptInputKey, () => send({ type: 'draftChanged' }));
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
@@ -50,8 +48,8 @@ export function useTaskScreen() {
     calendarSettings: toDueCalendarSettings({ dayAndTimeHistory, deviceTimeZone: timeZone, now }),
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
-    submitTask(opensTask: boolean): void {
-      send({ type: 'submitted', draft: newTask.draft, opensTask });
+    submitTask(): void {
+      send({ type: 'submitted', draft: newTask.draft });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

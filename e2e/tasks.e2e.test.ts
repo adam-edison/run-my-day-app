@@ -268,7 +268,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Buy stamps' });
 
-    await expect(task.getByRole('img', { name: 'Ready' })).toBeVisible();
+    await expect(task.getByRole('img', { name: 'Inbox' })).toBeVisible();
 
     await task.getByRole('link', { name: 'Buy stamps', exact: true }).click();
 

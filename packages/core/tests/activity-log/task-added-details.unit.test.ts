@@ -4,7 +4,7 @@ import { newActivityEventSchema } from '../../src/activity-log/activity-log.doma
 import { toTaskAddedEvent } from '../../src/activity-log/task-events.helpers';
 
 describe('details of an added task in the activity log', () => {
-  it('records the status, due date, and repeat chosen when a task is added', () => {
+  it('records the status, priority, due date, and repeat chosen when a task is added', () => {
     const repeat = {
       type: 'dueDates' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -14,7 +14,7 @@ describe('details of an added task in the activity log', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'started' as const,
-      priority: 'none' as const,
+      priority: 'high' as const,
       due: { date: '2026-12-18', time: '12:00' },
       repeat,
       title: 'Confirm catering',
@@ -33,6 +33,7 @@ describe('details of an added task in the activity log', () => {
 
     expect(event.changes).toMatchObject({
       status: { old: null, new: 'started' },
+      priority: { old: null, new: 'high' },
       due: { old: null, new: { date: '2026-12-18', time: '12:00' } },
       repeat: { old: null, new: repeat },
     });

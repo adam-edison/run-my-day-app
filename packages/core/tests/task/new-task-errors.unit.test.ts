@@ -12,7 +12,8 @@ describe('a new task draft', () => {
   it('puts a blank title message under the title', () => {
     const draft = {
       title: '  ',
-      status: 'ready' as const,
+      status: 'inbox' as const,
+      priority: 'none' as const,
       due: { date: '', time: '' },
       repeat: null,
     };
@@ -23,7 +24,8 @@ describe('a new task draft', () => {
   it('puts a repeat without a due date message under the date', () => {
     const draft = {
       title: 'Take out recycling',
-      status: 'ready' as const,
+      status: 'inbox' as const,
+      priority: 'none' as const,
       due: { date: '', time: '' },
       repeat: weeklyRepeat,
     };
@@ -34,10 +36,11 @@ describe('a new task draft', () => {
     });
   });
 
-  it('turns a chosen status and a typed date and time into a create request', () => {
+  it('turns a chosen status, priority, and typed date and time into a create request', () => {
     const draft = {
       title: ' Confirm catering ',
       status: 'backlog' as const,
+      priority: 'low' as const,
       due: { date: '2026-12-18', time: '12:00' },
       repeat: null,
     };
@@ -45,6 +48,7 @@ describe('a new task draft', () => {
     expect(toCreateTaskRequest(draft)).toEqual({
       title: 'Confirm catering',
       status: 'backlog',
+      priority: 'low',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: null,
     });

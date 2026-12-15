@@ -14,11 +14,10 @@ export function useTaskCapture(onClose: () => void) {
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {
       closeCapture: onClose,
-      openTask: (id: string) => router.navigate({ pathname: '/tasks/[id]', params: { id } }),
     })
   );
   const [snapshot, send] = useMachine(machine);
-  const newTask = useNewTaskDraft(CAPTURE_DRAFT_KEY, 'inbox', () => send({ type: 'draftChanged' }));
+  const newTask = useNewTaskDraft(CAPTURE_DRAFT_KEY, () => send({ type: 'draftChanged' }));
 
   const { titleError, dueError, saveRejection } = snapshot.context;
   const state: TaskCaptureState = {
@@ -37,8 +36,8 @@ export function useTaskCapture(onClose: () => void) {
       deviceTimeZone: deviceTimeZone.readTimeZone(),
       now: clock.now().toISOString(),
     }),
-    submitTask(opensTask: boolean): void {
-      send({ type: 'submitted', draft: newTask.draft, opensTask });
+    submitTask(): void {
+      send({ type: 'submitted', draft: newTask.draft });
     },
     openTasks(): void {
       onClose();

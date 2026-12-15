@@ -25,4 +25,4 @@ export {
 export { isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
-export { toDueChipText, toNextDueText } from './due-text.helpers';
+export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';

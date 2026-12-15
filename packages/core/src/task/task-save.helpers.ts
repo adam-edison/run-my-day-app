@@ -6,8 +6,6 @@ import {
   type NewTaskDraft,
   newTaskDraftSchema,
   type NewTaskErrors,
-  type OpenSavedTaskInput,
-  type SavedTaskEvent,
 } from './new-task.domain';
 import type { CreateTaskResult, TaskCreateApiInterface, TaskSaveEvent } from './task.domain';
 
@@ -28,14 +26,6 @@ export function toCreateTaskRequest(draft: NewTaskDraft): CreateTaskRequest {
   return newTaskDraftSchema.parse(draft);
 }
 
-export function openSavedTask(openTask: (id: string) => void) {
-  return ({ context, event }: OpenSavedTaskInput): void => {
-    if (context.opensTask && isSavedEvent(event)) {
-      openTask(event.task.id);
-    }
-  };
-}
-
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
   return fromCallback<TaskSaveEvent, CreateTaskInput>(({ input, sendBack }) => {
     const controller = new AbortController();
@@ -44,10 +34,6 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
     return () => controller.abort();
   });
-}
-
-function isSavedEvent(event: { type: string }): event is SavedTaskEvent {
-  return event.type === 'saved';
 }
 
 async function attemptTaskSave(

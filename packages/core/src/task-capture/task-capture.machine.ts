@@ -7,7 +7,6 @@ import {
   createTaskSaveRequest,
   isNewTaskInvalid,
   noNewTaskErrors,
-  openSavedTask,
   readNewTaskErrors,
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
@@ -38,7 +37,6 @@ export function createTaskCaptureMachine(
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordDayAndTime: assign(toDayAndTimeContents),
       closeCapture: () => effects.closeCapture(),
-      openTaskIfChosen: openSavedTask(effects.openTask),
     },
   }).createMachine({
     context: initialTaskCaptureContents,
@@ -58,7 +56,7 @@ export function createTaskCaptureMachine(
       saving: {
         invoke: { src: 'createTask', input: readRequest },
         on: {
-          saved: { target: 'saved', actions: ['closeCapture', 'openTaskIfChosen'] },
+          saved: { target: 'saved', actions: 'closeCapture' },
           saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
           saveUnconfirmed: 'saveUnconfirmed',
         },
@@ -82,7 +80,7 @@ function toDraftErrorContents({ event }: TaskCapturePieceInput) {
 function toRequestContents({ event }: TaskCapturePieceInput) {
   assertEvent(event, 'submitted');
   const request = toCreateTaskRequest(event.draft);
-  return { request, opensTask: event.opensTask, saveRejection: null };
+  return { request, saveRejection: null };
 }
 
 function toSaveRefusalContents({ event }: TaskCapturePieceInput) {

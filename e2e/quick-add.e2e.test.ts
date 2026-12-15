@@ -1,10 +1,10 @@
-import { fillNewAccount } from './_fixtures/account';
+import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 const laidOut = {
   isFormOnScreen: true,
@@ -19,7 +19,7 @@ const laidOut = {
 };
 
 test.describe('Quick add', () => {
-  test('adds tasks with a status and a date, keeps the title focused, and opens the editor', async ({
+  test('adds tasks with a status, a priority, a date, and a repeat, and keeps the title focused', async ({
     page,
   }) => {
     const account = {
@@ -36,16 +36,17 @@ test.describe('Quick add', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
 
+    await expect(title).toHaveAttribute('placeholder', 'Type here to create a task');
     await expect(form.getByRole('button', { name: 'Add task' })).toBeDisabled();
-    await expect(form.getByRole('button', { name: 'Add with all details' })).toBeDisabled();
-    await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Priority', exact: true })).toHaveCount(0);
 
     await title.fill('Confirm catering');
     await expect(form.getByRole('button', { name: 'Add task' })).toBeEnabled();
-    await expect(form.getByRole('button', { name: 'Add with all details' })).toBeEnabled();
 
-    await form.getByRole('button', { name: 'Status, Ready' }).click();
+    await form.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
     await expect(form.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
 
@@ -54,49 +55,68 @@ test.describe('Quick add', () => {
     const dueText = `${toShortWeekdayName(dueDay)} 12:00`;
     await expect(form.getByRole('button', { name: `Date, ${dueText}` })).toBeVisible();
 
+    await form.getByRole('button', { name: 'Repeat', exact: true }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Daily' }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await expect(form.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
+
+    await form.getByRole('button', { name: 'More properties' }).click();
+    await expect(form.getByRole('button', { name: 'More properties' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await form.getByRole('button', { name: 'Priority', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'P2 - High' }).click();
+    await expect(form.getByRole('button', { name: 'Priority, P2 - High' })).toBeVisible();
+
     await form.getByRole('button', { name: 'Add task' }).click();
-    const row = page.getByRole('link', { name: 'Confirm catering', exact: true });
+    const row = page.getByRole('link', {
+      name: 'Confirm catering, Priority 2, High',
+      exact: true,
+    });
     await expect(row).toBeVisible();
     await expect(row.getByText(dueText)).toBeVisible();
+    await expect(row.getByRole('img', { name: 'Repeats daily' })).toBeVisible();
     await expect(title).toHaveValue('');
-    await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Priority', exact: true })).toBeVisible();
     await expect(title).toBeFocused();
 
     await page.keyboard.type('Water the plants');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('link', { name: 'Water the plants', exact: true })).toBeVisible();
+    const plants = page.getByRole('link', { name: 'Water the plants', exact: true });
+    await expect(plants).toBeVisible();
     await expect(title).toHaveValue('');
     await expect(title).toBeFocused();
 
     await row.click();
     await expect(page.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Priority, P2 - High' })).toBeVisible();
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue(`${toIsoDate(dueDay)} 12:00`);
     await backToTasks.click();
 
-    await title.fill('Call the dentist');
-    await form.getByRole('button', { name: 'Add with all details' }).click();
-    const editor = page.getByRole('form', { name: 'Edit task' });
-    await expect(editor.getByLabel('Title')).toHaveValue('Call the dentist');
-    await expect(editor.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await plants.click();
+    await expect(page.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await backToTasks.click();
 
     await title.fill('Pay rent');
-    await form.getByRole('button', { name: 'Status, Ready' }).click();
+    await form.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Started' }).click();
     await form.getByRole('button', { name: 'Clear' }).click();
     await expect(title).toHaveValue('');
-    await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
     await expect(capture.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
+    await expect(capture.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
     await capture.getByLabel('Task title').fill('Book car service');
-    await capture.getByRole('button', { name: 'Add with all details' }).click();
+    await capture.getByRole('button', { name: 'Add task' }).click();
     await expect(capture).toHaveCount(0);
-    await expect(editor.getByLabel('Title')).toHaveValue('Book car service');
-    await expect(editor.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
   });
 
   test('fits the quick add box on desktop and phone screens', async ({ page }) => {
@@ -115,11 +135,12 @@ test.describe('Quick add', () => {
     await expect(form.getByLabel('Task title')).toBeVisible();
     await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
 
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
 
     await form.getByLabel('Task title').fill(longTitle);
-    await form.getByRole('button', { name: 'Status, Ready' }).click();
+    await form.getByRole('button', { name: 'More properties' }).click();
+    await form.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
     await chooseQuickAddDate(form, page, toIsoDate(dayFromToday(10)));
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -130,8 +151,8 @@ test.describe('Quick add', () => {
     await expect(form.getByText('Enter a title.')).toBeVisible();
 
     for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
+      { width: 1280, height: 800 },
+      { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
       await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
@@ -146,7 +167,54 @@ test.describe('Quick add', () => {
     await chooseQuickAddDate(captureForm, page, `${new Date().getFullYear() + 1}-12-18`);
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
-    await page.setViewportSize({ width: 360, height: 680 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
+  });
+
+  test('keeps the chosen status and priority through an expired session, and adds two tasks with the same title', async ({
+    page,
+    context,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'quick-expiry@example.com',
+      password: 'a-long-test-password',
+    };
+    const form = quickAddForm(page);
+    const title = form.getByLabel('Task title');
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await title.fill('Call the bank');
+    await form.getByRole('button', { name: 'More properties' }).click();
+    await form.getByRole('button', { name: 'Status, Inbox' }).click();
+    await page.getByRole('menuitem', { name: 'Backlog' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await form.getByRole('button', { name: 'Priority', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
+
+    await context.clearCookies();
+    await title.press('Enter');
+    await expect(page).toHaveURL('/sign-in');
+    await fillSignIn(page, account);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+
+    await expect(page).toHaveURL('/tasks');
+    await expect(title).toHaveValue('Call the bank');
+    await expect(form.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
+    await title.press('Enter');
+    const bank = page.getByRole('link', { name: 'Call the bank, Priority 1, Urgent', exact: true });
+    await expect(bank).toBeVisible();
+    await expect(bank.getByRole('img', { name: 'Backlog' })).toBeVisible();
+
+    await title.fill('Pay rent');
+    await title.press('Enter');
+    await expect(title).toHaveValue('');
+    await title.fill('Pay rent');
+    await title.press('Enter');
+    await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toHaveCount(2);
   });
 });

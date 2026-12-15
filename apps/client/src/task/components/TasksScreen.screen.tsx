@@ -51,9 +51,9 @@ export function TasksScreen() {
         calendarSettings={calendarSettings}
         onChangeTitle={newTask.changeTitle}
         onChangeStatus={newTask.changeStatus}
+        onChangePriority={newTask.changePriority}
         onChangeDue={newTask.changeDue}
-        onAddTask={() => submitTask(false)}
-        onOpenDetails={() => submitTask(true)}
+        onAddTask={submitTask}
         closeLabel="Clear"
         onClose={newTask.discard}
       />
