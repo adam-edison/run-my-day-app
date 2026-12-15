@@ -90,3 +90,11 @@ export type MenuFieldProps = PropsWithChildren<{
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
 }>;
+
+export interface DeleteConfirmationProps {
+  title: string;
+  isOpen: boolean;
+  isDeleting: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}

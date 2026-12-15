@@ -10,12 +10,13 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
+import { DeleteConfirmation } from '../../layout/components/DeleteConfirmation.component';
+import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { CompletionToast } from './CompletionToast.component';
-import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
@@ -150,7 +151,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         undoControls={undoControls}
         toast={toast}
       />
-      <DeleteTaskConfirmation
+      <TaskComments taskId={id} />
+      <DeleteConfirmation
+        title="Delete this task?"
         isOpen={isDeleteOpen}
         isDeleting={isDeleting}
         onConfirm={editor.confirmDelete}

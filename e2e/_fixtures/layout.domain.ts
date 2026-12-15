@@ -139,3 +139,12 @@ export interface ReadOnlyEditorLayout {
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
 }
+
+export interface CommentsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideEditor: boolean;
+  arePartsApart: boolean;
+  areActionsOnDateLine: boolean;
+  isEachTextInsideItsRow: boolean;
+  areEditButtonsSideBySide: boolean;
+}

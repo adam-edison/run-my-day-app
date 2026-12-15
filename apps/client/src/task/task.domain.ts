@@ -193,13 +193,6 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface DeleteTaskConfirmationProps {
-  isOpen: boolean;
-  isDeleting: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
 export interface LeaveTaskConfirmationProps {
   isOpen: boolean;
   reason: string;
