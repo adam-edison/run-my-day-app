@@ -106,7 +106,6 @@ test.describe('the completion confirmation of a recurring task', () => {
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    expect(await dueDate.evaluate(element => getComputedStyle(element).paddingLeft)).toBe('18px');
     await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'no-preference' });

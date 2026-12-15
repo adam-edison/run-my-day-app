@@ -21,7 +21,7 @@ describe('next due text', () => {
     expect(text).toBe('Tomorrow, Dec 16');
   });
 
-  it('writes the short weekday for a next due date later this week', () => {
+  it('writes the short weekday, as in "Tue, Dec 22", for a next due date a week away', () => {
     const text = toNextDueText({
       due: { date: '2026-12-22', time: null },
       calendarToday: '2026-12-15',

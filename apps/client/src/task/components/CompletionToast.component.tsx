@@ -8,14 +8,19 @@ import type { CompletionToastProps } from '../completion.domain';
 export function CompletionToast({ nextDueText, canUndo, onUndo }: CompletionToastProps) {
   const styles = useStyles();
 
-  if (nextDueText === null) {
-    return null;
-  }
-
   return (
-    <View role="status" aria-live="polite" style={styles.toast}>
-      <Text style={styles.text}>{`Completed. Next due ${nextDueText}.`}</Text>
-      <Button title="Undo" aria-label="Undo the completion" disabled={!canUndo} onPress={onUndo} />
+    <View role="status" aria-live="polite">
+      {nextDueText !== null && (
+        <View style={styles.toast}>
+          <Text style={styles.text}>{`Completed. Next due ${nextDueText}.`}</Text>
+          <Button
+            title="Undo"
+            aria-label="Undo the completion"
+            disabled={!canUndo}
+            onPress={onUndo}
+          />
+        </View>
+      )}
     </View>
   );
 }

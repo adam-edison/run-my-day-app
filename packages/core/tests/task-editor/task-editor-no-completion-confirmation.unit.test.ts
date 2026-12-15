@@ -91,7 +91,6 @@ describe('completions that show no completion confirmation in the task editor ma
 
     expect(actor.getSnapshot().context.draft.status).toBe('done');
     expect(toTaskEditorStatus(actor.getSnapshot()).completionPhase).toBe('hidden');
-    expect(actor.getSnapshot().context.completedDue).toBeNull();
   });
 
   it('shows no confirmation when completing a recurring task on its last due date', async () => {

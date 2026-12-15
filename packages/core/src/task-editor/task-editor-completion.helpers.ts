@@ -9,9 +9,8 @@ export function isRecurringCompletion({ context, event }: TaskEditorPieceInput):
   return context.savedProgress.repeat !== null && task.repeat !== null && isRestarted;
 }
 
-export function toCompletionContents(input: TaskEditorPieceInput) {
-  const completedDue = isRecurringCompletion(input) ? input.context.savedProgress.due : null;
-  return { completedDue };
+export function toCompletionContents({ context }: TaskEditorPieceInput) {
+  return { completedDue: context.savedProgress.due };
 }
 
 const hidden = '.hidden';
