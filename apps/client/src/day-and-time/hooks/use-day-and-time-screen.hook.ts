@@ -8,6 +8,11 @@ import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import {
+  useAddressKey,
+  useKeepOnExpiry,
+  useRestoreKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
 
 export function useDayAndTimeScreen() {
   const { dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
@@ -27,6 +32,13 @@ export function useDayAndTimeScreen() {
     saveUnconfirmed,
     deviceTimeZone: deviceZone,
   } = snapshot.context;
+  const isUnsaved = snapshot.value === 'saving' || rejection !== null || saveUnconfirmed;
+  const keptInputKey = useAddressKey('day-and-time-draft');
+  useKeepOnExpiry(keptInputKey, isUnsaved ? draft : null);
+  useRestoreKeptInput<DayAndTimeDraft>(keptInputKey, snapshot.value === 'ready', kept =>
+    send({ type: 'chosen', change: kept })
+  );
+
   const state: DayAndTimeScreenState = {
     phase: snapshot.value,
     draft,

@@ -3,13 +3,13 @@ import { Platform } from 'react-native';
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
-export function useCapture(isShown: boolean, isPhone: boolean) {
+export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolean) {
   const [isOpen, setIsOpen] = useState(false);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
   useCaptureKey(isShown && !isPhone && !isOpen, open);
 
-  if (!isShown && isOpen) {
+  if (!isShown && isOpen && !isExpired) {
     setIsOpen(false);
   }
 

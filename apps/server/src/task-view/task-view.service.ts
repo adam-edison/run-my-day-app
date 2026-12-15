@@ -1,0 +1,38 @@
+import type {
+  CreateTaskViewRequest,
+  TaskView,
+  TaskViewIdRequest,
+  UpdateTaskViewRequest,
+} from '@run-my-day/core/task-view';
+
+import type {
+  TaskViewRepositoryInterface,
+  TaskViewServiceInput,
+  TaskViewServiceInterface,
+} from './task-view.domain';
+
+export class TaskViewService implements TaskViewServiceInterface {
+  private readonly taskViewRepository: TaskViewRepositoryInterface;
+  private readonly userId: string;
+
+  constructor({ signedInUser, taskViewRepository }: TaskViewServiceInput) {
+    this.userId = signedInUser.id;
+    this.taskViewRepository = taskViewRepository;
+  }
+
+  createTaskView({ name }: CreateTaskViewRequest): Promise<TaskView> {
+    return this.taskViewRepository.createTaskView({ name, userId: this.userId });
+  }
+
+  findTaskViews(): Promise<TaskView[]> {
+    return this.taskViewRepository.findTaskViews(this.userId);
+  }
+
+  getTaskView(request: TaskViewIdRequest): Promise<TaskView> {
+    return this.taskViewRepository.getTaskView(request, this.userId);
+  }
+
+  updateTaskView(request: UpdateTaskViewRequest): Promise<TaskView> {
+    return this.taskViewRepository.updateTaskView(request, this.userId);
+  }
+}

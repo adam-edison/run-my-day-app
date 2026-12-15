@@ -1,0 +1,45 @@
+import { randomUUID } from 'node:crypto';
+
+import type { DayAndTimeHistory } from '../../../src/day-and-time/day-and-time.domain';
+import type { Task } from '../../../src/task/task.domain';
+import type { TaskViewContext } from '../../../src/task-view/task-view.domain';
+
+const newYorkHistory: DayAndTimeHistory = [
+  {
+    effectiveFrom: '2026-01-01T00:00:00.000Z',
+    dayStartsAt: '04:00',
+    timeZoneMode: 'fixed',
+    timeZone: 'America/New_York',
+    firstDayOfWeek: 'monday',
+  },
+];
+
+export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
+  const id = randomUUID();
+  const step = {
+    id: randomUUID(),
+    title: fields.title,
+    estimateSeconds: 300,
+    status: 'ready' as const,
+    timeSpentSeconds: null,
+  };
+  return {
+    id,
+    createdAt: '2026-12-01T15:00:00.000Z',
+    status: 'ready',
+    priority: 'none',
+    steps: [step],
+    due: null,
+    repeat: null,
+    ...fields,
+  };
+}
+
+export function toNewYorkContext(now: string, routineTasks: Task[] = []): TaskViewContext {
+  const routineTaskIds = routineTasks.map(task => task.id);
+  return { history: newYorkHistory, now, routineTaskIds: new Set(routineTaskIds) };
+}
+
+export function toTitles(tasks: Task[]): string[] {
+  return tasks.map(task => task.title);
+}
