@@ -41,6 +41,18 @@ export function toEditedFilter(filter: TaskViewGroup, edit: TaskViewFilterEdit):
   return emptyTaskViewFilter;
 }
 
+export function toConditionCount(group: TaskViewGroup): number {
+  const counts = group.conditions.map(item =>
+    item.type === 'condition' ? 1 : toConditionCount(item)
+  );
+  return counts.reduce((total, count) => total + count, 0);
+}
+
+export function toOperators(property: TaskViewProperty): TaskViewOperator[] {
+  const { operators } = taskViewProperties[property];
+  return operators.map(choice => choice.operator);
+}
+
 export function toValueKind(property: TaskViewProperty, operator: TaskViewOperator) {
   const { operators } = taskViewProperties[property];
   const choice = operators.find(option => option.operator === operator);
