@@ -40,4 +40,19 @@ describe('unfinished filter conditions', () => {
 
     expect(hasUnfinishedCondition(filter)).toBe(false);
   });
+
+  it('skips Due is a half-typed date, and keeps Due is 2026-12-18', () => {
+    const filter: TaskViewGroup = {
+      type: 'group',
+      match: 'all',
+      conditions: [
+        { type: 'condition', property: 'due', operator: 'is', value: '2026-1' },
+        { type: 'condition', property: 'due', operator: 'is', value: '2026-12-18' },
+      ],
+    };
+
+    expect(toFinishedFilter(filter).conditions).toEqual([
+      { type: 'condition', property: 'due', operator: 'is', value: '2026-12-18' },
+    ]);
+  });
 });

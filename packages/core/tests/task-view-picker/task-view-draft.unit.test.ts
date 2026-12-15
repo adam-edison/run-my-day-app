@@ -35,7 +35,7 @@ describe('a task view being edited', () => {
     actor.send({ type: 'viewChosen', id: replies.id });
     actor.send({
       type: 'filterEdited',
-      edit: { type: 'matchChanged', groupIndex: null, match: 'any' },
+      edit: { type: 'matchChanged', groupPath: [], match: 'any' },
     });
     const edited = actor.getSnapshot().context.draft;
     actor.send({ type: 'viewChosen', id: null });

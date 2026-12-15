@@ -11,20 +11,21 @@ import type {
 export type TaskViewFilterItem = TaskViewCondition | TaskViewGroup;
 
 export interface TaskViewFilterPlace {
-  groupIndex: number | null;
+  groupPath: number[];
   index: number;
 }
 
 export type TaskViewConditionChange =
   | { type: 'property'; property: TaskViewProperty }
   | { type: 'operator'; operator: TaskViewOperator }
-  | { type: 'value'; value: TaskViewOperand };
+  | { type: 'value'; value: TaskViewOperand }
+  | { type: 'valueCleared' };
 
 export type TaskViewFilterEdit =
-  | { type: 'conditionAdded'; groupIndex: number | null }
-  | { type: 'groupAdded' }
+  | { type: 'conditionAdded'; groupPath: number[] }
+  | { type: 'groupAdded'; groupPath: number[] }
   | { type: 'itemRemoved'; place: TaskViewFilterPlace }
-  | { type: 'matchChanged'; groupIndex: number | null; match: TaskViewGroupMatch }
+  | { type: 'matchChanged'; groupPath: number[]; match: TaskViewGroupMatch }
   | { type: 'conditionChanged'; place: TaskViewFilterPlace; change: TaskViewConditionChange }
   | { type: 'cleared' };
 
