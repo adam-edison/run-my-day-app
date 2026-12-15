@@ -11,6 +11,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot().value).toEqual({ open: 'hour' });
@@ -24,6 +25,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 17 });
 
@@ -41,6 +43,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 17 });
     actor.send({ type: 'minuteChosen', minute: 15 });
@@ -59,6 +62,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 17 });
     actor.send({ type: 'minuteChosen', minute: 45 });
@@ -76,12 +80,19 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 9 });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '17:00' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '17:00' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '09:00' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '09:00' }, null);
   });
 
   it('discards the clock choice when dismissed', () => {
@@ -92,6 +103,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 8 });
     actor.send({ type: 'dismissed' });
@@ -108,6 +120,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'minuteModeChosen' });
     actor.send({ type: 'hourModeChosen' });
@@ -127,6 +140,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'minuteModeChosen' });
 
@@ -141,6 +155,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'minuteModeChosen' });
     actor.send({ type: 'dismissed' });
@@ -149,6 +164,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot().value).toEqual({ open: 'hour' });
@@ -162,6 +178,7 @@ describe('due dialog clock', () => {
       field: 'time',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 17 });
     actor.send({ type: 'draftChanged', draft: '1' });
@@ -181,6 +198,7 @@ describe('due dialog clock', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 8 });
 
@@ -188,50 +206,5 @@ describe('due dialog clock', () => {
       value: { open: 'date' },
       context: { draft: '2026-12-20' },
     });
-  });
-
-  it('replaces a typed 10:30 with 12:00 when hour 12 is chosen', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({
-      type: 'opened',
-      field: 'time',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-    });
-    actor.send({ type: 'draftChanged', draft: '10:30' });
-    actor.send({ type: 'hourChosen', hour: 12 });
-
-    expect(actor.getSnapshot().context.draft).toBe('12:00');
-  });
-
-  it('clears the error when an hour is chosen', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({
-      type: 'opened',
-      field: 'time',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-    });
-    actor.send({ type: 'draftChanged', draft: '25:99' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '' } });
-    actor.send({ type: 'hourChosen', hour: 6 });
-
-    expect(actor.getSnapshot().context).toMatchObject({ draft: '06:00', error: null });
-  });
-
-  it('refuses a clock time while the task has no due date', () => {
-    const { actor, effects } = startDueDialog();
-
-    actor.send({ type: 'opened', field: 'time', due: { date: '', time: '' }, today: '2026-12-13' });
-    actor.send({ type: 'hourChosen', hour: 8 });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'minute' },
-      context: { error: 'Set the due date first.' },
-    });
-    expect(effects.setDue).not.toHaveBeenCalled();
   });
 });

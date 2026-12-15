@@ -75,6 +75,20 @@ export function toTimesLeftText(count: number): string {
   return `${count} ${count === 1 ? 'time' : 'times'} left`;
 }
 
+export function toRuleLabel(rule: CalendarRule): string {
+  const text = toRuleText(rule);
+  return toSentence(text);
+}
+
+export function toRepeatLabel(repeat: Repeat): string {
+  const text = toRepeatText(repeat);
+  return toSentence(text);
+}
+
+function toSentence(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
 function toRuleText(rule: CalendarRule): string {
   if (rule.frequency === 'weekly' && rule.interval === 1 && rule.days.join() === workdays) {
     return 'every weekday';

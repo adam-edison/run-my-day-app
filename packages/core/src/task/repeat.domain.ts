@@ -96,9 +96,14 @@ const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
 const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
-  z.strictObject({ type: z.literal('onDate'), date: z.iso.date('Enter the end date.') }),
+  z.strictObject({
+    type: z.literal('onDate'),
+    date: z.iso.date('Enter the end date as year-month-day, such as 2026-12-18.'),
+  }),
   z.strictObject({ type: z.literal('afterCount'), count: timesLeftSchema }),
 ]);
+
+export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
 
 const repeatDateSchema = z.iso.date();
 
@@ -120,11 +125,55 @@ export const repeatSchema = z.discriminatedUnion('type', [
 
 export const optionalRepeatSchema = repeatSchema.nullable();
 
+export const repeatPresetSchema = z.enum([
+  'none',
+  'daily',
+  'weekly',
+  'weekdays',
+  'monthly',
+  'yearly',
+  'custom',
+]);
+
+export const rulePresetSchema = repeatPresetSchema.exclude(['none', 'custom']);
+
+export type RepeatPreset = z.infer<typeof repeatPresetSchema>;
+
+export type RulePreset = z.infer<typeof rulePresetSchema>;
+
+export interface RepeatPresetChoice {
+  value: RepeatPreset;
+  label: string;
+}
+
+export interface RepeatChange {
+  repeat: Repeat | null;
+}
+
+export interface PresetRepeatInput {
+  preset: RepeatPreset;
+  dueDate: string;
+  repeat: Repeat | null;
+}
+
 export type Repeat = z.infer<typeof repeatSchema>;
 
 export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 
 export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
+
+export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
+
+export interface RepeatDueInput {
+  due: { date: string } | null;
+  repeat: Repeat | null;
+}
+
+export interface RepeatEndsDraft {
+  choice: RepeatEndsChoice;
+  date: string;
+  count: string;
+}
 
 export type CompletionUnit = z.infer<typeof completionUnitSchema>;
 
@@ -136,6 +185,13 @@ export interface NextOccurrenceInput {
   repeat: Repeat;
   dueDate: string;
   today: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
+
+export interface ShadedDatesInput {
+  repeat: Repeat | null;
+  dueDate: string;
+  month: string;
   firstDayOfWeek: DayOfTheWeek;
 }
 

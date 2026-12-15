@@ -11,6 +11,7 @@ describe('due dialog calendar', () => {
       field: 'date',
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
 
     expect(actor.getSnapshot().context.month).toBe('2027-03');
@@ -19,7 +20,13 @@ describe('due dialog calendar', () => {
   it('shows this month when the date dialog opens without a due date', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
 
     expect(actor.getSnapshot().context.month).toBe('2026-12');
   });
@@ -27,7 +34,13 @@ describe('due dialog calendar', () => {
   it('puts tomorrow into the field without setting the due date or closing', () => {
     const { actor, effects } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'shortcutChosen', shortcut: 'tomorrow', today: '2026-12-13' });
 
     expect(actor.getSnapshot()).toMatchObject({
@@ -40,7 +53,13 @@ describe('due dialog calendar', () => {
   it('moves to February 2027 when Next month from January 31 puts February 28 into the field', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2027-01-31' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2027-01-31',
+      repeat: null,
+    });
     actor.send({ type: 'shortcutChosen', shortcut: 'nextMonth', today: '2027-01-31' });
 
     expect(actor.getSnapshot().context).toMatchObject({ draft: '2027-02-28', month: '2027-02' });
@@ -49,9 +68,21 @@ describe('due dialog calendar', () => {
   it('clears the error when a shortcut puts a date into the field', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'draftChanged', draft: '2026-13-40' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
     actor.send({ type: 'shortcutChosen', shortcut: 'today', today: '2026-12-13' });
 
     expect(actor.getSnapshot().context).toMatchObject({ draft: '2026-12-13', error: null });
@@ -60,7 +91,13 @@ describe('due dialog calendar', () => {
   it('moves to March 2027 when 2027-03-05 is typed, and stays there for a date that does not exist', () => {
     const { actor } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'draftChanged', draft: '2027-03-05' });
     const typedMonth = actor.getSnapshot().context.month;
     actor.send({ type: 'draftChanged', draft: '2027-02-30' });
@@ -76,6 +113,7 @@ describe('due dialog calendar', () => {
       field: 'date',
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'monthShifted', change: 1 });
     const nextMonth = actor.getSnapshot().context.month;
@@ -94,6 +132,7 @@ describe('due dialog calendar', () => {
       field: 'date',
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
+      repeat: null,
     });
     actor.send({ type: 'thisMonthPressed', today: '2026-12-13' });
 
@@ -103,10 +142,22 @@ describe('due dialog calendar', () => {
   it('sets the pressed day as the due date when Set date is pressed', () => {
     const { actor, effects } = startDueDialog();
 
-    actor.send({ type: 'opened', field: 'date', due: { date: '', time: '' }, today: '2026-12-13' });
+    actor.send({
+      type: 'opened',
+      field: 'date',
+      due: { date: '', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
     actor.send({ type: 'draftChanged', draft: '2026-12-24' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' } });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-24', time: '' });
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-24', time: '' }, null);
   });
 });

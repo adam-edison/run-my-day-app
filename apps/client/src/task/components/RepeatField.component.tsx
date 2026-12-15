@@ -1,0 +1,20 @@
+import { ChoiceField } from '../../form/components/ChoiceField.component';
+import type { RepeatFieldProps } from '../repeat.domain';
+
+export function RepeatField({ preset, choices, canEdit, onChoosePreset }: RepeatFieldProps) {
+  return (
+    <ChoiceField
+      label="Repeat"
+      choices={choices}
+      selectedValue={preset}
+      emptyLabel="Does not repeat"
+      disabled={!canEdit}
+      clear={
+        preset === 'none'
+          ? undefined
+          : { label: 'Remove the repeat', onPress: () => onChoosePreset('none') }
+      }
+      onChoose={onChoosePreset}
+    />
+  );
+}

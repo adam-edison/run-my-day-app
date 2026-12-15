@@ -10,6 +10,7 @@ import { CalendarHeader } from './CalendarHeader.component';
 export function DueCalendar({
   draft,
   month,
+  shadedDates,
   firstDayOfWeek,
   canEdit,
   onPressDate,
@@ -37,6 +38,7 @@ export function DueCalendar({
               date={date}
               isInMonth={isInMonth(date, month)}
               isChosen={date === draft}
+              isShaded={shadedDates.includes(date)}
               canEdit={canEdit}
               onPressDate={onPressDate}
             />

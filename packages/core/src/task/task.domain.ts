@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
-import { isRepeatComingDue } from './repeat-coming-due.helpers';
+import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
 
 const canonicalTitleSchema = z
@@ -89,7 +89,13 @@ export const stepRequestSchema = z.strictObject({
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
 
-const repeatNeverDue = { error: 'This repeat would never come due again.', path: ['due', 'date'] };
+export const neverDueAgainMessage = 'This task would never come due again.';
+
+const repeatNeverDue = { error: neverDueAgainMessage, path: ['due', 'date'] };
+
+export const endBeforeDueMessage = 'Choose an end date after the due date.';
+
+const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] };
 
 const taskChangesShape = {
   title: taskTitleSchema,
@@ -102,7 +108,8 @@ const taskChangesShape = {
 export const taskDraftSchema = z
   .strictObject({ ...taskChangesShape, due: dueDraftSchema })
   .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue);
+  .refine(isRepeatComingDue, repeatNeverDue)
+  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
@@ -113,7 +120,8 @@ export const updateTaskRequestSchema = taskIdRequestSchema
     editEventId: z.uuid().nullable().default(null),
   })
   .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue);
+  .refine(isRepeatComingDue, repeatNeverDue)
+  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
 
 const stepProgressSchema = z.strictObject({
   id: z.uuid(),
