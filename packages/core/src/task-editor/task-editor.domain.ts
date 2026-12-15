@@ -18,6 +18,7 @@ import type {
 } from '../task/task.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
+import type { StepLimitRefusal } from '../task/step-limits.domain';
 
 export interface StepDraft {
   key: string;
@@ -35,18 +36,9 @@ export interface TaskDraft {
   repeat: Repeat | null;
 }
 
-export type TaskEditorRejection =
-  | TaskRejection
-  | 'notFound'
-  | 'doneStepLocked'
-  | 'repeatedStep'
-  | 'stepTooLong'
-  | 'timeSpentTooLong';
+export type TaskEditorRejection = TaskRejection | 'notFound' | 'doneStepLocked' | StepLimitRefusal;
 
-export interface TaskEditorRefusal {
-  type: 'rejected';
-  rejection: TaskEditorRejection;
-}
+export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 

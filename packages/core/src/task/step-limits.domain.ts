@@ -8,6 +8,8 @@ export const timeSpentTooLongMessage = 'A time spent can be at most 2,147,483,64
 
 export const repeatedStepMessage = 'Each step can appear once.';
 
+export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'timeSpentTooLong';
+
 export const stepEstimateSecondsSchema = z
   .int()
   .min(1, 'Enter at least 1 second.')
