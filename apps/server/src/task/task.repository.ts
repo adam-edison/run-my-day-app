@@ -46,7 +46,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ steps, due, repeat = null, userId, ...fields }: NewTask): Promise<Task> {
+  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
       .values({ ...fields, ...toDueColumns(due), repeat, userId })

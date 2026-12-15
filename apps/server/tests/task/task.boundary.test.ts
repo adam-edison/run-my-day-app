@@ -64,6 +64,8 @@ describe('tasks with PostgreSQL', () => {
         run: transaction =>
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId: otherUserId,
+            due: null,
+            repeat: null,
             title: 'Pay rent',
             status: 'ready',
             priority: 'none',
@@ -144,6 +146,8 @@ describe('tasks with PostgreSQL', () => {
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).createTask({
           userId,
+          due: null,
+          repeat: null,
           title: 'Pay rent',
           status: 'ready',
           priority: 'none',
@@ -169,6 +173,8 @@ describe('tasks with PostgreSQL', () => {
         run: transaction =>
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId,
+            due: null,
+            repeat: null,
             title: '',
             status: 'ready',
             priority: 'none',

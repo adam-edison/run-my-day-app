@@ -10,6 +10,9 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
     changes: {
       title: { old: null, new: task.title },
       steps: { old: null, new: toStepDefinitions(task.steps) },
+      ...(task.status === 'ready' ? {} : { status: { old: null, new: task.status } }),
+      ...(task.due === null ? {} : { due: { old: null, new: task.due } }),
+      ...(task.repeat === null ? {} : { repeat: { old: null, new: task.repeat } }),
     },
   };
 }

@@ -13,8 +13,8 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     status,
     priority,
     steps,
-    due = null,
-    repeat = null,
+    due,
+    repeat,
     userId,
   }: NewTask): Promise<Task> {
     const createdAt = new Date().toISOString();

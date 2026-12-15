@@ -36,6 +36,9 @@ const taskAddedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     steps: z.strictObject({ old: z.null(), new: taskStepsValueSchema }),
+    status: z.strictObject({ old: z.null(), new: taskStatusSchema }).optional(),
+    due: z.strictObject({ old: z.null(), new: dueSchema }).optional(),
+    repeat: z.strictObject({ old: z.null(), new: repeatSchema }).optional(),
   }),
 });
 
