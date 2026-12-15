@@ -46,13 +46,6 @@ export class BetterAuthFake implements BetterAuthInterface {
     };
   }
 
-  endSession(): void {
-    this.session.value = { data: null, isPending: false, error: null };
-    for (const listener of this.listeners) {
-      listener();
-    }
-  }
-
   private async answerRequest(
     request: Promise<AuthenticationOutcome>
   ): Promise<BetterAuthRequestResult> {

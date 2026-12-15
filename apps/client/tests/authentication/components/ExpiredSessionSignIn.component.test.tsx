@@ -17,7 +17,7 @@ describe('sign-in after an expired session', () => {
     await screen.findByText('No tasks yet.');
     await user.type(screen.getByLabelText('Task title'), 'Call the bank');
 
-    await act(async () => session.publish('expired'));
+    await act(async () => session.publish('signed-out'));
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeOnTheScreen();
     expect(screen.queryByText('Create an account')).toBeNull();
@@ -26,6 +26,10 @@ describe('sign-in after an expired session', () => {
     await user.type(screen.getByLabelText('Email'), credentials.email);
     await user.type(screen.getByLabelText('Password'), credentials.password);
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
+    await act(async () => session.publish('unconfirmed'));
+
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Call the bank');
+
     await act(async () => session.publish('signed-in'));
 
     expect(screen.queryByRole('heading', { name: 'Sign in' })).toBeNull();
@@ -43,7 +47,7 @@ describe('sign-in after an expired session', () => {
     await openSignedInScreens(clients, '/tasks');
     await screen.findByText('No tasks yet.');
     await user.type(screen.getByLabelText('Task title'), 'Call the bank');
-    await act(async () => session.publish('expired'));
+    await act(async () => session.publish('signed-out'));
 
     await user.type(await screen.findByLabelText('Email'), credentials.email);
     await user.type(screen.getByLabelText('Password'), 'a-wrong-password');

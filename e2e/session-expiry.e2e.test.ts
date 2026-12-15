@@ -1,4 +1,9 @@
-import { endAccountSessions, fillNewAccount, fillSignIn } from './_fixtures/account';
+import {
+  chooseFromAccountMenu,
+  endAccountSessions,
+  fillNewAccount,
+  fillSignIn,
+} from './_fixtures/account';
 import { isSignInFormLaidOut } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -6,7 +11,9 @@ import { expect, test } from './_fixtures/test-with-server';
 test.describe('session expiry', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('returns to sign-in when the session expires and keeps the typed text', async ({ page }) => {
+  test('returns to sign-in when the session expires, refuses a wrong password, fits each screen size, and keeps the typed title', async ({
+    page,
+  }) => {
     const account = { name: 'Ada', email: 'expiry@example.com', password: 'a-long-test-password' };
     const signInHeading = page.getByRole('heading', { name: 'Sign in' });
     const titleField = page.getByLabel('Task title');
@@ -87,5 +94,27 @@ test.describe('session expiry', () => {
 
     await expect(signInHeading).toBeHidden();
     await expect(editorTitle).toHaveValue('Call the bank today');
+  });
+
+  test('opens the normal sign-in screen in every tab after a chosen sign-out', async ({
+    page,
+    context,
+  }) => {
+    const account = { name: 'Kai', email: 'chosen@example.com', password: 'a-long-test-password' };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    const otherTab = await context.newPage();
+    await otherTab.goto('/');
+    await expect(otherTab.getByText('No tasks yet.')).toBeVisible();
+
+    await chooseFromAccountMenu(otherTab, 'Sign out');
+
+    await expect(otherTab).toHaveURL('/sign-in');
+    await page.bringToFront();
+    await expect(page).toHaveURL('/sign-in');
+    await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
   });
 });

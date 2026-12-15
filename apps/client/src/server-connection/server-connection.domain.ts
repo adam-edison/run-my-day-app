@@ -9,7 +9,6 @@ export interface ServerConnectionInterface {
   readonly serverOrigin: string;
   readonly rpc: RpcClient;
   fetch(input: string | URL | Request, init?: RequestInit): Promise<Response>;
-  onUnauthorized(listener: () => void): () => void;
 }
 
 export interface ServerConnectionClientInput {

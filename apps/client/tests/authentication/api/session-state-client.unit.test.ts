@@ -105,22 +105,6 @@ describe('session state client', function () {
     expect(state).toBe('unconfirmed');
   });
 
-  it('reports a session that ends after a sign-in as expired', function () {
-    const betterAuth = new BetterAuthFake({
-      data: { user: { name: 'Ada' } },
-      isPending: false,
-      error: null,
-    });
-    const sessionState = new SessionStateClient({ betterAuth });
-    const before = sessionState.getSnapshot();
-
-    betterAuth.endSession();
-    const after = sessionState.getSnapshot();
-
-    expect(before).toBe('signed-in');
-    expect(after).toBe('expired');
-  });
-
   it('asks Better Auth to check the session again', function () {
     const betterAuth = new BetterAuthFake({
       data: { user: { name: 'Ada' } },

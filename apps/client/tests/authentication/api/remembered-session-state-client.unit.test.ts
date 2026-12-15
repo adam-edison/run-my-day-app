@@ -35,19 +35,56 @@ describe('remembered session state client', () => {
       { state: 'signed-in', saved: true },
       { state: 'signed-in', saved: true },
       { state: 'unconfirmed', saved: true },
-      { state: 'signed-out', saved: false },
+      { state: 'expired', saved: false },
     ]);
   });
 
-  it('forgets the sign-in when the session expires', () => {
+  it('reports an expired session when a remembered sign-in ends', () => {
     const session = new SessionFake('signed-in');
     const rememberedSignIn = new RememberedSignInFake();
     const client = new RememberedSessionStateClient(session, rememberedSignIn);
-    onTestFinished(client.subscribe(() => {}));
+    onTestFinished(client.subscribe(() => undefined));
 
-    session.publish('expired');
+    session.publish('signed-out');
 
+    expect(client.getSnapshot()).toBe('expired');
     expect(rememberedSignIn.isSaved()).toBe(false);
-    expect(rememberedSignIn.removeCount).toBe(1);
+  });
+
+  it('reports signed out when the sign-in was forgotten before the session ended', () => {
+    const session = new SessionFake('signed-in');
+    const rememberedSignIn = new RememberedSignInFake();
+    const client = new RememberedSessionStateClient(session, rememberedSignIn);
+    onTestFinished(client.subscribe(() => undefined));
+
+    rememberedSignIn.remove();
+    session.publish('signed-out');
+
+    expect(client.getSnapshot()).toBe('signed-out');
+  });
+
+  it('keeps an expired session expired while the next session check runs', () => {
+    const session = new SessionFake('signed-in');
+    const rememberedSignIn = new RememberedSignInFake();
+    const client = new RememberedSessionStateClient(session, rememberedSignIn);
+    onTestFinished(client.subscribe(() => undefined));
+    session.publish('signed-out');
+
+    session.publish('unconfirmed');
+
+    expect(client.getSnapshot()).toBe('expired');
+  });
+
+  it('reports signed in again after an expired session signs in', () => {
+    const session = new SessionFake('signed-in');
+    const rememberedSignIn = new RememberedSignInFake();
+    const client = new RememberedSessionStateClient(session, rememberedSignIn);
+    onTestFinished(client.subscribe(() => undefined));
+    session.publish('signed-out');
+
+    session.publish('signed-in');
+
+    expect(client.getSnapshot()).toBe('signed-in');
+    expect(rememberedSignIn.isSaved()).toBe(true);
   });
 });

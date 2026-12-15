@@ -1,10 +1,12 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
+import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
 import { SessionStateClient } from '../../../src/authentication/api/session-state.client';
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { TaskApiClient } from '../../../src/task/api/task-api.client';
+import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
 import { installBrowserWindow } from '../../_fixtures/authentication/browser-window';
 import { startHttpServer } from '../../_fixtures/http-server';
 
@@ -31,8 +33,9 @@ describe('session expiry', () => {
       contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
-    const sessionState = new SessionStateClient({ betterAuth });
-    onTestFinished(serverConnection.onUnauthorized(() => sessionState.recheck()));
+    const session = new SessionStateClient({ betterAuth });
+    onTestFinished(serverConnection.onUnauthorized(() => session.recheck()));
+    const sessionState = new RememberedSessionStateClient(session, new RememberedSignInFake());
     const taskApi = new TaskApiClient({ serverConnection });
     const observed = vi.fn();
     onTestFinished(sessionState.subscribe(() => observed(sessionState.getSnapshot())));

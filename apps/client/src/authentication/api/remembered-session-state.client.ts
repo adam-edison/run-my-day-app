@@ -8,6 +8,8 @@ export class RememberedSessionStateClient implements SessionStateInterface {
   private readonly session: SessionStateInterface;
   private readonly rememberedSignIn: RememberedSignInInterface;
   private rememberedState: SessionState | null = null;
+  private wasSignedIn = false;
+  private isExpired = false;
 
   constructor(session: SessionStateInterface, rememberedSignIn: RememberedSignInInterface) {
     this.session = session;
@@ -15,7 +17,8 @@ export class RememberedSessionStateClient implements SessionStateInterface {
   }
 
   getSnapshot(): SessionState {
-    return this.session.getSnapshot();
+    const state = this.session.getSnapshot();
+    return state !== 'signed-in' && this.isExpired ? 'expired' : state;
   }
 
   getUserName(): string {
@@ -39,7 +42,20 @@ export class RememberedSessionStateClient implements SessionStateInterface {
     }
 
     this.rememberedState = state;
+    this.recordExpiry(state);
     this.rememberSession(state);
+  }
+
+  private recordExpiry(state: SessionState): void {
+    if (state === 'signed-in') {
+      this.wasSignedIn = true;
+      this.isExpired = false;
+    }
+
+    if (state === 'signed-out') {
+      this.isExpired = this.wasSignedIn && this.rememberedSignIn.isSaved();
+      this.wasSignedIn = false;
+    }
   }
 
   private rememberSession(state: SessionState): void {
@@ -47,7 +63,7 @@ export class RememberedSessionStateClient implements SessionStateInterface {
       this.rememberedSignIn.save();
     }
 
-    if (state === 'signed-out' || state === 'expired') {
+    if (state === 'signed-out') {
       this.rememberedSignIn.remove();
     }
   }
