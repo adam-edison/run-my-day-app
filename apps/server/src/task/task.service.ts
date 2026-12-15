@@ -16,7 +16,6 @@ import {
   type SavedTask,
   type Task,
   type TaskIdRequest,
-  isRepeatKept,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -103,7 +102,7 @@ export class TaskService implements TaskServiceInterface {
       status: savedStatus,
       steps: savedSteps,
       due,
-      repeat: isRepeatKept({ hasDueDate: due !== null, status: savedStatus }) ? repeat : null,
+      repeat: due === null ? null : repeat,
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();

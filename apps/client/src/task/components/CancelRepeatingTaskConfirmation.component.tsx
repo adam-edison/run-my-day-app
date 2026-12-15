@@ -10,7 +10,7 @@ export function CancelRepeatingTaskConfirmation({
 }: CancelRepeatingTaskConfirmationProps) {
   return (
     <Dialog title="Cancel this recurring task?" isOpen={isOpen} isDismissible onClose={onCancel}>
-      <ThemedText>The repeat ends, and the task will not come back.</ThemedText>
+      <ThemedText>The task will not come back while it is Canceled.</ThemedText>
       <Button title="Cancel task" variant="destructive" onPress={onConfirm} />
       <Button title="Keep task" onPress={onCancel} />
     </Dialog>
