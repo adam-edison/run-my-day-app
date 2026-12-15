@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 
-import { daysOfTheWeek, shortDayNames } from '../day-and-time/day-and-time.domain';
+import { toShortDayName } from '../day-and-time/user-date.helpers';
 import type { DueTextInput } from './task.domain';
 
 const nearbyDays = 6;
@@ -32,11 +32,6 @@ export function toDayText(dueDate: string, today: string): string {
   const month = monthNames[date.month - 1] ?? '';
   const year = date.year === todayDate.year ? '' : ` ${date.year}`;
   return `${date.day} ${month}${year}`;
-}
-
-export function toShortDayName(date: string): string {
-  const { dayOfWeek } = Temporal.PlainDate.from(date);
-  return shortDayNames[daysOfTheWeek[dayOfWeek - 1] ?? 'monday'];
 }
 
 function toDayWord(dueDate: string, calendarToday: string): string {

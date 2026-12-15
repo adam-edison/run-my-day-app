@@ -9,6 +9,7 @@ import type { TaskItemsProps } from '../task.domain';
 import { DueLine } from './DueLine.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
+const rowBorderWidth = 1;
 const overdueEdgeWidth = 4;
 
 export function TaskItems({ tasks }: TaskItemsProps) {
@@ -59,13 +60,13 @@ const useStyles = themedStyles(colors => ({
     paddingLeft: spacing.lg,
     paddingRight: spacing.lg,
     minHeight: rowMinHeight,
-    borderWidth: 1,
+    borderWidth: rowBorderWidth,
     borderColor: colors.border,
     borderRadius: radius.row,
     backgroundColor: colors.popover,
   },
   overdueRow: {
-    paddingLeft: spacing.lg - overdueEdgeWidth + 1,
+    paddingLeft: spacing.lg - overdueEdgeWidth + rowBorderWidth,
     borderLeftWidth: overdueEdgeWidth,
     borderLeftColor: colors.destructive,
   },

@@ -5,9 +5,11 @@ import {
   type DayAndTimeSettings,
   type DayAndTimeVersion,
   type DayOfTheWeek,
+  daysOfTheWeek,
   defaultDayStartsAt,
   defaultFirstDayOfWeek,
   defaultTimeZoneMode,
+  shortDayNames,
 } from './day-and-time.domain';
 import { toPrimaryTimeZoneOr } from './time-zone.helpers';
 import type { SettingsChain } from './user-date.domain';
@@ -61,6 +63,11 @@ export function toCalendarDate(history: DayAndTimeHistory, moment: string): stri
   const timeZone = toTimeZoneAt(history, moment);
   const zoned = instant.toZonedDateTimeISO(timeZone);
   return zoned.toPlainDate().toString();
+}
+
+export function toShortDayName(date: string): string {
+  const { dayOfWeek } = Temporal.PlainDate.from(date);
+  return shortDayNames[daysOfTheWeek[dayOfWeek - 1] ?? 'monday'];
 }
 
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {
