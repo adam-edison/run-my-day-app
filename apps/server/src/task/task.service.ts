@@ -12,6 +12,7 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   isDoneStepChanged,
+  isLockedTaskEdited,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -31,7 +32,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneStepChangedError } from './task.error';
+import { DoneStepChangedError, TaskLockedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -90,6 +91,13 @@ export class TaskService implements TaskServiceInterface {
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const { id, title, status, priority, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const savedPriority = priority ?? before.priority;
+    const savedRepeat = due === null ? null : repeat;
+    const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };
+
+    if (isLockedTaskEdited(before, edit)) {
+      throw new TaskLockedError();
+    }
 
     if (isDoneStepChanged(before.steps, steps)) {
       throw new DoneStepChangedError();
@@ -101,10 +109,10 @@ export class TaskService implements TaskServiceInterface {
       id,
       title,
       status: savedStatus,
-      priority: priority ?? before.priority,
+      priority: savedPriority,
       steps: savedSteps,
       due,
-      repeat: due === null ? null : repeat,
+      repeat: savedRepeat,
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();

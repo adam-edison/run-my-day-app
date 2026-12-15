@@ -33,7 +33,7 @@ export function toLoadedContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
   const { name, entries } = event.routine;
   const draft = { name, entries: toEntryDrafts(entries) };
-  return { draft, tasks: event.tasks };
+  return { draft, tasks: event.tasks, dayAndTimeHistory: event.dayAndTimeHistory };
 }
 
 export function toRefusalContents({ event }: RoutineEditorPieceInput) {

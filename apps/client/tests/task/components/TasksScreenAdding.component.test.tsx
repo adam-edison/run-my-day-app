@@ -134,7 +134,7 @@ describe('adding a task on the task screen', () => {
       submitEditing: true,
     });
     await user.press(screen.getByRole('link', { name: 'Pay rent' }));
-    await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
+    await user.press(await screen.findByRole('button', { name: 'Back' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.listSignals).toHaveLength(1);

@@ -72,7 +72,7 @@ test.describe('task priority', () => {
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
     await expect(saved).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(bank).toBeVisible();
     await page.reload();
     await expect(mark).toBeVisible();
@@ -85,12 +85,7 @@ test.describe('task priority', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeEnabled();
-
-    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
-    await expect(menu).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
 
     await openHistory(page);
     await expect(page.getByLabel('Search history')).toBeVisible();
@@ -111,7 +106,7 @@ test.describe('task priority', () => {
     const overdueDate = `${toShortWeekdayName(threeDaysAgo)} 08:00`;
     const longTitle = 'Call the insurance company about the cracked windshield claim';
     const saved = page.getByText('All changes saved');
-    const backToTasks = page.getByRole('button', { name: 'Back to tasks' });
+    const backToTasks = page.getByRole('button', { name: 'Back' });
     const bank = page.getByRole('link', { name: /^Call the bank/ });
     const claim = page.getByRole('link', { name: new RegExp(`^${longTitle}`) });
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });

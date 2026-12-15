@@ -25,6 +25,27 @@ export function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
   return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }
 
+export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> {
+  const upperBox = await upper.boundingBox();
+  const lowerBox = await lower.boundingBox();
+  return isBoxAbove(upperBox, lowerBox);
+}
+
+export async function isApartThroughout(
+  first: Locator,
+  second: Locator,
+  durationMs: number
+): Promise<boolean> {
+  const end = Date.now() + durationMs;
+  while (Date.now() < end) {
+    const boxes = await Promise.all([first.boundingBox(), second.boundingBox()]);
+    if (!hasNoOverlaps(boxes)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function hasNoOverlaps(boxes: (Box | null)[]): boolean {
   return boxes.every((box, index) =>
     boxes.slice(index + 1).every(other => box !== null && other !== null && !isOverlap(box, other))

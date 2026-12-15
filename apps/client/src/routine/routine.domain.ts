@@ -2,6 +2,8 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { EntryDraft, EntryMode, RoutineEditorState } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
 
+import type { TaskSummary } from '../task/task.domain';
+
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface RoutineApiClientInput {
@@ -43,8 +45,13 @@ export interface EntryActions {
   removeSelected: () => void;
 }
 
+export interface EntryItem {
+  entry: EntryDraft;
+  task: TaskSummary;
+}
+
 export interface EntryListProps {
-  entries: EntryDraft[];
+  entries: EntryItem[];
   entriesError: string | null;
   canEdit: boolean;
   entryMode: EntryMode;
@@ -53,9 +60,8 @@ export interface EntryListProps {
 }
 
 export interface EntryRowProps {
-  entry: EntryDraft;
+  item: EntryItem;
   index: number;
-  entryCount: number;
   canEdit: boolean;
   isSelected: boolean;
   onMoveEntry: (key: string, toIndex: number) => void;

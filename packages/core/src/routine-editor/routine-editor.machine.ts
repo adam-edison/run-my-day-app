@@ -26,6 +26,7 @@ export function createRoutineEditorMachine(
       routineId: id,
       draft: { name: '', entries: [] },
       tasks: [],
+      dayAndTimeHistory: [],
       nameError: null,
       entriesError: null,
       rejection: null,
@@ -104,6 +105,20 @@ export function createRoutineEditorMachine(
                     { guard: 'isTaskPending', actions: 'markLeaving' },
                     { target: '#routineEditor.done' },
                   ],
+                },
+              },
+            },
+          },
+          refreshing: {
+            initial: 'idle',
+            states: {
+              idle: { on: { refreshed: 'loading' } },
+              loading: {
+                invoke: { src: 'refreshTasks', input: null },
+                on: {
+                  refreshed: { target: 'loading', reenter: true },
+                  tasksRefreshed: { target: 'idle', actions: 'recordRefreshedTasks' },
+                  refreshFailed: 'idle',
                 },
               },
             },

@@ -1,7 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth, toShortcutDate } from '../task/due-picker.helpers';
-import type { DueDialogPieceInput } from './due-dialog.domain';
+import { type DueDialogPieceInput, initialDueDialogContents } from './due-dialog.domain';
 import { toDraftMonth } from './due-dialog.helpers';
 
 export function toShiftedMonthContents({ context, event }: DueDialogPieceInput) {
@@ -29,4 +29,24 @@ export function toDraftContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'draftChanged');
   const month = toDraftMonth(event.draft, context.month);
   return { draft: event.draft, error: null, endsError: null, month };
+}
+
+export function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'fieldFocused');
+  return context.isReturningFocus;
+}
+
+export function toOpenContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, ['fieldFocused', 'opened']);
+  const { date, time } = event.due;
+  const todayMonth = toCalendarMonth(event.today);
+  return {
+    ...initialDueDialogContents,
+    openedDate: date,
+    draft: date,
+    timeDraft: time,
+    clockStartTime: time,
+    month: toDraftMonth(date, todayMonth),
+    repeat: event.repeat,
+  };
 }

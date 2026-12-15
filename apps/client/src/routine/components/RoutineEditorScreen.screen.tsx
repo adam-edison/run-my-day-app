@@ -67,7 +67,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           editable={canEdit}
         />
         <EntryList
-          entries={state.entries}
+          entries={editor.entryItems}
           entriesError={state.entriesError}
           canEdit={canEdit}
           entryMode={state.entryMode}

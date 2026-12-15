@@ -5,8 +5,9 @@ import {
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
+import { toTaskListItems } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
@@ -16,21 +17,24 @@ import {
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
-import type { EntryActions } from '../routine.domain';
+import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+import type { EntryActions, EntryItem } from '../routine.domain';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
-  const { routineApi, taskApi, ids } = useAppClients();
+  const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   const draftKey = useAddressKey('routine-draft');
   const taskTitleKey = useAddressKey('routine-task-title');
   const [taskTitle, setTaskTitle] = useState(useKeptInput<string>(taskTitleKey) ?? '');
   const [machine] = useState(() =>
     createRoutineEditorMachine(
-      { routineApi, taskApi },
+      { routineApi, taskApi, dayAndTimeApi },
       { createKey: () => ids.createId(), clearTaskTitle: () => setTaskTitle('') },
       { id }
     )
   );
   const [snapshot, send] = useMachine(machine);
+  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
+  useRefreshOnReturn(refresh);
   const state = toRoutineEditorState(snapshot);
   const isOpen = snapshot.matches('open');
   const { draft } = snapshot.context;
@@ -45,6 +49,16 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     onDone,
     send,
   });
+  const taskItems = toTaskListItems({
+    tasks: state.entries.map(entry => entry.task),
+    dayAndTimeHistory: state.dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
+  const entryItems: EntryItem[] = state.entries.flatMap((entry, index) => {
+    const task = taskItems[index];
+    return task === undefined ? [] : [{ entry, task }];
+  });
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),
@@ -58,6 +72,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   return {
     ...leaveActions,
     state,
+    entryItems,
     taskTitle,
     matchingTasks: toMatchingTasks(state.tasks, taskTitle),
     entryActions,

@@ -1,12 +1,12 @@
 import { fillNewAccount } from './_fixtures/account';
-import { isInsideScreen } from './_fixtures/boxes';
+import { isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('routine editor', () => {
-  test('creates a routine with two tasks, reorders them, and finds the new order after a reload', async ({
+  test('creates a routine with two tasks, reorders them by drag and by keyboard, and finds the new order after a reload', async ({
     page,
   }) => {
     const account = {
@@ -46,13 +46,28 @@ test.describe('routine editor', () => {
     await taskField.press('Enter');
     await expect(entries.getByText('Vitamins')).toBeVisible();
     await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect.poll(() => isAbove(parts.rows.last(), parts.form)).toBe(true);
 
-    await page.getByRole('button', { name: 'Move Shower down' }).click();
+    await page
+      .getByLabel('Move Vitamins', { exact: true })
+      .dragTo(entries.getByText('Shower', { exact: true }), { steps: 20 });
+
+    await expect(parts.rows).toHaveText([/Vitamins/, /Shower/]);
+
+    await page.getByLabel('Move Vitamins', { exact: true }).focus();
+    await page.keyboard.press('Alt+ArrowDown');
+
+    await expect(parts.rows).toHaveText([/Shower/, /Vitamins/]);
+
+    await page.getByLabel('Move Vitamins', { exact: true }).focus();
+    await page.keyboard.press('Alt+ArrowUp');
+
+    await expect(parts.rows).toHaveText([/Vitamins/, /Shower/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
-    await expect(entries.getByRole('listitem')).toHaveText([/Vitamins/, /Shower/]);
+    await expect(parts.rows).toHaveText([/Vitamins/, /Shower/]);
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
@@ -65,7 +80,7 @@ test.describe('routine editor', () => {
     await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
   });
 
-  test('fits a long name, long task titles, and a name error at the smallest phone sizes', async ({
+  test('shows entries as task rows and fits a long name, long titles, and a name error at each screen size', async ({
     page,
   }) => {
     const account = {
@@ -109,7 +124,15 @@ test.describe('routine editor', () => {
     await nameField.fill('');
     await expect(page.getByText('Enter a name.')).toBeVisible();
 
+    const firstRow = parts.rows.first();
+    await expect(firstRow.getByRole('img', { name: 'Ready' })).toBeVisible();
+    await expect(firstRow.getByRole('img', { name: 'No priority' })).toBeVisible();
+    await expect(firstRow.getByText('1 step · 5 min')).toBeVisible();
+    await expect(firstRow.getByLabel(`Move Shower ${longPart}`, { exact: true })).toBeVisible();
+
     for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
       { width: 360, height: 680 },
       { width: 375, height: 660 },
     ]) {

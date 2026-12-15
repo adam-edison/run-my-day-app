@@ -17,7 +17,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<
+export type TaskSummary = Pick<
   TaskListItem,
   'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
@@ -43,6 +43,13 @@ export interface TaskItemsProps {
   tasks: TaskSummary[];
 }
 
+export interface TaskRowProps {
+  task: TaskSummary;
+  caption: string;
+  leading?: ReactNode;
+  isLinkDisabled?: boolean;
+}
+
 export interface TaskEditorScreenProps {
   id: string;
   onDone: () => void;
@@ -59,7 +66,13 @@ export interface RepeatLabelProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusMenuProps, PriorityMenuProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends
+    StepListProps,
+    Omit<StatusMenuProps, 'canEdit'>,
+    PriorityMenuProps,
+    Omit<DueFieldsProps, 'canEdit'> {
+  canChangeStatus: boolean;
+  isReadOnly: boolean;
   title: string;
   titleError: string | null;
   saveStatusText: string;
