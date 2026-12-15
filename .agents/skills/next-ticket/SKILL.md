@@ -51,6 +51,7 @@ Build one ticket at a time.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
+   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit in another tab, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Give each case its expected result, try it, and take screenshots at 1280 by 800 for a desktop and 393 by 852 for an iPhone 16. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
 10. Follow the review skill.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.
