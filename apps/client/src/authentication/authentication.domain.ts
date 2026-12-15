@@ -1,7 +1,14 @@
 import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
+import type { CreateAccountFailure } from '@run-my-day/core/create-account';
+import type { SignInFailure } from '@run-my-day/core/sign-in';
+import type { SignOutFailure } from '@run-my-day/core/sign-out';
 import type { createAuthClient } from 'better-auth/client';
+import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+
+export type AuthenticationFormFailure =
+  SignInFailure | Exclude<CreateAccountFailure, { type: 'passwordProblem' }> | SignOutFailure;
 
 export interface EmailFieldProps {
   value: string;
@@ -13,6 +20,23 @@ export interface PasswordFieldProps {
   autoComplete: 'current-password' | 'new-password';
   onChangeText: (password: string) => void;
   onSubmit: () => void;
+  errorMessage?: string | null;
+  hint?: string;
+  aboveInput?: ReactNode;
+}
+
+export type PasswordScore = 0 | 1 | 2 | 3 | 4;
+
+export interface PasswordStrengthMeterProps {
+  score: PasswordScore | null;
+}
+
+export interface PasswordEstimator {
+  score(password: string, userInputs: string[]): PasswordScore;
+}
+
+export interface PasswordStrengthInterface {
+  loadEstimator(): Promise<PasswordEstimator>;
 }
 
 export type SessionState = 'signed-in' | 'signed-out' | 'unconfirmed';
