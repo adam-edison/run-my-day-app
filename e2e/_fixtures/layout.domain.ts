@@ -46,3 +46,21 @@ export interface EditorRepeatParts {
   dueFields: Locator[];
   steps: Locator;
 }
+
+export interface FilterRowLayout {
+  areButtonsOnScreen: boolean;
+  areButtonsApart: boolean;
+  areButtonsInReadingOrder: boolean;
+  areLinesLeftAligned: boolean;
+  isRowInsideItsWidth: boolean;
+  isRowScrolledSideways: boolean;
+  isPageInsideScreenWidth: boolean;
+  buttonLineCount: number;
+  areBarPartsOnOneLine: boolean;
+}
+
+export interface FilterRowParts {
+  row: Locator;
+  buttons: Locator[];
+  barParts: Locator[];
+}

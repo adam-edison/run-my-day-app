@@ -1,11 +1,20 @@
 import type { Locator, Page } from '@playwright/test';
 
+import {
+  hasNoOverlaps,
+  hasLevelCenters,
+  isBoxAbove,
+  isBoxLeftOf,
+  isBoxWithin,
+  isInsideScreen,
+} from './boxes';
 import { dueDateDialog } from './due';
 import type {
-  Box,
   DueDialogLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
+  FilterRowLayout,
+  FilterRowParts,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
@@ -106,6 +115,46 @@ export async function readEditorRepeatLayout(
   };
 }
 
+export async function readFilterRowLayout(
+  page: Page,
+  { row, buttons, barParts }: FilterRowParts
+): Promise<FilterRowLayout> {
+  const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
+  const barBoxes = await Promise.all(barParts.map(part => part.boundingBox()));
+  const onScreen = await Promise.all(buttons.map(button => isInsideScreen(page, button)));
+  const lineTops = boxes.map(box => Math.round(box?.y ?? Number.NaN));
+  const lineStarts = boxes.filter(
+    (_box, index) => lineTops.indexOf(lineTops[index] ?? 0) === index
+  );
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+  const isRowScrolledSideways = await row.evaluate(element => {
+    const ancestors: Element[] = [];
+    for (let node: Element | null = element; node !== null; node = node.parentElement) {
+      ancestors.push(node);
+    }
+    return window.scrollX !== 0 || ancestors.some(node => node.scrollLeft !== 0);
+  });
+
+  return {
+    areButtonsOnScreen: onScreen.every(Boolean),
+    areButtonsApart: hasNoOverlaps(boxes),
+    areButtonsInReadingOrder: boxes
+      .slice(1)
+      .every(
+        (next, index) =>
+          isBoxLeftOf(boxes[index] ?? null, next) || isBoxAbove(boxes[index] ?? null, next)
+      ),
+    areLinesLeftAligned: lineStarts.every(box => box?.x === lineStarts[0]?.x),
+    isRowInsideItsWidth: await row.evaluate(element => element.scrollWidth <= element.clientWidth),
+    isRowScrolledSideways,
+    isPageInsideScreenWidth,
+    buttonLineCount: new Set(lineTops).size,
+    areBarPartsOnOneLine: hasLevelCenters(barBoxes),
+  };
+}
+
 async function countTextLines(part: Locator): Promise<number> {
   return part.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -119,21 +168,6 @@ async function countTextLines(part: Locator): Promise<number> {
     }
     return tops.size;
   });
-}
-
-function hasLevelCenters(boxes: (Box | null)[]): boolean {
-  const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
-  return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
-}
-
-function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
-  return left !== null && right !== null && left.x + left.width <= right.x;
-}
-
-async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
-  const box = await locator.boundingBox();
-  const size = page.viewportSize();
-  return box !== null && size !== null && isBoxInside(box, { x: 0, y: 0, ...size });
 }
 
 async function isStacked(locators: Locator[]): Promise<boolean> {
@@ -160,18 +194,4 @@ async function isRoundInItsCell(item: Locator): Promise<boolean> {
   );
   const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
   return isCircle && isBoxWithin(box, cellBox);
-}
-
-function isBoxWithin(inner: Box | null, outer: Box | null): boolean {
-  return inner !== null && outer !== null && isBoxInside(inner, outer);
-}
-
-function isBoxInside(inner: Box, outer: Box): boolean {
-  const isLeftInside = inner.x >= outer.x && inner.y >= outer.y;
-  const isRightInside = inner.x + inner.width <= outer.x + outer.width;
-  return isLeftInside && isRightInside && inner.y + inner.height <= outer.y + outer.height;
-}
-
-function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
-  return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }
