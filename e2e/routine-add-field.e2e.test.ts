@@ -1,9 +1,31 @@
-import { addTasksAndOpenRoutine } from './_fixtures/routines';
+import { addTasksAndOpenRoutine, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('routine add field', () => {
+  test('leaves Select mode when the add field is clicked, then creates a typed task with Enter', async ({
+    page,
+  }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openRoutineWithTasks(page, 'routine-add-select-click@example.com', ['Shower']);
+
+    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('checkbox', { name: 'Select Shower' }).click();
+    await field.click();
+
+    await expect(page.getByText('1 selected')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Select tasks' })).toBeVisible();
+
+    await field.pressSequentially('Stretch');
+    await field.press('Enter');
+
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Stretch/]);
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
   test('moves a highlight through the matches with the arrow keys, adds the highlighted task with Enter, and closes the list with Escape', async ({
     page,
   }) => {
@@ -121,6 +143,26 @@ test.describe('routine add field', () => {
 });
 
 test.describe('routine add field by touch', () => {
+  test('leaves Select mode when the add field is tapped, then adds a match', async ({ page }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    await openRoutineWithTasks(page, 'routine-add-select-tap@example.com', ['Shower', 'Vitamins']);
+
+    await page.getByRole('button', { name: 'Select tasks' }).tap();
+    await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
+    await field.tap();
+
+    await expect(page.getByText('1 selected')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Select tasks' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeHidden();
+
+    await field.fill('Vit');
+    await page.getByRole('option', { name: 'Add Vitamins' }).tap();
+
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/, /Vitamins/]);
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
   test.use({ hasTouch: true });
 
   test('adds a match with a tap', async ({ page }) => {

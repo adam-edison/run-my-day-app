@@ -99,4 +99,5 @@ export interface AddEntryFormProps {
   onChangeTitle: (title: string) => void;
   onChooseTask: (task: Task) => void;
   onSubmitTitle: () => void;
+  onFocusField: () => void;
 }
