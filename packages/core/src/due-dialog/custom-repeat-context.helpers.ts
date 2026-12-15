@@ -2,7 +2,8 @@ import { assertEvent } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth } from '../task/due-picker.helpers';
 import type { CustomRepeatDraft, CustomRepeatPieceInput } from './custom-repeat.domain';
-import { readCustomIssues, toDueWeekday } from './custom-repeat.helpers';
+import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
+import { readCustomIssues } from './custom-repeat.helpers';
 
 export function isCustomInvalid({ context }: CustomRepeatPieceInput): boolean {
   return readCustomIssues(context.draft, context.dueDate).length > 0;
@@ -26,7 +27,7 @@ export function toIntervalContents({ context, event }: CustomRepeatPieceInput) {
 export function toUnitContents({ context, event }: CustomRepeatPieceInput) {
   assertEvent(event, 'unitChosen');
   const { days } = context.draft;
-  const dueWeekday = toDueWeekday(context.dueDate);
+  const dueWeekday = toDayOfTheWeek(context.dueDate);
   const unitDays = days.length > 0 ? days : [dueWeekday];
   return toChangedContents(context.draft, { unit: event.unit, days: unitDays });
 }
