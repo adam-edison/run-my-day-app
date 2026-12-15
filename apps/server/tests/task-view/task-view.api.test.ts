@@ -5,7 +5,7 @@ import { openTaskApi } from '../_fixtures/task/task-api';
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('task view API', () => {
-  it('creates the task view "Email" with an empty filter and no sort, and lists it', async () => {
+  it('trims the name "  Email  " to "Email", starts with no filter or sort, and lists it', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/taskViews/create').send({ json: { name: '  Email  ' } });
     const list = await client.post('/rpc/taskViews/list').send({ json: {} });

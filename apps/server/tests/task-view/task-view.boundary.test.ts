@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { signUpAgent } from '../_fixtures/authentication/authentication-app';
+import { createAppDatabaseClient } from '../_fixtures/database/test-database';
+import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+import { TaskViewRepository } from '../../src/task-view/task-view.repository';
 
 describe('task views with PostgreSQL', () => {
   it('saves a filter and a sort, and lists views in the order they were created', async () => {
@@ -47,5 +50,22 @@ describe('task views with PostgreSQL', () => {
     expect([get.status, update.status, otherList.status]).toEqual([404, 404, 200]);
     expect(otherList.body).toEqual([]);
     expect(ownerGet.body).toEqual(create.body);
+  });
+
+  it('rejects a task view insert for another user', async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    await expect(
+      database.runAsUser({
+        userId,
+        run: transaction =>
+          new TaskViewRepository({ databaseTransaction: transaction }).createTaskView({
+            userId: otherUserId,
+            name: 'Email',
+          }),
+      })
+    ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 });
