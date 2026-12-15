@@ -13,6 +13,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       steps,
       due: { date: ' 2026-12-18 ', time: '17:00' },
+      repeat: null,
     });
 
     expect(changes.data?.due).toEqual({ date: '2026-12-18', time: '17:00' });
@@ -29,6 +30,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       steps,
       due: { date: '2026-12-18', time: '' },
+      repeat: null,
     });
 
     expect(changes.data?.due).toEqual({ date: '2026-12-18', time: null });
@@ -45,6 +47,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       steps,
       due: { date: '', time: '' },
+      repeat: null,
     });
 
     expect(changes.data?.due).toBeNull();
@@ -61,6 +64,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       steps,
       due: { date: '', time: '17:00' },
+      repeat: null,
     });
 
     expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({
@@ -82,6 +86,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       steps,
       due: { date: '18/12/2026', time: '5pm' },
+      repeat: null,
     });
 
     expect(toTaskChangeErrors(changes.error?.issues ?? [])).toEqual({

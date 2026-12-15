@@ -55,6 +55,7 @@ export interface ChoiceFieldProps {
   errorMessage?: string | null;
   disabled: boolean;
   search?: ChoiceSearch;
+  clear?: ChoiceClear;
   onChoose: (value: string) => void;
 }
 
@@ -62,6 +63,11 @@ interface ChoiceSearch {
   label: string;
   filter: (text: string) => Choice[];
   toNoMatchMessage: (text: string) => string;
+}
+
+interface ChoiceClear {
+  label: string;
+  onPress: () => void;
 }
 
 export interface ChoiceSearchFieldProps {

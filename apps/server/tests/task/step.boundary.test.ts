@@ -18,6 +18,7 @@ describe('steps with PostgreSQL', () => {
     const twoSteps = await client.patch(path).send({
       title: 'Clean kitchen',
       due: null,
+      repeat: null,
       steps: [
         { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
         { id: floorId, title: 'Floor', estimateSeconds: 600 },
@@ -30,6 +31,7 @@ describe('steps with PostgreSQL', () => {
     const renamed = await client.patch(path).send({
       title: 'Clean kitchen',
       due: null,
+      repeat: null,
       steps: [
         { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
         { id: floorId, title: 'Mop floor', estimateSeconds: 600 },
@@ -78,6 +80,7 @@ describe('steps with PostgreSQL', () => {
     const update = await client.patch(path).send({
       title: 'Clean kitchen',
       due: null,
+      repeat: null,
       steps: [
         { title: 'Counters', estimateSeconds: 300 },
         { title: 'Floor', estimateSeconds: 300 },

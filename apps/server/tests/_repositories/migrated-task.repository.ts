@@ -31,6 +31,12 @@ export class MigratedTaskRepository {
     return row.id;
   }
 
+  async insertReadyTask({ userId, title }: MigratedTask): Promise<void> {
+    await this.database.execute(
+      sql`insert into "task" ("user_id", "title", "status") values (${userId}, ${title}, 'ready')`
+    );
+  }
+
   async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
     await this.database.execute(
       sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds")

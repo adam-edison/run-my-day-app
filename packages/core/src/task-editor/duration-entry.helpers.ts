@@ -1,4 +1,4 @@
-import type { DurationParts } from './task-editor.domain';
+import type { DurationParts } from './step-draft.domain';
 
 const MAX_DIGITS = 6;
 const SECONDS_PER_MINUTE = 60;

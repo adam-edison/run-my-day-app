@@ -10,6 +10,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -25,6 +26,7 @@ describe('step modes in the task editor machine', () => {
       status: 'ready' as const,
       steps: [],
       due: { date: '', time: '' },
+      repeat: null,
     };
     const stepsChanged = { type: 'stepsChanged' as const, draft, timing: 'tapped' as const };
     const { actor } = await startReadyEditor({ task });
@@ -53,6 +55,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -84,6 +87,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -118,6 +122,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -135,6 +140,7 @@ describe('step modes in the task editor machine', () => {
         { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
       ],
       due: { date: '', time: '' },
+      repeat: null,
     };
     const { actor } = await startReadyEditor({ task });
 
@@ -155,6 +161,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

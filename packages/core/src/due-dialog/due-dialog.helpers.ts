@@ -6,6 +6,8 @@ import {
   toFirstDayOfWeekAt,
 } from '../day-and-time/user-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
+import type { RepeatPreset } from '../task/repeat.domain';
+import { toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
 import type {
   DialogDueInput,
@@ -13,6 +15,7 @@ import type {
   DueCalendarSettingsInput,
   DueDialogPieceInput,
   DueField,
+  ShownPresetInput,
 } from './due-dialog.domain';
 
 export function toDueCalendarSettings({
@@ -47,4 +50,19 @@ export function readDraftIssues(input: DialogDueInput) {
   const dialogDue = toDialogDue(input);
   const issues = dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
   return issues.filter(({ path }) => path[0] === input.field);
+}
+
+export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): RepeatPreset {
+  return preset ?? toRepeatPreset(repeat, draft);
+}
+
+export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
+  assertEvent(event, 'setPressed');
+  const { preset } = context;
+
+  if (preset === null) {
+    return { repeat: event.repeat };
+  }
+
+  return toPresetRepeat({ preset, dueDate: due.date, repeat: event.repeat });
 }

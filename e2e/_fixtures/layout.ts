@@ -5,6 +5,11 @@ export async function bottomEdge(locator: Locator): Promise<number> {
   return box === null ? 0 : box.y + box.height;
 }
 
+export async function rightEdge(locator: Locator): Promise<number> {
+  const box = await locator.boundingBox();
+  return box === null ? Number.POSITIVE_INFINITY : box.x + box.width;
+}
+
 export async function scrollToEndAndMeasureGap(
   page: Page,
   upper: Locator,

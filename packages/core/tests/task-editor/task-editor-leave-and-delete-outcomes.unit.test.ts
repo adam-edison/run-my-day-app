@@ -20,6 +20,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -47,6 +48,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
@@ -67,6 +69,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -90,6 +93,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
@@ -109,6 +113,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -135,6 +140,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
@@ -155,6 +161,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,

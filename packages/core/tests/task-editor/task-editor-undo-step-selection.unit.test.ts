@@ -19,6 +19,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: dishesId,
@@ -47,7 +48,13 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     actor.send({ type: 'selectStarted' });
     actor.send({
       type: 'pasted',
-      draft: { title: 'Clean kitchen', status: 'ready' as const, steps: [dishes, pasted], due },
+      draft: {
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        steps: [dishes, pasted],
+        due,
+        repeat: null,
+      },
     });
     actor.send({ type: 'allSelected', keys: [dishesId, pastedId] });
     actor.send({ type: 'undoRequested' });
@@ -71,6 +78,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: dishesId,
@@ -101,7 +109,13 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
     actor.send({ type: 'selectStarted' });
     actor.send({
       type: 'stepsDeleted',
-      draft: { title: 'Clean kitchen', status: 'ready' as const, steps: [floor], due },
+      draft: {
+        title: 'Clean kitchen',
+        status: 'ready' as const,
+        steps: [floor],
+        due,
+        repeat: null,
+      },
     });
     actor.send({ type: 'undoRequested' });
 

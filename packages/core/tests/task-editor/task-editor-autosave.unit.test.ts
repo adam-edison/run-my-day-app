@@ -21,6 +21,7 @@ describe('saving each change in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -38,7 +39,13 @@ describe('saving each change in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
     });
     await vi.advanceTimersByTimeAsync(900);
     actor.send({
@@ -48,6 +55,7 @@ describe('saving each change in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '', time: '' },
+        repeat: null,
       },
     });
     await vi.advanceTimersByTimeAsync(900);
@@ -63,6 +71,7 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay December rent',
         steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
         due: null,
+        repeat: null,
         editEventId,
       },
       expect.any(AbortSignal)
@@ -78,6 +87,7 @@ describe('saving each change in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -95,7 +105,13 @@ describe('saving each change in the task editor machine', () => {
 
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay rent', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
       timing: 'tapped',
     });
 
@@ -110,6 +126,7 @@ describe('saving each change in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -127,7 +144,13 @@ describe('saving each change in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: ' ', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: ' ',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
     });
     await vi.advanceTimersByTimeAsync(5000);
 
@@ -137,7 +160,13 @@ describe('saving each change in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
     });
     await vi.advanceTimersByTimeAsync(1000);
 

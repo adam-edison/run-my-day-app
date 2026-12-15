@@ -19,6 +19,7 @@ describe('limits on undo and redo in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -37,7 +38,7 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({ type: 'undoRequested' });
     actor.send({
@@ -48,6 +49,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
 
@@ -65,6 +67,7 @@ describe('limits on undo and redo in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -83,7 +86,7 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due },
+      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
     });
     actor.send({ type: 'deleteRequested' });
     actor.send({ type: 'undoRequested' });

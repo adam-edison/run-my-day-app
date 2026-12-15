@@ -21,6 +21,8 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+   - Estimate the ticket's source lines: the lines that its branch will add or change, without tests, markdown, generated files such as migration snapshots, `package-lock.json`, and binary files.
+   - When the estimate is over 600 lines, propose a split into tickets that each fit, and wait for the developer's approval. Create the approved tickets in the build order, and start with the first one.
 5. Write the hand test before the code, in `/tmp/test-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
@@ -34,9 +36,11 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Open the file with `subl /tmp/test-steps-<number>.md`. Ask the developer to correct it, and wait for the answer before building.
+   - Open the file with `subl -b /tmp/test-steps-<number>.md`, which opens it without taking focus. Ask the developer to correct it, and wait for the answer before building.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
+   - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
+   - To take new commits from a lower branch, merge it into the branch above with `git merge`. Never rebase a pushed branch, because force pushes are blocked.
 7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
    - A branch holds only its ticket's scope. When a question or finding needs work outside that scope, such as a missing piece that this ticket depends on, file it as its own ticket before this one in the build order, and build it on its own branch first.
 8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
@@ -51,8 +55,10 @@ Build one ticket at a time.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
-14. Prepare port 3100 for the developer. In the main checkout, run `git switch --detach <branch>` and `npm run build:web`. When the change needs a server restart or a migration, give the developer the exact `!` commands, and check that port 3100 answers afterward.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the hand test walk passed, and each finding from the review with its fix. Open the steps file again with `subl`.
+   - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
+14. Prepare port 3100 for the developer. In the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
+   - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
+15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the hand test walk passed, and each finding from the review with its fix. Open the steps file again with `subl -b`.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 

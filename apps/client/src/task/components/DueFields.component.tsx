@@ -11,13 +11,14 @@ const dueFields: DueField[] = ['date', 'time'];
 
 export function DueFields({
   due,
+  repeat,
   dueDateError,
   dueTimeError,
   canEdit,
   calendarSettings,
   onChangeDue,
 }: DueFieldsProps) {
-  const dialog = useDueDialog({ due, calendarSettings, onChangeDue });
+  const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
   const errors = { date: dueDateError, time: dueTimeError };
 
   return (
@@ -48,6 +49,7 @@ export function DueFields({
           clockMode={dialog.clockMode}
           canEdit={canEdit}
           calendar={dialog.calendar}
+          repeat={dialog.repeat}
           onChangeDraft={dialog.changeDraft}
           onChooseHour={dialog.chooseHour}
           onChooseMinute={dialog.chooseMinute}

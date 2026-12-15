@@ -16,7 +16,14 @@ describe('locked done steps through the API', () => {
       { id: countersId, title: 'Counters', estimateSeconds: 300 },
     ];
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Clean kitchen', steps: twoSteps, due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Clean kitchen',
+        steps: twoSteps,
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
     });
     await client
       .post('/rpc/tasks/markStepDone')
@@ -28,11 +35,19 @@ describe('locked done steps through the API', () => {
         title: 'Clean kitchen',
         steps: [{ ...twoSteps[0], title: 'Wash dishes' }, twoSteps[1]],
         due: null,
+        repeat: null,
         editEventId: null,
       },
     });
     const deleted = await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Clean kitchen', steps: [twoSteps[1]], due: null, editEventId: null },
+      json: {
+        id,
+        title: 'Clean kitchen',
+        steps: [twoSteps[1]],
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
     });
     const openRenamed = await client.post('/rpc/tasks/update').send({
       json: {
@@ -40,6 +55,7 @@ describe('locked done steps through the API', () => {
         title: 'Clean kitchen',
         steps: [twoSteps[0], { ...twoSteps[1], title: 'Wipe counters' }],
         due: null,
+        repeat: null,
         editEventId: null,
       },
     });

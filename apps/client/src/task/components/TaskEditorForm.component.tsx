@@ -17,10 +17,12 @@ export function TaskEditorForm({
   canEdit,
   onChangeTitle,
   status,
+  isRepeating,
   onChangeStatus,
   canComplete,
   onCompleteTask,
   due,
+  repeat,
   dueDateError,
   dueTimeError,
   calendarSettings,
@@ -47,6 +49,7 @@ export function TaskEditorForm({
       />
       <StatusMenu
         status={status}
+        isRepeating={isRepeating}
         canEdit={canEdit}
         canComplete={canComplete}
         onChangeStatus={onChangeStatus}
@@ -54,6 +57,7 @@ export function TaskEditorForm({
       />
       <DueFields
         due={due}
+        repeat={repeat}
         dueDateError={dueDateError}
         dueTimeError={dueTimeError}
         canEdit={canEdit}
