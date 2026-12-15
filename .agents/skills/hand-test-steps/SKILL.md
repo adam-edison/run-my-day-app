@@ -13,6 +13,7 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 - Number the steps, and start at "Open the app".
 - Give each step one action. Split "do this, then that" into two steps, each with its own expected result.
 - Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
+- Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
 - Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
 - After the steps, list the nearby cases that need no step, and the related open tickets that stay separate.
 
