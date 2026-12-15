@@ -83,6 +83,12 @@ export interface EntrySelectionBarProps {
   onDone: () => void;
 }
 
+export interface MatchHighlightInput {
+  matchingTasks: Task[];
+  onChooseTask: (task: Task) => void;
+  onSubmitTitle: () => void;
+}
+
 export interface AddEntryFormProps {
   title: string;
   titleError: string | null;

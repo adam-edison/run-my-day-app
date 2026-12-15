@@ -170,6 +170,7 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  fieldProps?: TextInputProps;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
 }

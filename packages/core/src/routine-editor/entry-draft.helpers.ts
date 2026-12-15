@@ -15,10 +15,10 @@ export function removeEntryDrafts(entries: EntryDraft[], keys: string[]): EntryD
 }
 
 export function refreshEntryDrafts(entries: EntryDraft[], tasks: Task[]): EntryDraft[] {
-  return entries.map(entry => ({
-    ...entry,
-    task: tasks.find(task => task.id === entry.task.id) ?? entry.task,
-  }));
+  return entries.flatMap(entry => {
+    const task = tasks.find(({ id }) => id === entry.task.id);
+    return task === undefined ? [] : [{ ...entry, task }];
+  });
 }
 
 export function toMatchingTasks(tasks: Task[], text: string): Task[] {

@@ -1,4 +1,4 @@
-import { and, assign, not, raise, setup } from 'xstate';
+import { and, assign, enqueueActions, not, raise, setup } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
 import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor.domain';
@@ -19,6 +19,7 @@ import {
   toMoveChange,
   toNameChange,
   toRefreshedContents,
+  toResaveAfterMissingTask,
   toRemovalChange,
   toTaskAddProblemContents,
   toToggledSelection,
@@ -53,6 +54,15 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       clearTaskTitle: () => effects.clearTaskTitle(),
       recordCreatedTask: assign(toCreatedTaskContents),
       recordRefreshedTasks: assign(toRefreshedContents),
+      refreshOnMissingTask: enqueueActions(({ context, enqueue }) => {
+        if (context.rejection === 'taskMissing') {
+          enqueue.raise({ type: 'refreshed' });
+        }
+      }),
+      resaveAfterMissingTask: enqueueActions(({ context, event, enqueue }) => {
+        const resaves = toResaveAfterMissingTask({ context, event });
+        resaves.forEach(resave => enqueue.raise(resave));
+      }),
       recordTaskAddProblem: assign(toTaskAddProblemContents),
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
       markTaskPending: assign({ isTaskPending: true }),

@@ -4,6 +4,16 @@ A routine is an ordered list of entries that repeats. Each entry is a task, a pr
 
 A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. Saving a routine that would be longer is refused.
 
+Deleting a task removes its entries from every routine. The other entries keep their order.
+
+```text
+Morning routine: Shower, Pack gym bag, Vitamins
+Evening routine: Shower, Read
+delete the task Shower
+Morning routine: Pack gym bag, Vitamins
+Evening routine: Read
+```
+
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
 A routine run is complete when its last entry ends, and incomplete when the run stops before then, such as at a block end.

@@ -52,6 +52,18 @@ export function toRefreshedContents({ context, event }: RoutineEditorPieceInput)
   return { draft: { ...context.draft, entries }, tasks, dayAndTimeHistory };
 }
 
+export function toResaveAfterMissingTask({
+  context,
+  event,
+}: RoutineEditorPieceInput): RoutineEditorEvent[] {
+  assertEvent(event, 'tasksRefreshed');
+  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
+  const hasDroppedEntry = entries.length < context.draft.entries.length;
+  return context.rejection === 'taskMissing' && hasDroppedEntry
+    ? [{ type: 'draftChanged', draft: { ...context.draft, entries }, timing: 'tapped' }]
+    : [];
+}
+
 export function toTaskAddProblemContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, ['taskCreateRefused', 'taskCreateUnconfirmed']);
   const taskAddProblem =

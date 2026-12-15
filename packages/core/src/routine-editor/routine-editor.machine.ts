@@ -92,6 +92,7 @@ export function createRoutineEditorMachine(
             ...autosaveRegion,
             states: {
               ...autosaveRegion.states,
+              refused: { entry: 'refreshOnMissingTask' },
               saved: {
                 always: {
                   guard: and(['isLeaving', not('isTaskPending')]),
@@ -114,7 +115,10 @@ export function createRoutineEditorMachine(
                 invoke: { src: 'refreshTasks', input: null },
                 on: {
                   refreshed: { target: 'loading', reenter: true },
-                  tasksRefreshed: { target: 'idle', actions: 'recordRefreshedTasks' },
+                  tasksRefreshed: {
+                    target: 'idle',
+                    actions: ['resaveAfterMissingTask', 'recordRefreshedTasks'],
+                  },
                   refreshFailed: 'idle',
                 },
               },
