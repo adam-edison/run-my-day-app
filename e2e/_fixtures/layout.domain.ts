@@ -135,6 +135,11 @@ export interface TaskViewsLayout {
   areViewRowsInsideTheList: boolean;
 }
 
+export interface TaskViewDialogPlace {
+  isJustUnderTheTitle: boolean;
+  isOnScreen: boolean;
+}
+
 export interface TaskViewsParts {
   parts: Locator[];
   list: Locator;
