@@ -1,6 +1,6 @@
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { type RepeatEndsFieldProps, repeatEndsChoices } from '../due.domain';
+import { type RepeatEndsFieldProps, repeatEndsChoices } from '../repeat.domain';
 import { RepeatEndsInput } from './RepeatEndsInput.component';
 
 export function RepeatEndsField(props: RepeatEndsFieldProps) {

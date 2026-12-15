@@ -6,6 +6,7 @@ import {
   isLastTimeChosen,
   lastTimeNote,
   toEditedEnds,
+  toShadedDialogDates,
   toShownPreset,
 } from '@run-my-day/core/due-dialog';
 import {
@@ -24,9 +25,8 @@ import type {
   DueDialogInput,
   DueFieldRefs,
   FocusRequest,
-  RepeatControls,
-  RepeatEndsControls,
 } from '../due.domain';
+import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
@@ -46,6 +46,9 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const clockMode: ClockMode = snapshot.matches({ open: 'minute' }) ? 'minute' : 'hour';
   const calendar: DueCalendarControls = {
     month,
+    shadedDates: snapshot.matches('open')
+      ? toShadedDialogDates({ ...snapshot.context, firstDayOfWeek })
+      : [],
     firstDayOfWeek,
     onChooseShortcut: (shortcut: DateShortcut) => send({ type: 'shortcutChosen', shortcut, today }),
     onShiftMonth: (change: number) => send({ type: 'monthShifted', change }),

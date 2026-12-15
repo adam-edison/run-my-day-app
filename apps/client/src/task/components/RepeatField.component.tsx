@@ -1,5 +1,5 @@
 import { ChoiceField } from '../../form/components/ChoiceField.component';
-import type { RepeatFieldProps } from '../due.domain';
+import type { RepeatFieldProps } from '../repeat.domain';
 
 export function RepeatField({ preset, choices, canEdit, onChoosePreset }: RepeatFieldProps) {
   return (

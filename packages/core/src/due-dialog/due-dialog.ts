@@ -21,6 +21,7 @@ export {
   toClearedDue,
   isLastTimeChosen,
   toDueCalendarSettings,
+  toShadedDialogDates,
   toShownPreset,
 } from './due-dialog.helpers';
 export { lastTimeNote } from './due-dialog.domain';
