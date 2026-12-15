@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
@@ -31,7 +31,7 @@ export function AnchoredDialog({ title, isOpen, top, onClose, children }: Anchor
           style={styles.dialog}
         >
           <DialogHeader title={title} isDismissible onClose={onClose} />
-          <ScrollView style={styles.scroll}>{children}</ScrollView>
+          <View style={styles.contents}>{children}</View>
         </View>
       </View>
     </Modal>
@@ -59,5 +59,5 @@ const useStyles = themedStyles(colors => ({
     boxShadow: colors.cardShadow,
   },
   unmeasured: { opacity: 0 },
-  scroll: { flexShrink: 1 },
+  contents: { flexShrink: 1, minHeight: 0 },
 }));

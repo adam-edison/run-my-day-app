@@ -108,17 +108,27 @@ test.describe('task view picker', () => {
         .toEqual(laidOut);
 
       await viewTitle.click();
-      await views.getByLabel('Find a view').fill('');
+      await dialog.getByLabel('Find a view').fill('');
       await expect(viewRows).toHaveCount(31);
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
+        .toEqual(laidOut);
+      await views.getByRole('button', { name: 'Errand 28' }).scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          readTaskViewsLayout(page, {
+            parts: [dialog.getByLabel('Find a view'), viewRows.last()],
+            list: views,
+            rows: viewRows,
+          })
+        )
         .toEqual(laidOut);
       await views.getByRole('button', { name: 'Errand 28' }).click();
       await expect(dialog).toBeHidden();
       await expect(viewTitle).toHaveAccessibleName('View, Errand 28');
 
       await viewTitle.click();
-      await views.getByLabel('Find a view').fill('everything due this week for the house');
+      await dialog.getByLabel('Find a view').fill('everything due this week for the house');
       await expect(viewRows).toHaveText(['All tasks3', `${longName}3`]);
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
