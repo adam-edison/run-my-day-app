@@ -2,7 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 
 import {
   countTextLines,
-  hasLevelCenters,
   hasNoOverlaps,
   isBoxAbove,
   isBoxWithin,
@@ -11,6 +10,7 @@ import {
   isPageInsideScreenWidth,
 } from './boxes';
 import { dueDateDialog } from './due';
+import type { Box } from './layout.domain';
 
 export function quickAddForm(scope: Page | Locator): Locator {
   return scope.getByRole('form', { name: 'Add a task' });
@@ -39,7 +39,7 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
     arePartsInsideForm: await isEachInside(parts, form),
     arePartsApart: hasNoOverlaps(boxes),
     isCloseInTitleRow: isBoxWithin(closeBox, titleBox),
-    areChipsInOneRow: hasLevelCenters(await chipBoxes(form)),
+    isSendAtEnd: isLastBox(addBox, await chipBoxes(form)),
     isTitleAboveChips: isBoxAbove(titleBox, addBox),
     isEachChipOnOneLine: lines.every(count => count <= 1),
     isDateTextWhole: await dateChip.evaluate(element =>
@@ -49,7 +49,21 @@ export async function readQuickAddLayout(page: Page, form: Locator) {
   };
 }
 
-function chipBoxes(form: Locator) {
-  const names = ['More properties', /^Status/, /^Date/, /^Repeat/, 'Add task'];
-  return Promise.all(names.map(name => form.getByRole('button', { name }).boundingBox()));
+function isLastBox(last: Box | null, boxes: (Box | null)[]): boolean {
+  return (
+    last !== null &&
+    boxes.every(
+      box =>
+        box === null ||
+        (box.x + box.width <= last.x + last.width + 1 &&
+          box.y + box.height <= last.y + last.height + 1)
+    )
+  );
+}
+
+async function chipBoxes(form: Locator) {
+  const all = await form.getByRole('button').all();
+  const names = await Promise.all(all.map(chip => chip.getAttribute('aria-label')));
+  const kept = all.filter((_, index) => !/^(Close|Clear)$/.test(names[index] ?? ''));
+  return Promise.all(kept.map(chip => chip.boundingBox()));
 }

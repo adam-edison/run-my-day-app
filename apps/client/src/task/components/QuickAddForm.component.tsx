@@ -10,12 +10,10 @@ import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import { useFocusAfterSave } from '../hooks/use-focus-after-save.hook';
-import { QuickAddCompactContext } from '../quick-add.context';
-import { QUICK_ADD_COMPACT_WIDTH, type QuickAddFormProps } from '../quick-add.domain';
+import type { QuickAddFormProps } from '../quick-add.domain';
 import { DueChips } from './DueChips.component';
 import { NewTaskStatusChip } from './NewTaskStatusChip.component';
 import { PriorityChip } from './PriorityChip.component';
@@ -45,32 +43,29 @@ export function QuickAddForm({
   const canSubmit = canAddTask && hasTitle;
   const titleRef = useFocusAfterSave(isSaving);
   const [areMoreShown, setMoreShown] = useState(false);
-  const [boxWidth, setBoxWidth] = useState(0);
-  const isPhone = useScreenSizeName() === 'phone';
-  const isCompact = boxWidth === 0 ? isPhone : boxWidth < QUICK_ADD_COMPACT_WIDTH;
   const isMoreShown = areMoreShown || draft.priority !== 'none';
 
   return (
     <View role="form" aria-label="Add a task" style={styles.form}>
-      <View style={styles.box} onLayout={event => setBoxWidth(event.nativeEvent.layout.width)}>
-        <QuickAddCompactContext value={isCompact}>
-          <FormField
-            ref={titleRef}
-            label="Task title"
-            isLabelShown={false}
-            placeholder="Type here to create a task"
-            value={draft.title}
-            errorMessage={titleError}
-            valueStyle={styles.title}
-            trailing={
-              isSaving ? undefined : <IconButton label={closeLabel} icon={X} onPress={onClose} />
-            }
-            onChangeText={onChangeTitle}
-            editable={canAddTask}
-            autoFocus={autoFocus}
-            aria-busy={isSaving}
-            onSubmitEditing={onAddTask}
-          />
+      <View style={styles.box}>
+        <FormField
+          ref={titleRef}
+          label="Task title"
+          isLabelShown={false}
+          placeholder="Type here to create a task"
+          value={draft.title}
+          errorMessage={titleError}
+          valueStyle={styles.title}
+          trailing={
+            isSaving ? undefined : <IconButton label={closeLabel} icon={X} onPress={onClose} />
+          }
+          onChangeText={onChangeTitle}
+          editable={canAddTask}
+          autoFocus={autoFocus}
+          aria-busy={isSaving}
+          onSubmitEditing={onAddTask}
+        />
+        <View style={styles.bottomRow}>
           <View style={styles.chips}>
             <QuickAddChip
               label="More properties"
@@ -99,32 +94,29 @@ export function QuickAddForm({
               calendarSettings={calendarSettings}
               onChangeDue={onChangeDue}
             />
-            <View style={styles.spacer} />
-            <Pressable
-              role="button"
-              aria-label="Add task"
-              disabled={!canSubmit}
-              style={[styles.add, !canSubmit && styles.disabled]}
-              onPress={onAddTask}
-            >
-              <Send
-                size={17}
-                color={colors.primaryForeground}
-                strokeWidth={iconStrokeWidth}
-                aria-hidden
-              />
-            </Pressable>
-          </View>
-          {isMoreShown && (
-            <View style={styles.chips}>
+            {isMoreShown && (
               <PriorityChip
                 priority={draft.priority}
                 canChoose={canAddTask}
                 onChangePriority={onChangePriority}
               />
-            </View>
-          )}
-        </QuickAddCompactContext>
+            )}
+          </View>
+          <Pressable
+            role="button"
+            aria-label="Add task"
+            disabled={!canSubmit}
+            style={[styles.add, !canSubmit && styles.disabled]}
+            onPress={onAddTask}
+          >
+            <Send
+              size={17}
+              color={colors.primaryForeground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          </Pressable>
+        </View>
         <FormErrorMessage message={dueError} />
       </View>
       {isSaving && (
@@ -161,8 +153,14 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.cardTitle,
   },
-  chips: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  spacer: { flexGrow: 1, flexShrink: 0, minWidth: 0 },
+  bottomRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs },
+  chips: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   add: {
     alignItems: 'center',
     justifyContent: 'center',

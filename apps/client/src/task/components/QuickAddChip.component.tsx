@@ -1,11 +1,9 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import { useContext } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import { QuickAddCompactContext } from '../quick-add.context';
 import type { QuickAddChipProps } from '../quick-add.domain';
 
 export function QuickAddChip({
@@ -20,9 +18,8 @@ export function QuickAddChip({
 }: QuickAddChipProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const isCompact = useContext(QuickAddCompactContext);
   const hasMenu = isMenuOpen !== undefined;
-  const isTextShown = text !== undefined && !isCompact;
+  const isTextShown = text !== undefined;
 
   return (
     <Pressable
@@ -40,7 +37,7 @@ export function QuickAddChip({
           {text}
         </Text>
       )}
-      {hasMenu && !isCompact && (
+      {hasMenu && (
         <ChevronDown
           size={14}
           color={colors.mutedForeground}

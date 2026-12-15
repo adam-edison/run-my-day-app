@@ -11,8 +11,6 @@ import type { GestureResponderEvent } from 'react-native';
 
 import type { UnconfirmedSave } from './task.domain';
 
-export const QUICK_ADD_COMPACT_WIDTH = 440;
-
 export interface QuickAddFormProps {
   draft: NewTaskDraft;
   titleError: string | null;

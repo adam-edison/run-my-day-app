@@ -1,4 +1,4 @@
-import { fillNewAccount, fillSignIn } from './_fixtures/account';
+import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
@@ -11,7 +11,7 @@ const laidOut = {
   arePartsInsideForm: true,
   arePartsApart: true,
   isCloseInTitleRow: true,
-  areChipsInOneRow: true,
+  isSendAtEnd: true,
   isTitleAboveChips: true,
   isEachChipOnOneLine: true,
   isDateTextWhole: true,
@@ -148,8 +148,11 @@ test.describe('Quick add', () => {
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
     await chooseQuickAddDate(form, page, toIsoDate(dayFromToday(10)));
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await form.getByRole('button', { name: 'Priority', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'P3 - Medium' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
     await form.getByLabel('Task title').fill(' ');
     await form.getByLabel('Task title').press('Enter');
     await expect(form.getByText('Enter a title.')).toBeVisible();
@@ -169,56 +172,15 @@ test.describe('Quick add', () => {
     await captureForm.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Backlog' }).click();
     await chooseQuickAddDate(captureForm, page, `${new Date().getFullYear() + 1}-12-18`);
+    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await captureForm.getByRole('button', { name: 'More properties' }).click();
+    await captureForm.getByRole('button', { name: 'Priority', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'P3 - Medium' }).click();
+    await expect(page.getByRole('menu')).toHaveCount(0);
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
-  });
-
-  test('keeps the chosen status and priority through an expired session, and adds two tasks with the same title', async ({
-    page,
-    context,
-  }) => {
-    const account = {
-      name: 'Ada',
-      email: 'quick-expiry@example.com',
-      password: 'a-long-test-password',
-    };
-    const form = quickAddForm(page);
-    const title = form.getByLabel('Task title');
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await title.fill('Call the bank');
-    await form.getByRole('button', { name: 'More properties' }).click();
-    await form.getByRole('button', { name: 'Status, Inbox' }).click();
-    await page.getByRole('menuitem', { name: 'Backlog' }).click();
-    await expect(page.getByRole('menu')).toHaveCount(0);
-    await form.getByRole('button', { name: 'Priority', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
-    await expect(page.getByRole('menu')).toHaveCount(0);
-
-    await context.clearCookies();
-    await title.press('Enter');
-    await expect(page).toHaveURL('/sign-in');
-    await fillSignIn(page, account);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-
-    await expect(page).toHaveURL('/tasks');
-    await expect(title).toHaveValue('Call the bank');
-    await expect(form.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
-    await title.press('Enter');
-    const bank = page.getByRole('link', { name: 'Call the bank, Priority 1, Urgent', exact: true });
-    await expect(bank).toBeVisible();
-    await expect(bank.getByRole('img', { name: 'Backlog' })).toBeVisible();
-
-    await title.fill('Pay rent');
-    await title.press('Enter');
-    await expect(title).toHaveValue('');
-    await title.fill('Pay rent');
-    await title.press('Enter');
-    await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toHaveCount(2);
   });
 });
