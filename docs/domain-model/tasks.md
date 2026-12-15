@@ -2,7 +2,7 @@
 
 ## Task view
 
-A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
+A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task except Inbox tasks. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
 ## Task
 
@@ -85,7 +85,15 @@ A repeat by due dates has an "if missed" setting. **Owe all**, the default, move
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a filter includes the Inbox status.
+The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
+
+```text
+"Prep slides" is Ready. "Call the dentist" is Inbox.
+
+no conditions                     -> Prep slides
+status is any of (Inbox, Ready)   -> Prep slides, Call the dentist
+ID in ["Call the dentist"]        -> no tasks; no status condition names Inbox
+```
 
 A task created in the task editor gets the Ready status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
 
