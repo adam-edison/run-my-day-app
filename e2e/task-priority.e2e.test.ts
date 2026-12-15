@@ -9,7 +9,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('task priority', () => {
-  test('sets P1 Urgent, undoes and redoes it, keeps it after a reload and on a Done task, and records it in History', async ({
+  test('sets P1 - Urgent from a menu of colored flags, undoes and redoes it, keeps it after a reload and on a Done task, and records it in History', async ({
     page,
   }) => {
     const account = {
@@ -21,6 +21,13 @@ test.describe('task priority', () => {
     const mark = bank.getByRole('img', { name: 'Priority 1, Urgent', exact: true });
     const saved = page.getByText('All changes saved');
     const menu = page.getByRole('menu', { name: 'Priority' });
+    const flagFills = [
+      ['P1 - Urgent', 'rgb(209, 67, 57)'],
+      ['P2 - High', 'rgb(171, 100, 7)'],
+      ['P3 - Medium', 'rgb(36, 111, 224)'],
+      ['P4 - Low', 'rgb(117, 117, 117)'],
+      ['No priority', 'none'],
+    ] as const;
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -36,22 +43,30 @@ test.describe('task priority', () => {
 
     await page.getByRole('button', { name: 'Priority, No priority' }).click();
     await expect(menu.getByRole('menuitem')).toHaveText([
-      'P1 Urgent',
-      'P2 High',
-      'P3 Medium',
-      'P4 Low',
+      'P1 - Urgent',
+      'P2 - High',
+      'P3 - Medium',
+      'P4 - Low',
       'No priority',
     ]);
 
-    await menu.getByRole('menuitem', { name: 'P1 Urgent' }).click();
-    await expect(page.getByRole('button', { name: 'Priority, P1 Urgent' })).toBeVisible();
+    for (const [name, fill] of flagFills) {
+      const flag = menu.getByRole('menuitem', { name }).locator('svg path').first();
+      await expect(flag).toHaveCSS('fill', fill);
+    }
+
+    await menu.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Priority, P1 - Urgent' }).locator('svg path').first()
+    ).toHaveCSS('fill', 'rgb(209, 67, 57)');
     await expect(saved).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Priority, No priority' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Priority, P1 Urgent' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
     await expect(saved).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
@@ -62,13 +77,13 @@ test.describe('task priority', () => {
     await expect(mark.getByText('P1', { exact: true })).toHaveCSS('color', 'rgb(209, 67, 57)');
 
     await bank.click();
-    await expect(page.getByRole('button', { name: 'Priority, P1 Urgent' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Priority, P1 Urgent' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeEnabled();
 
-    await page.getByRole('button', { name: 'Priority, P1 Urgent' }).click();
+    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
     await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
@@ -125,6 +140,7 @@ test.describe('task priority', () => {
       areItemsInsideMenu: true,
       areItemsApart: true,
       isEachItemOnOneLine: true,
+      isEachFlagBeforeItsText: true,
       isPageInsideScreenWidth: true,
     };
 
@@ -142,14 +158,14 @@ test.describe('task priority', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');
     await page.getByRole('button', { name: 'Priority, No priority' }).click();
-    await page.getByRole('menuitem', { name: 'P1 Urgent' }).click();
+    await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
     await expect(saved).toBeVisible();
     await backToTasks.click();
 
     await addAndOpenTask(page, 'Call the bank');
     await page.getByRole('button', { name: 'Priority, No priority' }).click();
     await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
-    await page.getByRole('menuitem', { name: 'P1 Urgent' }).click();
+    await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(bank.getByText('P1', { exact: true })).toBeVisible();
@@ -158,7 +174,7 @@ test.describe('task priority', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(rowLaidOut);
     await bank.click();
-    await page.getByRole('button', { name: 'Priority, P1 Urgent' }).click();
+    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
     await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
     await page.keyboard.press('Escape');
     await backToTasks.click();
@@ -180,7 +196,7 @@ test.describe('task priority', () => {
       { width: 375, height: 660 },
     ]) {
       await page.setViewportSize(viewport);
-      await page.getByRole('button', { name: 'Priority, P1 Urgent' }).click();
+      await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
       await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
       await page.keyboard.press('Escape');
     }

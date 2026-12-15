@@ -115,5 +115,6 @@ export interface PriorityMenuLayout {
   areItemsInsideMenu: boolean;
   areItemsApart: boolean;
   isEachItemOnOneLine: boolean;
+  isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
 }

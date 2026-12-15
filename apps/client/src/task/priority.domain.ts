@@ -9,6 +9,10 @@ export interface PriorityMarkProps {
   priority: Exclude<TaskPriority, 'none'>;
 }
 
+export interface PriorityFlagProps {
+  priority: TaskPriority;
+}
+
 export interface PriorityMenuProps {
   priority: TaskPriority;
   canEdit: boolean;

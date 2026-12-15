@@ -24,3 +24,11 @@ export const PRIORITY_MARKS: Record<Exclude<TaskPriority, 'none'>, PriorityMark>
   medium: { text: 'P3', spoken: 'Priority 3, Medium' },
   low: { text: 'P4', spoken: 'Priority 4, Low' },
 };
+
+export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
+  urgent: 'P1 - Urgent',
+  high: 'P2 - High',
+  medium: 'P3 - Medium',
+  low: 'P4 - Low',
+  none: 'No priority',
+};
