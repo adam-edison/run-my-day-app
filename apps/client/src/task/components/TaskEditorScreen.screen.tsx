@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
+import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -10,7 +11,7 @@ import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
-import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
+
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
@@ -112,7 +113,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onConfirm={editor.confirmDelete}
         onCancel={editor.cancelDelete}
       />
-      <LeaveTaskConfirmation
+      <LeaveConfirmation
         isOpen={isLeaveOpen}
         reason={UNSAVED_REASONS[saveStatus]}
         onLeave={editor.leaveWithoutChange}

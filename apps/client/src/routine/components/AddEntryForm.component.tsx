@@ -1,4 +1,4 @@
-import { toTaskSummaryText } from '@run-my-day/core/routine';
+import { toTaskSummaryText } from '@run-my-day/core/task';
 import { Pressable, View } from 'react-native';
 
 import { AddForm } from '../../form/components/AddForm.component';

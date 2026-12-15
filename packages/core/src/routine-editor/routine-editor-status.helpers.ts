@@ -1,4 +1,4 @@
-import { findSaveStatus } from '../task-editor/save-status.helpers';
+import { findSaveStatus } from '../editor/save-status.helpers';
 import type { SaveStatus } from '../task-editor/task-editor.domain';
 import type { RoutineEditorSnapshot } from './routine-editor-actor.domain';
 import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.domain';
@@ -16,7 +16,7 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     saveStatus,
     entryMode: isSelecting ? 'selecting' : 'editing',
     isAddingTask,
-    isLeaveBlocked: phase !== 'done' && saveStatus !== 'saved',
+    isLeaveBlocked: phase !== 'done' && (saveStatus !== 'saved' || isAddingTask),
     tasks,
     nameError,
     entriesError,

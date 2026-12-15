@@ -1,3 +1,37 @@
+import { and, or, stateIn } from 'xstate';
+
+import { longestRetryDelayMilliseconds } from '../task-editor/task-editor.domain';
+import type { RetryInput } from './editor.domain';
+
+export function toRetryDelay({ context }: RetryInput): number {
+  const delay = 1000 * 2 ** context.retryCount;
+  return Math.min(delay, longestRetryDelayMilliseconds);
+}
+
+export function toAutosaveGuards(machineId: string) {
+  const isSaved = stateIn(`#${machineId}.open.autosave.saved`);
+  const isUnsaved = or([
+    stateIn(`#${machineId}.open.autosave.invalid`),
+    stateIn(`#${machineId}.open.autosave.retrying`),
+    stateIn(`#${machineId}.open.autosave.refused`),
+  ]);
+  const leaveDialogStates = {
+    closed: {
+      always: {
+        guard: and(['isLeaving', isUnsaved]),
+        target: 'confirmingLeave',
+        actions: 'clearLeaving',
+      },
+      on: { leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' } },
+    },
+    confirmingLeave: {
+      always: { guard: isSaved, target: `#${machineId}.done` },
+      on: { leaveCanceled: 'closed', changesDiscarded: `#${machineId}.done` },
+    },
+  } as const;
+  return { isSaved, isUnsaved, leaveDialogStates };
+}
+
 export function toLoadingStates<Load extends string, Input>(load: Load, input: Input) {
   return {
     loading: {

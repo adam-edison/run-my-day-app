@@ -1,5 +1,6 @@
 import { and, assign, not, raise, setup } from 'xstate';
 
+import { toRetryDelay } from '../editor/editor-regions.helpers';
 import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor.domain';
 import {
   isDraftInvalid,
@@ -8,15 +9,14 @@ import {
   toDraftContents,
   toLoadedContents,
   toRefusalContents,
-  toRetryDelay,
 } from './routine-editor-autosave.helpers';
 import {
   isNewTaskTitleInvalid,
   toAddedTaskChange,
   toAllSelected,
   toCreatedTaskContents,
-  toEntriesChange,
   toInvalidTaskTitleContents,
+  toMoveChange,
   toNameChange,
   toRemovalChange,
   toTaskAddProblemContents,
@@ -42,16 +42,18 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isNewTaskTitleInvalid,
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
+      isTaskPending: ({ context }) => context.isTaskPending,
     },
     actions: {
       raiseNameChange: raise(toNameChange),
-      raiseEntriesChange: raise(toEntriesChange),
+      raiseMove: raise(toMoveChange),
       raiseRemoval: raise(toRemovalChange),
       raiseAddedTask: raise(input => toAddedTaskChange(effects, input)),
       clearTaskTitle: () => effects.clearTaskTitle(),
       recordCreatedTask: assign(toCreatedTaskContents),
       recordTaskAddProblem: assign(toTaskAddProblemContents),
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
+      markTaskPending: assign({ isTaskPending: true }),
       clearTaskAddProblem: assign({ taskTitleError: null, taskAddProblem: null }),
       clearErrors: assign({ rejection: null }),
       recordDraft: assign(toDraftContents),

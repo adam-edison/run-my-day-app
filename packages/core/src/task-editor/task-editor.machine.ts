@@ -1,12 +1,9 @@
-import { and } from 'xstate';
-
 import {
-  isSaved,
-  isUnsaved,
+  leaveDialogStates,
   readTaskIdRequest,
   toSaveRequest,
 } from './task-editor-autosave.helpers';
-import { toAutosaveRegion, toLoadingStates } from './editor-regions.helpers';
+import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
@@ -116,20 +113,10 @@ export function createTaskEditorMachine(
           dialog: {
             initial: 'closed',
             states: {
+              ...leaveDialogStates,
               closed: {
-                always: {
-                  guard: and(['isLeaving', isUnsaved]),
-                  target: 'confirmingLeave',
-                  actions: 'clearLeaving',
-                },
-                on: {
-                  deleteRequested: 'confirmingDelete',
-                  leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' },
-                },
-              },
-              confirmingLeave: {
-                always: { guard: isSaved, target: '#taskEditor.done' },
-                on: { leaveCanceled: 'closed', changesDiscarded: '#taskEditor.done' },
+                ...leaveDialogStates.closed,
+                on: { ...leaveDialogStates.closed.on, deleteRequested: 'confirmingDelete' },
               },
               confirmingDelete: {
                 on: {

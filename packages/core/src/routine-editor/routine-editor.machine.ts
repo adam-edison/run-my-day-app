@@ -1,16 +1,17 @@
-import { and } from 'xstate';
+import { and, not } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { readNewTaskTitle } from './routine-editor-changes.helpers';
 import {
-  isSaved,
-  isUnsaved,
+  leaveDialogStates,
   readRoutineIdRequest,
   toSaveRequest,
 } from './routine-editor-autosave.helpers';
-import { toAutosaveRegion, toLoadingStates } from '../task-editor/editor-regions.helpers';
+import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
+
+const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
 const addedTask = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedTask'] as const;
 
@@ -34,6 +35,7 @@ export function createRoutineEditorMachine(
       retryCount: 0,
       hasPendingChange: false,
       isLeaving: false,
+      isTaskPending: false,
     },
     initial: 'loading',
     states: {
@@ -47,7 +49,7 @@ export function createRoutineEditorMachine(
             states: {
               editing: {
                 on: {
-                  entriesChanged: { actions: 'raiseEntriesChange' },
+                  entryMoved: { actions: 'raiseMove' },
                   selectStarted: { target: 'selecting', actions: 'clearSelection' },
                 },
               },
@@ -67,10 +69,11 @@ export function createRoutineEditorMachine(
             states: {
               idle: {
                 on: {
+                  taskTitleChanged: { actions: 'clearTaskAddProblem' },
                   taskChosen: { actions: addedTask },
                   newTaskRequested: [
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
-                    { target: 'creating', actions: 'clearTaskAddProblem' },
+                    { target: 'creating', actions: ['clearTaskAddProblem', 'markTaskPending'] },
                   ],
                 },
               },
@@ -84,24 +87,25 @@ export function createRoutineEditorMachine(
               },
             },
           },
-          autosave: toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest),
-          dialog: {
-            initial: 'closed',
+          autosave: {
+            ...autosaveRegion,
             states: {
-              closed: {
+              ...autosaveRegion.states,
+              saved: {
                 always: {
-                  guard: and(['isLeaving', isUnsaved]),
-                  target: 'confirmingLeave',
-                  actions: 'clearLeaving',
+                  guard: and(['isLeaving', not('isTaskPending')]),
+                  target: '#routineEditor.done',
                 },
-                on: { leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' } },
-              },
-              confirmingLeave: {
-                always: { guard: isSaved, target: '#routineEditor.done' },
-                on: { leaveCanceled: 'closed', changesDiscarded: '#routineEditor.done' },
+                on: {
+                  leaveRequested: [
+                    { guard: 'isTaskPending', actions: 'markLeaving' },
+                    { target: '#routineEditor.done' },
+                  ],
+                },
               },
             },
           },
+          dialog: { initial: 'closed', states: leaveDialogStates },
         },
       },
       done: { type: 'final' },

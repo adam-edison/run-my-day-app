@@ -103,7 +103,7 @@ describe('routine editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Select tasks' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Pack gym bag' }));
     expect(screen.getByText('1 selected')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Remove selected tasks' }));
+    await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(toSavedTaskIds(routineApi)).toEqual(['shower', 'vitamins']);

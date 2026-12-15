@@ -1,8 +1,9 @@
-import { assertEvent, or, stateIn } from 'xstate';
+import { assertEvent } from 'xstate';
+
+import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import { isRoutineTooLong } from '../routine/routine-estimate.helpers';
 import { routineNameSchema, type UpdateRoutineRequest } from '../routine/routine.domain';
-import { longestRetryDelayMilliseconds } from '../task-editor/task-editor.domain';
 import { toEntryDrafts } from './entry-draft.helpers';
 import type { RoutineDraft, RoutineEditorPieceInput } from './routine-editor.domain';
 
@@ -25,7 +26,7 @@ export function isTypedChange({ event }: RoutineEditorPieceInput): boolean {
 export function toDraftContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
   const errors = toDraftErrors(event.draft);
-  return { draft: event.draft, ...errors, rejection: null, retryCount: 0 };
+  return { draft: event.draft, ...errors, rejection: null, retryCount: 0, isTaskPending: false };
 }
 
 export function toLoadedContents({ event }: RoutineEditorPieceInput) {
@@ -40,11 +41,6 @@ export function toRefusalContents({ event }: RoutineEditorPieceInput) {
   return { rejection: event.rejection };
 }
 
-export function toRetryDelay({ context }: RoutineEditorPieceInput): number {
-  const delay = 1000 * 2 ** context.retryCount;
-  return Math.min(delay, longestRetryDelayMilliseconds);
-}
-
 export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
   const { name, entries } = context.draft;
   const entryRequests = entries.map(entry => ({ taskId: entry.task.id }));
@@ -55,13 +51,7 @@ export function readRoutineIdRequest({ context }: RoutineEditorPieceInput) {
   return { id: context.routineId };
 }
 
-export const isSaved = stateIn('#routineEditor.open.autosave.saved');
-
-export const isUnsaved = or([
-  stateIn('#routineEditor.open.autosave.invalid'),
-  stateIn('#routineEditor.open.autosave.retrying'),
-  stateIn('#routineEditor.open.autosave.refused'),
-]);
+export const { leaveDialogStates } = toAutosaveGuards('routineEditor');
 
 function hasDraftErrors(draft: RoutineDraft): boolean {
   const errors = toDraftErrors(draft);

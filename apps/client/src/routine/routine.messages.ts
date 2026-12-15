@@ -2,7 +2,7 @@ import type { RoutineRejection } from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
-import { CAPTURE_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task/task.messages';
+import { toTaskSaveError } from '../task/task.messages';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -38,12 +38,14 @@ export function toRoutineEditorError(rejection: RoutineEditorRejection | null): 
   return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
 }
 
+const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
+
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Type its title and pick it from the list if it shows.`;
+
 export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   if (problem === null) {
     return null;
   }
 
-  return problem.type === 'refused'
-    ? toTaskSaveError(problem.rejection)
-    : CAPTURE_UNCONFIRMED_MESSAGE;
+  return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
 }

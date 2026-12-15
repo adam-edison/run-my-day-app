@@ -1,4 +1,5 @@
-import type { AutosaveState, SaveStatus } from './task-editor.domain';
+import type { SaveStatus } from '../task-editor/task-editor.domain';
+import type { AutosaveState } from './editor.domain';
 
 const saveStatuses: [AutosaveState, SaveStatus][] = [
   ['waiting', 'saving'],

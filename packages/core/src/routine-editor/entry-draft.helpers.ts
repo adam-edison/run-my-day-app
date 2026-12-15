@@ -1,6 +1,6 @@
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
-import type { EntryDraft } from './routine-editor.domain';
+import { type EntryDraft, matchingTaskLimit } from './routine-editor.domain';
 
 export function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
   return entries.map(({ id, task }) => ({ key: id, task }));
@@ -21,5 +21,6 @@ export function toMatchingTasks(tasks: Task[], text: string): Task[] {
     return [];
   }
 
-  return tasks.filter(task => task.title.toLocaleLowerCase().includes(searched));
+  const matches = tasks.filter(task => task.title.toLocaleLowerCase().includes(searched));
+  return matches.slice(0, matchingTaskLimit);
 }

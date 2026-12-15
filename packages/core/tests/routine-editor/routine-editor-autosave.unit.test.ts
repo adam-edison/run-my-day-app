@@ -63,7 +63,7 @@ describe('routine editor autosave', () => {
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
-  it('shows the refusal when the server refuses the save', async () => {
+  it('shows the refusal and asks before leaving when the server refuses the save', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);
     const saveRoutine = vi
@@ -82,15 +82,16 @@ describe('routine editor autosave', () => {
   });
 
   it('retries an unconfirmed save after one second', async () => {
-    const routine = toRoutine('Morning routine', [toTask('Shower', 600)]);
+    const routine = toRoutine('Morning routine', [toTask('Shower', 600), toTask('Vitamins', 60)]);
     const saveRoutine = vi
       .fn<RoutineEditorApiInterface['saveRoutine']>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue({ type: 'saved', routine });
     const { actor } = await startReadyRoutineEditor({ routine, saveRoutine });
+    const [showerEntry] = actor.getSnapshot().context.draft.entries;
     vi.useFakeTimers();
 
-    actor.send({ type: 'entriesChanged', entries: [] });
+    actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
     await vi.advanceTimersByTimeAsync(0);
     const statusAfterFailure = toRoutineEditorState(actor.getSnapshot()).saveStatus;
     await vi.advanceTimersByTimeAsync(1000);

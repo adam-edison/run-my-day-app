@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
+import type { CreateTaskResult } from '../../src/task/task.domain';
 import {
   startReadyRoutineEditor,
   toRoutine,
@@ -15,9 +16,9 @@ describe('routine editor entries', () => {
     const vitamins = toTask('Vitamins', 60);
     const routine = toRoutine('Morning routine', [shower, vitamins]);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
-    const [showerEntry, vitaminsEntry] = actor.getSnapshot().context.draft.entries;
+    const [showerEntry] = actor.getSnapshot().context.draft.entries;
 
-    actor.send({ type: 'entriesChanged', entries: [vitaminsEntry!, showerEntry!] });
+    actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
     const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, vitamins]);
@@ -118,5 +119,35 @@ describe('routine editor entries', () => {
     const { draft, selectedKeys } = actor.getSnapshot().context;
     expect(selectedKeys).toEqual(draft.entries.map(entry => entry.key));
     expect(selectedKeys).toHaveLength(2);
+  });
+
+  it('clears the task field error when the title changes', async () => {
+    const routine = toRoutine('Morning routine', []);
+    const { actor } = await startReadyRoutineEditor({ routine });
+
+    actor.send({ type: 'newTaskRequested', title: '' });
+    actor.send({ type: 'taskTitleChanged' });
+
+    expect(toRoutineEditorState(actor.getSnapshot()).taskTitleError).toBeNull();
+  });
+
+  it('waits for a new task to be created before leaving, and keeps it in the routine', async () => {
+    const routine = toRoutine('Morning routine', []);
+    const packBag = toTask('Pack gym bag', 300);
+    const finishers: ((result: CreateTaskResult) => void)[] = [];
+    const creating = new Promise<CreateTaskResult>(resolve => {
+      finishers.push(resolve);
+    });
+    const createTask = vi.fn<TaskApiInterface['createTask']>().mockReturnValue(creating);
+    const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
+
+    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
+    actor.send({ type: 'leaveRequested' });
+    const stateWhileCreating = toRoutineEditorState(actor.getSnapshot());
+    finishers[0]?.({ type: 'created', task: packBag });
+
+    await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done'));
+    expect([stateWhileCreating.phase, stateWhileCreating.isLeaveBlocked]).toEqual(['ready', true]);
+    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag])).toEqual([['Pack gym bag']]);
   });
 });

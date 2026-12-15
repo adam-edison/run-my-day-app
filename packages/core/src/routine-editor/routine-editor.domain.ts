@@ -72,6 +72,7 @@ export interface RoutineEditorContext {
   retryCount: number;
   hasPendingChange: boolean;
   isLeaving: boolean;
+  isTaskPending: boolean;
 }
 
 export type RoutineEditorEvent =
@@ -80,8 +81,9 @@ export type RoutineEditorEvent =
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'nameChanged'; name: string }
-  | { type: 'entriesChanged'; entries: EntryDraft[] }
+  | { type: 'entryMoved'; key: string; toIndex: number }
   | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
+  | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'newTaskRequested'; title: string }
   | { type: 'taskCreated'; task: Task }
@@ -124,3 +126,5 @@ export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
   taskAddProblem: TaskAddProblem | null;
   selectedKeys: string[];
 }
+
+export const matchingTaskLimit = 5;

@@ -24,9 +24,15 @@ const CREATE_REJECTION_BY_CODE: Partial<Record<string, RoutineRejection>> = {
   FORBIDDEN: 'forbidden',
 };
 
-const EDIT_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
-  ...CREATE_REJECTION_BY_CODE,
+const LOAD_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
   NOT_FOUND: 'notFound',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+};
+
+const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
+  ...LOAD_REJECTION_BY_CODE,
+  BAD_REQUEST: 'invalidName',
   CONFLICT: 'taskMissing',
   UNPROCESSABLE_CONTENT: 'tooLong',
 };
@@ -59,7 +65,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       const routine = await this.serverConnection.rpc.routines.get(request, { signal });
       return { type: 'loaded', routine };
     } catch (error) {
-      return toRejection(error, EDIT_REJECTION_BY_CODE);
+      return toRejection(error, LOAD_REJECTION_BY_CODE);
     }
   }
 
@@ -71,7 +77,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       const routine = await this.serverConnection.rpc.routines.update(request, { signal });
       return { type: 'saved', routine };
     } catch (error) {
-      return toRejection(error, EDIT_REJECTION_BY_CODE);
+      return toRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
 }

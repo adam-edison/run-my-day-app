@@ -191,13 +191,6 @@ export interface DeleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface LeaveTaskConfirmationProps {
-  isOpen: boolean;
-  reason: string;
-  onLeave: () => void;
-  onCancel: () => void;
-}
-
 export interface AddTaskFormProps {
   title: string;
   titleError: string | null;

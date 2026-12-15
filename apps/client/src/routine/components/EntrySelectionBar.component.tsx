@@ -30,7 +30,7 @@ export function EntrySelectionBar({
           onSelectNone={onSelectNone}
         />
         <LabeledIconButton
-          label="Remove selected tasks"
+          label="Remove from routine"
           shortLabel="Remove"
           icon={Trash2}
           disabled={!canEdit || selectedCount === 0}

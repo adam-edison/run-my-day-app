@@ -1,6 +1,6 @@
 import { assertEvent } from 'xstate';
 
-import { toggleKey } from '../task-editor/task-editor-selection.helpers';
+import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
 import { isTitleInvalid, readTitleError } from '../task/task-save.helpers';
 import type { Task } from '../task/task.domain';
 import { addEntryDraft, removeEntryDrafts } from './entry-draft.helpers';
@@ -18,9 +18,10 @@ export function toNameChange({ context, event }: RoutineEditorPieceInput): Routi
   return { type: 'draftChanged', draft, timing: 'typed' };
 }
 
-export function toEntriesChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
-  assertEvent(event, 'entriesChanged');
-  return toEntriesEvent(context, event.entries);
+export function toMoveChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
+  assertEvent(event, 'entryMoved');
+  const entries = moveKeyedDraft(context.draft.entries, event.key, event.toIndex);
+  return toEntriesEvent(context, entries);
 }
 
 export function toRemovalChange({ context }: RoutineEditorPieceInput): RoutineEditorEvent {
@@ -50,7 +51,7 @@ export function toTaskAddProblemContents({ event }: RoutineEditorPieceInput) {
     event.type === 'taskCreateRefused'
       ? { type: 'refused' as const, rejection: event.rejection }
       : { type: 'unconfirmed' as const };
-  return { taskAddProblem };
+  return { taskAddProblem, isTaskPending: false };
 }
 
 export function isNewTaskTitleInvalid({ event }: RoutineEditorPieceInput): boolean {

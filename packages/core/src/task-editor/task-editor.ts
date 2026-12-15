@@ -34,7 +34,6 @@ export {
   changeStepEstimateDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
-  moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,

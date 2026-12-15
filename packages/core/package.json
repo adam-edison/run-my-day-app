@@ -15,6 +15,7 @@
     "./day-and-time": "./src/day-and-time/day-and-time.ts",
     "./day-and-time-screen": "./src/day-and-time-screen/day-and-time-screen.ts",
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
+    "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",
     "./routine": "./src/routine/routine.ts",
     "./routine-editor": "./src/routine-editor/routine-editor.ts",

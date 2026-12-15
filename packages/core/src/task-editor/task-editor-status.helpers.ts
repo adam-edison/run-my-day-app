@@ -1,5 +1,5 @@
 import type { TaskEditorSnapshot } from './task-editor-actor.domain';
-import { findSaveStatus } from './save-status.helpers';
+import { findSaveStatus } from '../editor/save-status.helpers';
 import type { SaveStatus, StepMode, TaskEditorPhase, TaskEditorStatus } from './task-editor.domain';
 
 const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;

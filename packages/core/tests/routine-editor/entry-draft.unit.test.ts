@@ -17,4 +17,14 @@ describe('matching tasks for the add field', () => {
 
     expect(toMatchingTasks(tasks, '   ')).toEqual([]);
   });
+
+  it('lists at most five matching tasks', () => {
+    const tasks = ['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run 5', 'Run 6'].map(title =>
+      toTask(title, 600)
+    );
+
+    const titles = toMatchingTasks(tasks, 'run').map(task => task.title);
+
+    expect(titles).toEqual(['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run 5']);
+  });
 });

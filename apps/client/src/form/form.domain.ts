@@ -171,3 +171,10 @@ export interface SelectAllToggleProps {
   onSelectAll: () => void;
   onSelectNone: () => void;
 }
+
+export interface LeaveConfirmationProps {
+  isOpen: boolean;
+  reason: string;
+  onLeave: () => void;
+  onCancel: () => void;
+}

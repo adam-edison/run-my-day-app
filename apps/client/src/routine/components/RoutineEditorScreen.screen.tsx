@@ -2,10 +2,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
+import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { Card } from '../../layout/components/Card.component';
-import { LeaveTaskConfirmation } from '../../task/components/LeaveTaskConfirmation.component';
+
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
@@ -86,7 +87,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         />
         <FormErrorMessage message={toRoutineEditorError(rejection)} />
       </View>
-      <LeaveTaskConfirmation
+      <LeaveConfirmation
         isOpen={isLeaveOpen}
         reason={UNSAVED_REASONS[saveStatus]}
         onLeave={editor.leaveWithoutChange}

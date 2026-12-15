@@ -1,5 +1,6 @@
 import { and, assign, not, or, raise, setup, stateIn } from 'xstate';
 
+import { toRetryDelay } from '../editor/editor-regions.helpers';
 import {
   copyEventSteps,
   isDraftInvalid,
@@ -11,7 +12,6 @@ import {
   toDraftContents,
   toLoadedContents,
   toRefusalContents,
-  toRetryDelay,
   toSavedContents,
 } from './task-editor-autosave.helpers';
 import {

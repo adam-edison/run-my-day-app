@@ -1,4 +1,6 @@
-import { assertEvent, or, stateIn } from 'xstate';
+import { assertEvent } from 'xstate';
+
+import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
@@ -11,7 +13,6 @@ import {
   toTaskChangeErrors,
 } from './task-changes.helpers';
 import {
-  longestRetryDelayMilliseconds,
   noFieldErrors,
   type SaveTiming,
   type TaskDraft,
@@ -57,11 +58,6 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
     retryCount: 0,
     rejection: null,
   };
-}
-
-export function toRetryDelay({ context }: TaskEditorPieceInput): number {
-  const delay = 1000 * 2 ** context.retryCount;
-  return Math.min(delay, longestRetryDelayMilliseconds);
 }
 
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
@@ -123,13 +119,7 @@ export function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequ
   return { id: context.taskId };
 }
 
-export const isSaved = stateIn('#taskEditor.open.autosave.saved');
-
-export const isUnsaved = or([
-  stateIn('#taskEditor.open.autosave.invalid'),
-  stateIn('#taskEditor.open.autosave.retrying'),
-  stateIn('#taskEditor.open.autosave.refused'),
-]);
+export const { isSaved, leaveDialogStates } = toAutosaveGuards('taskEditor');
 
 function toSaveTiming(event: TaskEditorEvent): SaveTiming {
   if (event.type === 'stepsChanged' || event.type === 'dueChanged') {

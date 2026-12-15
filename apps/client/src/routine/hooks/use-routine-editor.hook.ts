@@ -4,15 +4,12 @@ import {
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
 import type { Task } from '@run-my-day/core/task';
-import { moveStepDraft } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { EntryActions } from '../routine.domain';
-
-const SUGGESTION_LIMIT = 5;
 
 export function useRoutineEditor(id: string, onDone: () => void) {
   const { routineApi, taskApi, ids } = useAppClients();
@@ -24,9 +21,8 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       { id }
     )
   );
-  const [snapshot, send, actor] = useMachine(machine);
+  const [snapshot, send] = useMachine(machine);
   const state = toRoutineEditorState(snapshot);
-  const matches = toMatchingTasks(state.tasks, taskTitle);
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
     isDone: state.phase === 'done',
@@ -34,11 +30,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     send,
   });
   const entryActions: EntryActions = {
-    moveEntry(key: string, toIndex: number): void {
-      const { entries } = actor.getSnapshot().context.draft;
-      const moved = moveStepDraft(entries, key, toIndex);
-      send({ type: 'entriesChanged', entries: moved });
-    },
+    moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),
     stopSelecting: () => send({ type: 'selectEnded' }),
     toggleEntry: (key: string) => send({ type: 'entryToggled', key }),
@@ -51,11 +43,14 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     ...leaveActions,
     state,
     taskTitle,
-    matchingTasks: matches.slice(0, SUGGESTION_LIMIT),
+    matchingTasks: toMatchingTasks(state.tasks, taskTitle),
     entryActions,
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
-    changeTaskTitle: setTaskTitle,
+    changeTaskTitle(title: string): void {
+      setTaskTitle(title);
+      send({ type: 'taskTitleChanged' });
+    },
     chooseTask: (task: Task) => send({ type: 'taskChosen', task }),
     submitTaskTitle: () => send({ type: 'newTaskRequested', title: taskTitle }),
   };

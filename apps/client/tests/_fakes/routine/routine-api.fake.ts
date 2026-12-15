@@ -17,6 +17,8 @@ import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
+const taskMissing = { type: 'rejected', rejection: 'taskMissing' } as const;
+
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
   private routines: Routine[];
@@ -61,10 +63,17 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const entries = request.entries.flatMap(({ taskId }, index) => {
-      const task = tasks.find(candidate => candidate.id === taskId);
-      return task === undefined ? [] : [{ id: `${request.id}-entry-${index}`, task }];
-    });
+    const entryTasks = request.entries.map(({ taskId }) =>
+      tasks.find(candidate => candidate.id === taskId)
+    );
+
+    if (entryTasks.includes(undefined)) {
+      return taskMissing;
+    }
+
+    const entries = entryTasks.flatMap((task, index) =>
+      task === undefined ? [] : [{ id: `${request.id}-entry-${index}`, task }]
+    );
     const routine = { ...stored, name: request.name, entries };
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate
