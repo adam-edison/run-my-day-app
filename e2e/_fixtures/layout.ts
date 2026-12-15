@@ -159,6 +159,22 @@ export async function readStepLengthDialogLayout(page: Page): Promise<StepLength
   };
 }
 
+export async function isSignInFormLaidOut(page: Page): Promise<boolean> {
+  const form = page.getByRole('form', { name: 'Sign in' });
+  const parts = [
+    form.getByRole('heading', { name: 'Sign in' }),
+    form.getByLabel('Email', { exact: true }),
+    form.getByLabel('Password', { exact: true }),
+    form.getByRole('button', { name: 'Sign in', exact: true }),
+  ];
+  const alert = form.getByRole('alert');
+  const shownParts = (await alert.isVisible()) ? [...parts, alert] : parts;
+  const boxes = await Promise.all(shownParts.map(part => part.boundingBox()));
+  const isEachInside = await Promise.all(shownParts.map(part => isInsideScreen(page, part)));
+
+  return hasNoOverlaps(boxes) && isEachInside.every(Boolean) && (await isInsideScreen(page, form));
+}
+
 export async function readCompletionToastLayout(page: Page): Promise<CompletionToastLayout> {
   const toast = page.getByRole('status').filter({ hasText: 'Completed. Next due' });
   const parts = [
