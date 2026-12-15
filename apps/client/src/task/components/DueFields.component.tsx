@@ -1,4 +1,5 @@
 import { type DueField, toClearedDue } from '@run-my-day/core/due-dialog';
+import { toRepeatText } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
@@ -6,6 +7,7 @@ import { useDueDialog } from '../hooks/use-due-dialog.hook';
 import type { DueFieldsProps } from '../due.domain';
 import { DueDialog } from './DueDialog.component';
 import { DueFieldInput } from './DueFieldInput.component';
+import { RepeatLabel } from './RepeatLabel.component';
 
 const dueFields: DueField[] = ['date', 'time'];
 
@@ -41,6 +43,11 @@ export function DueFields({
           />
         </View>
       ))}
+      {repeat !== null && (
+        <View style={styles.repeat}>
+          <RepeatLabel repeatText={toRepeatText(repeat)} />
+        </View>
+      )}
       {dialog.openField !== null && (
         <DueDialog
           field={dialog.openField}
@@ -66,4 +73,5 @@ export function DueFields({
 const styles = StyleSheet.create({
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   field: { flexGrow: 1, flexBasis: 160 },
+  repeat: { flexBasis: '100%', flexDirection: 'row' },
 });

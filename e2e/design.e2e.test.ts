@@ -35,7 +35,7 @@ test.describe('design screenshots', () => {
     }
   });
 
-  test('saves the task list and the task editor in both themes at both sizes', async ({
+  test('saves the task list, the task editor, and the delete confirmation in both themes at both sizes', async ({
     page,
   }, testInfo) => {
     const account = { name: 'Ada', email: 'design@example.com', password: 'a-long-test-password' };
@@ -66,6 +66,13 @@ test.describe('design screenshots', () => {
       await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
       await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
       await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
+
+      await page.getByRole('button', { name: 'Delete task' }).click();
+      await expect(page.getByText('Delete this task?')).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `delete-confirmation-${size.name}`);
+
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(page.getByText('Delete this task?')).toBeHidden();
     }
   });
 

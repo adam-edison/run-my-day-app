@@ -38,7 +38,7 @@ const useStyles = themedStyles((colors, sizes) => ({
   },
   primary: { backgroundColor: colors.primary },
   secondary: { borderWidth: 1, borderColor: colors.input, backgroundColor: colors.card },
-  destructive: { backgroundColor: 'transparent' },
+  destructive: { borderWidth: 1, borderColor: colors.destructive, backgroundColor: 'transparent' },
   disabledButton: { opacity: 0.5 },
   primaryTitle: {
     color: colors.primaryForeground,

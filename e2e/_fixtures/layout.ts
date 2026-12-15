@@ -1,7 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { dueDateDialog } from './due';
-import type { Box, DueDialogLayout, TaskRowLayout, TaskRowParts } from './layout.domain';
+import type {
+  Box,
+  DueDialogLayout,
+  EditorRepeatLayout,
+  EditorRepeatParts,
+  TaskRowLayout,
+  TaskRowParts,
+} from './layout.domain';
 import { shadedDays } from './shading';
 
 export async function bottomEdge(locator: Locator): Promise<number> {
@@ -71,6 +78,31 @@ export async function readTaskRowLayout(
       .every((right, index) => isBoxLeftOf(boxes[index] ?? null, right)),
     areLinePartsCentered: hasLevelCenters(lineBoxes),
     isEachPartOnOneLine: lineCounts.every(count => count <= 1),
+  };
+}
+
+export async function readEditorRepeatLayout(
+  page: Page,
+  { card, repeat, dueFields, steps }: EditorRepeatParts
+): Promise<EditorRepeatLayout> {
+  const parts = [repeat.locator('svg'), repeat.getByText(/./)];
+  const cardBox = await card.boundingBox();
+  const repeatBox = await repeat.boundingBox();
+  const partBoxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const dueBoxes = await Promise.all(dueFields.map(field => field.boundingBox()));
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+  const lineCounts = await Promise.all(parts.map(countTextLines));
+
+  return {
+    isRepeatOnScreen: await isInsideScreen(page, repeat),
+    isPageInsideScreenWidth,
+    arePartsInsideCard: [repeatBox, ...partBoxes].every(box => isBoxWithin(box, cardBox)),
+    arePartsSideBySide: isBoxLeftOf(partBoxes[0] ?? null, partBoxes[1] ?? null),
+    isEachPartOnOneLine: lineCounts.every(count => count <= 1),
+    isRepeatBelowDueFields: dueBoxes.every(box => isBoxAbove(box, repeatBox)),
+    isRepeatAboveSteps: isBoxAbove(repeatBox, await steps.boundingBox()),
   };
 }
 
