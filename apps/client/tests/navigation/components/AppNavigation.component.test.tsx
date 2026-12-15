@@ -1,8 +1,9 @@
-import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -76,17 +77,18 @@ describe('app navigation', () => {
   it('hides the bottom bar while the page scrolls down and shows it on a scroll up', async () => {
     await withPhoneScreen(async () => {
       await openTasks(createAppClientsFake());
-      const page = await screen.findByText('No tasks yet.');
+      await screen.findByText('No tasks yet.');
+      const page = getOnlyHostElement(node => node.type === 'RCTScrollView');
 
-      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 120 } } });
-
-      expect(screen.queryByLabelText('Areas')).toBeNull();
-
-      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 116 } } });
+      await userEvent.scrollTo(page, { y: 120 });
 
       expect(screen.queryByLabelText('Areas')).toBeNull();
 
-      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 60 } } });
+      await userEvent.scrollTo(page, { y: 116 });
+
+      expect(screen.queryByLabelText('Areas')).toBeNull();
+
+      await userEvent.scrollTo(page, { y: 60 });
 
       expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
     });
@@ -95,10 +97,11 @@ describe('app navigation', () => {
   it('shows the bottom bar again at the top of the page', async () => {
     await withPhoneScreen(async () => {
       await openTasks(createAppClientsFake());
-      const page = await screen.findByText('No tasks yet.');
+      await screen.findByText('No tasks yet.');
+      const page = getOnlyHostElement(node => node.type === 'RCTScrollView');
 
-      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 120 } } });
-      await fireEvent.scroll(page, { nativeEvent: { contentOffset: { y: 0 } } });
+      await userEvent.scrollTo(page, { y: 120 });
+      await userEvent.scrollTo(page, { y: 0 });
 
       expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
     });

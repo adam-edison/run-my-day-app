@@ -200,13 +200,16 @@ describe('SignInScreen', () => {
 
   it('shows an unexpected sign-in error on the error screen', async () => {
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
-    const authentication = new CrashingAuthenticationFake(new Error('Unexpected failure'));
+    const failure = new Error('Unexpected failure');
+    const authentication = new CrashingAuthenticationFake(failure);
     const clients = createAppClientsFake({ authentication });
+    const reportError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await submitSignIn(clients, credentials);
 
     expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeOnTheScreen();
     expect(screen.getByRole('heading', { name: 'Error: Unexpected failure' })).toBeOnTheScreen();
+    expect(reportError).toHaveBeenCalledWith('Caught error:', failure, expect.anything());
   });
 
   describe('with empty fields', () => {
