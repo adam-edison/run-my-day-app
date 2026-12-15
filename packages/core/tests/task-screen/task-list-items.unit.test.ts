@@ -19,6 +19,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -28,7 +29,9 @@ describe('task list items', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'due 17 Dec' }]);
+    expect(items).toEqual([
+      { ...task, dueStatus: 'dueToday', dueText: 'due 17 Dec', repeatText: null },
+    ]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {
@@ -47,6 +50,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -75,6 +79,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-17', time: null },
+      repeat: null,
     };
 
     const items = toTaskListItems({
@@ -111,6 +116,7 @@ describe('task list items', () => {
         },
       ],
       due: { date: '2026-12-18', time: '09:00' },
+      repeat: null,
     };
 
     const items = toTaskListItems({

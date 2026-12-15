@@ -30,6 +30,7 @@ describe('History days and the day start', () => {
             },
           ],
           due: { date: '2026-12-18', time: '17:00' },
+          repeat: null,
         },
       ],
       dayAndTimeHistory: [

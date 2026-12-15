@@ -1,7 +1,10 @@
 import { type ReactNode, useContext, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spacing } from '../../theme/theme.domain';
+import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
@@ -9,6 +12,9 @@ import { PageScrollContext } from '../page-scroll.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
 export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
+  const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
+  const { isKeyboardShown } = useKeyboardVisibility();
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -36,14 +42,23 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
           style={styles.footer}
           onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}
         >
-          <View style={[styles.column, isWide && styles.wideColumn]}>{footer}</View>
+          <View
+            style={[
+              styles.column,
+              isWide && styles.wideColumn,
+              styles.footerSheet,
+              { paddingBottom: isKeyboardShown ? 0 : bottom },
+            ]}
+          >
+            {footer}
+          </View>
         </View>
       )}
     </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors => ({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
   column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
@@ -55,6 +70,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
   },
-});
+  footerSheet: {
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: colors.border,
+    borderTopLeftRadius: radius.row,
+    borderTopRightRadius: radius.row,
+    backgroundColor: colors.popover,
+  },
+}));

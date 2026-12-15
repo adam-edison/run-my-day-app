@@ -14,7 +14,15 @@ const toggleLabels = {
   false: 'Show password',
 };
 
-export function PasswordField({ value, autoComplete, onChangeText, onSubmit }: PasswordFieldProps) {
+export function PasswordField({
+  value,
+  autoComplete,
+  onChangeText,
+  onSubmit,
+  errorMessage = null,
+  hint,
+  aboveInput,
+}: PasswordFieldProps) {
   const [isShown, setIsShown] = useState(false);
   const styles = useStyles();
   const colors = useThemeColors();
@@ -41,6 +49,9 @@ export function PasswordField({ value, autoComplete, onChangeText, onSubmit }: P
       secureTextEntry={!isShown}
       onSubmitEditing={onSubmit}
       trailing={toggle}
+      errorMessage={errorMessage}
+      hint={hint}
+      aboveInput={aboveInput}
     />
   );
 }

@@ -1,10 +1,6 @@
 import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
-import type {
-  StepDeletion,
-  StepDraft,
-  StepPasteInput,
-  StepPastePosition,
-} from './task-editor.domain';
+import type { StepDeletion, StepPasteInput, StepPastePosition } from './step-draft.domain';
+import type { StepDraft } from './task-editor.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
   return steps.map(({ id, title, estimateSeconds, status }) => ({

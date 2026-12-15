@@ -11,11 +11,13 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { StatusMenuProps } from '../task.domain';
+import { CancelRepeatingTaskConfirmation } from './CancelRepeatingTaskConfirmation.component';
 import { CompleteTaskConfirmation } from './CompleteTaskConfirmation.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
 export function StatusMenu({
   status,
+  isRepeating,
   canEdit,
   canComplete,
   onChangeStatus,
@@ -27,6 +29,7 @@ export function StatusMenu({
   const label = taskStatusLabels[status];
   const canChoose = canEdit && status !== 'done';
   const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
   return (
     <View style={styles.row}>
@@ -78,6 +81,8 @@ export function StatusMenu({
 
               if (option === 'done') {
                 setIsConfirmingComplete(true);
+              } else if (option === 'canceled' && isRepeating) {
+                setIsConfirmingCancel(true);
               } else {
                 onChangeStatus(option);
               }
@@ -92,6 +97,14 @@ export function StatusMenu({
           onCompleteTask();
         }}
         onCancel={() => setIsConfirmingComplete(false)}
+      />
+      <CancelRepeatingTaskConfirmation
+        isOpen={isConfirmingCancel}
+        onConfirm={() => {
+          setIsConfirmingCancel(false);
+          onChangeStatus('canceled');
+        }}
+        onCancel={() => setIsConfirmingCancel(false)}
       />
     </View>
   );

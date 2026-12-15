@@ -21,6 +21,7 @@ describe('queued and retried saves in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -53,6 +54,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
     actor.send({
@@ -62,6 +64,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
     pendingSaves[0]?.({
@@ -74,6 +77,7 @@ describe('queued and retried saves in the task editor machine', () => {
     expect(saveTask.mock.calls[1]?.[0]).toMatchObject({
       title: 'Pay the rent',
       due: { date: '2026-12-18', time: null },
+      repeat: null,
       editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     });
   });
@@ -87,6 +91,7 @@ describe('queued and retried saves in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -117,7 +122,13 @@ describe('queued and retried saves in the task editor machine', () => {
 
     actor.send({
       type: 'stepsChanged',
-      draft: { title: 'Pay rent', status: 'ready' as const, steps, due: { date: '', time: '' } },
+      draft: {
+        title: 'Pay rent',
+        status: 'ready' as const,
+        steps,
+        due: { date: '', time: '' },
+        repeat: null,
+      },
       timing: 'tapped',
     });
     await vi.advanceTimersByTimeAsync(1000);
@@ -144,6 +155,7 @@ describe('queued and retried saves in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: payStepId,
@@ -169,6 +181,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
+        repeat: null,
       },
     });
     await vi.advanceTimersByTimeAsync(0);

@@ -37,6 +37,11 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     return itemEvents.slice(-1);
   }
 
+  async findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]> {
+    const events = await this.findEvents(userId);
+    return events.filter(event => itemIds.includes(event.itemId));
+  }
+
   async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {
     const events = await this.findEvents(userId);
     const replaced = events.map(saved => (saved.id === event.id ? event : saved));

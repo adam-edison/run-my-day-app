@@ -20,6 +20,7 @@ describe('marking a step done in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: stepId,
@@ -67,6 +68,7 @@ describe('marking a step done in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: stepId,
@@ -115,6 +117,7 @@ describe('marking a step done in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: stepId,
@@ -145,6 +148,7 @@ describe('marking a step done in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       due: null,
+      repeat: null,
       steps: [
         {
           id: stepId,

@@ -24,6 +24,7 @@ describe('repeated task saves in the activity log', () => {
       title: 'Pay the rent',
       steps: [...steps, addedStep],
       due: null,
+      repeat: null,
       editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
     };
 

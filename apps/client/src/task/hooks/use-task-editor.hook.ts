@@ -1,5 +1,5 @@
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
-import type { ChosenTaskStatus, DueDraft } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, DueDraft, Repeat } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
   type SaveTiming,
@@ -77,9 +77,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });
     },
-    changeDue(due: DueDraft, timing: SaveTiming): void {
+    changeDue(due: DueDraft, timing: SaveTiming, repeat?: Repeat | null): void {
       const latest = actor.getSnapshot().context.draft;
-      send({ type: 'dueChanged', draft: { ...latest, due }, timing });
+      const draft = { ...latest, due, repeat: repeat === undefined ? latest.repeat : repeat };
+      send({ type: 'dueChanged', draft, timing });
     },
     undo(): void {
       send({ type: 'undoRequested' });

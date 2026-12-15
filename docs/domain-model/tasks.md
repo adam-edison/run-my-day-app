@@ -10,7 +10,7 @@ A task title must contain text. The app trims leading and trailing whitespace us
 
 A task has an ordered list of steps, with at least one step. A new task gets one step with the same title as the task. A task's estimate is the sum of its steps' estimates.
 
-A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel.
+A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel. When your account has no stored settings, the app stores the defaults with your device's time zone. A device that reports UTC, or another name for it such as GMT, stores Africa/Abidjan, which keeps UTC time all year. A device time zone that is not in the time zone list stores nothing.
 
 ```text
 Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thursday.
@@ -40,20 +40,48 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
-A recurring task's repeat builds on TickTick's repeat model. The [task settings guide](task-settings-guide.md) explains each setting with examples.
+A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
-A repeat has either a repeat rule or repeat dates:
+A repeat has one of three types:
 
-- **Repeat rule:** every N days, weeks, months, or years, or a calendar-style pattern, such as the 2nd Tuesday of each month or the last business day of each month. A repeat rule repeats by due date or by completion date.
-- **Repeat dates:** a list of dates, repeating by due date.
+- **By due dates:** a calendar pattern, counted from the due date.
+- **By completion date:** N days, weeks, months, or years after you complete the task.
+- **By specific dates:** a list of dates you choose.
 
-An occurrence is one date that a repeat falls on.
+A calendar pattern has one of four shapes:
 
-A repeat by due date sets the next due date from the old due date. A repeat by completion date sets it from when you finished.
+- **Daily:** every N days. A daily pattern can skip weekends: a date that falls on a Saturday or a Sunday is dropped, and the pattern keeps counting from it.
+- **Weekly:** every N weeks, on one or more chosen days of the week.
+- **Monthly:** every N months, on the due date's day of the month, on the due date's weekday position, such as the 2nd Tuesday or the last Thursday, or on the last day of the month.
+- **Yearly:** every N years, on the due date's month and day.
 
-A repeat by due date has an "if missed" setting. **Stay overdue**, the default, moves the due date to the next occurrence after today. **Owe all** moves it to the next occurrence after the old due date, so every missed date is owed. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
+The monthly and yearly shapes take their day from the due date, so a repeat never asks for a day that the month does not have. A day of the month skips each month without that day, such as the 31st in April. February 29 skips the years without it.
 
-A repeat ends never, on a date, or after a number of repeats.
+The presets fill in a pattern from the due date: daily, weekly on the due date's day of the week, every weekday from Monday to Friday, monthly on the due date's day of the month, and yearly on the due date's month and day.
+
+An occurrence is one date that a repeat falls on. The due date is always the first occurrence: each pattern counts from the due date the task has now.
+
+Completing a recurring task keeps the same task: no copy is made, its steps go back to Ready, and the completion is recorded in its History. Completing a recurring task moves its due date:
+
+- **By due dates:** to the next occurrence after the old due date, even when that date has passed. A task completed late stays overdue until it catches up.
+- **By completion date:** N days, weeks, months, or years after the day you complete the task.
+- **By specific dates:** to the next listed date after the old due date.
+
+A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year.
+
+Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.
+
+A repeat must be able to come due at all. A repeat that has no date it can fall on is refused: every 12 months on the 31st cannot start from April 30, because April has no 31st.
+
+An edit that leaves no due date after the current one is allowed, and the current due date becomes the last one. This covers a moved due date, a changed repeat, and a chosen end: a daily task due December 16 that ends December 17 can move to December 17. Completing the task on its last due date completes it for good.
+
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. An end date before the due date is refused. The smallest number of times is 1. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
+
+Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
+
+A repeat needs a due date. Clearing the due date of a recurring task also removes its repeat.
+
+A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 

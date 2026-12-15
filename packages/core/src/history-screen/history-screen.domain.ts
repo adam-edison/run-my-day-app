@@ -69,6 +69,7 @@ export interface HistoryDaysInput {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
+  statusMoments: Set<string>;
 }
 
 export interface HistoryScreenContext {

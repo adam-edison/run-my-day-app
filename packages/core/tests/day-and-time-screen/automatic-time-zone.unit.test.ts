@@ -2,7 +2,10 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createActor } from 'xstate';
 
 import { createAutomaticTimeZoneMachine } from '../../src/day-and-time-screen/automatic-time-zone.machine';
-import { toAutomaticTimeZoneRequests } from '../../src/day-and-time-screen/day-and-time-draft.helpers';
+import {
+  toAutomaticTimeZoneRequests,
+  toDayAndTimeDraft,
+} from '../../src/day-and-time-screen/day-and-time-draft.helpers';
 
 describe('automatic time zone', () => {
   it('asks to save the device zone when Automatic is on and the device moved to Pacific', () => {
@@ -26,7 +29,43 @@ describe('automatic time zone', () => {
     ]);
   });
 
-  it('saves nothing when the time zone is fixed, unchanged, unknown, or never saved', () => {
+  it('saves 4:00, Monday, and Automatic with the device zone when no settings are stored', () => {
+    expect(toAutomaticTimeZoneRequests([], 'America/Los_Angeles')).toEqual([
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'America/Los_Angeles',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+  });
+
+  it('saves Africa/Abidjan for a device that reports UTC, Etc/UTC, GMT, or Etc/GMT', () => {
+    const requests = [
+      ...toAutomaticTimeZoneRequests([], 'UTC'),
+      ...toAutomaticTimeZoneRequests([], 'Etc/UTC'),
+      ...toAutomaticTimeZoneRequests([], 'GMT'),
+      ...toAutomaticTimeZoneRequests([], 'Etc/GMT'),
+    ];
+
+    expect(requests.map(request => request.timeZone)).toEqual([
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+      'Africa/Abidjan',
+    ]);
+  });
+
+  it('shows Africa/Abidjan on the settings screen for a UTC device with no settings', () => {
+    expect(toDayAndTimeDraft([], 'UTC')).toEqual({
+      dayStartsAt: '04:00',
+      timeZoneMode: 'automatic',
+      timeZone: 'Africa/Abidjan',
+      firstDayOfWeek: 'monday',
+    });
+  });
+
+  it('saves nothing when the time zone is fixed, unchanged, or unknown', () => {
     const fixedVersion = {
       effectiveFrom: '2026-12-01T00:00:00.000Z',
       dayStartsAt: '04:00',
@@ -40,7 +79,7 @@ describe('automatic time zone', () => {
     expect(toAutomaticTimeZoneRequests(fixed, 'America/Los_Angeles')).toEqual([]);
     expect(toAutomaticTimeZoneRequests(automatic, 'America/New_York')).toEqual([]);
     expect(toAutomaticTimeZoneRequests(automatic, 'Etc/GMT+5')).toEqual([]);
-    expect(toAutomaticTimeZoneRequests([], 'America/Los_Angeles')).toEqual([]);
+    expect(toAutomaticTimeZoneRequests([], 'Etc/GMT+5')).toEqual([]);
   });
 
   it('saves the device zone as its primary name when the device reports Asia/Calcutta', () => {

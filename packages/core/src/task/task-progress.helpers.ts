@@ -1,9 +1,13 @@
+import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { toNextOccurrence } from './next-occurrence.helpers';
 import type {
+  CompletionMoment,
+  NextDueTask,
   Step,
   StepRequest,
   StepUpdate,
-  TaskOutcome,
   Task,
+  TaskOutcome,
   TaskProgress,
   TaskStatus,
 } from './task.domain';
@@ -31,13 +35,18 @@ export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']
   });
 }
 
-export function toTaskProgress({ status, steps }: Pick<Task, 'status' | 'steps'>): TaskProgress {
+export function toTaskProgress({
+  status,
+  steps,
+  due,
+  repeat,
+}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat'>): TaskProgress {
   const stepProgress = steps.map(({ id, status: stepStatus, timeSpentSeconds }) => ({
     id,
     status: stepStatus,
     timeSpentSeconds,
   }));
-  return { status, steps: stepProgress };
+  return { status, steps: stepProgress, due, repeat };
 }
 
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
@@ -53,6 +62,25 @@ export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
 
 export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
   return toTaskOutcome(steps) === 'complete' ? 'done' : status;
+}
+
+export function restartRecurringTask(task: Task, moment: CompletionMoment): Task {
+  if (task.status !== 'done' || task.repeat === null) {
+    return task;
+  }
+
+  const next = toNextDueTask(task, moment);
+
+  if (next.type === 'ended') {
+    return { ...task, repeat: null };
+  }
+
+  const steps = task.steps.map(step => ({
+    ...step,
+    status: 'ready' as const,
+    timeSpentSeconds: null,
+  }));
+  return { ...next.task, status: 'ready', steps };
 }
 
 export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
@@ -72,6 +100,25 @@ export function isDoneStepChanged(savedSteps: Step[], stepRequests: StepRequest[
       requested?.title === doneStep.title && requested.estimateSeconds === doneStep.estimateSeconds;
     return !isSame;
   });
+}
+
+function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueTask {
+  const { due, repeat } = task;
+
+  if (due === null || repeat === null) {
+    return { type: 'ended' };
+  }
+
+  const today = toUserDate(history, now);
+  const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
+  const next = toNextOccurrence({ repeat, dueDate: due.date, today, firstDayOfWeek });
+
+  if (next.type === 'ended') {
+    return next;
+  }
+
+  const moved = { ...task, due: { ...due, date: next.dueDate }, repeat: next.repeat };
+  return { type: 'moved', task: moved };
 }
 
 function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
