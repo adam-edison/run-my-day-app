@@ -56,7 +56,10 @@ export class BetterAuthFake implements BetterAuthInterface {
     }
 
     const { signedInEmail } = this.authentication;
-    const data = signedInEmail === null ? null : { user: { name: '', email: signedInEmail } };
+    const data =
+      signedInEmail === null
+        ? null
+        : { user: { id: signedInEmail, name: '', email: signedInEmail } };
     this.session.value = { data, isPending: false, error: null };
     for (const listener of this.listeners) {
       listener();

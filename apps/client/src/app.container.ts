@@ -37,9 +37,9 @@ export function createAppClients(): AppClients {
   const rememberedSignIn = new RememberedSignInClient();
   const session = new SessionStateClient({ betterAuth });
   serverConnection.onUnauthorized(() => session.recheck());
-  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
-  const signInReload = new SignInReloadClient();
   const keptInput = new KeptInputClient();
+  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
+  const signInReload = new SignInReloadClient();
   const authenticationEffects = new AuthenticationEffectsClient(
     rememberedSignIn,
     signInReload,

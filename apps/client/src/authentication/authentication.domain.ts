@@ -44,6 +44,7 @@ export type SessionState = 'signed-in' | 'signed-out' | 'expired' | 'unconfirmed
 export interface SessionStateInterface {
   getSnapshot(): SessionState;
   getUserName(): string;
+  getUserId(): string | null;
   subscribe(onChange: () => void): () => void;
 }
 
@@ -58,7 +59,7 @@ export interface BetterAuthRequestResult {
 export type BetterAuthErrorCode = keyof ReturnType<typeof createAuthClient>['$ERROR_CODES'];
 
 export interface BetterAuthSessionSnapshot {
-  data: { user: { name: string } } | null;
+  data: { user: { id: string; name: string } } | null;
   isPending: boolean;
   error: { status: number } | null;
 }
@@ -94,15 +95,20 @@ export interface BetterAuthAdapterInput {
 
 export interface RememberedSignInInterface {
   isSaved(): boolean;
+  hasSignedIn(): boolean;
   save(): void;
+  expire(): void;
   remove(): void;
 }
 
 export const RETURN_ADDRESS_KEY = 'return-address';
 
+export const KEPT_INPUT_OWNER_KEY = 'owner';
+
 export interface KeptInputInterface {
   keep(key: string, value: unknown): void;
-  take(key: string): unknown;
+  read(key: string): unknown;
+  remove(key: string): void;
   clear(): void;
 }
 

@@ -60,7 +60,11 @@ test.describe('session expiry', () => {
     page,
     context,
   }) => {
-    const account = { name: 'Lin', email: 'editor@example.com', password: 'a-long-test-password' };
+    const account = {
+      name: 'Lin',
+      email: 'expired-editor@example.com',
+      password: 'a-long-test-password',
+    };
     const editorTitle = page.getByLabel('Title', { exact: true });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -93,7 +97,7 @@ test.describe('session expiry', () => {
   }) => {
     const account = {
       name: 'Kim',
-      email: 'settings@example.com',
+      email: 'expired-settings@example.com',
       password: 'a-long-test-password',
     };
     const dayStartsAt = page.getByRole('button', { name: 'Day starts at' });
@@ -122,7 +126,11 @@ test.describe('session expiry', () => {
   });
 
   test('reopens Capture with the typed title', async ({ page, context }) => {
-    const account = { name: 'Sam', email: 'capture@example.com', password: 'a-long-test-password' };
+    const account = {
+      name: 'Sam',
+      email: 'expired-capture@example.com',
+      password: 'a-long-test-password',
+    };
     const dialog = page.getByRole('dialog', { name: 'Capture a task' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
@@ -146,7 +154,11 @@ test.describe('session expiry', () => {
     page,
     context,
   }) => {
-    const account = { name: 'Kai', email: 'chosen@example.com', password: 'a-long-test-password' };
+    const account = {
+      name: 'Kai',
+      email: 'chosen-sign-out@example.com',
+      password: 'a-long-test-password',
+    };
     const titleField = page.getByLabel('Task title');
     await page.goto('/create-account');
     await fillNewAccount(page, account);

@@ -87,8 +87,8 @@ function createAuthenticationClientsFake({
   signInReload = new SignInReloadFake(),
   passwordStrength = new PasswordStrengthFake(),
 }: AppClientFakes) {
-  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
   const keptInput = new KeptInputClient();
+  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
   const authenticationEffects = new AuthenticationEffectsClient(
     rememberedSignIn,
     signInReload,

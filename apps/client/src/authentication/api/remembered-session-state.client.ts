@@ -1,19 +1,26 @@
-import type {
-  RememberedSignInInterface,
-  SessionState,
-  SessionStateInterface,
+import {
+  KEPT_INPUT_OWNER_KEY,
+  type KeptInputInterface,
+  type RememberedSignInInterface,
+  type SessionState,
+  type SessionStateInterface,
 } from '../authentication.domain';
 
 export class RememberedSessionStateClient implements SessionStateInterface {
   private readonly session: SessionStateInterface;
   private readonly rememberedSignIn: RememberedSignInInterface;
+  private readonly keptInput: KeptInputInterface;
   private rememberedState: SessionState | null = null;
-  private wasSignedIn = false;
   private isExpired = false;
 
-  constructor(session: SessionStateInterface, rememberedSignIn: RememberedSignInInterface) {
+  constructor(
+    session: SessionStateInterface,
+    rememberedSignIn: RememberedSignInInterface,
+    keptInput: KeptInputInterface
+  ) {
     this.session = session;
     this.rememberedSignIn = rememberedSignIn;
+    this.keptInput = keptInput;
   }
 
   getSnapshot(): SessionState {
@@ -23,6 +30,10 @@ export class RememberedSessionStateClient implements SessionStateInterface {
 
   getUserName(): string {
     return this.session.getUserName();
+  }
+
+  getUserId(): string | null {
+    return this.session.getUserId();
   }
 
   subscribe(onChange: () => void): () => void {
@@ -42,29 +53,37 @@ export class RememberedSessionStateClient implements SessionStateInterface {
     }
 
     this.rememberedState = state;
-    this.recordExpiry(state);
-    this.rememberSession(state);
-  }
 
-  private recordExpiry(state: SessionState): void {
     if (state === 'signed-in') {
-      this.wasSignedIn = true;
-      this.isExpired = false;
+      this.recordSignIn();
     }
 
     if (state === 'signed-out') {
-      this.isExpired = this.wasSignedIn && this.rememberedSignIn.isSaved();
-      this.wasSignedIn = false;
+      this.recordSignOut();
     }
   }
 
-  private rememberSession(state: SessionState): void {
-    if (state === 'signed-in') {
-      this.rememberedSignIn.save();
+  private recordSignIn(): void {
+    const userId = this.session.getUserId();
+    const owner = this.keptInput.read(KEPT_INPUT_OWNER_KEY);
+
+    if (owner !== undefined && owner !== userId) {
+      this.keptInput.clear();
     }
 
-    if (state === 'signed-out') {
-      this.rememberedSignIn.remove();
+    this.keptInput.keep(KEPT_INPUT_OWNER_KEY, userId);
+    this.isExpired = false;
+    this.rememberedSignIn.save();
+  }
+
+  private recordSignOut(): void {
+    this.isExpired = this.rememberedSignIn.hasSignedIn();
+
+    if (this.isExpired) {
+      this.rememberedSignIn.expire();
+      return;
     }
+
+    this.keptInput.clear();
   }
 }

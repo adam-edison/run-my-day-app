@@ -18,7 +18,7 @@ export function ProtectedStack() {
   const colors = useThemeColors();
 
   return (
-    <AppNavigation isShown={isAppShown}>
+    <AppNavigation isShown={isAppShown} isExpired={isExpired}>
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >

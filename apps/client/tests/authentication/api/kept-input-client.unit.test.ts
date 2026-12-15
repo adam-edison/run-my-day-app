@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { KeptInputClient } from '../../../src/authentication/api/kept-input.client';
 
 describe('kept input client', () => {
-  it('gives a kept value back once', () => {
+  it('reads a kept value until it is removed', () => {
     const keptInput = new KeptInputClient();
     keptInput.keep('/tasks task-title', 'Call the bank');
 
-    const first = keptInput.take('/tasks task-title');
-    const second = keptInput.take('/tasks task-title');
+    const kept = keptInput.read('/tasks task-title');
+    keptInput.remove('/tasks task-title');
 
-    expect(first).toBe('Call the bank');
-    expect(second).toBeUndefined();
+    expect(kept).toBe('Call the bank');
+    expect(keptInput.read('/tasks task-title')).toBeUndefined();
   });
 
   it('forgets every kept value when cleared', () => {
@@ -21,7 +21,7 @@ describe('kept input client', () => {
 
     keptInput.clear();
 
-    expect(keptInput.take('/tasks task-title')).toBeUndefined();
-    expect(keptInput.take('/settings day-and-time-draft')).toBeUndefined();
+    expect(keptInput.read('/tasks task-title')).toBeUndefined();
+    expect(keptInput.read('/settings day-and-time-draft')).toBeUndefined();
   });
 });

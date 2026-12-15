@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { useAppClients } from '../../app.context';
-
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
-export function useCapture(isShown: boolean, isPhone: boolean) {
-  const { sessionState } = useAppClients();
+export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolean) {
   const [isOpen, setIsOpen] = useState(false);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
   useCaptureKey(isShown && !isPhone && !isOpen, open);
 
-  if (!isShown && isOpen && sessionState.getSnapshot() !== 'expired') {
+  if (!isShown && isOpen && !isExpired) {
     setIsOpen(false);
   }
 

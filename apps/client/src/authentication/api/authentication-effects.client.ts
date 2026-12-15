@@ -2,10 +2,11 @@ import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import { router } from 'expo-router';
 
-import type {
-  KeptInputInterface,
-  RememberedSignInInterface,
-  SignInReloadInterface,
+import {
+  type KeptInputInterface,
+  type RememberedSignInInterface,
+  RETURN_ADDRESS_KEY,
+  type SignInReloadInterface,
 } from '../authentication.domain';
 
 export class AuthenticationEffectsClient implements SignInEffects, SignOutEffects {
@@ -25,7 +26,10 @@ export class AuthenticationEffectsClient implements SignInEffects, SignOutEffect
 
   afterSignIn(): void {
     this.rememberedSignIn.save();
-    router.replace('/');
+
+    if (this.keptInput.read(RETURN_ADDRESS_KEY) === undefined) {
+      router.replace('/');
+    }
   }
 
   afterSignOut(): void {

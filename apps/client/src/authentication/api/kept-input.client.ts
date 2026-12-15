@@ -7,10 +7,12 @@ export class KeptInputClient implements KeptInputInterface {
     this.values.set(key, value);
   }
 
-  take(key: string): unknown {
-    const value = this.values.get(key);
+  read(key: string): unknown {
+    return this.values.get(key);
+  }
+
+  remove(key: string): void {
     this.values.delete(key);
-    return value;
   }
 
   clear(): void {

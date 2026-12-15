@@ -5,7 +5,10 @@ import { useAppClients } from '../../app.context';
 
 export function useKeptInput<T>(key: string): T | null {
   const { keptInput } = useAppClients();
-  const [kept] = useState(() => keptInput.take(key) as T | undefined);
+  const [kept] = useState(() => keptInput.read(key) as T | undefined);
+
+  useEffect(() => keptInput.remove(key), [key, keptInput]);
+
   return kept ?? null;
 }
 

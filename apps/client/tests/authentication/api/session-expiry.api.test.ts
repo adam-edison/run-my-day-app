@@ -1,6 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
+import { KeptInputClient } from '../../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../../src/authentication/api/remembered-session-state.client';
 import { SessionStateClient } from '../../../src/authentication/api/session-state.client';
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
@@ -35,7 +36,11 @@ describe('session expiry', () => {
     const betterAuth = new BetterAuthClient({ serverConnection });
     const session = new SessionStateClient({ betterAuth });
     onTestFinished(serverConnection.onUnauthorized(() => session.recheck()));
-    const sessionState = new RememberedSessionStateClient(session, new RememberedSignInFake());
+    const sessionState = new RememberedSessionStateClient(
+      session,
+      new RememberedSignInFake(),
+      new KeptInputClient()
+    );
     const taskApi = new TaskApiClient({ serverConnection });
     const observed = vi.fn();
     onTestFinished(sessionState.subscribe(() => observed(sessionState.getSnapshot())));

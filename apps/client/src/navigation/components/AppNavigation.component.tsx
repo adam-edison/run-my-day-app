@@ -12,14 +12,14 @@ import { PageScrollContext } from '../page-scroll.context';
 import { BottomBar } from './BottomBar.component';
 import { Sidebar } from './Sidebar.component';
 
-export function AppNavigation({ isShown, children }: AppNavigationProps) {
+export function AppNavigation({ isShown, isExpired = false, children }: AppNavigationProps) {
   const styles = useStyles();
   const { area: currentArea, page: currentPage } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
   const isSidebarShown = isShown && !isPhone;
   const { isBottomBarShown: isBarUncovered, reportScroll } = useBottomBarVisibility();
   const isBottomBarShown = isShown && isPhone && currentPage !== null && isBarUncovered;
-  const capture = useCapture(isShown, isPhone);
+  const capture = useCapture(isShown, isPhone, isExpired);
 
   return (
     <CaptureContext value={capture.open}>

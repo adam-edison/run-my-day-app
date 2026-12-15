@@ -24,9 +24,10 @@ export function useReturnAddress(isSignedIn: boolean, isExpired: boolean): void 
   }, [isExpired, keptInput]);
 
   useEffect(() => {
-    const returnAddress = isSignedIn ? keptInput.take(RETURN_ADDRESS_KEY) : undefined;
+    const returnAddress = isSignedIn ? keptInput.read(RETURN_ADDRESS_KEY) : undefined;
 
     if (typeof returnAddress === 'string') {
+      keptInput.remove(RETURN_ADDRESS_KEY);
       router.replace(returnAddress);
     }
   }, [isSignedIn, keptInput]);
