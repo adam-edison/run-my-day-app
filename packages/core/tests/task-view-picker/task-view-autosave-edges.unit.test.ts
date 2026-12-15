@@ -42,7 +42,6 @@ describe('saving a chosen task view on its own, at the edges', () => {
     expect(updateTaskView).toHaveBeenCalledWith(
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-        name: 'Replies',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'due', direction: 'ascending' }],
       },
@@ -148,7 +147,6 @@ describe('saving a chosen task view on its own, at the edges', () => {
     expect(toPendingTaskViewSave(waiting.context, isTaskViewSavePending(waiting))).toEqual([
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-        name: 'Replies',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [{ property: 'due', direction: 'ascending' }],
       },
@@ -175,7 +173,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
 
     expect(actor.getSnapshot().context.chosenViewId).toBe(replies.id);
     expect(updateTaskView).toHaveBeenCalledWith(
-      { id: replies.id, name: 'Replies', ...draft },
+      { id: replies.id, ...draft },
       expect.any(AbortSignal)
     );
     expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');

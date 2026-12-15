@@ -1,6 +1,10 @@
 import { assertEvent, fromCallback } from 'xstate';
 
-import { type TaskViewQuery, updateTaskViewRequestSchema } from '../task-view/task-view.domain';
+import {
+  createTaskViewRequestSchema,
+  type TaskViewQuery,
+  updateTaskViewRequestSchema,
+} from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
 import { toDraftQuery } from './picked-tasks.helpers';
 import { toReplacedViews } from './task-view-autosave.helpers';
@@ -15,7 +19,9 @@ import type {
 
 const unfinishedFilterMessage = 'Choose a value for each filter.';
 
-const savedViewSchema = updateTaskViewRequestSchema.omit({ id: true });
+const savedViewSchema = updateTaskViewRequestSchema
+  .omit({ id: true })
+  .extend(createTaskViewRequestSchema.shape);
 
 export function isNewViewReady({ context }: TaskViewPickerPieceInput): boolean {
   const query = toDraftQuery(context);
@@ -77,7 +83,7 @@ async function attemptTaskViewSave(
 ): Promise<TaskViewPickerEvent> {
   try {
     const id = await createTaskView(run, name);
-    const result = await run.taskViewApi.updateTaskView({ id, name, ...query }, run.signal);
+    const result = await run.taskViewApi.updateTaskView({ id, ...query }, run.signal);
     return result.type === 'saved'
       ? { type: 'viewSaved', view: result.view }
       : { type: 'saveFailed' };

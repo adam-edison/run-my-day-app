@@ -37,12 +37,7 @@ export class TaskViewApiFake implements TaskViewApiInterface {
     return structuredClone(view);
   }
 
-  async updateTaskView({
-    id,
-    name,
-    filter,
-    sorts,
-  }: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
+  async updateTaskView({ id, filter, sorts }: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
     const index = this.taskViews.findIndex(view => view.id === id);
     const stored = this.taskViews[index];
 
@@ -50,7 +45,7 @@ export class TaskViewApiFake implements TaskViewApiInterface {
       return { type: 'refused' };
     }
 
-    const view = { ...stored, name: name.trim(), filter, sorts };
+    const view = { ...stored, filter, sorts };
     this.taskViews[index] = view;
     return { type: 'saved', view: structuredClone(view) };
   }

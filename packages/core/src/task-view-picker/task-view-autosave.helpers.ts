@@ -79,8 +79,7 @@ export function isDraftUnfinished({ context }: TaskViewPickerPieceInput): boolea
 export function toUnsavedView({ context }: TaskViewPickerPieceInput) {
   const chosenView = context.taskViews.find(view => view.id === context.chosenViewId);
   const query = toDraftQuery(context);
-  const unsavedView =
-    chosenView === undefined ? null : { ...query, id: chosenView.id, name: chosenView.name };
+  const unsavedView = chosenView === undefined ? null : { ...query, id: chosenView.id };
   return { unsavedView };
 }
 

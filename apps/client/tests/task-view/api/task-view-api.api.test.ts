@@ -107,7 +107,6 @@ describe('task view RPC adapter', () => {
     const { signal } = new AbortController();
     const request = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-      name: 'Replies',
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
@@ -139,7 +138,6 @@ describe('task view RPC adapter', () => {
     });
     const request = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
-      name: 'Replies',
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
