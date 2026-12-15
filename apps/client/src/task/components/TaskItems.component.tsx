@@ -34,18 +34,16 @@ export function TaskItems({ tasks }: TaskItemsProps) {
               </View>
               <View style={styles.details}>
                 <ThemedText style={styles.title}>{task.title}</ThemedText>
-                {(task.dueText !== null || task.priority !== 'none') && (
-                  <View style={styles.secondLine}>
-                    {task.dueText !== null && (
-                      <DueLine
-                        dueText={task.dueText}
-                        isOverdue={task.dueStatus === 'overdue'}
-                        repeatText={task.repeatText}
-                      />
-                    )}
-                    {task.priority !== 'none' && <PriorityMark priority={task.priority} />}
-                  </View>
-                )}
+                <View style={styles.secondLine}>
+                  {task.dueText !== null && (
+                    <DueLine
+                      dueText={task.dueText}
+                      isOverdue={task.dueStatus === 'overdue'}
+                      repeatText={task.repeatText}
+                    />
+                  )}
+                  <PriorityMark priority={task.priority} />
+                </View>
               </View>
               <ThemedText variant="muted" style={styles.caption}>
                 {toTaskEstimateText(task.steps)}

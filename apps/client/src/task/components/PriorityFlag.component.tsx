@@ -13,13 +13,13 @@ const flagColors: Record<TaskPriority, keyof ThemeColors> = {
   none: 'mutedForeground',
 };
 
-export function PriorityFlag({ priority }: PriorityFlagProps) {
+export function PriorityFlag({ priority, size = 16 }: PriorityFlagProps) {
   const colors = useThemeColors();
   const color = colors[flagColors[priority]];
 
   return (
     <Flag
-      size={16}
+      size={size}
       color={color}
       fill={priority === 'none' ? 'none' : color}
       strokeWidth={iconStrokeWidth}

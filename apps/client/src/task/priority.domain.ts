@@ -6,11 +6,12 @@ export interface PriorityMark {
 }
 
 export interface PriorityMarkProps {
-  priority: Exclude<TaskPriority, 'none'>;
+  priority: TaskPriority;
 }
 
 export interface PriorityFlagProps {
   priority: TaskPriority;
+  size?: number;
 }
 
 export interface PriorityMenuProps {

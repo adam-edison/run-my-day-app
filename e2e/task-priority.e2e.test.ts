@@ -9,7 +9,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('task priority', () => {
-  test('sets P1 - Urgent from a menu of colored flags, undoes and redoes it, keeps it after a reload and on a Done task, and records it in History', async ({
+  test('sets P1 - Urgent from a menu of colored flags, undoes and redoes it, shows a filled flag and P1 on the row after a reload, keeps it on a Done task, and records it in History', async ({
     page,
   }) => {
     const account = {
@@ -37,6 +37,9 @@ test.describe('task priority', () => {
     await expect(bank).toBeVisible();
     await expect(bank).toHaveAccessibleName('Call the bank');
     await expect(bank.getByRole('img', { name: /^Priority / })).toHaveCount(0);
+    await expect(
+      bank.getByRole('img', { name: 'No priority', exact: true }).locator('svg path').first()
+    ).toHaveCSS('fill', 'none');
 
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, No priority' })).toBeVisible();
@@ -75,6 +78,7 @@ test.describe('task priority', () => {
     await expect(mark).toBeVisible();
     await expect(bank).toHaveAccessibleName('Call the bank, Priority 1, Urgent');
     await expect(mark.getByText('P1', { exact: true })).toHaveCSS('color', 'rgb(209, 67, 57)');
+    await expect(mark.locator('svg path').first()).toHaveCSS('fill', 'rgb(209, 67, 57)');
 
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
@@ -113,7 +117,10 @@ test.describe('task priority', () => {
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });
     const bankRow = {
       row: bank,
-      lineParts: [bank.getByText('P1', { exact: true })],
+      lineParts: [
+        bank.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
+        bank.getByText('P1', { exact: true }),
+      ],
       estimate: bank.getByText(/^\d+ min$/),
     };
     const claimRow = {
@@ -122,6 +129,7 @@ test.describe('task priority', () => {
         claim.getByText(overdueDate, { exact: true }),
         claimRepeat.locator('svg'),
         claimRepeat.getByText('weekdays', { exact: true }),
+        claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
         claim.getByText('P1', { exact: true }),
       ],
       estimate: claim.getByText(/^\d+ min$/),
