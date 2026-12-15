@@ -108,3 +108,15 @@ export interface StepLengthDialogLayout {
   arePartsApart: boolean;
   isLengthTextWhole: boolean;
 }
+
+export interface RoutineListLayout {
+  isPageInsideScreenWidth: boolean;
+  areRowsInsideScreenWidth: boolean;
+  areTextsInsideRows: boolean;
+  arePartsApart: boolean;
+}
+
+export interface RoutineListParts {
+  form: Locator;
+  rows: Locator;
+}

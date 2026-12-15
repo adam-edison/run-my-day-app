@@ -1,0 +1,133 @@
+import { screen, userEvent, within } from '@testing-library/react-native';
+
+import { FailingRoutineListApiFake } from '../../_fakes/routine/failing-routine-list-api.fake';
+import { RefusingRoutineSaveApiFake } from '../../_fakes/routine/refusing-routine-save-api.fake';
+import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
+
+describe('routines screen', () => {
+  it('shows an empty list and a count of 0 when the user has no routines', async () => {
+    await openTasks(createAppClientsFake(), '/routines');
+
+    expect(await screen.findByText('No routines yet.')).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Routines 0' })).toBeSelected();
+  });
+
+  it('lists each routine with its task count, step count, and estimate', async () => {
+    const routineApi = new RoutineApiFake([
+      {
+        id: 'morning',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        name: 'Morning routine',
+        entries: [
+          {
+            id: 'e1',
+            task: {
+              id: 'shower',
+              createdAt: '2026-12-10T09:00:00.000Z',
+              title: 'Shower',
+              status: 'ready',
+              due: null,
+              repeat: null,
+              steps: [
+                {
+                  id: 's1',
+                  title: 'Wash',
+                  estimateSeconds: 600,
+                  status: 'ready',
+                  timeSpentSeconds: null,
+                },
+                {
+                  id: 's2',
+                  title: 'Dry',
+                  estimateSeconds: 300,
+                  status: 'ready',
+                  timeSpentSeconds: null,
+                },
+              ],
+            },
+          },
+        ],
+      },
+      { id: 'evening', createdAt: '2026-12-10T11:00:00.000Z', name: 'Bedtime', entries: [] },
+    ]);
+
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+
+    const list = await screen.findByLabelText('Routines');
+    const texts = within(list)
+      .getAllByText(/./)
+      .map(text => text.props.children);
+    expect(texts).toEqual([
+      'Morning routine',
+      '1 task · 2 steps · 15 min',
+      'Bedtime',
+      '0 tasks · 0 steps · 0 min',
+    ]);
+    expect(screen.getByRole('tab', { name: 'Routines 2' })).toBeSelected();
+  });
+
+  it('adds a routine with the typed name and clears the field', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, '  Morning routine  ', { submitEditing: true });
+
+    expect(await screen.findByText('Morning routine')).toBeOnTheScreen();
+    expect(screen.getByText('0 tasks · 0 steps · 0 min')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
+  });
+
+  it('shows "Enter a name." for a name of only spaces and adds nothing', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, '   ', { submitEditing: true });
+
+    expect(await screen.findByText('Enter a name.')).toBeOnTheScreen();
+    expect(screen.getByText('No routines yet.')).toBeOnTheScreen();
+  });
+
+  it('shows the server refusal and keeps the typed name', async () => {
+    const user = userEvent.setup();
+    const routineApi = new RefusingRoutineSaveApiFake();
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+    await screen.findByText('No routines yet.');
+
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, 'Morning routine', { submitEditing: true });
+
+    expect(
+      await screen.findByText('The server rejected this name. Edit it and try again.')
+    ).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('Morning routine');
+  });
+
+  it('shows a load failure and lists the routines after Try again', async () => {
+    const user = userEvent.setup();
+    const routineApi = new FailingRoutineListApiFake();
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+
+    expect(await screen.findByText('Your routines could not be loaded.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('No routines yet.')).toBeOnTheScreen();
+  });
+
+  it('shows Routines before Tasks in the Plan tabs', async () => {
+    await openTasks(createAppClientsFake(), '/routines');
+
+    await screen.findByText('No routines yet.');
+    const tabs = screen.getByLabelText('Plan pages');
+    const [routinesTab, tasksTab, ...otherTabs] = within(tabs).getAllByRole('tab');
+    expect(routinesTab).toHaveAccessibleName('Routines 0');
+    expect(tasksTab).toHaveAccessibleName('Tasks');
+    expect(otherTabs).toEqual([]);
+  });
+});

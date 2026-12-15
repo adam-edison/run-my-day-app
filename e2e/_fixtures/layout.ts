@@ -18,6 +18,8 @@ import type {
   FilterRowParts,
   HistoryLayout,
   HistoryParts,
+  RoutineListLayout,
+  RoutineListParts,
   StepLengthDialogLayout,
   TaskRowLayout,
   TaskRowParts,
@@ -155,5 +157,25 @@ export async function readStepLengthDialogLayout(page: Page): Promise<StepLength
     arePartsInsideDialog: await isEachInside(parts, dialog),
     arePartsApart: hasNoOverlaps(boxes),
     isLengthTextWhole: await length.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
+}
+
+export async function readRoutineListLayout(
+  page: Page,
+  { form, rows }: RoutineListParts
+): Promise<RoutineListLayout> {
+  const rowList = await rows.all();
+  const rowBoxes = await Promise.all(rowList.map(row => row.boundingBox()));
+  const formBox = await form.boundingBox();
+  const width = page.viewportSize()?.width ?? 0;
+  const textsInside = await Promise.all(rowList.map(row => isEachInside(row.getByText(/./), row)));
+
+  return {
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
+    areRowsInsideScreenWidth: rowBoxes.every(
+      box => box !== null && box.x >= 0 && box.x + box.width <= width
+    ),
+    areTextsInsideRows: textsInside.every(Boolean),
+    arePartsApart: hasNoOverlaps([formBox, ...rowBoxes]),
   };
 }
