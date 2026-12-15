@@ -66,6 +66,7 @@ describe('tasks with PostgreSQL', () => {
             userId: otherUserId,
             title: 'Pay rent',
             status: 'ready',
+            priority: 'none',
             steps: [
               { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
             ],
@@ -145,6 +146,7 @@ describe('tasks with PostgreSQL', () => {
           userId,
           title: 'Pay rent',
           status: 'ready',
+          priority: 'none',
           steps: [
             { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
           ],
@@ -169,6 +171,7 @@ describe('tasks with PostgreSQL', () => {
             userId,
             title: '',
             status: 'ready',
+            priority: 'none',
             steps: [
               { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
             ],

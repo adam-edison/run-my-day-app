@@ -21,12 +21,7 @@ export function DueLine({ dueText, isOverdue, repeatText }: DueLineProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingBottom: 6,
-  },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   date: { color: colors.accentForeground, fontSize: fontSize.caption },
   overdue: { color: colors.destructive },
 }));

@@ -1,10 +1,12 @@
 import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import type { TextInput, TextInputProps } from 'react-native';
+import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle } from 'react-native';
 
 export interface FormErrorMessageProps {
   message: string | null;
   nativeID?: string;
 }
+
+export const inputPaddingHorizontal = 18;
 
 export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -16,6 +18,7 @@ export interface FormFieldProps extends TextInputProps {
   hint?: string;
   aboveInput?: ReactNode;
   isRequired?: boolean;
+  valueStyle?: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
 }
 
 export interface FormFieldMessageProps {
@@ -41,6 +44,7 @@ export interface ButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   'aria-busy'?: boolean;
+  'aria-label'?: string;
   onPress: () => void;
 }
 

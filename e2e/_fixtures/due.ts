@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
-import { toDayLabel } from './dates';
+import { dayFromToday, toDayLabel } from './dates';
 import { addAndOpenTask } from './tasks';
 
 export function dueDateDialog(page: Page): Locator {
@@ -101,4 +101,18 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
   await dialog.getByRole('button', { name: /^May 31, 2027/ }).click();
   await dialog.getByRole('button', { name: 'Set date' }).click();
   await expect(dialog.getByText('Choose an end date after the due date.')).toBeVisible();
+}
+
+export async function setTodayWithRepeat(page: Page, repeat: string | RegExp): Promise<void> {
+  const dialog = dueDateDialog(page);
+  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dialog.getByRole('button', { name: toDayLabel(dayFromToday(0)) }).click();
+  await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+  await page.getByRole('radio', { name: repeat }).click();
+}
+
+export function readDueTextDecoration(page: Page): Promise<string> {
+  return page
+    .getByLabel('Due', { exact: true })
+    .evaluate(element => getComputedStyle(element).textDecorationLine);
 }

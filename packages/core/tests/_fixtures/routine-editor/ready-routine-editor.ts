@@ -22,6 +22,7 @@ export function toTask(title: string, estimateSeconds: number): Task {
     createdAt: '2026-12-15T06:00:00.000Z',
     title,
     status: 'ready',
+    priority: 'none',
     steps: [step],
     due: null,
     repeat: null,

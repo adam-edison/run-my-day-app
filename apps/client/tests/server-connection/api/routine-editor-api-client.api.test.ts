@@ -14,6 +14,7 @@ describe('client RPC adapters for the routine editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       repeat: null,
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       title: 'Shower',
       steps: [

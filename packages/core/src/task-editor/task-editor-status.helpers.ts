@@ -1,10 +1,18 @@
 import type { TaskEditorSnapshot } from './task-editor-actor.domain';
 import { findSaveStatus } from '../editor/save-status.helpers';
-import type { SaveStatus, StepMode, TaskEditorPhase, TaskEditorStatus } from './task-editor.domain';
+import type {
+  CompletionPhase,
+  SaveStatus,
+  StepMode,
+  TaskEditorPhase,
+  TaskEditorStatus,
+} from './task-editor.domain';
 
 const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;
 
 const stepModes: StepMode[] = ['editing', 'dragging', 'selecting'];
+
+const completionPhases: CompletionPhase[] = ['moving', 'moved'];
 
 export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStatus {
   const phase = toPhase(snapshot);
@@ -14,7 +22,22 @@ export function toTaskEditorStatus(snapshot: TaskEditorSnapshot): TaskEditorStat
   const canUndo = snapshot.can({ type: 'undoRequested' });
   const canRedo = snapshot.can({ type: 'redoRequested' });
   const isSavingProgress = !snapshot.matches({ open: { progress: 'idle' } });
-  return { phase, stepMode, saveStatus, isLeaveBlocked, canUndo, canRedo, isSavingProgress };
+  const completionPhase = toCompletionPhase(snapshot);
+  return {
+    phase,
+    stepMode,
+    saveStatus,
+    isLeaveBlocked,
+    canUndo,
+    canRedo,
+    isSavingProgress,
+    completionPhase,
+  };
+}
+
+function toCompletionPhase(snapshot: TaskEditorSnapshot): CompletionPhase {
+  const match = completionPhases.find(phase => snapshot.matches({ open: { completion: phase } }));
+  return match ?? 'hidden';
 }
 
 function toPhase(snapshot: TaskEditorSnapshot): TaskEditorPhase {

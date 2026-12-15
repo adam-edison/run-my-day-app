@@ -5,6 +5,8 @@ import type { DueTextInput } from './task.domain';
 
 const nearbyDays = 6;
 
+const nearbyWords: Record<number, string> = { 0: 'Today', 1: 'Tomorrow' };
+
 const monthNames = [
   'Jan',
   'Feb',
@@ -24,6 +26,13 @@ export function toDueText({ due, calendarToday }: DueTextInput): string {
   const day = toDayWord(due.date, calendarToday);
   const time = due.time === null ? '' : ` ${due.time}`;
   return `${day}${time}`;
+}
+
+export function toNextDueText({ due, calendarToday }: DueTextInput): string {
+  const daysAway = Temporal.PlainDate.from(calendarToday).until(due.date).days;
+  const word = nearbyWords[daysAway] ?? toShortDayName(due.date);
+  const time = due.time === null ? '' : ` ${due.time}`;
+  return `${word}, ${toMonthDayText(due.date, calendarToday)}${time}`;
 }
 
 export function toDayText(dueDate: string, today: string): string {

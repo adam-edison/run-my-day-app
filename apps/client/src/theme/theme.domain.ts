@@ -23,6 +23,10 @@ export interface ThemeColors {
   border: string;
   input: string;
   keyHint: string;
+  priorityUrgent: string;
+  priorityHigh: string;
+  priorityMedium: string;
+  priorityLow: string;
 }
 
 export interface ScreenSizes {
@@ -59,6 +63,10 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     border: '#EADFC9',
     input: '#EADFC9',
     keyHint: '#F5EEDF',
+    priorityUrgent: '#D14339',
+    priorityHigh: '#AB6407',
+    priorityMedium: '#246FE0',
+    priorityLow: '#757575',
   },
   dark: {
     background: '#22211E',
@@ -77,6 +85,10 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     border: 'rgba(255, 248, 238, 0.08)',
     input: '#575651',
     keyHint: '#42413D',
+    priorityUrgent: '#E69994',
+    priorityHigh: '#F69617',
+    priorityMedium: '#84AEEE',
+    priorityLow: '#ADADAD',
   },
 };
 
@@ -139,3 +151,7 @@ export const spacing = {
 export const rowMinHeight = 60;
 
 export const iconStrokeWidth = 1.75;
+
+export const slideInMilliseconds = 250;
+
+export const slideInDistance = 16;

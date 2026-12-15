@@ -36,7 +36,7 @@ test.describe('repeating tasks', () => {
       page.getByRole('checkbox', { name: 'Mark Take out recycling done' })
     ).not.toBeChecked();
 
-    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
     await expect(dueDate).toHaveValue('2026-12-14');
 

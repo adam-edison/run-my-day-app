@@ -18,6 +18,7 @@ describe('limits on undo and redo in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -38,7 +39,14 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
+      draft: {
+        title: 'Pay the rent',
+        status: 'ready' as const,
+        priority: 'none' as const,
+        steps,
+        due,
+        repeat: null,
+      },
     });
     actor.send({ type: 'undoRequested' });
     actor.send({
@@ -47,6 +55,7 @@ describe('limits on undo and redo in the task editor machine', () => {
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -66,6 +75,7 @@ describe('limits on undo and redo in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -86,7 +96,14 @@ describe('limits on undo and redo in the task editor machine', () => {
 
     actor.send({
       type: 'titleChanged',
-      draft: { title: 'Pay the rent', status: 'ready' as const, steps, due, repeat: null },
+      draft: {
+        title: 'Pay the rent',
+        status: 'ready' as const,
+        priority: 'none' as const,
+        steps,
+        due,
+        repeat: null,
+      },
     });
     actor.send({ type: 'deleteRequested' });
     actor.send({ type: 'undoRequested' });

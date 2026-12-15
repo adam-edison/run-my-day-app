@@ -24,6 +24,7 @@ export function StepList({
   selectedKeys,
   stepActions,
   undoControls,
+  toast,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
@@ -31,29 +32,33 @@ export function StepList({
   const isSelecting = stepMode === 'selecting';
   const canEditSteps = canEdit && stepMode === 'editing';
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
+  const bar = isSelecting ? (
+    <StepSelectionBar
+      undoControls={undoControls}
+      selectedSteps={selectedSteps}
+      stepCount={steps.length}
+      copiedStepCount={stepActions.copiedStepCount}
+      canEdit={canEdit}
+      onSelectAll={stepActions.selectAll}
+      onSelectNone={stepActions.selectNone}
+      onCopy={stepActions.copySteps}
+      onDelete={stepActions.deleteSelectedSteps}
+      onPaste={stepActions.pasteSteps}
+      onDone={stepActions.stopSelecting}
+    />
+  ) : (
+    <TaskEditorBar
+      undoControls={undoControls}
+      canEdit={canEditSteps}
+      onAddStep={stepActions.addStep}
+      onSelect={stepActions.startSelecting}
+    />
+  );
   useScreenFooter(
-    isSelecting ? (
-      <StepSelectionBar
-        undoControls={undoControls}
-        selectedSteps={selectedSteps}
-        stepCount={steps.length}
-        copiedStepCount={stepActions.copiedStepCount}
-        canEdit={canEdit}
-        onSelectAll={stepActions.selectAll}
-        onSelectNone={stepActions.selectNone}
-        onCopy={stepActions.copySteps}
-        onDelete={stepActions.deleteSelectedSteps}
-        onPaste={stepActions.pasteSteps}
-        onDone={stepActions.stopSelecting}
-      />
-    ) : (
-      <TaskEditorBar
-        undoControls={undoControls}
-        canEdit={canEditSteps}
-        onAddStep={stepActions.addStep}
-        onSelect={stepActions.startSelecting}
-      />
-    )
+    <>
+      {toast}
+      {bar}
+    </>
   );
 
   return (
