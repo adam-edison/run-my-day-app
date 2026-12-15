@@ -1,5 +1,13 @@
 import Delete from 'lucide-react-native/icons/delete';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { type RefObject, useRef } from 'react';
+import {
+  type BlurEvent,
+  Pressable,
+  Text,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -21,11 +29,13 @@ export function DurationKeypad({
 }: DurationKeypadProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const inputRef = useRef<TextInputInstance>(null);
 
   return (
     <>
       <View style={styles.display}>
         <TextInput
+          ref={inputRef}
           aria-label={label}
           value={display}
           placeholder={placeholder}
@@ -33,13 +43,20 @@ export function DurationKeypad({
           autoFocus
           showSoftInputOnFocus={false}
           caretHidden
+          onBlur={event => {
+            if (isFocusMovingToThePage(event)) {
+              inputRef.current?.focus();
+            }
+          }}
           style={styles.time}
-          onKeyPress={({ nativeEvent }) => {
-            if (/^\d$/.test(nativeEvent.key)) {
-              onTypeDigit(nativeEvent.key);
-            } else if (nativeEvent.key === 'Backspace') {
+          onKeyPress={event => {
+            const { key } = event.nativeEvent;
+            if (/^\d$/.test(key)) {
+              onTypeDigit(key);
+            } else if (key === 'Backspace') {
               onDeleteDigit();
-            } else if (nativeEvent.key === 'Enter') {
+            } else if (key === 'Enter') {
+              event.preventDefault();
               onChoose();
             }
           }}
@@ -48,7 +65,7 @@ export function DurationKeypad({
           label={deleteLabel}
           icon={Delete}
           disabled={!hasDigits}
-          onPress={onDeleteDigit}
+          onPress={() => pressKeepingFocus(onDeleteDigit, inputRef)}
         />
       </View>
       <View style={styles.keypad}>
@@ -60,7 +77,7 @@ export function DurationKeypad({
                 role="button"
                 aria-label={digit}
                 style={styles.key}
-                onPress={() => onTypeDigit(digit)}
+                onPress={() => pressKeepingFocus(() => onTypeDigit(digit), inputRef)}
               >
                 <Text style={styles.keyText}>{digit}</Text>
               </Pressable>
@@ -70,6 +87,19 @@ export function DurationKeypad({
       </View>
     </>
   );
+}
+
+function pressKeepingFocus(
+  action: () => void,
+  inputRef: RefObject<TextInputInstance | null>
+): void {
+  action();
+  inputRef.current?.focus();
+}
+
+function isFocusMovingToThePage(event: BlurEvent): boolean {
+  const { relatedTarget } = event.nativeEvent as { relatedTarget?: EventTarget | null };
+  return relatedTarget === null;
 }
 
 const useStyles = themedStyles(colors => ({
