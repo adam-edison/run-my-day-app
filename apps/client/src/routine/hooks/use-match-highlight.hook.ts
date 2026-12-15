@@ -46,10 +46,11 @@ export function useMatchHighlight({
   };
 }
 
-function toNextIndex(current: number | null, step: number, count: number): number {
+function toNextIndex(current: number | null, step: number, count: number): number | null {
   if (current === null) {
     return step > 0 ? 0 : count - 1;
   }
 
-  return (current + step + count) % count;
+  const next = current + step;
+  return next < 0 || next >= count ? null : next;
 }
