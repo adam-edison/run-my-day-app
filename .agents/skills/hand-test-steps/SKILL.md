@@ -10,9 +10,10 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 ## Content
 
 - Start the title with "Hand test for #<number>:", followed by the ticket title.
-- Number the steps, and start at "Open the app".
-- Give each step one action. Split "do this, then that" into two steps, each with its own expected result.
-- Cover the ticket's scope. Also cover the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server.
+- Write two parts, each with its own numbered steps that start at "Open the app": "## Automated steps" and "## Hand test".
+- The automated steps cover the ticket's scope and the nearby cases that apply: undo, a Done task, a deleted item, a phone-width screen, and an error from the server. They become a permanent end-to-end test, in step 9 of the next-ticket skill. Give each step one action.
+- The hand test covers only what an end-to-end test cannot judge: how the change looks and reads, how it behaves on a real phone or with browser add-ons such as a password manager, and whether it works the way the developer wants. Keep it to a few steps.
+- Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
 - Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
 - After the steps, list the nearby cases that need no step, and the related open tickets that stay separate.
 
@@ -26,6 +27,8 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 
 ```markdown
 # Hand test for #199: Choose the due time on a clock dial
+
+## Automated steps
 
 1. Open the app and sign in.
 
@@ -45,6 +48,14 @@ Write the hand test in `/tmp/test-steps-<number>.md`, where `<number>` is the ti
 
 
    Expected: the "Due time" dialog opens with a round dial and a Set time button.
+---
+
+## Hand test
+
+1. Open the app, open a task, and press the clock icon in the Due time field.
+
+
+   Expected: the dial is easy to read and to drag, on a desktop and on a real phone.
    [assumption] The header and its layout follow the archived clock.
 
 ---
