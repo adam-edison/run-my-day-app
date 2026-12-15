@@ -64,3 +64,16 @@ export interface FilterRowParts {
   buttons: Locator[];
   barParts: Locator[];
 }
+
+export interface HistoryLayout {
+  arePartsOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsApart: boolean;
+  isSearchTextWhole: boolean;
+}
+
+export interface HistoryParts {
+  search: Locator;
+  filters: Locator;
+  entries: Locator;
+}

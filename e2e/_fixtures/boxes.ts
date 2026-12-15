@@ -31,6 +31,51 @@ export function hasNoOverlaps(boxes: (Box | null)[]): boolean {
   );
 }
 
+export async function isPageInsideScreenWidth(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+}
+
+export async function countTextLines(part: Locator): Promise<number> {
+  return part.evaluate(element => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const tops = new Set<number>();
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        tops.add(Math.round(rect.top));
+      }
+    }
+    return tops.size;
+  });
+}
+
+export async function isStacked(locators: Locator[]): Promise<boolean> {
+  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
+  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
+}
+
+export async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
+  const outerBox = await outer.boundingBox();
+  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
+  return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
+}
+
+export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
+  const results = await Promise.all((await items.all()).map(isRoundInItsCell));
+  return results.length > 0 && results.every(Boolean);
+}
+
+async function isRoundInItsCell(item: Locator): Promise<boolean> {
+  const box = await item.boundingBox();
+  const cellBox = await item.locator('..').boundingBox();
+  const radius = await item.evaluate(element =>
+    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
+  );
+  const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
+  return isCircle && isBoxWithin(box, cellBox);
+}
+
 function isBoxInside(inner: Box, outer: Box): boolean {
   const isLeftInside = inner.x >= outer.x && inner.y >= outer.y;
   const isRightInside = inner.x + inner.width <= outer.x + outer.width;

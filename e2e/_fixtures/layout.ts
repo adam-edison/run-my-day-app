@@ -1,12 +1,17 @@
 import type { Locator, Page } from '@playwright/test';
 
 import {
-  hasNoOverlaps,
+  countTextLines,
   hasLevelCenters,
+  hasNoOverlaps,
   isBoxAbove,
   isBoxLeftOf,
   isBoxWithin,
+  isEachInside,
+  isEachRoundInItsCell,
   isInsideScreen,
+  isPageInsideScreenWidth,
+  isStacked,
 } from './boxes';
 import { dueDateDialog } from './due';
 import type {
@@ -15,6 +20,8 @@ import type {
   EditorRepeatParts,
   FilterRowLayout,
   FilterRowParts,
+  HistoryLayout,
+  HistoryParts,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
@@ -73,14 +80,11 @@ export async function readTaskRowLayout(
   const rowBox = await row.boundingBox();
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
   const lineBoxes = boxes.slice(0, lineParts.length);
-  const isPageInsideScreenWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth
-  );
   const lineCounts = await Promise.all(parts.map(countTextLines));
 
   return {
     isRowOnScreen: await isInsideScreen(page, row),
-    isPageInsideScreenWidth,
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     arePartsInsideRow: boxes.every(box => isBoxWithin(box, rowBox)),
     arePartsSideBySide: boxes
       .slice(1)
@@ -99,14 +103,11 @@ export async function readEditorRepeatLayout(
   const repeatBox = await repeat.boundingBox();
   const partBoxes = await Promise.all(parts.map(part => part.boundingBox()));
   const dueBoxes = await Promise.all(dueFields.map(field => field.boundingBox()));
-  const isPageInsideScreenWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth
-  );
   const lineCounts = await Promise.all(parts.map(countTextLines));
 
   return {
     isRepeatOnScreen: await isInsideScreen(page, repeat),
-    isPageInsideScreenWidth,
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     arePartsInsideCard: [repeatBox, ...partBoxes].every(box => isBoxWithin(box, cardBox)),
     arePartsSideBySide: isBoxLeftOf(partBoxes[0] ?? null, partBoxes[1] ?? null),
     isEachPartOnOneLine: lineCounts.every(count => count <= 1),
@@ -125,9 +126,6 @@ export async function readFilterRowLayout(
   const lineTops = boxes.map(box => Math.round(box?.y ?? Number.NaN));
   const lineStarts = boxes.filter(
     (_box, index) => lineTops.indexOf(lineTops[index] ?? 0) === index
-  );
-  const isPageInsideScreenWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth
   );
   const isRowScrolledSideways = await row.evaluate(element => {
     const ancestors: Element[] = [];
@@ -149,49 +147,24 @@ export async function readFilterRowLayout(
     areLinesLeftAligned: lineStarts.every(box => box?.x === lineStarts[0]?.x),
     isRowInsideItsWidth: await row.evaluate(element => element.scrollWidth <= element.clientWidth),
     isRowScrolledSideways,
-    isPageInsideScreenWidth,
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     buttonLineCount: new Set(lineTops).size,
     areBarPartsOnOneLine: hasLevelCenters(barBoxes),
   };
 }
 
-async function countTextLines(part: Locator): Promise<number> {
-  return part.evaluate(element => {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const tops = new Set<number>();
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
-        tops.add(Math.round(rect.top));
-      }
-    }
-    return tops.size;
-  });
-}
+export async function readHistoryLayout(
+  page: Page,
+  { search, filters, entries }: HistoryParts
+): Promise<HistoryLayout> {
+  const parts = [search, ...(await filters.all()), ...(await entries.all())];
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
 
-async function isStacked(locators: Locator[]): Promise<boolean> {
-  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
-  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
-}
-
-async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
-  const outerBox = await outer.boundingBox();
-  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
-  return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
-}
-
-async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundInItsCell));
-  return results.length > 0 && results.every(Boolean);
-}
-
-async function isRoundInItsCell(item: Locator): Promise<boolean> {
-  const box = await item.boundingBox();
-  const cellBox = await item.locator('..').boundingBox();
-  const radius = await item.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
-  return isCircle && isBoxWithin(box, cellBox);
+  return {
+    arePartsOnScreen: onScreen.every(Boolean),
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
+    arePartsApart: hasNoOverlaps(boxes),
+    isSearchTextWhole: await search.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
 }

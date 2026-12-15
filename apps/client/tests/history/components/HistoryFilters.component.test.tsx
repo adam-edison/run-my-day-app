@@ -75,4 +75,49 @@ describe('History search and filters', () => {
     expect(screen.getByText('Pay rent')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
   });
+
+  it('finds an entry by the repeat in its detail line', async () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const steps = [
+      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Water plants', estimateSeconds: 300 },
+    ];
+    const historyApi = new HistoryApiFake([
+      {
+        id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+        occurredAt: '2026-12-11T14:00:00.000Z',
+        itemType: 'task',
+        itemId: taskId,
+        eventType: 'added',
+        changes: { title: { old: null, new: 'Water plants' }, steps: { old: null, new: steps } },
+      },
+      {
+        id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+        occurredAt: '2026-12-11T14:30:00.000Z',
+        itemType: 'task',
+        itemId: taskId,
+        eventType: 'edited',
+        changes: {
+          due: { old: null, new: { date: '2026-12-14', time: null } },
+          repeat: {
+            old: null,
+            new: {
+              type: 'dueDates',
+              rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+              ends: { type: 'never' },
+            },
+          },
+        },
+      },
+    ]);
+    const clock = new ClockClientFake(new Date('2026-12-11T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    expect(await screen.findByText('Added')).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Search history'), 'weekly');
+
+    expect(screen.getByText('Due 14 Dec · Repeats weekly on Monday')).toBeOnTheScreen();
+    expect(screen.queryByText('Added')).not.toBeOnTheScreen();
+  });
 });

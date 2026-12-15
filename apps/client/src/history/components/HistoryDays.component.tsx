@@ -1,3 +1,4 @@
+import { historyKindLabels } from '@run-my-day/core/history-screen';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import { View } from 'react-native';
@@ -8,9 +9,9 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { HistoryDaysProps } from '../history.domain';
 
-const kinds = {
-  task: { label: 'Task', icon: SquareCheck },
-  step: { label: 'Step', icon: CircleCheck },
+const kindIcons = {
+  task: SquareCheck,
+  step: CircleCheck,
 };
 
 export function HistoryDays({ days }: HistoryDaysProps) {
@@ -23,7 +24,7 @@ export function HistoryDays({ days }: HistoryDaysProps) {
         <View key={day.date} role="list" aria-label={day.label}>
           <ThemedText style={styles.dayLabel}>{day.label}</ThemedText>
           {day.entries.map(entry => {
-            const { label, icon: Icon } = kinds[entry.kind];
+            const Icon = kindIcons[entry.kind];
             return (
               <View key={entry.id} role="listitem" style={styles.row}>
                 <ThemedText variant="muted" style={styles.time}>
@@ -44,7 +45,7 @@ export function HistoryDays({ days }: HistoryDaysProps) {
                   </ThemedText>
                 </View>
                 <ThemedText variant="muted" style={styles.kind}>
-                  {label}
+                  {historyKindLabels[entry.kind]}
                 </ThemedText>
               </View>
             );
