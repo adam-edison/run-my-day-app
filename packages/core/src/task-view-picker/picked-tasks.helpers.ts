@@ -2,7 +2,7 @@ import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import type { Task } from '../task/task.domain';
 import type { TaskView } from '../task-view/task-view.domain';
 import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
-import type { PickedTasksInput, SearchableTask, TaskViewChoice } from './task-view-picker.domain';
+import type { PickedTasksInput, TaskViewChoice } from './task-view-picker.domain';
 
 export function toPickedTasks<PickedTask extends Task>(
   input: PickedTasksInput<PickedTask>
@@ -26,17 +26,6 @@ export function toFoundChoices(choices: TaskViewChoice[], find: string): TaskVie
   return choices.filter(choice => choice.name.toLocaleLowerCase().includes(text));
 }
 
-export function toSearchedTasks<SearchedTask extends SearchableTask>(
-  tasks: SearchedTask[],
-  search: string
-): SearchedTask[] {
-  const text = search.trim().toLocaleLowerCase();
-  return tasks.filter(task => {
-    const titles = [task.title, ...task.steps.map(step => step.title)];
-    return titles.some(title => title.toLocaleLowerCase().includes(text));
-  });
-}
-
 function toViewTasks<PickedTask extends Task>({
   tasks,
   view,
@@ -52,4 +41,15 @@ function toViewTasks<PickedTask extends Task>({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const context = { history, now, routineTaskIds: new Set(routineTaskIds) };
   return toTaskViewTasks(view, tasks, context);
+}
+
+function toSearchedTasks<SearchedTask extends Task>(
+  tasks: SearchedTask[],
+  search: string
+): SearchedTask[] {
+  const text = search.trim().toLocaleLowerCase();
+  return tasks.filter(task => {
+    const titles = [task.title, ...task.steps.map(step => step.title)];
+    return titles.some(title => title.toLocaleLowerCase().includes(text));
+  });
 }

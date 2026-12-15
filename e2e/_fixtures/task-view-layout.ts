@@ -26,15 +26,3 @@ export async function readTaskViewsLayout(
     areViewRowsInsideTheList: await isEachInside(rows, list),
   };
 }
-
-export async function createTaskView(page: Page, name: string, filter: unknown): Promise<void> {
-  const headers = { 'X-CSRF-Token': 'orpc' };
-  const created = await page.request.post('/api/task-views', { headers, data: { name } });
-  const { id } = (await created.json()) as { id: string };
-  const data = { name, filter, sorts: [] };
-  const updated = await page.request.patch(`/api/task-views/${id}`, { headers, data });
-
-  if (!updated.ok()) {
-    throw new Error(`The server refused the task view "${name}" with ${updated.status()}`);
-  }
-}

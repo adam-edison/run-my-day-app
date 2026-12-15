@@ -8,7 +8,7 @@ import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task view picker', () => {
-  it('shows only the tasks of the chosen view, names the view, and goes back to All tasks', async () => {
+  it('shows only the tasks of the chosen view, names the view, hides the Done and Canceled switch while a view is chosen, and goes back to All tasks', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake([
       {

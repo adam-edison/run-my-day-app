@@ -37,6 +37,12 @@ interface DialogScrollRequest {
   count: number;
 }
 
+export type SheetProps = PropsWithChildren<{
+  title: string;
+  isOpen: boolean;
+  onClose: () => void;
+}>;
+
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isDismissible: boolean;
 };

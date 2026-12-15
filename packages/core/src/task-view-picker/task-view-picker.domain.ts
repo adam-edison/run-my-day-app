@@ -1,5 +1,5 @@
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { Step, Task } from '../task/task.domain';
+import type { Task } from '../task/task.domain';
 import type { TaskView } from '../task-view/task-view.domain';
 
 export interface TaskViewApiInterface {
@@ -38,11 +38,6 @@ export interface PickedTasksInput<PickedTask extends Task> {
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;
-}
-
-export interface SearchableTask {
-  title: string;
-  steps: Pick<Step, 'title'>[];
 }
 
 export interface TaskViewChoice {
