@@ -116,3 +116,13 @@ export interface CompletionToastLayout {
   arePartsApart: boolean;
   isToastAboveBar: boolean;
 }
+
+export interface PriorityMenuLayout {
+  isFieldOnScreen: boolean;
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  areItemsApart: boolean;
+  isEachItemOnOneLine: boolean;
+  isEachFlagBeforeItsText: boolean;
+  isPageInsideScreenWidth: boolean;
+}

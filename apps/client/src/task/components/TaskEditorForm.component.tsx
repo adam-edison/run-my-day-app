@@ -6,6 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
+import { PriorityMenu } from './PriorityMenu.component';
 import { StatusMenu } from './StatusMenu.component';
 import { StepList } from './StepList.component';
 
@@ -22,6 +23,8 @@ export function TaskEditorForm({
   canComplete,
   isSlidingIn,
   onCompleteTask,
+  priority,
+  onChangePriority,
   due,
   completedDue,
   repeat,
@@ -58,6 +61,7 @@ export function TaskEditorForm({
         onChangeStatus={onChangeStatus}
         onCompleteTask={onCompleteTask}
       />
+      <PriorityMenu priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
       <DueFields
         due={due}
         completedDue={completedDue}

@@ -3,6 +3,7 @@ import {
   type ChosenTaskStatus,
   type DueDraft,
   type Repeat,
+  type TaskPriority,
   toNextDueText,
 } from '@run-my-day/core/task';
 import {
@@ -82,6 +83,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changeStatus(status: ChosenTaskStatus): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'statusChanged', draft: { ...latest, status } });
+    },
+    changePriority(priority: TaskPriority): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'priorityChanged', draft: { ...latest, priority } });
     },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });

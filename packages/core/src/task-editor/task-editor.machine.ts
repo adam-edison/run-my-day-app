@@ -7,6 +7,7 @@ import {
   toSaveRequest,
 } from './task-editor-autosave.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
+import { historyRegion } from './task-editor-history.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
 import { completionRegion } from './task-editor-completion.helpers';
@@ -35,7 +36,12 @@ export function createTaskEditorMachine(
       loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
       open: {
         type: 'parallel',
-        on: { titleChanged: change, statusChanged: change, dueChanged: change },
+        on: {
+          titleChanged: change,
+          statusChanged: change,
+          priorityChanged: change,
+          dueChanged: change,
+        },
         states: {
           steps: {
             initial: 'editing',
@@ -117,48 +123,7 @@ export function createTaskEditorMachine(
           },
           progress: progressRegion,
           completion: completionRegion,
-          history: {
-            initial: 'settled',
-            on: {
-              undoRequested: {
-                guard: 'canUndo',
-                target: '.settled',
-                actions: ['raiseUndo', 'recordUndo'],
-              },
-              redoRequested: {
-                guard: 'canRedo',
-                target: '.settled',
-                actions: ['raiseRedo', 'recordRedo'],
-              },
-            },
-            states: {
-              settled: {
-                on: {
-                  draftChanged: [
-                    { guard: 'isIgnoredChange' },
-                    { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
-                    { actions: 'recordHistory' },
-                  ],
-                },
-              },
-              typing: {
-                after: { typedChangeSaveDelay: 'settled' },
-                on: {
-                  draftChanged: [
-                    { guard: 'isIgnoredChange' },
-                    { guard: 'isSameTypedField', target: 'typing', reenter: true },
-                    {
-                      guard: 'isTypedChange',
-                      target: 'typing',
-                      reenter: true,
-                      actions: 'recordHistory',
-                    },
-                    { target: 'settled', actions: 'recordHistory' },
-                  ],
-                },
-              },
-            },
-          },
+          history: historyRegion,
           dialog: {
             initial: 'closed',
             states: {

@@ -34,25 +34,24 @@ export function toTaskEditedEvents(
 ): NewActivityEvent[] {
   const oldOrder = toSharedStepOrder(before.steps, after.steps);
   const newOrder = toSharedStepOrder(after.steps, before.steps);
-  const isTitleChanged = before.title !== after.title;
-  const isOrderChanged = oldOrder.join() !== newOrder.join();
-  const isDueChanged = JSON.stringify(before.due) !== JSON.stringify(after.due);
-  const isRepeatChanged = JSON.stringify(before.repeat) !== JSON.stringify(after.repeat);
+  const changes = {
+    ...toFieldChange('title', before.title, after.title),
+    ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('stepOrder', oldOrder, newOrder),
+    ...toFieldChange('due', before.due, after.due),
+    ...toFieldChange('repeat', before.repeat, after.repeat),
+  };
 
-  if (!isTitleChanged && !isOrderChanged && !isDueChanged && !isRepeatChanged) {
+  if (Object.keys(changes).length === 0) {
     return [];
   }
 
-  const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
-  const stepOrder = isOrderChanged ? { stepOrder: { old: oldOrder, new: newOrder } } : {};
-  const due = isDueChanged ? { due: { old: before.due, new: after.due } } : {};
-  const repeat = isRepeatChanged ? { repeat: { old: before.repeat, new: after.repeat } } : {};
   const event = {
     occurredAt,
     itemType: 'task' as const,
     itemId: after.id,
     eventType: 'edited' as const,
-    changes: { ...title, ...stepOrder, ...due, ...repeat },
+    changes,
   };
   return [event];
 }
@@ -62,6 +61,7 @@ export function mergeTaskEditedChanges(
   later: TaskEditedChanges
 ): TaskEditedChanges {
   const [title] = mergeFieldChange(earlier.title, later.title);
+  const [priority] = mergeFieldChange(earlier.priority, later.priority);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
   const [due] = mergeFieldChange(earlier.due, later.due);
@@ -69,6 +69,7 @@ export function mergeTaskEditedChanges(
 
   return {
     ...(title === undefined ? {} : { title }),
+    ...(priority === undefined ? {} : { priority }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
     ...(due === undefined ? {} : { due }),
@@ -121,6 +122,11 @@ function toStepStatusChangedEvents(
     changes: { status: { old: before.status, new: after.status }, ...timeSpentSeconds },
   };
   return [event];
+}
+
+function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
+  const isChanged = JSON.stringify(old) !== JSON.stringify(value);
+  return isChanged ? ({ [field]: { old, new: value } } as Record<Field, FieldChange<Value>>) : {};
 }
 
 function toStepDefinitions(steps: Step[]) {

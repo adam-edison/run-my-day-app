@@ -17,6 +17,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -62,6 +63,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -97,6 +99,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },

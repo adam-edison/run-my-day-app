@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
+import type { PriorityMenuProps } from './priority.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -17,7 +18,7 @@ export interface TaskApiClientInput {
 
 type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
+  'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
@@ -57,7 +58,7 @@ export interface RepeatLabelProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusMenuProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends StepListProps, StatusMenuProps, PriorityMenuProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;
