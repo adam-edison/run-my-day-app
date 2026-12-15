@@ -76,15 +76,15 @@ describe('task comments in the task editor', () => {
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Edit comment' }));
-    await user.clear(screen.getByLabelText('Edit comment'));
+    await user.clear(screen.getByLabelText('Comment text'));
     await user.press(screen.getByRole('button', { name: 'Save comment' }));
     expect(screen.getByText('Enter a comment.')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.getByText('Plumber says the valve is worn')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Edit comment' }));
-    await user.clear(screen.getByLabelText('Edit comment'));
-    await user.type(screen.getByLabelText('Edit comment'), 'Plumber says the valve is old');
+    await user.clear(screen.getByLabelText('Comment text'));
+    await user.type(screen.getByLabelText('Comment text'), 'Plumber says the valve is old');
     await user.press(screen.getByRole('button', { name: 'Save comment' }));
 
     expect(await screen.findByText('Plumber says the valve is old')).toBeOnTheScreen();

@@ -1,3 +1,4 @@
+import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import type { TaskComment } from '@run-my-day/core/task-comment';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -8,6 +9,13 @@ export interface TaskCommentApiClientInput {
 
 export interface TaskCommentsProps {
   taskId: string;
+  dayAndTimeHistory: DayAndTimeHistory;
+  today: string;
+}
+
+export interface KeptCommentEdit {
+  commentId: string;
+  text: string;
 }
 
 export interface TaskCommentRowProps {

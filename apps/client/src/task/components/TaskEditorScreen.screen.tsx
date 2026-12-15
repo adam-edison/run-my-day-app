@@ -106,7 +106,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     onUndo: editor.undo,
     onRedo: editor.redo,
   };
-  const { completion } = editor;
+  const { completion, dayAndTimeHistory } = editor;
+  const { today } = editor.calendarSettings;
   const toast = (
     <CompletionToast
       nextDueText={completion.nextDueText}
@@ -151,7 +152,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         undoControls={undoControls}
         toast={toast}
       />
-      <TaskComments taskId={id} />
+      <TaskComments taskId={id} dayAndTimeHistory={dayAndTimeHistory} today={today} />
       <DeleteConfirmation
         title="Delete this task?"
         isOpen={isDeleteOpen}

@@ -25,13 +25,20 @@ const rejectionMessages: Record<TaskCommentRejection, string> = {
   forbidden: 'You do not have permission to change these comments.',
 };
 
+const loadRejectionMessages: Record<TaskCommentRejection, string> = {
+  invalidText: 'The comments could not be loaded.',
+  notFound: 'This task could not be found.',
+  unauthorized: 'Your session expired, so the comments could not be loaded.',
+  forbidden: 'You do not have permission to see these comments.',
+};
+
 const unconfirmedMessages: Record<UnconfirmedCommentChange, string> = {
   add: 'The server did not confirm the new comment. Open the task again to check.',
   edit: 'The server did not confirm your edit. Save again to make sure it is kept.',
   delete: 'The server did not confirm the deletion. Open the task again to check.',
 };
 
-export function TaskComments({ taskId }: TaskCommentsProps) {
+export function TaskComments({ taskId, dayAndTimeHistory, today }: TaskCommentsProps) {
   const comments = useTaskComments(taskId);
   const { state } = comments;
   const { phase, editingCommentId } = state;
@@ -54,7 +61,7 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
   if (phase === 'loadFailed') {
     return (
       <View style={styles.section}>
-        <FormErrorMessage message={errorMessage ?? 'The comments could not be loaded.'} />
+        <FormErrorMessage message={toLoadErrorMessage(state.rejection)} />
         {state.rejection === null && <Button title="Try again" onPress={comments.retryLoad} />}
       </View>
     );
@@ -104,7 +111,7 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
               <TaskCommentRow
                 key={comment.id}
                 comment={comment}
-                dateText={toCommentDateText(comment.createdAt, comments.now, comments.timeZone)}
+                dateText={toCommentDateText(dayAndTimeHistory, comment.createdAt, today)}
                 canChange={isReady}
                 onEdit={comments.startEdit}
                 onDelete={comments.requestDelete}
@@ -123,6 +130,12 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
       />
     </View>
   );
+}
+
+function toLoadErrorMessage(rejection: TaskCommentRejection | null): string {
+  return rejection === null
+    ? 'The comments could not be loaded.'
+    : loadRejectionMessages[rejection];
 }
 
 function toErrorMessage(

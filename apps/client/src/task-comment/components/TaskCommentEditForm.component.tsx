@@ -23,7 +23,7 @@ export function TaskCommentEditForm({
   return (
     <View ref={formRef} role="listitem" style={styles.form}>
       <FormField
-        label="Edit comment"
+        label="Comment text"
         isLabelShown={false}
         value={text}
         errorMessage={textError}

@@ -41,19 +41,19 @@ test.describe('task comments', () => {
     await expect(newComment).toBeFocused();
 
     await wornRow.getByRole('button', { name: 'Edit comment' }).click();
-    await comments.getByRole('textbox', { name: 'Edit comment' }).fill('');
+    await comments.getByRole('textbox', { name: 'Comment text' }).fill('');
     await comments.getByRole('button', { name: 'Save comment' }).click();
     await expect(comments.getByText('Enter a comment.')).toBeVisible();
     await comments
-      .getByRole('textbox', { name: 'Edit comment' })
+      .getByRole('textbox', { name: 'Comment text' })
       .fill('Plumber says the valve is old');
     await comments.getByRole('button', { name: 'Save comment' }).click();
     const oldRow = rows.filter({ hasText: 'Plumber says the valve is old' });
     await expect(oldRow).toBeVisible();
 
     await oldRow.getByRole('button', { name: 'Edit comment' }).click();
-    await comments.getByRole('textbox', { name: 'Edit comment' }).fill('Changed my mind');
-    await comments.getByRole('textbox', { name: 'Edit comment' }).press('Escape');
+    await comments.getByRole('textbox', { name: 'Comment text' }).fill('Changed my mind');
+    await comments.getByRole('textbox', { name: 'Comment text' }).press('Escape');
     await expect(oldRow).toBeVisible();
 
     await boughtRow.getByRole('button', { name: 'Delete comment' }).click();
@@ -94,7 +94,9 @@ test.describe('task comments', () => {
     ).toContainText('Deleted');
   });
 
-  test('fits the comments in the easiest and hardest case', async ({ page }) => {
+  test('keeps the comment parts apart and inside the editor at desktop and phone sizes', async ({
+    page,
+  }) => {
     const account = {
       name: 'Ada',
       email: 'comments-layout@example.com',
@@ -135,11 +137,11 @@ test.describe('task comments', () => {
       .filter({ hasText: 'Bought a new valve' })
       .getByRole('button', { name: 'Edit comment' })
       .click();
-    await comments.getByRole('textbox', { name: 'Edit comment' }).fill('');
+    await comments.getByRole('textbox', { name: 'Comment text' }).fill('');
     await comments.getByRole('button', { name: 'Save comment' }).click();
     await page.route('**/rpc/taskComments/edit', route => route.abort(), { times: 1 });
     await comments
-      .getByRole('textbox', { name: 'Edit comment' })
+      .getByRole('textbox', { name: 'Comment text' })
       .fill('Bought a new valve on Friday');
     await comments.getByRole('button', { name: 'Save comment' }).click();
     await expect(
@@ -199,10 +201,10 @@ test.describe('task comments', () => {
     await expect(bought).toHaveCount(0);
 
     await comments.getByRole('listitem').getByRole('button', { name: 'Edit comment' }).click();
-    await comments.getByRole('textbox', { name: 'Edit comment' }).fill('Plumber says it is old');
+    await comments.getByRole('textbox', { name: 'Comment text' }).fill('Plumber says it is old');
     await comments.getByRole('button', { name: 'Save comment' }).click();
     await expect(notFound).toBeVisible();
-    await expect(comments.getByRole('textbox', { name: 'Edit comment' })).toHaveValue(
+    await expect(comments.getByRole('textbox', { name: 'Comment text' })).toHaveValue(
       'Plumber says it is old'
     );
     await comments.getByRole('button', { name: 'Cancel' }).click();

@@ -6,7 +6,12 @@ import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
+import {
+  useKeepOnExpiry,
+  useKeptInput,
+  useRestoreKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
+import type { KeptCommentEdit } from '../task-comment.domain';
 
 export function useTaskComments(taskId: string) {
   const newTextKey = `comment-${taskId}`;
@@ -14,11 +19,24 @@ export function useTaskComments(taskId: string) {
   const [editText, setEditText] = useState('');
   useKeepOnExpiry(newTextKey, newText || null);
 
-  const { taskCommentApi, clock, deviceTimeZone } = useAppClients();
+  const { taskCommentApi } = useAppClients();
   const [machine] = useState(() =>
-    createTaskCommentListMachine(taskCommentApi, { clearNewText: () => setNewText('') }, { taskId })
+    createTaskCommentListMachine(
+      taskCommentApi,
+      { clearNewText: () => setNewText(''), setEditText },
+      { taskId }
+    )
   );
-  const [snapshot, send, actor] = useMachine(machine);
+  const [snapshot, send] = useMachine(machine);
+  const editKey = `comment-edit-${taskId}`;
+  const { editingCommentId } = snapshot.context;
+  const keptEdit =
+    editingCommentId === null ? null : { commentId: editingCommentId, text: editText };
+  useKeepOnExpiry(editKey, keptEdit);
+  useRestoreKeptInput<KeptCommentEdit>(editKey, snapshot.value === 'ready', kept => {
+    send({ type: 'editRequested', commentId: kept.commentId });
+    setEditText(kept.text);
+  });
   const state: TaskCommentListState = {
     ...snapshot.context,
     phase: snapshot.value,
@@ -28,8 +46,6 @@ export function useTaskComments(taskId: string) {
 
   return {
     state,
-    now: clock.now().toISOString(),
-    timeZone: deviceTimeZone.readTimeZone(),
     retryLoad(): void {
       send({ type: 'retried' });
     },
@@ -41,18 +57,11 @@ export function useTaskComments(taskId: string) {
       send({ type: 'submitted', text: newText });
     },
     startEdit(commentId: string): void {
-      const comment = snapshot.context.comments.find(saved => saved.id === commentId);
-
-      if (actor.getSnapshot().value === 'ready' && comment !== undefined) {
-        setEditText(comment.text);
-        send({ type: 'editRequested', commentId });
-      }
+      send({ type: 'editRequested', commentId });
     },
     changeEditText(value: string): void {
-      if (actor.getSnapshot().value === 'editing') {
-        setEditText(value);
-        send({ type: 'editTextChanged' });
-      }
+      setEditText(value);
+      send({ type: 'editTextChanged' });
     },
     saveEdit(): void {
       send({ type: 'editSubmitted', text: editText });
