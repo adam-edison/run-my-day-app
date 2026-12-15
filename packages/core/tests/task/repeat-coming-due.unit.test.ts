@@ -75,7 +75,7 @@ describe('a repeat that can come due again', () => {
     const issues = updateTaskRequestSchema.safeParse(request).error?.issues ?? [];
 
     expect(issues.map(({ message, path }) => ({ message, path }))).toEqual([
-      { message: 'This repeat would never come due again.', path: ['due', 'date'] },
+      { message: 'This task would never come due again.', path: ['due', 'date'] },
     ]);
   });
 });

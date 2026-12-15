@@ -76,7 +76,13 @@ describe('due dialog calendar', () => {
       repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '2026-13-40' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
     actor.send({ type: 'shortcutChosen', shortcut: 'today', today: '2026-12-13' });
 
     expect(actor.getSnapshot().context).toMatchObject({ draft: '2026-12-13', error: null });
@@ -144,7 +150,13 @@ describe('due dialog calendar', () => {
       repeat: null,
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-24' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-24', time: '' }, null);
   });

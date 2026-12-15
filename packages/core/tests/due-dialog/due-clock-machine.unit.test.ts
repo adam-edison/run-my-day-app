@@ -83,7 +83,13 @@ describe('due dialog clock', () => {
       repeat: null,
     });
     actor.send({ type: 'hourChosen', hour: 9 });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-20', time: '17:00' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-20', time: '17:00' },
+      repeat: null,
+      today: '2026-12-13',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(actor.getSnapshot().value).toBe('closed');
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '09:00' }, null);

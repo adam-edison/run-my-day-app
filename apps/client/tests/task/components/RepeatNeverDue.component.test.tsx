@@ -51,7 +51,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByText('This repeat would never come due again.')).toBeOnTheScreen();
+    expect(screen.getByText('This task would never come due again.')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 });

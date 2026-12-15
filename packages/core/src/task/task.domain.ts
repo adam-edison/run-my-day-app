@@ -89,7 +89,9 @@ export const stepRequestSchema = z.strictObject({
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
 
-const repeatNeverDue = { error: 'This repeat would never come due again.', path: ['due', 'date'] };
+export const neverDueAgainMessage = 'This task would never come due again.';
+
+const repeatNeverDue = { error: neverDueAgainMessage, path: ['due', 'date'] };
 
 const taskChangesShape = {
   title: taskTitleSchema,

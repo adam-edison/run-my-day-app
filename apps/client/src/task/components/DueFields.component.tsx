@@ -50,6 +50,7 @@ export function DueFields({
           canEdit={canEdit}
           calendar={dialog.calendar}
           repeat={dialog.repeat}
+          repeatEnds={dialog.repeatEnds}
           onChangeDraft={dialog.changeDraft}
           onChooseHour={dialog.chooseHour}
           onChooseMinute={dialog.chooseMinute}

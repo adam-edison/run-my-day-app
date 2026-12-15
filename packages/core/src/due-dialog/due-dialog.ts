@@ -16,5 +16,11 @@ export {
   toMinutePoint,
   toTwoDigits,
 } from './due-clock.helpers';
-export { toClearedDue, toDueCalendarSettings, toShownPreset } from './due-dialog.helpers';
+export {
+  isEndsShown,
+  toClearedDue,
+  toDueCalendarSettings,
+  toShownPreset,
+} from './due-dialog.helpers';
+export { toEditedEnds } from './due-dialog-ends.helpers';
 export { createDueDialogMachine } from './due-dialog.machine';
