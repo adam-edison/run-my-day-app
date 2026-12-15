@@ -38,6 +38,8 @@ export const taskStatusSchema = z.enum([
   'canceled',
 ]);
 
+export const taskPrioritySchema = z.enum(['none', 'low', 'medium', 'high', 'urgent']);
+
 export const stepStatusSchema = z.enum([
   'ready',
   'current',
@@ -54,6 +56,14 @@ export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> 
   started: 'Started',
   done: 'Done',
   canceled: 'Canceled',
+};
+
+export const taskPriorityLabels: Record<z.infer<typeof taskPrioritySchema>, string> = {
+  none: 'No priority',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  urgent: 'Urgent',
 };
 
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
@@ -105,6 +115,7 @@ const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] 
 const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
+  priority: taskPrioritySchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
@@ -165,6 +176,7 @@ export const taskSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
   status: taskStatusSchema,
+  priority: taskPrioritySchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
@@ -196,6 +208,8 @@ export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+export type TaskPriority = z.infer<typeof taskPrioritySchema>;
 
 export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
 

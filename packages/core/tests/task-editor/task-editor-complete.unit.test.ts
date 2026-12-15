@@ -20,6 +20,7 @@ describe('completing a task in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -81,6 +82,7 @@ describe('completing a task in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -112,6 +114,7 @@ describe('completing a task in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Buy stamps',
       status: 'started' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [

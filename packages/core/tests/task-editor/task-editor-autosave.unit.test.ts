@@ -20,6 +20,7 @@ describe('saving each change in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -42,6 +43,7 @@ describe('saving each change in the task editor machine', () => {
       draft: {
         title: 'Pay',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -53,6 +55,7 @@ describe('saving each change in the task editor machine', () => {
       draft: {
         title: 'Pay December rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -69,6 +72,7 @@ describe('saving each change in the task editor machine', () => {
       {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         title: 'Pay December rent',
+        priority: 'none',
         steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
         due: null,
         repeat: null,
@@ -86,6 +90,7 @@ describe('saving each change in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -108,6 +113,7 @@ describe('saving each change in the task editor machine', () => {
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -125,6 +131,7 @@ describe('saving each change in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -147,6 +154,7 @@ describe('saving each change in the task editor machine', () => {
       draft: {
         title: ' ',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -163,6 +171,7 @@ describe('saving each change in the task editor machine', () => {
       draft: {
         title: 'Pay',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,

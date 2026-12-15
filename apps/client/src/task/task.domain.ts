@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, TaskPriority, TaskStatus } from '@run-my-day/core/task';
 import type {
   StepDraft,
   StepMode,
@@ -56,7 +56,7 @@ export interface RepeatLabelProps {
 }
 
 export interface TaskEditorFormProps
-  extends StepListProps, StatusMenuProps, Omit<DueFieldsProps, 'canEdit'> {
+  extends StepListProps, StatusMenuProps, PriorityMenuProps, Omit<DueFieldsProps, 'canEdit'> {
   title: string;
   titleError: string | null;
   saveStatusText: string;
@@ -169,6 +169,12 @@ export interface StatusMenuProps {
   canComplete: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
   onCompleteTask: () => void;
+}
+
+export interface PriorityMenuProps {
+  priority: TaskPriority;
+  canEdit: boolean;
+  onChangePriority: (priority: TaskPriority) => void;
 }
 
 export interface CancelRepeatingTaskConfirmationProps {

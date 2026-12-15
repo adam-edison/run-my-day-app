@@ -19,6 +19,7 @@ describe('marking a step done in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Buy stamps',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -67,6 +68,7 @@ describe('marking a step done in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Buy stamps',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -116,6 +118,7 @@ describe('marking a step done in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Buy stamps',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -147,6 +150,7 @@ describe('marking a step done in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Buy stamps',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [

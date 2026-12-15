@@ -112,6 +112,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangeStatus={editor.changeStatus}
         canComplete={canMarkStepDone}
         onCompleteTask={editor.completeTask}
+        priority={state.priority}
+        onChangePriority={editor.changePriority}
         due={state.due}
         repeat={state.repeat}
         dueDateError={state.dueDateError}

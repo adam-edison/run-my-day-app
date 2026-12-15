@@ -11,7 +11,13 @@ import { toDayText } from '../task/due-text.helpers';
 import { toRepeatText, toTimesLeftText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
+import {
+  type Due,
+  stepStatusLabels,
+  type Task,
+  taskPriorityLabels,
+  taskStatusLabels,
+} from '../task/task.domain';
 import { isShown } from './history-filter.helpers';
 import type {
   HistoryDay,
@@ -147,11 +153,12 @@ function toTaskEditParts(
   event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
   moment: HistoryMoment
 ): string[] {
-  const { title, steps, stepOrder, due, repeat } = event.changes;
+  const { title, priority, steps, stepOrder, due, repeat } = event.changes;
   const momentKey = toMomentKey(event);
   const isStatusMoment = moment.statusMoments.has(momentKey);
   return [
     title === undefined ? '' : `Renamed from ${title.old}`,
+    priority === undefined ? '' : `Priority changed to ${taskPriorityLabels[priority.new]}`,
     due === undefined ? '' : toDueChangeText(due.new, moment.today),
     repeat === undefined ? '' : toRepeatChangeText(repeat.new, isStatusMoment),
     steps === undefined ? '' : 'Steps changed',

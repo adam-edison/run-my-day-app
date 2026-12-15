@@ -4,6 +4,7 @@ import { repeatSchema } from '../task/repeat.domain';
 import {
   dueSchema,
   stepStatusSchema,
+  taskPrioritySchema,
   taskStatusSchema,
   timeSpentSecondsSchema,
 } from '../task/task.domain';
@@ -55,6 +56,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
   changes: z
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
+      priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })

@@ -22,6 +22,7 @@ const taskColumns = {
   id: task.id,
   title: task.title,
   status: task.status,
+  priority: task.priority,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
@@ -45,10 +46,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, status, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, status, userId })
+      .values({ title, status, priority, userId })
       .returning(taskColumns);
 
     if (row === undefined) {
@@ -90,13 +91,20 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, dueDate: due?.date ?? null, dueTime: due?.time ?? null, repeat })
+      .set({
+        title,
+        status,
+        priority,
+        dueDate: due?.date ?? null,
+        dueTime: due?.time ?? null,
+        repeat,
+      })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -183,6 +191,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       id,
       title,
       status,
+      priority,
       createdAt,
       dueDate,
       dueTime,
@@ -197,6 +206,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       id,
       title,
       status,
+      priority,
       createdAt: createdAt.toISOString(),
       steps,
       due,

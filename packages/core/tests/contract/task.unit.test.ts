@@ -78,6 +78,7 @@ describe('task definition', () => {
       title: 'Call the dentist',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
