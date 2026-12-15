@@ -143,5 +143,3 @@ export const initialDueDialogContents: DueDialogContext = {
   endsError: null,
   endMonth: '',
 };
-
-export const endBeforeDueMessage = 'Choose an end date after the due date.';

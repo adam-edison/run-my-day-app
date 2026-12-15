@@ -61,6 +61,52 @@ describe('the Repeat ends control in the due date dialog', () => {
     ]);
   });
 
+  it('saves an endless repeat when Endless replaces a repeat count', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: { date: '2026-12-14', time: null },
+      repeat: {
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+        ends: { type: 'afterCount' as const, count: 3 },
+      },
+      title: 'Take antibiotics',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Take antibiotics',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    const dialog = screen.getByLabelText('Choose the due date');
+    expect(within(dialog).getByLabelText('Times left')).toHaveDisplayValue('3');
+    await user.press(
+      within(dialog).getByRole('button', { name: 'Repeat ends, End by a repeat count' })
+    );
+    await user.press(screen.getByRole('radio', { name: 'Endless' }));
+    expect(within(dialog).queryByLabelText('Times left')).toBeNull();
+    await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
+      {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+    ]);
+  });
+
   it('puts the date pressed on the end date calendar into the End date field', async () => {
     const task = {
       id: 'a',

@@ -164,6 +164,11 @@ export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
 
 export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
 
+export interface RepeatDueInput {
+  due: { date: string } | null;
+  repeat: Repeat | null;
+}
+
 export interface RepeatEndsDraft {
   choice: RepeatEndsChoice;
   date: string;

@@ -1,4 +1,3 @@
-import { Temporal } from 'temporal-polyfill';
 import type { z } from 'zod';
 
 import { toNextOccurrence } from '../task/next-occurrence.helpers';
@@ -8,14 +7,9 @@ import {
   type RepeatEndsDraft,
   repeatSchema,
 } from '../task/repeat.domain';
-import { isRepeatComingDue } from '../task/repeat-coming-due.helpers';
-import { dueDateSchema, neverDueAgainMessage } from '../task/task.domain';
-import {
-  endBeforeDueMessage,
-  type EndsIssueInput,
-  type RuleEndsIssueInput,
-  type ShownEndsInput,
-} from './due-dialog.domain';
+import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
+import { dueDateSchema, endBeforeDueMessage, neverDueAgainMessage } from '../task/task.domain';
+import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
 
 const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
 
@@ -29,6 +23,16 @@ export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | nul
   }
 
   return { ...repeat, ends: toEnds(ends) };
+}
+
+export function isEndsChanged(context: ShownEndsInput): boolean {
+  const { ends, repeat } = context;
+  const chosenDraft = toEditedEnds(context);
+  const savedDraft = toEndsDraft(repeat);
+  const chosenEnds = toEnds(chosenDraft);
+  const savedEnds = toEnds(savedDraft);
+  const isSame = JSON.stringify(chosenEnds) === JSON.stringify(savedEnds);
+  return ends !== null && !isSame;
 }
 
 export function readEndsIssues(input: EndsIssueInput): string[] {
@@ -49,7 +53,7 @@ function readRuleEndsIssues(input: RuleEndsIssueInput): string[] {
   const { repeat, dueDate } = input;
   const due = { date: dueDate };
 
-  if (repeat.ends.type === 'onDate' && Temporal.PlainDate.compare(repeat.ends.date, dueDate) < 0) {
+  if (!isEndOnOrAfterDue({ due, repeat })) {
     return [endBeforeDueMessage];
   }
 
