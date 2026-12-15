@@ -113,10 +113,39 @@ describe('task view RPC adapter', () => {
     };
 
     await expect(taskViewApi.createTaskView({ name: 'Replies' }, signal)).resolves.toEqual(created);
-    await expect(taskViewApi.updateTaskView(request, signal)).resolves.toEqual(saved);
+    await expect(taskViewApi.updateTaskView(request, signal)).resolves.toEqual({
+      type: 'saved',
+      view: saved,
+    });
     expect(receive.mock.calls).toEqual([
       ['/rpc/taskViews/create', 'orpc', { json: { name: 'Replies' } }],
       ['/rpc/taskViews/update', 'orpc', { json: request }],
     ]);
+  });
+
+  it('reports a save the server refuses with NOT_FOUND as refused', async () => {
+    const origin = await startHttpServer((_request, response) => {
+      response.statusCode = 404;
+      response.setHeader('Content-Type', 'application/json');
+      const error = { defined: false, code: 'NOT_FOUND', status: 404, message: 'Not found' };
+      response.end(JSON.stringify({ json: error }));
+    });
+    const taskViewApi = new TaskViewApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
+      }),
+    });
+    const request = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      name: 'Replies',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+
+    await expect(
+      taskViewApi.updateTaskView(request, new AbortController().signal)
+    ).resolves.toEqual({ type: 'refused' });
   });
 });

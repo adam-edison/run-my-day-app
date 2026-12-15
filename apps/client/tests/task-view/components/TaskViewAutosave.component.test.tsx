@@ -75,4 +75,30 @@ describe('editing a saved task view', () => {
     expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
     expect(screen.queryByText('All changes saved')).toBeNull();
   });
+
+  it('still saves a sort added to "Replies" when the Tasks screen closes during the pause', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskViewApi = new TaskViewApiFake([
+      {
+        id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        name: 'Replies',
+        filter: { type: 'group', match: 'all', conditions: [] },
+        sorts: [],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ taskViewApi }));
+    await user.press(await screen.findByRole('button', { name: 'Replies' }));
+    await user.press(screen.getByRole('button', { name: 'Sort' }));
+    await user.press(
+      within(screen.getByLabelText('Sorts')).getByRole('button', { name: 'Add sort' })
+    );
+    await screen.unmount();
+    await jest.advanceTimersByTimeAsync(0);
+
+    expect(await taskViewApi.listTaskViews()).toMatchObject([
+      { name: 'Replies', sorts: [{ property: 'title', direction: 'ascending' }] },
+    ]);
+  });
 });

@@ -23,7 +23,7 @@ export function TaskViewTools({
   filterBuilderProps,
   sortListProps,
   saveViewProps,
-  viewSaveProps,
+  viewAutosaveProps,
 }: TaskViewToolsProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -64,12 +64,14 @@ export function TaskViewTools({
           <Button title="Save view" onPress={saveViewProps.onOpen} />
         </View>
       )}
-      {viewSaveProps.statusText !== null && (
+      {viewAutosaveProps.statusText !== null && (
         <View style={styles.status}>
           <ThemedText variant="muted" role="status" style={styles.statusText}>
-            {viewSaveProps.statusText}
+            {viewAutosaveProps.statusText}
           </ThemedText>
-          {viewSaveProps.isResetShown && <Button title="Reset" onPress={viewSaveProps.onReset} />}
+          {viewAutosaveProps.isResetShown && (
+            <Button title="Reset" onPress={viewAutosaveProps.onReset} />
+          )}
         </View>
       )}
       <SaveViewDialog save={saveViewProps} />

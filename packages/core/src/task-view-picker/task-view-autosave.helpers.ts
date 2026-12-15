@@ -1,8 +1,8 @@
-import { fromCallback } from 'xstate';
+import { assertEvent, fromCallback } from 'xstate';
 
-import type { UpdateTaskViewRequest } from '../task-view/task-view.domain';
+import type { TaskView, UpdateTaskViewRequest } from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
-import { isSameQuery, toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, isSameQuery, toDraftQuery } from './picked-tasks.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerContext,
@@ -10,41 +10,52 @@ import type {
   TaskViewPickerPieceInput,
 } from './task-view-picker.domain';
 
-export const taskViewAutosaveStates = {
-  waiting: {
-    after: { taskViewSaveDelay: 'autosaving' },
-    on: { viewChosen: { target: 'autosaving', actions: 'recordChosenView' } },
-  },
-  autosaving: {
-    invoke: { src: 'autosaveTaskView', input: toUnsavedViewInput },
-    on: {
-      draftChanged: {},
-      viewAutosaved: { target: 'resuming', actions: 'recordAutosavedView' },
-      autosaveFailed: 'retrying',
-    },
-  },
-  resuming: {
-    always: [
-      { guard: 'isDraftSent', target: 'idle', actions: 'clearDraft' },
-      { guard: 'isDraftSaved', target: 'idle', actions: 'clearDraft' },
-      { guard: 'isDraftUnfinished', target: 'invalid' },
-      { target: 'autosaving', actions: 'recordUnsavedView' },
-    ],
-  },
-  invalid: { on: { refreshed: '#taskViewPicker.loading' } },
-  retrying: { after: { taskViewRetryDelay: 'autosaving' } },
+const chooseAndCheck = { target: 'checking', actions: 'recordChosenView' } as const;
+
+const refreshWhenNotCreating = {
+  guard: 'isNotCreating',
+  target: '#taskViewPicker.loading',
 } as const;
 
-export const draftChangeTransitions = [
-  { guard: 'isOnAllTasks' },
-  { guard: 'isDraftSaved', target: '.idle', actions: 'clearDraft' },
-  { guard: 'isDraftUnfinished', target: '.invalid' },
-  { target: '.waiting', reenter: true, actions: 'recordUnsavedView' },
-] as const;
-
-export function isOnSavedView({ context }: TaskViewPickerPieceInput): boolean {
-  return context.taskViews.some(view => view.id === context.chosenViewId);
-}
+export const taskViewAutosaveRegion = {
+  initial: 'checking',
+  on: {
+    draftChanged: [
+      { guard: 'isOnAllTasks', target: '.saved' },
+      { guard: 'isDraftSaved', target: '.saved', actions: 'clearDraft' },
+      { guard: 'isDraftUnfinished', target: '.invalid' },
+      { target: '.waiting', reenter: true, actions: 'recordUnsavedView' },
+    ],
+  },
+  states: {
+    checking: {
+      always: [
+        { guard: 'isOnAllTasks', target: 'saved' },
+        { guard: 'isDraftSent', target: 'saved', actions: 'clearDraft' },
+        { guard: 'isDraftSaved', target: 'saved', actions: 'clearDraft' },
+        { guard: 'isDraftUnfinished', target: 'invalid' },
+        { target: 'autosaving', actions: 'recordUnsavedView' },
+      ],
+    },
+    saved: { on: { refreshed: refreshWhenNotCreating } },
+    waiting: {
+      after: { taskViewSaveDelay: 'autosaving' },
+      on: { viewChosen: { target: 'autosaving', actions: 'recordChosenView' } },
+    },
+    autosaving: {
+      invoke: { src: 'autosaveTaskView', input: toUnsavedViewInput },
+      on: {
+        draftChanged: {},
+        viewAutosaved: { target: 'checking', actions: 'recordAutosavedView' },
+        autosaveRefused: 'refused',
+        autosaveFailed: 'retrying',
+      },
+    },
+    invalid: { on: { viewChosen: chooseAndCheck, refreshed: refreshWhenNotCreating } },
+    retrying: { after: { taskViewRetryDelay: 'autosaving' } },
+    refused: { on: { viewChosen: chooseAndCheck } },
+  },
+} as const;
 
 export function isDraftSaved({ context }: TaskViewPickerPieceInput): boolean {
   const saved = toDraftQuery({ ...context, draft: null });
@@ -60,7 +71,8 @@ export function isDraftSent({ context }: TaskViewPickerPieceInput): boolean {
 }
 
 export function isDraftUnfinished({ context }: TaskViewPickerPieceInput): boolean {
-  return hasUnfinishedCondition(toDraftQuery(context).filter);
+  const query = toDraftQuery(context);
+  return hasUnfinishedCondition(query.filter);
 }
 
 export function toUnsavedView({ context }: TaskViewPickerPieceInput) {
@@ -72,9 +84,21 @@ export function toUnsavedView({ context }: TaskViewPickerPieceInput) {
 }
 
 export function toAutosavedViews({ context, event }: TaskViewPickerPieceInput) {
-  const view = event.type === 'viewAutosaved' ? event.view : null;
-  const taskViews = context.taskViews.map(item => (item.id === view?.id ? view : item));
-  return { taskViews };
+  assertEvent(event, 'viewAutosaved');
+  return { taskViews: toReplacedViews(context.taskViews, event.view) };
+}
+
+export function toReplacedViews(taskViews: TaskView[], view: TaskView): TaskView[] {
+  return taskViews.map(item => (item.id === view.id ? view : item));
+}
+
+export function toPendingTaskViewSave(
+  context: TaskViewPickerContext,
+  isPending: boolean
+): UpdateTaskViewRequest[] {
+  const { unsavedView } = context;
+  const isSaveDue = isPending && isChosenViewSaved(context) && unsavedView !== null;
+  return isSaveDue ? [unsavedView] : [];
 }
 
 export function createTaskViewAutosaveRequest(taskViewApi: TaskViewApiInterface) {
@@ -106,8 +130,10 @@ async function attemptTaskViewAutosave(
   signal: AbortSignal
 ): Promise<TaskViewPickerEvent> {
   try {
-    const view = await taskViewApi.updateTaskView(request, signal);
-    return { type: 'viewAutosaved', view };
+    const result = await taskViewApi.updateTaskView(request, signal);
+    return result.type === 'saved'
+      ? { type: 'viewAutosaved', view: result.view }
+      : { type: 'autosaveRefused' };
   } catch {
     return { type: 'autosaveFailed' };
   }

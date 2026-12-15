@@ -138,7 +138,7 @@ export interface SaveViewProps {
   onSave: () => void;
 }
 
-export interface ViewSaveProps {
+export interface ViewAutosaveProps {
   statusText: string | null;
   isResetShown: boolean;
   onReset: () => void;
@@ -155,5 +155,5 @@ export interface TaskViewToolsProps {
   filterBuilderProps: FilterBuilderProps;
   sortListProps: SortListProps;
   saveViewProps: SaveViewProps;
-  viewSaveProps: ViewSaveProps;
+  viewAutosaveProps: ViewAutosaveProps;
 }

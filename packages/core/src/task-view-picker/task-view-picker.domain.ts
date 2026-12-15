@@ -1,4 +1,4 @@
-import type { SnapshotFrom } from 'xstate';
+import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
@@ -18,8 +18,10 @@ export interface TaskViewApiInterface {
   listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
   listRoutineTaskIds(signal: AbortSignal): Promise<string[]>;
   createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
-  updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
+  updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
 }
+
+export type TaskViewSaveResult = { type: 'saved'; view: TaskView } | { type: 'refused' };
 
 export interface TaskViewPickerContext {
   taskViews: TaskView[];
@@ -53,6 +55,7 @@ export type TaskViewPickerEvent =
   | { type: 'draftChanged' }
   | { type: 'viewReset' }
   | { type: 'viewAutosaved'; view: TaskView }
+  | { type: 'autosaveRefused' }
   | { type: 'autosaveFailed' }
   | { type: 'saveOpened' }
   | { type: 'saveClosed' }
@@ -74,9 +77,11 @@ export interface TaskViewPickerPieceInput {
 
 export type TaskViewPickerSnapshot = SnapshotFrom<ReturnType<typeof createTaskViewPickerMachine>>;
 
+export type TaskViewPickerActorRef = ActorRefFrom<ReturnType<typeof createTaskViewPickerMachine>>;
+
 export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready';
 
-export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying';
+export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused';
 
 export const taskViewSaveDelayMilliseconds = 1000;
 
@@ -85,7 +90,6 @@ export const taskViewRetryDelayMilliseconds = 5000;
 export interface TaskViewSaveInput {
   name: string;
   query: TaskViewQuery;
-  viewId: string | null;
 }
 
 export interface TaskViewSaveRun {

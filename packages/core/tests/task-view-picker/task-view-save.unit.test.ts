@@ -20,7 +20,9 @@ describe('saving a task view', () => {
     const createTaskView = vi
       .fn<TaskViewApiInterface['createTaskView']>()
       .mockResolvedValue(created);
-    const updateTaskView = vi.fn<TaskViewApiInterface['updateTaskView']>().mockResolvedValue(saved);
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ createTaskView, updateTaskView });
 
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'priority' } });
@@ -39,7 +41,7 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
-    expect(done.value).toEqual({ ready: 'idle' });
+    expect(done.value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
     expect(done.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(done.context.taskViews).toEqual([saved]);
     expect(done.context.isSaveOpen).toBe(false);
@@ -75,7 +77,7 @@ describe('saving a task view', () => {
     expect(actor.getSnapshot().context.saveProblems).toEqual([
       { field: 'name', message: 'Enter a name.' },
     ]);
-    expect(actor.getSnapshot().value).toEqual({ ready: 'idle' });
+    expect(actor.getSnapshot().value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
     expect(createTaskView).not.toHaveBeenCalled();
   });
 
@@ -98,7 +100,7 @@ describe('saving a task view', () => {
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
       .mockRejectedValueOnce(new Error('The server did not answer'))
-      .mockResolvedValue(saved);
+      .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ createTaskView, updateTaskView });
 
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
@@ -107,11 +109,11 @@ describe('saving a task view', () => {
     actor.send({ type: 'saveRequested' });
     await vi.advanceTimersByTimeAsync(0);
     const failed = actor.getSnapshot();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(1000);
     const done = actor.getSnapshot();
     vi.useRealTimers();
 
-    expect(failed.value).toEqual({ ready: 'retrying' });
+    expect(failed.value).toEqual({ ready: { create: 'idle', autosave: 'waiting' } });
     expect(failed.context.isSaveOpen).toBe(false);
     expect(failed.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(createTaskView).toHaveBeenCalledOnce();
@@ -124,7 +126,7 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
-    expect(done.value).toEqual({ ready: 'idle' });
+    expect(done.value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
     expect(done.context.taskViews).toEqual([saved]);
   });
 });

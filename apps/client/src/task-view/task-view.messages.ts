@@ -95,6 +95,7 @@ export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
   saving: 'Saving…',
   invalid: 'Not saved. Choose a value for each filter.',
   retrying: 'Not saved yet. The app keeps trying to reach the server.',
+  refused: 'Not saved. The server refused this change.',
 };
 
 export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';

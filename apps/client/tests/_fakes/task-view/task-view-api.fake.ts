@@ -3,7 +3,7 @@ import type {
   TaskView,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
-import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
+import type { TaskViewApiInterface, TaskViewSaveResult } from '@run-my-day/core/task-view-picker';
 
 export class TaskViewApiFake implements TaskViewApiInterface {
   private readonly taskViews: TaskView[];
@@ -37,16 +37,21 @@ export class TaskViewApiFake implements TaskViewApiInterface {
     return structuredClone(view);
   }
 
-  async updateTaskView({ id, name, filter, sorts }: UpdateTaskViewRequest): Promise<TaskView> {
+  async updateTaskView({
+    id,
+    name,
+    filter,
+    sorts,
+  }: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
     const index = this.taskViews.findIndex(view => view.id === id);
     const stored = this.taskViews[index];
 
     if (stored === undefined) {
-      throw new Error(`No task view ${id}`);
+      return { type: 'refused' };
     }
 
     const view = { ...stored, name: name.trim(), filter, sorts };
     this.taskViews[index] = view;
-    return structuredClone(view);
+    return { type: 'saved', view: structuredClone(view) };
   }
 }

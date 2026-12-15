@@ -1,16 +1,14 @@
-import { assertEvent, assign, fromCallback, not, raise, setup } from 'xstate';
+import { assertEvent, assign, fromCallback, not, raise, setup, stateIn } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
-import { toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, toDraftQuery } from './picked-tasks.helpers';
 import {
   createTaskViewAutosaveRequest,
-  draftChangeTransitions,
   isDraftSaved,
   isDraftSent,
   isDraftUnfinished,
-  isOnSavedView,
-  taskViewAutosaveStates,
+  taskViewAutosaveRegion,
   toAutosavedViews,
   toUnsavedView,
 } from './task-view-autosave.helpers';
@@ -31,6 +29,8 @@ import {
   taskViewSaveDelayMilliseconds,
 } from './task-view-picker.domain';
 
+const isCreating = stateIn({ ready: { create: 'creating' } });
+
 export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
   return setup({
     types: {} as TaskViewPickerMachineTypes,
@@ -45,8 +45,9 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
     },
     guards: {
       isNewViewReady,
-      isOnAllTasks: not(isOnSavedView),
-      isOnSavedView,
+      isOnAllTasks: ({ context }) => !isChosenViewSaved(context),
+      isOnSavedView: ({ context }) => isChosenViewSaved(context),
+      isNotCreating: not(isCreating),
       isDraftSaved,
       isDraftSent,
       isDraftUnfinished,
@@ -124,40 +125,42 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       },
       loadFailed: { on: { refreshed: 'loading' } },
       ready: {
-        initial: 'idle',
-        on: {
-          draftChanged: draftChangeTransitions,
-          saveOpened: { actions: 'openSave' },
-          saveClosed: { actions: 'closeSave' },
-          saveNameChanged: { actions: 'recordSaveName' },
-        },
+        type: 'parallel',
         states: {
-          idle: {
+          create: {
+            initial: 'idle',
             on: {
-              refreshed: '#taskViewPicker.loading',
-              saveRequested: [
-                { guard: 'isNewViewReady', target: 'creating', actions: 'clearSaveProblems' },
-                { actions: 'recordNewViewProblems' },
-              ],
+              saveOpened: { actions: 'openSave' },
+              saveClosed: { actions: 'closeSave' },
+              saveNameChanged: { actions: 'recordSaveName' },
             },
-          },
-          creating: {
-            invoke: { src: 'saveTaskView', input: toNewViewInput },
-            on: {
-              draftChanged: {},
-              viewCreated: { actions: 'recordCreatedView' },
-              viewSaved: { target: 'idle', actions: 'recordSavedView' },
-              saveFailed: [
-                {
-                  guard: 'isOnSavedView',
-                  target: 'retrying',
-                  actions: ['closeSave', 'recordUnsavedView'],
+            states: {
+              idle: {
+                on: {
+                  saveRequested: [
+                    { guard: 'isNewViewReady', target: 'creating', actions: 'clearSaveProblems' },
+                    { actions: 'recordNewViewProblems' },
+                  ],
                 },
-                { target: 'idle', actions: 'recordSaveFailure' },
-              ],
+              },
+              creating: {
+                invoke: { src: 'saveTaskView', input: toNewViewInput },
+                on: {
+                  viewCreated: { actions: 'recordCreatedView' },
+                  viewSaved: { target: 'idle', actions: 'recordSavedView' },
+                  saveFailed: [
+                    {
+                      guard: 'isOnSavedView',
+                      target: 'idle',
+                      actions: ['closeSave', 'announceDraftChange'],
+                    },
+                    { target: 'idle', actions: 'recordSaveFailure' },
+                  ],
+                },
+              },
             },
           },
-          ...taskViewAutosaveStates,
+          autosave: taskViewAutosaveRegion,
         },
       },
     },

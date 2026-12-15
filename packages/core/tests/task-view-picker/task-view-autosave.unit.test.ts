@@ -32,7 +32,9 @@ describe('saving a chosen task view on its own', () => {
         { property: 'title' as const, direction: 'ascending' as const },
       ],
     };
-    const updateTaskView = vi.fn<TaskViewApiInterface['updateTaskView']>().mockResolvedValue(saved);
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
@@ -74,7 +76,7 @@ describe('saving a chosen task view on its own', () => {
     };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValue(replies);
+      .mockResolvedValue({ type: 'saved', view: replies });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
@@ -111,8 +113,8 @@ describe('saving a chosen task view on its own', () => {
     const changed = { ...replies, sorts: [] };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValueOnce(changed)
-      .mockResolvedValueOnce(replies);
+      .mockResolvedValueOnce({ type: 'saved', view: changed })
+      .mockResolvedValueOnce({ type: 'saved', view: replies });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
@@ -150,7 +152,9 @@ describe('saving a chosen task view on its own', () => {
       ...replies,
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
-    const updateTaskView = vi.fn<TaskViewApiInterface['updateTaskView']>().mockResolvedValue(saved);
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ taskViews: [replies, bills], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
@@ -171,7 +175,7 @@ describe('saving a chosen task view on its own', () => {
     expect(actor.getSnapshot().context.taskViews).toEqual([saved, bills]);
   });
 
-  it('keeps trying every five seconds after a save fails', async () => {
+  it('tries again five seconds after a save fails, and not sooner', async () => {
     const replies = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -186,16 +190,19 @@ describe('saving a chosen task view on its own', () => {
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
       .mockRejectedValueOnce(new Error('The server did not answer'))
-      .mockResolvedValue(saved);
+      .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
     await vi.advanceTimersByTimeAsync(1000);
     const failed = actor.getSnapshot();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(4999);
+    const callsBeforeRetry = updateTaskView.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(1);
 
     expect(toTaskViewSaveStatus(failed)).toBe('retrying');
+    expect(callsBeforeRetry).toBe(1);
     expect(updateTaskView).toHaveBeenCalledTimes(2);
     expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');
     expect(actor.getSnapshot().context.taskViews).toEqual([saved]);

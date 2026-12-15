@@ -31,6 +31,10 @@ export function toDraftQuery({
   return { filter, sorts };
 }
 
+export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {
+  return taskViews.some(view => view.id === chosenViewId);
+}
+
 export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolean {
   return toQueryText(first) === toQueryText(second);
 }

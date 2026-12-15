@@ -1,5 +1,5 @@
 import { emptyTaskViewFilter } from '../task-view/task-view.domain';
-import { isSameQuery, toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, isSameQuery, toDraftQuery } from './picked-tasks.helpers';
 import type {
   TaskViewPickerContext,
   TaskViewPickerPhase,
@@ -7,13 +7,16 @@ import type {
   TaskViewSaveStatus,
 } from './task-view-picker.domain';
 
-const saveStatuses = [
-  ['waiting', 'saving'],
-  ['autosaving', 'saving'],
-  ['resuming', 'saving'],
-  ['invalid', 'invalid'],
-  ['retrying', 'retrying'],
-] as const;
+const saveStatusByState: Record<string, TaskViewSaveStatus> = {
+  waiting: 'saving',
+  autosaving: 'saving',
+  checking: 'saving',
+  invalid: 'invalid',
+  retrying: 'retrying',
+  refused: 'refused',
+};
+
+const pendingStates = new Set(['waiting', 'autosaving', 'checking', 'retrying']);
 
 export function toTaskViewPickerPhase(snapshot: TaskViewPickerSnapshot): TaskViewPickerPhase {
   if (snapshot.matches('loading')) {
@@ -24,12 +27,16 @@ export function toTaskViewPickerPhase(snapshot: TaskViewPickerSnapshot): TaskVie
 }
 
 export function toTaskViewSaveStatus(snapshot: TaskViewPickerSnapshot): TaskViewSaveStatus {
-  const match = saveStatuses.find(([state]) => snapshot.matches({ ready: state }));
-  return match?.[1] ?? 'saved';
+  return saveStatusByState[toAutosaveState(snapshot)] ?? 'saved';
+}
+
+export function isTaskViewSavePending(snapshot: TaskViewPickerSnapshot): boolean {
+  const state = toAutosaveState(snapshot);
+  return pendingStates.has(state);
 }
 
 export function isCreatingTaskView(snapshot: TaskViewPickerSnapshot): boolean {
-  return snapshot.matches({ ready: 'creating' });
+  return snapshot.matches({ ready: { create: 'creating' } });
 }
 
 export function isNewViewEdited(context: TaskViewPickerContext): boolean {
@@ -44,6 +51,6 @@ export function isViewChangedSinceOpened(context: TaskViewPickerContext): boolea
   return isChosenViewSaved(context) && openedQuery !== null && !isSameQuery(query, openedQuery);
 }
 
-function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {
-  return taskViews.some(view => view.id === chosenViewId);
+function toAutosaveState({ value }: TaskViewPickerSnapshot): string {
+  return typeof value === 'object' ? value.ready.autosave : '';
 }
