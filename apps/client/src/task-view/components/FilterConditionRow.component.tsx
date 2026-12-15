@@ -1,11 +1,9 @@
 import type { TaskViewOperand } from '@run-my-day/core/task-view';
 import { toOperators } from '@run-my-day/core/task-view-builder';
-import X from 'lucide-react-native/icons/x';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { FilterConditionRowProps } from '../task-view.domain';
 import {
   FILTER_OPERATOR_LABELS,
@@ -15,6 +13,7 @@ import {
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterConnector } from './FilterConnector.component';
 import { FilterValueField } from './FilterValueField.component';
+import { RemoveButton } from './RemoveButton.component';
 
 const propertyChoices = FILTER_PROPERTY_ORDER.map(property => ({
   value: property,
@@ -29,7 +28,6 @@ export function FilterConditionRow({
   onEdit,
 }: FilterConditionRowProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const operators = toOperators(condition.property);
   const operatorChoices = operators.map(operator => ({
     value: operator,
@@ -68,14 +66,10 @@ export function FilterConditionRow({
         tasks={tasks}
         onChange={change => onEdit({ type: 'conditionChanged', place, change })}
       />
-      <Pressable
-        role="button"
-        aria-label={`Remove filter ${propertyLabel} ${operatorLabel}${valueText}`}
-        style={styles.remove}
+      <RemoveButton
+        label={`Remove filter ${propertyLabel} ${operatorLabel}${valueText}`}
         onPress={() => onEdit({ type: 'itemRemoved', place })}
-      >
-        <X size={16} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
-      </Pressable>
+      />
     </View>
   );
 }
@@ -90,12 +84,5 @@ const useStyles = themedStyles(() => ({
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  remove: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
   },
 }));

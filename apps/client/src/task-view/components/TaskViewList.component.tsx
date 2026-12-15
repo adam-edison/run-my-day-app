@@ -19,6 +19,7 @@ export function TaskViewList({
   onRetry,
 }: TaskViewListProps) {
   const styles = useStyles();
+  const isLoaded = phase === 'ready' || phase === 'saving';
 
   return (
     <View role="group" aria-label="Views" style={styles.list}>
@@ -37,12 +38,12 @@ export function TaskViewList({
           <Button title="Try again" onPress={onRetry} />
         </View>
       )}
-      {phase === 'ready' && choices.length === 0 && (
+      {isLoaded && choices.length === 0 && (
         <ThemedText variant="muted">
           {find.trim() === '' ? 'No views yet.' : 'No view matches.'}
         </ThemedText>
       )}
-      {phase === 'ready' &&
+      {isLoaded &&
         choices.map(choice => (
           <TaskViewRow
             key={choice.id}

@@ -3,6 +3,7 @@ import { assertEvent, assign, fromCallback, setup } from 'xstate';
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
 import { toDraftQuery } from './picked-tasks.helpers';
+import { createTaskViewSaveRequest, toSaveProblems } from './task-view-save.helpers';
 import {
   initialTaskViewPickerContext,
   type TaskViewApiInterface,
@@ -10,10 +11,22 @@ import {
   type TaskViewPickerMachineTypes,
 } from './task-view-picker.domain';
 
+const saveFailedMessage = 'Could not save the view. Try again.';
+
 export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
   return setup({
     types: {} as TaskViewPickerMachineTypes,
-    actors: { loadTaskViews: createTaskViewLoadRequest(taskViewApi) },
+    actors: {
+      loadTaskViews: createTaskViewLoadRequest(taskViewApi),
+      saveTaskView: createTaskViewSaveRequest(taskViewApi),
+    },
+    guards: {
+      canSave: ({ context, event }) => {
+        assertEvent(event, 'saveRequested');
+        const query = toDraftQuery(context);
+        return toSaveProblems(event.name, query).length === 0;
+      },
+    },
     actions: {
       recordLoadedViews: assign(({ context, event }) => {
         assertEvent(event, 'loaded');
@@ -42,6 +55,33 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const sorts = toEditedSorts(query.sorts, event.edit);
         return { draft: { ...query, sorts } };
       }),
+      recordSaveProblems: assign(({ context, event }) => {
+        assertEvent(event, 'saveRequested');
+        const query = toDraftQuery(context);
+        return { saveName: event.name, saveProblems: toSaveProblems(event.name, query) };
+      }),
+      recordSaveName: assign(({ event }) => {
+        assertEvent(event, 'saveRequested');
+        return { saveName: event.name, saveProblems: [] };
+      }),
+      recordCreatedView: assign(({ context, event }) => {
+        assertEvent(event, 'viewCreated');
+        const draft = toDraftQuery(context);
+        return {
+          taskViews: [...context.taskViews, event.view],
+          chosenViewId: event.view.id,
+          draft,
+        };
+      }),
+      recordSavedView: assign(({ context, event }) => {
+        assertEvent(event, 'viewSaved');
+        const { view } = event;
+        const taskViews = context.taskViews.map(item => (item.id === view.id ? view : item));
+        return { taskViews, chosenViewId: view.id, draft: null, saveName: '', isSaveOpen: false };
+      }),
+      openSave: assign({ isSaveOpen: true, saveProblems: [] }),
+      closeSave: assign({ isSaveOpen: false, saveProblems: [] }),
+      recordSaveFailure: assign({ saveProblems: [saveFailedMessage] }),
       recordFind: assign(({ event }) => {
         assertEvent(event, 'viewsFound');
         return { find: event.find };
@@ -66,7 +106,34 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         },
       },
       loadFailed: { on: { refreshed: 'loading' } },
-      ready: { on: { refreshed: 'loading' } },
+      ready: {
+        on: {
+          refreshed: 'loading',
+          saveOpened: { actions: 'openSave' },
+          saveClosed: { actions: 'closeSave' },
+          saveRequested: [
+            { guard: 'canSave', target: 'saving', actions: 'recordSaveName' },
+            { actions: 'recordSaveProblems' },
+          ],
+        },
+      },
+      saving: {
+        invoke: {
+          src: 'saveTaskView',
+          input: ({ context }) => ({
+            name: context.saveName,
+            query: toDraftQuery(context),
+            viewId: context.taskViews.some(view => view.id === context.chosenViewId)
+              ? context.chosenViewId
+              : null,
+          }),
+        },
+        on: {
+          viewCreated: { actions: 'recordCreatedView' },
+          viewSaved: { target: 'ready', actions: 'recordSavedView' },
+          saveFailed: { target: 'ready', actions: 'recordSaveFailure' },
+        },
+      },
     },
   });
 }

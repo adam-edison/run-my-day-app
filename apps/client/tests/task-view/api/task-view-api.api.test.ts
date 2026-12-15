@@ -79,4 +79,44 @@ describe('task view RPC adapter', () => {
       ['/rpc/routines/list', 'orpc', { json: {} }],
     ]);
   });
+
+  it('creates a task view and saves its filter and sort through the RPC endpoint', async () => {
+    const filter = { type: 'group', match: 'all', conditions: [] };
+    const created = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Replies',
+      filter,
+      sorts: [],
+    };
+    const saved = { ...created, sorts: [{ property: 'due', direction: 'ascending' }] };
+    const receive = vi.fn();
+    const origin = await startHttpServer(async (request, response) => {
+      receive(request.url, request.headers['x-csrf-token'], await json(request));
+      response.setHeader('Content-Type', 'application/json');
+      const isCreate = request.url === '/rpc/taskViews/create';
+      response.end(JSON.stringify({ json: isCreate ? created : saved }));
+    });
+    const taskViewApi = new TaskViewApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
+      }),
+    });
+    const { signal } = new AbortController();
+    const request = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      name: 'Replies',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
+    };
+
+    await expect(taskViewApi.createTaskView({ name: 'Replies' }, signal)).resolves.toEqual(created);
+    await expect(taskViewApi.updateTaskView(request, signal)).resolves.toEqual(saved);
+    expect(receive.mock.calls).toEqual([
+      ['/rpc/taskViews/create', 'orpc', { json: { name: 'Replies' } }],
+      ['/rpc/taskViews/update', 'orpc', { json: request }],
+    ]);
+  });
 });

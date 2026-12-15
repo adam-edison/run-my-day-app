@@ -1,26 +1,31 @@
-import ListFilter from 'lucide-react-native/icons/list-filter';
 import { Pressable, Text } from 'react-native';
 
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { FilterToggleProps } from '../task-view.domain';
-import { toFilterCountLabel } from '../task-view.messages';
+import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
+import type { PanelToggleProps } from '../task-view.domain';
 
-export function FilterToggle({ count, isOpen, onToggle }: FilterToggleProps) {
+export function PanelToggle({
+  label,
+  accessibleLabel,
+  icon,
+  count,
+  isOpen,
+  onToggle,
+}: PanelToggleProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
+  const isPhone = useScreenSizeName() === 'phone';
 
   return (
     <Pressable
       role="button"
-      aria-label={count === 0 ? 'Filter' : toFilterCountLabel(count)}
+      aria-label={accessibleLabel}
       aria-expanded={isOpen}
       style={[styles.button, isOpen && styles.open]}
       onPress={onToggle}
     >
-      <ListFilter size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-      <Text style={styles.text}>Filter</Text>
+      {icon}
+      {!isPhone && <Text style={styles.text}>{label}</Text>}
       {count > 0 && <Text style={styles.count}>{count}</Text>}
     </Pressable>
   );
@@ -30,9 +35,8 @@ const useStyles = themedStyles(colors => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
     gap: spacing.xs,
-    height: 36,
+    height: 44,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,

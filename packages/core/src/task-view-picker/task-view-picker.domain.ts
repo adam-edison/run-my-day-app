@@ -1,6 +1,11 @@
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
-import type { TaskView, TaskViewQuery } from '../task-view/task-view.domain';
+import type {
+  CreateTaskViewRequest,
+  TaskView,
+  TaskViewQuery,
+  UpdateTaskViewRequest,
+} from '../task-view/task-view.domain';
 import type {
   TaskViewFilterEdit,
   TaskViewSortEdit,
@@ -9,6 +14,8 @@ import type {
 export interface TaskViewApiInterface {
   listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
   listRoutineTaskIds(signal: AbortSignal): Promise<string[]>;
+  createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
+  updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
 }
 
 export interface TaskViewPickerContext {
@@ -18,6 +25,9 @@ export interface TaskViewPickerContext {
   draft: TaskViewQuery | null;
   search: string;
   find: string;
+  isSaveOpen: boolean;
+  saveName: string;
+  saveProblems: string[];
 }
 
 export type TaskViewPickerEvent =
@@ -28,14 +38,37 @@ export type TaskViewPickerEvent =
   | { type: 'searched'; search: string }
   | { type: 'viewsFound'; find: string }
   | { type: 'filterEdited'; edit: TaskViewFilterEdit }
-  | { type: 'sortsEdited'; edit: TaskViewSortEdit };
+  | { type: 'sortsEdited'; edit: TaskViewSortEdit }
+  | { type: 'saveOpened' }
+  | { type: 'saveClosed' }
+  | { type: 'saveRequested'; name: string }
+  | { type: 'viewCreated'; view: TaskView }
+  | { type: 'viewSaved'; view: TaskView }
+  | { type: 'saveFailed' };
 
 export interface TaskViewPickerMachineTypes {
   context: TaskViewPickerContext;
   events: TaskViewPickerEvent;
 }
 
-export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready';
+export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready' | 'saving';
+
+export interface TaskViewPickerSnapshot {
+  context: TaskViewPickerContext;
+  value: TaskViewPickerPhase;
+}
+
+export interface TaskViewSaveInput {
+  name: string;
+  query: TaskViewQuery;
+  viewId: string | null;
+}
+
+export interface TaskViewSaveRun {
+  taskViewApi: TaskViewApiInterface;
+  signal: AbortSignal;
+  sendBack: (event: TaskViewPickerEvent) => void;
+}
 
 export interface PickedTasksInput<PickedTask extends Task> {
   tasks: PickedTask[];
@@ -65,4 +98,7 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   draft: null,
   search: '',
   find: '',
+  isSaveOpen: false,
+  saveName: '',
+  saveProblems: [],
 };

@@ -1,4 +1,8 @@
-import type { TaskView } from '@run-my-day/core/task-view';
+import type {
+  CreateTaskViewRequest,
+  TaskView,
+  UpdateTaskViewRequest,
+} from '@run-my-day/core/task-view';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
@@ -13,6 +17,14 @@ export class TaskViewApiClient implements TaskViewApiInterface {
 
   listTaskViews(signal: AbortSignal): Promise<TaskView[]> {
     return this.serverConnection.rpc.taskViews.list({}, { signal });
+  }
+
+  createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView> {
+    return this.serverConnection.rpc.taskViews.create(request, { signal });
+  }
+
+  updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskView> {
+    return this.serverConnection.rpc.taskViews.update(request, { signal });
   }
 
   async listRoutineTaskIds(signal: AbortSignal): Promise<string[]> {

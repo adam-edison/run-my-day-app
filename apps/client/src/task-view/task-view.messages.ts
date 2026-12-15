@@ -3,6 +3,7 @@ import type {
   TaskViewGroupMatch,
   TaskViewOperator,
   TaskViewProperty,
+  TaskViewSort,
 } from '@run-my-day/core/task-view';
 import { toOptions } from '@run-my-day/core/task-view-builder';
 
@@ -63,6 +64,11 @@ export const FILTER_DATE_CHOICES: readonly FilterChoice<string>[] = [
   { value: 'exact', label: 'Exact date' },
 ];
 
+export const SORT_DIRECTION_CHOICES: readonly FilterChoice<TaskViewSort['direction']>[] = [
+  { value: 'ascending', label: 'Ascending' },
+  { value: 'descending', label: 'Descending' },
+];
+
 export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
   'title',
   'status',
@@ -78,17 +84,34 @@ export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
 
 const optionLabels: Record<string, string> = { ...taskStatusLabels, ...PRIORITY_MENU_LABELS };
 
+export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
+  FILTER_PROPERTY_ORDER.filter(
+    (property): property is TaskViewSort['property'] => property !== 'id'
+  );
+
 export function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
   const options = toOptions(property);
   return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));
 }
 
 export function toFilterCountLabel(count: number): string {
-  return count === 1 ? 'Filter, 1 filter' : `Filter, ${count} filters`;
+  return toCountLabel('Filter', count, 'filter');
+}
+
+export function toSortCountLabel(count: number): string {
+  return toCountLabel('Sort', count, 'sort');
 }
 
 export function toMatchCountText(matchCount: number, taskCount: number): string {
   return taskCount === 1
     ? `${matchCount} of 1 task matches`
     : `${matchCount} of ${taskCount} tasks match`;
+}
+
+function toCountLabel(label: string, count: number, unit: string): string {
+  if (count === 0) {
+    return label;
+  }
+
+  return count === 1 ? `${label}, 1 ${unit}` : `${label}, ${count} ${unit}s`;
 }

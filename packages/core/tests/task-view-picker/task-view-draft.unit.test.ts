@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createActor, waitFor } from 'xstate';
 
-import { createTaskViewPickerMachine } from '../../src/task-view-picker/task-view-picker.machine';
+import { startTaskViewPicker } from '../_fixtures/task-view/started-task-view-picker';
 
 describe('a task view being edited', () => {
   it('starts from the chosen view, keeps the edit, and drops it when another view is chosen', async () => {
@@ -23,14 +22,7 @@ describe('a task view being edited', () => {
       },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
-    const actor = createActor(
-      createTaskViewPickerMachine({
-        listTaskViews: () => Promise.resolve([replies]),
-        listRoutineTaskIds: () => Promise.resolve([]),
-      })
-    );
-    actor.start();
-    await waitFor(actor, snapshot => snapshot.matches('ready'));
+    const actor = await startTaskViewPicker({ taskViews: [replies] });
 
     actor.send({ type: 'viewChosen', id: replies.id });
     actor.send({
@@ -48,14 +40,7 @@ describe('a task view being edited', () => {
   });
 
   it('starts from no conditions and no sorts on All tasks', async () => {
-    const actor = createActor(
-      createTaskViewPickerMachine({
-        listTaskViews: () => Promise.resolve([]),
-        listRoutineTaskIds: () => Promise.resolve([]),
-      })
-    );
-    actor.start();
-    await waitFor(actor, snapshot => snapshot.matches('ready'));
+    const actor = await startTaskViewPicker({});
 
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'priority' } });
 

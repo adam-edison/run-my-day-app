@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { TaskViewCondition, TaskViewGroup } from '@run-my-day/core/task-view';
+import type { TaskViewCondition, TaskViewGroup, TaskViewSort } from '@run-my-day/core/task-view';
 import type {
   TaskViewConditionChange,
   TaskViewFilterEdit,
   TaskViewFilterPlace,
+  TaskViewSortEdit,
 } from '@run-my-day/core/task-view-builder';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
@@ -99,7 +101,10 @@ export interface FilterTextInputProps {
   onChangeText: (text: string) => void;
 }
 
-export interface FilterToggleProps {
+export interface PanelToggleProps {
+  label: string;
+  accessibleLabel: string;
+  icon: ReactNode;
   count: number;
   isOpen: boolean;
   onToggle: () => void;
@@ -108,4 +113,38 @@ export interface FilterToggleProps {
 export interface FilterAddButtonProps {
   label: string;
   onPress: () => void;
+}
+
+export interface RemoveButtonProps {
+  label: string;
+  onPress: () => void;
+}
+
+export interface SortListProps {
+  sorts: TaskViewSort[];
+  onEdit: (edit: TaskViewSortEdit) => void;
+}
+
+export interface SaveViewProps {
+  isEdited: boolean;
+  isOpen: boolean;
+  isSaving: boolean;
+  problems: string[];
+  initialName: string;
+  onOpen: () => void;
+  onClose: () => void;
+  onSave: (name: string) => void;
+}
+
+export interface SaveViewDialogProps {
+  save: SaveViewProps;
+}
+
+export interface TaskViewToolsProps {
+  search: string;
+  onSearch: (text: string) => void;
+  conditionCount: number;
+  filterBuilderProps: FilterBuilderProps;
+  sortListProps: SortListProps;
+  saveViewProps: SaveViewProps;
 }
