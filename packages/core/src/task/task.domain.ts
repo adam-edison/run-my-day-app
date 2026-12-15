@@ -14,7 +14,12 @@ const storedTitleSchema = canonicalTitleSchema.refine(
   'Remove surrounding whitespace.'
 );
 
-const estimateSecondsSchema = z.int().positive();
+export const maxStepEstimateSeconds = 24 * 60 * 60;
+
+export const stepEstimateSecondsSchema = z
+  .int()
+  .min(1, 'Enter at least 1 second.')
+  .max(maxStepEstimateSeconds, 'A step can be at most 24 hours.');
 
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
@@ -84,7 +89,7 @@ export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
-  estimateSeconds: estimateSecondsSchema,
+  estimateSeconds: stepEstimateSecondsSchema,
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -150,7 +155,7 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
 export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
-  estimateSeconds: estimateSecondsSchema,
+  estimateSeconds: stepEstimateSecondsSchema,
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });

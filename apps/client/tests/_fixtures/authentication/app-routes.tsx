@@ -1,12 +1,10 @@
 import { ErrorBoundary, Slot } from 'expo-router';
-import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import type { AppClients } from '../../../src/app.domain';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
-import { CreateAccountScreen } from '../../../src/authentication/components/CreateAccountScreen.screen';
-import { SignInScreen } from '../../../src/authentication/components/SignInScreen.screen';
 import { createAppClientsWrapper } from '../app-clients-provider';
+import { renderAppRoutes } from '../app-router';
 
 export async function openAuthenticationForm(
   clients: AppClients,
@@ -14,7 +12,7 @@ export async function openAuthenticationForm(
 ): Promise<void> {
   const Wrapper = createAppClientsWrapper(clients);
 
-  await renderRouter(
+  await renderAppRoutes(
     {
       _layout: {
         default: () => (
@@ -25,17 +23,15 @@ export async function openAuthenticationForm(
         ErrorBoundary,
       },
       index: Home,
-      'sign-in': SignInScreen,
-      'create-account': CreateAccountScreen,
     },
-    { initialUrl }
+    initialUrl
   );
 }
 
 export async function openProtectedApp(clients: AppClients, initialUrl = '/'): Promise<void> {
   const Wrapper = createAppClientsWrapper(clients);
 
-  await renderRouter(
+  await renderAppRoutes(
     {
       _layout: () => (
         <Wrapper>
@@ -47,7 +43,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
     },
-    { initialUrl }
+    initialUrl
   );
 }
 

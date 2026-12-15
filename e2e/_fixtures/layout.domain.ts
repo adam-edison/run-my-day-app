@@ -77,3 +77,10 @@ export interface HistoryParts {
   filters: Locator;
   entries: Locator;
 }
+
+export interface StepLengthDialogLayout {
+  isDialogOnScreen: boolean;
+  arePartsInsideDialog: boolean;
+  arePartsApart: boolean;
+  isLengthTextWhole: boolean;
+}

@@ -26,6 +26,10 @@ describe('duration entry by digits', () => {
     expect(appendDurationDigit('123456', '7')).toBe('123456');
   });
 
+  it('takes the digits of 99h 59m 59s, past the estimate limit', () => {
+    expect(appendDurationDigit('99595', '9')).toBe('995959');
+  });
+
   it('removes the last typed digit on backspace', () => {
     expect(deleteDurationDigit('123')).toBe('12');
   });
