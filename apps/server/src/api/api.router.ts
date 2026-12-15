@@ -8,6 +8,7 @@ export class ApiRouter {
     healthController,
     taskController,
     routineController,
+    taskViewController,
     activityLogController,
     dayAndTimeController,
   }: ApiRouterInput) {
@@ -15,6 +16,7 @@ export class ApiRouter {
       health: healthController.route,
       tasks: taskController.routes,
       routines: routineController.routes,
+      taskViews: taskViewController.routes,
       activityLog: activityLogController.routes,
       dayAndTime: dayAndTimeController.routes,
     });

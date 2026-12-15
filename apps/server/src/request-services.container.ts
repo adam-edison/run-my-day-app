@@ -12,6 +12,8 @@ import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { TaskService } from './task/task.service';
+import { TaskViewRepository } from './task-view/task-view.repository';
+import { TaskViewService } from './task-view/task-view.service';
 import type { AppContainer } from './app.container';
 
 export function addRequestServices(container: AppContainer): void {
@@ -24,6 +26,8 @@ export function addRequestServices(container: AppContainer): void {
     taskRepository: asClass(TaskRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),
+    taskViewService: asClass(TaskViewService).scoped(),
+    taskViewRepository: asClass(TaskViewRepository).scoped(),
     activityLogService: asClass(ActivityLogService).scoped(),
     activityLogRepository: asClass(ActivityLogRepository).scoped(),
     dayAndTimeService: asClass(DayAndTimeService).scoped(),
