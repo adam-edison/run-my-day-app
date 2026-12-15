@@ -45,7 +45,6 @@ export interface RepeatEndsControls {
 }
 
 export interface RepeatEndsFieldProps extends RepeatEndsControls {
-  repeat: RepeatControls;
   canEdit: boolean;
 }
 

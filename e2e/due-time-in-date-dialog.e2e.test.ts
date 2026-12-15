@@ -149,7 +149,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(repeat).toHaveCount(0);
   });
 
-  test('opens the date dialog at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, types after the pencil, and sets the date and repeat with the keyboard Done key', async ({
+  test('opens the date dialog from a tap on the Due field at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, types after the pencil, and sets the date and repeat with the keyboard Done key', async ({
     page,
   }) => {
     const account = {
@@ -178,7 +178,8 @@ test.describe('due time inside the date dialog', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await expect(due).toHaveAttribute('inputmode', 'none');
+    await due.click();
     await expect(dialog).toBeVisible();
     await expect(dateField).not.toBeFocused();
     await expect(dateField).not.toBeEditable();

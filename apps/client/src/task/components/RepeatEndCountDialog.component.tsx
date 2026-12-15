@@ -36,7 +36,6 @@ export function RepeatEndCountDialog({
     >
       <FormField
         label="Times left"
-        placeholder="Times left"
         value={draft}
         errorMessage={error}
         isRequired={false}

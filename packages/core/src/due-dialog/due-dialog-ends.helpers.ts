@@ -32,11 +32,15 @@ export function toFirstEndDate(dueDate: string): string {
   return dueDateSchema.safeParse(trimmed).success ? trimmed : '';
 }
 
+export function isBeforeFirstEndDate(date: string, firstDate: string): boolean {
+  return firstDate !== '' && date < firstDate;
+}
+
 export function toEndCalendarHint(dueDate: string, today: string): string {
   const firstDate = toFirstEndDate(dueDate);
 
   if (firstDate === '') {
-    return 'Choose the end date';
+    return '';
   }
 
   const dayText = toMonthDayText(firstDate, today);

@@ -17,7 +17,7 @@ export function RepeatEndDateDialog({
 }: RepeatEndDateDialogProps) {
   return (
     <Dialog title="Choose the end date" isOpen isDismissible onClose={onClose}>
-      <ThemedText variant="muted">{hint}</ThemedText>
+      {hint !== '' && <ThemedText variant="muted">{hint}</ThemedText>}
       <DueCalendar
         draft={endDate}
         month={month}

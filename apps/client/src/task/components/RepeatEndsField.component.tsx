@@ -3,10 +3,8 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { type RepeatEndsFieldProps, repeatEndsChoices } from '../repeat.domain';
 import { RepeatEndCountDialog } from './RepeatEndCountDialog.component';
 import { RepeatEndDateDialog } from './RepeatEndDateDialog.component';
-import { RepeatField } from './RepeatField.component';
 
 export function RepeatEndsField({
-  repeat,
   ends,
   boxText,
   error,
@@ -18,7 +16,6 @@ export function RepeatEndsField({
 }: RepeatEndsFieldProps) {
   return (
     <>
-      <RepeatField {...repeat} canEdit={canEdit} />
       <ChoiceField
         label="Repeat ends"
         choices={repeatEndsChoices}

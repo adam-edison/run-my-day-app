@@ -87,11 +87,8 @@ export function DueDialog({
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        {repeatEnds === null ? (
-          <RepeatField {...repeat} canEdit={canEdit} />
-        ) : (
-          <RepeatEndsField {...repeatEnds} repeat={repeat} canEdit={canEdit} />
-        )}
+        <RepeatField {...repeat} canEdit={canEdit} />
+        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
       </View>
     </Dialog>
   );

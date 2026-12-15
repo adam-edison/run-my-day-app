@@ -24,6 +24,7 @@ export {
 } from './due-dialog.helpers';
 export { lastTimeNote } from './due-dialog.domain';
 export {
+  isBeforeFirstEndDate,
   toEditedEnds,
   toEndCalendarHint,
   toEndsBoxText,

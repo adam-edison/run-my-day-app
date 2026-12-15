@@ -28,6 +28,8 @@ export function DueFieldInput({
       errorMessage={errorMessage}
       isRequired={false}
       editable={canEdit}
+      inputMode="none"
+      showSoftInputOnFocus={false}
       onFocus={onFocus}
       {...enterProps}
       {...pressProps}

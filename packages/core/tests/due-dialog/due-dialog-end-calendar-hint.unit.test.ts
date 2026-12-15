@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toEndCalendarHint, toFirstEndDate } from '../../src/due-dialog/due-dialog';
+import {
+  isBeforeFirstEndDate,
+  toEndCalendarHint,
+  toFirstEndDate,
+} from '../../src/due-dialog/due-dialog';
 
 describe('end date calendar hint', () => {
   it('asks for a date on or after the due date in the same year', () => {
@@ -13,8 +17,20 @@ describe('end date calendar hint', () => {
     );
   });
 
-  it('asks for the end date when the due date is not a date', () => {
-    expect(toEndCalendarHint('2026-12', '2026-12-15')).toBe('Choose the end date');
+  it('gives no hint when the due date is not a date', () => {
+    expect(toEndCalendarHint('2026-12', '2026-12-15')).toBe('');
+  });
+
+  it('blocks a day before the due date in the end date calendar', () => {
+    expect(isBeforeFirstEndDate('2026-12-15', '2026-12-16')).toBe(true);
+  });
+
+  it('lets the due date itself be pressed in the end date calendar', () => {
+    expect(isBeforeFirstEndDate('2026-12-16', '2026-12-16')).toBe(false);
+  });
+
+  it('blocks no day while the due date is not a date', () => {
+    expect(isBeforeFirstEndDate('2026-12-01', '')).toBe(false);
   });
 
   it('lets the end date start on the due date', () => {

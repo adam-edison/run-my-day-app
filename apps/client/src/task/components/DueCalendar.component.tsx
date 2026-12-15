@@ -1,3 +1,4 @@
+import { isBeforeFirstEndDate } from '@run-my-day/core/due-dialog';
 import { isInMonth, toCalendarWeeks, toWeekdayHeaders } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
@@ -40,7 +41,7 @@ export function DueCalendar({
               isInMonth={isInMonth(date, month)}
               isChosen={date === draft}
               isShaded={shadedDates.includes(date)}
-              isBeforeFirstDate={date < firstDate}
+              isBeforeFirstDate={isBeforeFirstEndDate(date, firstDate)}
               canEdit={canEdit}
               onPressDate={onPressDate}
             />
