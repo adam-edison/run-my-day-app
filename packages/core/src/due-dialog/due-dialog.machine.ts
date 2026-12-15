@@ -154,6 +154,7 @@ function toOpenContents({ event }: DueDialogPieceInput) {
   const { date, time } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {
+    openedDate: date,
     draft: date,
     error: null,
     timeDraft: time,

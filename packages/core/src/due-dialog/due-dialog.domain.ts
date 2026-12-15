@@ -14,6 +14,7 @@ export interface DueDialogEffects {
 }
 
 interface DueDialogContext {
+  openedDate: string;
   draft: string;
   error: string | null;
   timeDraft: string;
@@ -30,6 +31,7 @@ interface DueDialogContext {
 }
 
 export interface DialogDueInput {
+  openedDate: string;
   draft: string;
   timeDraft: string;
 }
@@ -141,6 +143,7 @@ export interface DueCalendarSettings {
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
 export const initialDueDialogContents: DueDialogContext = {
+  openedDate: '',
   draft: '',
   error: null,
   timeDraft: '',

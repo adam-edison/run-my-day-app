@@ -51,7 +51,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('drops a typed due time when the date dialog sets it without a due date', async () => {
+  it('keeps the date dialog open with the typed time and an error when the task has no due date', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -79,9 +79,11 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.queryByLabelText('Choose the due date')).toBeNull();
+    expect(screen.getByLabelText('Choose the due date')).toBeOnTheScreen();
+    expect(within(dialog).getByText('Set the due date first.')).toBeOnTheScreen();
+    expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
-    expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
+    expect(taskApi.savedRequests).toEqual([]);
   });
 
   it('clears the due date and the due time when the date dialog sets an empty date', async () => {

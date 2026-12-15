@@ -36,8 +36,12 @@ export function toDraftMonth(draft: string, shownMonth: string): string {
   return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
 }
 
-export function toDialogDue({ draft, timeDraft }: DialogDueInput): DueDraft {
-  return draft.trim() === '' ? { date: '', time: '' } : { date: draft, time: timeDraft };
+export function toDialogDue({ openedDate, draft, timeDraft }: DialogDueInput): DueDraft {
+  if (draft.trim() !== '') {
+    return { date: draft, time: timeDraft };
+  }
+
+  return { date: '', time: openedDate === '' ? timeDraft : '' };
 }
 
 export function readDraftIssues(input: DialogDueInput) {

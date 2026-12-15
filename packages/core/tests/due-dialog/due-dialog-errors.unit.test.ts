@@ -51,7 +51,7 @@ describe('due dialog errors', () => {
     expect(effects.setDue).not.toHaveBeenCalled();
   });
 
-  it('drops a typed due time when the due date is empty', () => {
+  it('refuses a typed due time and keeps it when the task had no due date', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
@@ -68,8 +68,11 @@ describe('due dialog errors', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: 'date' },
+      context: { timeDraft: '09:30', timeError: 'Set the due date first.' },
+    });
+    expect(effects.setDue).not.toHaveBeenCalled();
   });
 
   it('clears the time error when the time changes', () => {

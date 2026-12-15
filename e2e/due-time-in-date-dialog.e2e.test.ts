@@ -61,10 +61,11 @@ test.describe('due time inside the date dialog', () => {
 
     await timeField.fill('08:00');
     await setDate.click();
-    await expect(dialog).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Set the due date first.')).toBeVisible();
+    await expect(timeField).toHaveValue('08:00');
     await expect(due).toHaveValue('');
 
-    await openDialog.click();
     await dateField.fill('2099-01-15');
     await timeField.fill('8');
     await expect(dateField).toHaveValue('2099-01-15');
