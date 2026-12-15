@@ -56,9 +56,11 @@ Build one ticket at a time.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request with `gh pr create --head <branch> --title "<ticket title>" --body-file <file>`. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
    - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
-14. Prepare port 3100 for the developer. In the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
+14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or merge the branch below it in a stack. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
 15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the hand test walk passed, and each finding from the review with its fix. Open the steps file again with `subl -b`.
 
 The developer reviews and merges the pull request. Never merge a pull request.
+
+Before asking the developer to merge a pull request, run `gh pr view <number> --json mergeable` for it. When it reports `CONFLICTING`, merge main into the branch as step 14 does, and push. When it reports `UNKNOWN`, run the command again.
 
