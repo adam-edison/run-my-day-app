@@ -145,3 +145,8 @@ export interface IconProps {
   strokeWidth: number;
   'aria-hidden'?: boolean;
 }
+
+export interface ReadOnlyFieldsProps {
+  isReadOnly: boolean;
+  children: ReactNode;
+}

@@ -37,6 +37,7 @@ const TASK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   NOT_FOUND: 'notFound',
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
+  LOCKED: 'taskLocked',
 };
 
 const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {

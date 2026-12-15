@@ -7,6 +7,7 @@ import {
   applyStepProgress,
   completeAllSteps,
   markStepDone,
+  isTerminalStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type Step,
@@ -24,7 +25,7 @@ import type {
   TaskRepositoryInterface,
   TaskServiceInput,
 } from './task.domain';
-import { StepNotFoundError } from './task.error';
+import { StepNotFoundError, TaskLockedError } from './task.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -44,6 +45,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
     const before = await this.lockTaskWithStep(id, stepId);
 
+    if (isTerminalStatus(before.status)) {
+      throw new TaskLockedError();
+    }
+
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
     const status = toStatusAfterSteps(steps, before.status);
     return this.saveProgress(before, steps, status);
@@ -58,6 +63,11 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
+
+    if (isTerminalStatus(before.status) && status === before.status) {
+      throw new TaskLockedError();
+    }
+
     const { title, priority } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
     const update = { id, title, status, priority, steps: restoredSteps, due, repeat };
