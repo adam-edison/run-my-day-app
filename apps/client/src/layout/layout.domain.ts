@@ -1,5 +1,5 @@
 import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
-import type { View } from 'react-native';
+import type { GestureResponderEvent, View } from 'react-native';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -79,4 +79,14 @@ export type MenuProps = PropsWithChildren<{
   anchor: MenuAnchor | null;
   footer: ReactNode;
   onClose: () => void;
+}>;
+
+export type MenuFieldProps = PropsWithChildren<{
+  label: string;
+  valueLabel: string;
+  leading?: ReactNode;
+  canChoose: boolean;
+  isSlidingIn?: boolean;
+  isOpen: boolean;
+  onOpen: (event: GestureResponderEvent) => void;
 }>;

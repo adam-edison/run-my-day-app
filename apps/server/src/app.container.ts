@@ -58,6 +58,11 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
+import { TaskViewController } from './task-view/task-view.controller';
+import type {
+  TaskViewRepositoryInterface,
+  TaskViewServiceInterface,
+} from './task-view/task-view.domain';
 import type {
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
@@ -109,6 +114,9 @@ interface AppServices {
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
+  taskViewController: TaskViewController;
+  taskViewService: TaskViewServiceInterface;
+  taskViewRepository: TaskViewRepositoryInterface;
   activityLogController: ActivityLogController;
   activityLogService: ActivityLogServiceInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
@@ -164,6 +172,7 @@ function addServices(container: AppContainer): void {
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
     routineController: asClass(RoutineController).singleton(),
+    taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
     dayAndTimeController: asClass(DayAndTimeController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),

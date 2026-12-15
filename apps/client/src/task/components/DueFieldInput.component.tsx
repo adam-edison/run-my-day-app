@@ -10,6 +10,7 @@ import type { DueFieldInputProps } from '../due.domain';
 export function DueFieldInput({
   fieldRef,
   value,
+  valueStyle,
   errorMessage,
   canEdit,
   onFocus,
@@ -25,6 +26,7 @@ export function DueFieldInput({
       label="Due"
       placeholder="No due date"
       value={value}
+      valueStyle={valueStyle}
       errorMessage={errorMessage}
       isRequired={false}
       editable={canEdit}

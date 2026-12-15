@@ -14,11 +14,12 @@ afterEach(() => {
 });
 
 describe('a recurring task marked done in the task editor', () => {
-  it('shows the Ready status, the next due date, and its step back at Ready', async () => {
+  it('shows the completion confirmation, then the Ready status, the next due date, and its step back at Ready, after its last step is marked done', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'started' as const,
+      priority: 'none' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -44,7 +45,12 @@ describe('a recurring task marked done in the task editor', () => {
     await user.press(screen.getByRole('checkbox', { name: 'Mark Take out recycling done' }));
     await user.press(screen.getByRole('button', { name: 'Mark done' }));
 
-    expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(await screen.findByText('Completed. Next due Mon, Dec 21.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
+
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(screen.getByDisplayValue('2026-12-21')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(
       screen.getByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
@@ -57,6 +63,7 @@ describe('a recurring task marked done in the task editor', () => {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -91,6 +98,7 @@ describe('a recurring task marked done in the task editor', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
     ).toBeOnTheScreen();
+    await act(() => jest.advanceTimersByTimeAsync(1000));
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-28');
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-28', time: null }]);
   });

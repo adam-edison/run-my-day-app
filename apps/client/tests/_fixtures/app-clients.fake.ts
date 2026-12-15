@@ -5,6 +5,7 @@ import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
+import { KeptInputClient } from '../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import type {
@@ -86,9 +87,15 @@ function createAuthenticationClientsFake({
   signInReload = new SignInReloadFake(),
   passwordStrength = new PasswordStrengthFake(),
 }: AppClientFakes) {
-  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
-  const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
+  const keptInput = new KeptInputClient();
+  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
+  const authenticationEffects = new AuthenticationEffectsClient(
+    rememberedSignIn,
+    signInReload,
+    keptInput
+  );
   return {
+    keptInput,
     authentication,
     authenticationEffects,
     sessionState,

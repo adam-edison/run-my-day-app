@@ -1,13 +1,20 @@
 import { useId, useState } from 'react';
-import { Platform, TextInput, View } from 'react-native';
+import { Animated, Platform, TextInput, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FieldDescriptionInput, FieldMessageInput, FormFieldProps } from '../form.domain';
+import {
+  type FieldDescriptionInput,
+  type FieldMessageInput,
+  type FormFieldProps,
+  inputPaddingHorizontal,
+} from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { FormFieldMessage } from './FormFieldMessage.component';
+
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 export function FormField({
   label,
@@ -18,6 +25,7 @@ export function FormField({
   hint,
   aboveInput,
   isRequired = true,
+  valueStyle,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
@@ -30,6 +38,7 @@ export function FormField({
     styles.input,
     leading !== undefined && styles.inputWithLeading,
     trailing !== undefined && { paddingRight: trailingWidth + trailingGap },
+    valueStyle,
   ];
   const messages = toMessageSlots({ hint, errorMessage, id: messageId });
 
@@ -40,7 +49,7 @@ export function FormField({
       {aboveInput}
       <View style={styles.control}>
         {leading !== undefined && <View style={styles.leading}>{leading}</View>}
-        <TextInput
+        <AnimatedTextInput
           {...inputProps}
           {...description}
           aria-label={label}
@@ -92,7 +101,7 @@ const useStyles = themedStyles((colors, sizes) => ({
   control: { justifyContent: 'center' },
   input: {
     height: sizes.inputHeight,
-    paddingHorizontal: 18,
+    paddingHorizontal: inputPaddingHorizontal,
     borderWidth: 1,
     borderColor: colors.input,
     borderRadius: radius.pill,
@@ -102,7 +111,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontSize: fontSize.body,
   },
   inputWithLeading: { paddingLeft: 46 },
-  leading: { position: 'absolute', left: 18, zIndex: 1 },
+  leading: { position: 'absolute', left: inputPaddingHorizontal, zIndex: 1 },
   trailing: { position: 'absolute', right: 4, zIndex: 1, flexDirection: 'row' },
 }));
 

@@ -1,7 +1,11 @@
+import { toDueDraft } from '@run-my-day/core/task-editor';
 import { toRepeatText } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
-import { spacing } from '../../theme/theme.domain';
+import { inputPaddingHorizontal } from '../../form/form.domain';
+import { useSlideIn } from '../../theme/hooks/use-slide-in.hook';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { slideInDistance, spacing } from '../../theme/theme.domain';
 import { useDueDialog } from '../hooks/use-due-dialog.hook';
 import type { DueFieldsProps } from '../due.domain';
 import { DueDialog } from './DueDialog.component';
@@ -10,6 +14,8 @@ import { RepeatLabel } from './RepeatLabel.component';
 
 export function DueFields({
   due,
+  completedDue,
+  isSlidingIn,
   repeat,
   dueError,
   canEdit,
@@ -17,13 +23,25 @@ export function DueFields({
   onChangeDue,
 }: DueFieldsProps) {
   const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
-  const dueText = due.time === '' ? due.date : `${due.date} ${due.time}`;
+  const colors = useThemeColors();
+  const slide = useSlideIn(isSlidingIn);
+  const shownDue = completedDue === null ? due : toDueDraft(completedDue);
+  const dueText = shownDue.time === '' ? shownDue.date : `${shownDue.date} ${shownDue.time}`;
+  const slideStyle = {
+    paddingLeft: slide.interpolate({
+      inputRange: [0, 1],
+      outputRange: [inputPaddingHorizontal + slideInDistance, inputPaddingHorizontal],
+    }),
+    color: slide.interpolate({ inputRange: [0, 1], outputRange: [colors.card, colors.foreground] }),
+  };
+  const valueStyle = [completedDue !== null && styles.completed, isSlidingIn && slideStyle];
 
   return (
     <View style={styles.fields}>
       <DueFieldInput
         fieldRef={dialog.fieldRef}
         value={dueText}
+        valueStyle={valueStyle}
         errorMessage={dueError}
         canEdit={canEdit}
         onFocus={() => canEdit && dialog.focusField()}
@@ -57,5 +75,6 @@ export function DueFields({
 
 const styles = StyleSheet.create({
   fields: { gap: spacing.md },
+  completed: { textDecorationLine: 'line-through' },
   repeat: { flexDirection: 'row' },
 });

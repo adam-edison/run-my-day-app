@@ -1,12 +1,9 @@
 import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
-import {
-  dueSchema,
-  stepStatusSchema,
-  taskStatusSchema,
-  timeSpentSecondsSchema,
-} from '../task/task.domain';
+import { timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
+import { taskPrioritySchema } from '../task/task-priority.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -55,6 +52,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
   changes: z
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
+      priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
