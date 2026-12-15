@@ -12,6 +12,7 @@ export class BetterAuthFake implements BetterAuthInterface {
   private readonly session: { value: BetterAuthSessionSnapshot | undefined };
   private readonly authentication = new AuthenticationFake();
   private readonly listeners = new Set<() => void>();
+  readonly notifiedSignals: string[] = [];
 
   constructor(snapshot: BetterAuthSessionSnapshot | undefined) {
     const useSession: BetterAuthInterface['client']['useSession'] = {
@@ -37,6 +38,11 @@ export class BetterAuthFake implements BetterAuthInterface {
       signOut: ({ fetchOptions }) =>
         this.answerRequest(this.authentication.signOut(fetchOptions.signal)),
       useSession,
+      $store: {
+        notify: signal => {
+          this.notifiedSignals.push(signal);
+        },
+      },
     };
   }
 
@@ -50,7 +56,10 @@ export class BetterAuthFake implements BetterAuthInterface {
     }
 
     const { signedInEmail } = this.authentication;
-    const data = signedInEmail === null ? null : { user: { name: '', email: signedInEmail } };
+    const data =
+      signedInEmail === null
+        ? null
+        : { user: { id: signedInEmail, name: '', email: signedInEmail } };
     this.session.value = { data, isPending: false, error: null };
     for (const listener of this.listeners) {
       listener();

@@ -62,6 +62,49 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
   return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
 }
 
+export const historyRegion = {
+  initial: 'settled',
+  on: {
+    undoRequested: {
+      guard: 'canUndo',
+      target: '.settled',
+      actions: ['raiseUndo', 'recordUndo'],
+    },
+    redoRequested: {
+      guard: 'canRedo',
+      target: '.settled',
+      actions: ['raiseRedo', 'recordRedo'],
+    },
+  },
+  states: {
+    settled: {
+      on: {
+        draftChanged: [
+          { guard: 'isIgnoredChange' },
+          { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
+          { actions: 'recordHistory' },
+        ],
+      },
+    },
+    typing: {
+      after: { typedChangeSaveDelay: 'settled' },
+      on: {
+        draftChanged: [
+          { guard: 'isIgnoredChange' },
+          { guard: 'isSameTypedField', target: 'typing', reenter: true },
+          {
+            guard: 'isTypedChange',
+            target: 'typing',
+            reenter: true,
+            actions: 'recordHistory',
+          },
+          { target: 'settled', actions: 'recordHistory' },
+        ],
+      },
+    },
+  },
+} as const;
+
 const isDragging = stateIn('#taskEditor.open.steps.dragging');
 
 export const isEditingOpen = and([stateIn('#taskEditor.open.dialog.closed'), not(isDragging)]);
@@ -113,6 +156,10 @@ function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
 
   if (previous.status !== draft.status) {
     return 'status';
+  }
+
+  if (previous.priority !== draft.priority) {
+    return 'priority';
   }
 
   if (previous.due.date !== draft.due.date) {

@@ -108,3 +108,21 @@ export interface StepLengthDialogLayout {
   arePartsApart: boolean;
   isLengthTextWhole: boolean;
 }
+
+export interface CompletionToastLayout {
+  isToastOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideToast: boolean;
+  arePartsApart: boolean;
+  isToastAboveBar: boolean;
+}
+
+export interface PriorityMenuLayout {
+  isFieldOnScreen: boolean;
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  areItemsApart: boolean;
+  isEachItemOnOneLine: boolean;
+  isEachFlagBeforeItsText: boolean;
+  isPageInsideScreenWidth: boolean;
+}

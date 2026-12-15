@@ -1,5 +1,7 @@
 export * from './repeat.domain';
 export * from './task.domain';
+export * from './step-limits.domain';
+export * from './task-priority.domain';
 export {
   isInMonth,
   toCalendarWeeks,
@@ -21,3 +23,4 @@ export {
 } from './task-progress.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
+export { toNextDueText } from './due-text.helpers';

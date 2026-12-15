@@ -8,10 +8,17 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import {
+  useAddressKey,
+  useKeepOnExpiry,
+  useKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useTaskScreen() {
-  const [title, setTitle] = useState('');
+  const keptInputKey = useAddressKey('task-title');
+  const [title, setTitle] = useState(useKeptInput<string>(keptInputKey) ?? '');
+  useKeepOnExpiry(keptInputKey, title || null);
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();

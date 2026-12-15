@@ -24,8 +24,17 @@ export class SessionStateClient implements SessionStateInterface {
     return snapshot?.data?.user.name ?? '';
   }
 
+  getUserId(): string | null {
+    const snapshot = this.betterAuth.client.useSession.value;
+    return snapshot?.data?.user.id ?? null;
+  }
+
   subscribe(onChange: () => void): () => void {
     return this.betterAuth.client.useSession.listen(onChange);
+  }
+
+  recheck(): void {
+    this.betterAuth.client.$store.notify('$sessionSignal');
   }
 
   private toSessionState(snapshot: BetterAuthSessionSnapshot | undefined): SessionState {

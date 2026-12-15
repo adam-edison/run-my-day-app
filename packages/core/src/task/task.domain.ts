@@ -3,6 +3,13 @@ import { z } from 'zod';
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
+import {
+  repeatedStepMessage,
+  stepEstimateSecondsSchema,
+  timeSpentSecondsSchema,
+} from './step-limits.domain';
+import { hasUniqueStepIds } from './step-request.helpers';
+import { taskPrioritySchema } from './task-priority.domain';
 
 export function createRequiredTextSchemas(fieldWord: string) {
   const canonical = z
@@ -21,20 +28,12 @@ const titleSchemas = createRequiredTextSchemas('title');
 
 const storedTitleSchema = titleSchemas.stored;
 
-export const maxStepEstimateSeconds = 24 * 60 * 60;
-
-export const stepEstimateSecondsSchema = z
-  .int()
-  .min(1, 'Enter at least 1 second.')
-  .max(maxStepEstimateSeconds, 'A step can be at most 24 hours.');
-
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
 export const dueTimeSchema = z.iso.time({
   precision: -1,
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
-export const timeSpentSecondsSchema = z.int().positive().nullable();
 
 export const taskStatusSchema = z.enum([
   'inbox',
@@ -112,7 +111,8 @@ const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] 
 const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
-  steps: z.array(stepRequestSchema).min(1),
+  priority: taskPrioritySchema.optional(),
+  steps: z.array(stepRequestSchema).min(1).refine(hasUniqueStepIds, repeatedStepMessage),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
 };
@@ -172,6 +172,7 @@ export const taskSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
   status: taskStatusSchema,
+  priority: taskPrioritySchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,

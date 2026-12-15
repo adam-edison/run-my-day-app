@@ -6,10 +6,10 @@ import type {
   DialRadii,
   DueCalendarSettings,
 } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
+import type { DateShortcut, Due, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
-import type { TextInput } from 'react-native';
+import type { Animated, StyleProp, TextInput, TextStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { RepeatControls, RepeatEndsControls } from './repeat.domain';
@@ -18,6 +18,8 @@ type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => 
 
 export interface DueFieldsProps {
   due: DueDraft;
+  completedDue: Due | null;
+  isSlidingIn: boolean;
   repeat: Repeat | null;
   dueError: string | null;
   canEdit: boolean;
@@ -149,6 +151,7 @@ export interface DueClockHeaderProps {
 export interface DueFieldInputProps {
   fieldRef: DueFieldRef;
   value: string;
+  valueStyle: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
   errorMessage: string | null;
   canEdit: boolean;
   onFocus: () => void;

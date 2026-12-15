@@ -12,17 +12,24 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
+import { CompletionToast } from './CompletionToast.component';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
+const repeatedStepMessage =
+  'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
+
 const rejectionMessages: Record<TaskEditorRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to edit this task.',
+  unauthorized: 'Your session expired, so this change was not saved. Edit again to save it.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  repeatedStep: repeatedStepMessage,
+  stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
+  timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
 };
 
 const saveStatusTexts: Record<SaveStatus, string> = {
@@ -96,6 +103,15 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     onUndo: editor.undo,
     onRedo: editor.redo,
   };
+  const { completion } = editor;
+  const toast = (
+    <CompletionToast
+      nextDueText={completion.nextDueText}
+      canUndo={state.canUndo}
+      onUndo={editor.undo}
+      onClose={editor.closeCompletion}
+    />
+  );
 
   return (
     <Card role="form" aria-label="Edit task">
@@ -107,12 +123,16 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         errorMessage={errorMessage}
         canEdit={canEdit}
         onChangeTitle={editor.changeTitle}
-        status={state.status}
+        status={completion.status}
         isRepeating={state.repeat !== null}
         onChangeStatus={editor.changeStatus}
         canComplete={canMarkStepDone}
+        isSlidingIn={completion.isSlidingIn}
         onCompleteTask={editor.completeTask}
+        priority={state.priority}
+        onChangePriority={editor.changePriority}
         due={state.due}
+        completedDue={completion.completedDue}
         repeat={state.repeat}
         dueError={state.dueDateError ?? state.dueTimeError}
         calendarSettings={editor.calendarSettings}
@@ -124,6 +144,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         selectedKeys={state.selectedKeys}
         stepActions={stepActions}
         undoControls={undoControls}
+        toast={toast}
       />
       <DeleteTaskConfirmation
         isOpen={isDeleteOpen}
