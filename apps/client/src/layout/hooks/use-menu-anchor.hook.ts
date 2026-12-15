@@ -5,17 +5,14 @@ import type { MenuAnchor, MenuTriggerBox } from '../layout.domain';
 
 const MENU_GAP = 8;
 
+const MENU_MIN_HEIGHT = 160;
+
 export function useMenuAnchor() {
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [trigger, setTrigger] = useState<MenuTriggerBox | null>(null);
   const anchor: MenuAnchor | null =
-    trigger === null
-      ? null
-      : {
-          top: trigger.y + trigger.height + MENU_GAP,
-          right: windowWidth - trigger.x - trigger.width,
-        };
+    trigger === null ? null : toAnchor(trigger, windowWidth, windowHeight);
 
   return {
     isOpen,
@@ -34,5 +31,15 @@ export function useMenuAnchor() {
     close(): void {
       setIsOpen(false);
     },
+  };
+}
+
+function toAnchor(trigger: MenuTriggerBox, windowWidth: number, windowHeight: number): MenuAnchor {
+  const top = trigger.y + trigger.height + MENU_GAP;
+  const room = windowHeight - top - MENU_GAP;
+  return {
+    top,
+    right: windowWidth - trigger.x - trigger.width,
+    maxHeight: Math.max(room, MENU_MIN_HEIGHT),
   };
 }

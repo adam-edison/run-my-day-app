@@ -17,12 +17,14 @@ export async function readTaskViewsLayout(
   const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
   const rowList = await rows.all();
   const rowLineCounts = await Promise.all(rowList.map(countTextLines));
+  const rowBoxes = await Promise.all(rowList.map(row => row.boundingBox()));
 
   return {
     arePartsOnScreen: onScreen.every(Boolean),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     arePartsApart: hasNoOverlaps(boxes),
     isEachViewRowOnOneLine: rowLineCounts.every(count => count === 1),
+    areViewRowsApart: hasNoOverlaps(rowBoxes),
     areViewRowsInsideTheList: await isEachInside(rows, list),
   };
 }
