@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import type { ApiMiddleware } from './api/api.middleware';
 import type { AuthenticationMiddleware } from './authentication/authentication.middleware';
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
+import type { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import type { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import type { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
@@ -12,6 +13,7 @@ import type { WebHostingMiddleware } from './web-hosting/web-hosting.middleware'
 
 interface AppRouterInput {
   requestScopeMiddleware: RequestScopeMiddleware;
+  contractVersionMiddleware: ContractVersionMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
   authenticationMiddleware: AuthenticationMiddleware;
@@ -40,8 +42,14 @@ export class AppRouter {
   }
 
   private addRequestMiddlewares(app: Express): void {
-    const { requestScopeMiddleware, requestLoggingMiddleware, rateLimitMiddleware } = this.input;
+    const {
+      requestScopeMiddleware,
+      contractVersionMiddleware,
+      requestLoggingMiddleware,
+      rateLimitMiddleware,
+    } = this.input;
     requestScopeMiddleware.register(app);
+    contractVersionMiddleware.register(app);
     requestLoggingMiddleware.register(app);
     rateLimitMiddleware.register(app);
   }

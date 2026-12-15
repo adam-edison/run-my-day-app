@@ -36,7 +36,6 @@ import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
 import { DatabaseClient } from './database/database.client';
 import type {
-  DatabaseHandle,
   DatabaseClientInterface,
   DatabasePoolClientInterface,
   DatabaseTransaction,
@@ -49,6 +48,7 @@ import type {
 } from './day-and-time/day-and-time.domain';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
+import { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
@@ -84,7 +84,6 @@ interface AppServices {
   clockClient: ClockClientInterface;
   databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
-  authDatabaseClient: DatabaseHandle;
   authenticationClient: AuthenticationClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
@@ -93,6 +92,7 @@ interface AppServices {
   orpcClient: OrpcClient;
   appRouter: AppRouter;
   requestScopeMiddleware: RequestScopeMiddleware;
+  contractVersionMiddleware: ContractVersionMiddleware;
   signedInUserMiddleware: SignedInUserMiddleware;
   authenticationMiddleware: AuthenticationMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
@@ -154,19 +154,10 @@ function addClients(container: AppContainer): void {
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
-    authDatabaseClient: asFunction(openAuthDatabase)
+    authenticationClient: asClass(BetterAuthClient)
       .singleton()
-      .disposer(authDatabaseClient => authDatabaseClient.close()),
-    authenticationClient: asClass(BetterAuthClient).singleton(),
+      .disposer(authenticationClient => authenticationClient.close()),
   });
-}
-
-function openAuthDatabase({
-  config,
-  databasePoolClient,
-}: Pick<AppServices, 'config' | 'databasePoolClient'>): DatabaseHandle {
-  const { authUrl, timeoutMilliseconds } = config.database;
-  return databasePoolClient.openDatabase({ url: authUrl, timeoutMilliseconds });
 }
 
 function addServices(container: AppContainer): void {
@@ -201,6 +192,7 @@ function addRequestServices(container: AppContainer): void {
 function addMiddlewares(container: AppContainer): void {
   container.register({
     requestScopeMiddleware: asClass(RequestScopeMiddleware).singleton(),
+    contractVersionMiddleware: asClass(ContractVersionMiddleware).singleton(),
     signedInUserMiddleware: asClass(SignedInUserMiddleware).singleton(),
     authenticationMiddleware: asClass(AuthenticationMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),

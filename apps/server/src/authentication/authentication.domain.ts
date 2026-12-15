@@ -9,4 +9,5 @@ export interface SignedInUser {
 export interface AuthenticationClientInterface {
   handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void>;
   findSignedInUserOrThrow(headers: IncomingHttpHeaders): Promise<SignedInUser>;
+  close(): Promise<void>;
 }
