@@ -3,7 +3,7 @@ import { readCommentsLayout } from './_fixtures/comment-layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task comments', () => {
   test('adds two comments, edits one, deletes the other, and finds the result after a reload', async ({
@@ -38,6 +38,7 @@ test.describe('task comments', () => {
     await newComment.press('Enter');
     await expect(rows).toHaveText([/Bought a new valve/, /Plumber says the valve is worn/]);
     await expect(newComment).toHaveValue('');
+    await expect(newComment).toBeFocused();
 
     await wornRow.getByRole('button', { name: 'Edit comment' }).click();
     await comments.getByRole('textbox', { name: 'Edit comment' }).fill('');
@@ -52,7 +53,7 @@ test.describe('task comments', () => {
 
     await oldRow.getByRole('button', { name: 'Edit comment' }).click();
     await comments.getByRole('textbox', { name: 'Edit comment' }).fill('Changed my mind');
-    await comments.getByRole('button', { name: 'Cancel' }).click();
+    await comments.getByRole('textbox', { name: 'Edit comment' }).press('Escape');
     await expect(oldRow).toBeVisible();
 
     await boughtRow.getByRole('button', { name: 'Delete comment' }).click();
@@ -123,7 +124,7 @@ test.describe('task comments', () => {
     await expect(comments.getByRole('listitem')).toHaveCount(2);
 
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
 
     await newComment.fill('x'.repeat(600));
@@ -147,12 +148,73 @@ test.describe('task comments', () => {
       )
     ).toBeVisible();
 
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+    await page.setViewportSize({ width: 393, height: 659 });
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+  });
+
+  test('handles a comment and a task deleted in another tab', async ({ page, context }) => {
+    const account = {
+      name: 'Ada',
+      email: 'comments-elsewhere@example.com',
+      password: 'a-long-test-password',
+    };
+    const comments = page.getByRole('group', { name: 'Comments' });
+    const notFound = comments.getByText('This comment or its task could not be found.');
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await addAndOpenTask(page, 'Fix sink');
+    await comments.getByLabel('New comment').fill('Plumber says the valve is worn');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
+    await comments.getByLabel('New comment').fill('Bought a new valve');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
+    await expect(comments.getByRole('listitem')).toHaveCount(2);
+
+    const other = await context.newPage();
+    await other.goto('/tasks');
+    await other.getByRole('link', { name: 'Fix sink', exact: true }).click();
+    const otherComments = other.getByRole('group', { name: 'Comments' });
+    for (const text of ['Bought a new valve', 'Plumber says the valve is worn']) {
+      await otherComments
+        .getByRole('listitem')
+        .filter({ hasText: text })
+        .getByRole('button', { name: 'Delete comment' })
+        .click();
+      await other
+        .getByRole('dialog', { name: 'Delete this comment?' })
+        .getByRole('button', { name: 'Delete' })
+        .click();
     }
+    await expect(otherComments.getByText('No comments yet.')).toBeVisible();
+
+    const bought = comments.getByRole('listitem').filter({ hasText: 'Bought a new valve' });
+    await bought.getByRole('button', { name: 'Delete comment' }).click();
+    await page
+      .getByRole('dialog', { name: 'Delete this comment?' })
+      .getByRole('button', { name: 'Delete' })
+      .click();
+    await expect(bought).toHaveCount(0);
+
+    await comments.getByRole('listitem').getByRole('button', { name: 'Edit comment' }).click();
+    await comments.getByRole('textbox', { name: 'Edit comment' }).fill('Plumber says it is old');
+    await comments.getByRole('button', { name: 'Save comment' }).click();
+    await expect(notFound).toBeVisible();
+    await expect(comments.getByRole('textbox', { name: 'Edit comment' })).toHaveValue(
+      'Plumber says it is old'
+    );
+    await comments.getByRole('button', { name: 'Cancel' }).click();
+
+    await other.getByRole('button', { name: 'Delete task' }).click();
+    await other
+      .getByRole('dialog', { name: 'Delete this task?' })
+      .getByRole('button', { name: 'Delete' })
+      .click();
+    await comments.getByLabel('New comment').fill('Valve replaced');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
+    await expect(notFound).toBeVisible();
+    await expect(comments.getByLabel('New comment')).toHaveValue('Valve replaced');
   });
 });

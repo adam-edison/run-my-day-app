@@ -3,7 +3,8 @@ import type {
   TaskCommentRejection,
   UnconfirmedCommentChange,
 } from '@run-my-day/core/task-comment-list';
-import { StyleSheet, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -35,6 +36,16 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
   const { state } = comments;
   const { phase, editingCommentId } = state;
   const errorMessage = toErrorMessage(state.rejection, state.unconfirmedChange);
+  const newCommentRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const wasAdding = useRef(false);
+
+  useEffect(() => {
+    if (wasAdding.current && phase === 'ready') {
+      newCommentRef.current?.focus();
+    }
+
+    wasAdding.current = phase === 'adding';
+  }, [phase]);
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading comments…</ThemedText>;
@@ -56,6 +67,7 @@ export function TaskComments({ taskId }: TaskCommentsProps) {
     <View role="group" aria-label="Comments" style={styles.section}>
       <ThemedText variant="label">Comments</ThemedText>
       <FormField
+        ref={newCommentRef}
         label="New comment"
         isLabelShown={false}
         placeholder="Add a comment"

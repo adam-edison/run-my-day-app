@@ -1,8 +1,11 @@
+import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
+import { useEscapeKey } from '../../layout/hooks/use-escape-key.hook';
+import type { ViewElement } from '../../layout/layout.domain';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskCommentEditFormProps } from '../task-comment.domain';
 
@@ -14,8 +17,11 @@ export function TaskCommentEditForm({
   onSave,
   onCancel,
 }: TaskCommentEditFormProps) {
+  const formRef = useRef<ViewElement>(null);
+  useEscapeKey(!isSaving, onCancel, formRef);
+
   return (
-    <View role="listitem" style={styles.form}>
+    <View ref={formRef} role="listitem" style={styles.form}>
       <FormField
         label="Edit comment"
         isLabelShown={false}
