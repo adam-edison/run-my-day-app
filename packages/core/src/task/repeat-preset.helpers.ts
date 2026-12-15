@@ -14,7 +14,7 @@ import {
   repeatSchema,
   rulePresetSchema,
 } from './repeat.domain';
-import { toRepeatLabel, toRuleLabel } from './repeat-text.helpers';
+import { toRuleLabel } from './repeat-text.helpers';
 import { dueDateSchema } from './task.domain';
 
 const rulePresets = rulePresetSchema.options;
@@ -62,22 +62,13 @@ export function toPresetRepeat({ preset, dueDate, repeat }: PresetRepeatInput): 
   return { repeat: { type: 'dueDates', rule, ends } };
 }
 
-export function toPresetChoices({
-  preset,
-  dueDate,
-  repeat,
-}: PresetRepeatInput): RepeatPresetChoice[] {
+export function toPresetChoices(dueDate: string): RepeatPresetChoice[] {
   const hasDate = isDueDate(dueDate);
   const choices: RepeatPresetChoice[] = rulePresets.map(value => ({
     value,
     label: hasDate ? toPresetLabel(value, dueDate) : presetLabels[value],
   }));
-
-  if (preset !== 'custom' || repeat === null) {
-    return choices;
-  }
-
-  return [...choices, { value: 'custom', label: toRepeatLabel(repeat) }];
+  return [...choices, { value: 'custom', label: customLabel }];
 }
 
 function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {

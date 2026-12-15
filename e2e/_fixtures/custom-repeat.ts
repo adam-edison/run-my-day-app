@@ -1,0 +1,47 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+
+import { fillNewAccount } from './account';
+import { dueDateDialog } from './due';
+import { addAndOpenTask } from './tasks';
+
+export async function openDateDialogOnNewTask(page: Page, email: string, date: string) {
+  const dialog = dueDateDialog(page);
+
+  await page.goto('/create-account');
+  await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByLabel('Task title')).toBeVisible();
+  await addAndOpenTask(page, 'Water plants');
+  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dialog.getByLabel('Date', { exact: true }).fill(date);
+  await dialog.getByLabel('Date', { exact: true }).blur();
+}
+
+export async function chooseCustom(page: Page, shown: string): Promise<void> {
+  await dueDateDialog(page)
+    .getByRole('button', { name: `Repeat, ${shown}` })
+    .click();
+  await page.getByRole('radio', { name: 'Custom', exact: true }).click();
+  await expect(dueDateDialog(page).getByText('Custom repeat', { exact: true })).toBeVisible();
+}
+
+export async function chooseInField(page: Page, box: Locator, choice: string): Promise<void> {
+  await box.click();
+  await page.getByRole('radio', { name: choice, exact: true }).click();
+}
+
+export function backToDateDialog(page: Page): Locator {
+  return dueDateDialog(page).getByRole('button', { name: 'Back to the date dialog' });
+}
+
+export function everyField(page: Page): Locator {
+  return dueDateDialog(page).getByLabel('Every', { exact: true });
+}
+
+export function unitBox(page: Page, shown: string): Locator {
+  return dueDateDialog(page).getByRole('button', { name: `Unit, ${shown}` });
+}
+
+export function repeatByBox(page: Page, shown: string): Locator {
+  return dueDateDialog(page).getByRole('button', { name: `Repeat by, ${shown}` });
+}
