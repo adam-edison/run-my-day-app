@@ -2,13 +2,17 @@ import { format } from 'node:util';
 
 const unexpectedOutput: string[] = [];
 
-beforeEach(() => {
+function collectConsoleOutput() {
   for (const method of ['warn', 'error'] as const) {
     jest.spyOn(console, method).mockImplementation((...values: unknown[]) => {
       unexpectedOutput.push(`console.${method}: ${format(...values)}`);
     });
   }
-});
+}
+
+collectConsoleOutput();
+
+beforeEach(collectConsoleOutput);
 
 afterEach(() => {
   const output = unexpectedOutput.splice(0);
