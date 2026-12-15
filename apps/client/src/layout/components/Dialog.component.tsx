@@ -1,59 +1,74 @@
-import X from 'lucide-react-native/icons/x';
 import { useRef } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { type DimensionValue, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { radius, spacing } from '../../theme/theme.domain';
 import { useEscapeKey } from '../hooks/use-escape-key.hook';
 import type { DialogProps, ViewElement } from '../layout.domain';
+import { DialogContents } from './DialogContents.component';
+import { DialogHeader } from './DialogHeader.component';
 
 export function Dialog({
   title,
   isOpen,
   isDismissible = false,
   header,
+  footer,
+  isFullScreenOnPhone = false,
+  scrollRequest,
+  onShow,
+  onDismiss,
   onClose,
   children,
 }: DialogProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const dialogRef = useRef<ViewElement>(null);
+  const isPhone = useScreenSizeName() === 'phone';
+  const isFullScreen = isFullScreenOnPhone && isPhone;
   useEscapeKey(isOpen && isDismissible, onClose, dialogRef);
 
   return (
-    <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onClose}>
-      <View style={styles.scrim}>
+    <Modal
+      transparent
+      animationType="fade"
+      visible={isOpen}
+      onShow={onShow}
+      onDismiss={onDismiss}
+      onRequestClose={onClose}
+    >
+      <View style={[styles.scrim, isFullScreen && styles.fullScreenScrim]}>
         {isDismissible && (
-          <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
+          <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
         )}
-        <View ref={dialogRef} role="dialog" aria-label={title} aria-modal style={styles.dialog}>
-          <View style={styles.header}>
-            {header === undefined ? (
-              <ThemedText variant="sectionTitle" style={styles.title}>
-                {title}
-              </ThemedText>
-            ) : (
-              <View style={styles.title}>{header}</View>
-            )}
-            {isDismissible && (
-              <Pressable role="button" aria-label="Close" style={styles.close} onPress={onClose}>
-                <X
-                  size={18}
-                  color={colors.mutedForeground}
-                  strokeWidth={iconStrokeWidth}
-                  aria-hidden
-                />
-              </Pressable>
-            )}
-          </View>
-          {children}
+        <View
+          ref={dialogRef}
+          role="dialog"
+          aria-label={title}
+          aria-modal
+          style={[
+            styles.dialog,
+            footer !== undefined && styles.scrollingDialog,
+            isFullScreen && styles.fullScreenDialog,
+          ]}
+        >
+          <DialogHeader
+            title={title}
+            header={header}
+            isDismissible={isDismissible}
+            onClose={onClose}
+          />
+          <DialogContents footer={footer} scrollRequest={scrollRequest}>
+            {children}
+          </DialogContents>
         </View>
       </View>
     </Modal>
   );
 }
+
+const fullScreenHeight: DimensionValue =
+  Platform.OS === 'web' ? ('100dvh' as DimensionValue) : '100%';
 
 const useStyles = themedStyles(colors => ({
   scrim: {
@@ -75,13 +90,15 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.card,
     boxShadow: colors.cardShadow,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: { flex: 1 },
-  close: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
+  scrollingDialog: { maxHeight: '100%' },
+  fullScreenScrim: { justifyContent: 'flex-start', paddingHorizontal: 0, paddingVertical: 0 },
+  fullScreenDialog: {
+    maxWidth: '100%',
+    height: fullScreenHeight,
+    maxHeight: fullScreenHeight,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
+    borderWidth: 0,
+    borderRadius: 0,
   },
 }));

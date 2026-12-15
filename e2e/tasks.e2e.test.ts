@@ -78,8 +78,7 @@ test.describe('task list', () => {
 
     await page.reload();
 
-    await expect(page.getByLabel('Due date', { exact: true })).toHaveValue('2099-01-15');
-    await expect(page.getByLabel('Due time', { exact: true })).toHaveValue('17:00');
+    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('2099-01-15 17:00');
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
 

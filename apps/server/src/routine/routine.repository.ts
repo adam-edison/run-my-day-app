@@ -1,0 +1,192 @@
+import type {
+  RoutineEntryRequest,
+  RoutineIdRequest,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
+import { and, eq, inArray } from 'drizzle-orm';
+
+import type { DatabaseTransaction } from '../database/database.domain';
+import type {
+  NewRoutine,
+  RoutineRepositoryInput,
+  RoutineRepositoryInterface,
+  SavedRoutine,
+  SavedRoutineEntry,
+} from './routine.domain';
+import { RoutineNotFoundError, RoutineTaskMissingError } from './routine.error';
+import { routineEntry } from './routine-entry.schema';
+import { routine } from './routine.schema';
+
+const routineColumns = {
+  id: routine.id,
+  createdAt: routine.createdAt,
+  name: routine.name,
+};
+
+const entryColumns = {
+  id: routineEntry.id,
+  routineId: routineEntry.routineId,
+  position: routineEntry.position,
+  taskId: routineEntry.taskId,
+};
+
+const FOREIGN_KEY_VIOLATION = '23503';
+
+type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
+
+type EntryRow = Pick<typeof routineEntry.$inferSelect, keyof typeof entryColumns>;
+
+export class RoutineRepository implements RoutineRepositoryInterface {
+  private readonly transaction: DatabaseTransaction;
+
+  constructor({ databaseTransaction }: RoutineRepositoryInput) {
+    this.transaction = databaseTransaction;
+  }
+
+  async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
+    const [row] = await this.transaction
+      .insert(routine)
+      .values({ name, userId })
+      .returning(routineColumns);
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no routine after inserting it');
+    }
+
+    return toSavedRoutine(row, []);
+  }
+
+  async findRoutines(userId: string): Promise<SavedRoutine[]> {
+    const ownedByUser = eq(routine.userId, userId);
+    const rows = await this.transaction
+      .select(routineColumns)
+      .from(routine)
+      .where(ownedByUser)
+      .orderBy(routine.createdAt, routine.sequence);
+    const routineIds = rows.map(row => row.id);
+    const entriesByRoutine = await this.findEntriesByRoutine(routineIds, userId);
+
+    return rows.map(row => toSavedRoutine(row, entriesByRoutine.get(row.id) ?? []));
+  }
+
+  async getRoutine({ id }: RoutineIdRequest, userId: string): Promise<SavedRoutine> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [row] = await this.transaction.select(routineColumns).from(routine).where(matchesRoutine);
+
+    if (row === undefined) {
+      throw new RoutineNotFoundError();
+    }
+
+    const entriesByRoutine = await this.findEntriesByRoutine([row.id], userId);
+    return toSavedRoutine(row, entriesByRoutine.get(row.id) ?? []);
+  }
+
+  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [row] = await this.transaction
+      .select({ id: routine.id })
+      .from(routine)
+      .where(matchesRoutine)
+      .for('update');
+
+    if (row === undefined) {
+      throw new RoutineNotFoundError();
+    }
+  }
+
+  async updateRoutine(
+    { id, name, entries }: UpdateRoutineRequest,
+    userId: string
+  ): Promise<SavedRoutine> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [row] = await this.transaction
+      .update(routine)
+      .set({ name })
+      .where(matchesRoutine)
+      .returning(routineColumns);
+
+    if (row === undefined) {
+      throw new RoutineNotFoundError();
+    }
+
+    const belongsToRoutine = ownedEntries([id], userId);
+    await this.transaction.delete(routineEntry).where(belongsToRoutine);
+    const savedEntries = await this.insertEntries(id, entries, userId);
+    return toSavedRoutine(row, savedEntries);
+  }
+
+  private async insertEntries(
+    routineId: string,
+    entries: RoutineEntryRequest[],
+    userId: string
+  ): Promise<SavedRoutineEntry[]> {
+    if (entries.length === 0) {
+      return [];
+    }
+
+    const rows = entries.map(({ taskId }, position) => ({ taskId, routineId, position, userId }));
+    const savedRows = await this.transaction
+      .insert(routineEntry)
+      .values(rows)
+      .returning(entryColumns)
+      .catch(toMissingTaskError);
+    const orderedRows = savedRows.sort((first, second) => first.position - second.position);
+    return orderedRows.map(toSavedEntry);
+  }
+
+  private async findEntriesByRoutine(
+    routineIds: string[],
+    userId: string
+  ): Promise<Map<string, SavedRoutineEntry[]>> {
+    const entriesByRoutine = new Map<string, SavedRoutineEntry[]>();
+
+    if (routineIds.length === 0) {
+      return entriesByRoutine;
+    }
+
+    const belongsToRoutines = ownedEntries(routineIds, userId);
+    const rows = await this.transaction
+      .select(entryColumns)
+      .from(routineEntry)
+      .where(belongsToRoutines)
+      .orderBy(routineEntry.position);
+
+    for (const row of rows) {
+      const entries = entriesByRoutine.get(row.routineId) ?? [];
+      entriesByRoutine.set(row.routineId, [...entries, toSavedEntry(row)]);
+    }
+
+    return entriesByRoutine;
+  }
+}
+
+function toSavedEntry({ id, taskId }: EntryRow): SavedRoutineEntry {
+  return { id, taskId };
+}
+
+function toSavedRoutine({ id, createdAt, name }: RoutineRow, entries: SavedRoutineEntry[]) {
+  return { id, createdAt: createdAt.toISOString(), name, entries };
+}
+
+function ownedRoutine(id: string, userId: string) {
+  const matchesId = eq(routine.id, id);
+  const ownedByUser = eq(routine.userId, userId);
+  return and(matchesId, ownedByUser);
+}
+
+function ownedEntries(routineIds: string[], userId: string) {
+  const belongsToRoutines = inArray(routineEntry.routineId, routineIds);
+  const ownedByUser = eq(routineEntry.userId, userId);
+  return and(belongsToRoutines, ownedByUser);
+}
+
+function toMissingTaskError(error: unknown): never {
+  const isForeignKeyViolation =
+    error instanceof Error &&
+    typeof error.cause === 'object' &&
+    error.cause !== null &&
+    'code' in error.cause &&
+    error.cause.code === FOREIGN_KEY_VIOLATION;
+
+  throw isForeignKeyViolation ? new RoutineTaskMissingError() : error;
+}

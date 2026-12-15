@@ -94,7 +94,7 @@ export const frequencyUnits = {
 
 const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
-const repeatEndsSchema = z.discriminatedUnion('type', [
+export const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
   z.strictObject({
     type: z.literal('onDate'),

@@ -7,12 +7,14 @@ export class ApiRouter {
   constructor({
     healthController,
     taskController,
+    routineController,
     activityLogController,
     dayAndTimeController,
   }: ApiRouterInput) {
     this.router = api.router({
       health: healthController.route,
       tasks: taskController.routes,
+      routines: routineController.routes,
       activityLog: activityLogController.routes,
       dayAndTime: dayAndTimeController.routes,
     });

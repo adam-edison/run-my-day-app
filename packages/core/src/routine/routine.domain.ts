@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+import { createRequiredTextSchemas, type Step, taskSchema } from '../task/task.domain';
+
+const nameSchemas = createRequiredTextSchemas('name');
+
+export const maxRoutineEstimateSeconds = 24 * 60 * 60;
+
+export const routineNameSchema = nameSchemas.request;
+
+export const createRoutineRequestSchema = z.strictObject({ name: routineNameSchema });
+
+export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
+
+export const routineEntryRequestSchema = z.strictObject({ taskId: z.uuid() });
+
+export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
+  name: routineNameSchema,
+  entries: z.array(routineEntryRequestSchema),
+});
+
+export const routineEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+
+export const routineSchema = z.strictObject({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  name: nameSchemas.stored,
+  entries: z.array(routineEntrySchema),
+});
+
+export const routineListSchema = z.array(routineSchema);
+
+export type CreateRoutineRequest = z.infer<typeof createRoutineRequestSchema>;
+
+export type RoutineIdRequest = z.infer<typeof routineIdRequestSchema>;
+
+export type RoutineEntryRequest = z.infer<typeof routineEntryRequestSchema>;
+
+export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
+
+export type Routine = z.infer<typeof routineSchema>;
+
+export interface EstimatedEntry {
+  task: { steps: Pick<Step, 'estimateSeconds'>[] };
+}

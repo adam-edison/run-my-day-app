@@ -1,11 +1,13 @@
 import {
   type ClockMode,
   createDueDialogMachine,
-  type DueField,
   isEndsShown,
   isLastTimeChosen,
   lastTimeNote,
   toEditedEnds,
+  toEndCalendarHint,
+  toEndsBoxText,
+  toFirstEndDate,
   toShadedDialogDates,
   toShownPreset,
 } from '@run-my-day/core/due-dialog';
@@ -23,8 +25,8 @@ import { createRef, useEffect, useRef, useState } from 'react';
 import type {
   DueCalendarControls,
   DueDialogInput,
-  DueFieldRefs,
-  FocusRequest,
+  DueFieldRef,
+  DueTimeControls,
 } from '../due.domain';
 import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
 
@@ -32,18 +34,33 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const { today, firstDayOfWeek } = calendarSettings;
   const changeDue = useRef(onChangeDue);
   changeDue.current = onChangeDue;
-  const [fieldRefs] = useState<DueFieldRefs>(() => ({ date: createRef(), time: createRef() }));
-  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const [fieldRef] = useState<DueFieldRef>(() => createRef());
+  const [focusRequests, setFocusRequests] = useState(0);
+  const [setPresses, setSetPresses] = useState(0);
   const [machine] = useState(() =>
     createDueDialogMachine({
       setDue: (nextDue: DueDraft, nextRepeat: Repeat | null) =>
         changeDue.current(nextDue, 'tapped', nextRepeat),
-      returnFocus: (field: DueField) => setFocusRequest({ field }),
+      returnFocus: () => setFocusRequests(count => count + 1),
     })
   );
   const [snapshot, send] = useMachine(machine);
-  const { field, draft, error, month } = snapshot.context;
-  const clockMode: ClockMode = snapshot.matches({ open: 'minute' }) ? 'minute' : 'hour';
+  const { draft, error, month } = snapshot.context;
+  const clockMode: ClockMode = snapshot.matches({ open: { clock: 'minute' } }) ? 'minute' : 'hour';
+  const time: DueTimeControls = {
+    draft: snapshot.context.timeDraft,
+    error: snapshot.context.timeError,
+    isClockOpen: snapshot.matches({ open: 'clock' }),
+    clockMode,
+    onChange: (changed: string) => send({ type: 'timeChanged', time: changed }),
+    onOpenClock: () => send({ type: 'clockOpened' }),
+    onChooseHour: (hour: number) => send({ type: 'hourChosen', hour }),
+    onChooseMinute: (minute: number) => send({ type: 'minuteChosen', minute }),
+    onChooseClockMode: (mode: ClockMode) =>
+      send({ type: mode === 'hour' ? 'hourModeChosen' : 'minuteModeChosen' }),
+    onSetClock: () => send({ type: 'clockSet' }),
+    onCloseClock: () => send({ type: 'clockClosed' }),
+  };
   const calendar: DueCalendarControls = {
     month,
     shadedDates: snapshot.matches('open')
@@ -54,24 +71,33 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     onShiftMonth: (change: number) => send({ type: 'monthShifted', change }),
     onShowThisMonth: () => send({ type: 'thisMonthPressed', today }),
   };
+  const ends = toEditedEnds(snapshot.context);
   const repeatEnds: RepeatEndsControls = {
-    ends: toEditedEnds(snapshot.context),
+    ends,
+    boxText: toEndsBoxText(ends, today),
     error: snapshot.context.endsError,
     note: isLastTimeChosen(snapshot.context, calendarSettings) ? lastTimeNote : null,
     calendar: {
       isOpen: snapshot.matches({ open: 'endCalendar' }),
+      hint: toEndCalendarHint(draft, today),
+      firstDate: toFirstEndDate(draft),
       month: snapshot.context.endMonth,
       firstDayOfWeek,
-      onOpen: () => send({ type: 'endCalendarOpened', today }),
       onShiftMonth: (change: number) => send({ type: 'endMonthShifted', change }),
       onShowThisMonth: () => send({ type: 'endThisMonthPressed', today }),
       onPressDate: (date: string) => send({ type: 'endDatePressed', date }),
       onClose: () => send({ type: 'endCalendarClosed' }),
     },
+    count: {
+      isOpen: snapshot.matches({ open: 'endCount' }),
+      draft: ends.count,
+      error: snapshot.context.countError,
+      onChange: (count: string) => send({ type: 'endCountChanged', count }),
+      onSet: () => send({ type: 'endCountSet' }),
+      onClose: () => send({ type: 'endCountClosed' }),
+    },
     onChooseEnds: (choice: string) =>
-      send({ type: 'endsChosen', choice: repeatEndsChoiceSchema.parse(choice) }),
-    onChangeDate: (date: string) => send({ type: 'endDateChanged', date }),
-    onChangeCount: (count: string) => send({ type: 'endCountChanged', count }),
+      send({ type: 'endsChosen', choice: repeatEndsChoiceSchema.parse(choice), today }),
   };
   const preset = toShownPreset(snapshot.context);
   const repeatControls: RepeatControls = {
@@ -84,29 +110,28 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   };
 
   useEffect(() => {
-    if (focusRequest !== null) {
-      fieldRefs[focusRequest.field].current?.focus();
+    if (focusRequests > 0) {
+      fieldRef.current?.focus();
     }
-  }, [focusRequest, fieldRefs]);
+  }, [focusRequests, fieldRef]);
 
   return {
-    fieldRefs,
-    openField: snapshot.matches('open') ? field : null,
+    fieldRef,
+    isOpen: snapshot.matches('open'),
     draft,
     error,
     calendar,
+    time,
     repeat: repeatControls,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
-    clockMode,
-    focusField: (focused: DueField) =>
-      send({ type: 'fieldFocused', field: focused, due, repeat, today }),
-    open: (opened: DueField) => send({ type: 'opened', field: opened, due, repeat, today }),
+    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
+    open: () => send({ type: 'opened', due, repeat, today }),
     changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
-    chooseHour: (hour: number) => send({ type: 'hourChosen', hour }),
-    chooseMinute: (minute: number) => send({ type: 'minuteChosen', minute }),
-    chooseClockMode: (mode: ClockMode) =>
-      send({ type: mode === 'hour' ? 'hourModeChosen' : 'minuteModeChosen' }),
-    set: () => send({ type: 'setPressed', due, repeat, today, firstDayOfWeek }),
+    setPresses,
+    set: () => {
+      send({ type: 'setPressed', repeat, today, firstDayOfWeek });
+      setSetPresses(count => count + 1);
+    },
     dismiss: () => send({ type: 'dismissed' }),
   };
 }

@@ -8,37 +8,45 @@ import type {
 } from '../task/repeat.domain';
 import type { DateShortcut, DueDraft } from '../task/task.domain';
 
-export type DueField = keyof DueDraft;
-
 export interface DueDialogEffects {
   setDue(due: DueDraft, repeat: Repeat | null): void;
-  returnFocus(field: DueField): void;
+  returnFocus(): void;
 }
 
 interface DueDialogContext {
-  field: DueField;
+  openedDate: string;
   draft: string;
   error: string | null;
-  returningFocusTo: DueField | null;
+  timeDraft: string;
+  timeError: string | null;
+  clockStartTime: string;
+  clockStartError: string | null;
+  isReturningFocus: boolean;
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
   ends: RepeatEndsDraft | null;
+  endsBeforePicker: RepeatEndsDraft | null;
   endsError: string | null;
+  countError: string | null;
   endMonth: string;
 }
 
 export interface DialogDueInput {
-  due: DueDraft;
-  field: DueField;
+  openedDate: string;
   draft: string;
+  timeDraft: string;
 }
 
 type DueDialogEvent =
-  | { type: 'fieldFocused'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
-  | { type: 'opened'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'draftChanged'; draft: string }
+  | { type: 'timeChanged'; time: string }
+  | { type: 'clockOpened' }
+  | { type: 'clockSet' }
+  | { type: 'clockClosed' }
   | { type: 'shortcutChosen'; shortcut: DateShortcut; today: string }
   | { type: 'monthShifted'; change: number }
   | { type: 'thisMonthPressed'; today: string }
@@ -46,17 +54,16 @@ type DueDialogEvent =
   | { type: 'minuteChosen'; minute: number }
   | { type: 'hourModeChosen' }
   | { type: 'minuteModeChosen' }
-  | { type: 'endsChosen'; choice: RepeatEndsChoice }
-  | { type: 'endDateChanged'; date: string }
+  | { type: 'endsChosen'; choice: RepeatEndsChoice; today: string }
   | { type: 'endCountChanged'; count: string }
-  | { type: 'endCalendarOpened'; today: string }
+  | { type: 'endCountSet' }
+  | { type: 'endCountClosed' }
   | { type: 'endMonthShifted'; change: number }
   | { type: 'endThisMonthPressed'; today: string }
   | { type: 'endDatePressed'; date: string }
   | { type: 'endCalendarClosed' }
   | {
       type: 'setPressed';
-      due: DueDraft;
       repeat: Repeat | null;
       today: string;
       firstDayOfWeek: DayOfTheWeek;
@@ -110,7 +117,6 @@ export interface EndsIssueInput extends DueCalendarSettings {
 export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
 
 export interface ShadedDialogDatesInput extends ShownEndsInput {
-  field: DueField;
   month: string;
   firstDayOfWeek: DayOfTheWeek;
 }
@@ -139,14 +145,20 @@ export interface DueCalendarSettings {
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
 export const initialDueDialogContents: DueDialogContext = {
-  field: 'date',
+  openedDate: '',
   draft: '',
   error: null,
-  returningFocusTo: null,
+  timeDraft: '',
+  timeError: null,
+  clockStartTime: '',
+  clockStartError: null,
+  isReturningFocus: false,
   month: '',
   repeat: null,
   preset: null,
   ends: null,
+  endsBeforePicker: null,
   endsError: null,
+  countError: null,
   endMonth: '',
 };

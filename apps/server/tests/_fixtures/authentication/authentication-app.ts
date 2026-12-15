@@ -65,6 +65,12 @@ export function sendSignUp({ app, headers }: SignUpRequest, signUp: SignUp = cre
     .send(signUp);
 }
 
+export async function signUpAgent(app: Express, address: string) {
+  const session = await sendSignUp({ app, headers: { 'X-Forwarded-For': address } });
+  const cookie = readSessionCookie(session);
+  return request.agent(app).set({ 'X-CSRF-Token': 'orpc', Cookie: cookie });
+}
+
 export async function sendSignUps(count: number, signUpRequest: SignUpRequest): Promise<void> {
   const signUps = Array.from({ length: count }, () => sendSignUp(signUpRequest));
   await Promise.all(signUps);

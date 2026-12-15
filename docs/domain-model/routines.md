@@ -2,6 +2,8 @@
 
 A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
 
+A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. Saving a routine that would be longer is refused.
+
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
 A routine run is complete when its last entry ends, and incomplete when the run stops before then, such as at a block end.

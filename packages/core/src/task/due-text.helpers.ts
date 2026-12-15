@@ -34,6 +34,13 @@ export function toDayText(dueDate: string, today: string): string {
   return `${date.day} ${month}${year}`;
 }
 
+export function toMonthDayText(dueDate: string, calendarToday: string): string {
+  const date = Temporal.PlainDate.from(dueDate);
+  const month = monthNames[date.month - 1] ?? '';
+  const year = date.year === Temporal.PlainDate.from(calendarToday).year ? '' : ` ${date.year}`;
+  return `${month} ${date.day}${year}`;
+}
+
 function toDayWord(dueDate: string, calendarToday: string): string {
   const daysAway = Temporal.PlainDate.from(calendarToday).until(dueDate).days;
 
@@ -50,11 +57,4 @@ function toDayWord(dueDate: string, calendarToday: string): string {
   }
 
   return toMonthDayText(dueDate, calendarToday);
-}
-
-function toMonthDayText(dueDate: string, calendarToday: string): string {
-  const date = Temporal.PlainDate.from(dueDate);
-  const month = monthNames[date.month - 1] ?? '';
-  const year = date.year === Temporal.PlainDate.from(calendarToday).year ? '' : ` ${date.year}`;
-  return `${month} ${date.day}${year}`;
 }

@@ -23,8 +23,7 @@ export function TaskEditorForm({
   onCompleteTask,
   due,
   repeat,
-  dueDateError,
-  dueTimeError,
+  dueError,
   calendarSettings,
   onChangeDue,
   steps,
@@ -58,8 +57,7 @@ export function TaskEditorForm({
       <DueFields
         due={due}
         repeat={repeat}
-        dueDateError={dueDateError}
-        dueTimeError={dueTimeError}
+        dueError={dueError}
         canEdit={canEdit}
         calendarSettings={calendarSettings}
         onChangeDue={onChangeDue}

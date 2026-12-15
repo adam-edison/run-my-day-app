@@ -16,6 +16,7 @@
     "./day-and-time-screen": "./src/day-and-time-screen/day-and-time-screen.ts",
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
     "./health": "./src/health/health.ts",
+    "./routine": "./src/routine/routine.ts",
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.ts",
