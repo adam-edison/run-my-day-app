@@ -149,7 +149,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(repeat).toHaveCount(0);
   });
 
-  test('opens the date dialog from a tap on the Due field at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, types after the pencil, and sets the date and repeat with the keyboard Done key', async ({
+  test('opens the date dialog from a tap on the Due field at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, takes typing after a tap on the Date or Time field, and sets the date and repeat with the keyboard Done key', async ({
     page,
   }) => {
     const account = {
@@ -162,7 +162,6 @@ test.describe('due time inside the date dialog', () => {
     const due = page.getByLabel('Due', { exact: true });
     const dateField = dialog.getByLabel('Date', { exact: true });
     const timeField = dialog.getByLabel('Time', { exact: true });
-    const pencil = dialog.getByRole('button', { name: 'Type the date and time' });
     const phoneFrame = {
       isTitleOnScreen: true,
       isCloseOnScreen: true,
@@ -182,9 +181,8 @@ test.describe('due time inside the date dialog', () => {
     await due.click();
     await expect(dialog).toBeVisible();
     await expect(dateField).not.toBeFocused();
-    await expect(dateField).not.toBeEditable();
-    await expect(timeField).not.toBeEditable();
-    await expect(pencil).toBeVisible();
+    await expect(timeField).not.toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Type the date and time' })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: 'Tomorrow' }).click();
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -197,11 +195,15 @@ test.describe('due time inside the date dialog', () => {
     await expect(clock).toBeHidden();
     await expect(dialog).toBeVisible();
 
-    await pencil.click();
+    await timeField.click();
+    await expect(timeField).toBeFocused();
+    await expect(timeField).toBeEditable();
+    await expect(timeField).toHaveAttribute('enterkeyhint', 'done');
+
+    await dateField.click();
     await expect(dateField).toBeFocused();
     await expect(dateField).toBeEditable();
     await expect(dateField).toHaveAttribute('enterkeyhint', 'done');
-    await expect(pencil).toHaveCount(0);
 
     await dateField.fill('2099-01-15');
     await dateField.press('Enter');

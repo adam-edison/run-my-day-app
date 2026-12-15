@@ -8,7 +8,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     const isShownBefore = isEndsShown(actor.getSnapshot().context);
     actor.send({ type: 'presetChosen', preset: 'daily' });
 
@@ -25,7 +25,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '2' });
@@ -48,7 +48,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endDatePressed', date: '2026-12-21' });
@@ -75,7 +75,7 @@ describe('repeat ends in the due date dialog', () => {
     };
     const due = { date: '2026-12-15', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
     actor.send({ type: 'setPressed', repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
 
@@ -86,7 +86,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2027-01-11', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
 
@@ -98,7 +98,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2027-01-11', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endCalendarClosed' });
@@ -115,7 +115,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endMonthShifted', change: 1 });
@@ -139,7 +139,7 @@ describe('repeat ends in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '5' });

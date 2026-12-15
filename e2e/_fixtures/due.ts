@@ -88,7 +88,6 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
   await addAndOpenTask(page, 'Call the bank');
 
   await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-  await dialog.getByRole('button', { name: 'Type the date and time' }).click();
   await dialog.getByLabel('Date', { exact: true }).fill('2027-05-10');
   await dialog.getByLabel('Date', { exact: true }).blur();
   await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();

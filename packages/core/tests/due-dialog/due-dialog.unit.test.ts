@@ -8,7 +8,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'fieldFocused',
-      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -25,7 +24,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
@@ -42,7 +40,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -65,7 +62,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
@@ -86,7 +82,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -109,7 +104,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
@@ -130,7 +124,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
@@ -148,7 +141,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -170,7 +162,6 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,

@@ -8,7 +8,7 @@ describe('repeat count panel in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
 
@@ -19,7 +19,7 @@ describe('repeat count panel in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '10' });
@@ -37,7 +37,7 @@ describe('repeat count panel in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '0' });
@@ -55,7 +55,7 @@ describe('repeat count panel in the due date dialog', () => {
     const { actor } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
     actor.send({ type: 'endDatePressed', date: '2026-12-30' });

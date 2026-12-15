@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('the due date dialog at phone width', () => {
-  it('opens with the date and time shown but not typable, and types after the pencil and Done', async () => {
+  it('opens with the date and time shown with no pencil, and takes typing and Done in the Date field', async () => {
     await withPhoneScreen(async () => {
       const task = {
         id: 'a',
@@ -41,14 +41,11 @@ describe('the due date dialog at phone width', () => {
       await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
       const dialog = screen.getByLabelText('Choose the due date');
       expect(within(dialog).getByLabelText('Date')).toHaveDisplayValue('2026-12-19');
-      expect(within(dialog).getByLabelText('Date')).not.toBeEnabled();
       expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
-      expect(within(dialog).getByLabelText('Time')).not.toBeEnabled();
       expect(within(dialog).getByRole('button', { name: 'Open the clock' })).toBeEnabled();
-
-      await user.press(within(dialog).getByRole('button', { name: 'Type the date and time' }));
       expect(within(dialog).queryByRole('button', { name: 'Type the date and time' })).toBeNull();
       expect(within(dialog).getByLabelText('Date')).toBeEnabled();
+      expect(within(dialog).getByLabelText('Time')).toBeEnabled();
       expect(within(dialog).getByLabelText('Date')).toHaveProp('enterKeyHint', 'done');
       expect(within(dialog).getByLabelText('Time')).toHaveProp('enterKeyHint', 'done');
       await user.clear(within(dialog).getByLabelText('Date'));

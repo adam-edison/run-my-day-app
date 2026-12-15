@@ -14,7 +14,6 @@ export function DueTimeField({
   isClockOpen,
   clockMode,
   canEdit,
-  isTyping,
   onChange,
   onOpenClock,
   onChooseHour,
@@ -35,7 +34,7 @@ export function DueTimeField({
         value={draft}
         errorMessage={error}
         isRequired={false}
-        editable={canEdit && isTyping}
+        editable={canEdit}
         enterKeyHint="done"
         onChangeText={onChange}
         {...enterProps}

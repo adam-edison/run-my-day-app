@@ -1,12 +1,11 @@
-import Pencil from 'lucide-react-native/icons/pencil';
 import { type ComponentRef, useEffect, useRef } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
-import { IconButton } from '../../form/components/IconButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../due.domain';
@@ -19,25 +18,24 @@ export function DueDialog({
   draft,
   error,
   canEdit,
-  isTyping,
   calendar,
   time,
   repeat,
   repeatEnds,
   onChangeDraft,
-  onStartTyping,
   onSet,
   setPresses,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const isPhone = useScreenSizeName() === 'phone';
 
   useEffect(() => {
-    if (isTyping) {
+    if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isTyping]);
+  }, [isPhone]);
 
   return (
     <Dialog
@@ -49,19 +47,7 @@ export function DueDialog({
         edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
         count: setPresses,
       }}
-      header={
-        <View style={styles.header}>
-          <ThemedText variant="label">Due</ThemedText>
-          {!isTyping && (
-            <IconButton
-              label="Type the date and time"
-              icon={Pencil}
-              disabled={!canEdit}
-              onPress={onStartTyping}
-            />
-          )}
-        </View>
-      }
+      header={<ThemedText variant="label">Due</ThemedText>}
       footer={<Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />}
       onClose={onDismiss}
     >
@@ -76,14 +62,14 @@ export function DueDialog({
               value={draft}
               errorMessage={error}
               isRequired={false}
-              editable={canEdit && isTyping}
+              editable={canEdit}
               enterKeyHint="done"
               onChangeText={onChangeDraft}
               {...enterProps}
             />
           </View>
           <View style={styles.cell}>
-            <DueTimeField {...time} canEdit={canEdit} isTyping={isTyping} onSet={onSet} />
+            <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
@@ -103,7 +89,6 @@ function toErrorEdge(topError: string | null, endsError: string | null | undefin
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   body: { gap: spacing.xs },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1, minWidth: 0 },
