@@ -18,6 +18,7 @@ export function StatusMenu({
   isRepeating,
   canEdit,
   canComplete,
+  isSlidingIn,
   onChangeStatus,
   onCompleteTask,
 }: StatusMenuProps) {
@@ -33,6 +34,7 @@ export function StatusMenu({
       valueLabel={label}
       leading={<TaskStatusIcon status={status} />}
       canChoose={canChoose}
+      isSlidingIn={isSlidingIn}
       isOpen={menu.isOpen}
       onOpen={menu.open}
     >
