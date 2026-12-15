@@ -79,6 +79,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, [
     'titleChanged',
     'statusChanged',
+    'priorityChanged',
     'dueChanged',
     'stepsChanged',
     'pasted',
@@ -108,8 +109,15 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, steps, due, repeat } = event.task;
-  const draft = { title, status, steps: toStepDrafts(steps), due: toDueDraft(due), repeat };
+  const { title, status, priority, steps, due, repeat } = event.task;
+  const draft = {
+    title,
+    status,
+    priority,
+    steps: toStepDrafts(steps),
+    due: toDueDraft(due),
+    repeat,
+  };
   const savedProgress = toTaskProgress(event.task);
   return { draft, savedStatus: status, savedProgress, dayAndTimeHistory: event.dayAndTimeHistory };
 }

@@ -9,6 +9,7 @@ describe('step modes in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -24,6 +25,7 @@ describe('step modes in the task editor machine', () => {
     const draft = {
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [],
       due: { date: '', time: '' },
       repeat: null,
@@ -54,6 +56,7 @@ describe('step modes in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -86,6 +89,7 @@ describe('step modes in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -121,6 +125,7 @@ describe('step modes in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -136,6 +141,7 @@ describe('step modes in the task editor machine', () => {
     const draft = {
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
       ],
@@ -160,6 +166,7 @@ describe('step modes in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Clean kitchen',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [

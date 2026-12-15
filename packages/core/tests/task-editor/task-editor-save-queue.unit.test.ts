@@ -20,6 +20,7 @@ describe('queued and retried saves in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -52,6 +53,7 @@ describe('queued and retried saves in the task editor machine', () => {
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -62,6 +64,7 @@ describe('queued and retried saves in the task editor machine', () => {
       draft: {
         title: 'Pay the rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -90,6 +93,7 @@ describe('queued and retried saves in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -125,6 +129,7 @@ describe('queued and retried saves in the task editor machine', () => {
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -154,6 +159,7 @@ describe('queued and retried saves in the task editor machine', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       due: null,
       repeat: null,
       steps: [
@@ -179,6 +185,7 @@ describe('queued and retried saves in the task editor machine', () => {
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
+        priority: 'none' as const,
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
