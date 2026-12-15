@@ -20,6 +20,7 @@ describe('the routine editor after an expired session', () => {
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
     await user.type(screen.getByLabelText('Task title'), 'Vitamins');
+    expect(routineApi.savedRequests).toEqual([]);
 
     await act(async () => session.publish('signed-out'));
     await user.type(await screen.findByLabelText('Email'), credentials.email);
@@ -34,7 +35,7 @@ describe('the routine editor after an expired session', () => {
     expect(routineApi.savedRequests.at(-1)?.name).toBe('Morning stretch');
   });
 
-  it('keeps nothing after a chosen sign-out elsewhere', async () => {
+  it('keeps nothing after a chosen sign-out elsewhere, so the routine opens unchanged', async () => {
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
     const session = new SessionFake('signed-in');
     const authentication = new AuthenticationFake([credentials]);
@@ -52,7 +53,11 @@ describe('the routine editor after an expired session', () => {
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
     await act(async () => session.publish('signed-in'));
 
-    expect(await screen.findByLabelText('Task title')).toHaveDisplayValue('');
-    expect(screen.queryByDisplayValue('Morning stretch')).toBeNull();
+    expect(await screen.findByLabelText('Task title')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/tasks');
+    await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
+    await user.press(await screen.findByLabelText('Morning'));
+    expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
   });
 });
