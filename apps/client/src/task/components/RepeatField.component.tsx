@@ -9,7 +9,7 @@ export function RepeatField({ preset, choices, canEdit, onChoosePreset }: Repeat
       selectedValue={preset}
       emptyLabel="Does not repeat"
       disabled={!canEdit}
-      isDense
+      isStacked
       clear={
         preset === 'none'
           ? undefined

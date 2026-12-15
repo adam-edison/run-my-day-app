@@ -8,9 +8,10 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { ChoiceFieldProps } from '../form.domain';
+import type { Choice, ChoiceFieldProps } from '../form.domain';
 import { Button } from './Button.component';
 import { ChoiceSearchField } from './ChoiceSearchField.component';
+import { useChoiceAfterClose } from '../hooks/use-choice-after-close.hook';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
@@ -23,20 +24,22 @@ export function ChoiceField({
   disabled,
   search,
   clear,
-  isDense,
+  isStacked,
+  shownValue,
+  isChosenAfterClose = false,
   onChoose,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const selected = choices.find(choice => choice.value === selectedValue);
-  const valueLabel = selected?.label ?? emptyLabel;
+  const choice = useChoiceAfterClose(onChoose, isChosenAfterClose);
+  const boxLabel = shownValue ?? toValueLabel(choices, selectedValue, emptyLabel);
   const shownChoices = search === undefined ? choices : search.filter(searchText);
 
   return (
     <View style={styles.field}>
-      <View style={[styles.row, isDense && styles.denseRow]}>
+      <View style={[styles.row, isStacked && styles.stackedRow]}>
         <View style={styles.text}>
           <ThemedText style={styles.label}>{label}</ThemedText>
           {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
@@ -44,7 +47,7 @@ export function ChoiceField({
         <View style={[styles.button, disabled && styles.disabledButton]}>
           <Pressable
             role="button"
-            aria-label={`${label}, ${valueLabel}`}
+            aria-label={`${label}, ${boxLabel}`}
             disabled={disabled}
             style={styles.open}
             onPress={() => {
@@ -52,7 +55,7 @@ export function ChoiceField({
               setIsOpen(true);
             }}
           >
-            <Text style={styles.value}>{valueLabel}</Text>
+            <Text style={styles.value}>{boxLabel}</Text>
             <ChevronDown
               size={15}
               color={colors.foreground}
@@ -80,7 +83,12 @@ export function ChoiceField({
         </View>
       </View>
       <FormErrorMessage message={errorMessage} />
-      <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <Dialog
+        title={label}
+        isOpen={isOpen}
+        onDismiss={choice.applyChoice}
+        onClose={() => setIsOpen(false)}
+      >
         {search !== undefined && (
           <ChoiceSearchField
             search={search}
@@ -90,18 +98,18 @@ export function ChoiceField({
           />
         )}
         <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
-          {shownChoices.map(choice => (
+          {shownChoices.map(option => (
             <Pressable
-              key={choice.value}
+              key={option.value}
               role="radio"
-              aria-checked={choice.value === selectedValue}
-              style={[styles.choice, choice.value === selectedValue && styles.selectedChoice]}
+              aria-checked={option.value === selectedValue}
+              style={[styles.choice, option.value === selectedValue && styles.selectedChoice]}
               onPress={() => {
                 setIsOpen(false);
-                onChoose(choice.value);
+                choice.choose(option.value);
               }}
             >
-              <Text style={styles.choiceText}>{choice.label}</Text>
+              <Text style={styles.choiceText}>{option.label}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -109,6 +117,11 @@ export function ChoiceField({
       </Dialog>
     </View>
   );
+}
+
+function toValueLabel(choices: Choice[], selectedValue: string | null, emptyLabel: string) {
+  const selected = choices.find(choice => choice.value === selectedValue);
+  return selected?.label ?? emptyLabel;
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
@@ -122,7 +135,13 @@ const useStyles = themedStyles((colors, sizes) => ({
     columnGap: spacing.xxl,
     paddingVertical: spacing.lg,
   },
-  denseRow: { paddingVertical: 0 },
+  stackedRow: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
+    paddingVertical: 0,
+    rowGap: spacing.xs,
+  },
   text: { flexShrink: 1, gap: 4, minWidth: 0 },
   label: { fontFamily: fontFamily.medium },
   button: {

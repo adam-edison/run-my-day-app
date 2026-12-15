@@ -10,27 +10,11 @@ describe('repeat ends that the due date dialog refuses', () => {
 
     actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-13' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endDatePressed', date: '2026-12-13' });
     actor.send({ type: 'setPressed', repeat: null, ...settings });
 
     expect(actor.getSnapshot().context.endsError).toBe('Choose an end date after the due date.');
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
-  it('asks for an end date when End by a date has none', () => {
-    const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
-    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
-
-    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
-    actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'setPressed', repeat: null, ...settings });
-
-    expect(actor.getSnapshot().context.endsError).toBe(
-      'Enter the end date as year-month-day, such as 2026-12-18.'
-    );
     expect(effects.setDue).not.toHaveBeenCalled();
   });
 
@@ -58,8 +42,8 @@ describe('repeat ends that the due date dialog refuses', () => {
 
     actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-13' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endDatePressed', date: '2026-12-13' });
     actor.send({ type: 'setPressed', repeat: null, ...settings });
     actor.send({ type: 'shortcutChosen', shortcut: 'tomorrow', today: '2026-12-14' });
 

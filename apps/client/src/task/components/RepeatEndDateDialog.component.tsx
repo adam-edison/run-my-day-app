@@ -1,9 +1,12 @@
 import { Dialog } from '../../layout/components/Dialog.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { RepeatEndDateDialogProps } from '../repeat.domain';
 import { DueCalendar } from './DueCalendar.component';
 
 export function RepeatEndDateDialog({
   endDate,
+  hint,
+  firstDate,
   month,
   firstDayOfWeek,
   canEdit,
@@ -14,11 +17,13 @@ export function RepeatEndDateDialog({
 }: RepeatEndDateDialogProps) {
   return (
     <Dialog title="Choose the end date" isOpen isDismissible onClose={onClose}>
+      <ThemedText variant="muted">{hint}</ThemedText>
       <DueCalendar
         draft={endDate}
         month={month}
         shadedDates={[]}
         firstDayOfWeek={firstDayOfWeek}
+        firstDate={firstDate}
         canEdit={canEdit}
         onPressDate={onPressDate}
         onShiftMonth={onShiftMonth}

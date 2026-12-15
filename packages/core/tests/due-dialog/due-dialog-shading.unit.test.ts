@@ -61,8 +61,9 @@ describe('shaded repeat dates in the due date dialog', () => {
     });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '2' });
+    actor.send({ type: 'endCountSet' });
 
     expect(
       toShadedDialogDates({ ...actor.getSnapshot().context, firstDayOfWeek: 'monday' })

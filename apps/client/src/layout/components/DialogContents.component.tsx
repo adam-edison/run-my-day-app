@@ -1,20 +1,14 @@
-import { ScrollView, StyleSheet } from 'react-native';
-
 import type { DialogContentsProps } from '../layout.domain';
+import { ScrollingDialogContents } from './ScrollingDialogContents.component';
 
-export function DialogContents({ footer, children }: DialogContentsProps) {
+export function DialogContents({ footer, scrollRequest, children }: DialogContentsProps) {
   if (footer === undefined) {
     return children;
   }
 
   return (
-    <>
-      <ScrollView style={styles.middle}>{children}</ScrollView>
-      {footer}
-    </>
+    <ScrollingDialogContents footer={footer} scrollRequest={scrollRequest}>
+      {children}
+    </ScrollingDialogContents>
   );
 }
-
-const styles = StyleSheet.create({
-  middle: { flexShrink: 1 },
-});

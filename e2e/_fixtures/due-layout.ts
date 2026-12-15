@@ -10,7 +10,12 @@ import {
   isPageInsideScreenWidth,
   isStacked,
 } from './boxes';
-import type { DueClockLayout, DueDialogFrame, DueDialogLayout } from './layout.domain';
+import type {
+  DueClockLayout,
+  DueDialogFrame,
+  DueDialogLayout,
+  DueDialogScroll,
+} from './layout.domain';
 import { shadedDays } from './shading';
 
 export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
@@ -42,7 +47,9 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
   const dialog = dueDateDialog(page);
   const rows = [
     dialog.getByRole('group', { name: 'Calendar' }),
+    dialog.getByText('Repeat', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat, / }),
+    dialog.getByText('Repeat ends', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat ends, / }),
   ];
   const shownRows = [];
@@ -59,6 +66,43 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
     isFillingScreen: await isFillingScreen(page, dialog),
     areRowGapsClosed: await isEachGapAtMost(shownRows, maxRowGap),
   };
+}
+
+export async function readDueDialogScroll(page: Page): Promise<DueDialogScroll> {
+  const dialog = dueDateDialog(page);
+  const edges = await dialog.getByRole('group', { name: 'Calendar' }).evaluate(calendar => {
+    let middle = calendar.parentElement;
+    while (middle !== null && !['auto', 'scroll'].includes(getComputedStyle(middle).overflowY)) {
+      middle = middle.parentElement;
+    }
+    const frame = middle?.parentElement;
+    if (middle === null || frame === null || frame === undefined) {
+      return { isMiddleScrolling: false, isTopShadowShown: false, isBottomShadowShown: false };
+    }
+    const box = middle.getBoundingClientRect();
+    const shadows = Array.from(frame.children)
+      .filter(child => getComputedStyle(child).boxShadow !== 'none')
+      .map(child => child.getBoundingClientRect());
+    return {
+      isMiddleScrolling: middle.scrollHeight > middle.clientHeight,
+      isTopShadowShown: shadows.some(shadow => Math.abs(shadow.top - box.top) <= 2),
+      isBottomShadowShown: shadows.some(shadow => Math.abs(shadow.bottom - box.bottom) <= 2),
+    };
+  });
+  const arrows = await dialog.getByRole('button', { name: 'Scroll to the bottom' }).count();
+  return { ...edges, isScrollArrowShown: arrows > 0 };
+}
+
+export async function isShownInDialogMiddle(part: Locator): Promise<boolean> {
+  return part.evaluate(element => {
+    let middle = element.parentElement;
+    while (middle !== null && !['auto', 'scroll'].includes(getComputedStyle(middle).overflowY)) {
+      middle = middle.parentElement;
+    }
+    const box = element.getBoundingClientRect();
+    const shown = middle?.getBoundingClientRect();
+    return shown !== undefined && box.top >= shown.top - 1 && box.bottom <= shown.bottom + 1;
+  });
 }
 
 export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {

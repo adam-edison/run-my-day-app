@@ -5,9 +5,11 @@ import {
   type Repeat,
   type RepeatEnds,
   type RepeatEndsDraft,
+  repeatEndsSchema,
   repeatSchema,
 } from '../task/repeat.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
+import { toMonthDayText } from '../task/due-text.helpers';
 import { dueDateSchema, endBeforeDueMessage } from '../task/task.domain';
 import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
 
@@ -23,6 +25,45 @@ export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | nul
   }
 
   return { ...repeat, ends: toEnds(ends) };
+}
+
+export function toFirstEndDate(dueDate: string): string {
+  const trimmed = dueDate.trim();
+  return dueDateSchema.safeParse(trimmed).success ? trimmed : '';
+}
+
+export function toEndCalendarHint(dueDate: string, today: string): string {
+  const firstDate = toFirstEndDate(dueDate);
+
+  if (firstDate === '') {
+    return 'Choose the end date';
+  }
+
+  const dayText = toMonthDayText(firstDate, today);
+  return `Choose a date on or after ${dayText}`;
+}
+
+export function readCountIssues(count: string): string[] {
+  const ends = toEnds({ choice: 'afterCount', date: '', count });
+  const parsed = repeatEndsSchema.safeParse(ends);
+
+  if (parsed.success) {
+    return [];
+  }
+
+  return parsed.error.issues.map(({ message }) => message);
+}
+
+export function toEndsBoxText({ choice, date, count }: RepeatEndsDraft, today: string): string {
+  if (choice === 'onDate') {
+    return toEndDateBoxText(date, today);
+  }
+
+  if (choice === 'afterCount') {
+    return toEndCountBoxText(count);
+  }
+
+  return 'Never';
 }
 
 export function readEndsIssues(input: EndsIssueInput): string[] {
@@ -49,6 +90,29 @@ export function isLastTime(input: EndsIssueInput): boolean {
   const due = { date: dueDate };
   const isValid = isEndOnOrAfterDue({ due, repeat }) && isRepeatComingDue({ due, repeat });
   return isValid && toNextOccurrence(input).type === 'ended';
+}
+
+function toEndDateBoxText(date: string, today: string): string {
+  const endDate = toFirstEndDate(date);
+
+  if (endDate === '') {
+    return 'End by a date';
+  }
+
+  const dayText = toMonthDayText(endDate, today);
+  return `Ends ${dayText}`;
+}
+
+function toEndCountBoxText(count: string): string {
+  const issues = readCountIssues(count);
+
+  if (issues.length > 0) {
+    return 'End by a repeat count';
+  }
+
+  const text = count.trim();
+  const times = Number(text);
+  return `Ends after ${times} ${times === 1 ? 'time' : 'times'}`;
 }
 
 function isRuleInput(input: EndsIssueInput): input is RuleEndsIssueInput {

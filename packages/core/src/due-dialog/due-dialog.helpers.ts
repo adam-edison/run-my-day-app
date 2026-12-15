@@ -44,11 +44,6 @@ export function toDialogDue({ openedDate, draft, timeDraft }: DialogDueInput): D
   return { date: '', time: openedDate === '' ? timeDraft : '' };
 }
 
-export function readDraftIssues(input: DialogDueInput) {
-  const dialogDue = toDialogDue(input);
-  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
-}
-
 export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): RepeatPreset {
   return preset ?? toRepeatPreset(repeat, draft);
 }
@@ -86,6 +81,22 @@ export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
   const { repeat } = toDialogRepeat(piece, due);
   const { today, firstDayOfWeek } = event;
   return readEndsIssues({ repeat, dueDate: due.date, today, firstDayOfWeek });
+}
+
+export function isDraftInvalid({ context }: DueDialogPieceInput): boolean {
+  return readDraftIssues(context).length > 0;
+}
+
+export function toDraftErrorContents({ context }: DueDialogPieceInput) {
+  const issues = readDraftIssues(context);
+  const dateIssue = issues.find(({ path }) => path[0] === 'date');
+  const timeIssue = issues.find(({ path }) => path[0] === 'time');
+  return { error: dateIssue?.message ?? null, timeError: timeIssue?.message ?? null };
+}
+
+function readDraftIssues(input: DialogDueInput) {
+  const dialogDue = toDialogDue(input);
+  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
 }
 
 function toDraftRepeat({ draft, repeat, preset, ends }: ShownEndsInput): RepeatChange {

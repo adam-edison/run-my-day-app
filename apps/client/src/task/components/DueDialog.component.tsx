@@ -27,6 +27,7 @@ export function DueDialog({
   onChangeDraft,
   onStartTyping,
   onSet,
+  setPresses,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
@@ -44,6 +45,10 @@ export function DueDialog({
       isOpen
       isDismissible
       isFullScreenOnPhone
+      scrollRequest={{
+        edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
+        count: setPresses,
+      }}
       header={
         <View style={styles.header}>
           <ThemedText variant="label">Due</ThemedText>
@@ -82,16 +87,27 @@ export function DueDialog({
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        <RepeatField {...repeat} canEdit={canEdit} />
-        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
+        {repeatEnds === null ? (
+          <RepeatField {...repeat} canEdit={canEdit} />
+        ) : (
+          <RepeatEndsField {...repeatEnds} repeat={repeat} canEdit={canEdit} />
+        )}
       </View>
     </Dialog>
   );
 }
 
+function toErrorEdge(topError: string | null, endsError: string | null | undefined) {
+  if (endsError !== null && endsError !== undefined) {
+    return 'end';
+  }
+
+  return topError === null ? null : 'start';
+}
+
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  body: { gap: spacing.sm },
+  body: { gap: spacing.xs },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1, minWidth: 0 },
 });

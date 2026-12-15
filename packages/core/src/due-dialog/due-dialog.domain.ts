@@ -27,7 +27,9 @@ interface DueDialogContext {
   repeat: Repeat | null;
   preset: RepeatPreset | null;
   ends: RepeatEndsDraft | null;
+  endsBeforePicker: RepeatEndsDraft | null;
   endsError: string | null;
+  countError: string | null;
   endMonth: string;
 }
 
@@ -54,10 +56,10 @@ type DueDialogEvent =
   | { type: 'minuteChosen'; minute: number }
   | { type: 'hourModeChosen' }
   | { type: 'minuteModeChosen' }
-  | { type: 'endsChosen'; choice: RepeatEndsChoice }
-  | { type: 'endDateChanged'; date: string }
+  | { type: 'endsChosen'; choice: RepeatEndsChoice; today: string }
   | { type: 'endCountChanged'; count: string }
-  | { type: 'endCalendarOpened'; today: string }
+  | { type: 'endCountSet' }
+  | { type: 'endCountClosed' }
   | { type: 'endMonthShifted'; change: number }
   | { type: 'endThisMonthPressed'; today: string }
   | { type: 'endDatePressed'; date: string }
@@ -158,6 +160,8 @@ export const initialDueDialogContents: DueDialogContext = {
   repeat: null,
   preset: null,
   ends: null,
+  endsBeforePicker: null,
   endsError: null,
+  countError: null,
   endMonth: '',
 };

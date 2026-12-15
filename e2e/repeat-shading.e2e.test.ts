@@ -8,7 +8,7 @@ import {
   toMonthLabel,
   toWeekdayName,
 } from './_fixtures/dates';
-import { chooseRepeatEnds, dueDateDialog, pressCalendarDay } from './_fixtures/due';
+import { chooseRepeatEnds, dueDateDialog, pressCalendarDay, setRepeatCount } from './_fixtures/due';
 import { readDueDialogLayout } from './_fixtures/due-layout';
 import {
   everyNDays,
@@ -41,7 +41,6 @@ test.describe('repeat shading', () => {
     const dialog = dueDateDialog(page);
     const calendar = dialog.getByRole('group', { name: 'Calendar' });
     const dateField = dialog.getByLabel('Date', { exact: true });
-    const endDate = dialog.getByRole('textbox', { name: 'End date' });
     const endCalendar = page.getByRole('dialog', { name: 'Choose the end date' });
     const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
     const allLaidOut = {
@@ -86,14 +85,14 @@ test.describe('repeat shading', () => {
     await expect(calendar.getByText(toMonthLabel(today))).toBeVisible();
     await expect.poll(() => readShadedLabels(calendar)).toEqual(toShadedLabels(thisMonth, weekly));
 
-    await chooseRepeatEnds(page, 'Endless', 'End by a repeat count');
-    await dialog.getByRole('textbox', { name: 'Times left' }).fill('2');
+    await setRepeatCount(page, 'Never', '2');
     await expect
       .poll(() => readShadedLabels(calendar))
       .toEqual(toShadedLabels(thisMonth, [addDays(today, 7)]));
 
-    await chooseRepeatEnds(page, 'End by a repeat count', 'End by a date');
-    await endDate.fill(toIsoDate(weekEnd));
+    await chooseRepeatEnds(page, 'Ends after 2 times', 'End by a date');
+    await pressCalendarDay(endCalendar, weekEnd);
+    await expect(endCalendar).toBeHidden();
     await expect
       .poll(() => readShadedLabels(calendar))
       .toEqual(toShadedLabels(thisMonth, [addDays(today, 7), weekEnd]));
@@ -141,16 +140,13 @@ test.describe('repeat shading', () => {
       .poll(() => readShadedLabels(calendar))
       .toEqual(toShadedLabels(monthAfterDue, monthlyDates(laterDue, 3)));
 
-    await chooseRepeatEnds(page, 'Endless', 'End by a date');
-    await expect(endDate).toHaveValue('');
-    await expect(shadedDays(calendar)).toHaveCount(0);
-
-    await dialog.getByRole('button', { name: 'Open the end date calendar' }).click();
+    await chooseRepeatEnds(page, 'Never', 'End by a date');
     await expect(endCalendar).toBeVisible();
     await expect(shadedDays(endCalendar)).toHaveCount(0);
 
     await endCalendar.getByRole('button', { name: 'Close' }).click();
     await expect(endCalendar).toBeHidden();
+    await expect(dialog.getByRole('button', { name: 'Repeat ends, Never' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });

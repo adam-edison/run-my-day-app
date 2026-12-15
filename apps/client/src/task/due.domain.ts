@@ -63,6 +63,7 @@ export interface DueDialogProps {
   time: DueTimeControls;
   repeat: RepeatControls;
   repeatEnds: RepeatEndsControls | null;
+  setPresses: number;
   onChangeDraft: (draft: string) => void;
   onStartTyping: () => void;
   onSet: () => void;
@@ -84,7 +85,9 @@ export interface DueDatePickerProps extends DueCalendarControls {
   onPressDate: (date: string) => void;
 }
 
-export type DueCalendarProps = Omit<DueDatePickerProps, 'onChooseShortcut'>;
+export interface DueCalendarProps extends Omit<DueDatePickerProps, 'onChooseShortcut'> {
+  firstDate?: string;
+}
 
 export interface CalendarHeaderProps {
   month: string;
@@ -97,6 +100,7 @@ export interface CalendarDayProps {
   isInMonth: boolean;
   isChosen: boolean;
   isShaded: boolean;
+  isBeforeFirstDate: boolean;
   canEdit: boolean;
   onPressDate: (date: string) => void;
 }

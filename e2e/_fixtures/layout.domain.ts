@@ -25,6 +25,13 @@ export interface DueDialogFrame {
   areRowGapsClosed: boolean;
 }
 
+export interface DueDialogScroll {
+  isMiddleScrolling: boolean;
+  isTopShadowShown: boolean;
+  isBottomShadowShown: boolean;
+  isScrollArrowShown: boolean;
+}
+
 export interface DueClockLayout {
   isDialogOnScreen: boolean;
   isDialOnScreen: boolean;

@@ -16,6 +16,9 @@ export function Dialog({
   header,
   footer,
   isFullScreenOnPhone = false,
+  scrollRequest,
+  onShow,
+  onDismiss,
   onClose,
   children,
 }: DialogProps) {
@@ -26,10 +29,17 @@ export function Dialog({
   useEscapeKey(isOpen && isDismissible, onClose, dialogRef);
 
   return (
-    <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="fade"
+      visible={isOpen}
+      onShow={onShow}
+      onDismiss={onDismiss}
+      onRequestClose={onClose}
+    >
       <View style={[styles.scrim, isFullScreen && styles.fullScreenScrim]}>
         {isDismissible && (
-          <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
+          <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
         )}
         <View
           ref={dialogRef}
@@ -48,7 +58,9 @@ export function Dialog({
             isDismissible={isDismissible}
             onClose={onClose}
           />
-          <DialogContents footer={footer}>{children}</DialogContents>
+          <DialogContents footer={footer} scrollRequest={scrollRequest}>
+            {children}
+          </DialogContents>
         </View>
       </View>
     </Modal>
@@ -84,6 +96,8 @@ const useStyles = themedStyles(colors => ({
     maxWidth: '100%',
     height: fullScreenHeight,
     maxHeight: fullScreenHeight,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
     borderWidth: 0,
     borderRadius: 0,
   },

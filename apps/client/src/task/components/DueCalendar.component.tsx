@@ -12,6 +12,7 @@ export function DueCalendar({
   month,
   shadedDates,
   firstDayOfWeek,
+  firstDate = '',
   canEdit,
   onPressDate,
   onShiftMonth,
@@ -21,7 +22,7 @@ export function DueCalendar({
   const weekdays = toWeekdayHeaders(firstDayOfWeek);
 
   return (
-    <View role="group" aria-label="Calendar" style={styles.calendar}>
+    <View role="group" aria-label="Calendar">
       <CalendarHeader month={month} onShiftMonth={onShiftMonth} onShowThisMonth={onShowThisMonth} />
       <View style={styles.week} aria-hidden>
         {weekdays.map(({ day, letter }) => (
@@ -39,6 +40,7 @@ export function DueCalendar({
               isInMonth={isInMonth(date, month)}
               isChosen={date === draft}
               isShaded={shadedDates.includes(date)}
+              isBeforeFirstDate={date < firstDate}
               canEdit={canEdit}
               onPressDate={onPressDate}
             />
@@ -50,7 +52,6 @@ export function DueCalendar({
 }
 
 const styles = StyleSheet.create({
-  calendar: { gap: spacing.xxs },
   week: { flexDirection: 'row', gap: spacing.xxs },
   weekday: { flex: 1, textAlign: 'center' },
 });

@@ -11,8 +11,9 @@ describe('the last time in the due date dialog', () => {
 
     actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '1' });
+    actor.send({ type: 'endCountSet' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
     actor.send({ type: 'setPressed', repeat: null, ...settings });
 
@@ -31,8 +32,9 @@ describe('the last time in the due date dialog', () => {
 
     actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
     actor.send({ type: 'endCountChanged', count: '2' });
+    actor.send({ type: 'endCountSet' });
 
     expect(isLastTimeChosen(actor.getSnapshot().context, settings)).toBe(false);
   });
@@ -44,8 +46,8 @@ describe('the last time in the due date dialog', () => {
 
     actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-20' });
+    actor.send({ type: 'endsChosen', choice: 'onDate', today: '2026-12-14' });
+    actor.send({ type: 'endDatePressed', date: '2026-12-20' });
     const isLast = isLastTimeChosen(actor.getSnapshot().context, settings);
     actor.send({ type: 'setPressed', repeat: null, ...settings });
 
