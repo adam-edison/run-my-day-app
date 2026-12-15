@@ -75,7 +75,27 @@ describe('a repeat that can come due again', () => {
     const issues = updateTaskRequestSchema.safeParse(request).error?.issues ?? [];
 
     expect(issues.map(({ message, path }) => ({ message, path }))).toEqual([
-      { message: 'This repeat would never come due again.', path: ['due', 'date'] },
+      { message: 'This task would never come due again.', path: ['due', 'date'] },
+    ]);
+  });
+
+  it('refuses a task save whose end date is before its due date, under the due date', () => {
+    const request = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      title: 'Water the garden',
+      steps: [{ title: 'Water the garden', estimateSeconds: 300 }],
+      due: { date: '2026-12-14', time: null },
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'onDate', date: '2026-12-13' },
+      },
+    };
+
+    const issues = updateTaskRequestSchema.safeParse(request).error?.issues ?? [];
+
+    expect(issues.map(({ message, path }) => ({ message, path }))).toEqual([
+      { message: 'Choose an end date after the due date.', path: ['due', 'date'] },
     ]);
   });
 });

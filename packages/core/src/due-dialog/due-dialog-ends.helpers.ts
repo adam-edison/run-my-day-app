@@ -1,0 +1,94 @@
+import type { z } from 'zod';
+
+import { toNextOccurrence } from '../task/next-occurrence.helpers';
+import {
+  type Repeat,
+  type RepeatEnds,
+  type RepeatEndsDraft,
+  repeatSchema,
+} from '../task/repeat.domain';
+import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
+import { dueDateSchema, endBeforeDueMessage } from '../task/task.domain';
+import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
+
+const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
+
+export function toEditedEnds({ ends, repeat }: ShownEndsInput): RepeatEndsDraft {
+  return ends ?? toEndsDraft(repeat);
+}
+
+export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | null) {
+  if (ends === null || repeat === null || repeat.type === 'specificDates') {
+    return repeat;
+  }
+
+  return { ...repeat, ends: toEnds(ends) };
+}
+
+export function readEndsIssues(input: EndsIssueInput): string[] {
+  if (!isRuleInput(input)) {
+    return [];
+  }
+
+  const parsed = repeatSchema.safeParse(input.repeat);
+
+  if (!parsed.success) {
+    return toEndsMessages(parsed.error.issues);
+  }
+
+  const due = { date: input.dueDate };
+  return isEndOnOrAfterDue({ due, repeat: input.repeat }) ? [] : [endBeforeDueMessage];
+}
+
+export function isLastTime(input: EndsIssueInput): boolean {
+  if (!isRuleInput(input) || !repeatSchema.safeParse(input.repeat).success) {
+    return false;
+  }
+
+  const { repeat, dueDate } = input;
+  const due = { date: dueDate };
+  const isValid = isEndOnOrAfterDue({ due, repeat }) && isRepeatComingDue({ due, repeat });
+  return isValid && toNextOccurrence(input).type === 'ended';
+}
+
+function isRuleInput(input: EndsIssueInput): input is RuleEndsIssueInput {
+  const { repeat, dueDate } = input;
+  const isDueDate = dueDateSchema.safeParse(dueDate).success;
+  return repeat !== null && repeat.type !== 'specificDates' && isDueDate;
+}
+
+function toEndsMessages(issues: z.core.$ZodIssue[]): string[] {
+  const endsIssues = issues.filter(({ path }) => path[0] === 'ends');
+  return endsIssues.map(({ message }) => message);
+}
+
+function toEndsDraft(repeat: Repeat | null): RepeatEndsDraft {
+  if (repeat === null || repeat.type === 'specificDates') {
+    return endlessDraft;
+  }
+
+  const { ends } = repeat;
+
+  if (ends.type === 'onDate') {
+    return { ...endlessDraft, choice: 'onDate', date: ends.date };
+  }
+
+  if (ends.type === 'afterCount') {
+    return { ...endlessDraft, choice: 'afterCount', count: String(ends.count) };
+  }
+
+  return endlessDraft;
+}
+
+function toEnds({ choice, date, count }: RepeatEndsDraft): RepeatEnds {
+  if (choice === 'onDate') {
+    return { type: 'onDate', date: date.trim() };
+  }
+
+  if (choice === 'afterCount') {
+    const text = count.trim();
+    return { type: 'afterCount', count: text === '' ? Number.NaN : Number(text) };
+  }
+
+  return { type: 'never' };
+}

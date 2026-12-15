@@ -1,11 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
-import { typeDueDate } from './_fixtures/due';
+import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
 test.describe('repeating tasks', () => {
-  test('completes a weekly task, finds its next due date with its step back at Ready, and undoes the move', async ({
+  test('chooses a weekly repeat, completes the task, finds its next due date with its step back at Ready, and undoes the move', async ({
     page,
   }) => {
     const account = { name: 'Ada', email: 'repeat@example.com', password: 'a-long-test-password' };
@@ -16,30 +16,13 @@ test.describe('repeating tasks', () => {
     await page.getByLabel('Task title').fill('Take out recycling');
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
-    await typeDueDate(page, '2026-12-14');
+    await page.getByLabel('Due date', { exact: true }).click();
+    const dialog = dueDateDialog(page);
+    await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
+    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
+    await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
-
-    const status = await page.evaluate(async () => {
-      const id = location.pathname.split('/').pop() ?? '';
-      const headers = { 'Content-Type': 'application/json', 'x-csrf-token': 'orpc' };
-      const task = await (await fetch(`/api/tasks/${id}`, { headers })).json();
-      const repeat = {
-        type: 'dueDates',
-        rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
-        ends: { type: 'never' },
-      };
-      const steps = task.steps.map(
-        (step: { id: string; title: string; estimateSeconds: number }) => ({
-          id: step.id,
-          title: step.title,
-          estimateSeconds: step.estimateSeconds,
-        })
-      );
-      const body = JSON.stringify({ title: task.title, steps, due: task.due, repeat });
-      const response = await fetch(`/api/tasks/${id}`, { method: 'PATCH', headers, body });
-      return response.status;
-    });
-    expect(status).toBe(200);
     await page.reload();
 
     await page.getByRole('button', { name: 'Status, Ready' }).click();
@@ -60,5 +43,37 @@ test.describe('repeating tasks', () => {
     await page.reload();
 
     await expect(dueDate).toHaveValue('2026-12-14');
+  });
+
+  test('chooses a weekly repeat and finds its repeat text in the editor after Set date, after the save, and after a reload', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'repeat-text@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByLabel('Task title').fill('Water plants');
+    await page.getByLabel('Task title').press('Enter');
+    await page.getByRole('link', { name: 'Water plants', exact: true }).click();
+    await page.getByLabel('Due date', { exact: true }).click();
+    const dialog = dueDateDialog(page);
+    await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
+    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+
+    const repeatText = page.getByRole('img', { name: 'Repeats weekly on Monday' });
+    await expect(repeatText).toHaveText('weekly on Monday');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(repeatText).toHaveText('weekly on Monday');
+
+    await page.reload();
+
+    await expect(repeatText).toHaveText('weekly on Monday');
   });
 });

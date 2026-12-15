@@ -22,6 +22,7 @@ export function TaskEditorForm({
   canComplete,
   onCompleteTask,
   due,
+  repeat,
   dueDateError,
   dueTimeError,
   calendarSettings,
@@ -56,6 +57,7 @@ export function TaskEditorForm({
       />
       <DueFields
         due={due}
+        repeat={repeat}
         dueDateError={dueDateError}
         dueTimeError={dueTimeError}
         canEdit={canEdit}

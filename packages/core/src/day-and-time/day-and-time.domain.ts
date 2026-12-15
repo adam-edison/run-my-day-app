@@ -1,3 +1,4 @@
+import type { RawTimeZone } from '@vvo/tzdb';
 import { z } from 'zod';
 
 import { isKnownTimeZone, isPrimaryTimeZone, toPrimaryTimeZone } from './time-zone.helpers';
@@ -86,4 +87,12 @@ export interface DayAndTimeHistoryApiInterface {
 export interface TimeZoneChoice {
   timeZone: string;
   label: string;
+  offsetInMinutes: number;
+  searchTerms: string[];
+}
+
+export interface ZoneOffset {
+  zone: RawTimeZone;
+  place: string;
+  offsetInMinutes: number;
 }

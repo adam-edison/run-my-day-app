@@ -13,12 +13,24 @@ export interface FormFieldProps extends TextInputProps {
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
+  hint?: string;
+  aboveInput?: ReactNode;
   isRequired?: boolean;
 }
 
-export interface FieldDescriptionInput {
-  message: string | null;
+export interface FormFieldMessageProps {
+  hint: string;
+  errorMessage: string | null;
+  nativeID: string;
+}
+
+export interface FieldMessageInput {
+  hint: string | undefined;
+  errorMessage: string | null;
   id: string;
+}
+
+export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
 }
 
@@ -54,7 +66,27 @@ export interface ChoiceFieldProps {
   emptyLabel: string;
   errorMessage?: string | null;
   disabled: boolean;
+  search?: ChoiceSearch;
+  clear?: ChoiceClear;
   onChoose: (value: string) => void;
+}
+
+interface ChoiceSearch {
+  label: string;
+  filter: (text: string) => Choice[];
+  toNoMatchMessage: (text: string) => string;
+}
+
+interface ChoiceClear {
+  label: string;
+  onPress: () => void;
+}
+
+export interface ChoiceSearchFieldProps {
+  search: ChoiceSearch;
+  text: string;
+  hasMatches: boolean;
+  onChangeText: (text: string) => void;
 }
 
 export interface IconButtonProps {

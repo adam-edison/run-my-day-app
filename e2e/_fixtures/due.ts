@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { toDayLabel } from './dates';
+
 export function dueDateDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Choose the due date' });
 }
@@ -30,4 +32,26 @@ export async function typeDueTime(page: Page, time: string): Promise<void> {
   await page.getByLabel('Due time', { exact: true }).click();
   await dueTimeDialog(page).getByLabel('Time', { exact: true }).fill(time);
   await dueTimeDialog(page).getByRole('button', { name: 'Set time' }).click();
+}
+
+export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {
+  const dialog = dueDateDialog(page);
+  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dialog.getByRole('button', { name: toDayLabel(today) }).click();
+  await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+  await page.getByRole('radio', { name: 'Daily' }).click();
+}
+
+export async function chooseRepeatEnds(page: Page, from: string, to: string): Promise<void> {
+  await dueDateDialog(page)
+    .getByRole('button', { name: `Repeat ends, ${from}` })
+    .click();
+  await page.getByRole('radio', { name: to }).click();
+}
+
+export async function pressCalendarDay(calendar: Locator, date: Date): Promise<void> {
+  if (date.getMonth() !== new Date().getMonth()) {
+    await calendar.getByRole('button', { name: 'Show the next month' }).click();
+  }
+  await calendar.getByRole('button', { name: toDayLabel(date) }).click();
 }
