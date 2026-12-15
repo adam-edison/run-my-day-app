@@ -17,6 +17,7 @@ export function RepeatEndDateDialog({
       <DueCalendar
         draft={endDate}
         month={month}
+        shadedDates={[]}
         firstDayOfWeek={firstDayOfWeek}
         canEdit={canEdit}
         onPressDate={onPressDate}

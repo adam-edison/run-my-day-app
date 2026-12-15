@@ -4,6 +4,7 @@ import {
   type DueField,
   isEndsShown,
   toEditedEnds,
+  toShadedDialogDates,
   toShownPreset,
 } from '@run-my-day/core/due-dialog';
 import {
@@ -42,8 +43,12 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const [snapshot, send] = useMachine(machine);
   const { field, draft, error, month } = snapshot.context;
   const clockMode: ClockMode = snapshot.matches({ open: 'minute' }) ? 'minute' : 'hour';
+  const isCalendarShown = snapshot.matches('open') && field === 'date';
   const calendar: DueCalendarControls = {
     month,
+    shadedDates: isCalendarShown
+      ? toShadedDialogDates({ ...snapshot.context, firstDayOfWeek })
+      : [],
     firstDayOfWeek,
     onChooseShortcut: (shortcut: DateShortcut) => send({ type: 'shortcutChosen', shortcut, today }),
     onShiftMonth: (change: number) => send({ type: 'monthShifted', change }),

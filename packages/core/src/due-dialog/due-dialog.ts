@@ -20,6 +20,7 @@ export {
   isEndsShown,
   toClearedDue,
   toDueCalendarSettings,
+  toShadedDialogDates,
   toShownPreset,
 } from './due-dialog.helpers';
 export { toEditedEnds } from './due-dialog-ends.helpers';

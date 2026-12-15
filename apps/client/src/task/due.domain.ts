@@ -143,6 +143,7 @@ export interface DueDialogProps {
 
 export interface DueCalendarControls {
   month: string;
+  shadedDates: string[];
   firstDayOfWeek: DayOfTheWeek;
   onChooseShortcut: (shortcut: DateShortcut) => void;
   onShiftMonth: (change: number) => void;
@@ -167,6 +168,7 @@ export interface CalendarDayProps {
   date: string;
   isInMonth: boolean;
   isChosen: boolean;
+  isShaded: boolean;
   canEdit: boolean;
   onPressDate: (date: string) => void;
 }

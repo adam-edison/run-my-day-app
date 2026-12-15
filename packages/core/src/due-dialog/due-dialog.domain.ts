@@ -110,6 +110,11 @@ export interface EndsIssueInput extends DueCalendarSettings {
 
 export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
 
+export interface ShadedDialogDatesInput extends ShownEndsInput {
+  month: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
+
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
   events: DueDialogEvent;

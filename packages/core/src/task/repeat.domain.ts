@@ -188,6 +188,13 @@ export interface NextOccurrenceInput {
   firstDayOfWeek: DayOfTheWeek;
 }
 
+export interface ShadedDatesInput {
+  repeat: Repeat | null;
+  dueDate: string;
+  month: string;
+  firstDayOfWeek: DayOfTheWeek;
+}
+
 export type RuleRepeat = Exclude<Repeat, { type: 'specificDates' }>;
 
 export type RuleOccurrenceInput = Omit<NextOccurrenceInput, 'repeat'> & { repeat: RuleRepeat };
