@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
 import {
   type CalendarRule,
   type PresetRepeatInput,
@@ -91,8 +92,7 @@ function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {
   }
 
   if (preset === 'weekly') {
-    const day = daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
-    return { frequency: 'weekly', interval: 1, days: [day] };
+    return { frequency: 'weekly', interval: 1, days: [toDayOfTheWeek(dueDate)] };
   }
 
   if (preset === 'monthly') {

@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
-import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
 import {
   type CalendarRule,
   frequencyUnits,
@@ -80,6 +81,22 @@ export function readCustomIssues(draft: CustomRepeatDraft, dueDate: string): str
 }
 
 export function toMonthlyOnOptions(dueDate: string): MonthlyOnOption[] {
+  const choices = toMonthlyOnChoices(dueDate);
+  return choices.map(value => ({ value, label: toMonthlyOnLabel(value, dueDate) }));
+}
+
+export function toPageDraft(draft: CustomRepeatDraft, dueDate: string): CustomRepeatDraft {
+  const monthlyOn = toOfferedMonthlyOn(draft.monthlyOn, dueDate);
+  const dates = draft.dates.filter(date => date > dueDate);
+  return { ...draft, monthlyOn, dates };
+}
+
+export function toFirstSpecificDate(dueDate: string): string {
+  const date = Temporal.PlainDate.from(dueDate);
+  return date.add({ days: 1 }).toString();
+}
+
+function toMonthlyOnChoices(dueDate: string): MonthlyOnChoice[] {
   const date = Temporal.PlainDate.from(dueDate);
   const choices: MonthlyOnChoice[] = ['day'];
 
@@ -92,17 +109,15 @@ export function toMonthlyOnOptions(dueDate: string): MonthlyOnOption[] {
   }
 
   choices.push('lastDay');
-  return choices.map(value => ({ value, label: toMonthlyOnLabel(value, dueDate) }));
+  return choices;
 }
 
-export function toFirstSpecificDate(dueDate: string): string {
-  const date = Temporal.PlainDate.from(dueDate);
-  return date.add({ days: 1 }).toString();
-}
+function toOfferedMonthlyOn(choice: MonthlyOnChoice, dueDate: string): MonthlyOnChoice {
+  if (toMonthlyOnChoices(dueDate).includes(choice)) {
+    return choice;
+  }
 
-export function toDueWeekday(dueDate: string): DayOfTheWeek {
-  const date = Temporal.PlainDate.from(dueDate);
-  return daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
+  return choice === 'position' ? 'lastPosition' : 'position';
 }
 
 function toMonthlyOnLabel(choice: MonthlyOnChoice, dueDate: string): string {
@@ -130,8 +145,9 @@ function toCustomRule(draft: CustomRepeatDraft, interval: number, dueDate: strin
   return { frequency: 'yearly', interval, month: date.month, day: date.day };
 }
 
-function toMonthlyOn(choice: MonthlyOnChoice, dueDate: string): MonthlyOn {
+function toMonthlyOn(chosen: MonthlyOnChoice, dueDate: string): MonthlyOn {
   const date = Temporal.PlainDate.from(dueDate);
+  const choice = toOfferedMonthlyOn(chosen, dueDate);
 
   if (choice === 'day') {
     return { type: 'day', day: date.day };
@@ -141,14 +157,13 @@ function toMonthlyOn(choice: MonthlyOnChoice, dueDate: string): MonthlyOn {
     return { type: 'lastDay' };
   }
 
-  const day = toDueWeekday(dueDate);
+  const day = toDayOfTheWeek(dueDate);
 
   if (choice === 'lastPosition') {
     return { type: 'position', position: -1, day };
   }
 
-  const weekOfMonth = Math.ceil(date.day / daysPerWeek);
-  const week = Math.min(weekOfMonth, positions.length);
+  const week = Math.ceil(date.day / daysPerWeek);
   return { type: 'position', position: positions[week - 1] ?? 4, day };
 }
 
