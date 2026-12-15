@@ -55,6 +55,8 @@ export interface DueTimeFieldProps extends DueTimeControls {
   onSet: () => void;
 }
 
+export type DueDialogControls = Omit<DueDialogProps, 'canEdit'>;
+
 export interface DueDialogProps {
   draft: string;
   error: string | null;

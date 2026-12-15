@@ -19,6 +19,23 @@ describe('quick add', () => {
     expect(screen.getByRole('button', { name: 'Add with all details' })).toBeEnabled();
   });
 
+  it('adds a task with the status chosen on the Status chip', async () => {
+    const taskApi = new TaskApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText('Task title'), 'Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Backlog' }));
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
+
+    expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
+    expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([['Pay rent', 'backlog']]);
+    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
+  });
+
   it('opens the editor on the new task after Add with all details', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
@@ -33,16 +50,19 @@ describe('quick add', () => {
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Confirm catering']);
   });
 
-  it('clears the title when the user presses Clear', async () => {
+  it('clears the title and the chosen status when the user presses Clear', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Clear' }));
 
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.createSignals).toEqual([]);
   });
 

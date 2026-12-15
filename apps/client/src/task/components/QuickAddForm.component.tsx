@@ -12,7 +12,10 @@ import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { useFocusAfterSave } from '../hooks/use-focus-after-save.hook';
 import type { QuickAddFormProps } from '../quick-add.domain';
+import { DueChip } from './DueChip.component';
+import { NewTaskStatusChip } from './NewTaskStatusChip.component';
 import { QuickAddChip } from './QuickAddChip.component';
 
 export function QuickAddForm({
@@ -23,8 +26,11 @@ export function QuickAddForm({
   canAddTask,
   isSaving,
   unconfirmedSave,
+  calendarSettings,
   autoFocus = false,
   onChangeTitle,
+  onChangeStatus,
+  onChangeDue,
   onAddTask,
   onOpenDetails,
   closeLabel,
@@ -35,11 +41,13 @@ export function QuickAddForm({
   const isPhone = useScreenSizeName() === 'phone';
   const hasTitle = draft.title.trim() !== '';
   const canSubmit = canAddTask && hasTitle;
+  const titleRef = useFocusAfterSave(isSaving);
 
   return (
     <View role="form" aria-label="Add a task" style={styles.form}>
       <View style={styles.box}>
         <FormField
+          ref={titleRef}
           label="Task title"
           isLabelShown={false}
           placeholder="Confirm catering by Fri at noon"
@@ -68,6 +76,18 @@ export function QuickAddForm({
             }
             canChoose={canSubmit}
             onPress={onOpenDetails}
+          />
+          <NewTaskStatusChip
+            status={draft.status}
+            canChoose={canAddTask}
+            onChangeStatus={onChangeStatus}
+          />
+          <DueChip
+            due={draft.due}
+            repeat={draft.repeat}
+            canChoose={canAddTask}
+            calendarSettings={calendarSettings}
+            onChangeDue={onChangeDue}
           />
           <View style={styles.spacer} />
           <Pressable

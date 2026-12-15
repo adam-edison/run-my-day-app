@@ -1,3 +1,4 @@
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   createTaskScreenMachine,
   type TaskScreenState,
@@ -46,6 +47,7 @@ export function useTaskScreen() {
   return {
     state,
     newTask,
+    calendarSettings: toDueCalendarSettings({ dayAndTimeHistory, deviceTimeZone: timeZone, now }),
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
     submitTask(opensTask: boolean): void {

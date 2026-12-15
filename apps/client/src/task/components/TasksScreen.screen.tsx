@@ -15,6 +15,7 @@ export function TasksScreen() {
   const {
     state,
     newTask,
+    calendarSettings,
     items,
     areDoneAndCanceledShown,
     submitTask,
@@ -47,7 +48,10 @@ export function TasksScreen() {
               }
             : null
         }
+        calendarSettings={calendarSettings}
         onChangeTitle={newTask.changeTitle}
+        onChangeStatus={newTask.changeStatus}
+        onChangeDue={newTask.changeDue}
         onAddTask={() => submitTask(false)}
         onOpenDetails={() => submitTask(true)}
         closeLabel="Clear"

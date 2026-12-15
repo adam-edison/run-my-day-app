@@ -5,7 +5,7 @@ import { CAPTURE_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 import { QuickAddForm } from './QuickAddForm.component';
 
 export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
-  const { state, newTask, submitTask, openTasks } = useTaskCapture(onClose);
+  const { state, newTask, calendarSettings, submitTask, openTasks } = useTaskCapture(onClose);
   const isSaving = state.phase === 'saving';
 
   return (
@@ -32,8 +32,11 @@ export function TaskCaptureDialog({ onClose }: TaskCaptureDialogProps) {
               }
             : null
         }
+        calendarSettings={calendarSettings}
         autoFocus
         onChangeTitle={newTask.changeTitle}
+        onChangeStatus={newTask.changeStatus}
+        onChangeDue={newTask.changeDue}
         onAddTask={() => submitTask(false)}
         onOpenDetails={() => submitTask(true)}
         closeLabel="Close"
