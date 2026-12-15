@@ -8,7 +8,7 @@ import {
   repeatSchema,
 } from '../task/repeat.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
-import { dueDateSchema, endBeforeDueMessage, neverDueAgainMessage } from '../task/task.domain';
+import { dueDateSchema, endBeforeDueMessage } from '../task/task.domain';
 import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
 
 const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };
@@ -25,44 +25,36 @@ export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | nul
   return { ...repeat, ends: toEnds(ends) };
 }
 
-export function isEndsChanged(context: ShownEndsInput): boolean {
-  const { ends, repeat } = context;
-  const chosenDraft = toEditedEnds(context);
-  const savedDraft = toEndsDraft(repeat);
-  const chosenEnds = toEnds(chosenDraft);
-  const savedEnds = toEnds(savedDraft);
-  const isSame = JSON.stringify(chosenEnds) === JSON.stringify(savedEnds);
-  return ends !== null && !isSame;
-}
-
 export function readEndsIssues(input: EndsIssueInput): string[] {
-  const { repeat, dueDate } = input;
-  const isDueDate = dueDateSchema.safeParse(dueDate).success;
-
-  if (repeat === null || repeat.type === 'specificDates' || !isDueDate) {
+  if (!isRuleInput(input)) {
     return [];
   }
 
-  const parsed = repeatSchema.safeParse(repeat);
-  return parsed.success
-    ? readRuleEndsIssues({ ...input, repeat })
-    : toEndsMessages(parsed.error.issues);
+  const parsed = repeatSchema.safeParse(input.repeat);
+
+  if (!parsed.success) {
+    return toEndsMessages(parsed.error.issues);
+  }
+
+  const due = { date: input.dueDate };
+  return isEndOnOrAfterDue({ due, repeat: input.repeat }) ? [] : [endBeforeDueMessage];
 }
 
-function readRuleEndsIssues(input: RuleEndsIssueInput): string[] {
+export function isLastTime(input: EndsIssueInput): boolean {
+  if (!isRuleInput(input) || !repeatSchema.safeParse(input.repeat).success) {
+    return false;
+  }
+
   const { repeat, dueDate } = input;
   const due = { date: dueDate };
+  const isValid = isEndOnOrAfterDue({ due, repeat }) && isRepeatComingDue({ due, repeat });
+  return isValid && toNextOccurrence(input).type === 'ended';
+}
 
-  if (!isEndOnOrAfterDue({ due, repeat })) {
-    return [endBeforeDueMessage];
-  }
-
-  if (!input.isEndsChanged || !isRepeatComingDue({ due, repeat })) {
-    return [];
-  }
-
-  const next = toNextOccurrence(input);
-  return next.type === 'ended' ? [neverDueAgainMessage] : [];
+function isRuleInput(input: EndsIssueInput): input is RuleEndsIssueInput {
+  const { repeat, dueDate } = input;
+  const isDueDate = dueDateSchema.safeParse(dueDate).success;
+  return repeat !== null && repeat.type !== 'specificDates' && isDueDate;
 }
 
 function toEndsMessages(issues: z.core.$ZodIssue[]): string[] {
