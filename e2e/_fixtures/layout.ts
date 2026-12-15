@@ -106,6 +106,12 @@ export async function readEditorRepeatLayout(
   };
 }
 
+export async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
+  const box = await locator.boundingBox();
+  const size = page.viewportSize();
+  return box !== null && size !== null && isBoxInside(box, { x: 0, y: 0, ...size });
+}
+
 async function countTextLines(part: Locator): Promise<number> {
   return part.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -128,12 +134,6 @@ function hasLevelCenters(boxes: (Box | null)[]): boolean {
 
 function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
   return left !== null && right !== null && left.x + left.width <= right.x;
-}
-
-async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
-  const box = await locator.boundingBox();
-  const size = page.viewportSize();
-  return box !== null && size !== null && isBoxInside(box, { x: 0, y: 0, ...size });
 }
 
 async function isStacked(locators: Locator[]): Promise<boolean> {

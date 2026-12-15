@@ -46,3 +46,9 @@ export interface EditorRepeatParts {
   dueFields: Locator[];
   steps: Locator;
 }
+
+export interface TimeSpentDialogLayout {
+  isDialogOnScreen: boolean;
+  arePartsOnScreen: boolean;
+  arePartsUncut: boolean;
+}
