@@ -37,9 +37,9 @@ test.describe('due date calendar', () => {
     await expect(dueDate).toHaveValue('2026-12-19');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to tasks' }).click();
-    await expect(page.getByText('due tomorrow')).toBeVisible();
+    await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(page.getByText('due tomorrow')).toBeVisible();
+    await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
     await expect(dueDate).toHaveValue('2026-12-19');
   });

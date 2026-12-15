@@ -1,5 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dayFromToday, toDayLabel, toIsoDate, toWeekdayName } from './_fixtures/dates';
+import {
+  dayFromToday,
+  toDayLabel,
+  toIsoDate,
+  toShortWeekdayName,
+  toWeekdayName,
+} from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readEditorRepeatLayout, readTaskRowLayout } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
@@ -8,7 +14,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('repeat in the task editor', () => {
-  test('shows the repeat under the Due fields after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and matches the task list row', async ({
+  test('shows the repeat under the Due fields after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and fits the overdue task list row on one line', async ({
     page,
   }) => {
     const account = {
@@ -16,8 +22,9 @@ test.describe('repeat in the task editor', () => {
       email: 'task-editor-repeat@example.com',
       password: 'a-long-test-password',
     };
-    const yesterday = dayFromToday(-1);
-    const weekday = toWeekdayName(yesterday);
+    const threeDaysAgo = dayFromToday(-3);
+    const weekday = toWeekdayName(threeDaysAgo);
+    const shortWeekday = toShortWeekdayName(threeDaysAgo);
     const weekly = `weekly on ${weekday}`;
     const dialog = dueDateDialog(page);
     const dueDate = page.getByLabel('Due date', { exact: true });
@@ -28,7 +35,8 @@ test.describe('repeat in the task editor', () => {
     const repeatIcon = repeat.locator('svg');
     const repeatText = repeat.getByText(weekly, { exact: true });
     const recycling = page.getByRole('link', { name: 'Take out recycling', exact: true });
-    const rowRepeat = recycling.getByRole('img', { name: `Repeats ${weekly}` });
+    const rowRepeat = recycling.getByRole('img', { name: `Repeats ${shortWeekday}` });
+    const rowDue = recycling.getByRole('img', { name: `${shortWeekday}, overdue` });
     const editorParts = {
       card,
       repeat,
@@ -43,9 +51,9 @@ test.describe('repeat in the task editor', () => {
     const rowParts = {
       row: recycling,
       lineParts: [
+        rowDue.getByText(shortWeekday, { exact: true }),
         rowRepeat.locator('svg'),
-        rowRepeat.getByText(weekly, { exact: true }),
-        recycling.getByText(/^due /),
+        rowRepeat.getByText(shortWeekday, { exact: true }),
       ],
       estimate: recycling.getByText(/^\d+ min$/),
     };
@@ -81,9 +89,9 @@ test.describe('repeat in the task editor', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
 
-    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(yesterday));
+    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await expect(
-      dialog.getByRole('button', { name: toDayLabel(yesterday), exact: true })
+      dialog.getByRole('button', { name: toDayLabel(threeDaysAgo), exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
 
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -96,7 +104,7 @@ test.describe('repeat in the task editor', () => {
 
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
-    await expect(dueDate).toHaveValue(toIsoDate(yesterday));
+    await expect(dueDate).toHaveValue(toIsoDate(threeDaysAgo));
     await expect(repeat).toHaveAccessibleName(`Repeats ${weekly}`);
     await expect(repeatIcon).toBeVisible();
     await expect(repeatText).toBeVisible();
@@ -116,7 +124,7 @@ test.describe('repeat in the task editor', () => {
     await expect(repeat).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(dueDate).toHaveValue(toIsoDate(yesterday));
+    await expect(dueDate).toHaveValue(toIsoDate(threeDaysAgo));
     await expect(repeatIcon).toBeVisible();
     await expect(repeatText).toBeVisible();
     await expect(saved).toBeVisible();

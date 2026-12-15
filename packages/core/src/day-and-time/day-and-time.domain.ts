@@ -68,6 +68,16 @@ export const dayNames: Record<DayOfTheWeek, string> = {
   sunday: 'Sunday',
 };
 
+export const shortDayNames: Record<DayOfTheWeek, string> = {
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun',
+};
+
 export type TimeZoneMode = (typeof timeZoneModes)[number];
 
 export type SaveDayAndTimeRequest = z.input<typeof saveDayAndTimeRequestSchema>;

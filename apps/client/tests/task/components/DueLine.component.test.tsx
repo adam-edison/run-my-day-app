@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
@@ -7,7 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('due dates in the task list', () => {
-  it('marks a task due today and an overdue task, and shows no due date on a task without one', async () => {
+  it('leads with the due date in the accent color, marks an overdue task in red with a red edge, and shows no date on a task without one', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -66,9 +66,21 @@ describe('due dates in the task list', () => {
 
     await openTasks(clients);
 
-    expect(await screen.findByRole('link', { name: 'Call the dentist' })).toBeOnTheScreen();
-    const dueLabels = screen.getAllByText(/^(due|overdue)/).map(label => label.props.children);
-    expect(dueLabels).toEqual(['due today 02:00', 'overdue', 'due 16 Dec']);
+    const dueTodayRow = await screen.findByRole('link', { name: 'Submit form' });
+    expect(within(dueTodayRow).getByLabelText('Today 02:00')).toBeOnTheScreen();
+    expect(within(dueTodayRow).getByText('Today 02:00')).toHaveStyle({ color: '#875100' });
+    expect(dueTodayRow).not.toHaveStyle({ borderLeftColor: '#A8321F' });
+
+    const overdueRow = screen.getByRole('link', { name: 'Pay rent' });
+    expect(within(overdueRow).getByLabelText('Wed, overdue')).toBeOnTheScreen();
+    expect(within(overdueRow).getByText('Wed')).toHaveStyle({ color: '#A8321F' });
+    expect(overdueRow).toHaveStyle({ borderLeftWidth: 4, borderLeftColor: '#A8321F' });
+    expect(within(overdueRow).queryByText('overdue')).toBeNull();
+
+    const undatedRow = screen.getByRole('link', { name: 'Call the dentist' });
+    expect(
+      within(undatedRow).queryByText(/^(Today|Tomorrow|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Dec)/)
+    ).toBeNull();
   });
 
   it('uses the saved day start in place of 4:00 to decide which tasks are due today', async () => {
@@ -104,6 +116,6 @@ describe('due dates in the task list', () => {
 
     await openTasks(createAppClientsFake({ taskApi, dayAndTimeApi, clock }));
 
-    expect(await screen.findByText('overdue')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Thu, overdue')).toBeOnTheScreen();
   });
 });

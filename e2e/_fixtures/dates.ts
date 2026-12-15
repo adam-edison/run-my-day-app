@@ -38,6 +38,10 @@ export function toWeekdayName(date: Date): string {
   return weekdayNames[date.getDay()] ?? '';
 }
 
+export function toShortWeekdayName(date: Date): string {
+  return toWeekdayName(date).slice(0, 3);
+}
+
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }

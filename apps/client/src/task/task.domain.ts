@@ -45,8 +45,10 @@ export interface TaskEditorScreenProps {
   onDone: () => void;
 }
 
-export interface DueLabelProps {
-  task: TaskSummary;
+export interface DueLineProps {
+  dueText: string;
+  isOverdue: boolean;
+  repeatText: string | null;
 }
 
 export interface RepeatLabelProps {
