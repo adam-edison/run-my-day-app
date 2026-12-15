@@ -25,6 +25,11 @@ export interface DueDialogFrame {
   areRowGapsClosed: boolean;
 }
 
+export interface CheckboxLayout {
+  isBoxSquare: boolean;
+  isLabelBesideBox: boolean;
+}
+
 export interface DueDialogScroll {
   isMiddleScrolling: boolean;
   isTopShadowShown: boolean;
@@ -137,4 +142,12 @@ export interface PriorityMenuLayout {
   isEachItemOnOneLine: boolean;
   isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
+}
+
+export interface ReadOnlyEditorLayout {
+  areFieldsGreyed: boolean;
+  isStatusClear: boolean;
+  areFieldsApart: boolean;
+  isPageInsideScreenWidth: boolean;
+  isBarAtBottom: boolean;
 }

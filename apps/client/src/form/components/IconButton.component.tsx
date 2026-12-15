@@ -6,6 +6,7 @@ import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../th
 import type { IconButtonProps } from '../form.domain';
 
 export function IconButton({
+  ref,
   label,
   icon: Icon,
   caption,
@@ -19,6 +20,7 @@ export function IconButton({
 
   return (
     <Pressable
+      ref={ref}
       role="button"
       aria-label={label}
       tabIndex={isSkippedByTab ? -1 : 0}
