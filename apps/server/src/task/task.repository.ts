@@ -74,13 +74,7 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
-    if (ids.length === 0) {
-      return [];
-    }
-
-    const matchesIds = inArray(task.id, ids);
-    const ownedByUser = eq(task.userId, userId);
-    const matchesTasks = and(matchesIds, ownedByUser);
+    const matchesTasks = ownedTasks(ids, userId);
     const rows = await this.transaction.select(taskColumns).from(task).where(matchesTasks);
     const stepsByTask = await this.findStepsByTask(ids, userId);
     return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
@@ -222,6 +216,12 @@ function ownedTask(id: string, userId: string) {
   const matchesId = eq(task.id, id);
   const ownedByUser = eq(task.userId, userId);
   return and(matchesId, ownedByUser);
+}
+
+function ownedTasks(ids: string[], userId: string) {
+  const matchesIds = inArray(task.id, ids);
+  const ownedByUser = eq(task.userId, userId);
+  return and(matchesIds, ownedByUser);
 }
 
 function ownedSteps(taskIds: string[], userId: string) {

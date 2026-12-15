@@ -13,7 +13,7 @@ import type {
   SavedRoutine,
   SavedRoutineEntry,
 } from './routine.domain';
-import { RoutineNotFoundError } from './routine.error';
+import { RoutineNotFoundError, RoutineTaskMissingError } from './routine.error';
 import { routineEntry } from './routine-entry.schema';
 import { routine } from './routine.schema';
 
@@ -29,6 +29,8 @@ const entryColumns = {
   position: routineEntry.position,
   taskId: routineEntry.taskId,
 };
+
+const FOREIGN_KEY_VIOLATION = '23503';
 
 type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
 
@@ -79,6 +81,19 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return toSavedRoutine(row, entriesByRoutine.get(row.id) ?? []);
   }
 
+  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [row] = await this.transaction
+      .select({ id: routine.id })
+      .from(routine)
+      .where(matchesRoutine)
+      .for('update');
+
+    if (row === undefined) {
+      throw new RoutineNotFoundError();
+    }
+  }
+
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string
@@ -113,7 +128,8 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     const savedRows = await this.transaction
       .insert(routineEntry)
       .values(rows)
-      .returning(entryColumns);
+      .returning(entryColumns)
+      .catch(toMissingTaskError);
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
     return orderedRows.map(toSavedEntry);
   }
@@ -162,4 +178,15 @@ function ownedEntries(routineIds: string[], userId: string) {
   const belongsToRoutines = inArray(routineEntry.routineId, routineIds);
   const ownedByUser = eq(routineEntry.userId, userId);
   return and(belongsToRoutines, ownedByUser);
+}
+
+function toMissingTaskError(error: unknown): never {
+  const isForeignKeyViolation =
+    error instanceof Error &&
+    typeof error.cause === 'object' &&
+    error.cause !== null &&
+    'code' in error.cause &&
+    error.cause.code === FOREIGN_KEY_VIOLATION;
+
+  throw isForeignKeyViolation ? new RoutineTaskMissingError() : error;
 }

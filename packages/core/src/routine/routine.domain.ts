@@ -1,20 +1,12 @@
 import { z } from 'zod';
 
-import { type Step, taskSchema } from '../task/task.domain';
+import { createRequiredTextSchemas, type Step, taskSchema } from '../task/task.domain';
 
-const canonicalNameSchema = z
-  .string()
-  .min(1, 'Enter a name.')
-  .refine(name => !name.includes('\0'), 'Remove the unsupported character from the name.');
-
-const storedNameSchema = canonicalNameSchema.refine(
-  name => name === name.trim(),
-  'Remove surrounding whitespace.'
-);
+const nameSchemas = createRequiredTextSchemas('name');
 
 export const maxRoutineEstimateSeconds = 24 * 60 * 60;
 
-export const routineNameSchema = z.string().trim().pipe(canonicalNameSchema);
+export const routineNameSchema = nameSchemas.request;
 
 export const createRoutineRequestSchema = z.strictObject({ name: routineNameSchema });
 
@@ -32,7 +24,7 @@ export const routineEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchem
 export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
-  name: storedNameSchema,
+  name: nameSchemas.stored,
   entries: z.array(routineEntrySchema),
 });
 
@@ -45,8 +37,6 @@ export type RoutineIdRequest = z.infer<typeof routineIdRequestSchema>;
 export type RoutineEntryRequest = z.infer<typeof routineEntryRequestSchema>;
 
 export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
-
-export type RoutineEntry = z.infer<typeof routineEntrySchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 

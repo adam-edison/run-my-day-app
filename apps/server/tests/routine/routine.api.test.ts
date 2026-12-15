@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { toEntryTitles, toRoutineTaskTitles } from '../_fixtures/routine/routine-api';
-import { openTaskApi } from '../_fixtures/task/task-api';
+import {
+  openRoutineApi,
+  toEntryTitles,
+  toRoutineTaskTitles,
+} from '../_fixtures/routine/routine-api';
 
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('routine API', () => {
   it('creates a routine with no entries and lists it', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const create = await client
       .post('/rpc/routines/create')
       .send({ json: { name: '  Morning routine  ' } });
@@ -27,7 +30,7 @@ describe('routine API', () => {
   });
 
   it('refuses an empty name and leaves the list empty', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const create = await client.post('/rpc/routines/create').send({ json: { name: '   ' } });
     const list = await client.post('/rpc/routines/list').send({ json: {} });
 
@@ -36,7 +39,7 @@ describe('routine API', () => {
   });
 
   it('saves two task entries, reorders them, and reads the new order back', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const shower = await client.post('/rpc/tasks/create').send({ json: { title: 'Shower' } });
     const vitamins = await client.post('/rpc/tasks/create').send({ json: { title: 'Vitamins' } });
     const create = await client
@@ -76,7 +79,7 @@ describe('routine API', () => {
   });
 
   it('keeps one task as an entry of two routines and twice in one routine', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const vitamins = await client.post('/rpc/tasks/create').send({ json: { title: 'Vitamins' } });
     const taskId = vitamins.body.json.id;
     const morning = await client
@@ -105,7 +108,7 @@ describe('routine API', () => {
   });
 
   it('refuses an entry whose task does not exist and keeps the saved entries', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const shower = await client.post('/rpc/tasks/create').send({ json: { title: 'Shower' } });
     const create = await client
       .post('/rpc/routines/create')
@@ -131,7 +134,7 @@ describe('routine API', () => {
   });
 
   it('refuses a save that makes the routine longer than 24 hours', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const client = openRoutineApi(userId);
     const sleep = await client.post('/rpc/tasks/create').send({ json: { title: 'Sleep' } });
     const longSleep = await client.post('/rpc/tasks/update').send({
       json: {
@@ -164,36 +167,15 @@ describe('routine API', () => {
     expect(toEntryTitles(get.body.json)).toEqual(['Sleep']);
   });
 
-  it('drops the entries of a deleted task', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
-    const shower = await client.post('/rpc/tasks/create').send({ json: { title: 'Shower' } });
-    const vitamins = await client.post('/rpc/tasks/create').send({ json: { title: 'Vitamins' } });
-    const create = await client
-      .post('/rpc/routines/create')
-      .send({ json: { name: 'Morning routine' } });
-    const { id } = create.body.json;
-    await client.post('/rpc/routines/update').send({
-      json: {
-        id,
-        name: 'Morning routine',
-        entries: [{ taskId: shower.body.json.id }, { taskId: vitamins.body.json.id }],
-      },
-    });
-
-    await client.post('/rpc/tasks/delete').send({ json: { id: shower.body.json.id } });
-    const get = await client.post('/rpc/routines/get').send({ json: { id } });
-
-    expect(toEntryTitles(get.body.json)).toEqual(['Vitamins']);
-  });
-
-  it('refuses to get or save a routine that does not exist', async () => {
-    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+  it('refuses to get or save a routine that does not exist, even with a missing task', async () => {
+    const client = openRoutineApi(userId);
     const id = '7c2e9a41-3b6d-4f8e-a1c5-9d0b2e4f6a83';
+    const entries = [{ taskId: '0b0f3c1e-5d7a-4c8e-9f2b-6a1d4e7c9b30' }];
 
     const get = await client.post('/rpc/routines/get').send({ json: { id } });
     const update = await client
       .post('/rpc/routines/update')
-      .send({ json: { id, name: 'Morning routine', entries: [] } });
+      .send({ json: { id, name: 'Morning routine', entries } });
 
     expect([get.status, update.status]).toEqual([404, 404]);
   });

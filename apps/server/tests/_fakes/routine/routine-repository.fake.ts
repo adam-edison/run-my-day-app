@@ -27,6 +27,10 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(this.requireRoutine(id, userId));
   }
 
+  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+    this.requireRoutine(id, userId);
+  }
+
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string

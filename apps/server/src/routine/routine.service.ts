@@ -47,6 +47,7 @@ export class RoutineService implements RoutineServiceInterface {
   }
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
+    await this.routineRepository.lockRoutine(request, this.userId);
     const tasksById = await this.findTasks(request.entries);
     const entries = request.entries.flatMap(({ taskId }) => {
       const task = tasksById.get(taskId);
@@ -75,9 +76,14 @@ export class RoutineService implements RoutineServiceInterface {
 }
 
 function toRoutine(routine: SavedRoutine, tasksById: Map<string, Task>): Routine {
-  const entries = routine.entries.flatMap(({ id, taskId }) => {
+  const entries = routine.entries.map(({ id, taskId }) => {
     const task = tasksById.get(taskId);
-    return task === undefined ? [] : [{ id, task }];
+
+    if (task === undefined) {
+      throw new Error('A routine entry names a task that the signed-in user does not have');
+    }
+
+    return { id, task };
   });
   return { ...routine, entries };
 }

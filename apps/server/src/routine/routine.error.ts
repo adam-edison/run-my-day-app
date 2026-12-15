@@ -7,7 +7,7 @@ export class RoutineNotFoundError extends Error {
 
 export class RoutineTaskMissingError extends Error {
   constructor() {
-    super('A task in this routine no longer exists.');
+    super('An entry names a task that does not exist.');
     this.name = 'RoutineTaskMissingError';
   }
 }

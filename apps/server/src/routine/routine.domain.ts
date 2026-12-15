@@ -27,6 +27,7 @@ export interface RoutineRepositoryInterface {
   createRoutine(routine: NewRoutine): Promise<SavedRoutine>;
   findRoutines(userId: string): Promise<SavedRoutine[]>;
   getRoutine(request: RoutineIdRequest, userId: string): Promise<SavedRoutine>;
+  lockRoutine(request: RoutineIdRequest, userId: string): Promise<void>;
   updateRoutine(update: UpdateRoutineRequest, userId: string): Promise<SavedRoutine>;
 }
 

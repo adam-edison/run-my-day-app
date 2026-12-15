@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
+import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
-import { signUpRoutineUser } from '../_fixtures/routine/routine-api';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+import { RoutineTaskMissingError } from '../../src/routine/routine.error';
 import { RoutineRepository } from '../../src/routine/routine.repository';
 
 describe('routines with PostgreSQL', () => {
   it('saves two task entries, reorders them, and reads the new order back', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
-    const client = await signUpRoutineUser(app, '203.0.113.120');
+    const client = await signUpAgent(app, '203.0.113.120');
     const shower = await client.post('/api/tasks').send({ title: 'Shower' });
     const vitamins = await client.post('/api/tasks').send({ title: 'Vitamins' });
     const create = await client.post('/api/routines').send({ name: 'Morning routine' });
@@ -41,8 +42,8 @@ describe('routines with PostgreSQL', () => {
 
   it('refuses to read or change another user’s routine and leaves it unchanged', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
-    const owner = await signUpRoutineUser(app, '203.0.113.121');
-    const other = await signUpRoutineUser(app, '203.0.113.122');
+    const owner = await signUpAgent(app, '203.0.113.121');
+    const other = await signUpAgent(app, '203.0.113.122');
     const otherTask = await other.post('/api/tasks').send({ title: 'Prep slides' });
     const create = await owner.post('/api/routines').send({ name: 'Morning routine' });
     const path = '/api/routines/' + create.body.id;
@@ -61,8 +62,8 @@ describe('routines with PostgreSQL', () => {
 
   it('refuses an entry that names another user’s task', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
-    const owner = await signUpRoutineUser(app, '203.0.113.123');
-    const other = await signUpRoutineUser(app, '203.0.113.124');
+    const owner = await signUpAgent(app, '203.0.113.123');
+    const other = await signUpAgent(app, '203.0.113.124');
     const otherTask = await other.post('/api/tasks').send({ title: 'Prep slides' });
     const create = await owner.post('/api/routines').send({ name: 'Morning routine' });
     const path = '/api/routines/' + create.body.id;
@@ -78,7 +79,7 @@ describe('routines with PostgreSQL', () => {
 
   it('removes a deleted task from every routine', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
-    const client = await signUpRoutineUser(app, '203.0.113.125');
+    const client = await signUpAgent(app, '203.0.113.125');
     const shower = await client.post('/api/tasks').send({ title: 'Shower' });
     const vitamins = await client.post('/api/tasks').send({ title: 'Vitamins' });
     const create = await client.post('/api/routines').send({ name: 'Morning routine' });
@@ -110,5 +111,28 @@ describe('routines with PostgreSQL', () => {
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
+  });
+
+  it('turns an entry for a task deleted during the save into a missing task refusal', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+
+    await expect(
+      database.runAsUser({
+        userId,
+        run: async transaction => {
+          const routines = new RoutineRepository({ databaseTransaction: transaction });
+          const { id } = await routines.createRoutine({ userId, name: 'Morning routine' });
+          return routines.updateRoutine(
+            {
+              id,
+              name: 'Morning routine',
+              entries: [{ taskId: '0b0f3c1e-5d7a-4c8e-9f2b-6a1d4e7c9b30' }],
+            },
+            userId
+          );
+        },
+      })
+    ).rejects.toBeInstanceOf(RoutineTaskMissingError);
   });
 });

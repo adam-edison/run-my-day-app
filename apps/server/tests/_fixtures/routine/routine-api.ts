@@ -1,17 +1,12 @@
-import type { Express } from 'express';
-import request from 'supertest';
-
-import { readSessionCookie, sendSignUp } from '../authentication/authentication-app';
+import { openTaskApi } from '../task/task-api';
 
 interface RoutineBody {
   name: string;
   entries: { task: { title: string } }[];
 }
 
-export async function signUpRoutineUser(app: Express, address: string) {
-  const session = await sendSignUp({ app, headers: { 'X-Forwarded-For': address } });
-  const cookie = readSessionCookie(session);
-  return request.agent(app).set({ 'X-CSRF-Token': 'orpc', Cookie: cookie });
+export function openRoutineApi(userId: string) {
+  return openTaskApi(userId).set('X-CSRF-Token', 'orpc');
 }
 
 export function toEntryTitles(routine: RoutineBody): string[] {
