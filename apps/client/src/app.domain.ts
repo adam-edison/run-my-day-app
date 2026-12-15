@@ -4,6 +4,7 @@ import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -25,6 +26,7 @@ import type { CopiedStepsInterface } from './task/task.domain';
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
   copiedSteps: CopiedStepsInterface;
+  taskCommentApi: TaskCommentApiInterface;
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
