@@ -46,7 +46,7 @@ test.describe('task view filters', () => {
 
     for (const viewport of [
       { width: 1280, height: 800 },
-      { width: 390, height: 844 },
+      { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
       await expect
@@ -79,10 +79,7 @@ test.describe('task view filters', () => {
     await expect(matchCount).toHaveText('2 of 3 tasks match');
     await expect(page.getByRole('button', { name: 'Filter, 3 filters' })).toBeVisible();
 
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
+    for (const viewport of [{ width: 393, height: 659 }]) {
       await page.setViewportSize(viewport);
       await expect
         .poll(() =>

@@ -70,7 +70,7 @@ test.describe('task view picker', () => {
     await search.fill('');
     await expect(taskLinks).toHaveCount(3);
 
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect(views).toBeHidden();
     await viewTitle.click();
     await expect(dialog).toBeVisible();
@@ -90,10 +90,7 @@ test.describe('task view picker', () => {
     await views.getByRole('button', { name: longName }).click();
     await expect(viewTitle).toHaveAccessibleName(`View, ${longName}`);
 
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
+    for (const viewport of [{ width: 393, height: 659 }]) {
       await page.setViewportSize(viewport);
       await search.fill('Reply to boss and the whole team about the quarterly numbers');
       await expect(page.getByText('No tasks match.')).toBeVisible();

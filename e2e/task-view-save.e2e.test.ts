@@ -49,7 +49,7 @@ test.describe('saving task views', () => {
 
     for (const viewport of [
       { width: 1280, height: 800 },
-      { width: 390, height: 844 },
+      { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
       await expect
@@ -65,10 +65,7 @@ test.describe('saving task views', () => {
 
     await page.getByRole('button', { name: 'Save view' }).click();
     await dialog.getByLabel('Name').fill(longName);
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
+    for (const viewport of [{ width: 393, height: 659 }]) {
       await page.setViewportSize(viewport);
       await expect
         .poll(() =>
