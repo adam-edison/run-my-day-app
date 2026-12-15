@@ -48,6 +48,6 @@ export function toEditEventAction(
 
 function isEditedEvent(
   event: NewActivityEvent | ActivityEvent
-): event is Extract<NewActivityEvent, { eventType: 'edited' }> {
-  return event.eventType === 'edited';
+): event is Extract<NewActivityEvent, { itemType: 'task'; eventType: 'edited' }> {
+  return event.itemType === 'task' && event.eventType === 'edited';
 }

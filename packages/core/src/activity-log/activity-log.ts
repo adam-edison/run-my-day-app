@@ -1,4 +1,5 @@
 export * from './activity-log.domain';
+export { toCommentDeletedEvent, toCommentEditedEvents } from './comment-events.helpers';
 export { toEditEventAction, toOpenEditEvents } from './edit-merging.helpers';
 export {
   mergeTaskEditedChanges,

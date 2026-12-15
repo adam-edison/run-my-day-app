@@ -21,6 +21,7 @@
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.ts",
     "./task-capture": "./src/task-capture/task-capture.ts",
+    "./task-comment": "./src/task-comment/task-comment.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
