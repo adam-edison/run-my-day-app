@@ -1,10 +1,5 @@
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type {
-  TaskViewCondition,
-  TaskViewGroup,
-  TaskViewOperator,
-  TaskViewProperty,
-} from '@run-my-day/core/task-view';
+import type { TaskViewCondition, TaskViewGroup } from '@run-my-day/core/task-view';
 import type {
   TaskViewConditionChange,
   TaskViewFilterEdit,
@@ -52,7 +47,7 @@ export interface FilterBuilderProps {
 
 export interface FilterGroupProps {
   group: TaskViewGroup;
-  groupIndex: number | null;
+  groupPath: number[];
   tasks: TaskListItem[];
   onEdit: (edit: TaskViewFilterEdit) => void;
 }
@@ -74,7 +69,7 @@ export interface FilterValueFieldProps {
 export interface FilterConnectorProps {
   index: number;
   group: TaskViewGroup;
-  groupIndex: number | null;
+  groupPath: number[];
   onEdit: (edit: TaskViewFilterEdit) => void;
 }
 
@@ -96,10 +91,6 @@ export interface ToggleChoicesProps {
   choices: readonly FilterChoice<string>[];
   onChange: (values: string[]) => void;
 }
-
-export type FilterPropertyLabels = Record<TaskViewProperty, string>;
-
-export type FilterOperatorLabels = Record<TaskViewOperator, string>;
 
 export interface FilterTextInputProps {
   label: string;

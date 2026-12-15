@@ -6,9 +6,9 @@ import type { FilterConnectorProps } from '../task-view.domain';
 import { FILTER_MATCH_CHOICES } from '../task-view.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 
-export function FilterConnector({ index, group, groupIndex, onEdit }: FilterConnectorProps) {
+export function FilterConnector({ index, group, groupPath, onEdit }: FilterConnectorProps) {
   const styles = useStyles();
-  const matchLabel = group.match === 'all' ? 'And' : 'Or';
+  const match = FILTER_MATCH_CHOICES.find(choice => choice.value === group.match);
 
   if (index === 1) {
     return (
@@ -17,7 +17,7 @@ export function FilterConnector({ index, group, groupIndex, onEdit }: FilterConn
           label="And or Or"
           value={group.match}
           choices={FILTER_MATCH_CHOICES}
-          onChoose={match => onEdit({ type: 'matchChanged', groupIndex, match })}
+          onChoose={match => onEdit({ type: 'matchChanged', groupPath, match })}
         />
       </View>
     );
@@ -25,7 +25,7 @@ export function FilterConnector({ index, group, groupIndex, onEdit }: FilterConn
 
   return (
     <View style={styles.cell}>
-      <ThemedText variant="muted">{index === 0 ? 'Where' : matchLabel}</ThemedText>
+      <ThemedText variant="muted">{index === 0 ? 'Where' : match?.label}</ThemedText>
     </View>
   );
 }

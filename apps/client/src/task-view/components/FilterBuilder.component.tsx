@@ -20,14 +20,17 @@ export function FilterBuilder({
   return (
     <View role="group" aria-label="Filters" style={styles.builder}>
       {filter.conditions.length > 0 && (
-        <FilterGroup group={filter} groupIndex={null} tasks={tasks} onEdit={onEdit} />
+        <FilterGroup group={filter} groupPath={[]} tasks={tasks} onEdit={onEdit} />
       )}
       <View style={styles.actions}>
         <FilterAddButton
           label="Add filter"
-          onPress={() => onEdit({ type: 'conditionAdded', groupIndex: null })}
+          onPress={() => onEdit({ type: 'conditionAdded', groupPath: [] })}
         />
-        <FilterAddButton label="Add group" onPress={() => onEdit({ type: 'groupAdded' })} />
+        <FilterAddButton
+          label="Add group"
+          onPress={() => onEdit({ type: 'groupAdded', groupPath: [] })}
+        />
         <View style={styles.spacer} />
         <Pressable
           role="button"

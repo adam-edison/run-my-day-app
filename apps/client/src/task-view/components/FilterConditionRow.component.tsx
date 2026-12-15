@@ -1,3 +1,4 @@
+import type { TaskViewOperand } from '@run-my-day/core/task-view';
 import { toOperators } from '@run-my-day/core/task-view-builder';
 import X from 'lucide-react-native/icons/x';
 import { Pressable, View } from 'react-native';
@@ -35,13 +36,15 @@ export function FilterConditionRow({
     label: FILTER_OPERATOR_LABELS[operator],
   }));
   const propertyLabel = FILTER_PROPERTY_LABELS[condition.property];
+  const operatorLabel = FILTER_OPERATOR_LABELS[condition.operator];
+  const valueText = toValueText(condition.value);
 
   return (
     <View style={styles.row}>
       <FilterConnector
         index={place.index}
         group={group}
-        groupIndex={place.groupIndex}
+        groupPath={place.groupPath}
         onEdit={onEdit}
       />
       <ChoiceMenuButton
@@ -61,14 +64,13 @@ export function FilterConditionRow({
         }
       />
       <FilterValueField
-        key={`${condition.property}-${condition.operator}`}
         condition={condition}
         tasks={tasks}
         onChange={change => onEdit({ type: 'conditionChanged', place, change })}
       />
       <Pressable
         role="button"
-        aria-label={`Remove filter ${propertyLabel}`}
+        aria-label={`Remove filter ${propertyLabel} ${operatorLabel}${valueText}`}
         style={styles.remove}
         onPress={() => onEdit({ type: 'itemRemoved', place })}
       >
@@ -76,6 +78,10 @@ export function FilterConditionRow({
       </Pressable>
     </View>
   );
+}
+
+function toValueText(value: TaskViewOperand | undefined): string {
+  return typeof value === 'string' || typeof value === 'number' ? ` ${value}` : '';
 }
 
 const useStyles = themedStyles(() => ({

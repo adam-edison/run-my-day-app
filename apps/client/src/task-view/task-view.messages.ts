@@ -1,8 +1,16 @@
-import type { TaskViewGroupMatch, TaskViewProperty } from '@run-my-day/core/task-view';
+import { taskStatusLabels } from '@run-my-day/core/task';
+import type {
+  TaskViewGroupMatch,
+  TaskViewOperator,
+  TaskViewProperty,
+} from '@run-my-day/core/task-view';
+import { toOptions } from '@run-my-day/core/task-view-builder';
 
-import type { FilterChoice, FilterOperatorLabels, FilterPropertyLabels } from './task-view.domain';
+import { PRIORITY_MENU_LABELS } from '../task/task.messages';
 
-export const FILTER_PROPERTY_LABELS: FilterPropertyLabels = {
+import type { FilterChoice } from './task-view.domain';
+
+export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   title: 'Title',
   status: 'Status',
   priority: 'Priority',
@@ -15,7 +23,7 @@ export const FILTER_PROPERTY_LABELS: FilterPropertyLabels = {
   routine: 'In a routine',
 };
 
-export const FILTER_OPERATOR_LABELS: FilterOperatorLabels = {
+export const FILTER_OPERATOR_LABELS: Record<TaskViewOperator, string> = {
   contains: 'contains',
   doesNotContain: 'does not contain',
   is: 'is',
@@ -68,10 +76,19 @@ export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
   'id',
 ];
 
+const optionLabels: Record<string, string> = { ...taskStatusLabels, ...PRIORITY_MENU_LABELS };
+
+export function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
+  const options = toOptions(property);
+  return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));
+}
+
 export function toFilterCountLabel(count: number): string {
   return count === 1 ? 'Filter, 1 filter' : `Filter, ${count} filters`;
 }
 
 export function toMatchCountText(matchCount: number, taskCount: number): string {
-  return `${matchCount} of ${taskCount} tasks match`;
+  return taskCount === 1
+    ? `${matchCount} of 1 task matches`
+    : `${matchCount} of ${taskCount} tasks match`;
 }

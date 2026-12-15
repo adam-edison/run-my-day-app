@@ -93,6 +93,12 @@ test.describe('task view filters', () => {
           })
         )
         .toEqual(laidOut);
+      for (const button of await filterButtons.all()) {
+        await button.scrollIntoViewIfNeeded();
+        expect(
+          await readTaskViewsLayout(page, { parts: [button], list: filters, rows: button })
+        ).toMatchObject({ arePartsOnScreen: true, isPageInsideScreenWidth: true });
+      }
     }
 
     await filters.getByRole('button', { name: 'Clear' }).click();

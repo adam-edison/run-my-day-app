@@ -59,13 +59,13 @@ export function useTaskViewPicker(
     filter,
     tasks: allTasks,
     matchCount: pickedTasks.length,
-    taskCount: allTasks.length,
+    taskCount: input.tasks.length,
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
 
   return {
     isQueried,
-    conditionCount: toConditionCount(filter),
+    conditionCount: toConditionCount(query.filter),
     chosenName: chosenView?.name ?? allTasksName,
     isNarrowed: isQueried || search.trim() !== '',
     search,

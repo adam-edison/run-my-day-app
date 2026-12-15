@@ -1,3 +1,4 @@
+import { isGroupAllowedIn } from '@run-my-day/core/task-view-builder';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -7,21 +8,20 @@ import { FilterAddButton } from './FilterAddButton.component';
 import { FilterConditionRow } from './FilterConditionRow.component';
 import { FilterConnector } from './FilterConnector.component';
 
-export function FilterGroup({ group, groupIndex, tasks, onEdit }: FilterGroupProps) {
+export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProps) {
   const styles = useStyles();
 
   return (
     <View role="list" style={styles.list}>
       {group.conditions.map((item, index) => {
-        const place = { groupIndex, index };
-        const key = `${index}-${item.type}`;
+        const key = `${groupPath.join('.')}-${index}-${item.type}`;
 
         if (item.type === 'condition') {
           return (
             <View key={key} role="listitem">
               <FilterConditionRow
                 condition={item}
-                place={place}
+                place={{ groupPath, index }}
                 group={group}
                 tasks={tasks}
                 onEdit={onEdit}
@@ -30,15 +30,24 @@ export function FilterGroup({ group, groupIndex, tasks, onEdit }: FilterGroupPro
           );
         }
 
+        const nestedPath = [...groupPath, index];
         return (
           <View key={key} role="listitem" style={styles.nestedRow}>
-            <FilterConnector index={index} group={group} groupIndex={groupIndex} onEdit={onEdit} />
+            <FilterConnector index={index} group={group} groupPath={groupPath} onEdit={onEdit} />
             <View role="group" aria-label="Filter group" style={styles.nested}>
-              <FilterGroup group={item} groupIndex={index} tasks={tasks} onEdit={onEdit} />
-              <FilterAddButton
-                label="Add filter"
-                onPress={() => onEdit({ type: 'conditionAdded', groupIndex: index })}
-              />
+              <FilterGroup group={item} groupPath={nestedPath} tasks={tasks} onEdit={onEdit} />
+              <View style={styles.actions}>
+                <FilterAddButton
+                  label="Add filter"
+                  onPress={() => onEdit({ type: 'conditionAdded', groupPath: nestedPath })}
+                />
+                {isGroupAllowedIn(nestedPath) && (
+                  <FilterAddButton
+                    label="Add group"
+                    onPress={() => onEdit({ type: 'groupAdded', groupPath: nestedPath })}
+                  />
+                )}
+              </View>
             </View>
           </View>
         );
@@ -59,4 +68,5 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.row,
     backgroundColor: colors.background,
   },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 }));

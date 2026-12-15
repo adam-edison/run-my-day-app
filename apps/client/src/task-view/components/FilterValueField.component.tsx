@@ -1,12 +1,11 @@
-import { taskStatusLabels } from '@run-my-day/core/task';
-import type { TaskViewOperand, TaskViewProperty } from '@run-my-day/core/task-view';
+import type { TaskViewOperand } from '@run-my-day/core/task-view';
 import { toValueKind } from '@run-my-day/core/task-view-builder';
 import { useState } from 'react';
 
-import { PRIORITY_MENU_LABELS } from '../../task/task.messages';
-import type { FilterChoice, FilterValueFieldProps } from '../task-view.domain';
-import { FILTER_DATE_CHOICES, FILTER_YES_NO_CHOICES } from '../task-view.messages';
+import type { FilterValueFieldProps } from '../task-view.domain';
+import { FILTER_DATE_CHOICES, FILTER_YES_NO_CHOICES, toOptionChoices } from '../task-view.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
+import { FilterTaskValue } from './FilterTaskValue.component';
 import { FilterTextInput } from './FilterTextInput.component';
 import { ToggleChoices } from './ToggleChoices.component';
 
@@ -23,7 +22,7 @@ export function FilterValueField(props: FilterValueFieldProps) {
     option: () => <OptionValue {...props} />,
     options: () => <OptionsValue {...props} />,
     boolean: () => <YesNoValue {...props} />,
-    ids: () => <OptionsValue {...props} />,
+    ids: () => <FilterTaskValue {...props} />,
   };
   return fields[valueKind]();
 }
@@ -40,21 +39,22 @@ function TextValue({ condition, onChange }: FilterValueFieldProps) {
 
 function NumberValue({ condition, onChange }: FilterValueFieldProps) {
   const scale = condition.property === 'estimate' ? SECONDS_PER_MINUTE : 1;
-  const shown = typeof condition.value === 'number' ? condition.value / scale : 0;
-  const shownText = String(shown);
-  const [text, setText] = useState(shownText);
+  const valueText = typeof condition.value === 'number' ? String(condition.value / scale) : '';
+  const [text, setText] = useState(valueText);
+  const typedNumber = toTypedNumber(text);
+  const isTextCurrent =
+    typedNumber === undefined ? valueText === '' : typedNumber * scale === condition.value;
 
   return (
     <FilterTextInput
       label={condition.property === 'estimate' ? 'Minutes' : 'Value'}
-      value={text}
+      value={isTextCurrent ? text : valueText}
       onChangeText={nextText => {
         setText(nextText);
-        const number = Number(nextText);
-
-        if (nextText.trim() !== '' && Number.isFinite(number)) {
-          onChange({ type: 'value', value: number * scale });
-        }
+        const number = toTypedNumber(nextText);
+        onChange(
+          number === undefined ? { type: 'valueCleared' } : { type: 'value', value: number * scale }
+        );
       }}
     />
   );
@@ -98,11 +98,8 @@ function OptionValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function OptionsValue({ condition, tasks, onChange }: FilterValueFieldProps) {
-  const choices =
-    condition.property === 'id'
-      ? tasks.map(task => ({ value: task.id, label: task.title }))
-      : toOptionChoices(condition.property);
+function OptionsValue({ condition, onChange }: FilterValueFieldProps) {
+  const choices = toOptionChoices(condition.property);
   const values = Array.isArray(condition.value) ? condition.value : [];
   return (
     <ToggleChoices
@@ -125,10 +122,9 @@ function YesNoValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
-  const labels: Record<string, string> =
-    property === 'priority' ? PRIORITY_MENU_LABELS : taskStatusLabels;
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
+function toTypedNumber(text: string): number | undefined {
+  const number = Number(text);
+  return text.trim() !== '' && Number.isFinite(number) ? number : undefined;
 }
 
 function toDaysChoice(value: TaskViewOperand | undefined): string {
