@@ -28,6 +28,8 @@ const presetLabels: Record<RulePreset, string> = {
 
 const neverEnds: RepeatEnds = { type: 'never' };
 
+export const customLabel = 'Custom';
+
 export function toRepeatPreset(repeat: Repeat | null, dueDate: string): RepeatPreset {
   if (repeat === null) {
     return 'none';

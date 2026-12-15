@@ -7,7 +7,8 @@ import {
 } from '../day-and-time/user-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { RepeatChange, RepeatPreset } from '../task/repeat.domain';
-import { toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
+import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
+import { toRepeatLabel } from '../task/repeat-text.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
 import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
 import type {
@@ -19,7 +20,14 @@ import type {
   ShownEndsInput,
   ShownPresetInput,
 } from './due-dialog.domain';
-import { isLastTime, readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
+import { toCustomRepeat } from './custom-repeat.helpers';
+import {
+  isLastTime,
+  readEndsIssues,
+  endlessDraft,
+  toEditedEnds,
+  withDraftEnds,
+} from './due-dialog-ends.helpers';
 
 export function toDueCalendarSettings({
   dayAndTimeHistory,
@@ -50,8 +58,14 @@ export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): Repe
 
 export function isEndsShown(context: ShownPresetInput): boolean {
   const preset = toShownPreset(context);
-  const isSpecificDates = preset === 'custom' && context.repeat?.type === 'specificDates';
+  const type = context.custom === null ? context.repeat?.type : context.custom.type;
+  const isSpecificDates = preset === 'custom' && type === 'specificDates';
   return preset !== 'none' && !isSpecificDates;
+}
+
+export function toCustomBoxText(context: ShownEndsInput): string {
+  const { repeat } = toDraftRepeat({ ...context, ends: endlessDraft });
+  return repeat === null ? customLabel : toRepeatLabel(repeat);
 }
 
 export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
@@ -99,7 +113,16 @@ function readDraftIssues(input: DialogDueInput) {
   return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
 }
 
-function toDraftRepeat({ draft, repeat, preset, ends }: ShownEndsInput): RepeatChange {
+function toDraftRepeat(input: ShownEndsInput): RepeatChange {
+  const { draft, repeat, preset, ends, custom } = input;
+
+  if (preset === 'custom' && custom !== null) {
+    const isDueDate = dueDateSchema.safeParse(draft).success;
+    const chosen = isDueDate ? toCustomRepeat(custom, draft) : null;
+    const editedEnds = toEditedEnds(input);
+    return { repeat: withDraftEnds(chosen, editedEnds) };
+  }
+
   const chosen =
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
   return { repeat: withDraftEnds(chosen, ends) };
