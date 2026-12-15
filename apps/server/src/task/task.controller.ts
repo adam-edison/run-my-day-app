@@ -58,8 +58,12 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DoneStepChangedError || error instanceof EndCountBelowCompletionsError) {
+  if (error instanceof DoneStepChangedError) {
     return new ORPCError('CONFLICT', { message: error.message });
+  }
+
+  if (error instanceof EndCountBelowCompletionsError) {
+    return new ORPCError('PRECONDITION_FAILED', { message: error.message });
   }
 
   if (error instanceof TaskLockedError) {

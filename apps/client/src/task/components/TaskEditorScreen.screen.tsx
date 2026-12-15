@@ -29,6 +29,9 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  endCountBelowCompletions:
+    'This task was completed elsewhere, so the number of times is now too low. ' +
+    'Choose a higher number to save.',
   taskLocked:
     'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
     'Your changes are not saved.',

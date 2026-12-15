@@ -1,35 +1,44 @@
-import { type RefObject, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import type { EscapeListenerInput, ViewElement } from '../layout.domain';
+import type { EscapeLayer } from '../layout.domain';
 
-export function useEscapeKey(
-  isActive: boolean,
-  onEscape: () => void,
-  insideRef?: RefObject<ViewElement | null>
-): void {
+const openLayers: EscapeLayer[] = [];
+
+export function useEscapeKey(isOpen: boolean, onEscape: () => void, isClosedByEscape = true) {
+  const [layer] = useState<EscapeLayer>(() => ({ onEscape: null }));
+  const isListening = isOpen && Platform.OS === 'web';
+
   useEffect(() => {
-    const target = isActive && Platform.OS === 'web' ? globalThis.document : null;
-    const closeOnEscape = toEscapeListener({ onEscape, insideRef });
-    target?.addEventListener('keydown', closeOnEscape, true);
+    layer.onEscape = isClosedByEscape ? onEscape : null;
+  }, [layer, isClosedByEscape, onEscape]);
 
-    return () => target?.removeEventListener('keydown', closeOnEscape, true);
-  }, [isActive, onEscape, insideRef]);
-}
-
-function toEscapeListener({ onEscape, insideRef }: EscapeListenerInput) {
-  return (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && isInside(insideRef, event.target)) {
-      onEscape();
+  useEffect(() => {
+    if (!isListening) {
+      return;
     }
-  };
+
+    openLayers.push(layer);
+    if (openLayers.length === 1) {
+      globalThis.document.addEventListener('keydown', closeTopLayer, true);
+    }
+
+    return () => {
+      const position = openLayers.indexOf(layer);
+      openLayers.splice(position, 1);
+      if (openLayers.length === 0) {
+        globalThis.document.removeEventListener('keydown', closeTopLayer, true);
+      }
+    };
+  }, [isListening, layer]);
+
+  return Platform.OS === 'web' ? undefined : onEscape;
 }
 
-function isInside(insideRef: EscapeListenerInput['insideRef'], target: EventTarget | null) {
-  if (insideRef === undefined) {
-    return true;
-  }
+function closeTopLayer(event: KeyboardEvent) {
+  const topLayer = openLayers.at(-1);
 
-  const inside = insideRef.current as unknown as Node | null;
-  return target instanceof Node && inside !== null && inside.contains(target);
+  if (event.key === 'Escape') {
+    topLayer?.onEscape?.();
+  }
 }

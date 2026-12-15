@@ -44,6 +44,7 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   ...REJECTION_BY_CODE,
   ...TASK_REJECTION_BY_CODE,
   CONFLICT: 'doneStepLocked',
+  PRECONDITION_FAILED: 'endCountBelowCompletions',
 };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {

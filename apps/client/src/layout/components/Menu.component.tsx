@@ -7,10 +7,10 @@ import type { MenuProps } from '../layout.domain';
 
 export function Menu({ label, isOpen, anchor, footer, onClose, children }: MenuProps) {
   const styles = useStyles();
-  useEscapeKey(isOpen, onClose);
+  const onRequestClose = useEscapeKey(isOpen, onClose);
 
   return (
-    <Modal transparent visible={isOpen} animationType="none" onRequestClose={onClose}>
+    <Modal transparent visible={isOpen} animationType="none" onRequestClose={onRequestClose}>
       <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
       <View style={[styles.popup, anchor ?? styles.unmeasured]}>
         <View role="menu" aria-label={label} style={styles.menu}>
