@@ -5,8 +5,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FieldDescriptionInput, FormFieldProps } from '../form.domain';
+import type { FieldDescriptionInput, FieldMessageInput, FormFieldProps } from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
+import { FormFieldMessage } from './FormFieldMessage.component';
 
 export function FormField({
   label,
@@ -14,24 +15,29 @@ export function FormField({
   leading,
   trailing,
   errorMessage = null,
+  hint,
+  aboveInput,
   isRequired = true,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
-  const errorId = useId();
+  const messageId = useId();
   const [trailingWidth, setTrailingWidth] = useState(trailingButtonWidth);
-  const description = describeField({ message: errorMessage, id: errorId, isRequired });
+  const description = describeField({ hint, errorMessage, id: messageId, isRequired });
   const inputStyle = [
     styles.input,
     leading !== undefined && styles.inputWithLeading,
     trailing !== undefined && { paddingRight: trailingWidth + trailingGap },
   ];
+  const messages = toMessageSlots({ hint, errorMessage, id: messageId });
 
   return (
     <View style={styles.field}>
       {isLabelShown && <ThemedText variant="label">{label}</ThemedText>}
+      {messages.aboveInput}
+      {aboveInput}
       <View style={styles.control}>
         {leading !== undefined && <View style={styles.leading}>{leading}</View>}
         <TextInput
@@ -50,15 +56,28 @@ export function FormField({
           </View>
         )}
       </View>
-      <FormErrorMessage message={errorMessage} nativeID={errorId} />
+      {messages.belowInput}
     </View>
   );
 }
 
-function describeField({ message, id, isRequired }: FieldDescriptionInput) {
+function toMessageSlots({ hint, errorMessage, id }: FieldMessageInput) {
+  if (hint === undefined) {
+    const error = <FormErrorMessage message={errorMessage} nativeID={id} />;
+    return { aboveInput: null, belowInput: error };
+  }
+
+  const message = <FormFieldMessage hint={hint} errorMessage={errorMessage} nativeID={id} />;
+  return { aboveInput: message, belowInput: null };
+}
+
+function describeField({ hint, errorMessage, id, isRequired }: FieldDescriptionInput) {
+  const message = errorMessage ?? hint ?? null;
+
   if (Platform.OS === 'web') {
-    const error = message === null ? {} : { 'aria-invalid': true, 'aria-describedby': id };
-    return { 'aria-required': isRequired, ...error };
+    const described = message === null ? {} : { 'aria-describedby': id };
+    const invalid = errorMessage === null ? {} : { 'aria-invalid': true };
+    return { 'aria-required': isRequired, ...described, ...invalid };
   }
 
   if (message === null) {

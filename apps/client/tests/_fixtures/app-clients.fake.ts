@@ -8,6 +8,7 @@ import { AuthenticationEffectsClient } from '../../src/authentication/api/authen
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import type {
+  PasswordStrengthInterface,
   RememberedSignInInterface,
   SessionStateInterface,
   SignInReloadInterface,
@@ -16,6 +17,7 @@ import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
+import { PasswordStrengthFake } from '../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../_fakes/authentication/session.fake';
 import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
@@ -39,6 +41,7 @@ interface AppClientFakes {
   session?: SessionStateInterface;
   rememberedSignIn?: RememberedSignInInterface;
   signInReload?: SignInReloadInterface;
+  passwordStrength?: PasswordStrengthInterface;
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -65,8 +68,15 @@ function createAuthenticationClientsFake({
   session = new SessionFake('unconfirmed'),
   rememberedSignIn = new RememberedSignInFake(),
   signInReload = new SignInReloadFake(),
+  passwordStrength = new PasswordStrengthFake(),
 }: AppClientFakes) {
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn);
   const authenticationEffects = new AuthenticationEffectsClient(rememberedSignIn, signInReload);
-  return { authentication, authenticationEffects, sessionState, rememberedSignIn };
+  return {
+    authentication,
+    authenticationEffects,
+    sessionState,
+    rememberedSignIn,
+    passwordStrength,
+  };
 }
