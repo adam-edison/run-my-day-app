@@ -82,7 +82,7 @@ describe('task repeat API edge cases', () => {
     });
   });
 
-  it('keeps a canceled recurring task Canceled on its due date, without its repeat', async () => {
+  it('keeps a canceled recurring task Canceled on its due date, with its repeat', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
@@ -118,7 +118,11 @@ describe('task repeat API edge cases', () => {
     expect(get.body.json).toMatchObject({
       status: 'canceled',
       due: { date: '2026-06-01', time: null },
-      repeat: null,
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
+        ends: { type: 'never' },
+      },
     });
   });
 });

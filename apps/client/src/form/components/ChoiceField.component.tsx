@@ -10,6 +10,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ChoiceFieldProps } from '../form.domain';
 import { Button } from './Button.component';
+import { ChoiceSearchField } from './ChoiceSearchField.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
@@ -20,14 +21,17 @@ export function ChoiceField({
   emptyLabel,
   errorMessage = null,
   disabled,
+  search,
   clear,
   onChoose,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
   const selected = choices.find(choice => choice.value === selectedValue);
   const valueLabel = selected?.label ?? emptyLabel;
+  const shownChoices = search === undefined ? choices : search.filter(searchText);
 
   return (
     <View style={styles.field}>
@@ -42,13 +46,17 @@ export function ChoiceField({
             aria-label={`${label}, ${valueLabel}`}
             disabled={disabled}
             style={styles.open}
-            onPress={() => setIsOpen(true)}
+            onPress={() => {
+              setSearchText('');
+              setIsOpen(true);
+            }}
           >
             <Text style={styles.value}>{valueLabel}</Text>
             <ChevronDown
               size={15}
               color={colors.foreground}
               strokeWidth={iconStrokeWidth}
+              style={styles.chevron}
               aria-hidden
             />
           </Pressable>
@@ -72,8 +80,16 @@ export function ChoiceField({
       </View>
       <FormErrorMessage message={errorMessage} />
       <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        {search !== undefined && (
+          <ChoiceSearchField
+            search={search}
+            text={searchText}
+            hasMatches={shownChoices.length > 0}
+            onChangeText={setSearchText}
+          />
+        )}
         <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
-          {choices.map(choice => (
+          {shownChoices.map(choice => (
             <Pressable
               key={choice.value}
               role="radio"
@@ -121,6 +137,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     overflow: 'hidden',
   },
   disabledButton: { opacity: 0.5 },
+  chevron: { flexShrink: 0 },
   open: {
     flexDirection: 'row',
     alignItems: 'center',
