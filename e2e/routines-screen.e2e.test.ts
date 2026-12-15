@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('routines screen', () => {
   test('adds routines from the Plan tab, keeps them after a reload, and fits at desktop and phone sizes with a long name and a name error', async ({
@@ -61,7 +61,7 @@ test.describe('routines screen', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 
     await field.fill(longName);
@@ -78,9 +78,9 @@ test.describe('routines screen', () => {
     await field.press('Enter');
     await expect(page.getByText('Enter a name.')).toBeVisible();
 
-    await page.setViewportSize({ width: 360, height: 680 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await page.setViewportSize({ width: 375, height: 660 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
   });
 });

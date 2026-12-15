@@ -32,3 +32,25 @@ export async function openRoutineWithTasks(
     )
     .toBe(true);
 }
+
+export async function addTasksAndOpenRoutine(
+  page: Page,
+  email: string,
+  titles: string[]
+): Promise<void> {
+  const account = { name: 'Ada', email, password: 'a-long-test-password' };
+  const taskField = page.getByLabel('Task title');
+  await page.goto('/create-account');
+  await fillNewAccount(page, account);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  for (const title of titles) {
+    await taskField.fill(title);
+    await taskField.press('Enter');
+    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+  }
+  await page.goto('/routines');
+  await page.getByLabel('Routine name').fill('Morning routine');
+  await page.getByLabel('Routine name').press('Enter');
+  await page.getByRole('link', { name: 'Morning routine' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
+}

@@ -29,6 +29,24 @@ describe('routine editor', () => {
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
   });
 
+  it('drops a task deleted from the task editor when the routine shows again, without saving', async () => {
+    const shower = toTask('shower', 'Shower', [10]);
+    const vitamins = toTask('vitamins', 'Vitamins', [1]);
+    const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
+    const { clients, routineApi } = createRoutineClients([routine], [shower, vitamins]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('link', { name: 'Vitamins' }));
+    await user.press(await screen.findByRole('button', { name: 'Delete task' }));
+    await user.press(await screen.findByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('1 task · 1 step · 10 min')).toBeOnTheScreen();
+    const list = screen.getByLabelText('Tasks in this routine');
+    expect(within(list).queryByText('Vitamins')).not.toBeOnTheScreen();
+    expect(routineApi.savedRequests).toEqual([]);
+  });
+
   it('moves a task down with the screen reader action on its handle and saves the new order', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const vitamins = toTask('vitamins', 'Vitamins', [1]);
@@ -85,7 +103,7 @@ describe('routine editor', () => {
     await user.type(await screen.findByLabelText('Task title'), 'gym');
     const matches = screen.getByLabelText('Matching tasks');
     expect(within(matches).getByText('2 steps · 5 min')).toBeOnTheScreen();
-    await user.press(within(matches).getByRole('button', { name: 'Add Pack gym bag' }));
+    await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
     expect(toSavedTaskIds(routineApi)).toEqual(['shower', 'pack-bag']);
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');

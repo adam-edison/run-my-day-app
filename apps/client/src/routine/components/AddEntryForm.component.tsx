@@ -1,12 +1,16 @@
 import { toTaskSummaryText } from '@run-my-day/core/task';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AddForm } from '../../form/components/AddForm.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import { ADD_TASK_TEXTS } from '../../task/task.messages';
+import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
 import type { AddEntryFormProps } from '../routine.domain';
+
+const LIST_ID = 'matching-tasks';
+const listboxRole: object = { role: 'listbox' };
 
 export function AddEntryForm({
   title,
@@ -20,6 +24,13 @@ export function AddEntryForm({
   onSubmitTitle,
 }: AddEntryFormProps) {
   const styles = useStyles();
+  const highlight = useMatchHighlight({ matchingTasks, onChooseTask, onSubmitTitle });
+  const { shownTasks, highlightedTask } = highlight;
+  const isOpen = shownTasks.length > 0;
+  const comboboxAria: object = {
+    'aria-controls': isOpen ? LIST_ID : undefined,
+    'aria-activedescendant': highlightedTask && toOptionId(highlightedTask.id),
+  };
 
   return (
     <View style={styles.form}>
@@ -31,18 +42,32 @@ export function AddEntryForm({
         canAdd={canAdd && !isAdding}
         isSaving={isAdding}
         unconfirmedSave={null}
-        onChangeValue={onChangeTitle}
-        onSubmit={onSubmitTitle}
+        fieldProps={{
+          ...comboboxAria,
+          role: 'combobox',
+          'aria-expanded': isOpen,
+          onKeyPress: highlight.onKeyPress,
+        }}
+        onChangeValue={value => {
+          highlight.reset();
+          onChangeTitle(value);
+        }}
+        onSubmit={highlight.submit}
       />
-      {matchingTasks.length > 0 && (
-        <View role="list" aria-label="Matching tasks" style={styles.suggestions}>
-          {matchingTasks.map(task => (
+      {isOpen && (
+        <View {...listboxRole} nativeID={LIST_ID} aria-label="Matching tasks" style={styles.list}>
+          {shownTasks.map(task => (
             <Pressable
               key={task.id}
-              role="button"
+              role="option"
+              nativeID={toOptionId(task.id)}
               aria-label={`Add ${task.title}`}
+              aria-selected={task === highlightedTask}
               disabled={!canAdd || isAdding}
-              style={styles.suggestion}
+              style={StyleSheet.flatten([
+                styles.option,
+                task === highlightedTask && styles.highlighted,
+              ])}
               onPress={() => onChooseTask(task)}
             >
               <ThemedText style={styles.title}>{task.title}</ThemedText>
@@ -57,16 +82,20 @@ export function AddEntryForm({
   );
 }
 
+function toOptionId(taskId: string): string {
+  return `matching-task-${taskId}`;
+}
+
 const useStyles = themedStyles(colors => ({
   form: { gap: spacing.sm },
-  suggestions: {
+  list: {
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.row,
     backgroundColor: colors.popover,
     overflow: 'hidden',
   },
-  suggestion: {
+  option: {
     justifyContent: 'center',
     minHeight: rowMinHeight,
     paddingVertical: spacing.sm,
@@ -74,6 +103,7 @@ const useStyles = themedStyles(colors => ({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  highlighted: { backgroundColor: colors.accent },
   title: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
   summary: { fontSize: fontSize.caption },
 }));

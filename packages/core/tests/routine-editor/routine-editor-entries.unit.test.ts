@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
+import type { RoutineEditorApiInterface } from '../../src/routine-editor/routine-editor';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
 import type { CreateTaskResult } from '../../src/task/task.domain';
 import {
@@ -34,6 +35,55 @@ describe('routine editor entries', () => {
     expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Take vitamins']);
     expect(state.saveStatus).toBe('saved');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+  });
+
+  it('drops the entry of a deleted task after a refresh, keeping the rest in order and saving nothing', async () => {
+    const shower = toTask('Shower', 600);
+    const vitamins = toTask('Vitamins', 60);
+    const stretch = toTask('Stretch', 300);
+    const routine = toRoutine('Morning routine', [shower, vitamins, stretch]);
+    const { actor, routineApi, taskApi } = await startReadyRoutineEditor({
+      routine,
+      tasks: [shower, vitamins, stretch],
+    });
+    taskApi.listTasks.mockResolvedValue([shower, stretch]);
+
+    actor.send({ type: 'refreshed' });
+
+    await vi.waitFor(() => expect(actor.getSnapshot().context.tasks).toHaveLength(2));
+    const state = toRoutineEditorState(actor.getSnapshot());
+    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Stretch']);
+    expect(state.saveStatus).toBe('saved');
+    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+  });
+
+  it('drops a task deleted elsewhere and saves again when a save is refused for a missing task', async () => {
+    const shower = toTask('Shower', 600);
+    const vitamins = toTask('Vitamins', 60);
+    const routine = toRoutine('Morning routine', [shower, vitamins]);
+    const saveRoutine = vi
+      .fn<RoutineEditorApiInterface['saveRoutine']>()
+      .mockResolvedValueOnce({ type: 'rejected', rejection: 'taskMissing' })
+      .mockResolvedValue({ type: 'saved', routine });
+    const { actor, taskApi } = await startReadyRoutineEditor({
+      routine,
+      tasks: [shower, vitamins],
+      saveRoutine,
+    });
+    taskApi.listTasks.mockResolvedValue([shower]);
+    const [showerEntry] = actor.getSnapshot().context.draft.entries;
+
+    actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
+
+    await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() =>
+      expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
+    );
+    const titles = toSavedTaskTitles(saveRoutine, [shower, vitamins]);
+    const state = toRoutineEditorState(actor.getSnapshot());
+    expect(titles).toEqual([['Vitamins', 'Shower'], ['Shower']]);
+    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower']);
+    expect(state.rejection).toBeNull();
   });
 
   it('saves the entries in their new order right after a move', async () => {

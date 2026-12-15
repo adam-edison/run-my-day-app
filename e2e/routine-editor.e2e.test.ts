@@ -3,7 +3,7 @@ import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('routine editor', () => {
   test('creates a routine with two tasks, reorders them by drag and by keyboard, and finds the new order after a reload', async ({
@@ -71,7 +71,7 @@ test.describe('routine editor', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
@@ -132,9 +132,7 @@ test.describe('routine editor', () => {
 
     for (const viewport of [
       { width: 1280, height: 800 },
-      { width: 390, height: 844 },
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
+      { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
       await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);

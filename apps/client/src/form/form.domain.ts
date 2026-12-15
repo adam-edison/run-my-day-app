@@ -170,6 +170,7 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  fieldProps?: TextInputProps;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
 }
@@ -210,9 +211,9 @@ export interface LeaveConfirmationProps {
   onCancel: () => void;
 }
 
-export interface AltArrowMoveInput {
-  handleRef: RefObject<ViewElement | null>;
-  onMove: ((offset: number) => void) | undefined;
+export interface ElementKeyDownInput {
+  elementRef: RefObject<ViewElement | null>;
+  onKeyDown: ((event: KeyboardEvent) => void) | undefined;
 }
 
 export interface ReadOnlyFieldsProps {
