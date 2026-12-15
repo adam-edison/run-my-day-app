@@ -15,7 +15,7 @@ export function RepeatLabel({ repeatText }: RepeatLabelProps) {
     <View role="img" aria-label={`Repeats ${repeatText}`} style={styles.repeat}>
       <Repeat size={13} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       <ThemedText variant="muted" style={styles.text}>
-        {`${repeatText} ·`}
+        {repeatText}
       </ThemedText>
     </View>
   );

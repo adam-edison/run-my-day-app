@@ -53,11 +53,11 @@ describe('repeats in the task list', () => {
 
     const repeatingRow = await screen.findByRole('link', { name: 'Water plants' });
     const repeatMark = within(repeatingRow).getByLabelText('Repeats daily');
-    expect(within(repeatMark).getByText('daily ·')).toBeOnTheScreen();
+    expect(within(repeatMark).getByText('daily')).toBeOnTheScreen();
     const rowTexts = within(repeatingRow)
-      .getAllByText(/^(daily ·|due today)$/)
+      .getAllByText(/^(daily|due today)$/)
       .map(text => text.props.children);
-    expect(rowTexts).toEqual(['daily ·', 'due today']);
+    expect(rowTexts).toEqual(['daily', 'due today']);
 
     const oneTimeRow = screen.getByRole('link', { name: 'Renew passport' });
     expect(within(oneTimeRow).getByText('due tomorrow')).toBeOnTheScreen();
