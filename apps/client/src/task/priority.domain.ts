@@ -14,3 +14,5 @@ export interface PriorityMenuProps {
   canEdit: boolean;
   onChangePriority: (priority: TaskPriority) => void;
 }
+
+export const PRIORITY_MENU_ORDER: TaskPriority[] = ['urgent', 'high', 'medium', 'low', 'none'];

@@ -18,8 +18,6 @@ export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
 
-export const PRIORITY_MENU_ORDER: TaskPriority[] = ['urgent', 'high', 'medium', 'low', 'none'];
-
 export const PRIORITY_MARKS: Record<Exclude<TaskPriority, 'none'>, PriorityMark> = {
   urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },
   high: { text: 'P2', spoken: 'Priority 2, High' },

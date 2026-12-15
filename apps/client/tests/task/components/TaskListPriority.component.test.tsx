@@ -5,7 +5,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('priority on task list rows', () => {
-  it('shows P1 to P4 with their spoken names, and nothing for No priority', async () => {
+  it('shows P1 to P4, names each row with its spoken priority, and shows nothing for No priority', async () => {
     const priorities = ['urgent', 'high', 'medium', 'low', 'none'] as const;
     const titles = ['Call the bank', 'Pay rent', 'Water plants', 'Read a book', 'Buy stamps'];
     const taskApi = new TaskApiFake(
@@ -31,21 +31,16 @@ describe('priority on task list rows', () => {
 
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByRole('link', { name: 'Buy stamps' });
-    const marks = titles.map(title => {
-      const row = screen.getByRole('link', { name: title });
-      return within(row).queryByLabelText(/^Priority \d/)?.props['aria-label'] ?? null;
-    });
-    const texts = titles.map(title => {
-      const row = screen.getByRole('link', { name: title });
-      return within(row).queryByText(/^P\d$/)?.props.children ?? null;
-    });
+    const rows = screen.getAllByRole('link', { name: /^(Call|Pay|Water|Read|Buy) / });
+    const rowNames = rows.map(row => row.props.accessibilityLabel);
+    const texts = rows.map(row => within(row).queryByText(/^P\d$/)?.props.children ?? null);
 
-    expect(marks).toEqual([
-      'Priority 1, Urgent',
-      'Priority 2, High',
-      'Priority 3, Medium',
-      'Priority 4, Low',
-      null,
+    expect(rowNames).toEqual([
+      'Call the bank, Priority 1, Urgent',
+      'Pay rent, Priority 2, High',
+      'Water plants, Priority 3, Medium',
+      'Read a book, Priority 4, Low',
+      'Buy stamps',
     ]);
     expect(texts).toEqual(['P1', 'P2', 'P3', 'P4', null]);
   });
@@ -73,7 +68,7 @@ describe('priority on task list rows', () => {
     ]);
 
     await openTasks(createAppClientsFake({ taskApi }));
-    const row = await screen.findByRole('link', { name: 'Call the bank' });
+    const row = await screen.findByRole('link', { name: 'Call the bank, Priority 1, Urgent' });
     const labels = within(row)
       .getAllByLabelText(/08:00|^Priority /)
       .map(element => element.props['aria-label']);

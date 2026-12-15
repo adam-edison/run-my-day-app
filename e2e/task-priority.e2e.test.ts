@@ -17,7 +17,7 @@ test.describe('task priority', () => {
       email: 'task-priority@example.com',
       password: 'a-long-test-password',
     };
-    const bank = page.getByRole('link', { name: 'Call the bank', exact: true });
+    const bank = page.getByRole('link', { name: /^Call the bank(, Priority 1, Urgent)?$/ });
     const mark = bank.getByRole('img', { name: 'Priority 1, Urgent', exact: true });
     const saved = page.getByText('All changes saved');
     const menu = page.getByRole('menu', { name: 'Priority' });
@@ -28,6 +28,7 @@ test.describe('task priority', () => {
     await page.getByLabel('Task title').fill('Call the bank');
     await page.getByLabel('Task title').press('Enter');
     await expect(bank).toBeVisible();
+    await expect(bank).toHaveAccessibleName('Call the bank');
     await expect(bank.getByRole('img', { name: /^Priority / })).toHaveCount(0);
 
     await bank.click();
@@ -57,6 +58,7 @@ test.describe('task priority', () => {
     await expect(bank).toBeVisible();
     await page.reload();
     await expect(mark).toBeVisible();
+    await expect(bank).toHaveAccessibleName('Call the bank, Priority 1, Urgent');
     await expect(mark.getByText('P1', { exact: true })).toHaveCSS('color', 'rgb(209, 67, 57)');
 
     await bank.click();
@@ -91,8 +93,8 @@ test.describe('task priority', () => {
     const longTitle = 'Call the insurance company about the cracked windshield claim';
     const saved = page.getByText('All changes saved');
     const backToTasks = page.getByRole('button', { name: 'Back to tasks' });
-    const bank = page.getByRole('link', { name: 'Call the bank', exact: true });
-    const claim = page.getByRole('link', { name: longTitle, exact: true });
+    const bank = page.getByRole('link', { name: /^Call the bank/ });
+    const claim = page.getByRole('link', { name: new RegExp(`^${longTitle}`) });
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });
     const bankRow = {
       row: bank,
