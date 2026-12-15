@@ -1,0 +1,40 @@
+import { Text, View } from 'react-native';
+
+import { Button } from '../../form/components/Button.component';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
+import type { CompletionToastProps } from '../completion.domain';
+
+export function CompletionToast({ nextDueText, canUndo, onUndo }: CompletionToastProps) {
+  const styles = useStyles();
+
+  if (nextDueText === null) {
+    return null;
+  }
+
+  return (
+    <View role="status" aria-live="polite" style={styles.toast}>
+      <Text style={styles.text}>{`Completed. Next due ${nextDueText}.`}</Text>
+      <Button title="Undo" aria-label="Undo the completion" disabled={!canUndo} onPress={onUndo} />
+    </View>
+  );
+}
+
+const useStyles = themedStyles(colors => ({
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  text: {
+    flexShrink: 1,
+    flexGrow: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.body,
+  },
+}));

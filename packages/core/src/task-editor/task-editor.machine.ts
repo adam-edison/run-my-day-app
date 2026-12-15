@@ -9,6 +9,7 @@ import {
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
 import { createTaskEditorContext } from './task-editor-context.helpers';
+import { completionRegion } from './task-editor-completion.helpers';
 import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-editor.domain';
 
 const change = { actions: 'raiseChange' } as const;
@@ -115,6 +116,7 @@ export function createTaskEditorMachine(
             },
           },
           progress: progressRegion,
+          completion: completionRegion,
           history: {
             initial: 'settled',
             on: {

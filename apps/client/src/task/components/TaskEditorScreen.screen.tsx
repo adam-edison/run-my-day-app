@@ -12,6 +12,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
+import { CompletionToast } from './CompletionToast.component';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
@@ -96,6 +97,14 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     onUndo: editor.undo,
     onRedo: editor.redo,
   };
+  const { completion } = editor;
+  const toast = (
+    <CompletionToast
+      nextDueText={completion.nextDueText}
+      canUndo={state.canUndo}
+      onUndo={editor.undo}
+    />
+  );
 
   return (
     <Card role="form" aria-label="Edit task">
@@ -107,12 +116,14 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         errorMessage={errorMessage}
         canEdit={canEdit}
         onChangeTitle={editor.changeTitle}
-        status={state.status}
+        status={completion.status}
         isRepeating={state.repeat !== null}
         onChangeStatus={editor.changeStatus}
         canComplete={canMarkStepDone}
+        isSlidingIn={completion.isSlidingIn}
         onCompleteTask={editor.completeTask}
         due={state.due}
+        completedDue={completion.completedDue}
         repeat={state.repeat}
         dueError={state.dueDateError ?? state.dueTimeError}
         calendarSettings={editor.calendarSettings}
@@ -124,6 +135,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         selectedKeys={state.selectedKeys}
         stepActions={stepActions}
         undoControls={undoControls}
+        toast={toast}
       />
       <DeleteTaskConfirmation
         isOpen={isDeleteOpen}

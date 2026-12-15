@@ -9,6 +9,7 @@ export function Button({
   variant = 'secondary',
   disabled,
   'aria-busy': isBusy,
+  'aria-label': label,
   onPress,
 }: ButtonProps) {
   const styles = useStyles();
@@ -19,6 +20,7 @@ export function Button({
     <Pressable
       role="button"
       aria-busy={isBusy}
+      aria-label={label}
       disabled={disabled}
       style={buttonStyle}
       onPress={onPress}

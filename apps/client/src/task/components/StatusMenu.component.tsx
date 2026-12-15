@@ -1,15 +1,23 @@
 import { taskStatusLabels, taskStatusSchema } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 
 import { Menu } from '../../layout/components/Menu.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useSlideIn } from '../../theme/hooks/use-slide-in.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import {
+  fontFamily,
+  fontSize,
+  iconStrokeWidth,
+  radius,
+  slideInDistance,
+  spacing,
+} from '../../theme/theme.domain';
 import type { StatusMenuProps } from '../task.domain';
 import { CancelRepeatingTaskConfirmation } from './CancelRepeatingTaskConfirmation.component';
 import { CompleteTaskConfirmation } from './CompleteTaskConfirmation.component';
@@ -20,6 +28,7 @@ export function StatusMenu({
   isRepeating,
   canEdit,
   canComplete,
+  isSlidingIn,
   onChangeStatus,
   onCompleteTask,
 }: StatusMenuProps) {
@@ -30,6 +39,13 @@ export function StatusMenu({
   const canChoose = canEdit && status !== 'done';
   const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
+  const slide = useSlideIn(isSlidingIn);
+  const slideStyle = {
+    opacity: slide,
+    transform: [
+      { translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [slideInDistance, 0] }) },
+    ],
+  };
 
   return (
     <View style={styles.row}>
@@ -43,8 +59,10 @@ export function StatusMenu({
         style={styles.trigger}
         onPress={menu.open}
       >
-        <TaskStatusIcon status={status} />
-        <Text style={styles.triggerLabel}>{label}</Text>
+        <Animated.View style={[styles.current, isSlidingIn && slideStyle]}>
+          <TaskStatusIcon status={status} />
+          <Text style={styles.triggerLabel}>{label}</Text>
+        </Animated.View>
         {canChoose && (
           <ChevronDown
             size={15}
@@ -125,6 +143,7 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
   },
+  current: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   triggerLabel: {
     color: colors.foreground,
     fontFamily: fontFamily.medium,

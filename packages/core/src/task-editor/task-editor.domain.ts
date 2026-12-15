@@ -3,6 +3,7 @@ import type {
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type {
+  Due,
   DueDraft,
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -90,7 +91,10 @@ interface TaskEditorFieldErrors {
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
+  completedDue: Due | null;
 }
+
+export type CompletionPhase = 'hidden' | 'moving' | 'moved';
 
 export interface TaskEditorStatus {
   phase: TaskEditorPhase;
@@ -100,6 +104,7 @@ export interface TaskEditorStatus {
   canUndo: boolean;
   canRedo: boolean;
   isSavingProgress: boolean;
+  completionPhase: CompletionPhase;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -222,5 +227,7 @@ export const noFieldErrors: TaskEditorFieldErrors = {
 };
 
 export const typedChangeSaveDelayMilliseconds = 1000;
+
+export const completionMoveDelayMilliseconds = 1000;
 
 export const longestRetryDelayMilliseconds = 30_000;

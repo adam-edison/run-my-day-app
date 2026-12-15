@@ -12,6 +12,7 @@ import {
   isPageInsideScreenWidth,
 } from './boxes';
 import type {
+  CompletionToastLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
   FilterRowLayout,
@@ -155,5 +156,21 @@ export async function readStepLengthDialogLayout(page: Page): Promise<StepLength
     arePartsInsideDialog: await isEachInside(parts, dialog),
     arePartsApart: hasNoOverlaps(boxes),
     isLengthTextWhole: await length.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
+}
+
+export async function readCompletionToastLayout(page: Page): Promise<CompletionToastLayout> {
+  const toast = page.getByRole('status').filter({ hasText: 'Completed. Next due' });
+  const parts = [toast.getByText(/^Completed\. Next due/), toast.getByRole('button')];
+  const toastBox = await toast.boundingBox();
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const bar = page.getByRole('toolbar', { name: 'Task actions' });
+
+  return {
+    isToastOnScreen: await isInsideScreen(page, toast),
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
+    arePartsInsideToast: boxes.every(box => isBoxWithin(box, toastBox)),
+    arePartsApart: hasNoOverlaps(boxes),
+    isToastAboveBar: isBoxAbove(toastBox, await bar.boundingBox()),
   };
 }
