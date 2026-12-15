@@ -28,6 +28,7 @@ describe('routines screen', () => {
               createdAt: '2026-12-10T09:00:00.000Z',
               title: 'Shower',
               status: 'ready',
+              priority: 'none',
               due: null,
               repeat: null,
               steps: [

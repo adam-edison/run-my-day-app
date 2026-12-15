@@ -32,6 +32,7 @@ describe('History days with status changes', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         title: 'Errands',
         status: 'done' as const,
+        priority: 'none' as const,
         due: null,
         repeat: null,
         steps: [

@@ -19,6 +19,7 @@ describe('a recurring task at the end of its repeat', () => {
       createdAt: '2026-12-01T10:00:00.000Z',
       title: 'Take antibiotics',
       status: 'done' as const,
+      priority: 'none' as const,
       due: { date: '2026-12-16', time: null },
       repeat: {
         type: 'dueDates' as const,

@@ -3,6 +3,7 @@ import type {
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type {
+  Due,
   DueDraft,
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -15,6 +16,7 @@ import type {
   TaskStatus,
   UpdateTaskRequest,
 } from '../task/task.domain';
+import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 
 export interface StepDraft {
@@ -27,6 +29,7 @@ export interface StepDraft {
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   steps: StepDraft[];
   due: DueDraft;
   repeat: Repeat | null;
@@ -90,7 +93,10 @@ interface TaskEditorFieldErrors {
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
+  completedDue: Due | null;
 }
+
+export type CompletionPhase = 'hidden' | 'moving' | 'moved';
 
 export interface TaskEditorStatus {
   phase: TaskEditorPhase;
@@ -100,6 +106,7 @@ export interface TaskEditorStatus {
   canUndo: boolean;
   canRedo: boolean;
   isSavingProgress: boolean;
+  completionPhase: CompletionPhase;
 }
 
 export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, TaskDraft {
@@ -136,11 +143,13 @@ export type TaskEditorEvent =
   | { type: 'retried' }
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
+  | { type: 'priorityChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | DraftChangedEvent
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
+  | { type: 'completionClosed' }
   | { type: 'stepDeleteRefused' }
   | { type: 'dragStarted' }
   | { type: 'dragEnded' }
@@ -222,5 +231,7 @@ export const noFieldErrors: TaskEditorFieldErrors = {
 };
 
 export const typedChangeSaveDelayMilliseconds = 1000;
+
+export const completionMoveDelayMilliseconds = 1000;
 
 export const longestRetryDelayMilliseconds = 30_000;

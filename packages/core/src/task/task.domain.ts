@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
+import { taskPrioritySchema } from './task-priority.domain';
 
 export function createRequiredTextSchemas(fieldWord: string) {
   const canonical = z
@@ -112,6 +113,7 @@ const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] 
 const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
+  priority: taskPrioritySchema.optional(),
   steps: z.array(stepRequestSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
@@ -172,6 +174,7 @@ export const taskSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   title: storedTitleSchema,
   status: taskStatusSchema,
+  priority: taskPrioritySchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,

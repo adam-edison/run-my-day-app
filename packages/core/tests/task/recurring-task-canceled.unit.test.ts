@@ -14,6 +14,7 @@ describe('a canceled recurring task', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Stretch',
       status: 'canceled' as const,
+      priority: 'none' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -47,6 +48,7 @@ describe('a canceled recurring task', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Stretch',
       status: 'canceled',
+      priority: 'none',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates',
@@ -71,6 +73,7 @@ describe('a canceled recurring task', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Stretch',
       status: 'canceled' as const,
+      priority: 'none' as const,
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,

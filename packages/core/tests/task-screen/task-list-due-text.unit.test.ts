@@ -26,6 +26,7 @@ describe('due text in task list items', () => {
       id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c1${index}`,
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
+      priority: 'none' as const,
       title: 'Pay rent',
       steps,
       due,
@@ -55,6 +56,7 @@ describe('due text in task list items', () => {
       id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
+      priority: 'none' as const,
       title: 'Water plants',
       steps: [
         {
@@ -87,6 +89,7 @@ describe('due text in task list items', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Sample overdue task',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -126,6 +129,7 @@ describe('due text in task list items', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       title: 'Pay rent',
       status: 'ready' as const,
+      priority: 'none' as const,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
