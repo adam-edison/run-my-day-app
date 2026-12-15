@@ -3,15 +3,14 @@ import { assertEvent } from 'xstate';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
-  StepStatus,
-  Task,
   TaskIdRequest,
 } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
+import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import type {
   HistoryEntry,
-  TaskDraft,
-  TaskEditorContext,
+  ProgressAction,
+  TaskEditorEvent,
   TaskEditorPieceInput,
 } from './task-editor.domain';
 
@@ -23,26 +22,29 @@ export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInpu
   return { draft, savedStatus: task.status, savedProgress, rejection: null };
 }
 
-export function toRecordedProgress({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
-  const after = toTaskProgress(event.task);
-  const entry: HistoryEntry = { kind: 'progress', before: context.savedProgress, after };
+export function toRecordedProgress({ context }: TaskEditorPieceInput) {
+  if (context.isReplaying) {
+    return { isReplaying: false };
+  }
+
+  const before = context.savedProgress;
+  const entry: HistoryEntry = { kind: 'progress', before, action: context.pendingAction };
   return { undoEntries: [...context.undoEntries, entry], redoEntries: [] };
 }
 
-export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task): TaskDraft {
-  const { draft, savedStatus } = context;
-  const status = draft.status === savedStatus ? task.status : draft.status;
-  const savedEntries = task.steps.map(step => [step.id, step.status] as const);
-  const savedStatuses = new Map(savedEntries);
-  return { ...withStepStatuses(draft, savedStatuses), status };
+export function toPendingActionContents({ event }: TaskEditorPieceInput) {
+  assertEvent(event, ['stepDoneConfirmed', 'taskCompleteConfirmed']);
+  return { pendingAction: toProgressAction(event), isReplaying: false };
 }
 
-export function keepCurrentProgress(restored: TaskDraft, current: TaskDraft): TaskDraft {
-  const status = current.status === 'done' ? current.status : restored.status;
-  const currentEntries = current.steps.map(step => [step.key, step.status] as const);
-  const currentStatuses = new Map(currentEntries);
-  return { ...withStepStatuses(restored, currentStatuses), status };
+export function toReplayedActionContents({ event }: TaskEditorPieceInput) {
+  assertEvent(event, 'progressRedoRequested');
+  return { pendingAction: event.action, isReplaying: true };
+}
+
+export function isRedoMark({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'progressRedoRequested');
+  return event.action.type === 'markStepDone';
 }
 
 export const progressRegion = {
@@ -50,9 +52,25 @@ export const progressRegion = {
   states: {
     idle: {
       on: {
-        stepDoneConfirmed: { guard: 'isSaved', target: 'marking', actions: 'clearErrors' },
-        taskCompleteConfirmed: { guard: 'isSaved', target: 'completing', actions: 'clearErrors' },
+        stepDoneConfirmed: {
+          guard: 'isSaved',
+          target: 'marking',
+          actions: ['clearErrors', 'recordPendingAction'],
+        },
+        taskCompleteConfirmed: {
+          guard: 'isSaved',
+          target: 'completing',
+          actions: ['clearErrors', 'recordPendingAction'],
+        },
         progressRestoreRequested: { target: 'restoring', actions: 'clearErrors' },
+        progressRedoRequested: [
+          {
+            guard: 'isRedoMark',
+            target: 'marking',
+            actions: ['clearErrors', 'recordReplayedAction'],
+          },
+          { target: 'completing', actions: ['clearErrors', 'recordReplayedAction'] },
+        ],
       },
     },
     marking: {
@@ -88,18 +106,14 @@ export const progressRegion = {
   },
 } as const;
 
-function readStepDoneRequest({ context, event }: TaskEditorPieceInput): MarkStepDoneRequest {
-  assertEvent(event, 'stepDoneConfirmed');
-  const { stepId, timeSpentSeconds } = event;
-  return { id: context.taskId, stepId, timeSpentSeconds };
-}
+function readStepDoneRequest({ context }: TaskEditorPieceInput): MarkStepDoneRequest {
+  const action = context.pendingAction;
 
-function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): TaskDraft {
-  const steps = draft.steps.map(step => ({
-    ...step,
-    status: statuses.get(step.key) ?? step.status,
-  }));
-  return { ...draft, steps };
+  if (action.type !== 'markStepDone') {
+    throw new Error('Marking a step done needs a step');
+  }
+
+  return { id: context.taskId, stepId: action.stepId, timeSpentSeconds: action.timeSpentSeconds };
 }
 
 function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestoreProgressRequest {
@@ -109,4 +123,15 @@ function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestorePr
 
 function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
   return { id: context.taskId };
+}
+
+function toProgressAction(
+  event: Extract<TaskEditorEvent, { type: 'stepDoneConfirmed' | 'taskCompleteConfirmed' }>
+): ProgressAction {
+  if (event.type === 'taskCompleteConfirmed') {
+    return { type: 'completeTask' };
+  }
+
+  const { stepId, timeSpentSeconds } = event;
+  return { type: 'markStepDone', stepId, timeSpentSeconds };
 }

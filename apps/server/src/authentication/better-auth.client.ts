@@ -1,13 +1,14 @@
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@run-my-day/core/authentication';
 import { betterAuth } from 'better-auth';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 
 import type { AppConfig } from '../app-config.domain';
 import type { ClientAddressClientInterface } from '../client-address/client-address.domain';
 import * as schema from '../database/authentication.schema';
-import type { DatabaseHandle } from '../database/database.domain';
+import type { DatabaseHandle, DatabasePoolClientInterface } from '../database/database.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import {
   AUTHENTICATION_PATH,
@@ -19,12 +20,11 @@ import { UnauthorizedError } from './authentication.error';
 const SECONDS_PER_DAY = 86_400;
 const SECONDS_PER_HOUR = 3600;
 const SESSION_LIFETIME_DAYS = 365;
-const MIN_PASSWORD_LENGTH = 16;
 const CLIENT_ADDRESS_HEADER = 'x-run-my-day-client-address';
 
 interface BetterAuthClientInput {
   config: AppConfig;
-  authDatabaseClient: DatabaseHandle;
+  databasePoolClient: DatabasePoolClientInterface;
   clientAddressClient: ClientAddressClientInterface;
   loggerClient: LoggerClientInterface;
 }
@@ -33,8 +33,14 @@ export class BetterAuthClient implements AuthenticationClientInterface {
   private readonly betterAuth;
   private readonly nodeHandler;
   private readonly clientAddressClient: ClientAddressClientInterface;
+  private readonly authDatabase: DatabaseHandle;
 
   constructor(input: BetterAuthClientInput) {
+    const { authUrl, timeoutMilliseconds } = input.config.database;
+    this.authDatabase = input.databasePoolClient.openDatabase({
+      url: authUrl,
+      timeoutMilliseconds,
+    });
     this.betterAuth = this.createBetterAuth(input);
     this.nodeHandler = toNodeHandler(this.betterAuth);
     this.clientAddressClient = input.clientAddressClient;
@@ -56,7 +62,11 @@ export class BetterAuthClient implements AuthenticationClientInterface {
     return { id: session.user.id };
   }
 
-  private createBetterAuth({ config, authDatabaseClient, loggerClient }: BetterAuthClientInput) {
+  close(): Promise<void> {
+    return this.authDatabase.close();
+  }
+
+  private createBetterAuth({ config, loggerClient }: BetterAuthClientInput) {
     const { secret, baseUrl, trustedOrigins, signUpsPerHour } = config.authentication;
     const signUpRule = { window: SECONDS_PER_HOUR, max: signUpsPerHour };
 
@@ -66,8 +76,12 @@ export class BetterAuthClient implements AuthenticationClientInterface {
       trustedOrigins,
       basePath: AUTHENTICATION_PATH,
       logger: this.createBetterAuthLogger(loggerClient),
-      database: drizzleAdapter(authDatabaseClient.database, { provider: 'pg', schema }),
-      emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
+      database: drizzleAdapter(this.authDatabase.database, { provider: 'pg', schema }),
+      emailAndPassword: {
+        enabled: true,
+        minPasswordLength: MIN_PASSWORD_LENGTH,
+        maxPasswordLength: MAX_PASSWORD_LENGTH,
+      },
       session: { expiresIn: SECONDS_PER_DAY * SESSION_LIFETIME_DAYS },
       rateLimit: {
         enabled: true,

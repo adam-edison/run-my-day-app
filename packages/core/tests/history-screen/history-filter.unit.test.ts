@@ -68,4 +68,68 @@ describe('History search and filters', () => {
     expect(today.flatMap(day => day.entries.map(entry => entry.title))).toEqual(['Water plants']);
     expect(routines).toEqual([]);
   });
+
+  it('matches the search against the detail line and the kind of each entry', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const events = [
+      {
+        id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+        occurredAt: '2026-12-12T09:00:00.000Z',
+        itemType: 'task' as const,
+        itemId: taskId,
+        eventType: 'statusChanged' as const,
+        changes: { status: { old: 'ready' as const, new: 'done' as const } },
+      },
+      {
+        id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+        occurredAt: '2026-12-12T10:00:00.000Z',
+        itemType: 'step' as const,
+        itemId: stepId,
+        eventType: 'edited' as const,
+        changes: { title: { old: 'Stamps', new: 'Buy stamps' } },
+      },
+    ];
+    const input = {
+      events,
+      tasks: [
+        {
+          id: taskId,
+          createdAt: '2026-12-10T10:00:00.000Z',
+          title: 'Errands',
+          status: 'done' as const,
+          due: null,
+          repeat: null,
+          steps: [
+            {
+              id: stepId,
+              title: 'Buy stamps',
+              estimateSeconds: 1200,
+              status: 'ready' as const,
+              timeSpentSeconds: null,
+            },
+          ],
+        },
+      ],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-12T15:00:00.000Z',
+    };
+
+    const statusSearch = toHistoryDays({
+      ...input,
+      filter: { search: 'status changed to done', kind: 'all', range: 'allTime' },
+    });
+    const kindSearch = toHistoryDays({
+      ...input,
+      filter: { search: 'step', kind: 'all', range: 'allTime' },
+    });
+
+    expect(statusSearch.flatMap(day => day.entries.map(entry => entry.change))).toEqual([
+      'Status changed to Done',
+    ]);
+    expect(kindSearch.flatMap(day => day.entries.map(entry => entry.change))).toEqual([
+      'Renamed from Stamps',
+    ]);
+  });
 });

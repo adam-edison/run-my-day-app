@@ -36,7 +36,6 @@ import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
 import { DatabaseClient } from './database/database.client';
 import type {
-  DatabaseHandle,
   DatabaseClientInterface,
   DatabasePoolClientInterface,
   DatabaseTransaction,
@@ -63,6 +62,7 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { TaskController } from './task/task.controller';
 import type {
   TaskProgressServiceInterface,
+  TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInterface,
 } from './task/task.domain';
@@ -70,6 +70,7 @@ import { TaskRepository } from './task/task.repository';
 import { EditEventIdClient } from './activity-log/edit-event-id.client';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskProgressService } from './task/task-progress.service';
+import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
@@ -83,7 +84,6 @@ interface AppServices {
   clockClient: ClockClientInterface;
   databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
-  authDatabaseClient: DatabaseHandle;
   authenticationClient: AuthenticationClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
@@ -109,6 +109,7 @@ interface AppServices {
   taskController: TaskController;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
@@ -153,19 +154,10 @@ function addClients(container: AppContainer): void {
     databaseClient: asClass(DatabaseClient)
       .singleton()
       .disposer(databaseClient => databaseClient.close()),
-    authDatabaseClient: asFunction(openAuthDatabase)
+    authenticationClient: asClass(BetterAuthClient)
       .singleton()
-      .disposer(authDatabaseClient => authDatabaseClient.close()),
-    authenticationClient: asClass(BetterAuthClient).singleton(),
+      .disposer(authenticationClient => authenticationClient.close()),
   });
-}
-
-function openAuthDatabase({
-  config,
-  databasePoolClient,
-}: Pick<AppServices, 'config' | 'databasePoolClient'>): DatabaseHandle {
-  const { authUrl, timeoutMilliseconds } = config.database;
-  return databasePoolClient.openDatabase({ url: authUrl, timeoutMilliseconds });
 }
 
 function addServices(container: AppContainer): void {
@@ -186,6 +178,7 @@ function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
+    taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
     editEventIdClient: asClass(EditEventIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),

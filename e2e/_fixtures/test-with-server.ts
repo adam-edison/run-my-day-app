@@ -21,6 +21,11 @@ export const test = base.extend<WebBuildFixtures, ServerFixtures>({
 
   webDirectory: async ({ isWebBuildCopied }, use) => provideWebDirectory(isWebBuildCopied, use),
 
+  context: async ({ context }, use) => {
+    await use(context);
+    await context.unrouteAll({ behavior: 'ignoreErrors' });
+  },
+
   testPostgres: [
     async ({ browser: _browser }, use) => {
       const testPostgres = await startTestPostgres();

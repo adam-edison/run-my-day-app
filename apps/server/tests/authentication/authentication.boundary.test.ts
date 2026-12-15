@@ -147,4 +147,16 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       expect(response.status).toBe(200);
     });
   });
+
+  describe('when a password has 129 characters', () => {
+    it('reports that the password is too long', async () => {
+      const app = createAuthenticationApp();
+      const headers = { 'X-Forwarded-For': '203.0.113.37' };
+      const signUp = { ...createSignUp(), password: 'x'.repeat(129) };
+
+      const response = await sendSignUp({ app, headers }, signUp);
+
+      expect(response.body).toMatchObject({ code: 'PASSWORD_TOO_LONG' });
+    });
+  });
 });

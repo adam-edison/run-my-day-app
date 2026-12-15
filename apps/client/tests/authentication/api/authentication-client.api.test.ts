@@ -86,6 +86,8 @@ describe('authentication client', () => {
   it.each([
     { code: 'INVALID_EMAIL_OR_PASSWORD', reason: 'wrongCredentials' },
     { code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL', reason: 'accountExists' },
+    { code: 'PASSWORD_TOO_SHORT', reason: 'passwordTooShort' },
+    { code: 'PASSWORD_TOO_LONG', reason: 'passwordTooLong' },
     { code: 'UNRECOGNIZED_CODE', reason: 'other' },
     { code: undefined, reason: 'other' },
   ])('reports $reason when Better Auth returns code $code', async function ({ code, reason }) {

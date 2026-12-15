@@ -25,6 +25,7 @@ describe('step edits in the activity log', () => {
         title: 'Clean kitchen',
         steps: [dishes, { id: floorId, title: 'Floor', estimateSeconds: 300 }],
         due: null,
+        repeat: null,
         editEventId,
       },
     });
@@ -35,6 +36,7 @@ describe('step edits in the activity log', () => {
         title: 'Clean kitchen',
         steps: [dishes, { id: floorId, title: 'Mop floor', estimateSeconds: 300 }],
         due: null,
+        repeat: null,
         editEventId,
       },
     });
@@ -48,6 +50,7 @@ describe('step edits in the activity log', () => {
           { id: floorId, title: 'Mop floor', estimateSeconds: 300 },
         ],
         due: null,
+        repeat: null,
         editEventId,
       },
     });
@@ -99,11 +102,18 @@ describe('step edits in the activity log', () => {
     const editEventId = '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e';
 
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Clean kitchen', steps: [dishes, floor], due: null, editEventId },
+      json: {
+        id,
+        title: 'Clean kitchen',
+        steps: [dishes, floor],
+        due: null,
+        repeat: null,
+        editEventId,
+      },
     });
     clock.currentTime = new Date('2026-12-12T11:01:00.000Z');
     await client.post('/rpc/tasks/update').send({
-      json: { id, title: 'Clean kitchen', steps: [dishes], due: null, editEventId },
+      json: { id, title: 'Clean kitchen', steps: [dishes], due: null, repeat: null, editEventId },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 

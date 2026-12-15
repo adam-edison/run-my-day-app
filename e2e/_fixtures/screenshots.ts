@@ -22,6 +22,7 @@ export async function saveThemeScreenshots(
     await page.waitForFunction(hasPageBackground, pageBackgrounds[colorScheme]);
     await page.evaluate(async () => {
       await document.fonts.ready;
+      await Promise.all(document.getAnimations().map(animation => animation.finished));
     });
 
     const path = testInfo.outputPath(`${screenName}-${colorScheme}.png`);

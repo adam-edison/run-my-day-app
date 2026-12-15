@@ -24,6 +24,7 @@ describe('due dates in the task list', () => {
           },
         ],
         due: { date: '2026-12-18', time: '02:00' },
+        repeat: null,
       },
       {
         id: 'b',
@@ -40,6 +41,7 @@ describe('due dates in the task list', () => {
           },
         ],
         due: { date: '2026-12-16', time: null },
+        repeat: null,
       },
       {
         id: 'c',
@@ -56,6 +58,7 @@ describe('due dates in the task list', () => {
           },
         ],
         due: null,
+        repeat: null,
       },
     ]);
     const clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z'));
@@ -85,6 +88,7 @@ describe('due dates in the task list', () => {
           },
         ],
         due: { date: '2026-12-17', time: null },
+        repeat: null,
       },
     ]);
     const dayAndTimeApi = new DayAndTimeApiFake([

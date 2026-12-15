@@ -8,6 +8,7 @@ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type {
+  PasswordStrengthInterface,
   RememberedSignInInterface,
   SessionStateInterface,
 } from './authentication/authentication.domain';
@@ -35,4 +36,5 @@ export interface AppClients {
   rememberedSignIn: RememberedSignInInterface;
   contractVersionCheck: ContractVersionCheckInterface;
   appUpdate: AppUpdateInterface;
+  passwordStrength: PasswordStrengthInterface;
 }

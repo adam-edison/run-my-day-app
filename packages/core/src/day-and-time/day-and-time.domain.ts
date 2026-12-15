@@ -1,3 +1,4 @@
+import type { RawTimeZone } from '@vvo/tzdb';
 import { z } from 'zod';
 
 import { isKnownTimeZone, isPrimaryTimeZone, toPrimaryTimeZone } from './time-zone.helpers';
@@ -57,6 +58,16 @@ export const dayAndTimeHistorySchema = z.array(dayAndTimeVersionSchema);
 
 export type DayOfTheWeek = (typeof daysOfTheWeek)[number];
 
+export const dayNames: Record<DayOfTheWeek, string> = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
 export type TimeZoneMode = (typeof timeZoneModes)[number];
 
 export type SaveDayAndTimeRequest = z.input<typeof saveDayAndTimeRequestSchema>;
@@ -76,4 +87,12 @@ export interface DayAndTimeHistoryApiInterface {
 export interface TimeZoneChoice {
   timeZone: string;
   label: string;
+  offsetInMinutes: number;
+  searchTerms: string[];
+}
+
+export interface ZoneOffset {
+  zone: RawTimeZone;
+  place: string;
+  offsetInMinutes: number;
 }

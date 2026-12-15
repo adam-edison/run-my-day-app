@@ -9,7 +9,11 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
-import type { TaskProgressServiceInterface, TaskServiceInterface } from '../task/task.domain';
+import type {
+  TaskProgressServiceInterface,
+  TaskRecurrenceServiceInterface,
+  TaskServiceInterface,
+} from '../task/task.domain';
 
 interface ApiServices {
   signedInUser: SignedInUser;
@@ -18,6 +22,7 @@ interface ApiServices {
   healthService: HealthReaderInterface;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
 }

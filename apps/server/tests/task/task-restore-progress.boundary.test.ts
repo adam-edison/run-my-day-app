@@ -18,6 +18,7 @@ describe('restoring task progress with PostgreSQL', () => {
       title: 'Buy stamps',
       status: 'started',
       due: null,
+      repeat: null,
       steps: [{ id: stepId, title: 'Buy stamps', estimateSeconds: 1200 }],
       editEventId: null,
     });
@@ -25,6 +26,8 @@ describe('restoring task progress with PostgreSQL', () => {
     const restored = await client.put(`${path}/progress`).send({
       status: 'started',
       steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+      due: null,
+      repeat: null,
     });
     const afterRestore = await client.get(path);
     const log = await client.get('/api/activity-log');

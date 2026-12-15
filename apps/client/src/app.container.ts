@@ -6,6 +6,7 @@ import { ContractVersionCheckClient } from './app-update/api/contract-version-ch
 import { AuthenticationClient } from './authentication/api/authentication.client';
 import { AuthenticationEffectsClient } from './authentication/api/authentication-effects.client';
 import { BetterAuthClient } from './authentication/api/better-auth.client';
+import { PasswordStrengthClient } from './authentication/api/password-strength.client';
 import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
@@ -53,5 +54,6 @@ export function createAppClients(): AppClients {
     rememberedSignIn,
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
+    passwordStrength: new PasswordStrengthClient(),
   };
 }

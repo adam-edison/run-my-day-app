@@ -2,16 +2,13 @@ export type {
   CompleteTaskResult,
   DeleteTaskResult,
   RestoreProgressResult,
-  DurationParts,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveStatus,
   SaveTaskResult,
   SaveTiming,
-  StepDeletion,
   StepDraft,
   StepMode,
-  StepPastePosition,
   TaskDraft,
   TaskEditorApiInterface,
   TaskEditorEffects,
@@ -20,6 +17,7 @@ export type {
   TaskEditorState,
   UnconfirmedTaskChange,
 } from './task-editor.domain';
+export type { DurationParts, StepDeletion, StepPastePosition } from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
