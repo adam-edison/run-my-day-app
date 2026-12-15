@@ -1,9 +1,10 @@
 import {
-  appendEstimateDigit,
+  appendDurationDigit,
   deleteDurationDigit,
   formatDurationDigits,
   toDurationSeconds,
 } from '@run-my-day/core/task-editor';
+import { stepEstimateSecondsSchema } from '@run-my-day/core/task';
 import { useState } from 'react';
 
 export function useDurationEntry(onChoose: (estimateSeconds: number) => void) {
@@ -16,7 +17,7 @@ export function useDurationEntry(onChoose: (estimateSeconds: number) => void) {
     hasDigits: digits !== '',
     error,
     typeDigit(digit: string): void {
-      const typed = appendEstimateDigit(digits, digit);
+      const typed = appendDurationDigit(digits, digit);
       setDigits(typed);
       setError(null);
     },
@@ -26,11 +27,12 @@ export function useDurationEntry(onChoose: (estimateSeconds: number) => void) {
     },
     choose(): void {
       const estimateSeconds = toDurationSeconds(digits);
+      const estimate = stepEstimateSecondsSchema.safeParse(estimateSeconds);
 
-      if (estimateSeconds > 0) {
-        onChoose(estimateSeconds);
+      if (estimate.success) {
+        onChoose(estimate.data);
       } else {
-        setError('Enter at least 1 second.');
+        setError(estimate.error.issues[0]?.message ?? null);
       }
     },
   };

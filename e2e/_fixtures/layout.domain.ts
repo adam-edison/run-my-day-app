@@ -81,5 +81,6 @@ export interface HistoryParts {
 export interface StepLengthDialogLayout {
   isDialogOnScreen: boolean;
   arePartsInsideDialog: boolean;
+  arePartsApart: boolean;
   isLengthTextWhole: boolean;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stepRequestSchema } from '../../src/task/task.domain';
+import { stepEstimateSecondsSchema, stepRequestSchema } from '../../src/task/task.domain';
 
 describe('step estimate limit', () => {
   it('accepts "Write the report" with an estimate of 24 h', () => {
@@ -19,5 +19,19 @@ describe('step estimate limit', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('refuses an estimate of 26 hours with the 24-hour message', () => {
+    const result = stepEstimateSecondsSchema.safeParse(93_600);
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual([
+      'A step can be at most 24 hours.',
+    ]);
+  });
+
+  it('refuses a zero estimate with the 1-second message', () => {
+    const result = stepEstimateSecondsSchema.safeParse(0);
+
+    expect(result.error?.issues.map(issue => issue.message)).toEqual(['Enter at least 1 second.']);
   });
 });

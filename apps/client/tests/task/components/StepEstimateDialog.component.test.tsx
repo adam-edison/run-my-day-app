@@ -92,7 +92,7 @@ describe('step length dialog', () => {
     expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
   });
 
-  it('stops the length at 24 hours and saves 24 hours', async () => {
+  it('refuses 26 hours with a message, keeps the typed length, and saves 24 hours', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -118,16 +118,22 @@ describe('step length dialog', () => {
     await user.press(
       screen.getByRole('button', { name: 'Change the length of Write the report, 5 min' })
     );
-    for (const digit of ['2', '5', '0', '0', '0', '0']) {
+    for (const digit of ['2', '6', '0', '0', '0', '0']) {
       await user.press(screen.getByRole('button', { name: digit }));
     }
 
-    expect(screen.getByLabelText('Length')).toHaveDisplayValue('02h 50m 00s');
+    expect(screen.getByLabelText('Length')).toHaveDisplayValue('26h 00m 00s');
 
-    for (let count = 0; count < 5; count += 1) {
+    await user.press(screen.getByRole('button', { name: 'OK' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('A step can be at most 24 hours.');
+    expect(screen.getByLabelText('Length')).toHaveDisplayValue('26h 00m 00s');
+    expect(taskApi.savedRequests).toEqual([]);
+
+    for (let count = 0; count < 6; count += 1) {
       await user.press(screen.getByRole('button', { name: 'Delete the last digit' }));
     }
-    for (const digit of ['2', '4', '0', '0', '0', '0', '1']) {
+    for (const digit of ['2', '4', '0', '0', '0', '0']) {
       await user.press(screen.getByRole('button', { name: digit }));
     }
 

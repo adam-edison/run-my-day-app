@@ -1,4 +1,3 @@
-import { maxStepEstimateSeconds } from '../task/task.domain';
 import type { DurationParts } from './step-draft.domain';
 
 const MAX_DIGITS = 6;
@@ -15,11 +14,6 @@ export function appendDurationDigit(digits: string, digit: string): string {
   }
 
   return digits + digit;
-}
-
-export function appendEstimateDigit(digits: string, digit: string): string {
-  const typed = appendDurationDigit(digits, digit);
-  return toDurationSeconds(typed) > maxStepEstimateSeconds ? digits : typed;
 }
 
 export function deleteDurationDigit(digits: string): string {
