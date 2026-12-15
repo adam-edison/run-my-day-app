@@ -79,11 +79,12 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           titleError={state.taskTitleError}
           saveError={toTaskAddError(state.taskAddProblem)}
           matchingTasks={editor.matchingTasks}
-          canAdd={canEdit && state.entryMode === 'editing'}
+          canAdd={canEdit}
           isAdding={state.isAddingTask}
           onChangeTitle={editor.changeTaskTitle}
           onChooseTask={editor.chooseTask}
           onSubmitTitle={editor.submitTaskTitle}
+          onFocusField={editor.entryActions.stopSelecting}
         />
         <FormErrorMessage message={toRoutineEditorError(rejection)} />
       </View>

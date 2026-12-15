@@ -23,6 +23,7 @@ export function AddEntryForm({
   onChangeTitle,
   onChooseTask,
   onSubmitTitle,
+  onFocusField,
 }: AddEntryFormProps) {
   const styles = useStyles();
   const highlight = useMatchHighlight({ matchingTasks, onChooseTask, onSubmitTitle });
@@ -49,6 +50,7 @@ export function AddEntryForm({
           role: 'combobox',
           'aria-expanded': isOpen,
           onKeyPress: highlight.onKeyPress,
+          onFocus: onFocusField,
         }}
         onChangeValue={value => {
           highlight.reset();
