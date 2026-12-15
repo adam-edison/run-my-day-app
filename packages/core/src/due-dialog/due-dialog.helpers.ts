@@ -17,6 +17,7 @@ import type {
   DueField,
   ShownPresetInput,
 } from './due-dialog.domain';
+import { readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
 
 export function toDueCalendarSettings({
   dayAndTimeHistory,
@@ -56,13 +57,29 @@ export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): Repe
   return preset ?? toRepeatPreset(repeat, draft);
 }
 
+export function isEndsShown(context: ShownPresetInput): boolean {
+  const preset = toShownPreset(context);
+  const isSpecificDates = preset === 'custom' && context.repeat?.type === 'specificDates';
+  return preset !== 'none' && !isSpecificDates;
+}
+
 export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
   assertEvent(event, 'setPressed');
   const { preset } = context;
+  const { repeat } =
+    preset === null
+      ? { repeat: event.repeat }
+      : toPresetRepeat({ preset, dueDate: due.date, repeat: event.repeat });
+  return { repeat: withDraftEnds(repeat, context.ends) };
+}
 
-  if (preset === null) {
-    return { repeat: event.repeat };
-  }
-
-  return toPresetRepeat({ preset, dueDate: due.date, repeat: event.repeat });
+export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
+  const { context, event } = piece;
+  assertEvent(event, 'setPressed');
+  const input = toDialogDueInput(piece);
+  const due = toDialogDue(input);
+  const { repeat } = toDialogRepeat(piece, due);
+  const { today, firstDayOfWeek } = event;
+  const isEndsChanged = context.ends !== null;
+  return readEndsIssues({ repeat, dueDate: due.date, isEndsChanged, today, firstDayOfWeek });
 }

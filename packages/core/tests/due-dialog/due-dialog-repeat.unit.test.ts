@@ -35,7 +35,13 @@ describe('repeat preset in the due date dialog', () => {
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'setPressed', due: { date: '', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '', time: '' },
+      repeat: null,
+      today: '2026-12-14',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2026-12-14', time: '' },
@@ -79,7 +85,13 @@ describe('repeat preset in the due date dialog', () => {
       today: '2026-12-14',
     });
     actor.send({ type: 'presetChosen', preset: 'none' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-14', time: '' }, repeat });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-14', time: '' },
+      repeat,
+      today: '2026-12-14',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-14', time: '' }, null);
   });
@@ -101,7 +113,13 @@ describe('repeat preset in the due date dialog', () => {
     });
     actor.send({ type: 'draftChanged', draft: '2026-12-16' });
     const shownPreset = toShownPreset(actor.getSnapshot().context);
-    actor.send({ type: 'setPressed', due: { date: '2026-12-14', time: '' }, repeat });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-14', time: '' },
+      repeat,
+      today: '2026-12-14',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(shownPreset).toBe('custom');
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-16', time: '' }, repeat);
@@ -124,7 +142,13 @@ describe('repeat preset in the due date dialog', () => {
     });
     actor.send({ type: 'draftChanged', draft: '2027-04-30' });
     actor.send({ type: 'presetChosen', preset: 'monthly' });
-    actor.send({ type: 'setPressed', due: { date: '2027-03-31', time: '' }, repeat });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2027-03-31', time: '' },
+      repeat,
+      today: '2026-12-14',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2027-04-30', time: '' },
@@ -139,13 +163,14 @@ describe('repeat preset in the due date dialog', () => {
   it('sets daily and every weekday from a Monday due date', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
+    const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'setPressed', due, repeat: null });
+    actor.send({ type: 'setPressed', due, repeat: null, ...settings });
     actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekdays' });
-    actor.send({ type: 'setPressed', due, repeat: null });
+    actor.send({ type: 'setPressed', due, repeat: null, ...settings });
 
     expect(effects.setDue.mock.calls.map(([, repeat]) => repeat)).toEqual([
       {
@@ -177,7 +202,13 @@ describe('repeat preset in the due date dialog', () => {
     });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'setPressed', due: { date: '2026-12-14', time: '' }, repeat: null });
+    actor.send({
+      type: 'setPressed',
+      due: { date: '2026-12-14', time: '' },
+      repeat: null,
+      today: '2026-12-14',
+      firstDayOfWeek: 'monday',
+    });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
   });

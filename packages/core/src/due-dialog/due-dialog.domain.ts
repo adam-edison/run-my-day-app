@@ -1,5 +1,11 @@
 import type { DayAndTimeVersion, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
-import type { Repeat, RepeatPreset } from '../task/repeat.domain';
+import type {
+  Repeat,
+  RepeatEndsChoice,
+  RepeatEndsDraft,
+  RepeatPreset,
+  RuleRepeat,
+} from '../task/repeat.domain';
 import type { DateShortcut, DueDraft } from '../task/task.domain';
 
 export type DueField = keyof DueDraft;
@@ -17,6 +23,9 @@ interface DueDialogContext {
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
+  ends: RepeatEndsDraft | null;
+  endsError: string | null;
+  endMonth: string;
 }
 
 export interface DialogDueInput {
@@ -37,7 +46,21 @@ type DueDialogEvent =
   | { type: 'minuteChosen'; minute: number }
   | { type: 'hourModeChosen' }
   | { type: 'minuteModeChosen' }
-  | { type: 'setPressed'; due: DueDraft; repeat: Repeat | null }
+  | { type: 'endsChosen'; choice: RepeatEndsChoice }
+  | { type: 'endDateChanged'; date: string }
+  | { type: 'endCountChanged'; count: string }
+  | { type: 'endCalendarOpened'; today: string }
+  | { type: 'endMonthShifted'; change: number }
+  | { type: 'endThisMonthPressed'; today: string }
+  | { type: 'endDatePressed'; date: string }
+  | { type: 'endCalendarClosed' }
+  | {
+      type: 'setPressed';
+      due: DueDraft;
+      repeat: Repeat | null;
+      today: string;
+      firstDayOfWeek: DayOfTheWeek;
+    }
   | { type: 'dismissed' };
 
 export type ClockMode = 'hour' | 'minute';
@@ -75,6 +98,18 @@ export interface ShownPresetInput {
   preset: RepeatPreset | null;
 }
 
+export interface ShownEndsInput extends ShownPresetInput {
+  ends: RepeatEndsDraft | null;
+}
+
+export interface EndsIssueInput extends DueCalendarSettings {
+  repeat: Repeat | null;
+  dueDate: string;
+  isEndsChanged: boolean;
+}
+
+export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
+
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
   events: DueDialogEvent;
@@ -104,4 +139,9 @@ export const initialDueDialogContents: DueDialogContext = {
   month: '',
   repeat: null,
   preset: null,
+  ends: null,
+  endsError: null,
+  endMonth: '',
 };
+
+export const endBeforeDueMessage = 'Choose an end date after the due date.';

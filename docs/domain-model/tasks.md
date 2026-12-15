@@ -73,7 +73,7 @@ Moving the due date moves only this due date; the chosen days and the gap count 
 
 A repeat must be able to come due again. A repeat, or a move of its due date, that leaves no later date is refused: every 12 months on the 31st cannot start from April 30, because April has no 31st.
 
-A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. An end date before the due date is refused. Choosing an end that leaves no due date after the current one is also refused: the smallest number of times is 2, and an end date must allow one more due date. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
 
 Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
 

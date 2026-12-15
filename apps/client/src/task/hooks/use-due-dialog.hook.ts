@@ -2,12 +2,15 @@ import {
   type ClockMode,
   createDueDialogMachine,
   type DueField,
+  isEndsShown,
+  toEditedEnds,
   toShownPreset,
 } from '@run-my-day/core/due-dialog';
 import {
   type DateShortcut,
   type DueDraft,
   type Repeat,
+  repeatEndsChoiceSchema,
   repeatPresetSchema,
   toPresetChoices,
 } from '@run-my-day/core/task';
@@ -20,6 +23,7 @@ import type {
   DueFieldRefs,
   FocusRequest,
   RepeatControls,
+  RepeatEndsControls,
 } from '../due.domain';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
@@ -45,6 +49,24 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     onShiftMonth: (change: number) => send({ type: 'monthShifted', change }),
     onShowThisMonth: () => send({ type: 'thisMonthPressed', today }),
   };
+  const repeatEnds: RepeatEndsControls = {
+    ends: toEditedEnds(snapshot.context),
+    error: snapshot.context.endsError,
+    calendar: {
+      isOpen: snapshot.matches({ open: 'endCalendar' }),
+      month: snapshot.context.endMonth,
+      firstDayOfWeek,
+      onOpen: () => send({ type: 'endCalendarOpened', today }),
+      onShiftMonth: (change: number) => send({ type: 'endMonthShifted', change }),
+      onShowThisMonth: () => send({ type: 'endThisMonthPressed', today }),
+      onPressDate: (date: string) => send({ type: 'endDatePressed', date }),
+      onClose: () => send({ type: 'endCalendarClosed' }),
+    },
+    onChooseEnds: (choice: string) =>
+      send({ type: 'endsChosen', choice: repeatEndsChoiceSchema.parse(choice) }),
+    onChangeDate: (date: string) => send({ type: 'endDateChanged', date }),
+    onChangeCount: (count: string) => send({ type: 'endCountChanged', count }),
+  };
   const preset = toShownPreset(snapshot.context);
   const repeatControls: RepeatControls = {
     preset,
@@ -68,6 +90,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     error,
     calendar,
     repeat: repeatControls,
+    repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
     clockMode,
     focusField: (focused: DueField) =>
       send({ type: 'fieldFocused', field: focused, due, repeat, today }),
@@ -77,7 +100,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     chooseMinute: (minute: number) => send({ type: 'minuteChosen', minute }),
     chooseClockMode: (mode: ClockMode) =>
       send({ type: mode === 'hour' ? 'hourModeChosen' : 'minuteModeChosen' }),
-    set: () => send({ type: 'setPressed', due, repeat }),
+    set: () => send({ type: 'setPressed', due, repeat, today, firstDayOfWeek }),
     dismiss: () => send({ type: 'dismissed' }),
   };
 }

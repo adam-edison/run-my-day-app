@@ -96,9 +96,14 @@ const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
 const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
-  z.strictObject({ type: z.literal('onDate'), date: z.iso.date('Enter the end date.') }),
+  z.strictObject({
+    type: z.literal('onDate'),
+    date: z.iso.date('Enter the end date as year-month-day, such as 2026-12-18.'),
+  }),
   z.strictObject({ type: z.literal('afterCount'), count: timesLeftSchema }),
 ]);
+
+export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
 
 const repeatDateSchema = z.iso.date();
 
@@ -156,6 +161,14 @@ export type Repeat = z.infer<typeof repeatSchema>;
 export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 
 export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
+
+export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
+
+export interface RepeatEndsDraft {
+  choice: RepeatEndsChoice;
+  date: string;
+  count: string;
+}
 
 export type CompletionUnit = z.infer<typeof completionUnitSchema>;
 
