@@ -6,6 +6,7 @@ import type {
   TaskEditorState,
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
@@ -142,6 +143,7 @@ export interface StepListProps {
   selectedKeys: string[];
   stepActions: StepActions;
   undoControls: UndoControls;
+  toast: ReactNode;
 }
 
 export interface StepRowProps {
@@ -168,6 +170,7 @@ export interface StatusMenuProps {
   isRepeating: boolean;
   canEdit: boolean;
   canComplete: boolean;
+  isSlidingIn: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
   onCompleteTask: () => void;
 }
