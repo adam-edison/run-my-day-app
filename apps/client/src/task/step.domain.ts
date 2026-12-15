@@ -1,3 +1,6 @@
+import type { RefObject } from 'react';
+import type { TextInputInstance } from 'react-native';
+
 import type { StepRowProps } from './task.domain';
 
 export interface StepRowLeadProps extends Pick<
@@ -32,6 +35,7 @@ export interface DurationKeypadProps {
   onTypeDigit: (digit: string) => void;
   onDeleteDigit: () => void;
   onChoose: () => void;
+  inputRef: RefObject<TextInputInstance | null>;
 }
 
 export interface StepEstimateDialogProps {

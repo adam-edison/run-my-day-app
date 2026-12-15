@@ -84,7 +84,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
 
-    await expect(task).toContainText('due 15 Jan 2099 17:00');
+    await expect(task).toContainText('Jan 15 2099 17:00');
   });
 
   test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({

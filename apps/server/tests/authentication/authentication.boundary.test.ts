@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AuthenticationClient } from '../../../client/src/authentication/api/authentication.client';
 import { BetterAuthClient } from '../../../client/src/authentication/api/better-auth.client';
+import { ContractVersionCheckClient } from '../../../client/src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../client/src/server-connection/api/server-connection.client';
 import { startHttpServer } from '../../../client/tests/_fixtures/http-server';
 import {
@@ -77,6 +78,7 @@ describe('sign-up, sign-in, and sign-out with Better Auth', () => {
       const serverConnection = new ServerConnectionClient({
         serverOrigin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       });
 
       const betterAuth = new BetterAuthClient({ serverConnection });

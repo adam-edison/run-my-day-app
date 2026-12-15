@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dayFromToday, toIsoDate, toWeekdayName } from './_fixtures/dates';
+import { dayFromToday, toIsoDate, toShortWeekdayName, toWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, pressCalendarDay } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
@@ -8,7 +8,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('repeat in the task list', () => {
-  test('shows the repeat beside the due text as the repeat changes, is undone, and is cleared, and fits at desktop and phone width', async ({
+  test('shows the due date and then the repeat as the repeat changes, is undone, and is cleared, and fits at desktop and phone width', async ({
     page,
   }) => {
     const account = {
@@ -17,7 +17,7 @@ test.describe('repeat in the task list', () => {
       password: 'a-long-test-password',
     };
     const tomorrow = dayFromToday(1);
-    const weekly = `weekly on ${toWeekdayName(tomorrow)}`;
+    const weekly = toShortWeekdayName(tomorrow);
     const dialog = dueDateDialog(page);
     const dueDate = page.getByLabel('Due', { exact: true });
     const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
@@ -27,8 +27,8 @@ test.describe('repeat in the task list', () => {
     const plants = page.getByRole('link', { name: 'Water plants', exact: true });
     const stamps = page.getByRole('link', { name: 'Buy stamps', exact: true });
     const plantsRepeat = plants.getByRole('img', { name: /^Repeats / });
-    const plantsDue = plants.getByText('due tomorrow', { exact: true });
-    const stampsDue = stamps.getByText('due tomorrow', { exact: true });
+    const plantsDue = plants.getByText('Tomorrow', { exact: true });
+    const stampsDue = stamps.getByText('Tomorrow', { exact: true });
     const plantsEstimate = plants.getByText(/^\d+ min$/);
     const stampsEstimate = stamps.getByText(/^\d+ min$/);
     const plantsIcon = plantsRepeat.locator('svg');
@@ -36,12 +36,12 @@ test.describe('repeat in the task list', () => {
     const plantsWeekly = plantsRepeat.getByText(weekly, { exact: true });
     const dailyRow = {
       row: plants,
-      lineParts: [plantsIcon, plantsDaily, plantsDue],
+      lineParts: [plantsDue, plantsIcon, plantsDaily],
       estimate: plantsEstimate,
     };
     const weeklyRow = {
       row: plants,
-      lineParts: [plantsIcon, plantsWeekly, plantsDue],
+      lineParts: [plantsDue, plantsIcon, plantsWeekly],
       estimate: plantsEstimate,
     };
     const stampsRow = { row: stamps, lineParts: [stampsDue], estimate: stampsEstimate };
@@ -62,7 +62,7 @@ test.describe('repeat in the task list', () => {
     await page.getByLabel('Task title').fill('Water plants');
     await page.getByLabel('Task title').press('Enter');
     await expect(plants).toBeVisible();
-    await expect(plants.getByText(/^due /)).toHaveCount(0);
+    await expect(plantsDue).toHaveCount(0);
     await expect(plantsRepeat).toHaveCount(0);
 
     await plants.click();
@@ -135,7 +135,7 @@ test.describe('repeat in the task list', () => {
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(plants).toBeVisible();
-    await expect(plants.getByText(/^due /)).toHaveCount(0);
+    await expect(plantsDue).toHaveCount(0);
     await expect(plantsRepeat).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 });

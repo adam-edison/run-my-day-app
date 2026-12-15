@@ -2,6 +2,7 @@ import { json } from 'node:stream/consumers';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
@@ -54,6 +55,7 @@ describe('client RPC adapters for the task editor', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const { signal } = new AbortController();
@@ -132,6 +134,7 @@ describe('client RPC adapters for the task editor', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const { signal } = new AbortController();

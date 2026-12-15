@@ -50,7 +50,7 @@ describe('the due date dialog in the task editor', () => {
       { date: '2026-12-19', time: null },
     ]);
     await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
-    expect(await screen.findByText('due tomorrow')).toBeOnTheScreen();
+    expect(await screen.findByText('Tomorrow')).toBeOnTheScreen();
   });
 
   it('sets a typed date and time together with Enter in the Time field and shows both in the Due field', async () => {

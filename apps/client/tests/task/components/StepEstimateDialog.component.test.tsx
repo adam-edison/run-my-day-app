@@ -91,4 +91,62 @@ describe('step length dialog', () => {
 
     expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
   });
+
+  it('refuses 26 hours with a message, keeps the typed length, and saves 24 hours', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      due: null,
+      repeat: null,
+      title: 'Write the report',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Write the report',
+          estimateSeconds: 300,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findAllByDisplayValue('Write the report');
+
+    await user.press(
+      screen.getByRole('button', { name: 'Change the length of Write the report, 5 min' })
+    );
+    for (const digit of ['2', '6', '0', '0', '0', '0']) {
+      await user.press(screen.getByRole('button', { name: digit }));
+    }
+
+    expect(screen.getByLabelText('Length')).toHaveDisplayValue('26h 00m 00s');
+
+    await user.press(screen.getByRole('button', { name: 'OK' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('A step can be at most 24 hours.');
+    expect(screen.getByLabelText('Length')).toHaveDisplayValue('26h 00m 00s');
+    expect(taskApi.savedRequests).toEqual([]);
+
+    for (let count = 0; count < 6; count += 1) {
+      await user.press(screen.getByRole('button', { name: 'Delete the last digit' }));
+    }
+    for (const digit of ['2', '4', '0', '0', '0', '0']) {
+      await user.press(screen.getByRole('button', { name: digit }));
+    }
+
+    expect(screen.getByLabelText('Length')).toHaveDisplayValue('24h 00m 00s');
+
+    await user.press(screen.getByRole('button', { name: 'OK' }));
+
+    expect(taskApi.savedRequests[0]?.steps).toEqual([
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Write the report',
+        estimateSeconds: 86_400,
+      },
+    ]);
+  });
 });

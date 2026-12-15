@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
 
 describe('repeat text in task list items', () => {
-  it('gives each repeating task its repeat text and a one-time task none', () => {
+  it('gives each repeat its shortest rule without how it ends, and a one-time task none', () => {
     const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -13,48 +13,122 @@ describe('repeat text in task list items', () => {
         timeSpentSeconds: null,
       },
     ];
-    const tasks = [
+    const repeats = [
       {
-        id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Water plants',
-        steps,
-        due: { date: '2026-12-14', time: null },
-        repeat: {
-          type: 'dueDates' as const,
-          rule: {
-            frequency: 'weekly' as const,
-            interval: 1,
-            days: ['monday' as const, 'wednesday' as const, 'friday' as const],
-          },
-          ends: { type: 'never' as const },
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+        ends: { type: 'onDate' as const, date: '2026-12-20' },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 3, skipWeekends: false },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
+        ends: { type: 'afterCount' as const, count: 3 },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: {
+          frequency: 'weekly' as const,
+          interval: 1,
+          days: ['monday' as const, 'thursday' as const],
         },
+        ends: { type: 'never' as const },
       },
       {
-        id: '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Get a haircut',
-        steps,
-        due: { date: '2026-12-15', time: null },
-        repeat: {
-          type: 'completionDate' as const,
-          interval: 3,
-          unit: 'weeks' as const,
-          ends: { type: 'afterCount' as const, count: 2 },
+        type: 'dueDates' as const,
+        rule: {
+          frequency: 'weekly' as const,
+          interval: 2,
+          days: ['monday' as const, 'thursday' as const],
         },
+        ends: { type: 'never' as const },
       },
       {
-        id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Renew passport',
-        steps,
-        due: { date: '2026-12-16', time: null },
-        repeat: null,
+        type: 'dueDates' as const,
+        rule: { frequency: 'monthly' as const, interval: 1, on: { type: 'day' as const, day: 15 } },
+        ends: { type: 'never' as const },
       },
+      {
+        type: 'dueDates' as const,
+        rule: { frequency: 'yearly' as const, interval: 1, month: 3, day: 9 },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: {
+          frequency: 'weekly' as const,
+          interval: 1,
+          days: [
+            'monday' as const,
+            'tuesday' as const,
+            'wednesday' as const,
+            'thursday' as const,
+            'friday' as const,
+          ],
+        },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: true },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: {
+          frequency: 'weekly' as const,
+          interval: 1,
+          days: [
+            'monday' as const,
+            'tuesday' as const,
+            'wednesday' as const,
+            'thursday' as const,
+            'friday' as const,
+            'saturday' as const,
+            'sunday' as const,
+          ],
+        },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: {
+          frequency: 'monthly' as const,
+          interval: 2,
+          on: { type: 'lastDay' as const },
+        },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'dueDates' as const,
+        rule: { frequency: 'yearly' as const, interval: 2, month: 3, day: 9 },
+        ends: { type: 'never' as const },
+      },
+      {
+        type: 'completionDate' as const,
+        interval: 3,
+        unit: 'weeks' as const,
+        ends: { type: 'afterCount' as const, count: 2 },
+      },
+      {
+        type: 'specificDates' as const,
+        dates: ['2026-12-16', '2026-12-30'],
+      },
+      null,
     ];
+    const tasks = repeats.map((repeat, index) => ({
+      id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c${String(index).padStart(2, '0')}`,
+      createdAt: '2026-12-10T10:00:00.000Z',
+      status: 'ready' as const,
+      title: 'Water plants',
+      steps,
+      due: { date: '2026-12-16', time: null },
+      repeat,
+    }));
 
     const items = toTaskListItems({
       tasks,
@@ -63,20 +137,22 @@ describe('repeat text in task list items', () => {
       now: '2026-12-14T15:00:00.000Z',
     });
 
-    expect(items.map(({ title, repeatText, dueText }) => ({ title, repeatText, dueText }))).toEqual(
-      [
-        {
-          title: 'Water plants',
-          repeatText: 'weekly on Monday, Wednesday, and Friday',
-          dueText: 'due today',
-        },
-        {
-          title: 'Get a haircut',
-          repeatText: '3 weeks after completion, 2 times left',
-          dueText: 'due tomorrow',
-        },
-        { title: 'Renew passport', repeatText: null, dueText: 'due 16 Dec' },
-      ]
-    );
+    expect(items.map(item => item.repeatText)).toEqual([
+      'daily',
+      '3 days',
+      'Wed',
+      'Mon, Thu',
+      '2 wks',
+      'monthly',
+      'yearly',
+      'weekdays',
+      'weekdays',
+      'daily',
+      '2 mos',
+      '2 yrs',
+      '3 wks after done',
+      'dates',
+      null,
+    ]);
   });
 });

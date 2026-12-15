@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { HealthApiClient } from '../../../src/health/api/health-api.client';
 import { startHttpServer, startUnresponsiveHttpServer } from '../../_fixtures/http-server';
@@ -14,6 +15,7 @@ describe('health API client', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const { signal } = new AbortController();
@@ -33,6 +35,7 @@ describe('health API client', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
 
@@ -47,6 +50,7 @@ describe('health API client', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const { signal } = new AbortController();
@@ -60,6 +64,7 @@ describe('health API client', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 25,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
 

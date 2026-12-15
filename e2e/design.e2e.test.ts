@@ -54,7 +54,7 @@ test.describe('design screenshots', () => {
     await typeDueDate(page, '2099-01-15');
     await typeDueTime(page, '17:00');
     await page.getByRole('button', { name: 'Back to tasks' }).click();
-    await expect(page.getByText('due 15 Jan 2099 17:00')).toBeVisible();
+    await expect(page.getByText('Jan 15 2099 17:00')).toBeVisible();
 
     for (const size of screenSizes) {
       await page.setViewportSize(size);

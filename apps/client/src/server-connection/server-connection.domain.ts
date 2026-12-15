@@ -1,6 +1,8 @@
 import type { ContractRouterClient } from '@orpc/contract';
 import type { contract } from '@run-my-day/core/contract';
 
+import type { ContractVersionCheckInterface } from '../app-update/app-update.domain';
+
 export type RpcClient = ContractRouterClient<typeof contract>;
 
 export interface ServerConnectionInterface {
@@ -12,6 +14,7 @@ export interface ServerConnectionInterface {
 export interface ServerConnectionClientInput {
   serverOrigin: string;
   requestTimeoutMilliseconds: number;
+  contractVersionCheck: ContractVersionCheckInterface;
 }
 
 export const SERVER_UNREACHABLE_MESSAGE = 'The server cannot be reached';

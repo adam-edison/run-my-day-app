@@ -1,6 +1,8 @@
 import { ServerConnectionClient } from './server-connection/api/server-connection.client';
 import { readServerOrigin } from './server-connection/server-origin.config';
 import type { AppClients } from './app.domain';
+import { AppUpdateClient } from './app-update/api/app-update.client';
+import { ContractVersionCheckClient } from './app-update/api/contract-version-check.client';
 import { AuthenticationClient } from './authentication/api/authentication.client';
 import { AuthenticationEffectsClient } from './authentication/api/authentication-effects.client';
 import { BetterAuthClient } from './authentication/api/better-auth.client';
@@ -22,9 +24,11 @@ const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
 export function createAppClients(): AppClients {
   const serverOrigin = readServerOrigin();
+  const contractVersionCheck = new ContractVersionCheckClient();
   const serverConnection = new ServerConnectionClient({
     serverOrigin,
     requestTimeoutMilliseconds: REQUEST_TIMEOUT_MILLISECONDS,
+    contractVersionCheck,
   });
   const betterAuth = new BetterAuthClient({ serverConnection });
 
@@ -48,6 +52,8 @@ export function createAppClients(): AppClients {
     authenticationEffects,
     sessionState,
     rememberedSignIn,
+    contractVersionCheck,
+    appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
   };
 }

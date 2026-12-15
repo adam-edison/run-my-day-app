@@ -6,61 +6,41 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('repeats in the task list', () => {
-  it('shows the repeat icon and text before the due text of a repeating task, and none on a one-time task', async () => {
+  it('shows the due date, then the repeat icon and the shortest rule without how it ends', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
-        title: 'Water plants',
+        title: 'Call the bank',
         steps: [
           {
             id: 's1',
-            title: 'Water plants',
+            title: 'Call the bank',
             estimateSeconds: 300,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-19', time: '13:55' },
         repeat: {
           type: 'dueDates' as const,
           rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-          ends: { type: 'never' as const },
+          ends: { type: 'onDate' as const, date: '2026-12-20' },
         },
-      },
-      {
-        id: 'b',
-        createdAt: '2026-12-10T11:00:00.000Z',
-        status: 'ready' as const,
-        title: 'Renew passport',
-        steps: [
-          {
-            id: 's2',
-            title: 'Renew passport',
-            estimateSeconds: 300,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-        ],
-        due: { date: '2026-12-19', time: null },
-        repeat: null,
       },
     ]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
 
     await openTasks(createAppClientsFake({ taskApi, clock }));
 
-    const repeatingRow = await screen.findByRole('link', { name: 'Water plants' });
-    const repeatMark = within(repeatingRow).getByLabelText('Repeats daily');
+    const row = await screen.findByRole('link', { name: 'Call the bank' });
+    const repeatMark = within(row).getByLabelText('Repeats daily');
     expect(within(repeatMark).getByText('daily')).toBeOnTheScreen();
-    const rowTexts = within(repeatingRow)
-      .getAllByText(/^(daily|due today)$/)
+    const rowTexts = within(row)
+      .getAllByText(/^(daily|Tomorrow 13:55)$/)
       .map(text => text.props.children);
-    expect(rowTexts).toEqual(['daily', 'due today']);
-
-    const oneTimeRow = screen.getByRole('link', { name: 'Renew passport' });
-    expect(within(oneTimeRow).getByText('due tomorrow')).toBeOnTheScreen();
-    expect(within(oneTimeRow).queryByLabelText(/^Repeats/)).toBeNull();
+    expect(rowTexts).toEqual(['Tomorrow 13:55', 'daily']);
+    expect(within(row).queryByText(/until/)).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import {
   isBoxAbove,
   isBoxLeftOf,
   isBoxWithin,
+  isEachInside,
   isInsideScreen,
   isPageInsideScreenWidth,
 } from './boxes';
@@ -17,6 +18,7 @@ import type {
   FilterRowParts,
   HistoryLayout,
   HistoryParts,
+  StepLengthDialogLayout,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
@@ -139,5 +141,19 @@ export async function readHistoryLayout(
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     arePartsApart: hasNoOverlaps(boxes),
     isSearchTextWhole: await search.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
+}
+
+export async function readStepLengthDialogLayout(page: Page): Promise<StepLengthDialogLayout> {
+  const dialog = page.getByRole('dialog', { name: 'Step length' });
+  const length = dialog.getByLabel('Length', { exact: true });
+  const parts = dialog.getByRole('button').or(length).or(dialog.getByRole('alert'));
+  const boxes = await Promise.all((await parts.all()).map(part => part.boundingBox()));
+
+  return {
+    isDialogOnScreen: await isInsideScreen(page, dialog),
+    arePartsInsideDialog: await isEachInside(parts, dialog),
+    arePartsApart: hasNoOverlaps(boxes),
+    isLengthTextWhole: await length.evaluate(element => element.scrollWidth <= element.clientWidth),
   };
 }

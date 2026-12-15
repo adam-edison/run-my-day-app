@@ -2,6 +2,7 @@ import { json } from 'node:stream/consumers';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer, startUnresponsiveHttpServer } from '../../_fixtures/http-server';
@@ -35,6 +36,7 @@ describe('client RPC adapters', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const { signal } = new AbortController();
@@ -81,6 +83,7 @@ describe('client RPC adapters', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
 
@@ -102,6 +105,7 @@ describe('client RPC adapters', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
 
@@ -117,6 +121,7 @@ describe('client RPC adapters', () => {
       serverConnection: new ServerConnectionClient({
         serverOrigin: origin,
         requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
       }),
     });
     const controller = new AbortController();
@@ -135,6 +140,7 @@ describe('server connection fetch', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin,
       requestTimeoutMilliseconds: 25,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
 
     const response = serverConnection.fetch(serverOrigin);
