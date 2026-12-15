@@ -30,13 +30,13 @@ describe('the custom repeat page in the due date dialog', () => {
     expect(within(dialog).queryByRole('button', { name: 'Set date' })).not.toBeOnTheScreen();
   });
 
-  it('keeps Every at 3 after Day is chosen again', async () => {
+  it('keeps Every at 3 after Days is chosen again', async () => {
     const { user, dialog } = await openCustomRepeatPage('2027-01-14');
 
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '3');
-    await user.press(within(dialog).getByRole('button', { name: 'Unit, Day' }));
-    await user.press(screen.getByRole('radio', { name: 'Day' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Unit, Days' }));
+    await user.press(screen.getByRole('radio', { name: 'Days' }));
 
     expect(within(dialog).getByLabelText('Every')).toHaveDisplayValue('3');
   });
@@ -73,8 +73,8 @@ describe('the custom repeat page in the due date dialog', () => {
 
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '2');
-    await user.press(within(dialog).getByRole('button', { name: 'Unit, Day' }));
-    await user.press(screen.getByRole('radio', { name: 'Week' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Unit, Days' }));
+    await user.press(screen.getByRole('radio', { name: 'Weeks' }));
     expect(within(dialog).getByRole('checkbox', { name: 'Thursday' })).toBeChecked();
     await user.press(within(dialog).getByRole('checkbox', { name: 'Tuesday' }));
     await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
@@ -99,6 +99,8 @@ describe('the custom repeat page in the due date dialog', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Repeat by, By due dates' }));
     await user.press(screen.getByRole('radio', { name: 'By completion date' }));
     expect(within(dialog).queryByRole('checkbox', { name: 'Skip weekends' })).not.toBeOnTheScreen();
+    expect(within(dialog).getByText('after completion')).toBeOnTheScreen();
+    expect(within(dialog).queryByText('Every')).not.toBeOnTheScreen();
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '3');
     await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));

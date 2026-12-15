@@ -90,6 +90,33 @@ test.describe('custom repeat page fit', () => {
       ).toBe(true);
     });
 
+    test(`keeps every part of 12 months after completion inside the dialog at ${size.width} by ${size.height}`, async ({
+      page,
+    }) => {
+      const dialog = dueDateDialog(page);
+      const parts = [
+        everyField(page),
+        dialog.getByRole('button', { name: 'Unit, Months' }),
+        dialog.getByText('after completion', { exact: true }),
+      ];
+
+      await page.setViewportSize(size);
+      await openDateDialogOnNewTask(page, `custom-gap-${size.width}@example.com`, '2027-05-10');
+      await chooseCustom(page, 'Does not repeat');
+      await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');
+      await everyField(page).fill('12');
+      await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Days' }), 'Months');
+
+      expect(await readDueDialogScroll(page, repeatByBox(page, 'By completion date'))).toEqual(
+        noScroll
+      );
+      expect(await isPageInsideScreenWidth(page)).toBe(true);
+      for (const part of parts) {
+        expect(await isInsideScreen(page, part)).toBe(true);
+      }
+      expect(hasNoOverlaps(await Promise.all(parts.map(part => part.boundingBox())))).toBe(true);
+    });
+
     test(`wraps the seven day pills inside the dialog with the no-day error at ${size.width} by ${size.height}`, async ({
       page,
     }) => {

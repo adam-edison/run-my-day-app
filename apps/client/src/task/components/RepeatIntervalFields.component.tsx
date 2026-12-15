@@ -2,16 +2,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { ChoicePill } from '../../form/components/ChoicePill.component';
-import { FormField } from '../../form/components/FormField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { fontFamily, spacing } from '../../theme/theme.domain';
-import {
-  type CustomRepeatPageProps,
-  monthDayHint,
-  repeatUnitChoices,
-  skipWeekendsHint,
-} from '../repeat.domain';
+import { spacing } from '../../theme/theme.domain';
+import { type CustomRepeatPageProps, monthDayHint, skipWeekendsHint } from '../repeat.domain';
 import { RepeatDays } from './RepeatDays.component';
+import { RepeatEveryRow } from './RepeatEveryRow.component';
 
 export function RepeatIntervalFields(props: CustomRepeatPageProps) {
   const { draft, monthlyOnChoices, canEdit } = props;
@@ -19,32 +14,7 @@ export function RepeatIntervalFields(props: CustomRepeatPageProps) {
 
   return (
     <View style={styles.section}>
-      <View style={styles.everyRow}>
-        <ThemedText style={styles.label}>Every</ThemedText>
-        <View style={styles.interval}>
-          <FormField
-            label="Every"
-            isLabelShown={false}
-            value={draft.interval}
-            keyboardType="number-pad"
-            isRequired={false}
-            editable={canEdit}
-            onChangeText={props.onChangeInterval}
-          />
-        </View>
-        <View style={styles.unit}>
-          <ChoiceField
-            label="Unit"
-            isLabelShown={false}
-            choices={repeatUnitChoices}
-            selectedValue={draft.unit}
-            emptyLabel="Day"
-            disabled={!canEdit}
-            isStacked
-            onChoose={props.onChooseUnit}
-          />
-        </View>
-      </View>
+      <RepeatEveryRow {...props} />
       {isDueDates && draft.unit === 'days' && (
         <View style={styles.skipRow}>
           <ChoicePill
@@ -78,10 +48,6 @@ export function RepeatIntervalFields(props: CustomRepeatPageProps) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
-  everyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  label: { fontFamily: fontFamily.medium },
-  interval: { width: 80 },
-  unit: { flex: 1 },
   skipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   hint: { flexGrow: 1, flexBasis: 120 },
 });
