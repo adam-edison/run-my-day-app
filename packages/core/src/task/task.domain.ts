@@ -4,15 +4,22 @@ import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-ti
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema } from './repeat.domain';
 
-const canonicalTitleSchema = z
-  .string()
-  .min(1, 'Enter a title.')
-  .refine(title => !title.includes('\0'), 'Remove the unsupported character from the title.');
+export function createRequiredTextSchemas(fieldWord: string) {
+  const canonical = z
+    .string()
+    .min(1, `Enter a ${fieldWord}.`)
+    .refine(
+      text => !text.includes('\0'),
+      `Remove the unsupported character from the ${fieldWord}.`
+    );
+  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
+  const request = z.string().trim().pipe(canonical);
+  return { stored, request };
+}
 
-const storedTitleSchema = canonicalTitleSchema.refine(
-  title => title === title.trim(),
-  'Remove surrounding whitespace.'
-);
+const titleSchemas = createRequiredTextSchemas('title');
+
+const storedTitleSchema = titleSchemas.stored;
 
 export const maxStepEstimateSeconds = 24 * 60 * 60;
 
@@ -67,7 +74,7 @@ export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> 
 
 export const defaultStepEstimateSeconds = 300;
 
-export const taskTitleSchema = z.string().trim().pipe(canonicalTitleSchema);
+export const taskTitleSchema = titleSchemas.request;
 
 export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
 

@@ -14,8 +14,6 @@ import type {
   EditEventIdClientInterface,
   StepEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
-import { ActivityLogRepository } from './activity-log/activity-log.repository';
-import { ActivityLogService } from './activity-log/activity-log.service';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
 import { OrpcClient } from './api/orpc.client';
@@ -46,8 +44,6 @@ import type {
   DayAndTimeRepositoryInterface,
   DayAndTimeServiceInterface,
 } from './day-and-time/day-and-time.domain';
-import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
-import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
@@ -59,6 +55,8 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { RoutineController } from './routine/routine.controller';
+import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
 import type {
   TaskProgressServiceInterface,
@@ -66,14 +64,9 @@ import type {
   TaskRepositoryInterface,
   TaskServiceInterface,
 } from './task/task.domain';
-import { TaskRepository } from './task/task.repository';
-import { EditEventIdClient } from './activity-log/edit-event-id.client';
-import { StepEditLogService } from './activity-log/step-edit-log.service';
-import { TaskProgressService } from './task/task-progress.service';
-import { TaskRecurrenceService } from './task/task-recurrence.service';
-import { TaskService } from './task/task.service';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
+import { addRequestServices } from './request-services.container';
 
 interface AppServices {
   appContainer: AppContainer;
@@ -113,6 +106,9 @@ interface AppServices {
   stepEditLogService: StepEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
+  routineController: RoutineController;
+  routineService: RoutineServiceInterface;
+  routineRepository: RoutineRepositoryInterface;
   activityLogController: ActivityLogController;
   activityLogService: ActivityLogServiceInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
@@ -167,25 +163,11 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    routineController: asClass(RoutineController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
     dayAndTimeController: asClass(DayAndTimeController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),
-  });
-}
-
-function addRequestServices(container: AppContainer): void {
-  container.register({
-    taskService: asClass(TaskService).scoped(),
-    taskProgressService: asClass(TaskProgressService).scoped(),
-    taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
-    stepEditLogService: asClass(StepEditLogService).scoped(),
-    editEventIdClient: asClass(EditEventIdClient).singleton(),
-    taskRepository: asClass(TaskRepository).scoped(),
-    activityLogService: asClass(ActivityLogService).scoped(),
-    activityLogRepository: asClass(ActivityLogRepository).scoped(),
-    dayAndTimeService: asClass(DayAndTimeService).scoped(),
-    dayAndTimeRepository: asClass(DayAndTimeRepository).scoped(),
   });
 }
 
