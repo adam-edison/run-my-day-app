@@ -1,4 +1,6 @@
 import { formatEstimate } from '@run-my-day/core/task';
+import { useRef } from 'react';
+import type { TextInputInstance } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
@@ -17,6 +19,7 @@ export function StepTimeSpentDialog({
     estimateSeconds,
     onChoose
   );
+  const inputRef = useRef<TextInputInstance>(null);
 
   return (
     <Dialog title="How long did it take?" isOpen onClose={onClose}>
@@ -32,8 +35,16 @@ export function StepTimeSpentDialog({
         onTypeDigit={typeDigit}
         onDeleteDigit={deleteDigit}
         onChoose={choose}
+        inputRef={inputRef}
       />
-      <Button title="Mark done" variant="primary" onPress={choose} />
+      <Button
+        title="Mark done"
+        variant="primary"
+        onPress={() => {
+          inputRef.current?.focus();
+          choose();
+        }}
+      />
       <Button title="Cancel" onPress={onClose} />
     </Dialog>
   );
