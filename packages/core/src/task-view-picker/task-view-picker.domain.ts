@@ -47,6 +47,11 @@ export interface PickedTasksInput<PickedTask extends Task> {
   now: string;
 }
 
+export interface ShownTaskViewQuery {
+  isQueried: boolean;
+  query: TaskViewQuery;
+}
+
 export interface TaskViewChoice {
   id: string;
   name: string;

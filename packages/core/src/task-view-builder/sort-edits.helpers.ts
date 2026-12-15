@@ -3,11 +3,17 @@ import type { TaskViewSortEdit } from './task-view-builder.domain';
 
 export function toEditedSorts(sorts: TaskViewSort[], edit: TaskViewSortEdit): TaskViewSort[] {
   if (edit.type === 'sortAdded') {
-    return [...sorts, { property: edit.property, direction: 'ascending' }];
+    const isSorted = sorts.some(sort => sort.property === edit.property);
+    return isSorted ? sorts : [...sorts, { property: edit.property, direction: 'ascending' }];
   }
 
   if (edit.type === 'sortChanged') {
-    return sorts.map((sort, index) => (index === edit.index ? edit.sort : sort));
+    const isSortedElsewhere = sorts.some(
+      (sort, index) => index !== edit.index && sort.property === edit.sort.property
+    );
+    return isSortedElsewhere
+      ? sorts
+      : sorts.map((sort, index) => (index === edit.index ? edit.sort : sort));
   }
 
   return sorts.filter((_sort, index) => index !== edit.index);

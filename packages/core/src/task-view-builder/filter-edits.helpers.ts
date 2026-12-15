@@ -119,6 +119,12 @@ function toChangedCondition(
   }
 
   const { property, operator } = condition;
+  const operators = toOperators(property);
+
+  if (!operators.includes(change.operator)) {
+    return condition;
+  }
+
   const kind = toValueKind(property, operator);
   const nextKind = toValueKind(property, change.operator);
   return kind === nextKind
@@ -133,16 +139,14 @@ function toFirstCondition(
   const condition: TaskViewCondition = { type: 'condition', property, operator };
   const valueKind = toValueKind(property, operator);
 
-  if (valueKind === 'none') {
+  if (valueKind === 'none' || valueKind === 'option') {
     return condition;
   }
 
-  const [firstOption = ''] = taskViewProperties[property].options;
-  const firstValues: Record<Exclude<TaskViewValueKind, 'none'>, TaskViewOperand> = {
+  const firstValues: Record<Exclude<TaskViewValueKind, 'none' | 'option'>, TaskViewOperand> = {
     text: '',
     number: 0,
     date: { daysFromToday: 0 },
-    option: firstOption,
     options: [],
     boolean: true,
     ids: [],

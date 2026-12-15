@@ -1,14 +1,42 @@
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import type { Task } from '../task/task.domain';
-import type { TaskView } from '../task-view/task-view.domain';
+import {
+  emptyTaskViewFilter,
+  type TaskView,
+  type TaskViewQuery,
+} from '../task-view/task-view.domain';
+import { toFinishedFilter } from '../task-view-builder/finished-filter.helpers';
 import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
-import type { PickedTasksInput, TaskViewChoice } from './task-view-picker.domain';
+import type {
+  PickedTasksInput,
+  TaskViewChoice,
+  ShownTaskViewQuery,
+  TaskViewPickerContext,
+} from './task-view-picker.domain';
 
 export function toPickedTasks<PickedTask extends Task>(
   input: PickedTasksInput<PickedTask>
 ): PickedTask[] {
   const viewTasks = toViewTasks(input);
   return toSearchedTasks(viewTasks, input.search);
+}
+
+export function toDraftQuery({
+  draft,
+  taskViews,
+  chosenViewId,
+}: TaskViewPickerContext): TaskViewQuery {
+  const chosenView = taskViews.find(view => view.id === chosenViewId);
+  const { filter, sorts } = draft ?? chosenView ?? { filter: emptyTaskViewFilter, sorts: [] };
+  return { filter, sorts };
+}
+
+export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
+  const { filter, sorts } = toDraftQuery(context);
+  const finishedFilter = toFinishedFilter(filter);
+  const isChosen = context.taskViews.some(view => view.id === context.chosenViewId);
+  const isEmpty = finishedFilter.conditions.length === 0 && sorts.length === 0;
+  return { isQueried: isChosen || !isEmpty, query: { filter: finishedFilter, sorts } };
 }
 
 export function toTaskViewChoices<PickedTask extends Task>(

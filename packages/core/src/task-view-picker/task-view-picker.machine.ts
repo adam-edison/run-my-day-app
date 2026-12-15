@@ -1,11 +1,10 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { emptyTaskViewFilter, type TaskViewQuery } from '../task-view/task-view.domain';
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
+import { toDraftQuery } from './picked-tasks.helpers';
 import {
   initialTaskViewPickerContext,
-  type TaskViewPickerContext,
   type TaskViewApiInterface,
   type TaskViewPickerEvent,
   type TaskViewPickerMachineTypes,
@@ -70,12 +69,6 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       ready: { on: { refreshed: 'loading' } },
     },
   });
-}
-
-function toDraftQuery({ draft, taskViews, chosenViewId }: TaskViewPickerContext): TaskViewQuery {
-  const chosenView = taskViews.find(view => view.id === chosenViewId);
-  const { filter, sorts } = draft ?? chosenView ?? { filter: emptyTaskViewFilter, sorts: [] };
-  return { filter, sorts };
 }
 
 function createTaskViewLoadRequest(taskViewApi: TaskViewApiInterface) {

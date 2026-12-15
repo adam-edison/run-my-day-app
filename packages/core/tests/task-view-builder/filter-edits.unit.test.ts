@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { toEditedFilter } from '../../src/task-view-builder/filter-edits.helpers';
-import { toEditedSorts } from '../../src/task-view-builder/sort-edits.helpers';
+import { toConditionCount, toEditedFilter } from '../../src/task-view-builder/filter-edits.helpers';
 import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
 
 describe('editing a task view filter', () => {
-  it('adds a title condition that matches every task, then a group with one condition', () => {
+  it('adds a Title contains empty condition, then a group with one condition', () => {
     const empty: TaskViewGroup = { type: 'group', match: 'all', conditions: [] };
 
     const withCondition = toEditedFilter(empty, { type: 'conditionAdded', groupIndex: null });
@@ -25,7 +24,7 @@ describe('editing a task view filter', () => {
     });
   });
 
-  it('resets the operator and value when the field changes to Status', () => {
+  it('resets the operator and clears the value when the field changes to Status', () => {
     const filter: TaskViewGroup = {
       type: 'group',
       match: 'all',
@@ -38,9 +37,7 @@ describe('editing a task view filter', () => {
       change: { type: 'property', property: 'status' },
     });
 
-    expect(edited.conditions).toEqual([
-      { type: 'condition', property: 'status', operator: 'is', value: 'inbox' },
-    ]);
+    expect(edited.conditions).toEqual([{ type: 'condition', property: 'status', operator: 'is' }]);
   });
 
   it('keeps the text when the operator changes to Starts with, and drops it for Is empty', () => {
@@ -97,19 +94,56 @@ describe('editing a task view filter', () => {
   });
 });
 
-describe('editing task view sorts', () => {
-  it('adds Due ascending, turns it descending, and removes Priority', () => {
-    const added = toEditedSorts([{ property: 'priority', direction: 'ascending' }], {
-      type: 'sortAdded',
-      property: 'due',
-    });
-    const turned = toEditedSorts(added, {
-      type: 'sortChanged',
-      index: 1,
-      sort: { property: 'due', direction: 'descending' },
-    });
-    const removed = toEditedSorts(turned, { type: 'sortRemoved', index: 0 });
+describe('editing task view filter groups', () => {
+  it('adds a condition inside a group, counts it, removes the whole group, and clears', () => {
+    const filter: TaskViewGroup = {
+      type: 'group',
+      match: 'all',
+      conditions: [
+        { type: 'condition', property: 'repeat', operator: 'is', value: true },
+        {
+          type: 'group',
+          match: 'any',
+          conditions: [{ type: 'condition', property: 'steps', operator: 'greaterThan', value: 2 }],
+        },
+      ],
+    };
 
-    expect(removed).toEqual([{ property: 'due', direction: 'descending' }]);
+    const added = toEditedFilter(filter, { type: 'conditionAdded', groupIndex: 1 });
+    const removed = toEditedFilter(added, {
+      type: 'itemRemoved',
+      place: { groupIndex: null, index: 1 },
+    });
+    const cleared = toEditedFilter(removed, { type: 'cleared' });
+
+    expect(added.conditions[1]).toEqual({
+      type: 'group',
+      match: 'any',
+      conditions: [
+        { type: 'condition', property: 'steps', operator: 'greaterThan', value: 2 },
+        { type: 'condition', property: 'title', operator: 'contains', value: '' },
+      ],
+    });
+    expect(toConditionCount(added)).toBe(3);
+    expect(removed.conditions).toEqual([
+      { type: 'condition', property: 'repeat', operator: 'is', value: true },
+    ]);
+    expect(cleared).toEqual({ type: 'group', match: 'all', conditions: [] });
+  });
+
+  it('keeps a Repeats condition unchanged when asked for Is empty, which Repeats does not offer', () => {
+    const filter: TaskViewGroup = {
+      type: 'group',
+      match: 'all',
+      conditions: [{ type: 'condition', property: 'repeat', operator: 'is', value: true }],
+    };
+
+    const edited = toEditedFilter(filter, {
+      type: 'conditionChanged',
+      place: { groupIndex: null, index: 0 },
+      change: { type: 'operator', operator: 'isEmpty' },
+    });
+
+    expect(edited).toEqual(filter);
   });
 });
