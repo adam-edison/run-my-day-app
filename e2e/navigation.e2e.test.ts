@@ -66,7 +66,7 @@ test.describe('app navigation', () => {
 
     await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page).toHaveURL('/tasks');
 
