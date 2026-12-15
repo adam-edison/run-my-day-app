@@ -1,24 +1,17 @@
-import type {
-  DueDraft,
-  NewTaskDraft,
-  NewTaskStatus,
-  Repeat,
-  TaskPriority,
+import {
+  type DueDraft,
+  emptyNewTaskDraft,
+  type NewTaskDraft,
+  type NewTaskStatus,
+  type Repeat,
+  type TaskPriority,
 } from '@run-my-day/core/task';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
 
-const emptyDraft: NewTaskDraft = {
-  title: '',
-  status: 'inbox',
-  priority: 'none',
-  due: { date: '', time: '' },
-  repeat: null,
-};
-
 export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
-  const [draft, setDraft] = useState(useKeptInput<NewTaskDraft>(keptInputKey) ?? emptyDraft);
+  const [draft, setDraft] = useState(useKeptInput<NewTaskDraft>(keptInputKey) ?? emptyNewTaskDraft);
   useKeepOnExpiry(keptInputKey, isDraftTouched(draft) ? draft : null);
 
   const change = toDraftChanger(setDraft, onChange);
@@ -29,15 +22,15 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changeStatus: (status: NewTaskStatus) => change({ status }),
     changePriority: (priority: TaskPriority) => change({ priority }),
     changeDue: (due: DueDraft, repeat: Repeat | null) => change({ due, repeat }),
-    clear: () => setDraft(emptyDraft),
-    discard: () => change(emptyDraft),
+    clear: () => setDraft(emptyNewTaskDraft),
+    discard: () => change(emptyNewTaskDraft),
   };
 }
 
 function isDraftTouched({ title, status, priority, due, repeat }: NewTaskDraft): boolean {
-  return (
-    title !== '' || status !== 'inbox' || priority !== 'none' || due.date !== '' || repeat !== null
-  );
+  const { status: firstStatus, priority: firstPriority } = emptyNewTaskDraft;
+  const isChosen = status !== firstStatus || priority !== firstPriority;
+  return isChosen || title !== '' || due.date !== '' || repeat !== null;
 }
 
 function toDraftChanger(setDraft: Dispatch<SetStateAction<NewTaskDraft>>, onChange: () => void) {

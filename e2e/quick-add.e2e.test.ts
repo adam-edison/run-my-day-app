@@ -56,7 +56,11 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: `Date, ${dueText}` })).toBeVisible();
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
-    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    const repeatField = dueDateDialog(page).getByRole('button', {
+      name: 'Repeat, Does not repeat',
+    });
+    await expect(repeatField).toBeFocused();
+    await repeatField.click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(form.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();

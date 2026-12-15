@@ -52,6 +52,10 @@ export function toNextDueText({ due, calendarToday }: DueTextInput): string {
 }
 
 export function toRepeatChipText(repeat: Repeat): string {
+  if (repeat.type === 'specificDates') {
+    return 'On dates';
+  }
+
   const text = toShortRepeatText(repeat);
   return toSentence(text);
 }

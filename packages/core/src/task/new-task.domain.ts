@@ -49,3 +49,11 @@ export type CreateTaskInput = z.input<typeof createTaskRequestSchema>;
 export type NewTaskStatus = z.infer<typeof newTaskStatusSchema>;
 
 export type NewTaskDraft = z.input<typeof newTaskDraftSchema>;
+
+export const emptyNewTaskDraft: NewTaskDraft = {
+  title: '',
+  status: 'inbox',
+  priority: 'none',
+  due: { date: '', time: '' },
+  repeat: null,
+};

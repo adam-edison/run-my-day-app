@@ -10,6 +10,7 @@ import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import { useFocusAfterSave } from '../hooks/use-focus-after-save.hook';
@@ -43,13 +44,16 @@ export function QuickAddForm({
   const hasTitle = draft.title.trim() !== '';
   const canSubmit = canAddTask && hasTitle;
   const titleRef = useFocusAfterSave(isSaving);
-  const [areMoreShown, setMoreShown] = useState(draft.priority !== 'none');
+  const [areMoreShown, setMoreShown] = useState(false);
   const [boxWidth, setBoxWidth] = useState(0);
+  const isPhone = useScreenSizeName() === 'phone';
+  const isCompact = boxWidth === 0 ? isPhone : boxWidth < QUICK_ADD_COMPACT_WIDTH;
+  const isMoreShown = areMoreShown || draft.priority !== 'none';
 
   return (
     <View role="form" aria-label="Add a task" style={styles.form}>
       <View style={styles.box} onLayout={event => setBoxWidth(event.nativeEvent.layout.width)}>
-        <QuickAddCompactContext value={boxWidth < QUICK_ADD_COMPACT_WIDTH}>
+        <QuickAddCompactContext value={isCompact}>
           <FormField
             ref={titleRef}
             label="Task title"
@@ -78,8 +82,8 @@ export function QuickAddForm({
                   aria-hidden
                 />
               }
-              isChosen={areMoreShown}
-              isExpanded={areMoreShown}
+              isChosen={isMoreShown}
+              isExpanded={isMoreShown}
               canChoose={canAddTask}
               onPress={() => setMoreShown(isShown => !isShown)}
             />
@@ -111,7 +115,7 @@ export function QuickAddForm({
               />
             </Pressable>
           </View>
-          {areMoreShown && (
+          {isMoreShown && (
             <View style={styles.chips}>
               <PriorityChip
                 priority={draft.priority}

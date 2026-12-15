@@ -43,4 +43,10 @@ describe('the repeat on the quick add Repeat chip', () => {
 
     expect(toRepeatChipText(repeat)).toBe('2 wks after done');
   });
+
+  it('shows On dates for a repeat on specific dates', () => {
+    const repeat = { type: 'specificDates' as const, dates: ['2026-12-18', '2027-01-08'] };
+
+    expect(toRepeatChipText(repeat)).toBe('On dates');
+  });
 });

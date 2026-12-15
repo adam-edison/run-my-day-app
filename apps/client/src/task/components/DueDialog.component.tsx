@@ -28,6 +28,7 @@ export function DueDialog({
   onChangeDraft,
   onSet,
   setPresses,
+  isRepeatFocused = false,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
@@ -46,10 +47,12 @@ export function DueDialog({
   }, [isCustomOpen]);
 
   useEffect(() => {
-    if (!isPhone) {
+    if (isRepeatFocused) {
+      repeatRef.current?.focus();
+    } else if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isPhone]);
+  }, [isPhone, isRepeatFocused]);
 
   return (
     <Dialog

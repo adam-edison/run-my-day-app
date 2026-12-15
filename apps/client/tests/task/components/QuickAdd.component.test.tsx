@@ -49,7 +49,7 @@ describe('quick add', () => {
     expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
   });
 
-  it('shows the Priority chip after More properties and adds the task with that priority', async () => {
+  it('shows the Priority chip after More properties, keeps it while a priority is chosen, saves that priority, then hides it', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -64,13 +64,15 @@ describe('quick add', () => {
     await user.press(screen.getByRole('button', { name: 'Priority' }));
     await user.press(await screen.findByRole('menuitem', { name: 'P2 - High' }));
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'More properties' }));
+    expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByText('Renew passport')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.priority])).toEqual([
       ['Renew passport', 'high'],
     ]);
-    expect(screen.getByRole('button', { name: 'Priority' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Priority' })).toBeNull();
   });
 
   it('adds a task with the repeat chosen from the Repeat chip', async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { emptyNewTaskDraft } from '../../src/task/new-task.domain';
 import { readNewTaskErrors, toCreateTaskRequest } from '../../src/task/task-save.helpers';
 
 const weeklyRepeat = {
@@ -50,6 +51,18 @@ describe('a new task draft', () => {
       status: 'backlog',
       priority: 'low',
       due: { date: '2026-12-18', time: '12:00' },
+      repeat: null,
+    });
+  });
+
+  it('starts a quick-added task in Inbox with no priority, due date, or repeat', () => {
+    const draft = { ...emptyNewTaskDraft, title: 'Call the dentist' };
+
+    expect(toCreateTaskRequest(draft)).toEqual({
+      title: 'Call the dentist',
+      status: 'inbox',
+      priority: 'none',
+      due: null,
       repeat: null,
     });
   });
