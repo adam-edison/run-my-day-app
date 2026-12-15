@@ -1,16 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { dueDateDialog, dueTimeDialog } from './due';
 import type {
   Box,
-  DueClockLayout,
-  DueDialogLayout,
   EditorRepeatLayout,
   EditorRepeatParts,
+  HistoryLayout,
+  HistoryParts,
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
-import { shadedDays } from './shading';
 
 export async function bottomEdge(locator: Locator): Promise<number> {
   const box = await locator.boundingBox();
@@ -34,47 +32,6 @@ export async function scrollToEndAndMeasureGap(
   const isUpperOnScreen = upperBox !== null && upperBox.x >= 0 && upperBox.x < width;
 
   return isUpperOnScreen && lowerBox !== null ? lowerBox.y - (upperBox.y + upperBox.height) : 0;
-}
-
-export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
-  const dialog = dueDateDialog(page);
-  const calendar = dialog.getByRole('group', { name: 'Calendar' });
-  const shaded = shadedDays(calendar);
-  const date = dialog.getByLabel('Date', { exact: true });
-  const time = dialog.getByLabel('Time', { exact: true });
-  const fields = [
-    date,
-    calendar,
-    dialog.getByRole('button', { name: /^Repeat, / }),
-    dialog.getByRole('button', { name: /^Repeat ends, / }),
-    dialog.getByRole('button', { name: 'Set date' }),
-  ];
-
-  return {
-    isDialogOnScreen: await isInsideScreen(page, dialog),
-    isCalendarOnScreen: await isInsideScreen(page, calendar),
-    isTimeBesideDate: await isBesideAndLevel(date, time),
-    areDateAndTimeTextsUncut: (await Promise.all([date, time].map(isTextUncut))).every(Boolean),
-    areFieldsStacked: await isStacked(fields),
-    areShadedDaysInsideCalendar: await isEachInside(shaded, calendar),
-    areShadedDaysRoundInTheirCells: await isEachRoundInItsCell(shaded),
-  };
-}
-
-export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
-  const dialog = dueTimeDialog(page);
-  const dial = dialog.getByRole('radiogroup', { name: 'Hour' });
-  const setTime = dialog.getByRole('button', { name: 'Set time' });
-  const isPageInsideScreenWidth = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth
-  );
-
-  return {
-    isDialogOnScreen: await isInsideScreen(page, dialog),
-    isDialOnScreen: await isInsideScreen(page, dial),
-    isPageInsideScreenWidth,
-    isSetTimeBelowDial: await isStacked([dial, setTime]),
-  };
 }
 
 export async function readTaskRowLayout(
@@ -127,13 +84,54 @@ export async function readEditorRepeatLayout(
   };
 }
 
-async function isBesideAndLevel(left: Locator, right: Locator): Promise<boolean> {
-  const boxes = await Promise.all([left.boundingBox(), right.boundingBox()]);
-  return isBoxLeftOf(boxes[0], boxes[1]) && hasLevelCenters(boxes);
+export async function readHistoryLayout(
+  page: Page,
+  { search, filters, entries }: HistoryParts
+): Promise<HistoryLayout> {
+  const parts = [search, ...(await filters.all()), ...(await entries.all())];
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
+  const isPageInsideScreenWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth
+  );
+
+  return {
+    arePartsOnScreen: onScreen.every(Boolean),
+    isPageInsideScreenWidth,
+    arePartsApart: boxes.every((box, index) =>
+      boxes.slice(index + 1).every(other => isBoxApart(box, other))
+    ),
+    isSearchTextWhole: await search.evaluate(element => element.scrollWidth <= element.clientWidth),
+  };
 }
 
-async function isTextUncut(field: Locator): Promise<boolean> {
-  return field.evaluate(element => element.scrollWidth <= element.clientWidth);
+export function hasLevelCenters(boxes: (Box | null)[]): boolean {
+  const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
+  return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
+}
+
+export function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
+  return left !== null && right !== null && left.x + left.width <= right.x;
+}
+
+export async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
+  const box = await locator.boundingBox();
+  const size = page.viewportSize();
+  return box !== null && size !== null && isBoxInside(box, { x: 0, y: 0, ...size });
+}
+
+export async function isStacked(locators: Locator[]): Promise<boolean> {
+  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
+  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
+}
+
+export function isBoxWithin(inner: Box | null, outer: Box | null): boolean {
+  return inner !== null && outer !== null && isBoxInside(inner, outer);
+}
+
+function isBoxApart(one: Box | null, other: Box | null): boolean {
+  const isSideBySide = isBoxLeftOf(one, other) || isBoxLeftOf(other, one);
+  return isSideBySide || isBoxAbove(one, other) || isBoxAbove(other, one);
 }
 
 async function countTextLines(part: Locator): Promise<number> {
@@ -149,51 +147,6 @@ async function countTextLines(part: Locator): Promise<number> {
     }
     return tops.size;
   });
-}
-
-function hasLevelCenters(boxes: (Box | null)[]): boolean {
-  const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
-  return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
-}
-
-function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
-  return left !== null && right !== null && left.x + left.width <= right.x;
-}
-
-async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
-  const box = await locator.boundingBox();
-  const size = page.viewportSize();
-  return box !== null && size !== null && isBoxInside(box, { x: 0, y: 0, ...size });
-}
-
-async function isStacked(locators: Locator[]): Promise<boolean> {
-  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
-  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
-}
-
-async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
-  const outerBox = await outer.boundingBox();
-  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
-  return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
-}
-
-async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundInItsCell));
-  return results.length > 0 && results.every(Boolean);
-}
-
-async function isRoundInItsCell(item: Locator): Promise<boolean> {
-  const box = await item.boundingBox();
-  const cellBox = await item.locator('..').boundingBox();
-  const radius = await item.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
-  return isCircle && isBoxWithin(box, cellBox);
-}
-
-function isBoxWithin(inner: Box | null, outer: Box | null): boolean {
-  return inner !== null && outer !== null && isBoxInside(inner, outer);
 }
 
 function isBoxInside(inner: Box, outer: Box): boolean {

@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog, dueTimeDialog } from './_fixtures/due';
-import { readDueClockLayout, readDueDialogLayout } from './_fixtures/layout';
+import { readDueClockLayout, readDueDialogLayout } from './_fixtures/due-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 

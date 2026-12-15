@@ -9,7 +9,7 @@ import {
   toWeekdayName,
 } from './_fixtures/dates';
 import { chooseRepeatEnds, dueDateDialog, pressCalendarDay } from './_fixtures/due';
-import { readDueDialogLayout } from './_fixtures/layout';
+import { readDueDialogLayout } from './_fixtures/due-layout';
 import {
   everyNDays,
   monthlyDates,
