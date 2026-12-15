@@ -13,11 +13,14 @@ import type {
 
 import { ServerRequestError } from '../server-connection.error';
 
+const UNAUTHORIZED_STATUS = 401;
+
 export class ServerConnectionClient implements ServerConnectionInterface {
   readonly serverOrigin: string;
   readonly rpc: RpcClient;
   private readonly requestTimeoutMilliseconds: number;
   private readonly contractVersionCheck: ContractVersionCheckInterface;
+  private readonly unauthorizedListeners = new Set<() => void>();
 
   constructor({
     serverOrigin,
@@ -38,11 +41,35 @@ export class ServerConnectionClient implements ServerConnectionInterface {
     return response;
   }
 
+  onUnauthorized(listener: () => void): () => void {
+    this.unauthorizedListeners.add(listener);
+
+    return () => {
+      this.unauthorizedListeners.delete(listener);
+    };
+  }
+
+  private async fetchRpc(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+    const response = await this.fetch(input, init);
+
+    if (response.status === UNAUTHORIZED_STATUS) {
+      this.reportUnauthorized();
+    }
+
+    return response;
+  }
+
+  private reportUnauthorized(): void {
+    for (const listener of this.unauthorizedListeners) {
+      listener();
+    }
+  }
+
   private createRpcClient(): RpcClient {
     const link = new RPCLink({
       url: new URL(RPC_PATH, this.serverOrigin),
       plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
-      fetch: this.fetch.bind(this),
+      fetch: this.fetchRpc.bind(this),
     });
     return createORPCClient<RpcClient>(link);
   }

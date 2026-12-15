@@ -10,6 +10,7 @@ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type {
+  KeptInputInterface,
   PasswordStrengthInterface,
   RememberedSignInInterface,
   SessionStateInterface,
@@ -37,6 +38,7 @@ export interface AppClients {
   authenticationEffects: SignInEffects & SignOutEffects;
   sessionState: SessionStateInterface;
   rememberedSignIn: RememberedSignInInterface;
+  keptInput: KeptInputInterface;
   contractVersionCheck: ContractVersionCheckInterface;
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;

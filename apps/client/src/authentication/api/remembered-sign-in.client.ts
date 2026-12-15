@@ -5,7 +5,13 @@ export class RememberedSignInClient implements RememberedSignInInterface {
     return false;
   }
 
+  hasSignedIn(): boolean {
+    return false;
+  }
+
   save(): void {}
+
+  expire(): void {}
 
   remove(): void {}
 }

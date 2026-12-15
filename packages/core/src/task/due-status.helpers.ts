@@ -23,6 +23,14 @@ export function toDueStatus(input: DueStatusInput): DueStatus {
   return dueDay === today ? 'dueToday' : 'dueLater';
 }
 
+export function toDueMoment({ due, history, now }: DueStatusInput, time: string): Temporal.Instant {
+  const timeZone = toTimeZoneAt(history, now);
+  const date = Temporal.PlainDate.from(due.date);
+  const plainTime = Temporal.PlainTime.from(time);
+  const moment = date.toZonedDateTime({ timeZone, plainTime });
+  return moment.toInstant();
+}
+
 function toDateStatus(dueDate: string, today: string): DueStatus {
   const order = Temporal.PlainDate.compare(dueDate, today);
 
@@ -31,12 +39,4 @@ function toDateStatus(dueDate: string, today: string): DueStatus {
   }
 
   return order === 0 ? 'dueToday' : 'dueLater';
-}
-
-function toDueMoment({ due, history, now }: DueStatusInput, time: string): Temporal.Instant {
-  const timeZone = toTimeZoneAt(history, now);
-  const date = Temporal.PlainDate.from(due.date);
-  const plainTime = Temporal.PlainTime.from(time);
-  const moment = date.toZonedDateTime({ timeZone, plainTime });
-  return moment.toInstant();
 }
