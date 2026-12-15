@@ -17,7 +17,7 @@ import type {
   DueField,
   ShownPresetInput,
 } from './due-dialog.domain';
-import { readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
+import { isEndsChanged, readEndsIssues, withDraftEnds } from './due-dialog-ends.helpers';
 
 export function toDueCalendarSettings({
   dayAndTimeHistory,
@@ -80,6 +80,7 @@ export function readDialogEndsIssues(piece: DueDialogPieceInput): string[] {
   const due = toDialogDue(input);
   const { repeat } = toDialogRepeat(piece, due);
   const { today, firstDayOfWeek } = event;
-  const isEndsChanged = context.ends !== null;
-  return readEndsIssues({ repeat, dueDate: due.date, isEndsChanged, today, firstDayOfWeek });
+  const isChanged = isEndsChanged(context);
+  const dueDate = due.date;
+  return readEndsIssues({ repeat, dueDate, isEndsChanged: isChanged, today, firstDayOfWeek });
 }

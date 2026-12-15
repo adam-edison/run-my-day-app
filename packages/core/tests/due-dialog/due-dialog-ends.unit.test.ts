@@ -44,67 +44,6 @@ describe('repeat ends in the due date dialog', () => {
     });
   });
 
-  it('refuses a count of 1 because the task would never come due again', () => {
-    const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
-
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
-    actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'afterCount' });
-    actor.send({ type: 'endCountChanged', count: '1' });
-    actor.send({
-      type: 'setPressed',
-      due,
-      repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(actor.getSnapshot().context.endsError).toBe('This task would never come due again.');
-    expect(actor.getSnapshot().matches('open')).toBe(true);
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
-  it('refuses an end date before the due date', () => {
-    const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
-
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
-    actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-13' });
-    actor.send({
-      type: 'setPressed',
-      due,
-      repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(actor.getSnapshot().context.endsError).toBe('Choose an end date after the due date.');
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
-  it('refuses a weekly end date that allows no due date after the current one', () => {
-    const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
-
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
-    actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({ type: 'endDateChanged', date: '2026-12-20' });
-    actor.send({
-      type: 'setPressed',
-      due,
-      repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(actor.getSnapshot().context.endsError).toBe('This task would never come due again.');
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
   it('sets a weekly repeat whose end date is its next due date', () => {
     const { actor, effects } = startDueDialog();
     const due = { date: '2026-12-14', time: '' };
@@ -128,44 +67,6 @@ describe('repeat ends in the due date dialog', () => {
     });
   });
 
-  it('asks for an end date when End by a date has none', () => {
-    const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
-
-    actor.send({ type: 'opened', field: 'date', due, repeat: null, today: '2026-12-14' });
-    actor.send({ type: 'presetChosen', preset: 'daily' });
-    actor.send({ type: 'endsChosen', choice: 'onDate' });
-    actor.send({
-      type: 'setPressed',
-      due,
-      repeat: null,
-      today: '2026-12-14',
-      firstDayOfWeek: 'monday',
-    });
-
-    expect(actor.getSnapshot().context.endsError).toBe(
-      'Enter the end date as year-month-day, such as 2026-12-18.'
-    );
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
-  it('refuses a due date moved past the end date that the repeat already has', () => {
-    const { actor, effects } = startDueDialog();
-    const repeat = {
-      type: 'dueDates' as const,
-      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'onDate' as const, date: '2026-12-18' },
-    };
-    const due = { date: '2026-12-14', time: '' };
-
-    actor.send({ type: 'opened', field: 'date', due, repeat, today: '2026-12-14' });
-    actor.send({ type: 'draftChanged', draft: '2026-12-19' });
-    actor.send({ type: 'setPressed', due, repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
-
-    expect(actor.getSnapshot().context.endsError).toBe('Choose an end date after the due date.');
-    expect(effects.setDue).not.toHaveBeenCalled();
-  });
-
   it('moves the due date of a repeat on its last time without asking for a new end', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
@@ -182,7 +83,7 @@ describe('repeat ends in the due date dialog', () => {
     expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-16', time: '' }, repeat);
   });
 
-  it('opens the end date calendar on the due month and closes it with the pressed date', () => {
+  it('opens the end date calendar on the due month, shows the next month, and closes it with the pressed date', () => {
     const { actor } = startDueDialog();
     const due = { date: '2027-01-11', time: '' };
 

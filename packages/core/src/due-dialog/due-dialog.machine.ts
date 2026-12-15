@@ -168,7 +168,7 @@ function toOpenContents({ event }: DueDialogPieceInput) {
 
 function toPresetContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'presetChosen');
-  return { preset: event.preset };
+  return { preset: event.preset, endsError: null };
 }
 
 function toDraftContents({ context, event }: DueDialogPieceInput) {
@@ -180,7 +180,7 @@ function toDraftContents({ context, event }: DueDialogPieceInput) {
 function toShortcutContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'shortcutChosen');
   const draft = toShortcutDate(event.shortcut, event.today);
-  return { draft, error: null, month: toCalendarMonth(draft) };
+  return { draft, error: null, endsError: null, month: toCalendarMonth(draft) };
 }
 
 function toShiftedMonthContents({ context, event }: DueDialogPieceInput) {
