@@ -16,7 +16,7 @@ export interface TaskApiClientInput {
 
 type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText'
+  'id' | 'title' | 'status' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
@@ -47,6 +47,10 @@ export interface TaskEditorScreenProps {
 
 export interface DueLabelProps {
   task: TaskSummary;
+}
+
+export interface RepeatLabelProps {
+  repeatText: string;
 }
 
 export interface TaskEditorFormProps
