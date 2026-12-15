@@ -50,6 +50,7 @@ export interface DueTimeControls {
 
 export interface DueTimeFieldProps extends DueTimeControls {
   canEdit: boolean;
+  isTyping: boolean;
   onSet: () => void;
 }
 
@@ -57,11 +58,13 @@ export interface DueDialogProps {
   draft: string;
   error: string | null;
   canEdit: boolean;
+  isTyping: boolean;
   calendar: DueCalendarControls;
   time: DueTimeControls;
   repeat: RepeatControls;
   repeatEnds: RepeatEndsControls | null;
   onChangeDraft: (draft: string) => void;
+  onStartTyping: () => void;
   onSet: () => void;
   onDismiss: () => void;
 }

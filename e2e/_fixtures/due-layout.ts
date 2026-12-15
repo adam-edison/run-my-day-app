@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { dueDateDialog, dueTimeDialog } from './due';
 import { hasLevelCenters, isBoxLeftOf, isBoxWithin, isInsideScreen, isStacked } from './layout';
-import type { DueClockLayout, DueDialogLayout } from './layout.domain';
+import type { DueClockLayout, DueDialogFrame, DueDialogLayout } from './layout.domain';
 import { shadedDays } from './shading';
 
 export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
@@ -30,6 +30,29 @@ export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> 
   };
 }
 
+export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
+  const dialog = dueDateDialog(page);
+  const rows = [
+    dialog.getByRole('group', { name: 'Calendar' }),
+    dialog.getByRole('button', { name: /^Repeat, / }),
+    dialog.getByRole('button', { name: /^Repeat ends, / }),
+  ];
+  const shownRows = [];
+  for (const row of rows) {
+    if ((await row.count()) > 0) {
+      shownRows.push(row);
+    }
+  }
+
+  return {
+    isTitleOnScreen: await isInsideScreen(page, dialog.getByText('Due', { exact: true })),
+    isCloseOnScreen: await isInsideScreen(page, dialog.getByRole('button', { name: 'Close' })),
+    isSetDateOnScreen: await isInsideScreen(page, dialog.getByRole('button', { name: 'Set date' })),
+    isFillingScreen: await isFillingScreen(page, dialog),
+    areRowGapsClosed: await isEachGapAtMost(shownRows, maxRowGap),
+  };
+}
+
 export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
   const dialog = dueTimeDialog(page);
   const dial = dialog.getByRole('radiogroup', { name: 'Hour' });
@@ -44,6 +67,27 @@ export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
     isPageInsideScreenWidth,
     isSetTimeBelowDial: await isStacked([dial, setTime]),
   };
+}
+
+async function isFillingScreen(page: Page, locator: Locator): Promise<boolean> {
+  const box = await locator.boundingBox();
+  const size = page.viewportSize();
+  return (
+    box !== null &&
+    size !== null &&
+    Math.abs(box.x) <= 1 &&
+    Math.abs(box.y) <= 1 &&
+    Math.abs(box.width - size.width) <= 1 &&
+    Math.abs(box.height - size.height) <= 1
+  );
+}
+
+async function isEachGapAtMost(locators: Locator[], most: number): Promise<boolean> {
+  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
+  return boxes.slice(1).every((lower, index) => {
+    const upper = boxes[index] ?? null;
+    return upper !== null && lower !== null && lower.y - (upper.y + upper.height) <= most;
+  });
 }
 
 async function isBesideAndLevel(left: Locator, right: Locator): Promise<boolean> {
@@ -75,3 +119,5 @@ async function isRoundInItsCell(item: Locator): Promise<boolean> {
   const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
   return isCircle && isBoxWithin(box, cellBox);
 }
+
+const maxRowGap = 12;

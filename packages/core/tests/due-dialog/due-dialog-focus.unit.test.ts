@@ -8,6 +8,7 @@ describe('due dialog focus', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -15,6 +16,7 @@ describe('due dialog focus', () => {
     actor.send({ type: 'dismissed' });
     actor.send({
       type: 'fieldFocused',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -28,6 +30,7 @@ describe('due dialog focus', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -35,12 +38,14 @@ describe('due dialog focus', () => {
     actor.send({ type: 'dismissed' });
     actor.send({
       type: 'fieldFocused',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
     });
     actor.send({
       type: 'fieldFocused',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -54,6 +59,7 @@ describe('due dialog focus', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -61,6 +67,7 @@ describe('due dialog focus', () => {
     actor.send({ type: 'dismissed' });
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,

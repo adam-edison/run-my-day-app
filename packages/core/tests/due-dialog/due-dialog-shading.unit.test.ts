@@ -9,6 +9,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -32,6 +33,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: {
         type: 'dueDates',
@@ -52,6 +54,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -71,6 +74,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: {
         type: 'dueDates',

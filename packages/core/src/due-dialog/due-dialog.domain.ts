@@ -14,6 +14,7 @@ export interface DueDialogEffects {
 }
 
 interface DueDialogContext {
+  isTyping: boolean;
   openedDate: string;
   draft: string;
   error: string | null;
@@ -37,8 +38,9 @@ export interface DialogDueInput {
 }
 
 type DueDialogEvent =
-  | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
-  | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string; isTyping: boolean }
+  | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string; isTyping: boolean }
+  | { type: 'typingStarted' }
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'draftChanged'; draft: string }
   | { type: 'timeChanged'; time: string }
@@ -143,6 +145,7 @@ export interface DueCalendarSettings {
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
 export const initialDueDialogContents: DueDialogContext = {
+  isTyping: false,
   openedDate: '',
   draft: '',
   error: null,

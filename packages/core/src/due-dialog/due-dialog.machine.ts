@@ -39,6 +39,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     actions: {
       openDialog: assign(toOpenContents),
       forgetReturningFocus: assign({ isReturningFocus: false }),
+      startTyping: assign({ isTyping: true }),
       recordDraft: assign(toDraftContents),
       recordTime: assign(toTimeContents),
       openClock: assign(toClockOpenContents),
@@ -126,6 +127,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           },
         },
         on: {
+          typingStarted: { actions: 'startTyping' },
           draftChanged: { actions: 'recordDraft' },
           timeChanged: { actions: 'recordTime' },
           setPressed: [
@@ -154,6 +156,7 @@ function toOpenContents({ event }: DueDialogPieceInput) {
   const { date, time } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {
+    isTyping: event.isTyping,
     openedDate: date,
     draft: date,
     error: null,

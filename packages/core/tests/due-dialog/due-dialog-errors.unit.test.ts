@@ -8,6 +8,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -32,6 +33,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -56,6 +58,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -80,6 +83,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -101,6 +105,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,

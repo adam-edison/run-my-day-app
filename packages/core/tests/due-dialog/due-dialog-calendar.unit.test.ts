@@ -8,6 +8,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -21,6 +22,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -34,6 +36,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -52,6 +55,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2027-01-31',
       repeat: null,
@@ -66,6 +70,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -87,6 +92,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -103,6 +109,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -121,6 +128,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2027-03-05', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -135,6 +143,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       today: '2026-12-13',
       repeat: null,

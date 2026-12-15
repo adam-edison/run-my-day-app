@@ -14,6 +14,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -27,6 +28,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -55,6 +57,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',
@@ -75,6 +78,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -100,6 +104,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat,
       today: '2026-12-14',
@@ -127,6 +132,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2027-03-31', time: '' },
       repeat,
       today: '2026-12-14',
@@ -155,10 +161,10 @@ describe('repeat preset in the due date dialog', () => {
     const due = { date: '2026-12-14', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
-    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'setPressed', repeat: null, ...settings });
-    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'weekdays' });
     actor.send({ type: 'setPressed', repeat: null, ...settings });
 
@@ -185,6 +191,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-14', time: '' },
       repeat: null,
       today: '2026-12-14',

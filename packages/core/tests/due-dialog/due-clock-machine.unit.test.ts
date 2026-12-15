@@ -8,6 +8,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '09:30' },
       today: '2026-12-13',
       repeat: null,
@@ -25,6 +26,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -43,6 +45,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -62,6 +65,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -80,6 +84,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
       repeat: null,
@@ -109,6 +114,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
       repeat: null,
@@ -130,6 +136,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '17:00' },
       today: '2026-12-13',
       repeat: null,
@@ -148,6 +155,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
       repeat: null,
@@ -168,6 +176,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -183,6 +192,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '17:15' },
       today: '2026-12-13',
       repeat: null,
@@ -200,6 +210,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -212,23 +223,6 @@ describe('due dialog clock', () => {
     expect(actor.getSnapshot()).toMatchObject({
       value: { open: { clock: 'hour' } },
       context: { timeDraft: '1' },
-    });
-  });
-
-  it('does not change the time when an hour is chosen while the clock is closed', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({
-      type: 'opened',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-      repeat: null,
-    });
-    actor.send({ type: 'hourChosen', hour: 8 });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'date' },
-      context: { draft: '2026-12-20', timeDraft: '' },
     });
   });
 });

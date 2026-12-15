@@ -1,6 +1,10 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dueDateDialog, dueTimeDialog } from './_fixtures/due';
-import { readDueClockLayout, readDueDialogLayout } from './_fixtures/due-layout';
+import { chooseRepeatEnds, dueDateDialog, dueTimeDialog } from './_fixtures/due';
+import {
+  readDueClockLayout,
+  readDueDialogFrame,
+  readDueDialogLayout,
+} from './_fixtures/due-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -37,6 +41,14 @@ test.describe('due time inside the date dialog', () => {
       areShadedDaysInsideCalendar: true,
       areShadedDaysRoundInTheirCells: true,
     };
+    const desktopFrame = {
+      isTitleOnScreen: true,
+      isCloseOnScreen: true,
+      isSetDateOnScreen: true,
+      isFillingScreen: false,
+      areRowGapsClosed: true,
+    };
+    const phoneFrame = { ...desktopFrame, isFillingScreen: true };
     const clockLaidOut = {
       isDialogOnScreen: true,
       isDialOnScreen: true,
@@ -115,6 +127,7 @@ test.describe('due time inside the date dialog', () => {
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
     await expect.poll(() => readDueDialogLayout(page)).toEqual(dialogLaidOut);
+    expect(await readDueDialogFrame(page)).toEqual(desktopFrame);
 
     await openClock.click();
     await expect.poll(() => readDueClockLayout(page)).toEqual(clockLaidOut);
@@ -122,6 +135,7 @@ test.describe('due time inside the date dialog', () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => readDueDialogLayout(page)).toEqual(dialogLaidOut);
+    await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
     await openClock.click();
     await expect.poll(() => readDueClockLayout(page)).toEqual(clockLaidOut);
     await setTime.click();
@@ -133,5 +147,75 @@ test.describe('due time inside the date dialog', () => {
     await page.getByRole('button', { name: 'Clear the due date' }).click();
     await expect(due).toHaveValue('');
     await expect(repeat).toHaveCount(0);
+  });
+
+  test('opens the date dialog at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, types after the pencil, and sets the date with the keyboard Done key', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'due-dialog-phone@example.com',
+      password: 'a-long-test-password',
+    };
+    const dialog = dueDateDialog(page);
+    const clock = dueTimeDialog(page);
+    const due = page.getByLabel('Due', { exact: true });
+    const dateField = dialog.getByLabel('Date', { exact: true });
+    const timeField = dialog.getByLabel('Time', { exact: true });
+    const endDate = dialog.getByRole('textbox', { name: 'End date' });
+    const pencil = dialog.getByRole('button', { name: 'Type the date and time' });
+    const phoneFrame = {
+      isTitleOnScreen: true,
+      isCloseOnScreen: true,
+      isSetDateOnScreen: true,
+      isFillingScreen: true,
+      areRowGapsClosed: true,
+    };
+
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByLabel('Task title')).toBeVisible();
+
+    await addAndOpenTask(page, 'Call the bank');
+    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dateField).not.toBeFocused();
+    await expect(dateField).not.toBeEditable();
+    await expect(timeField).not.toBeEditable();
+    await expect(pencil).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Tomorrow' }).click();
+    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Daily' }).click();
+    await chooseRepeatEnds(page, 'Endless', 'End by a date');
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await expect(
+      dialog.getByText('Enter the end date as year-month-day, such as 2026-12-18.')
+    ).toBeVisible();
+    await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
+
+    await endDate.scrollIntoViewIfNeeded();
+    await expect(endDate).toBeInViewport();
+    expect(await readDueDialogFrame(page)).toEqual(phoneFrame);
+
+    await dialog.getByRole('button', { name: 'Open the clock' }).click();
+    await expect(clock).toBeVisible();
+    await clock.getByRole('button', { name: 'Close' }).click();
+    await expect(clock).toBeHidden();
+    await expect(dialog).toBeVisible();
+
+    await endDate.fill('2099-02-01');
+    await pencil.click();
+    await expect(dateField).toBeFocused();
+    await expect(dateField).toBeEditable();
+    await expect(dateField).toHaveAttribute('enterkeyhint', 'done');
+    await expect(pencil).toHaveCount(0);
+
+    await dateField.fill('2099-01-15');
+    await dateField.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(due).toHaveValue('2099-01-15');
   });
 });

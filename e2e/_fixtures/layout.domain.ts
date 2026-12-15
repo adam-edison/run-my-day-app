@@ -17,6 +17,14 @@ export interface DueDialogLayout {
   areShadedDaysRoundInTheirCells: boolean;
 }
 
+export interface DueDialogFrame {
+  isTitleOnScreen: boolean;
+  isCloseOnScreen: boolean;
+  isSetDateOnScreen: boolean;
+  isFillingScreen: boolean;
+  areRowGapsClosed: boolean;
+}
+
 export interface DueClockLayout {
   isDialogOnScreen: boolean;
   isDialOnScreen: boolean;

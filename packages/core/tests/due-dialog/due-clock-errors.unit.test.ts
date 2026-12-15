@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
-describe('due dialog clock choices and errors', () => {
+describe('due dialog clock choices, errors, and closed clock', () => {
   it('replaces a typed 10:30 with 12:00 when hour 12 is chosen', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -24,6 +25,7 @@ describe('due dialog clock choices and errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -46,6 +48,7 @@ describe('due dialog clock choices and errors', () => {
 
     actor.send({
       type: 'opened',
+      isTyping: true,
       due: { date: '2026-12-20', time: '' },
       today: '2026-12-13',
       repeat: null,
@@ -64,6 +67,24 @@ describe('due dialog clock choices and errors', () => {
     expect(actor.getSnapshot().context).toMatchObject({
       timeDraft: '8',
       timeError: 'Enter the time as hours:minutes, such as 17:00.',
+    });
+  });
+
+  it('does not change the time when an hour is chosen while the clock is closed', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      isTyping: true,
+      due: { date: '2026-12-20', time: '' },
+      today: '2026-12-13',
+      repeat: null,
+    });
+    actor.send({ type: 'hourChosen', hour: 8 });
+
+    expect(actor.getSnapshot()).toMatchObject({
+      value: { open: 'date' },
+      context: { draft: '2026-12-20', timeDraft: '' },
     });
   });
 });

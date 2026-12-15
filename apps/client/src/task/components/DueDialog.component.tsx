@@ -1,7 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import Pencil from 'lucide-react-native/icons/pencil';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
+import { IconButton } from '../../form/components/IconButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -16,54 +19,78 @@ export function DueDialog({
   draft,
   error,
   canEdit,
+  isTyping,
   calendar,
   time,
   repeat,
   repeatEnds,
   onChangeDraft,
+  onStartTyping,
   onSet,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
+  const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => {
+    if (isTyping) {
+      dateRef.current?.focus();
+    }
+  }, [isTyping]);
 
   return (
     <Dialog
       title="Choose the due date"
       isOpen
       isDismissible
-      header={<ThemedText variant="label">Due</ThemedText>}
+      isFullScreenOnPhone
+      header={
+        <View style={styles.header}>
+          <ThemedText variant="label">Due</ThemedText>
+          {!isTyping && (
+            <IconButton
+              label="Type the date and time"
+              icon={Pencil}
+              disabled={!canEdit}
+              onPress={onStartTyping}
+            />
+          )}
+        </View>
+      }
+      footer={<Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />}
       onClose={onDismiss}
     >
       <View style={styles.body}>
         <View style={styles.row}>
           <View style={styles.cell}>
             <FormField
+              ref={dateRef}
               label="Date"
               isLabelShown={false}
               placeholder="YYYY-MM-DD"
               value={draft}
               errorMessage={error}
               isRequired={false}
-              editable={canEdit}
-              autoFocus
+              editable={canEdit && isTyping}
+              enterKeyHint="done"
               onChangeText={onChangeDraft}
               {...enterProps}
             />
           </View>
           <View style={styles.cell}>
-            <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
+            <DueTimeField {...time} canEdit={canEdit} isTyping={isTyping} onSet={onSet} />
           </View>
         </View>
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
         <RepeatField {...repeat} canEdit={canEdit} />
         {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
-        <Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />
       </View>
     </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   body: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1, minWidth: 0 },

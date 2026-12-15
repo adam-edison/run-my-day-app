@@ -19,6 +19,8 @@ import {
 import { useMachine } from '@xstate/react';
 import { createRef, useEffect, useRef, useState } from 'react';
 
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
+
 import type {
   DueCalendarControls,
   DueDialogInput,
@@ -29,6 +31,7 @@ import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
+  const isTyping = useScreenSizeName() !== 'phone';
   const changeDue = useRef(onChangeDue);
   changeDue.current = onChangeDue;
   const [fieldRef] = useState<DueFieldRef>(() => createRef());
@@ -111,8 +114,10 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     time,
     repeat: repeatControls,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
-    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
-    open: () => send({ type: 'opened', due, repeat, today }),
+    isTyping: snapshot.context.isTyping,
+    focusField: () => send({ type: 'fieldFocused', due, repeat, today, isTyping }),
+    open: () => send({ type: 'opened', due, repeat, today, isTyping }),
+    startTyping: () => send({ type: 'typingStarted' }),
     changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
     set: () => send({ type: 'setPressed', repeat, today, firstDayOfWeek }),
     dismiss: () => send({ type: 'dismissed' }),

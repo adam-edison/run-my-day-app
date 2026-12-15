@@ -14,6 +14,7 @@ export function RepeatEndsField(props: RepeatEndsFieldProps) {
         selectedValue={ends.choice}
         emptyLabel="Endless"
         disabled={!canEdit}
+        isDense
         onChoose={onChooseEnds}
       />
       <RepeatEndsInput {...props} />

@@ -68,6 +68,7 @@ export interface ChoiceFieldProps {
   disabled: boolean;
   search?: ChoiceSearch;
   clear?: ChoiceClear;
+  isDense?: boolean;
   onChoose: (value: string) => void;
 }
 

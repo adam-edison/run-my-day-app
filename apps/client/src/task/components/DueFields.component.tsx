@@ -40,11 +40,13 @@ export function DueFields({
           draft={dialog.draft}
           error={dialog.error}
           canEdit={canEdit}
+          isTyping={dialog.isTyping}
           calendar={dialog.calendar}
           time={dialog.time}
           repeat={dialog.repeat}
           repeatEnds={dialog.repeatEnds}
           onChangeDraft={dialog.changeDraft}
+          onStartTyping={dialog.startTyping}
           onSet={dialog.set}
           onDismiss={dialog.dismiss}
         />

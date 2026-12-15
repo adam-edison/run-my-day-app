@@ -24,8 +24,16 @@ export type DialogProps = PropsWithChildren<{
   isOpen: boolean;
   isDismissible?: boolean;
   header?: ReactNode;
+  footer?: ReactNode;
+  isFullScreenOnPhone?: boolean;
   onClose: () => void;
 }>;
+
+export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
+  isDismissible: boolean;
+};
+
+export type DialogContentsProps = Pick<DialogProps, 'footer' | 'children'>;
 
 export interface MenuItemProps {
   label: string;

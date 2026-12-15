@@ -23,6 +23,7 @@ export function ChoiceField({
   disabled,
   search,
   clear,
+  isDense,
   onChoose,
 }: ChoiceFieldProps) {
   const styles = useStyles();
@@ -35,7 +36,7 @@ export function ChoiceField({
 
   return (
     <View style={styles.field}>
-      <View style={styles.row}>
+      <View style={[styles.row, isDense && styles.denseRow]}>
         <View style={styles.text}>
           <ThemedText style={styles.label}>{label}</ThemedText>
           {description !== undefined && <ThemedText variant="muted">{description}</ThemedText>}
@@ -121,6 +122,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     columnGap: spacing.xxl,
     paddingVertical: spacing.lg,
   },
+  denseRow: { paddingVertical: 0 },
   text: { flexShrink: 1, gap: 4, minWidth: 0 },
   label: { fontFamily: fontFamily.medium },
   button: {

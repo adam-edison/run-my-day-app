@@ -8,7 +8,7 @@ describe('repeat ends that the due date dialog refuses', () => {
     const due = { date: '2026-12-14', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
-    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate' });
     actor.send({ type: 'endDateChanged', date: '2026-12-13' });
@@ -23,7 +23,7 @@ describe('repeat ends that the due date dialog refuses', () => {
     const due = { date: '2026-12-14', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
-    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate' });
     actor.send({ type: 'setPressed', repeat: null, ...settings });
@@ -43,7 +43,7 @@ describe('repeat ends that the due date dialog refuses', () => {
     };
     const due = { date: '2026-12-14', time: '' };
 
-    actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-19' });
     actor.send({ type: 'setPressed', repeat, today: '2026-12-14', firstDayOfWeek: 'monday' });
 
@@ -56,7 +56,7 @@ describe('repeat ends that the due date dialog refuses', () => {
     const due = { date: '2026-12-14', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
-    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'opened', isTyping: true, due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
     actor.send({ type: 'endsChosen', choice: 'onDate' });
     actor.send({ type: 'endDateChanged', date: '2026-12-13' });
