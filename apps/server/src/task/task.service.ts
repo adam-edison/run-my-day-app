@@ -12,8 +12,8 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   isDoneStepChanged,
+  isEndCountBelowCompletions,
   keepCompletions,
-  optionalRepeatSchema,
   isLockedTaskEdited,
   keepStepProgress,
   type SavedTask,
@@ -202,7 +202,7 @@ function refuseEdit(before: Task, edit: TaskEdit): void {
     throw new DoneStepChangedError();
   }
 
-  if (!optionalRepeatSchema.safeParse(edit.repeat).success) {
+  if (isEndCountBelowCompletions(edit.repeat)) {
     throw new EndCountBelowCompletionsError();
   }
 }

@@ -28,7 +28,7 @@ export class StepNotFoundError extends Error {
 
 export class EndCountBelowCompletionsError extends Error {
   constructor() {
-    super('A repeat must end after more times than the task has been done.');
+    super('The number of times must be more than the completions so far.');
     this.name = 'EndCountBelowCompletionsError';
   }
 }

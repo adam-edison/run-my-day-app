@@ -108,9 +108,13 @@ export const repeatEndsSchema = z.discriminatedUnion('type', [
       count: endCountSchema,
       completedCount: completedCountSchema,
     })
-    .refine(({ count, completedCount }) => count > completedCount, {
-      error: ({ input }) => toBelowCompletionsMessage(input),
-      path: ['count'],
+    .superRefine(({ count, completedCount }, context) => {
+      const isCountValid = endCountSchema.safeParse(count).success;
+
+      if (isCountValid && count <= completedCount) {
+        const message = toBelowCompletionsMessage(completedCount);
+        context.addIssue({ code: 'custom', message, path: ['count'] });
+      }
     }),
 ]);
 
@@ -227,8 +231,7 @@ function toSortedDates(dates: string[]): string[] {
   return [...unique].sort();
 }
 
-function toBelowCompletionsMessage(input: unknown): string {
-  const { completedCount } = z.object({ completedCount: z.int() }).parse(input);
+function toBelowCompletionsMessage(completedCount: number): string {
   const times = `${completedCount} ${completedCount === 1 ? 'time' : 'times'}`;
   return `Choose more than ${times}, because this task has been done ${times}.`;
 }

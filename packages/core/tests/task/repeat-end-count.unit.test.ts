@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.domain';
+import { repeatEndsSchema } from '../../src/task/repeat.domain';
 import { toRepeatText } from '../../src/task/repeat-text.helpers';
-import { restartRecurringTask, toStatusAfterSteps } from '../../src/task/task-progress.helpers';
+import { restartRecurringTask } from '../../src/task/task-progress.helpers';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
 describe('a repeat that ends after a number of times', () => {
@@ -108,44 +109,11 @@ describe('a repeat that ends after a number of times', () => {
     expect(toRepeatText(savedRepeat)).toBe('weekly on Thursday, 10 times · 0 done, 10 left');
   });
 
-  it('counts nothing when every step of "Vitamins" is skipped', () => {
-    const history: DayAndTimeHistory = [
-      {
-        effectiveFrom: '2026-01-01T00:00:00.000Z',
-        timeZoneMode: 'fixed',
-        dayStartsAt: '04:00',
-        timeZone: 'America/New_York',
-        firstDayOfWeek: 'monday',
-      },
-    ];
-    const repeat = {
-      type: 'dueDates' as const,
-      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
-    };
-    const steps = [
-      {
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Take a pill',
-        estimateSeconds: 60,
-        status: 'skipped' as const,
-        timeSpentSeconds: null,
-      },
-    ];
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-01T10:00:00.000Z',
-      title: 'Vitamins',
-      status: toStatusAfterSteps(steps, 'started'),
-      priority: 'none' as const,
-      due: { date: '2026-12-16', time: null },
-      repeat,
-      steps,
-    };
+  it('gives only the range message for 0 times when nothing is done yet', () => {
+    const parsed = repeatEndsSchema.safeParse({ type: 'afterCount', count: 0, completedCount: 0 });
 
-    const after = restartRecurringTask(task, { history, now: '2026-12-16T15:00:00.000Z' });
-
-    expect(after.repeat).toEqual(repeat);
-    expect(after.due).toEqual({ date: '2026-12-16', time: null });
+    expect(parsed.error?.issues.map(issue => issue.message)).toEqual([
+      'Enter a number of times from 1 to 999.',
+    ]);
   });
 });

@@ -2,12 +2,12 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import { useEscapeKey } from '../hooks/use-escape-key.hook';
+import { useCloseRequest } from '../hooks/use-close-request.hook';
 import type { MenuProps } from '../layout.domain';
 
 export function Menu({ label, isOpen, anchor, footer, onClose, children }: MenuProps) {
   const styles = useStyles();
-  const onRequestClose = useEscapeKey(isOpen, onClose);
+  const onRequestClose = useCloseRequest(isOpen, onClose);
 
   return (
     <Modal transparent visible={isOpen} animationType="none" onRequestClose={onRequestClose}>

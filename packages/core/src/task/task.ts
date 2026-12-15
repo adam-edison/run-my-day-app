@@ -22,7 +22,7 @@ export {
   toTaskProgress,
 } from './task-progress.helpers';
 export { isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
-export { keepCompletions } from './repeat-completions.helpers';
+export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
 export { toNextDueText } from './due-text.helpers';

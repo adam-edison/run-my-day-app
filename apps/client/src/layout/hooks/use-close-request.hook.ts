@@ -5,7 +5,7 @@ import type { EscapeLayer } from '../layout.domain';
 
 const openLayers: EscapeLayer[] = [];
 
-export function useEscapeKey(isOpen: boolean, onEscape: () => void, isClosedByEscape = true) {
+export function useCloseRequest(isOpen: boolean, onEscape: () => void, isClosedByEscape = true) {
   const [layer] = useState<EscapeLayer>(() => ({ onEscape: null }));
   const isListening = isOpen && Platform.OS === 'web';
 
