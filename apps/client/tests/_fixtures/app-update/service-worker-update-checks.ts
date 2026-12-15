@@ -5,9 +5,8 @@ import { startServiceWorkerUpdateChecks } from '../../../src/app-update/api/serv
 export function startUpdateChecks(): string[] {
   const requestedUrls: string[] = [];
   const registration = { update: async () => undefined };
-  const serviceWorker = { getRegistration: async () => registration };
   vi.stubGlobal('fetch', recordRequest.bind(undefined, requestedUrls));
-  vi.stubGlobal('navigator', { onLine: true, serviceWorker });
+  vi.stubGlobal('navigator', { onLine: true });
   vi.stubGlobal('window', new EventTarget());
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
   onTestFinished(() => {
@@ -15,7 +14,7 @@ export function startUpdateChecks(): string[] {
     vi.unstubAllGlobals();
   });
 
-  startServiceWorkerUpdateChecks('/sw.js');
+  startServiceWorkerUpdateChecks('/sw.js', registration);
   return requestedUrls;
 }
 

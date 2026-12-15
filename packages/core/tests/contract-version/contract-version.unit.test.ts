@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  CONTRACT_VERSION,
   isBelowLowestSupportedVersion,
   toLowestSupportedContractVersion,
 } from '../../src/contract-version/contract-version';
+
+describe('CONTRACT_VERSION', () => {
+  describe('with the version field', () => {
+    it('follows the semver release format', () => {
+      const semverReleasePattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+      expect(CONTRACT_VERSION).toMatch(semverReleasePattern);
+    });
+  });
+});
 
 describe('isBelowLowestSupportedVersion', () => {
   describe('with a build contract version of 1.4.0', () => {

@@ -13,3 +13,7 @@ export interface AppUpdateInterface {
   reloadIntoNewBuild(): Promise<void>;
   reloadIntoSupportedBuild(): Promise<void>;
 }
+
+export interface UpdatableRegistration {
+  update(): Promise<unknown>;
+}

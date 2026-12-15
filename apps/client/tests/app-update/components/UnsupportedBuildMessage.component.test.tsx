@@ -4,6 +4,8 @@ import { UnsupportedBuildMessage } from '../../../src/app-update/components/Unsu
 import { AppUpdateFake } from '../../_fakes/app-update/app-update.fake';
 import { createAppClientsWrapper } from '../../_fixtures/app-clients-provider';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { readUnsupportedBuildMessageColors } from '../../_fixtures/app-update/unsupported-build-message-colors';
+import { withColorScheme } from '../../_fixtures/theme/color-scheme';
 import { withWebPlatform } from '../../_fixtures/web-platform';
 
 describe('unsupported build message', () => {
@@ -62,6 +64,38 @@ describe('unsupported build message', () => {
           'Install the new version of the app.'
       );
       expect(screen.queryAllByRole('button')).toEqual([]);
+    });
+
+    describe('in system dark mode', () => {
+      it('shows the dark colors', async () => {
+        await withColorScheme('dark', async () => {
+          const clients = createAppClientsFake();
+
+          await render(<UnsupportedBuildMessage />, { wrapper: createAppClientsWrapper(clients) });
+
+          expect(readUnsupportedBuildMessageColors()).toEqual({
+            background: '#22211E',
+            title: '#EEEDE8',
+            text: '#EEEDE8',
+          });
+        });
+      });
+    });
+
+    describe('in system light mode', () => {
+      it('shows the light colors', async () => {
+        await withColorScheme('light', async () => {
+          const clients = createAppClientsFake();
+
+          await render(<UnsupportedBuildMessage />, { wrapper: createAppClientsWrapper(clients) });
+
+          expect(readUnsupportedBuildMessageColors()).toEqual({
+            background: '#FBF7EF',
+            title: '#2A2116',
+            text: '#2A2116',
+          });
+        });
+      });
     });
   });
 });

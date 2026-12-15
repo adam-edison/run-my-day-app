@@ -62,6 +62,39 @@ test.describe('unsupported build message', () => {
     await expect(page.getByRole('form', { name: 'Sign in' })).toBeHidden();
   });
 
+  test.describe('with a signed-in user in system dark mode', () => {
+    test('shows the message in dark colors', async ({ page, context }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await createAccount(page, 'old-build-dark@example.com');
+
+      await stubLowestSupportedVersion(context, '9999.0.0');
+      await page.reload();
+
+      await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
+      const message = page.getByTestId('unsupported-build-message');
+      await expect(message).toHaveCSS('background-color', 'rgb(34, 33, 30)');
+    });
+  });
+
+  test.describe('without a signed-in user in system dark mode', () => {
+    test('shows the message in dark colors', async ({ page, context }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await stubLowestSupportedVersion(context, '9999.0.0', ['**/api/auth/sign-in/**']);
+      await page.goto('/sign-in');
+
+      await fillSignIn(page, {
+        name: 'Ada',
+        email: 'old-build-dark-user@example.com',
+        password: 'a-long-test-password',
+      });
+      await page.getByRole('button', { name: 'Sign in' }).click();
+
+      await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
+      const message = page.getByTestId('unsupported-build-message');
+      await expect(message).toHaveCSS('background-color', 'rgb(34, 33, 30)');
+    });
+  });
+
   test('reloads into the new build', async ({ page, context, webDirectory }) => {
     await createAccount(page, 'old-build-reload@example.com');
     await stubLowestSupportedVersion(context, '9999.0.0');

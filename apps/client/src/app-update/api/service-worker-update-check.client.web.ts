@@ -1,16 +1,35 @@
+import type { UpdatableRegistration } from '../app-update.domain';
+
 const CHECK_INTERVAL_MILLISECONDS = 60_000;
 
-export function startServiceWorkerUpdateChecks(serviceWorkerUrl: string): void {
-  const checkForUpdate = startServiceWorkerUpdateCheck.bind(undefined, serviceWorkerUrl);
+export function startServiceWorkerUpdateChecks(
+  serviceWorkerUrl: string,
+  registration: UpdatableRegistration | undefined
+): void {
+  if (registration === undefined) {
+    return;
+  }
+
+  const checkForUpdate = startServiceWorkerUpdateCheck.bind(
+    undefined,
+    serviceWorkerUrl,
+    registration
+  );
   setInterval(checkForUpdate, CHECK_INTERVAL_MILLISECONDS);
   window.addEventListener('focus', checkForUpdate);
 }
 
-function startServiceWorkerUpdateCheck(serviceWorkerUrl: string): void {
-  void checkServiceWorkerUpdate(serviceWorkerUrl);
+function startServiceWorkerUpdateCheck(
+  serviceWorkerUrl: string,
+  registration: UpdatableRegistration
+): void {
+  void checkServiceWorkerUpdate(serviceWorkerUrl, registration);
 }
 
-async function checkServiceWorkerUpdate(serviceWorkerUrl: string): Promise<void> {
+async function checkServiceWorkerUpdate(
+  serviceWorkerUrl: string,
+  registration: UpdatableRegistration
+): Promise<void> {
   if (!navigator.onLine) {
     return;
   }
@@ -20,8 +39,7 @@ async function checkServiceWorkerUpdate(serviceWorkerUrl: string): Promise<void>
     return;
   }
 
-  const registration = await navigator.serviceWorker.getRegistration();
-  await registration?.update().catch(() => undefined);
+  await registration.update();
 }
 
 async function isServiceWorkerUrlAnswering(serviceWorkerUrl: string): Promise<boolean> {

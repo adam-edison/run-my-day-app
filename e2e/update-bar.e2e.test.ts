@@ -23,7 +23,7 @@ test.describe('update bar', () => {
     );
   });
 
-  test('reloads into the new build', async ({ page, webDirectory }) => {
+  test('reloads a tab opened without a worker', async ({ page, webDirectory }) => {
     await createAccount(page, 'update-reload@example.com');
     await openSignedInAppWithServiceWorker(page);
     await waitForUpdateBar(page, webDirectory);

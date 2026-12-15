@@ -18,8 +18,10 @@ export class AppUpdateClient implements AppUpdateInterface {
     this.isStarted = true;
     const workbox = new Workbox(SERVICE_WORKER_URL);
     workbox.addEventListener('waiting', () => this.showUpdate(workbox));
-    workbox.register({ immediate: true }).catch(() => undefined);
-    startServiceWorkerUpdateChecks(SERVICE_WORKER_URL);
+    workbox
+      .register({ immediate: true })
+      .then(registration => startServiceWorkerUpdateChecks(SERVICE_WORKER_URL, registration))
+      .catch(() => undefined);
   }
 
   isUpdateWaiting(): boolean {
