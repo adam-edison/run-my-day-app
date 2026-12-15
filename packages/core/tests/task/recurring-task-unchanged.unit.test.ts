@@ -11,7 +11,7 @@ describe('a task that does not restart', () => {
       title: 'Buy stamps',
       status: 'done' as const,
       priority: 'none' as const,
-      due: { date: '2026-06-01', time: null },
+      due: { date: '2026-06-01', time: null, isOptional: false },
       repeat: null,
       steps: [
         {
@@ -43,9 +43,10 @@ describe('a task that does not restart', () => {
       title: 'Water plants',
       status: 'started' as const,
       priority: 'none' as const,
-      due: { date: '2026-06-01', time: null },
+      due: { date: '2026-06-01', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },

@@ -42,7 +42,7 @@ describe('priority in the task editor machine', () => {
         steps: [
           { key: stepId, title: 'Call the bank', estimateSeconds: 300, status: 'ready' as const },
         ],
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

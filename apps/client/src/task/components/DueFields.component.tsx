@@ -46,7 +46,7 @@ export function DueFields({
         canEdit={canEdit}
         onFocus={() => canEdit && dialog.focusField()}
         onOpen={() => canEdit && dialog.open()}
-        onClear={() => onChangeDue({ date: '', time: '' }, 'tapped')}
+        onClear={() => onChangeDue({ date: '', time: '', isOptional: false }, 'tapped')}
       />
       {repeat !== null && (
         <View style={styles.repeat}>
@@ -58,6 +58,8 @@ export function DueFields({
           draft={dialog.draft}
           error={dialog.error}
           canEdit={canEdit}
+          optional={dialog.optional}
+          ifMissed={dialog.ifMissed}
           calendar={dialog.calendar}
           time={dialog.time}
           repeat={dialog.repeat}

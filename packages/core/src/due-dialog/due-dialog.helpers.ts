@@ -6,7 +6,7 @@ import {
   toFirstDayOfWeekAt,
 } from '../day-and-time/user-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
-import type { RepeatChange, RepeatPreset } from '../task/repeat.domain';
+import type { IfMissed, Repeat, RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { toRepeatLabel } from '../task/repeat-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
@@ -17,6 +17,7 @@ import type {
   DueCalendarSettings,
   DueCalendarSettingsInput,
   DueDialogPieceInput,
+  IfMissedShownInput,
   ShadedDialogDatesInput,
   ShownEndsInput,
   ShownPresetInput,
@@ -45,12 +46,14 @@ export function toDraftMonth(draft: string, shownMonth: string): string {
   return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
 }
 
-export function toDialogDue({ openedDate, draft, timeDraft }: DialogDueInput): DueDraft {
+export function toDialogDue(input: DialogDueInput): DueDraft {
+  const { openedDate, draft, timeDraft, isOptional } = input;
+
   if (draft.trim() !== '') {
-    return { date: draft, time: timeDraft };
+    return { date: draft, time: timeDraft, isOptional };
   }
 
-  return { date: '', time: openedDate === '' ? timeDraft : '' };
+  return { date: '', time: openedDate === '' ? timeDraft : '', isOptional: false };
 }
 
 export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): RepeatPreset {
@@ -62,6 +65,11 @@ export function isEndsShown(context: ShownPresetInput): boolean {
   const type = context.custom === null ? context.repeat?.type : context.custom.type;
   const isSpecificDates = preset === 'custom' && type === 'specificDates';
   return preset !== 'none' && !isSpecificDates;
+}
+
+export function isIfMissedShown(context: IfMissedShownInput): boolean {
+  const { repeat } = toDraftRepeat(context);
+  return repeat?.type === 'dueDates' && !context.isOptional;
 }
 
 export function toCustomBoxText(context: ShownEndsInput): string {
@@ -127,11 +135,17 @@ function toDraftRepeat(input: ShownEndsInput): RepeatChange {
     const chosen = isDueDate ? toCustomRepeat(custom, draft) : null;
     const editedEnds = toEditedEnds(input);
     const ended = withDraftEnds(chosen, editedEnds);
-    return { repeat: keepCompletions(repeat, ended) };
+    const kept = keepCompletions(repeat, ended);
+    return { repeat: withIfMissed(kept, input.ifMissed) };
   }
 
   const chosen =
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
   const ended = withDraftEnds(chosen, ends);
-  return { repeat: keepCompletions(repeat, ended) };
+  const kept = keepCompletions(repeat, ended);
+  return { repeat: withIfMissed(kept, input.ifMissed) };
+}
+
+function withIfMissed(repeat: Repeat | null, ifMissed: IfMissed) {
+  return repeat?.type === 'dueDates' ? { ...repeat, ifMissed } : repeat;
 }

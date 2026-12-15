@@ -27,7 +27,7 @@ describe('step modes in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       steps: [],
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
     const stepsChanged = { type: 'stepsChanged' as const, draft, timing: 'tapped' as const };
@@ -145,7 +145,7 @@ describe('step modes in the task editor machine', () => {
       steps: [
         { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
       ],
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
     const { actor } = await startReadyEditor({ task });

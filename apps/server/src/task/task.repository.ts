@@ -26,6 +26,7 @@ const taskColumns = {
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
+  isDueOptional: task.isDueOptional,
   repeat: task.repeat,
 };
 
@@ -110,6 +111,7 @@ export class TaskRepository implements TaskRepositoryInterface {
         priority,
         dueDate: due?.date ?? null,
         dueTime: due?.time ?? null,
+        isDueOptional: due?.isOptional ?? false,
         repeat,
       })
       .where(matchesTask)
@@ -198,17 +200,12 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    {
-      createdAt,
-      dueDate,
-      dueTime,
-      repeat,
-      ...fields
-    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    row: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
-    const dueClockTime = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
+    const { createdAt, dueDate, dueTime, isDueOptional, repeat, ...fields } = row;
+    const time = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
     return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
   }

@@ -11,7 +11,8 @@ import { toDayText } from '../task/due-text.helpers';
 import { toEndCountText, toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
+import { stepStatusLabels, taskStatusLabels } from '../task/status-labels.domain';
+import type { Due, Task } from '../task/task.domain';
 import { taskPriorityLabels } from '../task/task-priority.domain';
 import { isShown } from './history-filter.helpers';
 import type {

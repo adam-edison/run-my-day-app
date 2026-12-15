@@ -19,13 +19,14 @@ describe('undoing the completion of a recurring task in the task editor machine'
       createdAt: '2026-12-10T10:00:00.000Z',
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
         ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       steps: [
         {
           id: stepId,
@@ -36,7 +37,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
         },
       ],
     };
-    const restartedTask = { ...task, due: { date: '2026-12-25', time: null } };
+    const restartedTask = { ...task, due: { date: '2026-12-25', time: null, isOptional: false } };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
@@ -48,7 +49,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-25', time: '' });
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-25',
+      time: '',
+      isOptional: false,
+    });
 
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
@@ -58,15 +63,20 @@ describe('undoing the completion of a recurring task in the task editor machine'
         id: task.id,
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           ends: { type: 'never' },
         },
       },
       expect.any(AbortSignal)
     );
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-18', time: '' });
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-18',
+      time: '',
+      isOptional: false,
+    });
   });
 });

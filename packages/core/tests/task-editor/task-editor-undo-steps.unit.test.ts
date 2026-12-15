@@ -49,8 +49,8 @@ describe('undoing step changes in the task editor machine', () => {
     };
     const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
     const longerDishes = { ...dishes, estimateSeconds: 600 };
-    const noDue = { date: '', time: '' };
-    const due = { date: '2026-12-18', time: '' };
+    const noDue = { date: '', time: '', isOptional: false };
+    const due = { date: '2026-12-18', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
@@ -153,7 +153,7 @@ describe('undoing step changes in the task editor machine', () => {
     const steps = [
       { key: dishesId, title: 'Dishes', estimateSeconds: 300, status: 'ready' as const },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({

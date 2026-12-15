@@ -35,12 +35,13 @@ describe('completions that show no completion confirmation in the task editor ma
       priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,
-      due: { date: '2026-12-15', time: null },
+      due: { date: '2026-12-15', time: null, isOptional: false },
       steps: [firstStep, secondStep],
     };
     const markedTask = {
@@ -75,7 +76,7 @@ describe('completions that show no completion confirmation in the task editor ma
       repeat: null,
       title: 'Call the bank',
       status: 'ready' as const,
-      due: { date: '2026-12-15', time: null },
+      due: { date: '2026-12-15', time: null, isOptional: false },
       steps: [step],
     };
     const doneTask = {
@@ -109,12 +110,13 @@ describe('completions that show no completion confirmation in the task editor ma
       priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 1, completedCount: 0 },
       },
       title: 'Water plants',
       status: 'ready' as const,
-      due: { date: '2026-12-15', time: null },
+      due: { date: '2026-12-15', time: null, isOptional: false },
       steps: [step],
     };
     const endedTask = {

@@ -130,7 +130,7 @@ describe('History days', () => {
           eventType: 'edited',
           changes: {
             steps: { old: oneStep, new: twoSteps },
-            due: { old: { date: '2026-12-18', time: null }, new: null },
+            due: { old: { date: '2026-12-18', time: null, isOptional: false }, new: null },
           },
         },
         {

@@ -43,7 +43,7 @@ describe('deleting in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

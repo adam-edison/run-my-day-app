@@ -19,7 +19,7 @@ describe('task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       repeat: null,
     };
 
@@ -49,7 +49,7 @@ describe('task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: null,
     };
 
@@ -79,7 +79,7 @@ describe('task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       repeat: null,
     };
 
@@ -117,7 +117,7 @@ describe('task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-18', time: '09:00' },
+      due: { date: '2026-12-18', time: '09:00', isOptional: false },
       repeat: null,
     };
 

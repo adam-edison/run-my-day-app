@@ -43,7 +43,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       status: 'ready' as const,
     };
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({ type: 'selectStarted' });
@@ -106,7 +106,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       status: 'ready' as const,
     };
     const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({ type: 'selectStarted' });

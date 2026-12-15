@@ -18,6 +18,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
   it('shows Done and the struck-through due date, then Ready and the next due date, with a toast that undoes the completion', async () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -26,7 +27,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
       createdAt: '2026-12-10T10:00:00.000Z',
       priority: 'none' as const,
       status: 'ready' as const,
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat,
       title: 'Take out recycling',
       steps: [
@@ -75,9 +76,10 @@ describe('the completion confirmation of a recurring task in the task editor', (
       createdAt: '2026-12-10T10:00:00.000Z',
       priority: 'none' as const,
       status: 'ready' as const,
-      due: { date: '2026-12-13', time: '09:30' },
+      due: { date: '2026-12-13', time: '09:30', isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },

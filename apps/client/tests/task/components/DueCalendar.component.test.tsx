@@ -54,7 +54,7 @@ describe('calendar in the due date dialog', () => {
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-24');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-24', time: null },
+      { date: '2026-12-24', time: null, isOptional: false },
     ]);
   });
 
@@ -64,7 +64,7 @@ describe('calendar in the due date dialog', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-20', time: null },
+      due: { date: '2026-12-20', time: null, isOptional: false },
       repeat: null,
       title: 'Renew passport',
       steps: [
@@ -99,7 +99,7 @@ describe('calendar in the due date dialog', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2027-03-05', time: null },
+      due: { date: '2027-03-05', time: null, isOptional: false },
       repeat: null,
       title: 'Renew passport',
       steps: [

@@ -55,7 +55,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -66,7 +66,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -79,7 +79,7 @@ describe('queued and retried saves in the task editor machine', () => {
     expect(saveTask).toHaveBeenCalledTimes(2);
     expect(saveTask.mock.calls[1]?.[0]).toMatchObject({
       title: 'Pay the rent',
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: null,
       editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     });
@@ -131,7 +131,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
       timing: 'tapped',
@@ -187,7 +187,7 @@ describe('queued and retried saves in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });

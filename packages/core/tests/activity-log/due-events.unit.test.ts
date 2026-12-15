@@ -9,7 +9,7 @@ describe('due date events in the activity log', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -22,7 +22,7 @@ describe('due date events in the activity log', () => {
         },
       ],
     };
-    const after = { ...before, due: { date: '2026-12-19', time: '17:00' } };
+    const after = { ...before, due: { date: '2026-12-19', time: '17:00', isOptional: false } };
 
     expect(toTaskEditedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([
       {
@@ -32,8 +32,8 @@ describe('due date events in the activity log', () => {
         eventType: 'edited',
         changes: {
           due: {
-            old: { date: '2026-12-18', time: null },
-            new: { date: '2026-12-19', time: '17:00' },
+            old: { date: '2026-12-18', time: null, isOptional: false },
+            new: { date: '2026-12-19', time: '17:00', isOptional: false },
           },
         },
       },
@@ -46,7 +46,7 @@ describe('due date events in the activity log', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -64,7 +64,7 @@ describe('due date events in the activity log', () => {
     const events = toTaskEditedEvents(before, after, '2026-12-10T10:05:00.000Z');
 
     expect(events.map(event => event.changes)).toEqual([
-      { due: { old: { date: '2026-12-18', time: '17:00' }, new: null } },
+      { due: { old: { date: '2026-12-18', time: '17:00', isOptional: false }, new: null } },
     ]);
   });
 });

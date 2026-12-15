@@ -12,7 +12,12 @@ import type { ComponentRef, ComponentType, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { CustomRepeatControls, RepeatControls, RepeatEndsControls } from './repeat.domain';
+import type {
+  CustomRepeatControls,
+  IfMissedControls,
+  RepeatControls,
+  RepeatEndsControls,
+} from './repeat.domain';
 
 type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => void;
 
@@ -55,10 +60,21 @@ export interface DueTimeFieldProps extends DueTimeControls {
   onSet: () => void;
 }
 
+export interface DueOptionalControls {
+  isOptional: boolean;
+  onChangeOptional: (isOptional: boolean) => void;
+}
+
+export interface DueOptionalSwitchProps extends DueOptionalControls {
+  canEdit: boolean;
+}
+
 export interface DueDialogProps {
   draft: string;
   error: string | null;
   canEdit: boolean;
+  optional: DueOptionalControls;
+  ifMissed: IfMissedControls | null;
   calendar: DueCalendarControls;
   time: DueTimeControls;
   repeat: RepeatControls;

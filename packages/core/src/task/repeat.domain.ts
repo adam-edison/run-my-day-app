@@ -114,6 +114,8 @@ export const repeatEndsSchema = z.discriminatedUnion('type', [
     }),
 ]);
 
+export const ifMissedSchema = z.enum(['oweAll', 'stayOverdue']);
+
 export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
 
 const repeatDateSchema = z.iso.date();
@@ -124,7 +126,12 @@ const repeatDatesSchema = z
   .transform(toSortedDates);
 
 export const repeatSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('dueDates'), rule: calendarRuleSchema, ends: repeatEndsSchema }),
+  z.strictObject({
+    type: z.literal('dueDates'),
+    rule: calendarRuleSchema,
+    ifMissed: ifMissedSchema,
+    ends: repeatEndsSchema,
+  }),
   z.strictObject({
     type: z.literal('completionDate'),
     interval: intervalSchema,
@@ -174,6 +181,8 @@ export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
 
 export type EndCount = Extract<RepeatEnds, { type: 'afterCount' }>;
+
+export type IfMissed = z.infer<typeof ifMissedSchema>;
 
 export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
 

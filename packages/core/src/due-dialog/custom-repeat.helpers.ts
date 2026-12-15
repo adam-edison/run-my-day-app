@@ -71,7 +71,7 @@ export function toCustomRepeat(draft: CustomRepeatDraft, dueDate: string): Repea
   }
 
   const rule = toCustomRule(draft, interval, dueDate);
-  return { type: 'dueDates', rule, ends: neverEnds };
+  return { type: 'dueDates', rule, ifMissed: 'oweAll', ends: neverEnds };
 }
 
 export function readCustomIssues(draft: CustomRepeatDraft, dueDate: string): string[] {

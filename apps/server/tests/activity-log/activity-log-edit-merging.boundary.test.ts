@@ -20,7 +20,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const first = await client.patch(path).send({
       title: 'Submit form',
       steps: longer,
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
       editEventId: null,
     });

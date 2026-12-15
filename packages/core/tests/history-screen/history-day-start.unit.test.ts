@@ -11,7 +11,9 @@ describe('History days and the day start', () => {
           itemType: 'task',
           itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
           eventType: 'edited',
-          changes: { due: { old: null, new: { date: '2026-12-18', time: '17:00' } } },
+          changes: {
+            due: { old: null, new: { date: '2026-12-18', time: '17:00', isOptional: false } },
+          },
         },
       ],
       tasks: [
@@ -30,7 +32,7 @@ describe('History days and the day start', () => {
               timeSpentSeconds: null,
             },
           ],
-          due: { date: '2026-12-18', time: '17:00' },
+          due: { date: '2026-12-18', time: '17:00', isOptional: false },
           repeat: null,
         },
       ],

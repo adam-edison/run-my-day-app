@@ -65,7 +65,7 @@ describe('client RPC adapters for the task editor', () => {
     await expect(taskApi.getTask({ id }, signal)).resolves.toEqual({ type: 'loaded', task });
     const steps = [{ id: doneStep.id, title: 'Pay rent', estimateSeconds: 300 }];
     const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
-    const due = { date: '2026-12-18', time: '17:00' };
+    const due = { date: '2026-12-18', time: '17:00', isOptional: false };
     await expect(
       taskApi.saveTask(
         { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },

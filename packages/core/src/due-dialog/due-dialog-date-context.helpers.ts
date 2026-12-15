@@ -38,15 +38,27 @@ export function isReturningFocus({ context, event }: DueDialogPieceInput): boole
 
 export function toOpenContents({ event }: DueDialogPieceInput) {
   assertEvent(event, ['fieldFocused', 'opened']);
-  const { date, time } = event.due;
+  const { date, time, isOptional } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {
     ...initialDueDialogContents,
     openedDate: date,
     draft: date,
     timeDraft: time,
+    isOptional,
     clockStartTime: time,
     month: toDraftMonth(date, todayMonth),
     repeat: event.repeat,
+    ifMissed: event.repeat?.type === 'dueDates' ? event.repeat.ifMissed : 'oweAll',
   };
+}
+
+export function toOptionalContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'optionalSwitched');
+  return { isOptional: event.isOptional };
+}
+
+export function toIfMissedContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'ifMissedChosen');
+  return { ifMissed: event.ifMissed };
 }

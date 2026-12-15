@@ -53,39 +53,27 @@ export const stepStatusSchema = z.enum([
   'skipped',
 ]);
 
-export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
-  inbox: 'Inbox',
-  backlog: 'Backlog',
-  ready: 'Ready',
-  started: 'Started',
-  done: 'Done',
-  canceled: 'Canceled',
-};
-
-export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
-  ready: 'Ready',
-  current: 'Current',
-  background: 'Background',
-  interrupted: 'Interrupted',
-  done: 'Done',
-  skipped: 'Skipped',
-};
-
 export const defaultStepEstimateSeconds = 300;
 
 export const taskTitleSchema = titleSchemas.request;
 
-export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
+export const dueSchema = z.strictObject({
+  date: dueDateSchema,
+  time: dueTimeSchema.nullable(),
+  isOptional: z.boolean(),
+});
 
 const optionalDueSchema = dueSchema.nullable();
 
 export const dueDraftSchema = z
-  .strictObject({ date: z.string().trim(), time: z.string().trim() })
+  .strictObject({ date: z.string().trim(), time: z.string().trim(), isOptional: z.boolean() })
   .refine(({ date, time }) => date !== '' || time === '', {
     error: 'Set the due date first.',
     path: ['time'],
   })
-  .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
+  .transform(({ date, time, isOptional }) =>
+    date === '' ? null : { date, time: time || null, isOptional }
+  )
   .pipe(optionalDueSchema);
 
 export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });

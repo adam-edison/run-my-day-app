@@ -89,7 +89,7 @@ describe('a Done or Canceled task through the API', () => {
         title: 'Call the bank',
         status: 'ready',
         steps: stepRequests,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -162,7 +162,7 @@ describe('a Done or Canceled task through the API', () => {
         id,
         status: 'done',
         steps: [{ id: steps[0].id, status: 'done', timeSpentSeconds: 300 }],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
       },
     });

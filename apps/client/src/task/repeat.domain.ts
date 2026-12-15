@@ -1,6 +1,11 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { CustomRepeatDraft } from '@run-my-day/core/due-dialog';
-import type { RepeatEndsDraft, RepeatPreset, RepeatPresetChoice } from '@run-my-day/core/task';
+import type {
+  IfMissed,
+  RepeatEndsDraft,
+  RepeatPreset,
+  RepeatPresetChoice,
+} from '@run-my-day/core/task';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
 
@@ -93,6 +98,25 @@ export interface RepeatEndDateDialogProps extends RepeatEndCalendarControls {
 export interface RepeatEndCountDialogProps extends RepeatEndCountControls {
   canEdit: boolean;
 }
+
+export interface IfMissedControls {
+  ifMissed: IfMissed;
+  onChooseIfMissed: (ifMissed: string) => void;
+}
+
+export interface IfMissedFieldProps extends IfMissedControls {
+  canEdit: boolean;
+}
+
+export const ifMissedChoices: Choice[] = [
+  { value: 'oweAll', label: 'Owe all' },
+  { value: 'stayOverdue', label: 'Stay overdue' },
+];
+
+export const ifMissedExplanations: Record<IfMissed, string> = {
+  oweAll: 'every missed date stays owed',
+  stayOverdue: 'missed dates are not owed',
+};
 
 export const repeatEndsChoices: Choice[] = [
   { value: 'never', label: 'Endless' },

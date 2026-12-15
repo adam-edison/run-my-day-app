@@ -83,17 +83,20 @@ export class TaskService implements TaskServiceInterface {
     return task;
   }
 
-  findTasks(): Promise<Task[]> {
-    return this.taskRepository.findTasks(this.userId);
+  async findTasks(): Promise<Task[]> {
+    const tasks = await this.taskRepository.findTasks(this.userId);
+    return this.taskRecurrenceService.toCurrentTasks(tasks);
   }
 
-  getTask(request: TaskIdRequest): Promise<Task> {
-    return this.taskRepository.getTask(request, this.userId);
+  async getTask(request: TaskIdRequest): Promise<Task> {
+    const task = await this.taskRepository.getTask(request, this.userId);
+    return this.taskRecurrenceService.toCurrentTask(task);
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const { id, title, status, priority, steps, due, repeat } = request;
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const saved = await this.taskRepository.lockTask({ id }, this.userId);
+    const before = await this.taskRecurrenceService.toCurrentTask(saved);
     const savedPriority = priority ?? before.priority;
     const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
     const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };

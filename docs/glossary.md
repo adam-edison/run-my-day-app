@@ -334,12 +334,6 @@ Move-up conditions are conditions on a level that move a progression or habit up
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
-### Move on
-
-Move on is an if missed choice under which a missed date passes and the task is never overdue.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
-
 ### Nagging
 
 Nagging is a repeated announcement that plays while a step needs your input.
@@ -382,6 +376,12 @@ A one-time task is a task without a repeat.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
+### Optional due date
+
+An optional due date is a due date that never makes its task overdue. When the date passes without a completion, the task moves on.
+
+Example: "Stretch" is optional and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
+
 ### Overtime
 
 Overtime is the time a step with wait for done runs past its estimate until you confirm it done.
@@ -390,7 +390,7 @@ Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15
 
 ### Owe all
 
-Owe all is an if missed choice under which every missed date of a repeat is owed.
+Owe all is the default if missed choice under which every missed date of a repeat is owed.
 
 Example: Rent is owed for March and April, so each missed month stays overdue until it is paid.
 
@@ -578,7 +578,7 @@ Example: You set "Fix sink" to Started when you start on it.
 
 ### Stay overdue
 
-Stay overdue is the default if missed choice under which a missed task stays overdue until you complete it once.
+Stay overdue is an if missed choice under which a missed task stays overdue until you complete it once.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
 

@@ -44,7 +44,7 @@ describe('retry delays in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });

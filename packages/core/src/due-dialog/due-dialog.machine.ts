@@ -31,7 +31,9 @@ import {
 import {
   isReturningFocus,
   toDraftContents,
+  toIfMissedContents,
   toOpenContents,
+  toOptionalContents,
   toPresetContents,
   toShiftedMonthContents,
   toShortcutContents,
@@ -64,6 +66,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       forgetReturningFocus: assign({ isReturningFocus: false }),
       recordDraft: assign(toDraftContents),
       recordTime: assign(toTimeContents),
+      recordOptional: assign(toOptionalContents),
+      recordIfMissed: assign(toIfMissedContents),
       openClock: assign(toClockOpenContents),
       restoreTime: assign(toRestoredTimeContents),
       recordShortcutDate: assign(toShortcutContents),
@@ -177,6 +181,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
         on: {
           draftChanged: { actions: 'recordDraft' },
           timeChanged: { actions: 'recordTime' },
+          optionalSwitched: { actions: 'recordOptional' },
+          ifMissedChosen: { actions: 'recordIfMissed' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
             { guard: 'isEndsInvalid', actions: 'recordEndsError' },

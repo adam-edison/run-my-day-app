@@ -8,7 +8,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-03-05', time: '' },
+      due: { date: '2027-03-05', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -21,7 +21,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -34,7 +34,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -52,7 +52,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2027-01-31',
       repeat: null,
     });
@@ -66,7 +66,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -87,7 +87,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -103,7 +103,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -121,7 +121,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-03-05', time: '' },
+      due: { date: '2027-03-05', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -135,7 +135,7 @@ describe('due dialog calendar', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -147,6 +147,9 @@ describe('due dialog calendar', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-24', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-24', time: '', isOptional: false },
+      null
+    );
   });
 });

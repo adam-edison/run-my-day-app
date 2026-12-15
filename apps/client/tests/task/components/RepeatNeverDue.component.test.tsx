@@ -20,9 +20,10 @@ describe('a due date move that leaves a repeat with no later date', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2027-03-31', time: null },
+      due: { date: '2027-03-31', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'monthly' as const,
           interval: 12,
