@@ -103,6 +103,7 @@ interface RepeatEndCalendarControls {
 export interface RepeatEndsControls {
   ends: RepeatEndsDraft;
   error: string | null;
+  note: string | null;
   calendar: RepeatEndCalendarControls;
   onChooseEnds: (choice: string) => void;
   onChangeDate: (date: string) => void;

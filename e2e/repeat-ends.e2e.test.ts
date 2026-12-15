@@ -13,7 +13,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('repeat ends', () => {
-  test('ends a daily repeat by a repeat count and by an end date, refuses ends that never come due, undoes and redoes the end, and fits at phone width', async ({
+  test('ends a daily repeat by a repeat count and by an end date, notes the last time, undoes and redoes the end, and fits at phone width', async ({
     page,
   }) => {
     const account = {
@@ -29,7 +29,7 @@ test.describe('repeat ends', () => {
     const timesLeft = dialog.getByRole('textbox', { name: 'Times left' });
     const endDate = dialog.getByRole('textbox', { name: 'End date' });
     const endCalendar = page.getByRole('dialog', { name: 'Choose the end date' });
-    const neverDue = dialog.getByText('This task would never come due again.');
+    const lastTime = dialog.getByText('This will be the last time this task comes due.');
     const saved = page.getByText('All changes saved');
 
     await page.goto('/create-account');
@@ -59,12 +59,10 @@ test.describe('repeat ends', () => {
     await expect(timesLeft).toHaveValue('');
 
     await timesLeft.fill('1');
-    await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(neverDue).toBeVisible();
-    await expect(dialog).toBeVisible();
-    await expect(dueDate).toHaveValue('');
+    await expect(lastTime).toBeVisible();
 
     await timesLeft.fill('2');
+    await expect(lastTime).toBeHidden();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
     await expect(dueDate).toHaveValue(toIsoDate(today));
@@ -145,10 +143,7 @@ test.describe('repeat ends', () => {
     await endCalendar.getByRole('button', { name: toDayLabel(today) }).click();
     await expect(endCalendar).toBeHidden();
     await expect(endDate).toHaveValue(toIsoDate(today));
-
-    await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(neverDue).toBeVisible();
-    await expect(dueDate).toHaveValue('');
+    await expect(lastTime).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Open the end date calendar' }).click();
     await pressCalendarDay(endCalendar, tomorrow);

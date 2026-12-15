@@ -105,7 +105,6 @@ export interface ShownEndsInput extends ShownPresetInput {
 export interface EndsIssueInput extends DueCalendarSettings {
   repeat: Repeat | null;
   dueDate: string;
-  isEndsChanged: boolean;
 }
 
 export type RuleEndsIssueInput = Omit<EndsIssueInput, 'repeat'> & { repeat: RuleRepeat };
@@ -130,6 +129,8 @@ export interface DueCalendarSettings {
   today: string;
   firstDayOfWeek: DayOfTheWeek;
 }
+
+export const lastTimeNote = 'This will be the last time this task comes due.';
 
 export const initialDueDialogContents: DueDialogContext = {
   field: 'date',
