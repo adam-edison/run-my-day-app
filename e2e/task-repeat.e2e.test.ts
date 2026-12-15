@@ -44,4 +44,36 @@ test.describe('repeating tasks', () => {
 
     await expect(dueDate).toHaveValue('2026-12-14');
   });
+
+  test('chooses a weekly repeat and finds its repeat text in the editor after Set date, after the save, and after a reload', async ({
+    page,
+  }) => {
+    const account = {
+      name: 'Ada',
+      email: 'repeat-text@example.com',
+      password: 'a-long-test-password',
+    };
+
+    await page.goto('/create-account');
+    await fillNewAccount(page, account);
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByLabel('Task title').fill('Water plants');
+    await page.getByLabel('Task title').press('Enter');
+    await page.getByRole('link', { name: 'Water plants', exact: true }).click();
+    await page.getByLabel('Due date', { exact: true }).click();
+    const dialog = dueDateDialog(page);
+    await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
+    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+
+    const repeatText = page.getByRole('img', { name: 'Repeats weekly on Monday' });
+    await expect(repeatText).toHaveText('weekly on Monday');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(repeatText).toHaveText('weekly on Monday');
+
+    await page.reload();
+
+    await expect(repeatText).toHaveText('weekly on Monday');
+  });
 });

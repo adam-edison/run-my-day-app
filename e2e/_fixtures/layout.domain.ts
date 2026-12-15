@@ -29,3 +29,20 @@ export interface TaskRowParts {
   lineParts: Locator[];
   estimate: Locator;
 }
+
+export interface EditorRepeatLayout {
+  isRepeatOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideCard: boolean;
+  arePartsSideBySide: boolean;
+  isEachPartOnOneLine: boolean;
+  isRepeatBelowDueFields: boolean;
+  isRepeatAboveSteps: boolean;
+}
+
+export interface EditorRepeatParts {
+  card: Locator;
+  repeat: Locator;
+  dueFields: Locator[];
+  steps: Locator;
+}
