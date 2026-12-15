@@ -30,8 +30,8 @@ test.describe('repeat ends', () => {
       email: 'repeat-ends@example.com',
       password: 'a-long-test-password',
     };
-    const yesterday = dayFromToday(-1);
     const today = dayFromToday(0);
+    const lastMonthMiddle = new Date(today.getFullYear(), today.getMonth() - 1, 15);
     const tomorrow = dayFromToday(1);
     const dialog = dueDateDialog(page);
     const dueDate = page.getByLabel('Due', { exact: true });
@@ -162,7 +162,12 @@ test.describe('repeat ends', () => {
       endCalendar.getByText(`Choose a date on or after ${toShortDayLabel(today)}`)
     ).toBeVisible();
     await expect(endCalendar.getByText(toMonthLabel(today))).toBeVisible();
-    await expect(endCalendar.getByRole('button', { name: toDayLabel(yesterday) })).toBeDisabled();
+    await endCalendar.getByRole('button', { name: 'Show the previous month' }).click();
+    await expect(
+      endCalendar.getByRole('button', { name: toDayLabel(lastMonthMiddle) })
+    ).toBeDisabled();
+    await endCalendar.getByRole('button', { name: 'Show this month' }).click();
+    await expect(endCalendar.getByText(toMonthLabel(today))).toBeVisible();
 
     await endCalendar.getByRole('button', { name: toDayLabel(today) }).click();
     await expect(endCalendar).toBeHidden();
