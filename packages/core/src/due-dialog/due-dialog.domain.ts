@@ -1,10 +1,11 @@
 import type { DayAndTimeVersion, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
+import type { Repeat, RepeatPreset } from '../task/repeat.domain';
 import type { DateShortcut, DueDraft } from '../task/task.domain';
 
 export type DueField = keyof DueDraft;
 
 export interface DueDialogEffects {
-  setDue(due: DueDraft): void;
+  setDue(due: DueDraft, repeat: Repeat | null): void;
   returnFocus(field: DueField): void;
 }
 
@@ -14,6 +15,8 @@ interface DueDialogContext {
   error: string | null;
   returningFocusTo: DueField | null;
   month: string;
+  repeat: Repeat | null;
+  preset: RepeatPreset | null;
 }
 
 export interface DialogDueInput {
@@ -23,8 +26,9 @@ export interface DialogDueInput {
 }
 
 type DueDialogEvent =
-  | { type: 'fieldFocused'; field: DueField; due: DueDraft; today: string }
-  | { type: 'opened'; field: DueField; due: DueDraft; today: string }
+  | { type: 'fieldFocused'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'opened'; field: DueField; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'draftChanged'; draft: string }
   | { type: 'shortcutChosen'; shortcut: DateShortcut; today: string }
   | { type: 'monthShifted'; change: number }
@@ -33,7 +37,7 @@ type DueDialogEvent =
   | { type: 'minuteChosen'; minute: number }
   | { type: 'hourModeChosen' }
   | { type: 'minuteModeChosen' }
-  | { type: 'setPressed'; due: DueDraft }
+  | { type: 'setPressed'; due: DueDraft; repeat: Repeat | null }
   | { type: 'dismissed' };
 
 export type ClockMode = 'hour' | 'minute';
@@ -65,6 +69,12 @@ export interface DialPointInput {
   radius: number;
 }
 
+export interface ShownPresetInput {
+  draft: string;
+  repeat: Repeat | null;
+  preset: RepeatPreset | null;
+}
+
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
   events: DueDialogEvent;
@@ -92,4 +102,6 @@ export const initialDueDialogContents: DueDialogContext = {
   error: null,
   returningFocusTo: null,
   month: '',
+  repeat: null,
+  preset: null,
 };

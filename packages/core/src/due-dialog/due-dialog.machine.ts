@@ -8,7 +8,13 @@ import {
   type DueDialogPieceInput,
   initialDueDialogContents,
 } from './due-dialog.domain';
-import { readDraftIssues, toDialogDue, toDialogDueInput, toDraftMonth } from './due-dialog.helpers';
+import {
+  readDraftIssues,
+  toDialogDue,
+  toDialogDueInput,
+  toDialogRepeat,
+  toDraftMonth,
+} from './due-dialog.helpers';
 
 export function createDueDialogMachine(effects: DueDialogEffects) {
   return setup({
@@ -24,6 +30,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       forgetReturningFocus: assign({ returningFocusTo: null }),
       recordDraft: assign(toDraftContents),
       recordShortcutDate: assign(toShortcutContents),
+      recordPreset: assign(toPresetContents),
       shiftMonth: assign(toShiftedMonthContents),
       showThisMonth: assign(toThisMonthContents),
       recordHour: assign(toHourContents),
@@ -32,7 +39,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       setDue: piece => {
         const input = toDialogDueInput(piece);
         const dialogDue = toDialogDue(input);
-        effects.setDue(dialogDue);
+        const { repeat } = toDialogRepeat(piece, dialogDue);
+        effects.setDue(dialogDue, repeat);
       },
       returnFocus: ({ context }) => effects.returnFocus(context.field),
       recordReturningFocus: assign(({ context }) => ({ returningFocusTo: context.field })),
@@ -59,6 +67,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           date: {
             on: {
               shortcutChosen: { actions: 'recordShortcutDate' },
+              presetChosen: { actions: 'recordPreset' },
               monthShifted: { actions: 'shiftMonth' },
               thisMonthPressed: { actions: 'showThisMonth' },
             },
@@ -118,7 +127,14 @@ function toOpenContents({ event }: DueDialogPieceInput) {
     error: null,
     returningFocusTo: null,
     month: toDraftMonth(draft, todayMonth),
+    repeat: event.repeat,
+    preset: null,
   };
+}
+
+function toPresetContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'presetChosen');
+  return { preset: event.preset };
 }
 
 function toDraftContents({ context, event }: DueDialogPieceInput) {

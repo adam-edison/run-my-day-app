@@ -1,0 +1,115 @@
+import { Temporal } from 'temporal-polyfill';
+
+import { daysOfTheWeek } from '../day-and-time/day-and-time.domain';
+import {
+  type CalendarRule,
+  type PresetRepeatInput,
+  type Repeat,
+  type RepeatChange,
+  type RepeatEnds,
+  type RepeatPreset,
+  type RepeatPresetChoice,
+  type RulePreset,
+  repeatSchema,
+  rulePresetSchema,
+} from './repeat.domain';
+import { toRepeatLabel, toRuleLabel } from './repeat-text.helpers';
+import { dueDateSchema } from './task.domain';
+
+const rulePresets = rulePresetSchema.options;
+
+const presetLabels: Record<RulePreset, string> = {
+  daily: 'Daily',
+  weekly: 'Weekly',
+  weekdays: 'Every weekday',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+};
+
+const neverEnds: RepeatEnds = { type: 'never' };
+
+export function toRepeatPreset(repeat: Repeat | null, dueDate: string): RepeatPreset {
+  if (repeat === null) {
+    return 'none';
+  }
+
+  if (repeat.type !== 'dueDates' || !isDueDate(dueDate)) {
+    return 'custom';
+  }
+
+  const ruleText = toRuleKey(repeat);
+  const matches = rulePresets.filter(preset => {
+    const presetRepeat = { ...repeat, rule: toPresetRule(preset, dueDate) };
+    return toRuleKey(presetRepeat) === ruleText;
+  });
+  return ruleText === '' ? 'custom' : (matches[0] ?? 'custom');
+}
+
+export function toPresetRepeat({ preset, dueDate, repeat }: PresetRepeatInput): RepeatChange {
+  if (preset === 'none' || !isDueDate(dueDate)) {
+    return { repeat: null };
+  }
+
+  if (preset === 'custom') {
+    return { repeat };
+  }
+
+  const ends = repeat === null || repeat.type === 'specificDates' ? neverEnds : repeat.ends;
+  const rule = toPresetRule(preset, dueDate);
+  return { repeat: { type: 'dueDates', rule, ends } };
+}
+
+export function toPresetChoices({
+  preset,
+  dueDate,
+  repeat,
+}: PresetRepeatInput): RepeatPresetChoice[] {
+  const hasDate = isDueDate(dueDate);
+  const choices: RepeatPresetChoice[] = rulePresets.map(value => ({
+    value,
+    label: hasDate ? toPresetLabel(value, dueDate) : presetLabels[value],
+  }));
+
+  if (preset !== 'custom' || repeat === null) {
+    return choices;
+  }
+
+  return [...choices, { value: 'custom', label: toRepeatLabel(repeat) }];
+}
+
+function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {
+  const date = Temporal.PlainDate.from(dueDate);
+
+  if (preset === 'daily') {
+    return { frequency: 'daily', interval: 1, skipWeekends: false };
+  }
+
+  if (preset === 'weekdays') {
+    return { frequency: 'weekly', interval: 1, days: daysOfTheWeek.slice(0, 5) };
+  }
+
+  if (preset === 'weekly') {
+    const day = daysOfTheWeek[date.dayOfWeek - 1] ?? 'monday';
+    return { frequency: 'weekly', interval: 1, days: [day] };
+  }
+
+  if (preset === 'monthly') {
+    return { frequency: 'monthly', interval: 1, on: { type: 'day', day: date.day } };
+  }
+
+  return { frequency: 'yearly', interval: 1, month: date.month, day: date.day };
+}
+
+function toPresetLabel(preset: RulePreset, dueDate: string): string {
+  const rule = toPresetRule(preset, dueDate);
+  return toRuleLabel(rule);
+}
+
+function toRuleKey(repeat: Repeat): string {
+  const parsed = repeatSchema.safeParse(repeat);
+  return parsed.success && parsed.data.type === 'dueDates' ? JSON.stringify(parsed.data.rule) : '';
+}
+
+function isDueDate(dueDate: string): boolean {
+  return dueDateSchema.safeParse(dueDate).success;
+}
