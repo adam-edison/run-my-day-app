@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
 import { AuthenticationClient } from '../../../src/authentication/api/authentication.client';
 import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
@@ -15,6 +16,7 @@ describe('sign-in password refusal', () => {
     const serverConnection = new ServerConnectionClient({
       serverOrigin: origin,
       requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
     const betterAuth = new BetterAuthClient({ serverConnection });
     const authentication = new AuthenticationClient({ betterAuth });

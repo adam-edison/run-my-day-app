@@ -2,18 +2,20 @@ import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
 import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
 import { useFonts } from 'expo-font';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { createAppClients } from '../app.container';
 import { AppClientsContext } from '../app.context';
+import { UpdateBar } from '../app-update/components/UpdateBar.component';
 import { ProtectedStack } from '../authentication/components/ProtectedStack.component';
 
 export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   const [clients] = useState(createAppClients);
+  useEffect(() => clients.appUpdate.start(), [clients]);
   const [fontsLoaded, fontError] = useFonts({
     Outfit_400Regular,
     Outfit_500Medium,
@@ -27,6 +29,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <AppClientsContext value={clients}>
+        <UpdateBar />
         <ProtectedStack />
       </AppClientsContext>
     </GestureHandlerRootView>

@@ -17,6 +17,8 @@ export class AuthenticationClientFake implements AuthenticationClientInterface {
   async findSignedInUserOrThrow(): Promise<SignedInUser> {
     throw new UnauthorizedError();
   }
+
+  async close(): Promise<void> {}
 }
 
 export class SignedInAuthenticationClientFake extends AuthenticationClientFake {
