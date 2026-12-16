@@ -30,6 +30,13 @@ export const ADD_ROUTINE_TEXTS: AddFormTexts = {
   savingMessage: 'Adding routine…',
 };
 
+export const ADD_ENTRY_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task or routine',
+  fieldLabel: 'Task or routine',
+  placeholder: 'Add a task or routine, press Enter',
+  savingMessage: 'Adding task…',
+};
+
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
