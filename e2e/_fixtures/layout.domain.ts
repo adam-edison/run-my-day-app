@@ -144,6 +144,25 @@ export interface PriorityMenuLayout {
   isPageInsideScreenWidth: boolean;
 }
 
+export interface TaskViewsLayout {
+  arePartsOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsApart: boolean;
+  isEachViewRowOnOneLine: boolean;
+  areViewRowsInsideTheList: boolean;
+}
+
+export interface TaskViewDialogPlace {
+  isJustUnderTheTitle: boolean;
+  isOnScreen: boolean;
+}
+
+export interface TaskViewsParts {
+  parts: Locator[];
+  list: Locator;
+  rows: Locator;
+}
+
 export interface ReadOnlyEditorLayout {
   areFieldsGreyed: boolean;
   isStatusClear: boolean;

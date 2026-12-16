@@ -164,8 +164,8 @@ export interface TaskViewPropertyDefinition {
   sortValue: TaskViewRead;
 }
 
-export interface TaskViewSortedTask {
-  task: Task;
+export interface TaskViewSortedTask<ViewTask extends Task = Task> {
+  task: ViewTask;
   values: TaskViewValue[];
 }
 

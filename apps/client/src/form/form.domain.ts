@@ -1,4 +1,4 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
@@ -37,6 +37,13 @@ export interface FieldMessageInput {
 
 export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
+}
+
+export interface SearchFieldProps {
+  label: string;
+  value: string;
+  style?: ComponentProps<typeof View>['style'];
+  onChangeText: (value: string) => void;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';

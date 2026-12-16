@@ -1,9 +1,16 @@
-import type { Task } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
+import { View } from 'react-native';
 
+import { SearchField } from '../../form/components/SearchField.component';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
+import { TaskViewList } from '../../task-view/components/TaskViewList.component';
+import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
+import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { spacing } from '../../theme/theme.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { AddTaskForm } from './AddTaskForm.component';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
@@ -12,8 +19,11 @@ import { TaskList } from './TaskList.component';
 import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 
 export function TasksScreen() {
+  const styles = useStyles();
+  const isPhone = useScreenSizeName() === 'phone';
   const {
     state,
+    allItems,
     items,
     areDoneAndCanceledShown,
     changeTitle,
@@ -21,16 +31,21 @@ export function TasksScreen() {
     refreshTasks,
     showDoneAndCanceled,
   } = useTaskScreen();
-
-  const taskListView = toTaskListView(state, items);
+  const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
+  const { chosenName, viewListProps } = picker;
+  const taskListView = toTaskListView(state, picker.pickedTasks.length, picker.isNarrowed);
   const isLoaded = taskListView !== 'loading' && taskListView !== 'loadFailed';
-  useScreenCount(isLoaded ? items.length : null);
+  useScreenCount(isLoaded ? picker.pickedTasks.length : null);
 
-  return (
-    <Card>
-      <ThemedText role="heading" aria-level={2} variant="sectionTitle">
-        Tasks
-      </ThemedText>
+  const card = (
+    <Card style={styles.card}>
+      {isPhone ? (
+        <TaskViewTitle {...viewListProps} chosenName={chosenName} />
+      ) : (
+        <ThemedText role="heading" aria-level={2} variant="sectionTitle">
+          {chosenName}
+        </ThemedText>
+      )}
       <AddTaskForm
         title={state.title}
         titleError={state.titleError}
@@ -49,13 +64,33 @@ export function TasksScreen() {
         onChangeTitle={changeTitle}
         onSubmitTask={submitTask}
       />
-      <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
-      <TaskList view={taskListView} tasks={items} onRetry={refreshTasks} />
+      <SearchField label="Search tasks" value={picker.search} onChangeText={picker.searchTasks} />
+      {picker.chosenView === null && (
+        <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
+      )}
+      <TaskList view={taskListView} tasks={picker.pickedTasks} onRetry={refreshTasks} />
     </Card>
+  );
+
+  if (isPhone) {
+    return card;
+  }
+
+  return (
+    <View style={styles.columns}>
+      <View style={styles.panel}>
+        <TaskViewList {...viewListProps} />
+      </View>
+      {card}
+    </View>
   );
 }
 
-function toTaskListView({ phase, tasks }: TaskScreenState, items: Task[]): TaskListView {
+function toTaskListView(
+  { phase, tasks }: TaskScreenState,
+  pickedCount: number,
+  isNarrowed: boolean
+): TaskListView {
   if (phase === 'loading' || phase === 'loadFailed') {
     return phase;
   }
@@ -64,9 +99,15 @@ function toTaskListView({ phase, tasks }: TaskScreenState, items: Task[]): TaskL
     return 'empty';
   }
 
-  if (items.length === 0) {
-    return 'allHidden';
+  if (pickedCount > 0) {
+    return 'tasks';
   }
 
-  return 'tasks';
+  return isNarrowed ? 'noMatch' : 'allHidden';
 }
+
+const useStyles = themedStyles(() => ({
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxl },
+  panel: { width: 260, paddingTop: spacing.xxl },
+  card: { flex: 1, minWidth: 0 },
+}));
