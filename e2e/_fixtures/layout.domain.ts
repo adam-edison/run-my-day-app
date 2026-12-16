@@ -156,5 +156,6 @@ export interface TimeZoneListLayout {
   isDialogInsideScreen: boolean;
   areChoicesInsideDialog: boolean;
   isPageInsideScreenWidth: boolean;
-  choiceLineCount: number;
+  choiceLineCounts: number[];
+  fieldLineCount: number;
 }

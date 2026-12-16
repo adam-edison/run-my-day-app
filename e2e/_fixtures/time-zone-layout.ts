@@ -9,11 +9,14 @@ export async function readTimeZoneListLayout(
 ): Promise<TimeZoneListLayout> {
   const dialog = page.getByRole('dialog', { name: 'Time zone' });
   const matchingChoices = dialog.getByRole('radio').filter({ hasText: choiceLabel });
-  const choice = dialog.getByRole('radio', { name: choiceLabel, exact: true });
+  const choices = await dialog.getByRole('radio').all();
+  const choiceLineCounts = await Promise.all(choices.map(countTextLines));
+  const field = page.getByRole('button', { name: /^Time zone, / });
   return {
     isDialogInsideScreen: await isInsideScreen(page, dialog),
     areChoicesInsideDialog: await isEachInside(matchingChoices, dialog),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    choiceLineCount: await countTextLines(choice),
+    choiceLineCounts: [...new Set(choiceLineCounts)],
+    fieldLineCount: await countTextLines(field),
   };
 }

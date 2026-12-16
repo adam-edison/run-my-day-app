@@ -77,6 +77,7 @@ export interface ChoiceFieldProps {
   search?: ChoiceSearch;
   clear?: ChoiceClear;
   isStacked?: boolean;
+  isOneLine?: boolean;
   shownValue?: string;
   isChosenAfterClose?: boolean;
   onChoose: (value: string) => void;

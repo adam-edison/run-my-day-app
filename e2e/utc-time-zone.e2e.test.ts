@@ -12,7 +12,8 @@ const fittingLayout = {
   isDialogInsideScreen: true,
   areChoicesInsideDialog: true,
   isPageInsideScreenWidth: true,
-  choiceLineCount: 1,
+  choiceLineCounts: [1],
+  fieldLineCount: 1,
 };
 
 test.describe('UTC time zone', () => {
@@ -81,6 +82,29 @@ test.describe('UTC time zone', () => {
     await page.reload();
 
     await expect(timeZone).toHaveText(utcLabel);
+  });
+});
+
+test.describe('time zone labels', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('keeps the field and every row of the whole list on one line on a phone and a desktop', async ({
+    page,
+  }) => {
+    const newYorkLabel = 'Automatic: (GMT-5) Eastern Time - New York City';
+    const timeZone = page.getByRole('button', { name: 'Time zone' });
+
+    await createAccount(page, 'one-line-time-zones@example.com');
+    await chooseFromAccountMenu(page, 'Settings');
+    await timeZone.click();
+
+    await expect(page.getByRole('radio').first()).toHaveText(newYorkLabel);
+    await expect(page.getByRole('radio', { name: newYorkLabel })).toBeChecked();
+    expect(await readTimeZoneListLayout(page, newYorkLabel)).toEqual(fittingLayout);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    expect(await readTimeZoneListLayout(page, newYorkLabel)).toEqual(fittingLayout);
   });
 });
 

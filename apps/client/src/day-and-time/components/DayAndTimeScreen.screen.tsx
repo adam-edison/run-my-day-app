@@ -81,6 +81,7 @@ export function DayAndTimeScreen() {
         choices={timeZoneOptions.map(toChoice)}
         selectedValue={toSelectedTimeZone(draft, timeZoneOptions)}
         emptyLabel="Choose a time zone"
+        isOneLine
         errorMessage={timeZoneError}
         disabled={isSaving}
         search={{
