@@ -22,9 +22,7 @@ describe('task views with PostgreSQL', () => {
     };
     const sorts = [{ property: 'createdAt', direction: 'descending' }];
 
-    const update = await client
-      .patch('/api/task-views/' + email.body.id)
-      .send({ name: 'Email', filter, sorts });
+    const update = await client.patch('/api/task-views/' + email.body.id).send({ filter, sorts });
     const list = await client.get('/api/task-views');
 
     expect(update.status).toBe(200);
@@ -40,9 +38,8 @@ describe('task views with PostgreSQL', () => {
 
     const get = await other.get(path);
     const update = await other.patch(path).send({
-      name: 'Taken over',
       filter: { type: 'group', match: 'all', conditions: [] },
-      sorts: [],
+      sorts: [{ property: 'createdAt', direction: 'descending' }],
     });
     const otherList = await other.get('/api/task-views');
     const ownerGet = await owner.get(path);
