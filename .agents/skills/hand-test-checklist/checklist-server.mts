@@ -460,15 +460,10 @@ createServer((request, response) => {
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
 
-let mainCommit = '';
 let isUpdating = false;
 
-function updateCopiesWhenMainMoves() {
+function updateCopies() {
   if (isUpdating) return;
-  const remote = execFileSync('git', ['ls-remote', 'origin', 'main'], { encoding: 'utf8' });
-  const commit = remote.split('\t')[0] ?? '';
-  if (!commit || commit === mainCommit) return;
-  mainCommit = commit;
   isUpdating = true;
   const script = new URL('./update-copies.mts', import.meta.url).pathname;
   spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' }).on('exit', () => {
@@ -476,5 +471,5 @@ function updateCopiesWhenMainMoves() {
   });
 }
 
-setInterval(updateCopiesWhenMainMoves, 60_000);
-updateCopiesWhenMainMoves();
+setInterval(updateCopies, 60_000);
+updateCopies();

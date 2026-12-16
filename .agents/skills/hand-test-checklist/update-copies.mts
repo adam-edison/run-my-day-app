@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const COPIES_FOLDER = '/tmp/test-copy/copies';
 
@@ -7,6 +7,8 @@ interface Copy {
   pid: number;
   worktree: string;
   port: number;
+  commit?: string;
+  skippedAt?: string;
 }
 
 function run(worktree: string, command: string, commandArguments: string[]): string {
@@ -30,6 +32,10 @@ function readCopies(): Copy[] {
     .filter(copy => isRunning(copy.pid));
 }
 
+function saveCopy(copy: Copy): void {
+  writeFileSync(`${COPIES_FOLDER}/${copy.port}.json`, JSON.stringify(copy));
+}
+
 function mergeMain(copy: Copy): boolean {
   try {
     run(copy.worktree, 'git', ['merge', '--no-edit', 'origin/main']);
@@ -41,29 +47,42 @@ function mergeMain(copy: Copy): boolean {
   }
 }
 
+function skipDirtyCopy(copy: Copy, head: string): void {
+  if (copy.skippedAt === head) return;
+  saveCopy({ ...copy, skippedAt: head });
+  console.log(`COPY SKIPPED ${copy.port}: uncommitted changes in ${copy.worktree}`);
+}
+
+function pushMerge(copy: Copy): void {
+  try {
+    run(copy.worktree, 'npm', ['run', 'typecheck']);
+    run(copy.worktree, 'npm', ['run', 'lint:check']);
+    run(copy.worktree, 'git', ['push', '--quiet']);
+  } catch {
+    console.log(`COPY MERGE NEEDS A FIX ${copy.port}: the typecheck or lint failed, so it is not pushed`);
+  }
+}
+
 function updateCopy(copy: Copy): void {
   const { worktree, port } = copy;
+  const before = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (run(worktree, 'git', ['status', '--porcelain'])) {
-    console.log(`COPY SKIPPED ${port}: uncommitted changes in ${worktree}`);
+    skipDirtyCopy(copy, before);
     return;
   }
   run(worktree, 'git', ['fetch', '--quiet', 'origin']);
-  const before = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (!mergeMain(copy)) return;
   const after = run(worktree, 'git', ['rev-parse', 'HEAD']);
-  if (before === after) return;
-  const changed = run(worktree, 'git', ['diff', '--name-only', before, after]);
-  if (changed.split('\n').includes('package-lock.json')) run(worktree, 'npm', ['install']);
+  if (after === copy.commit) return;
+  const changed = copy.commit ? run(worktree, 'git', ['diff', '--name-only', copy.commit, after]) : '';
+  if (!copy.commit || changed.split('\n').includes('package-lock.json')) {
+    run(worktree, 'npm', ['install']);
+  }
   run(worktree, 'npm', ['run', 'build:web']);
   process.kill(copy.pid, 'SIGUSR2');
-  console.log(`COPY MERGED MAIN ${port} ${worktree}`);
-  try {
-    run(worktree, 'npm', ['run', 'typecheck']);
-    run(worktree, 'npm', ['run', 'lint:check']);
-    run(worktree, 'git', ['push', '--quiet']);
-  } catch {
-    console.log(`COPY MERGE NEEDS A FIX ${port}: the typecheck or lint failed, so it is not pushed`);
-  }
+  saveCopy({ pid: copy.pid, worktree, port, commit: after });
+  console.log(`COPY RESTARTED ${port} on ${after.slice(0, 8)}, ${worktree}`);
+  if (before !== after) pushMerge(copy);
 }
 
 for (const copy of readCopies()) {
