@@ -7,30 +7,46 @@ const NANOSECONDS_PER_MINUTE = 60_000_000_000;
 
 const MINUTES_PER_HOUR = 60;
 
-const utcTimeZoneNames = new Set([
-  'UTC',
-  'Etc/UTC',
-  'UCT',
-  'Etc/UCT',
-  'Universal',
-  'Etc/Universal',
-  'Zulu',
-  'Etc/Zulu',
-  'GMT',
-  'Etc/GMT',
-  'GMT0',
-  'Etc/GMT0',
-  'GMT+0',
-  'Etc/GMT+0',
-  'GMT-0',
-  'Etc/GMT-0',
-  'Greenwich',
-  'Etc/Greenwich',
-]);
+const utcTimeZone = 'UTC';
 
-const utcStandInTimeZone = 'Africa/Abidjan';
+const gmtOffsetTimeZone = /^Etc\/GMT([+-])(\d{1,2})$/;
 
-const timeZoneNames = rawTimeZones.flatMap(zone =>
+const utcZone: RawTimeZone = {
+  name: utcTimeZone,
+  alternativeName: 'Coordinated Universal Time',
+  group: [
+    'UTC',
+    'Etc/UTC',
+    'UCT',
+    'Etc/UCT',
+    'Universal',
+    'Etc/Universal',
+    'Zulu',
+    'Etc/Zulu',
+    'GMT',
+    'Etc/GMT',
+    'GMT0',
+    'Etc/GMT0',
+    'GMT+0',
+    'Etc/GMT+0',
+    'GMT-0',
+    'Etc/GMT-0',
+    'Greenwich',
+    'Etc/Greenwich',
+  ],
+  continentCode: '',
+  continentName: '',
+  countryName: '',
+  countryCode: '',
+  mainCities: [],
+  rawOffsetInMinutes: 0,
+  abbreviation: 'UTC',
+  rawFormat: '+00:00 Coordinated Universal Time',
+};
+
+const listedTimeZones = [utcZone, ...rawTimeZones];
+
+const timeZoneNames = listedTimeZones.flatMap(zone =>
   zone.group.map(name => ({ name, primaryTimeZone: zone.name }))
 );
 
@@ -40,7 +56,7 @@ const primaryTimeZoneEntries = timeZoneNames.map(
 
 const primaryTimeZoneByName = new Map(primaryTimeZoneEntries);
 
-const primaryTimeZoneNames = rawTimeZones.map(zone => zone.name);
+const primaryTimeZoneNames = listedTimeZones.map(zone => zone.name);
 
 const primaryTimeZones = new Set(primaryTimeZoneNames);
 
@@ -63,20 +79,30 @@ export function toPrimaryTimeZone(timeZone: string): string {
 }
 
 export function toDeviceTimeZones(deviceTimeZone: string): string[] {
-  const timeZone = utcTimeZoneNames.has(deviceTimeZone) ? utcStandInTimeZone : deviceTimeZone;
-  return isKnownTimeZone(timeZone) ? [toPrimaryTimeZone(timeZone)] : [];
+  return isKnownTimeZone(deviceTimeZone) ? [toPrimaryTimeZone(deviceTimeZone)] : [];
 }
 
-export function toPrimaryTimeZoneOr<Fallback>(
-  timeZone: string,
-  fallback: Fallback
-): string | Fallback {
-  return primaryTimeZoneByName.get(timeZone) ?? fallback;
+export function toDeviceRuleTimeZone(deviceTimeZone: string): string {
+  const [timeZone] = toDeviceTimeZones(deviceTimeZone);
+
+  if (timeZone !== undefined) {
+    return timeZone;
+  }
+
+  const match = gmtOffsetTimeZone.exec(deviceTimeZone);
+
+  if (match === null) {
+    return utcTimeZone;
+  }
+
+  const [, sign, hours = ''] = match;
+  const offsetSign = sign === '+' ? '-' : '+';
+  return `${offsetSign}${hours.padStart(2, '0')}:00`;
 }
 
 export function listTimeZoneChoices(
   moment: string,
-  zones: RawTimeZone[] = rawTimeZones
+  zones: RawTimeZone[] = listedTimeZones
 ): TimeZoneChoice[] {
   const instant = Temporal.Instant.from(moment);
   const zoneOffsets = zones.flatMap(zone => toZoneOffsets(zone, instant));
@@ -84,12 +110,21 @@ export function listTimeZoneChoices(
   return sortedZoneOffsets.map(toTimeZoneChoice);
 }
 
+export function readOffsetsInMinutes(timeZone: string, moment: string): number[] {
+  const instant = Temporal.Instant.from(moment);
+  return toOffsetsInMinutes(timeZone, instant);
+}
+
 function toZoneOffsets(zone: RawTimeZone, instant: Temporal.Instant): ZoneOffset[] {
   const place = [zone.alternativeName, ...zone.mainCities.slice(0, 1)].join(' - ');
+  const offsetsInMinutes = toOffsetsInMinutes(zone.name, instant);
+  return offsetsInMinutes.map(offsetInMinutes => ({ zone, place, offsetInMinutes }));
+}
 
+function toOffsetsInMinutes(timeZone: string, instant: Temporal.Instant): number[] {
   try {
-    const { offsetNanoseconds } = instant.toZonedDateTimeISO(zone.name);
-    return [{ zone, place, offsetInMinutes: offsetNanoseconds / NANOSECONDS_PER_MINUTE }];
+    const { offsetNanoseconds } = instant.toZonedDateTimeISO(timeZone);
+    return [offsetNanoseconds / NANOSECONDS_PER_MINUTE];
   } catch {
     return [];
   }
