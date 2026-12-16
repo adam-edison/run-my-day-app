@@ -5,6 +5,7 @@ import type { TaskControllerInput } from './task.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
+  StepAlreadyDoneError,
   StepNotFoundError,
   TaskLockedError,
   TaskNotFoundError,
@@ -58,7 +59,7 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DoneStepChangedError) {
+  if (error instanceof DoneStepChangedError || error instanceof StepAlreadyDoneError) {
     return new ORPCError('CONFLICT', { message: error.message });
   }
 

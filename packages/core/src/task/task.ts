@@ -21,6 +21,7 @@ export {
   applyStepProgress,
   completeAllSteps,
   isDoneStepChanged,
+  isStepDone,
   keepLoopCounts,
   keepStepProgress,
   markStepDone,

@@ -7,6 +7,7 @@ import {
   applyStepProgress,
   completeAllSteps,
   markStepDone,
+  isStepDone,
   isTerminalStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
@@ -25,7 +26,7 @@ import type {
   TaskRepositoryInterface,
   TaskServiceInput,
 } from './task.domain';
-import { StepNotFoundError, TaskLockedError } from './task.error';
+import { StepAlreadyDoneError, StepNotFoundError, TaskLockedError } from './task.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -47,6 +48,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
     if (isTerminalStatus(before.status)) {
       throw new TaskLockedError();
+    }
+
+    if (isStepDone(before.steps, stepId)) {
+      throw new StepAlreadyDoneError();
     }
 
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);

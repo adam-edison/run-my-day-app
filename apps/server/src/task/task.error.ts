@@ -32,3 +32,10 @@ export class EndCountBelowCompletionsError extends Error {
     this.name = 'EndCountBelowCompletionsError';
   }
 }
+
+export class StepAlreadyDoneError extends Error {
+  constructor() {
+    super('This step is already done.');
+    this.name = 'StepAlreadyDoneError';
+  }
+}
