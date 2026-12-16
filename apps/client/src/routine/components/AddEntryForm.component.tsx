@@ -1,8 +1,8 @@
 import { toRoutineStepSummaryText } from '@run-my-day/core/routine';
 import type { EntryContent } from '@run-my-day/core/routine-editor';
 import { toTaskSummaryText } from '@run-my-day/core/task';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AddForm } from '../../form/components/AddForm.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -33,10 +33,17 @@ export function AddEntryForm({
   const { shownMatches, highlightedMatch } = highlight;
   const isOpen = shownMatches.length > 0;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const highlightedId = highlightedMatch && toOption(highlightedMatch).id;
   const comboboxAria: object = {
     'aria-controls': isOpen ? LIST_ID : undefined,
-    'aria-activedescendant': highlightedMatch && toOption(highlightedMatch).id,
+    'aria-activedescendant': highlightedId,
   };
+
+  useEffect(() => {
+    if (highlightedId !== undefined && Platform.OS === 'web') {
+      globalThis.document.getElementById(highlightedId)?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [highlightedId]);
 
   return (
     <View style={styles.form}>
