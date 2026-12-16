@@ -47,7 +47,7 @@ export function toRoutineEditorError(rejection: RoutineEditorRejection | null): 
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
 
-const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Type its title and pick it from the list if it shows.`;
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press Enter to try again.`;
 
 export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   if (problem === null) {

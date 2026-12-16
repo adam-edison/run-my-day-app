@@ -5,7 +5,7 @@ import {
   isTitleInvalid,
   mergeTask,
   readTitleError,
-  toCreateTaskRequest,
+  toRetryRequest,
 } from '../task/task-save.helpers';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
@@ -107,9 +107,7 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
 
 export function toNewTaskRequest({ context, event }: RoutineEditorPieceInput): CreateTaskRequest {
   assertEvent(event, 'newTaskRequested');
-  const request = toCreateTaskRequest(event.title, event.operationId);
-  const { unconfirmedTaskRequest } = context;
-  return unconfirmedTaskRequest?.title === request.title ? unconfirmedTaskRequest : request;
+  return toRetryRequest(context.unconfirmedTaskRequest, event.title, event.operationId);
 }
 
 export function toToggledSelection({ context, event }: RoutineEditorPieceInput) {

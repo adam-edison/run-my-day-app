@@ -1,14 +1,14 @@
 import { hasNoOverlaps, isInsideScreen } from './_fixtures/boxes';
 import { loseNextResponse } from './_fixtures/lost-response';
 import { openEmptyRoutine, openTasksPage } from './_fixtures/routines';
+import { readTaskTitlesThroughApi, recordOperationIds } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
 const CREATE_URL = '**/rpc/tasks/create';
 const UNCONFIRMED = 'The server did not confirm the new task.';
-const PICK_IT = 'Type its title and pick it from the list if it shows.';
-const UNCONFIRMED_MESSAGE = `${UNCONFIRMED} ${PICK_IT}`;
+const UNCONFIRMED_MESSAGE = `${UNCONFIRMED} Press Enter to try again.`;
 
 test.describe('a routine editor task add whose response is lost', () => {
   test('keeps one task when the same title is added again after the server saved it but its response was lost', async ({
@@ -18,6 +18,7 @@ test.describe('a routine editor task add whose response is lost', () => {
     const message = page.getByText(UNCONFIRMED_MESSAGE);
     const entries = page.getByRole('list', { name: 'Tasks in this routine' }).getByRole('listitem');
     await openEmptyRoutine(page, 'lost-routine-add-same@example.com');
+    const operationIds = recordOperationIds(page, '/rpc/tasks/create');
 
     await loseNextResponse(page, CREATE_URL);
     await field.fill('Pack gym bag');
@@ -25,9 +26,12 @@ test.describe('a routine editor task add whose response is lost', () => {
     await expect(message).toBeVisible();
     await expect(field).toHaveValue('Pack gym bag');
     await expect(entries).toHaveCount(0);
+    expect(await readTaskTitlesThroughApi(page)).toEqual(['Pack gym bag']);
 
     await field.press('Enter');
     await expect(entries).toHaveText([/Pack gym bag/]);
+    expect(operationIds).toHaveLength(2);
+    expect(operationIds[1]).toBe(operationIds[0]);
     await expect(field).toHaveValue('');
     await expect(message).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -64,18 +68,21 @@ test.describe('a routine editor task add whose response is lost', () => {
     );
   });
 
-  test('adds a second task with the same title after the first add was confirmed', async ({
+  test('adds a second task with the same title after the retry of a lost response was confirmed', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
+    const message = page.getByText(UNCONFIRMED_MESSAGE);
     const entries = page.getByRole('list', { name: 'Tasks in this routine' }).getByRole('listitem');
     await openEmptyRoutine(page, 'lost-routine-add-confirmed@example.com');
 
+    await loseNextResponse(page, CREATE_URL);
     await field.fill('Pack gym bag');
+    await field.press('Enter');
+    await expect(message).toBeVisible();
     await field.press('Enter');
     await expect(entries).toHaveText([/Pack gym bag/]);
     await field.fill('Pack gym bag');
-    await field.press('Escape');
     await field.press('Enter');
     await expect(entries).toHaveText([/Pack gym bag/, /Pack gym bag/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -92,7 +99,7 @@ test.describe('a routine editor task add whose response is lost', () => {
       'Pack gym bag',
       'Renew the passport and the international driving permit before the trip '.repeat(3).trim(),
     ]) {
-      test(`fits the message for a ${title.length}-character unconfirmed title at ${size.width} by ${size.height}`, async ({
+      test(`fits the message under the field holding a ${title.length}-character title at ${size.width} by ${size.height}`, async ({
         page,
       }) => {
         const field = page.getByRole('combobox', { name: 'Task title' });

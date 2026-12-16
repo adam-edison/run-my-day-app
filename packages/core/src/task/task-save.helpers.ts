@@ -21,6 +21,15 @@ export function toCreateTaskRequest(title: string, operationId?: string): Create
   return { title: taskTitleSchema.parse(title), operationId };
 }
 
+export function toRetryRequest(
+  unconfirmedRequest: CreateTaskRequest | null,
+  title: string,
+  operationId: string
+): CreateTaskRequest {
+  const request = toCreateTaskRequest(title, operationId);
+  return unconfirmedRequest?.title === request.title ? unconfirmedRequest : request;
+}
+
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
   return fromCallback<TaskSaveEvent, CreateTaskRequest>(({ input, sendBack }) => {
     const controller = new AbortController();

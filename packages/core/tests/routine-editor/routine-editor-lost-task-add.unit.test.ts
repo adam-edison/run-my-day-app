@@ -65,6 +65,46 @@ describe('routine editor task add after a lost response', () => {
     expect(toEntryNames(actor.getSnapshot().context.draft.entries)).toEqual(['Pack gym bag']);
   });
 
+  it('sends a new operation ID for the same title after the retry of an unconfirmed add was confirmed', async () => {
+    const routine = toRoutine('Morning routine', []);
+    const packBag = toTask('Pack gym bag', 300);
+    const secondPackBag = toTask('Pack gym bag', 300);
+    const createTask = vi
+      .fn<TaskApiInterface['createTask']>()
+      .mockRejectedValueOnce(new Error('Request failed'))
+      .mockResolvedValueOnce({ type: 'created', task: packBag })
+      .mockResolvedValue({ type: 'created', task: secondPackBag });
+    const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
+
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Pack gym bag',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
+    await vi.waitFor(() =>
+      expect(toRoutineEditorState(actor.getSnapshot()).taskAddProblem).toEqual({
+        type: 'unconfirmed',
+      })
+    );
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Pack gym bag',
+      operationId: '0b3c8f4e-2f5a-4d1e-9c7b-6a8d2e1f3c4b',
+    });
+    await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Pack gym bag',
+      operationId: '9d2e7a1c-5b3f-4e8a-a6c4-1f0b7d3e2c5a',
+    });
+
+    await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledTimes(2));
+    expect(createTask.mock.calls[2]?.[0]).toEqual({
+      title: 'Pack gym bag',
+      operationId: '9d2e7a1c-5b3f-4e8a-a6c4-1f0b7d3e2c5a',
+    });
+  });
+
   it('sends a new operation ID when the title changes after an unconfirmed add', async () => {
     const routine = toRoutine('Morning routine', []);
     const callBankToday = toTask('Call the bank today', 300);

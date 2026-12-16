@@ -19,7 +19,7 @@ import {
   isTitleInvalid,
   mergeTask,
   readTitleError,
-  toCreateTaskRequest,
+  toRetryRequest,
 } from '../task/task-save.helpers';
 
 export function createTaskScreenMachine(
@@ -116,10 +116,8 @@ function toTitleErrorContents({ event }: TaskScreenPieceInput) {
 
 function toRequestContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  const request = toCreateTaskRequest(event.title, event.operationId);
-  const { unconfirmedRequest } = context;
-  const isRetry = unconfirmedRequest?.title === request.title;
-  return { request: isRetry ? unconfirmedRequest : request, saveRejection: null };
+  const request = toRetryRequest(context.unconfirmedRequest, event.title, event.operationId);
+  return { request, saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
