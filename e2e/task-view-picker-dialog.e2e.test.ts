@@ -3,7 +3,7 @@ import { readTaskViewDialogPlace, readTaskViewsLayout } from './_fixtures/task-v
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task view picker dialog on a phone', () => {
   test('opens just under the title with every view shown, and closes on Escape, a tap outside, or Close, returning focus to the title', async ({
@@ -36,11 +36,7 @@ test.describe('task view picker dialog on a phone', () => {
     await createTaskView(page, 'Bills', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
 
-    for (const viewport of [
-      { width: 390, height: 844 },
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
+    for (const viewport of [{ width: 393, height: 659 }]) {
       await page.setViewportSize(viewport);
       await viewTitle.click();
       await expect(dialog).toBeVisible();

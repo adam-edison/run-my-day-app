@@ -3,8 +3,10 @@ import type {
   TaskViewGroupMatch,
   TaskViewOperator,
   TaskViewProperty,
+  TaskViewSort,
 } from '@run-my-day/core/task-view';
 import { toOptions } from '@run-my-day/core/task-view-builder';
+import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
 import { PRIORITY_MENU_LABELS } from '../task/task.messages';
 
@@ -23,7 +25,7 @@ export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   routine: 'In a routine',
 };
 
-export const FILTER_OPERATOR_LABELS: Record<TaskViewOperator, string> = {
+const FILTER_OPERATOR_LABELS: Record<TaskViewOperator, string> = {
   contains: 'contains',
   doesNotContain: 'does not contain',
   is: 'is',
@@ -58,9 +60,41 @@ export const FILTER_DATE_CHOICES: readonly FilterChoice<string>[] = [
   { value: '0', label: 'Today' },
   { value: '1', label: 'Tomorrow' },
   { value: '-1', label: 'Yesterday' },
-  { value: '7', label: 'One week from today' },
-  { value: '-7', label: 'One week ago' },
+  { value: '7', label: 'In 1 week', spokenLabel: 'One week from today' },
+  { value: '-7', label: '1 week ago', spokenLabel: 'One week ago' },
   { value: 'exact', label: 'Exact date' },
+];
+
+const DATE_OPERATOR_LABELS: Partial<Record<TaskViewOperator, string>> = {
+  is: 'on',
+  isBefore: 'before',
+  isAfter: 'after',
+  isOnOrBefore: 'by',
+  isOnOrAfter: 'since',
+};
+
+const DATE_SPOKEN_OPERATOR_LABELS: Partial<Record<TaskViewOperator, string>> = {
+  is: 'is on',
+};
+
+export function toOperatorChoice(
+  operator: TaskViewOperator,
+  isDateValue: boolean
+): FilterChoice<TaskViewOperator> {
+  const spokenLabel = FILTER_OPERATOR_LABELS[operator];
+  const dateLabel = isDateValue ? DATE_OPERATOR_LABELS[operator] : undefined;
+  return dateLabel === undefined
+    ? { value: operator, label: spokenLabel }
+    : {
+        value: operator,
+        label: dateLabel,
+        spokenLabel: DATE_SPOKEN_OPERATOR_LABELS[operator] ?? spokenLabel,
+      };
+}
+
+export const SORT_DIRECTION_CHOICES: readonly FilterChoice<TaskViewSort['direction']>[] = [
+  { value: 'ascending', label: 'Ascending' },
+  { value: 'descending', label: 'Descending' },
 ];
 
 export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
@@ -78,17 +112,44 @@ export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
 
 const optionLabels: Record<string, string> = { ...taskStatusLabels, ...PRIORITY_MENU_LABELS };
 
+export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
+  FILTER_PROPERTY_ORDER.filter(
+    (property): property is TaskViewSort['property'] => property !== 'id'
+  );
+
+export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
+  saved: 'All changes saved',
+  saving: 'Saving…',
+  invalid: 'Not saved. Choose a value for each filter.',
+  retrying: 'Not saved yet. The app keeps trying to reach the server.',
+  refused: 'Not saved. The server refused this change.',
+};
+
+export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';
+
 export function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
   const options = toOptions(property);
   return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));
 }
 
 export function toFilterCountLabel(count: number): string {
-  return count === 1 ? 'Filter, 1 filter' : `Filter, ${count} filters`;
+  return toCountLabel('Filter', count, 'filter');
+}
+
+export function toSortCountLabel(count: number): string {
+  return toCountLabel('Sort', count, 'sort');
 }
 
 export function toMatchCountText(matchCount: number, taskCount: number): string {
   return taskCount === 1
     ? `${matchCount} of 1 task matches`
     : `${matchCount} of ${taskCount} tasks match`;
+}
+
+function toCountLabel(label: string, count: number, unit: string): string {
+  if (count === 0) {
+    return label;
+  }
+
+  return count === 1 ? `${label}, 1 ${unit}` : `${label}, ${count} ${unit}s`;
 }
