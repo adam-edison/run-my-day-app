@@ -16,6 +16,7 @@ describe('due statuses while the task list stays open', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         title: 'Call the bank',
@@ -48,6 +49,7 @@ describe('due statuses while the task list stays open', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         title: 'Pay rent',
@@ -58,6 +60,7 @@ describe('due statuses while the task list stays open', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         title: 'Water the plants',
