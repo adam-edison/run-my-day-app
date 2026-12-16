@@ -79,6 +79,7 @@ export interface EditorRepeatParts {
 export interface FilterRowLayout {
   areButtonsOnScreen: boolean;
   areButtonsApart: boolean;
+  areLabelsWhole: boolean;
   areButtonsInReadingOrder: boolean;
   areLinesLeftAligned: boolean;
   isRowInsideItsWidth: boolean;

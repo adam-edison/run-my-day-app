@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
+import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
@@ -18,18 +19,21 @@ export function HistoryFilters({
 }: HistoryFiltersProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const isPhone = useScreenSizeName() === 'phone';
+  const [barWidth, setBarWidth] = useState(Number.POSITIVE_INFINITY);
   const [isRangeMenuOpen, setIsRangeMenuOpen] = useState(false);
+  const isCompact = isPhone || barWidth < compactBarWidth;
   const rangeLabel = historyRangeChoices.find(choice => choice.value === filter.range)?.label;
 
   return (
-    <View style={styles.bar}>
+    <View style={styles.bar} onLayout={event => setBarWidth(event.nativeEvent.layout.width)}>
       <SearchField
         label="Search history"
         value={filter.search}
         style={styles.search}
         onChangeText={onSearch}
       />
-      <View role="group" aria-label="Show" style={styles.kinds}>
+      <View role="group" aria-label="Show" style={[styles.kinds, isCompact && styles.compactKinds]}>
         {historyKindChoices.map(choice => {
           const isChosen = choice.value === filter.kind;
           return (
@@ -37,10 +41,13 @@ export function HistoryFilters({
               key={choice.value}
               role="button"
               aria-pressed={isChosen}
-              style={[styles.kind, isChosen && styles.chosenKind]}
+              style={[styles.kind, isCompact && styles.compactKind, isChosen && styles.chosenKind]}
               onPress={() => onChooseKind(choice.value)}
             >
-              <Text style={[styles.kindLabel, isChosen && styles.chosenKindLabel]}>
+              <Text
+                style={[styles.kindLabel, isChosen && styles.chosenKindLabel]}
+                numberOfLines={1}
+              >
                 {choice.label}
               </Text>
             </Pressable>
@@ -75,6 +82,7 @@ export function HistoryFilters({
 }
 
 const kindHeight = 32;
+const compactBarWidth = 400;
 
 const useStyles = themedStyles(colors => ({
   bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
@@ -82,7 +90,6 @@ const useStyles = themedStyles(colors => ({
   kinds: {
     flexShrink: 1,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 2,
     padding: spacing.xs,
     borderRadius: kindHeight / 2 + spacing.xs,
@@ -94,6 +101,8 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
   },
+  compactKinds: { flexBasis: '100%' },
+  compactKind: { flexGrow: 1, alignItems: 'center', paddingHorizontal: spacing.xs },
   chosenKind: { backgroundColor: colors.card },
   kindLabel: {
     color: colors.mutedForeground,
