@@ -15,7 +15,7 @@ test.describe('routine editor', () => {
       password: 'a-long-test-password',
     };
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-    const taskField = page.getByLabel('Task or routine');
+    const taskField = page.getByRole('combobox', { name: 'Task or routine' });
     const parts = {
       form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
@@ -90,7 +90,7 @@ test.describe('routine editor', () => {
     };
     const longPart = 'before the early train on the days with a gym class and a long meeting';
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-    const taskField = page.getByLabel('Task or routine');
+    const taskField = page.getByRole('combobox', { name: 'Task or routine' });
     const nameField = page.getByLabel('Name', { exact: true });
     const parts = {
       form: page.getByRole('form', { name: 'Add a task or routine' }),

@@ -10,7 +10,7 @@ export async function openRoutineWithTasks(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByLabel('Task or routine');
+  const taskField = page.getByRole('combobox', { name: 'Task or routine' });
   const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   await page.goto('/create-account');
   await fillNewAccount(page, account);
