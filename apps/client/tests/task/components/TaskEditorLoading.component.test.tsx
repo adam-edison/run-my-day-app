@@ -25,7 +25,7 @@ describe('loading the task editor', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This task could not be found.');
     expect(screen.queryByLabelText('Title')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeOnTheScreen();
   });
 
   it('loads the task when the user retries after a loading error', async () => {

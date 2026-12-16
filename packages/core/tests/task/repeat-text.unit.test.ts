@@ -99,7 +99,7 @@ describe('repeat text', () => {
     ]);
   });
 
-  it('adds the end date or the times left', () => {
+  it('adds the end date, or the number of times with the completions so far', () => {
     const texts = [
       toRepeatText({
         type: 'dueDates',
@@ -109,20 +109,20 @@ describe('repeat text', () => {
       toRepeatText({
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 1, completedCount: 0 },
       }),
       toRepeatText({
         type: 'completionDate',
         interval: 3,
         unit: 'days',
-        ends: { type: 'afterCount', count: 5 },
+        ends: { type: 'afterCount', count: 5, completedCount: 2 },
       }),
     ];
 
     expect(texts).toEqual([
       'daily, until January 31, 2027',
-      'daily, 1 time left',
-      '3 days after completion, 5 times left',
+      'daily, 1 time · 0 done, 1 left',
+      '3 days after completion, 5 times · 2 done, 3 left',
     ]);
   });
 });

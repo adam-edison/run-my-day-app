@@ -1,13 +1,7 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import type {
-  Animated,
-  StyleProp,
-  TextInput,
-  TextInputProps,
-  TextStyle,
-  View,
-  ViewStyle,
-} from 'react-native';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+
+import type { ViewElement } from '../layout/layout.domain';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -48,7 +42,7 @@ export interface FieldDescriptionInput extends FieldMessageInput {
 export interface SearchFieldProps {
   label: string;
   value: string;
-  style?: StyleProp<ViewStyle>;
+  style?: ComponentProps<typeof View>['style'];
   onChangeText: (value: string) => void;
 }
 
@@ -159,6 +153,74 @@ export interface IconProps {
   color: string;
   strokeWidth: number;
   'aria-hidden'?: boolean;
+}
+
+interface UnconfirmedSave {
+  message: string;
+  actionTitle: string;
+  onAction: () => void;
+}
+
+export interface AddFormTexts {
+  formLabel: string;
+  fieldLabel: string;
+  placeholder: string;
+  savingMessage: string;
+}
+
+export interface AddFormProps {
+  texts: AddFormTexts;
+  value: string;
+  fieldError: string | null;
+  saveError: string | null;
+  canAdd: boolean;
+  isSaving: boolean;
+  unconfirmedSave: UnconfirmedSave | null;
+  autoFocus?: boolean;
+  fieldProps?: TextInputProps;
+  onChangeValue: (value: string) => void;
+  onSubmit: () => void;
+}
+
+export interface RowSelectToggleProps {
+  name: string;
+  isSelected: boolean;
+  height: number;
+  onToggle: () => void;
+}
+
+export interface RowDragHandleProps {
+  name: string;
+  height: number;
+  isDraggable: boolean;
+  onMove?: (offset: number) => void;
+}
+
+export interface MoveButtonsProps {
+  name: string;
+  index: number;
+  count: number;
+  canMove: boolean;
+  onMove: (toIndex: number) => void;
+}
+
+export interface SelectAllToggleProps {
+  isAllSelected: boolean;
+  canSelect: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
+}
+
+export interface LeaveConfirmationProps {
+  isOpen: boolean;
+  reason: string;
+  onLeave: () => void;
+  onCancel: () => void;
+}
+
+export interface ElementKeyDownInput {
+  elementRef: RefObject<ViewElement | null>;
+  onKeyDown: ((event: KeyboardEvent) => void) | undefined;
 }
 
 export interface ReadOnlyFieldsProps {

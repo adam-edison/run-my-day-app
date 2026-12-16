@@ -29,7 +29,7 @@ describe('task repeat ends API', () => {
         repeat: {
           type: 'dueDates',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 2 },
+          ends: { type: 'afterCount', count: 2, completedCount: 0 },
         },
       },
     });
@@ -43,7 +43,7 @@ describe('task repeat ends API', () => {
       {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },
     ]);
     expect([second.body.json.status, second.body.json.due, second.body.json.repeat]).toEqual([

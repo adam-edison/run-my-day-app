@@ -1,0 +1,60 @@
+import GripVertical from 'lucide-react-native/icons/grip-vertical';
+import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Sortable from 'react-native-sortables';
+
+import type { ViewElement } from '../../layout/layout.domain';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { iconStrokeWidth } from '../../theme/theme.domain';
+import type { RowDragHandleProps } from '../form.domain';
+import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
+
+export function RowDragHandle({ name, height, isDraggable, onMove }: RowDragHandleProps) {
+  const colors = useThemeColors();
+  const handleRef = useRef<ViewElement>(null);
+  const move = isDraggable ? onMove : undefined;
+  useElementKeyDown({ elementRef: handleRef, onKeyDown: move && toAltArrowMove(move) });
+
+  return (
+    <Sortable.Handle mode={isDraggable ? 'draggable' : 'non-draggable'}>
+      <View
+        ref={handleRef}
+        aria-label={`Move ${name}`}
+        focusable={move !== undefined}
+        aria-keyshortcuts={move === undefined ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
+        accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
+        onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
+        style={[styles.handle, { height }]}
+      >
+        <GripVertical
+          size={16}
+          color={colors.mutedForeground}
+          strokeWidth={iconStrokeWidth}
+          aria-hidden
+        />
+      </View>
+    </Sortable.Handle>
+  );
+}
+
+function toAltArrowMove(move: (offset: number) => void) {
+  return (event: KeyboardEvent) => {
+    const offset = OFFSETS[event.key];
+
+    if (event.altKey && offset !== undefined) {
+      event.preventDefault();
+      move(offset);
+    }
+  };
+}
+
+const OFFSETS: Partial<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 };
+
+const MOVE_ACTIONS = [
+  { name: 'moveUp', label: 'Move up' },
+  { name: 'moveDown', label: 'Move down' },
+];
+
+const styles = StyleSheet.create({
+  handle: { alignItems: 'center', justifyContent: 'center', width: 28 },
+});

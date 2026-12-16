@@ -36,8 +36,8 @@ export interface TaskDraft {
   repeat: Repeat | null;
 }
 
-export type TaskEditorRejection =
-  TaskRejection | 'notFound' | 'doneStepLocked' | 'taskLocked' | StepLimitRefusal;
+type TaskConflict = 'doneStepLocked' | 'endCountBelowCompletions' | 'taskLocked';
+export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | StepLimitRefusal;
 
 export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
 

@@ -46,7 +46,7 @@ describe('repeat count panel in the due date dialog', () => {
     const state = actor.getSnapshot().value;
     actor.send({ type: 'endCountChanged', count: '3' });
 
-    expect(refusal).toBe('Enter the times left as a number from 1 to 999.');
+    expect(refusal).toBe('Enter a number of times from 1 to 999.');
     expect(state).toEqual({ open: 'endCount' });
     expect(actor.getSnapshot().context.countError).toBeNull();
   });

@@ -3,14 +3,14 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import { useEscapeKey } from '../hooks/use-escape-key.hook';
+import { useCloseRequest } from '../hooks/use-close-request.hook';
 import type { AnchoredDialogProps, ViewElement } from '../layout.domain';
 import { DialogHeader } from './DialogHeader.component';
 
 export function AnchoredDialog({ title, isOpen, top, onClose, children }: AnchoredDialogProps) {
   const styles = useStyles();
   const dialogRef = useRef<ViewElement>(null);
-  useEscapeKey(isOpen, onClose, dialogRef);
+  const onRequestClose = useCloseRequest(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -19,7 +19,7 @@ export function AnchoredDialog({ title, isOpen, top, onClose, children }: Anchor
   }, [isOpen]);
 
   return (
-    <Modal transparent animationType="none" visible={isOpen} onRequestClose={onClose}>
+    <Modal transparent animationType="none" visible={isOpen} onRequestClose={onRequestClose}>
       <View style={[styles.scrim, top === null ? styles.unmeasured : { paddingTop: top }]}>
         <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
         <View

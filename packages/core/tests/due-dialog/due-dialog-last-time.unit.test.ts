@@ -21,7 +21,7 @@ describe('the last time in the due date dialog', () => {
     expect(effects.setDue).toHaveBeenCalledWith(due, {
       type: 'dueDates',
       rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount', count: 1 },
+      ends: { type: 'afterCount', count: 1, completedCount: 0 },
     });
   });
 
@@ -107,7 +107,7 @@ describe('the last time in the due date dialog', () => {
     const repeat = {
       type: 'dueDates' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount' as const, count: 1 },
+      ends: { type: 'afterCount' as const, count: 1, completedCount: 0 },
     };
     const due = { date: '2026-12-15', time: '' };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;

@@ -1,5 +1,4 @@
-import { expect, onTestFinished, vi } from 'vitest';
-import { createActor } from 'xstate';
+import { vi } from 'vitest';
 
 import type { Task } from '../../../src/task/task';
 import {
@@ -7,6 +6,7 @@ import {
   type TaskEditorApiInterface,
   type TaskEditorEffects,
 } from '../../../src/task-editor/task-editor';
+import { startOpenActor } from '../open-actor';
 
 export async function startReadyEditor({
   task,
@@ -41,11 +41,6 @@ export async function startReadyEditor({
     { copySteps },
     { id: task.id, editEventId }
   );
-  const actor = createActor(machine);
-  actor.start();
-  onTestFinished(() => {
-    actor.stop();
-  });
-  await vi.waitFor(() => expect(actor.getSnapshot().matches('open')).toBe(true));
+  const actor = await startOpenActor(machine);
   return { actor, taskApi };
 }
