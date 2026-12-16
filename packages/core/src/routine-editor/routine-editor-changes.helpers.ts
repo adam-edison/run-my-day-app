@@ -1,8 +1,13 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
-import { isTitleInvalid, readTitleError } from '../task/task-save.helpers';
-import type { Task } from '../task/task.domain';
+import {
+  isTitleInvalid,
+  mergeTask,
+  readTitleError,
+  toCreateTaskRequest,
+} from '../task/task-save.helpers';
+import type { CreateTaskRequest } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
@@ -48,8 +53,15 @@ export function toAddedEntryChange(
 
 export function toCreatedTaskContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'taskCreated');
-  const tasks: Task[] = [...context.tasks, event.task];
-  return { tasks, taskAddProblem: null };
+  const tasks = mergeTask(context.tasks, event.task);
+  return { tasks, taskAddProblem: null, unconfirmedTaskRequest: null };
+}
+
+export function toSettledUnconfirmedTask({ context, event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'taskChosen');
+  const { unconfirmedTaskRequest } = context;
+  const isSettled = unconfirmedTaskRequest?.title === event.task.title;
+  return { unconfirmedTaskRequest: isSettled ? null : unconfirmedTaskRequest };
 }
 
 export function toRefreshedContents({ context, event }: RoutineEditorPieceInput) {
@@ -72,12 +84,15 @@ export function toResaveAfterMissingTask({
 }
 
 export function toTaskAddProblemContents({ event }: RoutineEditorPieceInput) {
-  assertEvent(event, ['taskCreateRefused', 'taskCreateUnconfirmed']);
-  const taskAddProblem =
-    event.type === 'taskCreateRefused'
-      ? { type: 'refused' as const, rejection: event.rejection }
-      : { type: 'unconfirmed' as const };
+  assertEvent(event, 'taskCreateRefused');
+  const taskAddProblem = { type: 'refused' as const, rejection: event.rejection };
   return { taskAddProblem, isTaskPending: false };
+}
+
+export function toUnconfirmedTaskContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'taskCreateUnconfirmed');
+  const taskAddProblem = { type: 'unconfirmed' as const };
+  return { taskAddProblem, unconfirmedTaskRequest: event.request, isTaskPending: false };
 }
 
 export function isNewTaskTitleInvalid({ event }: RoutineEditorPieceInput): boolean {
@@ -90,9 +105,11 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
   return { taskTitleError: readTitleError(event.title), taskAddProblem: null };
 }
 
-export function readNewTaskTitle({ event }: RoutineEditorPieceInput): string {
+export function toNewTaskRequest({ context, event }: RoutineEditorPieceInput): CreateTaskRequest {
   assertEvent(event, 'newTaskRequested');
-  return event.title;
+  const request = toCreateTaskRequest(event.title, event.operationId);
+  const { unconfirmedTaskRequest } = context;
+  return unconfirmedTaskRequest?.title === request.title ? unconfirmedTaskRequest : request;
 }
 
 export function toToggledSelection({ context, event }: RoutineEditorPieceInput) {

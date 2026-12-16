@@ -10,6 +10,7 @@ import type {
 } from '../routine/routine.domain';
 import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
 import type { Task, TaskRejection } from '../task/task.domain';
+import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
@@ -76,6 +77,7 @@ export interface RoutineEditorContext {
   rejection: RoutineEditorRejection | null;
   taskTitleError: string | null;
   taskAddProblem: TaskAddProblem | null;
+  unconfirmedTaskRequest: CreateTaskRequest | null;
   selectedKeys: string[];
   retryCount: number;
   hasPendingChange: boolean;
@@ -109,10 +111,10 @@ export type RoutineEditorEvent =
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'routineChosen'; routine: Routine }
-  | { type: 'newTaskRequested'; title: string }
+  | { type: 'newTaskRequested'; title: string; operationId: string }
   | { type: 'taskCreated'; task: Task }
   | { type: 'taskCreateRefused'; rejection: TaskRejection }
-  | { type: 'taskCreateUnconfirmed' }
+  | { type: 'taskCreateUnconfirmed'; request: CreateTaskRequest }
   | { type: 'selectStarted' }
   | { type: 'entryToggled'; key: string }
   | { type: 'allSelected' }

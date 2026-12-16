@@ -1,7 +1,7 @@
 import { and, not } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
-import { readNewTaskTitle } from './routine-editor-changes.helpers';
+import { toNewTaskRequest } from './routine-editor-changes.helpers';
 import {
   leaveDialogStates,
   readRoutineIdRequest,
@@ -33,6 +33,7 @@ export function createRoutineEditorMachine(
       rejection: null,
       taskTitleError: null,
       taskAddProblem: null,
+      unconfirmedTaskRequest: null,
       selectedKeys: [],
       retryCount: 0,
       hasPendingChange: false,
@@ -75,7 +76,7 @@ export function createRoutineEditorMachine(
               idle: {
                 on: {
                   taskTitleChanged: { actions: 'clearTaskAddProblem' },
-                  taskChosen: { actions: addedEntry },
+                  taskChosen: { actions: ['settleUnconfirmedTask', ...addedEntry] },
                   routineChosen: { actions: addedEntry },
                   newTaskRequested: [
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
@@ -84,11 +85,11 @@ export function createRoutineEditorMachine(
                 },
               },
               creating: {
-                invoke: { src: 'createTask', input: readNewTaskTitle },
+                invoke: { src: 'createTask', input: toNewTaskRequest },
                 on: {
                   taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedEntry] },
                   taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },
-                  taskCreateUnconfirmed: { target: 'idle', actions: 'recordTaskAddProblem' },
+                  taskCreateUnconfirmed: { target: 'idle', actions: 'recordUnconfirmedTask' },
                 },
               },
             },

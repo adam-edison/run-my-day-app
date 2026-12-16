@@ -17,6 +17,7 @@ import {
 import {
   createTaskSaveRequest,
   isTitleInvalid,
+  mergeTask,
   readTitleError,
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
@@ -166,14 +167,4 @@ async function attemptTaskLoad(
 
 function toLoadedEvent(tasks: Task[], dayAndTimeHistory: DayAndTimeVersion[]): TaskScreenEvent {
   return { type: 'loaded', tasks, dayAndTimeHistory };
-}
-
-function mergeTask(tasks: Task[], savedTask: Task): Task[] {
-  const alreadySaved = tasks.some(task => task.id === savedTask.id);
-
-  if (alreadySaved) {
-    return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
-  }
-
-  return [...tasks, savedTask];
 }

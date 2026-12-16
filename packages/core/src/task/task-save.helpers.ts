@@ -1,6 +1,6 @@
 import { fromCallback } from 'xstate';
 
-import { taskTitleSchema } from './task.domain';
+import { type Task, taskTitleSchema } from './task.domain';
 import {
   type CreateTaskRequest,
   type CreateTaskResult,
@@ -29,6 +29,16 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
     return () => controller.abort();
   });
+}
+
+export function mergeTask(tasks: Task[], savedTask: Task): Task[] {
+  const alreadySaved = tasks.some(task => task.id === savedTask.id);
+
+  if (alreadySaved) {
+    return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
+  }
+
+  return [...tasks, savedTask];
 }
 
 async function attemptTaskSave(
