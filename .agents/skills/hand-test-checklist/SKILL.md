@@ -39,7 +39,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - When the checklist server does not answer at http://localhost:3099, start `node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts`, with its output appended to `/tmp/test-copy/checklist-server.log`.
 - Copy the steps file to `~/run-my-day-hand-tests/`.
 - Run `gh pr ready <number>` for each pull request of the branch.
-- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
+- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
 
 ## 5. Act on each result
 
@@ -48,6 +48,9 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - Send each failed case and its notes to the ticket's builder.
 - File each ticket a note asks for, with the milestone the note names, and add it to the build order.
 - Answer each question a note asks.
+- A result's `Screenshot:` lines give the path of each screenshot the developer pasted into that case's notes. Read each one before acting on the case.
+- The server keeps each passed case in `~/run-my-day-hand-tests/results/passes/<ticket>.json`, keyed by the case's text. A retest shows only new, changed, and failed cases as waiting, so after a fix, add new cases for what changed and leave passed cases' text alone.
+- Each `CHECKS FAILED <pull request>` line means a pull request in the merge queue has a failing GitHub check. The server checks the queue every minute and reports each failing commit once, and the page marks it "Checks failing" instead of offering it for merge. Read the failure with `gh pr checks <pull request>` and `gh run view <run id> --log-failed`, and send it to the ticket's builder to fix at once.
 - When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
 
 ## After a fix
