@@ -135,7 +135,7 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
 
       for (const viewport of [PHONE, DESKTOP]) {
         await page.setViewportSize(viewport);
-        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
       }
 
       await page.setViewportSize(PHONE);
@@ -149,7 +149,7 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
 
       for (const viewport of [PHONE, DESKTOP]) {
         await page.setViewportSize(viewport);
-        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
       }
 
       google.calendarList.calendars = google.calendarList.calendars.filter(
@@ -160,9 +160,9 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
 
       for (const viewport of [PHONE, DESKTOP]) {
         await page.setViewportSize(viewport);
-        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
         await emptyField.click();
-        expect(await readCalendarDialogLayout(page)).toEqual(DIALOG_FITS);
+        await expect.poll(() => readCalendarDialogLayout(page)).toEqual(DIALOG_FITS);
         await blocksCalendarDialog(page).getByRole('button', { name: 'Cancel' }).click();
       }
     }
