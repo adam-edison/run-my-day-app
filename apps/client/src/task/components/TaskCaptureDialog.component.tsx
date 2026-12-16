@@ -5,7 +5,7 @@ import { CAPTURE_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 import { QuickAddForm } from './QuickAddForm.component';
 
 export function TaskCaptureDialog({ onClose, onCaptured }: TaskCaptureDialogProps) {
-  const { state, newTask, submitTask, openTasks } = useTaskCapture(onClose, onCaptured);
+  const { state, newTask, submitTask, openTasks } = useTaskCapture(onCaptured);
   const isSaving = state.phase === 'saving';
 
   return (

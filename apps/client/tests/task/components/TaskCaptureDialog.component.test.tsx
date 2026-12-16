@@ -122,6 +122,23 @@ describe('task capture dialog', () => {
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
   });
 
+  it('shows an unconfirmed task in the list when the user opens Tasks from the Tasks page', async () => {
+    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Pay rent', {
+      submitEditing: true,
+    });
+    await user.press(await screen.findByRole('button', { name: 'Open Tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
+  });
+
   it('hides the Close button while the task is being added', async () => {
     const taskApi = new PendingTaskSaveApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
