@@ -29,6 +29,8 @@ interface PullRequest {
   headRefName: string;
   headRefOid: string;
   statusCheckRollup: CheckRun[];
+  mergeable: string;
+  isDraft: boolean;
 }
 
 interface CheckRun {
@@ -171,7 +173,7 @@ ${preconditions}
 }
 
 function readOpenPullRequests(): PullRequest[] {
-  const fields = 'number,title,url,headRefName,headRefOid,statusCheckRollup';
+  const fields = 'number,title,url,headRefName,headRefOid,statusCheckRollup,mergeable,isDraft';
   const listArguments = ['pr', 'list', '--state', 'open', '--limit', '200', '--json', fields];
   try {
     const output = execFileSync('gh', listArguments, { encoding: 'utf8' });
@@ -206,16 +208,27 @@ const CHECK_LABELS: Record<CheckState, string> = {
   failing: '<div class="checks-failing">Checks failing. Don\'t merge yet; it is being fixed.</div>',
 };
 
+const CONFLICT_TEXT = "Merge conflicts with main. Don't merge yet; it is being fixed.";
+const CONFLICT_LABEL = `<div class="checks-failing">${CONFLICT_TEXT}</div>`;
+
 const reportedFailures = new Set<string>();
+const reportedConflicts = new Set<string>();
+
+function reportOnce(reported: Set<string>, key: string, line: string) {
+  if (reported.has(key)) return;
+  reported.add(key);
+  console.log(line);
+}
 
 function reportFailingChecks() {
   const queued = new Set(readMergeQueue().map(entry => entry.number));
   for (const pullRequest of readOpenPullRequests()) {
     const key = `${pullRequest.number}-${pullRequest.headRefOid}`;
-    const isQueuedFailure = queued.has(pullRequest.number) && checkState(pullRequest) === 'failing';
-    if (isQueuedFailure && !reportedFailures.has(key)) {
-      reportedFailures.add(key);
-      console.log(`CHECKS FAILED ${pullRequest.number}`);
+    if (queued.has(pullRequest.number) && checkState(pullRequest) === 'failing') {
+      reportOnce(reportedFailures, key, `CHECKS FAILED ${pullRequest.number}`);
+    }
+    if (!pullRequest.isDraft && pullRequest.mergeable === 'CONFLICTING') {
+      reportOnce(reportedConflicts, key, `CONFLICTS ${pullRequest.number}`);
     }
   }
 }
@@ -250,7 +263,8 @@ function mergeSection(pullRequests: PullRequest[]): string {
     .map(entry => {
       const pullRequest = open.get(entry.number) as PullRequest;
       const link = `<a href="${pullRequest.url}" target="_blank"><b>#${entry.number}</b> ${escapeHtml(pullRequest.title)}</a>`;
-      const checks = CHECK_LABELS[checkState(pullRequest)];
+      const isConflicting = pullRequest.mergeable === 'CONFLICTING';
+      const checks = isConflicting ? CONFLICT_LABEL : CHECK_LABELS[checkState(pullRequest)];
       return `<li>${link}<div>${escapeHtml(entry.reason)}</div>${checks}</li>`;
     });
   const nothing = '<p>Nothing to merge.</p>';
@@ -364,7 +378,7 @@ function indexPage(): string {
   const list = (tickets: string[]) => `<ol class="index">${rows(tickets)}</ol>`;
   const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
   const submittedList = submitted.length ? list(submitted) : '';
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Hand tests</title><style>${STYLE}</style></head>
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
 <body><main>${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
 }
 

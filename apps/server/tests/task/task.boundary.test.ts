@@ -141,7 +141,7 @@ describe('tasks with PostgreSQL', () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
-    const task = await database.runAsUser({
+    const { task } = await database.runAsUser({
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).createTask({

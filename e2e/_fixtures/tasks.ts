@@ -1,5 +1,9 @@
 import type { Page } from '@playwright/test';
 
+import type { TaskProgress } from './saved-task.domain';
+
+const csrf = { 'X-CSRF-Token': 'orpc' };
+
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
   await page.getByLabel('Task title').fill(title);
   await page.getByLabel('Task title').press('Enter');
@@ -19,4 +23,20 @@ export async function openHistory(page: Page): Promise<void> {
 
 export async function openPlan(page: Page): Promise<void> {
   await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Plan' }).click();
+}
+
+export async function readTaskThroughApi(page: Page, id: string): Promise<TaskProgress> {
+  const response = await page.request.get('/api/tasks/' + id, { headers: csrf });
+  return response.json();
+}
+
+export async function markStepDoneThroughApi(
+  page: Page,
+  { id, stepId, timeSpentSeconds }: { id: string; stepId: string; timeSpentSeconds: number }
+): Promise<void> {
+  await page.request.post(`/api/tasks/${id}/steps/${stepId}/done`, {
+    headers: csrf,
+    data: { timeSpentSeconds },
+    failOnStatusCode: true,
+  });
 }

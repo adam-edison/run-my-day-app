@@ -89,8 +89,6 @@ export const dueDraftSchema = z
   .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
   .pipe(optionalDueSchema);
 
-export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });
-
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const stepRequestSchema = z.strictObject({
@@ -189,20 +187,6 @@ export const savedTaskSchema = z.strictObject({
 });
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
-
-export type CreateTaskResult =
-  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
-
-export interface TaskCreateApiInterface {
-  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
-}
-
-export type TaskSaveEvent =
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
-
-export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
