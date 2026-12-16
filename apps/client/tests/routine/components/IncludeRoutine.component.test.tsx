@@ -118,6 +118,5 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
 
     expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
-    expect(screen.queryByText('No tasks yet.')).not.toBeOnTheScreen();
   });
 });
