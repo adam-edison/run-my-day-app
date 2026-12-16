@@ -1,6 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 
 const PORT = 3099;
@@ -8,7 +17,8 @@ const STEPS_FOLDER = '/tmp';
 const COPIES_FILE = '/tmp/test-copy/copies.json';
 const MERGE_QUEUE_FILE = '/tmp/test-copy/merge-queue.json';
 const RESULTS_FOLDER = `${homedir()}/run-my-day-hand-tests/results`;
-mkdirSync(RESULTS_FOLDER, { recursive: true });
+const SCREENSHOTS_FOLDER = `${RESULTS_FOLDER}/screenshots`;
+mkdirSync(SCREENSHOTS_FOLDER, { recursive: true });
 
 interface PullRequest {
   number: number;
@@ -101,6 +111,7 @@ function listTickets(): string[] {
 }
 
 const STYLE = readFileSync(new URL('./checklist.css', import.meta.url), 'utf8');
+const SCRIPT = readFileSync(new URL('./checklist.js', import.meta.url), 'utf8');
 
 function caseSection(testCase: TestCase, index: number): string {
   const preconditions = testCase.preconditions
@@ -114,7 +125,7 @@ ${preconditions}
 <h3>Steps</h3><ol class="steps">${steps}</ol>
 <h3>Expected result</h3><ul class="expected">${expected}</ul>
 <div class="buttons"><button class="pass" type="button">Passed</button><button class="fail" type="button">Failed</button></div>
-<textarea placeholder="Actual result or notes"></textarea>
+<textarea placeholder="Actual result or notes. Paste a screenshot here."></textarea>
 </section>`;
 }
 
@@ -268,7 +279,8 @@ function ticketPage(ticket: string): string {
   const version = statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
   const sections = handTest.cases.map(caseSection).join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>#${ticket} hand test</title><style>${STYLE}</style></head><body><main>
+<title>#${ticket} hand test</title><style>${STYLE}</style></head>
+<body data-ticket="${ticket}" data-version="${version}"><main>
 <p><a href="/">All hand tests</a></p>
 ${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
@@ -276,32 +288,7 @@ ${pullRequestLinks(ticket, readOpenPullRequests())}
 <div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
 <footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
-<script>
-const key = 'hand-test-${ticket}-${version}';
-const saved = JSON.parse(localStorage.getItem(key) || '{}');
-const sections = [...document.querySelectorAll('section')];
-function save() {
-  const state = {};
-  sections.forEach(section => { state[section.dataset.case] = { result: section.className, notes: section.querySelector('textarea').value }; });
-  localStorage.setItem(key, JSON.stringify(state));
-  const done = sections.filter(section => section.className).length;
-  document.getElementById('status').textContent = done + ' of ' + sections.length + ' test cases checked';
-}
-sections.forEach(section => {
-  const state = saved[section.dataset.case] || {};
-  section.className = state.result || '';
-  section.querySelector('textarea').value = state.notes || '';
-  section.querySelector('.pass').onclick = () => { section.className = section.className === 'passed' ? '' : 'passed'; save(); };
-  section.querySelector('.fail').onclick = () => { section.className = section.className === 'failed' ? '' : 'failed'; save(); };
-  section.querySelector('textarea').oninput = save;
-});
-save();
-document.getElementById('submit').onclick = async () => {
-  const results = sections.map(section => ({ step: section.dataset.case, result: section.className || 'not checked', notes: section.querySelector('textarea').value }));
-  const response = await fetch('/results/${ticket}', { method: 'POST', body: JSON.stringify(results) });
-  document.getElementById('status').textContent = response.ok ? 'Sent to Claude' : 'Could not send';
-};
-</script></body></html>`;
+<script>${SCRIPT}</script></body></html>`;
 }
 
 function indexRow(ticket: string, address: string, pullRequests: PullRequest[]): string {
@@ -334,6 +321,52 @@ function indexPage(): string {
 <body><main>${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
 }
 
+interface ResultEntry {
+  step: string;
+  result: string;
+  notes: string;
+  screenshots?: string[];
+}
+
+function resultLines(entry: ResultEntry): string {
+  const notes = entry.notes ? `\n   Notes: ${entry.notes.replace(/\n/g, '\n   ')}` : '';
+  const paths = (entry.screenshots ?? []).filter(isScreenshotName);
+  const screenshots = paths.map(name => `\n   Screenshot: ${SCREENSHOTS_FOLDER}/${name}`).join('');
+  return `${entry.step}. ${entry.result}${notes}${screenshots}`;
+}
+
+function isScreenshotName(fileName: string): boolean {
+  return /^[\w-]+\.png$/.test(fileName);
+}
+
+function handleScreenshot(request: IncomingMessage, response: ServerResponse): boolean {
+  const url = new URL(request.url ?? '/', 'http://localhost');
+  if (request.method === 'POST' && url.pathname === '/screenshots') {
+    const ticket = (url.searchParams.get('ticket') ?? 'unknown').replace(/\W/g, '');
+    const fileName = `${ticket}-${Date.now()}-${randomUUID()}.png`;
+    const chunks: Buffer[] = [];
+    request.on('data', chunk => chunks.push(chunk));
+    request.on('end', () => {
+      writeFileSync(`${SCREENSHOTS_FOLDER}/${fileName}`, Buffer.concat(chunks));
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ fileName }));
+    });
+    return true;
+  }
+  const nameMatch = url.pathname.match(/^\/screenshots\/([^/]+)$/);
+  const fileName = nameMatch ? decodeURIComponent(nameMatch[1]) : '';
+  if (!isScreenshotName(fileName)) return false;
+  const path = `${SCREENSHOTS_FOLDER}/${fileName}`;
+  if (request.method === 'DELETE') {
+    rmSync(path, { force: true });
+    response.writeHead(204).end();
+    return true;
+  }
+  if (!existsSync(path)) return false;
+  response.writeHead(200, { 'Content-Type': 'image/png' }).end(readFileSync(path));
+  return true;
+}
+
 createServer((request, response) => {
   const path = request.url ?? '/';
   const resultMatch = path.match(/^\/results\/(\d+)$/);
@@ -342,11 +375,8 @@ createServer((request, response) => {
     request.on('data', chunk => (body += chunk));
     request.on('end', () => {
       const ticket = resultMatch[1];
-      const results: { step: string; result: string; notes: string }[] = JSON.parse(body);
-      const lines = results.map(entry => {
-        const notes = entry.notes ? `\n   Notes: ${entry.notes.replace(/\n/g, '\n   ')}` : '';
-        return `${entry.step}. ${entry.result}${notes}`;
-      });
+      const results: ResultEntry[] = JSON.parse(body);
+      const lines = results.map(resultLines);
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       const report = `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`;
       writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, report);
@@ -355,6 +385,7 @@ createServer((request, response) => {
     });
     return;
   }
+  if (handleScreenshot(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
     const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();

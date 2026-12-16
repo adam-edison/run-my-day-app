@@ -48,6 +48,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - Send each failed case and its notes to the ticket's builder.
 - File each ticket a note asks for, with the milestone the note names, and add it to the build order.
 - Answer each question a note asks.
+- A result's `Screenshot:` lines give the path of each screenshot the developer pasted into that case's notes. Read each one before acting on the case.
 - Each `CHECKS FAILED <pull request>` line means a pull request in the merge queue has a failing GitHub check. The server checks the queue every minute and reports each failing commit once, and the page marks it "Checks failing" instead of offering it for merge. Read the failure with `gh pr checks <pull request>` and `gh run view <run id> --log-failed`, and send it to the ticket's builder to fix at once.
 - When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
 
