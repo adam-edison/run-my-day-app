@@ -519,7 +519,7 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 ## Groups
 
-A task or a session can put consecutive steps into a group. A group contains only steps and other groups, nested to any depth. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
+A task or a session can put consecutive steps into a group. A group contains only steps and other groups. Groups nest at most 3 levels deep, counting the outer group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
 
 ```text
 Tabata task
@@ -542,6 +542,16 @@ Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
 Step "10 push-ups", x 999 loops                -> accepted
 Step "10 push-ups", x 1000 loops               -> refused
 Step "10 push-ups", x 0 loops                  -> refused
+```
+
+Every task and every group has a total length of at most 24 hours. The total counts every loop of every step and group inside it. A save that would make a total longer than 24 hours is refused. A task save that would make a routine holding the task longer than 24 hours is also refused.
+
+```text
+Road trip task
+  Step "Drive"  20 h
+  Step "Rest"   30 min   x 8 loops   -> total 24 h, saved
+
+Step "Rest" changed to x 9 loops     -> total 24 h 30 min, refused
 ```
 
 Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.

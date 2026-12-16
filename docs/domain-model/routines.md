@@ -14,7 +14,19 @@ Morning routine contains Cleaning routine
 put Morning routine inside Cleaning routine            -> refused, Cleaning routine would contain itself
 ```
 
-A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. Saving a routine that would be longer is refused.
+A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. The estimate counts every loop and every routine inside the routine. Saving a routine that would be longer is refused. A save to a routine inside it, or to a task in it, that would make it longer is also refused.
+
+```text
+Evening routine
+  Dishes task        Step "Wash"  20 min  x 3 loops   -> 1 h
+  Reading routine
+    Read task        Step "Read"  22 h                -> 22 h
+Evening routine: 23 h                                 -> saved
+
+add Journal task, Step "Write" 1 h 0 min 1 s:
+  to Evening routine   -> refused, Evening routine would be 24 h 0 min 1 s
+  to Reading routine   -> refused, Evening routine would be longer than 24 hours
+```
 
 Deleting a task removes its entries from every routine. The other entries keep their order.
 
