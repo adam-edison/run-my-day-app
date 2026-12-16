@@ -132,7 +132,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     const [found] = await this.findTasksWithSteps(matchesOperation, userId);
 
     if (found === undefined) {
-      throw new Error('PostgreSQL returned no task after inserting it');
+      throw new Error('PostgreSQL found no task with the operation ID that blocked the insert');
     }
 
     return found;

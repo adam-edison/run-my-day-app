@@ -43,7 +43,11 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
-    this.taskIdsByOperation.set(operationKey, task.id);
+
+    if (operationId !== undefined) {
+      this.taskIdsByOperation.set(operationKey, task.id);
+    }
+
     return { task: { ...task }, isNew: true };
   }
 
