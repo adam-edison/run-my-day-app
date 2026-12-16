@@ -71,6 +71,13 @@ export async function countTextLines(part: Locator): Promise<number> {
   });
 }
 
+export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
+  const isUncut = await part.evaluate(element =>
+    [element, ...element.querySelectorAll('*')].every(node => node.scrollWidth <= node.clientWidth)
+  );
+  return isUncut && (await countTextLines(part)) === 1;
+}
+
 export async function countPhraseLines(part: Locator, phrase: string): Promise<number> {
   return part.evaluate((element, wanted) => {
     const node = element.firstChild;
@@ -96,6 +103,21 @@ export async function isEachInside(items: Locator, outer: Locator): Promise<bool
   const outerBox = await outer.boundingBox();
   const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
   return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
+}
+
+export async function isEachAsWideAs(items: Locator, outer: Locator): Promise<boolean> {
+  const outerBox = await outer.boundingBox();
+  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
+  return (
+    outerBox !== null &&
+    boxes.length > 0 &&
+    boxes.every(
+      box =>
+        box !== null &&
+        Math.abs(box.x - outerBox.x) <= 1 &&
+        Math.abs(box.width - outerBox.width) <= 1
+    )
+  );
 }
 
 export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {

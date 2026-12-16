@@ -10,6 +10,7 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useAddressKey } from '../../authentication/hooks/use-kept-input.hook';
+import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useNewTaskDraft } from './use-new-task-draft.hook';
@@ -19,6 +20,7 @@ export function useTaskScreen() {
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
+  useMinuteRender(clock);
   const [machine] = useState(() =>
     createTaskScreenMachine(taskApi, dayAndTimeApi, {
       clearDraft: () => newTask.clear(),
