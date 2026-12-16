@@ -28,3 +28,8 @@ interface MigrationJournalEntry {
 export interface MigrationJournal {
   entries: MigrationJournalEntry[];
 }
+
+export interface QueryHook {
+  hook: () => Promise<void>;
+  hasRun: boolean;
+}

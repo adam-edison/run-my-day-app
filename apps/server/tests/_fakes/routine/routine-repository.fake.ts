@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { RoutineIdRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
+import type { UpdateRoutineRequest } from '@run-my-day/core/routine';
 
 import type {
   NewRoutine,
@@ -23,13 +23,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(this.routinesByUser.get(userId) ?? []);
   }
 
-  async getRoutine({ id }: RoutineIdRequest, userId: string): Promise<SavedRoutine> {
-    return structuredClone(this.requireRoutine(id, userId));
-  }
-
-  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
-    this.requireRoutine(id, userId);
-  }
+  async lockRoutines(): Promise<void> {}
 
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
@@ -37,7 +31,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   ): Promise<SavedRoutine> {
     const routine = this.requireRoutine(id, userId);
     routine.name = name;
-    routine.entries = entries.map(({ taskId }) => ({ id: randomUUID(), taskId }));
+    routine.entries = entries.map(entry => ({ id: randomUUID(), ...entry }));
     return structuredClone(routine);
   }
 
