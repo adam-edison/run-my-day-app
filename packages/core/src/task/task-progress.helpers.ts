@@ -83,12 +83,19 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
+export function keepStepProgress(
+  saved: Pick<Task, 'status' | 'steps'>,
+  stepRequests: StepRequest[],
+  status: TaskStatus
+): StepUpdate[] {
+  const isMovingBack = saved.status === 'done' && status !== 'done';
   return stepRequests.map(stepRequest => {
-    const saved = savedSteps.find(step => step.id === stepRequest.id);
-    const status = saved?.status ?? 'ready';
-    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status, timeSpentSeconds };
+    const savedStep = isMovingBack
+      ? undefined
+      : saved.steps.find(step => step.id === stepRequest.id);
+    const stepStatus = savedStep?.status ?? 'ready';
+    const timeSpentSeconds = savedStep?.timeSpentSeconds ?? null;
+    return { ...stepRequest, status: stepStatus, timeSpentSeconds };
   });
 }
 

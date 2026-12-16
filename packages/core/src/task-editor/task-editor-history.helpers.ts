@@ -13,6 +13,11 @@ export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
   return JSON.stringify(event.previous) === JSON.stringify(event.draft);
 }
 
+export function isMovingBack({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'draftChanged');
+  return event.previous.status === 'done' && event.draft.status !== 'done';
+}
+
 export function isSameTypedField({ context, event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
   const field = toChangedField(event.previous, event.draft);
@@ -81,6 +86,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
+          { guard: 'isMovingBack', actions: 'clearHistory' },
           { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
           { actions: 'recordHistory' },
         ],
@@ -91,6 +97,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
+          { guard: 'isMovingBack', target: 'settled', actions: 'clearHistory' },
           { guard: 'isSameTypedField', target: 'typing', reenter: true },
           {
             guard: 'isTypedChange',
