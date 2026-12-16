@@ -5,12 +5,13 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { and, eq, inArray, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
   TaskRepositoryInput,
+  TaskCreation,
   TaskRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
@@ -46,18 +47,20 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ steps, userId, ...fields }: NewTask): Promise<TaskCreation> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, status, priority, userId })
+      .values({ ...fields, userId })
+      .onConflictDoNothing({ target: [task.userId, task.operationId] })
       .returning(taskColumns);
 
     if (row === undefined) {
-      throw new Error('PostgreSQL returned no task after inserting it');
+      const firstTask = await this.findOperationTask(fields.operationId, userId);
+      return { task: firstTask, isNew: false };
     }
 
     const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return this.toTask(row, savedSteps);
+    return { task: this.toTask(row, savedSteps), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -122,6 +125,17 @@ export class TaskRepository implements TaskRepositoryInterface {
     if (row === undefined) {
       throw new TaskNotFoundError();
     }
+  }
+
+  private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
+    const matchesOperation = ownedOperation(operationId, userId);
+    const [found] = await this.findTasksWithSteps(matchesOperation, userId);
+
+    if (found === undefined) {
+      throw new Error('PostgreSQL returned no task after inserting it');
+    }
+
+    return found;
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
@@ -208,4 +222,11 @@ function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
   const belongsToTask = eq(step.taskId, taskId);
   const ownedByUser = eq(step.userId, userId);
   return and(belongsToTask, ownedByUser);
+}
+
+function ownedOperation(operationId: string | undefined, userId: string) {
+  const matchesOperation =
+    operationId === undefined ? sql`false` : eq(task.operationId, operationId);
+  const ownedByUser = eq(task.userId, userId);
+  return and(matchesOperation, ownedByUser);
 }

@@ -49,6 +49,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
+  private readonly taskIdsByOperation = new Map<string, string>();
   private readonly now: string;
 
   constructor(tasks: readonly Task[] = [], now = '2026-12-18T06:00:00.000Z') {
@@ -65,8 +66,18 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return this.tasks;
   }
 
-  async createTask({ title }: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
+  async createTask(
+    { title, operationId }: CreateTaskRequest,
+    signal: AbortSignal
+  ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
+    const firstTaskId = this.taskIdsByOperation.get(operationId ?? '');
+    const firstTask = this.savedTasks.find(task => task.id === firstTaskId);
+
+    if (firstTask !== undefined) {
+      return { type: 'created', task: { ...firstTask } };
+    }
+
     const createdAt = new Date().toISOString();
     const step = { id: randomUUID(), title, estimateSeconds: 300 };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
@@ -81,6 +92,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       repeat: null,
     };
     this.savedTasks.push(task);
+
+    if (operationId !== undefined) {
+      this.taskIdsByOperation.set(operationId, task.id);
+    }
+
     return { type: 'created', task: { ...task } };
   }
 

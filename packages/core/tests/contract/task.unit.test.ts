@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  createTaskRequestSchema,
   taskIdRequestSchema,
   taskSchema,
   taskTitleSchema,
   updateTaskRequestSchema,
 } from '../../src/task/task.domain';
+import { createTaskRequestSchema } from '../../src/task/task-create.domain';
 
 describe('task definition', () => {
   it('trims spaces around a task title', () => {
