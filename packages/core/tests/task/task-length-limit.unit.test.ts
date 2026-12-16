@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { isTaskTooLong } from '../../src/task/task-estimate.helpers';
 
 describe('task length limit', () => {
-  it('saves the Road trip task at 24 hours and refuses it at 9 loops of Rest', () => {
+  it('accepts the Road trip task at 24 hours and refuses it at 9 loops of Rest', () => {
     const drive = { title: 'Drive', estimateSeconds: 72_000, loopCount: 1 };
     const rest = { title: 'Rest', estimateSeconds: 1800, loopCount: 8 };
     const longerRest = { ...rest, loopCount: 9 };

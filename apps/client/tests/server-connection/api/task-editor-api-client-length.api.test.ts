@@ -6,7 +6,7 @@ import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('client RPC adapter for task length refusals', () => {
-  it('reports a task too long, and the routines a task save would make too long', async () => {
+  it('reports a task too long, the routines a task save would make too long, and no names when the data is malformed', async () => {
     const replies = [
       { code: 'TASK_TOO_LONG', message: 'A task can be at most 24 hours.' },
       {

@@ -4,6 +4,7 @@ import {
   isLockedTaskEdited,
   isTaskTooLong,
   type Task,
+  toTaskEstimateSeconds,
   type TaskEdit,
 } from '@run-my-day/core/task';
 
@@ -34,6 +35,10 @@ export class TaskEditRefusalService implements TaskEditRefusalServiceInterface {
 
     if (isEndCountBelowCompletions(edit.repeat)) {
       throw new EndCountBelowCompletionsError();
+    }
+
+    if (toTaskEstimateSeconds(edit.steps) <= toTaskEstimateSeconds(before.steps)) {
+      return;
     }
 
     if (isTaskTooLong(edit.steps)) {
