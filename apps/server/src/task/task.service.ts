@@ -100,8 +100,9 @@ export class TaskService implements TaskServiceInterface {
 
     refuseEdit(before, edit);
 
-    const savedSteps = keepStepProgress(before.steps, steps);
-    const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
+    const requestedStatus = status ?? before.status;
+    const savedSteps = keepStepProgress(before, steps, requestedStatus);
+    const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
     const update = {
       id,
       title,
