@@ -31,7 +31,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
 - Wait for `COPY READY http://localhost:<port>` in the log, after `COPY SIGN-UP http://localhost:<port> 200`.
-- The checklist server merges main into every copy's branch about a minute after main moves, rebuilds it, pushes the merge, and restarts the copy with its data kept. Act on `COPY CONFLICTS`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict to the branch's builder, and tell the developer when a copy lost its data.
+- The checklist server merges main into every copy's branch about a minute after main moves, rebuilds it, pushes the merge, and restarts the copy with its data kept. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
 - Put the copy's address in the preconditions, then run the format check again.
 
 ## 4. Put the checklist on the page

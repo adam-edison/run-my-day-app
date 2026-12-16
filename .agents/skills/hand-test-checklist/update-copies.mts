@@ -55,9 +55,15 @@ function updateCopy(copy: Copy): void {
   const changed = run(worktree, 'git', ['diff', '--name-only', before, after]);
   if (changed.split('\n').includes('package-lock.json')) run(worktree, 'npm', ['install']);
   run(worktree, 'npm', ['run', 'build:web']);
-  run(worktree, 'git', ['push', '--quiet']);
   process.kill(copy.pid, 'SIGUSR2');
   console.log(`COPY MERGED MAIN ${port} ${worktree}`);
+  try {
+    run(worktree, 'npm', ['run', 'typecheck']);
+    run(worktree, 'npm', ['run', 'lint:check']);
+    run(worktree, 'git', ['push', '--quiet']);
+  } catch {
+    console.log(`COPY MERGE NEEDS A FIX ${port}: the typecheck or lint failed, so it is not pushed`);
+  }
 }
 
 for (const copy of readCopies()) {
