@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { createRequiredTextSchemas, type Step, taskSchema } from '../task/task.domain';
+import type { EstimatedStep } from '../task/task-edit.domain';
+import { createRequiredTextSchemas, taskSchema } from '../task/task.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -62,8 +63,7 @@ export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 
-export type EstimatedEntry =
-  { task: { steps: Pick<Step, 'estimateSeconds'>[] } } | { routine: EstimatedRoutine };
+export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: EstimatedRoutine };
 
 export interface RoutineCounts {
   taskCount: number;

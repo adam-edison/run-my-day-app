@@ -41,7 +41,14 @@ describe('activity log with PostgreSQL', () => {
           title: { old: null, new: 'Buy groceries' },
           steps: {
             old: null,
-            new: [{ id: first.body.steps[0].id, title: 'Buy groceries', estimateSeconds: 300 }],
+            new: [
+              {
+                id: first.body.steps[0].id,
+                title: 'Buy groceries',
+                estimateSeconds: 300,
+                loopCount: 1,
+              },
+            ],
           },
         },
       },
@@ -57,7 +64,14 @@ describe('activity log with PostgreSQL', () => {
           title: { old: null, new: 'Prep slides' },
           steps: {
             old: null,
-            new: [{ id: second.body.steps[0].id, title: 'Prep slides', estimateSeconds: 300 }],
+            new: [
+              {
+                id: second.body.steps[0].id,
+                title: 'Prep slides',
+                estimateSeconds: 300,
+                loopCount: 1,
+              },
+            ],
           },
         },
       },

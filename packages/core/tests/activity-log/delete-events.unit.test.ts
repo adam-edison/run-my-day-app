@@ -23,6 +23,7 @@ describe('task delete events in the activity log', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Pay rent',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,7 +41,12 @@ describe('task delete events in the activity log', () => {
         title: { old: 'Pay rent', new: null },
         steps: {
           old: [
-            { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+            {
+              id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              loopCount: 1,
+            },
           ],
           new: null,
         },
@@ -74,6 +80,7 @@ describe('task delete events in the activity log', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Pay rent',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

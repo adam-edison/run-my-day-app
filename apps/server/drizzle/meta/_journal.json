@@ -127,6 +127,13 @@
       "when": 1797790609000,
       "tag": "0018_routine_inside_routine",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797963409000,
+      "tag": "0019_step_loop_count",
+      "breakpoints": true
     }
   ]
 }

@@ -107,6 +107,21 @@ export interface HistoryParts {
   entries: Locator;
 }
 
+export interface DigitDialogLayout {
+  isDialogOnScreen: boolean;
+  arePartsInsideDialog: boolean;
+  arePartsApart: boolean;
+  isFieldTextWhole: boolean;
+}
+
+export interface StepRowsLayout {
+  areRowsInsideScreenWidth: boolean;
+  areLoopButtonsBesideMoveButtons: boolean;
+  areLengthButtonsAboveLoopButtons: boolean;
+  arePartsApart: boolean;
+  summaryLineCount: number;
+}
+
 export interface StepLengthDialogLayout {
   isDialogOnScreen: boolean;
   arePartsInsideDialog: boolean;
