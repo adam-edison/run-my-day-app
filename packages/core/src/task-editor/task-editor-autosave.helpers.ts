@@ -76,6 +76,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'titleChanged',
     'statusChanged',
     'priorityChanged',
+    'notesChanged',
     'dueChanged',
     'stepsChanged',
     'pasted',
@@ -105,11 +106,12 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, priority, steps, due, repeat } = event.task;
+  const { title, status, priority, notes, steps, due, repeat } = event.task;
   const draft = {
     title,
     status,
     priority,
+    notes,
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
     repeat,
@@ -134,7 +136,7 @@ function toSaveTiming(event: TaskEditorEvent): SaveTiming {
     return event.timing;
   }
 
-  return event.type === 'titleChanged' ? 'typed' : 'tapped';
+  return event.type === 'titleChanged' || event.type === 'notesChanged' ? 'typed' : 'tapped';
 }
 
 function withRepeatRules(draft: TaskDraft): TaskDraft {

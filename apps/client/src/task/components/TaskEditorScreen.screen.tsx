@@ -124,6 +124,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onCompleteTask={editor.completeTask}
         priority={state.priority}
         onChangePriority={editor.changePriority}
+        notes={state.notes}
+        notesError={state.notesError}
+        onChangeNotes={editor.changeNotes}
         due={state.due}
         completedDue={completion.completedDue}
         repeat={state.repeat}

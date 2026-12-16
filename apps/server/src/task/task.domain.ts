@@ -41,6 +41,7 @@ export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;

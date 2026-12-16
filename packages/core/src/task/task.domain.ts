@@ -29,6 +29,10 @@ const titleSchemas = createRequiredTextSchemas('title');
 
 const storedTitleSchema = titleSchemas.stored;
 
+export const taskNotesSchema = z
+  .string()
+  .refine(notes => !notes.includes('\0'), 'Remove the unsupported character from the notes.');
+
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
 export const dueTimeSchema = z.iso.time({
@@ -112,6 +116,7 @@ const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  notes: taskNotesSchema.optional(),
   steps: z.array(stepRequestSchema).min(1).refine(hasUniqueStepIds, repeatedStepMessage),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
@@ -176,6 +181,7 @@ export const taskSchema = z.strictObject({
   title: storedTitleSchema,
   status: taskStatusSchema,
   priority: taskPrioritySchema,
+  notes: taskNotesSchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
