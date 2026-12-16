@@ -198,3 +198,9 @@ export interface RoutineEditorErrorLayout {
   arePartsInsideScreenWidth: boolean;
   arePartsApart: boolean;
 }
+
+export interface TaskRefusalLayout {
+  isPageInsideScreenWidth: boolean;
+  isAlertInsideScreen: boolean;
+  isAlertApartFromStepsAndBar: boolean;
+}

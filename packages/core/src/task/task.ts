@@ -15,6 +15,7 @@ export {
 } from './due-picker.helpers';
 export {
   formatEstimate,
+  isTaskTooLong,
   toTaskEstimateSeconds,
   toTaskEstimateText,
   toTaskSummaryText,
