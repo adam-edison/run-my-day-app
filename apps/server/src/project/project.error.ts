@@ -7,7 +7,7 @@ export class ProjectNotFoundError extends Error {
 
 export class ProjectTaskMissingError extends Error {
   constructor() {
-    super('A project task names a task that does not exist.');
+    super('One of these tasks no longer exists. Load the project again.');
     this.name = 'ProjectTaskMissingError';
   }
 }

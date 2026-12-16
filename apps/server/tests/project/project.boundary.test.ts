@@ -37,7 +37,7 @@ describe('projects with PostgreSQL', () => {
     ]);
   });
 
-  it('refuses to read, change, or delete another user’s project and leaves it unchanged', async () => {
+  it('refuses another user’s project and another user’s task, and leaves the project unchanged', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const owner = await signUpAgent(app, '203.0.113.141');
     const other = await signUpAgent(app, '203.0.113.142');
