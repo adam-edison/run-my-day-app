@@ -64,7 +64,7 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
     <View style={styles.column}>
       {isScreenOnRefused ? (
         <ThemedText role="alert" variant="error">
-          The browser did not keep the screen on, so it may turn off during this run.
+          The app could not keep the screen on, so it may turn off during this run.
         </ThemedText>
       ) : null}
       {notes}

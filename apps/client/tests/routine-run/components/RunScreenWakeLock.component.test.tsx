@@ -67,7 +67,7 @@ describe('screen wake lock on the run screen', () => {
       [shower],
       { screenWakeLock }
     );
-    const message = 'The browser did not keep the screen on, so it may turn off during this run.';
+    const message = 'The app could not keep the screen on, so it may turn off during this run.';
     await openTasks(clients, '/routines/morning/run');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
