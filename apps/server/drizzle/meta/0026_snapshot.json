@@ -736,7 +736,13 @@
           "name": "task_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "inner_routine_id": {
+          "name": "inner_routine_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -760,6 +766,21 @@
           "columns": [
             {
               "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "routine_entry_inner_routine_id_index": {
+          "name": "routine_entry_inner_routine_id_index",
+          "columns": [
+            {
+              "expression": "inner_routine_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -810,6 +831,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "routine_entry_inner_routine_id_routine_id_fk": {
+          "name": "routine_entry_inner_routine_id_routine_id_fk",
+          "tableFrom": "routine_entry",
+          "tableTo": "routine",
+          "columnsFrom": [
+            "inner_routine_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -835,7 +869,12 @@
           "withCheck": "\"routine_entry\".\"user_id\" = signed_in_user_id()"
         }
       },
-      "checkConstraints": {},
+      "checkConstraints": {
+        "routine_entry_is_task_or_routine": {
+          "name": "routine_entry_is_task_or_routine",
+          "value": "num_nonnulls(\"routine_entry\".\"task_id\", \"routine_entry\".\"inner_routine_id\") = 1"
+        }
+      },
       "isRLSEnabled": true
     },
     "public.routine": {

@@ -34,13 +34,15 @@ export function toRemovalChange({ context }: RoutineEditorPieceInput): RoutineEd
   return toEntriesEvent(context, entries);
 }
 
-export function toAddedTaskChange(
+export function toAddedEntryChange(
   effects: RoutineEditorEffects,
   { context, event }: RoutineEditorPieceInput
 ): RoutineEditorEvent {
-  assertEvent(event, ['taskChosen', 'taskCreated']);
+  assertEvent(event, ['taskChosen', 'taskCreated', 'routineChosen']);
   const key = effects.createKey();
-  const entries = addEntryDraft(context.draft.entries, event.task, key);
+  const content =
+    event.type === 'routineChosen' ? { routine: event.routine } : { task: event.task };
+  const entries = addEntryDraft(context.draft.entries, content, key);
   return toEntriesEvent(context, entries);
 }
 
@@ -52,9 +54,9 @@ export function toCreatedTaskContents({ context, event }: RoutineEditorPieceInpu
 
 export function toRefreshedContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'tasksRefreshed');
-  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
-  const { tasks, dayAndTimeHistory } = event;
-  return { draft: { ...context.draft, entries }, tasks, dayAndTimeHistory };
+  const { tasks, routines, dayAndTimeHistory } = event;
+  const entries = refreshEntryDrafts(context.draft.entries, tasks, routines);
+  return { draft: { ...context.draft, entries }, tasks, routines, dayAndTimeHistory };
 }
 
 export function toResaveAfterMissingTask({
@@ -62,9 +64,9 @@ export function toResaveAfterMissingTask({
   event,
 }: RoutineEditorPieceInput): RoutineEditorEvent[] {
   assertEvent(event, 'tasksRefreshed');
-  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
+  const entries = refreshEntryDrafts(context.draft.entries, event.tasks, event.routines);
   const hasDroppedEntry = entries.length < context.draft.entries.length;
-  return context.rejection === 'taskMissing' && hasDroppedEntry
+  return context.rejection === 'entryMissing' && hasDroppedEntry
     ? [{ type: 'draftChanged', draft: { ...context.draft, entries }, timing: 'tapped' }]
     : [];
 }

@@ -4,7 +4,8 @@ import { sql } from 'drizzle-orm';
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
 import { TaskRepository } from '../../src/task/task.repository';
 import { task } from '../../src/task/task.schema';
-import type { TasksAtTheSameTime } from './test-task.domain';
+import type { ReadDuringDelete, TasksAtTheSameTime } from './test-task.domain';
+import { runAfterFirstQuery } from '../_fixtures/database/query-hook';
 
 export class TestTaskRepository {
   private readonly databaseClient: DatabaseClientInterface;
@@ -85,6 +86,37 @@ export class TestTaskRepository {
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).findTasks(userId),
+    });
+  }
+
+  createTaskWithOneStep(userId: string, title: string): Promise<Task> {
+    const steps = [
+      { title, estimateSeconds: 300, status: 'ready' as const, timeSpentSeconds: null },
+    ];
+    const newTask = { title, status: 'ready' as const, priority: 'none' as const, steps, userId };
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).createTask(newTask),
+    });
+  }
+
+  deleteTask(userId: string, id: string): Promise<void> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).deleteTask({ id }, userId),
+    });
+  }
+
+  findTasksWithADeleteAfterTheFirstQuery({ userId, deletedId }: ReadDuringDelete): Promise<Task[]> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction => {
+        const hook = () => this.deleteTask(userId, deletedId);
+        const hookedTransaction = runAfterFirstQuery(transaction, hook);
+        return new TaskRepository({ databaseTransaction: hookedTransaction }).findTasks(userId);
+      },
     });
   }
 

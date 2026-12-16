@@ -75,8 +75,10 @@ describe('client RPC adapters for the routine editor', () => {
       { code: 'UNAUTHORIZED', status: 401, rejection: 'unauthorized' },
       { code: 'FORBIDDEN', status: 403, rejection: 'forbidden' },
       { code: 'BAD_REQUEST', status: 400, rejection: 'invalidName' },
-      { code: 'CONFLICT', status: 409, rejection: 'taskMissing' },
+      { code: 'CONFLICT', status: 409, rejection: 'entryMissing' },
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'tooLong' },
+      { code: 'CONTAINS_ITSELF', status: 422, rejection: 'containsItself' },
+      { code: 'TOO_DEEP', status: 422, rejection: 'tooDeep' },
     ];
     const replies = [...saveFailures, { code: 'BAD_REQUEST', status: 400 }].values();
     const origin = await startHttpServer((_request, response) => {

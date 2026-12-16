@@ -78,11 +78,11 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           title={editor.taskTitle}
           titleError={state.taskTitleError}
           saveError={toTaskAddError(state.taskAddProblem)}
-          matchingTasks={editor.matchingTasks}
+          matches={editor.matches}
           canAdd={canEdit}
           isAdding={state.isAddingTask}
           onChangeTitle={editor.changeTaskTitle}
-          onChooseTask={editor.chooseTask}
+          onChooseEntry={editor.chooseEntry}
           onSubmitTitle={editor.submitTaskTitle}
           onFocusField={editor.entryActions.stopSelecting}
         />

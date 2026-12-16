@@ -1,5 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
+import { goBackOr } from '../../navigation/go-back';
 import { ScreenLayout } from '../../navigation/components/ScreenLayout.component';
 import { RoutineEditorScreen } from '../../routine/components/RoutineEditorScreen.screen';
 
@@ -8,11 +9,7 @@ export default function RoutineEditor() {
 
   return (
     <ScreenLayout title="Edit routine">
-      <RoutineEditorScreen key={id} id={id} onDone={returnToRoutineList} />
+      <RoutineEditorScreen key={id} id={id} onDone={() => goBackOr('/routines')} />
     </ScreenLayout>
   );
-}
-
-function returnToRoutineList() {
-  router.dismissTo('/routines');
 }
