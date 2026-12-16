@@ -36,6 +36,13 @@ interface DialogScrollRequest {
   count: number;
 }
 
+export type AnchoredDialogProps = PropsWithChildren<{
+  title: string;
+  isOpen: boolean;
+  top: number | null;
+  onClose: () => void;
+}>;
+
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isDismissible: boolean;
 };
@@ -53,6 +60,7 @@ export interface DialogScrollView {
 
 export interface MenuItemProps {
   label: string;
+  spokenLabel?: string;
   leading?: ReactNode;
   isBusy?: boolean;
   isDisabled?: boolean;
@@ -68,8 +76,11 @@ export interface MenuTriggerBox {
 }
 
 export interface MenuAnchor {
-  top: number;
-  right: number;
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  maxHeight: number;
 }
 
 export type MenuProps = PropsWithChildren<{

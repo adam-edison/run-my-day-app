@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
@@ -14,7 +14,7 @@ export function Menu({ label, isOpen, anchor, footer, onClose, children }: MenuP
       <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
       <View style={[styles.popup, anchor ?? styles.unmeasured]}>
         <View role="menu" aria-label={label} style={styles.menu}>
-          {children}
+          <ScrollView>{children}</ScrollView>
         </View>
         {footer}
       </View>
@@ -26,6 +26,7 @@ const useStyles = themedStyles(colors => ({
   popup: { position: 'absolute', gap: spacing.xs },
   unmeasured: { opacity: 0 },
   menu: {
+    flexShrink: 1,
     minWidth: 180,
     padding: spacing.xs,
     borderWidth: 1,

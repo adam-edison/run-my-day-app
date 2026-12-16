@@ -100,12 +100,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const steps = keepStepProgress(task.steps, keepLoopCounts(task.steps, request.steps));
+    const requestedStatus = request.status ?? task.status;
+    const stepEdits = keepLoopCounts(task.steps, request.steps);
+    const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
-    task.status = toStatusAfterSteps(task.steps, request.status ?? task.status);
+    task.status = toStatusAfterSteps(task.steps, requestedStatus);
     task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();

@@ -26,6 +26,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 
 ## 3. Start the test copy
 
+- Run `mkdir -p /tmp/test-copy` once per machine, before the first copy or the checklist server starts.
 - Build the branch with `npm install` and `npm run build:web` in its worktree.
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
@@ -38,7 +39,16 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - When the checklist server does not answer at http://localhost:3099, start `node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts`, with its output appended to `/tmp/test-copy/checklist-server.log`.
 - Copy the steps file to `~/run-my-day-hand-tests/`.
 - Run `gh pr ready <number>` for each pull request of the branch.
-- Watch `/tmp/test-copy/checklist-server.log` for `RESULTS <number>`. Each submit writes `~/run-my-day-hand-tests/results/<number>-<time>.md`.
+- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
+
+## 5. Act on each result
+
+Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-tests/results/<number>-<time>.md`. Read the newest file for that number at once.
+
+- Send each failed case and its notes to the ticket's builder.
+- File each ticket a note asks for, with the milestone the note names, and add it to the build order.
+- Answer each question a note asks.
+- When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
 
 ## After a fix
 

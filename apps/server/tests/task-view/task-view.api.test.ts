@@ -62,13 +62,11 @@ describe('task view API', () => {
       { property: 'title', direction: 'descending' },
     ];
 
-    const update = await client
-      .post('/rpc/taskViews/update')
-      .send({ json: { id, name: 'Due email', filter, sorts } });
+    const update = await client.post('/rpc/taskViews/update').send({ json: { id, filter, sorts } });
     const get = await client.post('/rpc/taskViews/get').send({ json: { id } });
 
     expect(update.status).toBe(200);
-    expect(get.body.json).toEqual({ id, createdAt, name: 'Due email', filter, sorts });
+    expect(get.body.json).toEqual({ id, createdAt, name: 'Email', filter, sorts });
   });
 
   it('refuses a filter that nests 4 group levels deep and keeps the saved filter', async () => {
@@ -95,7 +93,26 @@ describe('task view API', () => {
 
     const update = await client
       .post('/rpc/taskViews/update')
-      .send({ json: { id, name: 'Email', filter, sorts: [] } });
+      .send({ json: { id, filter, sorts: [] } });
+    const get = await client.post('/rpc/taskViews/get').send({ json: { id } });
+
+    expect(update.status).toBe(400);
+    expect(get.body.json).toEqual(create.body.json);
+  });
+
+  it('refuses a name in a filter and sort update and keeps the name "Email"', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const create = await client.post('/rpc/taskViews/create').send({ json: { name: 'Email' } });
+    const { id } = create.body.json;
+
+    const update = await client.post('/rpc/taskViews/update').send({
+      json: {
+        id,
+        name: 'Inbox',
+        filter: { type: 'group', match: 'all', conditions: [] },
+        sorts: [],
+      },
+    });
     const get = await client.post('/rpc/taskViews/get').send({ json: { id } });
 
     expect(update.status).toBe(400);
@@ -110,7 +127,6 @@ describe('task view API', () => {
     const update = await client.post('/rpc/taskViews/update').send({
       json: {
         id,
-        name: 'Email',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [],
       },

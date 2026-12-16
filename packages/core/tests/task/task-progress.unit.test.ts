@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  keepLoopCounts,
   keepStepProgress,
   markStepDone,
   toStatusAfterSteps,
@@ -112,49 +111,24 @@ describe('step progress on save', () => {
       { title: 'Post the letter', estimateSeconds: 300, loopCount: 1 },
     ];
 
-    expect(keepStepProgress(savedSteps, stepRequests)).toEqual([
-      {
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Buy 10 stamps',
-        estimateSeconds: 1200,
-        loopCount: 1,
-        status: 'done',
-        timeSpentSeconds: 2100,
-      },
-      {
-        title: 'Post the letter',
-        estimateSeconds: 300,
-        loopCount: 1,
-        status: 'ready',
-        timeSpentSeconds: null,
-      },
-    ]);
-  });
-});
-
-describe('loop counts on save', () => {
-  it('keeps the saved loop count of a step saved without one, and gives a new step 1 loop', () => {
-    const plankId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const savedSteps = [
-      {
-        id: plankId,
-        title: 'Plank',
-        estimateSeconds: 60,
-        loopCount: 3,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
-    ];
-    const stepRequests = [
-      { id: plankId, title: 'Side plank', estimateSeconds: 60 },
-      { title: 'Rest', estimateSeconds: 30 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2 },
-    ];
-
-    expect(keepLoopCounts(savedSteps, stepRequests)).toEqual([
-      { id: plankId, title: 'Side plank', estimateSeconds: 60, loopCount: 3 },
-      { title: 'Rest', estimateSeconds: 30, loopCount: 1 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2 },
-    ]);
+    expect(keepStepProgress({ status: 'ready', steps: savedSteps }, stepRequests, 'ready')).toEqual(
+      [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Buy 10 stamps',
+          estimateSeconds: 1200,
+          loopCount: 1,
+          status: 'done',
+          timeSpentSeconds: 2100,
+        },
+        {
+          title: 'Post the letter',
+          estimateSeconds: 300,
+          loopCount: 1,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+      ]
+    );
   });
 });

@@ -2,6 +2,7 @@ import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helper
 import { toNextOccurrence } from './next-occurrence.helpers';
 import { defaultStepLoopCount } from './step-limits.domain';
 import type { StepEdit, StepUpdate } from './task-edit.domain';
+import { isMovingBack } from './task-lock.helpers';
 import type {
   CompletionMoment,
   NextDueTask,
@@ -92,12 +93,17 @@ export function keepLoopCounts(savedSteps: Step[], stepRequests: StepRequest[]):
   });
 }
 
-export function keepStepProgress(savedSteps: Step[], stepEdits: StepEdit[]): StepUpdate[] {
+export function keepStepProgress(
+  saved: Pick<Task, 'status' | 'steps'>,
+  stepEdits: StepEdit[],
+  status: TaskStatus
+): StepUpdate[] {
+  const isMovedBack = isMovingBack(saved.status, status);
   return stepEdits.map(stepEdit => {
-    const saved = savedSteps.find(step => step.id === stepEdit.id);
-    const status = saved?.status ?? 'ready';
-    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepEdit, status, timeSpentSeconds };
+    const savedStep = isMovedBack ? undefined : saved.steps.find(step => step.id === stepEdit.id);
+    const stepStatus = savedStep?.status ?? 'ready';
+    const timeSpentSeconds = savedStep?.timeSpentSeconds ?? null;
+    return { ...stepEdit, status: stepStatus, timeSpentSeconds };
   });
 }
 
