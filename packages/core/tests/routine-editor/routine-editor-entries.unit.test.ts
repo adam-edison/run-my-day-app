@@ -6,6 +6,7 @@ import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain'
 import type { CreateTaskResult } from '../../src/task/task.domain';
 import {
   startReadyRoutineEditor,
+  toEntryNames,
   toRoutine,
   toSavedTaskTitles,
   toTask,
@@ -32,7 +33,7 @@ describe('routine editor entries', () => {
       ])
     );
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Take vitamins']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower', 'Take vitamins']);
     expect(state.saveStatus).toBe('saved');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
@@ -52,7 +53,7 @@ describe('routine editor entries', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().context.tasks).toHaveLength(2));
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Stretch']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower', 'Stretch']);
     expect(state.saveStatus).toBe('saved');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
@@ -63,7 +64,7 @@ describe('routine editor entries', () => {
     const routine = toRoutine('Morning routine', [shower, vitamins]);
     const saveRoutine = vi
       .fn<RoutineEditorApiInterface['saveRoutine']>()
-      .mockResolvedValueOnce({ type: 'rejected', rejection: 'taskMissing' })
+      .mockResolvedValueOnce({ type: 'rejected', rejection: 'entryMissing' })
       .mockResolvedValue({ type: 'saved', routine });
     const { actor, taskApi } = await startReadyRoutineEditor({
       routine,
@@ -82,7 +83,7 @@ describe('routine editor entries', () => {
     const titles = toSavedTaskTitles(saveRoutine, [shower, vitamins]);
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(titles).toEqual([['Vitamins', 'Shower'], ['Shower']]);
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower']);
     expect(state.rejection).toBeNull();
   });
 

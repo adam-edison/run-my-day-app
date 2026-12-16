@@ -36,7 +36,7 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Open the hand test file with `subl -b /tmp/test-steps-<number>.md`, which opens it without taking focus. Ask the developer to correct it, and wait for the answer before building.
+   - Report the questions the steps raise, and wait for the answers before building.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
    - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
@@ -57,10 +57,9 @@ Build one ticket at a time.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
    - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
-14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or, in a stack, run `gh stack rebase` and `gh stack push`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
-   - Run `gh pr ready <number>` for each pull request of the branch once its audit and screenshots pass, so the Check workflow runs before the developer merges.
+14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or, in a stack, run `gh stack rebase` and `gh stack push`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Open the hand test file again with `subl -b`.
+15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 

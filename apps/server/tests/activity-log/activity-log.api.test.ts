@@ -58,6 +58,10 @@ describe('activity log API', () => {
             old: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
             new: null,
           },
+          status: { old: 'ready', new: null },
+          priority: { old: 'none', new: null },
+          due: { old: null, new: null },
+          repeat: { old: null, new: null },
         },
       },
     ]);
