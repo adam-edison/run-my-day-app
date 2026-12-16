@@ -15,7 +15,17 @@ interface PullRequest {
   title: string;
   url: string;
   headRefName: string;
+  headRefOid: string;
+  statusCheckRollup: CheckRun[];
 }
+
+interface CheckRun {
+  status?: string;
+  conclusion?: string;
+  state?: string;
+}
+
+type CheckState = 'passing' | 'running' | 'failing';
 
 interface QueuedMerge {
   number: number;
@@ -109,13 +119,52 @@ ${preconditions}
 }
 
 function readOpenPullRequests(): PullRequest[] {
-  const fields = 'number,title,url,headRefName';
+  const fields = 'number,title,url,headRefName,headRefOid,statusCheckRollup';
   const listArguments = ['pr', 'list', '--state', 'open', '--limit', '200', '--json', fields];
   try {
     const output = execFileSync('gh', listArguments, { encoding: 'utf8' });
     return JSON.parse(output);
   } catch {
     return [];
+  }
+}
+
+const FAILED_CONCLUSIONS = new Set([
+  'FAILURE',
+  'CANCELLED',
+  'TIMED_OUT',
+  'ACTION_REQUIRED',
+  'ERROR',
+]);
+
+function checkState(pullRequest: PullRequest): CheckState {
+  const checks = pullRequest.statusCheckRollup ?? [];
+  const isFailed = (check: CheckRun) =>
+    FAILED_CONCLUSIONS.has(check.conclusion ?? '') || FAILED_CONCLUSIONS.has(check.state ?? '');
+  const isRunning = (check: CheckRun) =>
+    (check.status !== undefined && check.status !== 'COMPLETED') || check.state === 'PENDING';
+  if (checks.some(isFailed)) return 'failing';
+  if (checks.some(isRunning)) return 'running';
+  return 'passing';
+}
+
+const CHECK_LABELS: Record<CheckState, string> = {
+  passing: '',
+  running: '<div class="checks-running">Checks running</div>',
+  failing: '<div class="checks-failing">Checks failing. Don\'t merge yet; it is being fixed.</div>',
+};
+
+const reportedFailures = new Set<string>();
+
+function reportFailingChecks() {
+  const queued = new Set(readMergeQueue().map(entry => entry.number));
+  for (const pullRequest of readOpenPullRequests()) {
+    const key = `${pullRequest.number}-${pullRequest.headRefOid}`;
+    const isQueuedFailure = queued.has(pullRequest.number) && checkState(pullRequest) === 'failing';
+    if (isQueuedFailure && !reportedFailures.has(key)) {
+      reportedFailures.add(key);
+      console.log(`CHECKS FAILED ${pullRequest.number}`);
+    }
   }
 }
 
@@ -149,7 +198,8 @@ function mergeSection(pullRequests: PullRequest[]): string {
     .map(entry => {
       const pullRequest = open.get(entry.number) as PullRequest;
       const link = `<a href="${pullRequest.url}" target="_blank"><b>#${entry.number}</b> ${escapeHtml(pullRequest.title)}</a>`;
-      return `<li>${link}<div>${escapeHtml(entry.reason)}</div></li>`;
+      const checks = CHECK_LABELS[checkState(pullRequest)];
+      return `<li>${link}<div>${escapeHtml(entry.reason)}</div>${checks}</li>`;
     });
   const nothing = '<p>Nothing to merge.</p>';
   const list = rows.length ? `<ol class="index">${rows.join('\n')}</ol>` : nothing;
@@ -313,3 +363,6 @@ createServer((request, response) => {
     response.writeHead(404).end(String(error));
   }
 }).listen(PORT, () => console.log(`CHECKLISTS READY http://localhost:${PORT}`));
+
+setInterval(reportFailingChecks, 60_000);
+reportFailingChecks();

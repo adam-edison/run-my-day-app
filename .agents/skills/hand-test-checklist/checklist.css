@@ -27,3 +27,5 @@ ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12p
 .submitted { background: #f0e8da; border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; margin: 6px 0 12px; }
 .passed-count { color: #3f7a2c; }
 .failed-count { color: #b0402f; }
+.checks-failing { color: #fff; background: #b0402f; border-radius: 8px; padding: 4px 10px; margin-top: 6px; font-weight: 600; }
+.checks-running { color: #7a6c58; margin-top: 6px; font-weight: 600; }
