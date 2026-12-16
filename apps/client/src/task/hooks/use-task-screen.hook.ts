@@ -23,7 +23,7 @@ export function useTaskScreen() {
   useKeepOnExpiry(keptInputKey, titleField.text || null);
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
-  const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   useMinuteRender(clock);
   const [machine] = useState(() =>
     createTaskScreenMachine(taskApi, dayAndTimeApi, {
@@ -60,7 +60,7 @@ export function useTaskScreen() {
       send({ type: 'titleChanged' });
     },
     submitTask(): void {
-      send({ type: 'submitted', title: titleField.submitText() });
+      send({ type: 'submitted', title: titleField.submitText(), operationId: ids.createId() });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

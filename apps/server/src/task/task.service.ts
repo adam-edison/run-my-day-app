@@ -11,10 +11,12 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  defaultStepLoopCount,
   isDoneStepChanged,
   isEndCountBelowCompletions,
   keepCompletions,
   isLockedTaskEdited,
+  keepLoopCounts,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -61,22 +63,29 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
   }
 
-  async createTask({ title }: CreateTaskRequest): Promise<Task> {
+  async createTask({ title, operationId }: CreateTaskRequest): Promise<Task> {
     const steps = [
       {
         title,
         estimateSeconds: defaultStepEstimateSeconds,
+        loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
-    const task = await this.taskRepository.createTask({
+    const { task, isNew } = await this.taskRepository.createTask({
       title,
+      operationId,
       status: 'ready',
       priority: 'none',
       steps,
       userId: this.userId,
     });
+
+    if (!isNew) {
+      return task;
+    }
+
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
@@ -96,12 +105,13 @@ export class TaskService implements TaskServiceInterface {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const savedPriority = priority ?? before.priority;
     const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
-    const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };
+    const stepEdits = keepLoopCounts(before.steps, steps);
+    const edit = { title, priority: savedPriority, steps: stepEdits, due, repeat: savedRepeat };
 
     refuseEdit(before, edit);
 
     const requestedStatus = status ?? before.status;
-    const savedSteps = keepStepProgress(before, steps, requestedStatus);
+    const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
     const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
     const update = {
       id,

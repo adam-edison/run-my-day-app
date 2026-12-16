@@ -5,6 +5,8 @@ import {
   completeAllSteps,
   type CreateTaskRequest,
   type CreateTaskResult,
+  isStepDone,
+  keepLoopCounts,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -49,6 +51,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly completedTasks: TaskIdRequest[] = [];
   readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
+  private readonly taskIdsByOperation = new Map<string, string>();
   private readonly now: string;
 
   constructor(tasks: readonly Task[] = [], now = '2026-12-18T06:00:00.000Z') {
@@ -65,10 +68,20 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return this.tasks;
   }
 
-  async createTask({ title }: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
+  async createTask(
+    { title, operationId }: CreateTaskRequest,
+    signal: AbortSignal
+  ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
+    const firstTaskId = this.taskIdsByOperation.get(operationId ?? '');
+    const firstTask = this.savedTasks.find(task => task.id === firstTaskId);
+
+    if (firstTask !== undefined) {
+      return { type: 'created', task: { ...firstTask } };
+    }
+
     const createdAt = new Date().toISOString();
-    const step = { id: randomUUID(), title, estimateSeconds: 300 };
+    const step = { id: randomUUID(), title, estimateSeconds: 300, loopCount: 1 };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
     const task = {
       id: randomUUID(),
@@ -81,6 +94,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       repeat: null,
     };
     this.savedTasks.push(task);
+
+    if (operationId !== undefined) {
+      this.taskIdsByOperation.set(operationId, task.id);
+    }
+
     return { type: 'created', task: { ...task } };
   }
 
@@ -100,7 +118,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     const requestedStatus = request.status ?? task.status;
-    const steps = keepStepProgress(task, request.steps, requestedStatus);
+    const stepEdits = keepLoopCounts(task.steps, request.steps);
+    const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
     task.due = request.due;
@@ -114,6 +133,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   async markStepDone(request: MarkStepDoneRequest): Promise<MarkStepDoneResult> {
     this.stepDoneRequests.push(request);
+    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (saved !== undefined && isStepDone(saved.steps, request.stepId)) {
+      return { type: 'rejected', rejection: 'alreadyDone' };
+    }
+
     const task = this.changeProgress(request.id, steps =>
       markStepDone(steps, request.stepId, request.timeSpentSeconds)
     );

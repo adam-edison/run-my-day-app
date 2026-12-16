@@ -27,3 +27,20 @@ ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12p
 .submitted { background: #f0e8da; border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; margin: 6px 0 12px; }
 .passed-count { color: #3f7a2c; }
 .failed-count { color: #b0402f; }
+.checks-failing { color: #fff; background: #b0402f; border-radius: 8px; padding: 4px 10px; margin-top: 6px; font-weight: 600; }
+.checks-running { color: #7a6c58; margin-top: 6px; font-weight: 600; }
+
+.screenshot-row { display: flex; align-items: center; gap: 0.25rem; margin-top: 10px; }
+.screenshots { display: flex; flex: 1; gap: 0.5rem; overflow-x: auto; }
+.screenshots:not(:empty) { padding: 0.4rem 0.4rem 0 0; }
+.screenshot-row:has(.screenshots:empty) { display: none; }
+.thumbnail { position: relative; flex: none; }
+.thumbnail img { display: block; box-sizing: border-box; height: 4rem; border: 1px solid #d1d5db; border-radius: 6px; cursor: zoom-in; }
+.remove-screenshot { position: absolute; top: -0.4rem; right: -0.4rem; width: 1.25rem; height: 1.25rem; padding: 0; border: 1px solid #d1d5db; border-radius: 50%; background: white; font-size: 0.8rem; line-height: 1; cursor: pointer; }
+.scroll-screenshots { display: none; flex: none; padding: 0.1rem 0.4rem; }
+.screenshot-row[data-overflow='true'] .scroll-screenshots { display: block; }
+#screenshot-viewer { max-width: 95vw; max-height: 95vh; padding: 0; border: none; background: none; }
+#screenshot-viewer::backdrop { background: rgb(0 0 0 / 70%); }
+#screenshot-viewer img { display: block; max-width: 95vw; max-height: 95vh; }
+.earlier { color: #3d7a3a; font-weight: 600; margin: 4px 0 8px; }
+.new-case { color: #a8641a; font-weight: 600; margin: 4px 0 8px; }

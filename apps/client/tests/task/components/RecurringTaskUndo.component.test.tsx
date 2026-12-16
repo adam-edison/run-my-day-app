@@ -33,6 +33,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

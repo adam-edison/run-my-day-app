@@ -31,3 +31,16 @@ export interface MigratedRepeatEdit extends MigratedTaskStep {
 export interface MigratedRepeatChange extends Record<string, unknown> {
   repeat: { old: object; new: object };
 }
+
+export interface MigratedEvent {
+  userId: string;
+  itemType: 'task' | 'step';
+  itemId: string;
+  eventType: string;
+  changes: object;
+}
+
+export interface MigratedEventChanges extends Record<string, unknown> {
+  eventType: string;
+  changes: object;
+}

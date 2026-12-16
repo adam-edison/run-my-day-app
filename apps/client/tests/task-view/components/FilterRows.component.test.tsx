@@ -8,7 +8,12 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 describe('filter rows and groups', () => {
   it('skips Steps until a number is typed, and keeps the second row at 1 after the first row is removed', async () => {
     const user = userEvent.setup();
-    const step = { estimateSeconds: 300, status: 'ready' as const, timeSpentSeconds: null };
+    const step = {
+      estimateSeconds: 300,
+      loopCount: 1,
+      status: 'ready' as const,
+      timeSpentSeconds: null,
+    };
     const taskApi = new TaskApiFake([
       {
         id: 'a',

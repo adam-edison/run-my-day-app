@@ -25,6 +25,7 @@ describe('retry delays in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -33,7 +34,13 @@ describe('retry delays in the task editor machine', () => {
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({ type: 'selectStarted' });

@@ -255,7 +255,7 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:45  "Laundry is done" -> Laundry is Done
 ```
 
-When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run. A step that is already done cannot be marked done again, and it keeps its time spent.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min
@@ -535,10 +535,13 @@ estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
 
 ## Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is at least 1, where 1 means no loop, with no maximum. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
+Step "10 push-ups", x 999 loops                -> accepted
+Step "10 push-ups", x 1000 loops               -> refused
+Step "10 push-ups", x 0 loops                  -> refused
 ```
 
 Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.

@@ -1,12 +1,13 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
+import { defaultStepLoopCount } from './step-limits.domain';
+import type { StepEdit, StepUpdate } from './task-edit.domain';
 import { isMovingBack } from './task-lock.helpers';
 import type {
   CompletionMoment,
   NextDueTask,
   Step,
   StepRequest,
-  StepUpdate,
   Task,
   TaskOutcome,
   TaskProgress,
@@ -21,6 +22,10 @@ export function markStepDone(
   return steps.map(step =>
     step.id === stepId && !isStepEnded(step) ? { ...step, status: 'done', timeSpentSeconds } : step
   );
+}
+
+export function isStepDone(steps: Step[], stepId: string): boolean {
+  return steps.some(step => step.id === stepId && step.status === 'done');
 }
 
 export function completeAllSteps(steps: Step[]): Step[] {
@@ -84,28 +89,36 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepStepProgress(
-  saved: Pick<Task, 'status' | 'steps'>,
-  stepRequests: StepRequest[],
-  status: TaskStatus
-): StepUpdate[] {
-  const isMovedBack = isMovingBack(saved.status, status);
+export function keepLoopCounts(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
-    const savedStep = isMovedBack
-      ? undefined
-      : saved.steps.find(step => step.id === stepRequest.id);
-    const stepStatus = savedStep?.status ?? 'ready';
-    const timeSpentSeconds = savedStep?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status: stepStatus, timeSpentSeconds };
+    const saved = savedSteps.find(step => step.id === stepRequest.id);
+    const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
+    return { ...stepRequest, loopCount };
   });
 }
 
-export function isDoneStepChanged(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
+export function keepStepProgress(
+  saved: Pick<Task, 'status' | 'steps'>,
+  stepEdits: StepEdit[],
+  status: TaskStatus
+): StepUpdate[] {
+  const isMovedBack = isMovingBack(saved.status, status);
+  return stepEdits.map(stepEdit => {
+    const savedStep = isMovedBack ? undefined : saved.steps.find(step => step.id === stepEdit.id);
+    const stepStatus = savedStep?.status ?? 'ready';
+    const timeSpentSeconds = savedStep?.timeSpentSeconds ?? null;
+    return { ...stepEdit, status: stepStatus, timeSpentSeconds };
+  });
+}
+
+export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): boolean {
   const doneSteps = savedSteps.filter(step => step.status === 'done');
   return doneSteps.some(doneStep => {
-    const requested = stepRequests.find(stepRequest => stepRequest.id === doneStep.id);
+    const requested = stepEdits.find(stepEdit => stepEdit.id === doneStep.id);
     const isSame =
-      requested?.title === doneStep.title && requested.estimateSeconds === doneStep.estimateSeconds;
+      requested?.title === doneStep.title &&
+      requested.estimateSeconds === doneStep.estimateSeconds &&
+      requested.loopCount === doneStep.loopCount;
     return !isSame;
   });
 }

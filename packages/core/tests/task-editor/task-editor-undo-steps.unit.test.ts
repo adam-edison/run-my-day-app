@@ -29,6 +29,7 @@ describe('undoing step changes in the task editor machine', () => {
           id: dishesId,
           title: 'Dishes',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -36,6 +37,7 @@ describe('undoing step changes in the task editor machine', () => {
           id: floorId,
           title: 'Floor',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -45,10 +47,17 @@ describe('undoing step changes in the task editor machine', () => {
       key: dishesId,
       title: 'Dishes',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
     };
-    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
-    const longerDishes = { ...dishes, estimateSeconds: 600 };
+    const floor = {
+      key: floorId,
+      title: 'Floor',
+      estimateSeconds: 300,
+      loopCount: 1,
+      status: 'ready' as const,
+    };
+    const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1 };
     const noDue = { date: '', time: '' };
     const due = { date: '2026-12-18', time: '' };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -109,8 +118,8 @@ describe('undoing step changes in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
-          { id: floorId, title: 'Floor', estimateSeconds: 300 },
+          { id: dishesId, title: 'Dishes', estimateSeconds: 300, loopCount: 1 },
+          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1 },
         ],
       }),
       expect.any(AbortSignal)
@@ -145,13 +154,20 @@ describe('undoing step changes in the task editor machine', () => {
           id: dishesId,
           title: 'Dishes',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: dishesId, title: 'Dishes', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: dishesId,
+        title: 'Dishes',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const due = { date: '', time: '' };
     const { actor, taskApi } = await startReadyEditor({ task });
