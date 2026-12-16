@@ -1,4 +1,8 @@
-import type { RoutineEntryRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
+import type {
+  RoutineEntryRequest,
+  RoutineIdRequest,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -95,6 +99,18 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     await this.transaction.delete(routineEntry).where(belongsToRoutine);
     const savedEntries = await this.insertEntries(id, entries, userId);
     return toSavedRoutine(row, savedEntries);
+  }
+
+  async deleteRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [row] = await this.transaction
+      .delete(routine)
+      .where(matchesRoutine)
+      .returning({ id: routine.id });
+
+    if (row === undefined) {
+      throw new RoutineNotFoundError();
+    }
   }
 
   private async insertEntries(

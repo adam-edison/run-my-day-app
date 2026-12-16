@@ -1,8 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
+import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
-import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
+import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
+import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { Card } from '../../layout/components/Card.component';
@@ -14,14 +15,20 @@ import type { RoutineEditorScreenProps } from '../routine.domain';
 import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
-import { RoutineEditorHeaderActions } from './RoutineEditorHeaderActions.component';
 
 export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const editor = useRoutineEditor(id, onDone);
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
   const header = (
-    <RoutineEditorHeaderActions phase={phase} onLeave={editor.requestLeave} onClose={onDone} />
+    <EditorHeaderActions
+      phase={phase}
+      backLabel="Back to routines"
+      deleteLabel="Delete routine"
+      onLeave={editor.requestLeave}
+      onClose={onDone}
+      onDelete={editor.requestDelete}
+    />
   );
 
   if (phase === 'loading') {
@@ -49,8 +56,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     return null;
   }
 
-  const isLeaveOpen = phase === 'confirmingLeave';
-  const canEdit = !isLeaveOpen;
+  const canEdit = phase === 'ready';
 
   return (
     <Card role="form" aria-label="Edit routine">
@@ -86,13 +92,16 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           onSubmitTitle={editor.submitTaskTitle}
           onFocusField={editor.entryActions.stopSelecting}
         />
-        <FormErrorMessage message={toRoutineEditorError(rejection)} />
+        <FormErrorMessage message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed)} />
       </View>
-      <LeaveConfirmation
-        isOpen={isLeaveOpen}
-        reason={UNSAVED_REASONS[saveStatus]}
+      <EditorConfirmations
+        deleteTitle="Delete this routine?"
+        phase={phase}
+        saveStatus={saveStatus}
+        onConfirmDelete={editor.confirmDelete}
+        onCancelDelete={editor.cancelDelete}
         onLeave={editor.leaveWithoutChange}
-        onCancel={editor.cancelLeave}
+        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );

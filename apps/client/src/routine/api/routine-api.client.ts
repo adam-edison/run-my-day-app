@@ -7,6 +7,7 @@ import type {
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
+  DeleteRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   RoutineEditorRejection,
@@ -80,6 +81,18 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       return { type: 'saved', routine };
     } catch (error) {
       return toRejection(error, SAVE_REJECTION_BY_CODE);
+    }
+  }
+
+  async deleteRoutine(
+    request: RoutineIdRequest,
+    signal: AbortSignal
+  ): Promise<DeleteRoutineResult> {
+    try {
+      await this.serverConnection.rpc.routines.delete(request, { signal });
+      return { type: 'deleted' };
+    } catch (error) {
+      return toRejection(error, LOAD_REJECTION_BY_CODE);
     }
   }
 }

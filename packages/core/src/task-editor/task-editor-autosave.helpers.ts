@@ -127,7 +127,7 @@ export function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequ
   return { id: context.taskId };
 }
 
-export const { isSaved, leaveDialogStates } = toAutosaveGuards('taskEditor');
+export const { isSaved } = toAutosaveGuards('taskEditor');
 
 function toSaveTiming(event: TaskEditorEvent): SaveTiming {
   if (event.type === 'stepsChanged' || event.type === 'dueChanged') {

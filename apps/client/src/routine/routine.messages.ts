@@ -41,8 +41,19 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   tooDeep: routineDepthLimitMessage,
 };
 
-export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
-  return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
+const UNCONFIRMED_DELETION = 'The server did not confirm the deletion.';
+
+const DELETE_UNCONFIRMED = `${UNCONFIRMED_DELETION} See whether your routine list still has it.`;
+
+export function toRoutineEditorError(
+  rejection: RoutineEditorRejection | null,
+  isDeleteUnconfirmed = false
+): string | null {
+  if (rejection !== null) {
+    return ROUTINE_EDITOR_ERRORS[rejection];
+  }
+
+  return isDeleteUnconfirmed ? DELETE_UNCONFIRMED : null;
 }
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
