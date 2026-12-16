@@ -1,7 +1,7 @@
 import CheckCheck from 'lucide-react-native/icons/check-check';
 import CircleOff from 'lucide-react-native/icons/circle-off';
 
-import type { SelectAllToggleProps } from '../form.domain';
+import type { SelectAllToggleProps } from '../row-controls.domain';
 import { LabeledIconButton } from './LabeledIconButton.component';
 
 export function SelectAllToggle({
