@@ -8,7 +8,7 @@ import {
 import { completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('repeat end count flows', () => {
   test('counts 1 completion after complete, undo, and complete again, and starts over at 0 done after a pattern change or a removed repeat', async ({
@@ -75,7 +75,7 @@ test.describe('repeat end count flows', () => {
       'Choose a higher number to save.';
     await createAccountWithDailyTask(page, 'repeat-count-stale-tab@example.com');
     const staleTab = await context.newPage();
-    await staleTab.setViewportSize({ width: 390, height: 844 });
+    await staleTab.setViewportSize({ width: 393, height: 659 });
     await staleTab.goto(page.url());
     await expect(repeatIcon(staleTab)).toHaveAccessibleName(
       'Repeats daily, 3 times · 0 done, 3 left'
