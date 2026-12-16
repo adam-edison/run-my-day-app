@@ -10,7 +10,7 @@ export function runAfterFirstQuery(
     get(target, property) {
       const value: unknown = Reflect.get(target, property);
       return property === 'select' && typeof value === 'function'
-        ? (...args: unknown[]) => hookBuilder(value.apply(target, args), state)
+        ? (...args: unknown[]) => hookResult(value.apply(target, args), state)
         : value;
     },
   });
@@ -22,17 +22,22 @@ function hookBuilder(builder: object, state: QueryHook): object {
       const value: unknown = Reflect.get(target, property);
 
       if (property === 'then' && typeof value === 'function') {
-        return (resolve: (result: unknown) => void, reject: (error: unknown) => void) =>
-          value
-            .call(target, (result: unknown) => runHookOnce(state, result), reject)
-            .then(resolve, reject);
+        return (resolve: (result: unknown) => void, reject: (error: unknown) => void) => {
+          const query = value.call(target) as Promise<unknown>;
+          const hooked = query.then(result => runHookOnce(state, result));
+          return hooked.then(resolve, reject);
+        };
       }
 
       return typeof value === 'function'
-        ? (...args: unknown[]) => hookBuilder(value.apply(target, args), state)
+        ? (...args: unknown[]) => hookResult(value.apply(target, args), state)
         : value;
     },
   });
+}
+
+function hookResult(result: unknown, state: QueryHook): unknown {
+  return typeof result === 'object' && result !== null ? hookBuilder(result, state) : result;
 }
 
 async function runHookOnce(state: QueryHook, result: unknown): Promise<unknown> {

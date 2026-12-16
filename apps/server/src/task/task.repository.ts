@@ -149,21 +149,20 @@ export class TaskRepository implements TaskRepositoryInterface {
       .leftJoin(step, stepOfTask)
       .where(matchesTasks)
       .orderBy(task.createdAt, task.sequence, step.position);
-    const taskRows = new Map<string, (typeof rows)[number]['task']>();
-    const stepsByTask = new Map<string, Step[]>();
+    const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
 
     for (const { task: taskRow, step: stepRow } of rows) {
-      taskRows.set(taskRow.id, taskRow);
-      const steps = stepsByTask.get(taskRow.id) ?? [];
-      const addedSteps = stepRow === null ? [] : [this.toStep(stepRow)];
-      stepsByTask.set(taskRow.id, [...steps, ...addedSteps]);
+      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
+      found.set(taskRow.id, entry);
+
+      if (stepRow !== null) {
+        const savedStep = this.toStep(stepRow);
+        entry.steps.push(savedStep);
+      }
     }
 
-    const foundRows = [...taskRows.values()];
-    return foundRows.map(row => {
-      const steps = stepsByTask.get(row.id) ?? [];
-      return this.toTask(row, steps);
-    });
+    const entries = [...found.values()];
+    return entries.map(({ row, steps }) => this.toTask(row, steps));
   }
 
   private toStep({
