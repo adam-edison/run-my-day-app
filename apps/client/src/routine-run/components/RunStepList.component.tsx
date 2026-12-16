@@ -43,9 +43,11 @@ export function RunStepList({ routineName, steps, currentIndex }: RunStepListPro
                 )}
               </View>
               <View style={styles.names}>
-                <ThemedText variant={isDone ? 'muted' : 'label'}>{step.stepTitle}</ThemedText>
+                <ThemedText variant={isDone ? 'muted' : 'label'} numberOfLines={2}>
+                  {step.stepTitle}
+                </ThemedText>
                 {isTaskNamed && (
-                  <ThemedText variant="muted" style={styles.caption}>
+                  <ThemedText variant="muted" numberOfLines={1} style={styles.caption}>
                     {step.taskTitle}
                   </ThemedText>
                 )}

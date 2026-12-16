@@ -42,11 +42,18 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
       </View>
       <View style={styles.names}>
         {isTaskNamed && (
-          <ThemedText variant="muted" style={styles.centered}>
+          <ThemedText variant="muted" numberOfLines={1} style={styles.centered}>
             {step.taskTitle}
           </ThemedText>
         )}
-        <ThemedText role="heading" aria-level={2} variant="pageTitle" style={styles.centered}>
+        <ThemedText
+          role="heading"
+          aria-level={2}
+          aria-label={step.stepTitle}
+          variant="pageTitle"
+          numberOfLines={2}
+          style={styles.centered}
+        >
           {step.stepTitle}
         </ThemedText>
       </View>

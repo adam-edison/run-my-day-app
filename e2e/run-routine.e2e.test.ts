@@ -95,7 +95,7 @@ test.describe('run a routine by hand', () => {
     await expect(page.getByText('No task in this routine plays now.')).toBeVisible();
   });
 
-  test('fits the routines list and the run screen with the longest names at desktop and phone sizes, without checking that a long title leaves Done on screen', async ({
+  test('fits the routines list and the run screen with the longest names at desktop and phone sizes, with Done fully on screen', async ({
     page,
   }) => {
     const longTitle = `Make the bed ${'and fold the blanket neatly '.repeat(7)}`
@@ -141,9 +141,11 @@ test.describe('run a routine by hand', () => {
       { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
-      await expect
-        .poll(async () => ({ ...(await readRunScreenLayout(page)), arePartsOnScreen: true }))
-        .toEqual(laidOut);
+      await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
+      await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(page.getByRole('heading', { name: longStep })).toBeVisible();
     }
   });
 });
