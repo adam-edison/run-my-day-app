@@ -63,7 +63,13 @@ export interface CalendarCryptoClientInterface {
   decrypt(ciphertext: string, associatedData: string): string;
 }
 
+export interface AuthorizationRequest {
+  state: string;
+  codeChallenge: string;
+}
+
 export interface GoogleOAuthClientInterface {
+  createAuthorizationUrl(request: AuthorizationRequest): string;
   exchangeCode(exchange: CodeExchange): Promise<GoogleGrant>;
   revokeToken(token: string): Promise<void>;
 }

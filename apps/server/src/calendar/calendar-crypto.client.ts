@@ -8,6 +8,7 @@ import { CalendarNotConfiguredError } from './calendar.error';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_BYTES = 12;
+const TAG_BYTES = 16;
 const CODE_VERIFIER_BYTES = 32;
 const FORMAT_VERSION = 'v1';
 
@@ -58,7 +59,7 @@ export class CalendarCryptoClient implements CalendarCryptoClientInterface {
 
     const key = this.requireKey();
     const ivBytes = Buffer.from(iv, 'base64url');
-    const decipher = createDecipheriv(ALGORITHM, key, ivBytes);
+    const decipher = createDecipheriv(ALGORITHM, key, ivBytes, { authTagLength: TAG_BYTES });
     const data = Buffer.from(associatedData);
     const tagBytes = Buffer.from(tag, 'base64url');
     const ciphertextBytes = Buffer.from(ciphertext, 'base64url');

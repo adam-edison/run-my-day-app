@@ -9,7 +9,6 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import {
   type CalendarCallbackQuery,
-  type CalendarConnection,
   type CalendarConnectionRepositoryInterface,
   type CalendarCryptoClientInterface,
   type CalendarServiceInput,
@@ -50,9 +49,7 @@ export class CalendarService implements CalendarServiceInterface {
   }
 
   startConnection(): CalendarConnectionStart {
-    const { credentials, redirectUri, endpoints } = this.googleCalendar;
-
-    if (credentials === null) {
+    if (this.googleCalendar.credentials === null) {
       throw new CalendarNotConfiguredError();
     }
 
@@ -60,22 +57,18 @@ export class CalendarService implements CalendarServiceInterface {
     const expiresAt = this.clockClient.now().getTime() + ATTEMPT_LIFETIME_MILLISECONDS;
     const attemptData = this.toAttemptData();
     const state = this.cryptoClient.sealAttempt({ codeVerifier, expiresAt }, attemptData);
-    const url = new URL(endpoints.authorization);
-    url.search = new URLSearchParams({
-      client_id: credentials.clientId,
-      redirect_uri: redirectUri,
-      response_type: 'code',
-      scope: GOOGLE_CALENDAR_SCOPES.join(' '),
-      access_type: 'offline',
-      prompt: 'consent',
+    const authorizationUrl = this.googleOAuthClient.createAuthorizationUrl({
       state,
-      code_challenge: codeChallenge,
-      code_challenge_method: 'S256',
-    }).toString();
-    return { authorizationUrl: url.toString() };
+      codeChallenge,
+    });
+    return { authorizationUrl };
   }
 
   async finishConnection(query: CalendarCallbackQuery): Promise<CalendarConnectionResult> {
+    if (this.googleCalendar.credentials === null) {
+      return 'failed';
+    }
+
     try {
       return await this.connect(query);
     } catch (error) {
@@ -86,8 +79,8 @@ export class CalendarService implements CalendarServiceInterface {
   async disconnect(): Promise<CalendarStatus> {
     const connections = await this.repository.deleteConnections(this.userId);
 
-    for (const connection of connections) {
-      await this.revokeStoredToken(connection);
+    for (const { encryptedRefreshToken } of connections) {
+      await this.revokeStoredToken(encryptedRefreshToken);
     }
 
     return this.toUnconnectedStatus();
@@ -114,7 +107,7 @@ export class CalendarService implements CalendarServiceInterface {
     const grant = await this.googleOAuthClient.exchangeCode({ code, codeVerifier });
 
     if (!GOOGLE_CALENDAR_SCOPES.every(scope => grant.scopes.includes(scope))) {
-      await this.revokeQuietly(grant.refreshToken);
+      await this.revokeUnusedGrant(grant.refreshToken);
       return 'permissionMissing';
     }
 
@@ -152,23 +145,26 @@ export class CalendarService implements CalendarServiceInterface {
   }
 
   private async replaceConnection(refreshToken: string): Promise<void> {
-    const previousConnections = await this.repository.findConnections(this.userId);
     const tokenData = this.toTokenData();
     const encryptedRefreshToken = this.cryptoClient.encrypt(refreshToken, tokenData);
     await this.repository.saveConnection({ userId: this.userId, encryptedRefreshToken });
+  }
 
-    for (const connection of previousConnections) {
-      await this.revokeStoredToken(connection);
+  private async revokeUnusedGrant(refreshToken: string): Promise<void> {
+    const connections = await this.repository.findConnections(this.userId);
+
+    if (connections.length === 0) {
+      await this.revokeQuietly(refreshToken);
     }
   }
 
-  private async revokeStoredToken({ encryptedRefreshToken }: CalendarConnection): Promise<void> {
+  private async revokeStoredToken(encryptedRefreshToken: string): Promise<void> {
     try {
       const tokenData = this.toTokenData();
       const token = this.cryptoClient.decrypt(encryptedRefreshToken, tokenData);
-      await this.googleOAuthClient.revokeToken(token);
+      await this.revokeQuietly(token);
     } catch (error) {
-      this.loggerClient.error(error, 'A stored Google Calendar token was not revoked');
+      this.loggerClient.error(error, 'A stored Google Calendar token could not be read');
     }
   }
 

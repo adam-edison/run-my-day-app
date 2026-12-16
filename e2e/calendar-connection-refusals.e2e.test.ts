@@ -36,7 +36,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       await connect.click();
 
       await expect(card.getByRole('alert')).toHaveText(
-        'Google Calendar was not connected, because Google did not get your permission.'
+        'Google Calendar was not connected, because you did not allow access.'
       );
 
       google.consentAnswer = 'calendarListOnly';
@@ -44,7 +44,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
 
       await expect(card.getByRole('alert')).toHaveText(
         'Google Calendar was not connected, because a permission was not allowed. ' +
-          'Connect again and allow both permissions.'
+          'Connect again and allow Run My Day to see your calendars and their events.'
       );
       expect(google.revokedTokens).toEqual(google.issuedRefreshTokens);
       expect(await readCalendarCardLayout(page)).toEqual(ALL_FITS);
@@ -72,7 +72,8 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       });
       const card = calendarCard(page);
       const expiredMessage =
-        'The connection took too long or was not started here. ' + 'Connect Google Calendar again.';
+        'The connection took too long or was started from another account. ' +
+        'Connect Google Calendar again.';
 
       await page.goto('/api/calendar/google/callback?code=made-up&state=v1.changed');
 
@@ -107,7 +108,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       });
       const card = calendarCard(page);
       const connect = card.getByRole('button', { name: 'Connect Google Calendar' });
-      const disconnect = card.getByRole('button', { name: 'Disconnect' });
+      const disconnect = card.getByRole('button', { name: 'Disconnect Google Calendar' });
       await connect.click();
       await expect(card).toContainText('Google Calendar is connected.');
 
@@ -130,7 +131,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
   );
 
   calendarTest(
-    'replaces the connection from an old tab, and revokes the first token',
+    'replaces the connection from an old tab, and revokes nothing at Google',
     async ({ page, context, google }) => {
       await openSettingsAsNewUser(page, {
         name: 'Ada',
@@ -146,7 +147,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       await calendarCard(oldTab).getByRole('button', { name: 'Connect Google Calendar' }).click();
 
       await expect(calendarCard(oldTab)).toContainText('Google Calendar is connected.');
-      expect(google.revokedTokens).toEqual(google.issuedRefreshTokens.slice(0, 1));
+      expect(google.revokedTokens).toEqual([]);
     }
   );
 

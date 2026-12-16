@@ -1,7 +1,7 @@
 import type { CalendarStatus, GoogleCalendarSetting } from '@run-my-day/core/calendar';
 import type { CalendarMessage, CalendarScreenState } from '@run-my-day/core/calendar-screen';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -11,11 +11,13 @@ import { spacing } from '../../theme/theme.domain';
 import { useCalendarScreen } from '../hooks/use-calendar-screen.hook';
 
 const messages: Record<CalendarMessage, string> = {
-  denied: 'Google Calendar was not connected, because Google did not get your permission.',
+  denied: 'Google Calendar was not connected, because you did not allow access.',
   permissionMissing:
     'Google Calendar was not connected, because a permission was not allowed. ' +
-    'Connect again and allow both permissions.',
-  expired: 'The connection took too long or was not started here. Connect Google Calendar again.',
+    'Connect again and allow Run My Day to see your calendars and their events.',
+  expired:
+    'The connection took too long or was started from another account. ' +
+    'Connect Google Calendar again.',
   failed: 'Google did not finish the connection. Try again.',
   connectFailed: 'Google Calendar could not be connected. Try again.',
   disconnectFailed: 'Google Calendar could not be disconnected. Try again.',
@@ -41,16 +43,29 @@ export function CalendarSettings() {
   return (
     <CalendarCard phase={phase} retryLoad={retryLoad}>
       <ThemedText>{toStatusText(status)}</ThemedText>
-      {status.state !== 'notConfigured' && (
+      {status.state === 'connected' && (
         <View style={styles.actions}>
           <Button
-            title={status.state === 'connected' ? 'Disconnect' : 'Connect Google Calendar'}
-            variant={status.state === 'connected' ? 'secondary' : 'primary'}
+            title="Disconnect Google Calendar"
+            variant="secondary"
             disabled={isBusy}
             aria-busy={isBusy}
-            onPress={status.state === 'connected' ? disconnect : connect}
+            onPress={disconnect}
           />
         </View>
+      )}
+      {status.state === 'notConnected' && Platform.OS === 'web' && (
+        <View style={styles.actions}>
+          <Button
+            title="Connect Google Calendar"
+            disabled={isBusy}
+            aria-busy={isBusy}
+            onPress={connect}
+          />
+        </View>
+      )}
+      {status.state === 'notConnected' && Platform.OS !== 'web' && (
+        <ThemedText variant="muted">Connect Google Calendar from the web app.</ThemedText>
       )}
       {isBusy && (
         <ThemedText variant="muted" aria-live="polite">

@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
-import type { AppConfig, GoogleCalendarConfig } from '../app-config.domain';
-import type { CodeExchange, GoogleGrant, GoogleOAuthClientInterface } from './calendar.domain';
+import type {
+  AppConfig,
+  GoogleCalendarConfig,
+  GoogleCalendarCredentials,
+} from '../app-config.domain';
+import {
+  type AuthorizationRequest,
+  type CodeExchange,
+  GOOGLE_CALENDAR_SCOPES,
+  type GoogleGrant,
+  type GoogleOAuthClientInterface,
+} from './calendar.domain';
 import { CalendarNotConfiguredError, GoogleRequestError } from './calendar.error';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
@@ -18,12 +28,27 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
     this.googleCalendar = config.googleCalendar;
   }
 
-  async exchangeCode({ code, codeVerifier }: CodeExchange): Promise<GoogleGrant> {
-    const { credentials, redirectUri, endpoints } = this.googleCalendar;
+  createAuthorizationUrl({ state, codeChallenge }: AuthorizationRequest): string {
+    const { clientId } = this.requireCredentials();
+    const { redirectUri, endpoints } = this.googleCalendar;
+    const url = new URL(endpoints.authorization);
+    url.search = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: GOOGLE_CALENDAR_SCOPES.join(' '),
+      access_type: 'offline',
+      prompt: 'consent',
+      state,
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256',
+    }).toString();
+    return url.toString();
+  }
 
-    if (credentials === null) {
-      throw new CalendarNotConfiguredError();
-    }
+  async exchangeCode({ code, codeVerifier }: CodeExchange): Promise<GoogleGrant> {
+    const credentials = this.requireCredentials();
+    const { redirectUri, endpoints } = this.googleCalendar;
 
     const response = await this.post('token', endpoints.token, {
       grant_type: 'authorization_code',
@@ -47,6 +72,16 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
 
   async revokeToken(token: string): Promise<void> {
     await this.post('revoke', this.googleCalendar.endpoints.revoke, { token });
+  }
+
+  private requireCredentials(): GoogleCalendarCredentials {
+    const { credentials } = this.googleCalendar;
+
+    if (credentials === null) {
+      throw new CalendarNotConfiguredError();
+    }
+
+    return credentials;
   }
 
   private async post(

@@ -124,7 +124,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 
-  it('replaces the token and revokes the old one when the user connects again', async () => {
+  it('replaces the token and revokes nothing when the user connects again', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
     const { agent, userId } = await signUpCalendarUser(app, '203.0.113.96');
@@ -138,8 +138,9 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     const rows = await storedRows.findStoredRows(userId);
 
     expect(address).toBe('/settings?calendar=connected');
-    expect(google.revokedTokens).toEqual([firstToken]);
+    expect(google.revokedTokens).toEqual([]);
     expect(rows).toHaveLength(1);
+    expect(rows[0]).not.toContain(firstToken);
     expect(rows[0]).not.toContain(secondToken);
   });
 
@@ -158,6 +159,31 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
+  });
+
+  it("finds no connection when one user's query reads another's connection", async () => {
+    const userId = await createTestUser();
+    const otherUserId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const saveAsOtherUser = database.runAsUser({
+      userId: otherUserId,
+      run: transaction =>
+        new CalendarConnectionRepository({ databaseTransaction: transaction }).saveConnection({
+          userId: otherUserId,
+          encryptedRefreshToken: 'v1.iv.tag.ciphertext',
+        }),
+    });
+    await saveAsOtherUser;
+
+    const connections = await database.runAsUser({
+      userId,
+      run: transaction =>
+        new CalendarConnectionRepository({ databaseTransaction: transaction }).findConnections(
+          otherUserId
+        ),
+    });
+
+    expect(connections).toEqual([]);
   });
 
   it('grants select, insert, update, and delete on the connections to the app role', async () => {

@@ -107,7 +107,7 @@ calendarTest.describe('Google Calendar connection with a fake Google service', (
       await expect(calendarCard(otherPage)).toContainText('Google Calendar is not connected.');
       await otherContext.close();
 
-      await card.getByRole('button', { name: 'Disconnect' }).click();
+      await card.getByRole('button', { name: 'Disconnect Google Calendar' }).click();
 
       await expect(card).toContainText('Google Calendar is not connected.');
       await expect(card.getByRole('button', { name: 'Connect Google Calendar' })).toBeVisible();
@@ -131,7 +131,7 @@ calendarTest.describe('Google Calendar connection with a fake Google service', (
 
       await expect(card).toContainText('Google Calendar is connected.');
 
-      await card.getByRole('button', { name: 'Disconnect' }).focus();
+      await card.getByRole('button', { name: 'Disconnect Google Calendar' }).focus();
       await page.keyboard.press('Enter');
 
       await expect(card).toContainText('Google Calendar is not connected.');
@@ -148,7 +148,7 @@ calendarTest.describe('Google Calendar connection with a fake Google service', (
 
       await expect(touchCard).toContainText('Google Calendar is connected.');
 
-      await touchCard.getByRole('button', { name: 'Disconnect' }).tap();
+      await touchCard.getByRole('button', { name: 'Disconnect Google Calendar' }).tap();
 
       await expect(touchCard).toContainText('Google Calendar is not connected.');
       await touchContext.close();

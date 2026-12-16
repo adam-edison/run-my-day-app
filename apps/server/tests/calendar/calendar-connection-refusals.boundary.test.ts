@@ -46,6 +46,21 @@ describe('Google Calendar connections that do not finish', () => {
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 
+  it('keeps the stored connection and revokes nothing when a new connection lacks a permission', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const { agent } = await signUpCalendarUser(app, '203.0.113.99');
+
+    await connectCalendar(agent);
+    google.consentAnswer = 'calendarListOnly';
+    const address = await connectCalendar(agent);
+    const status = await agent.get('/api/settings/calendar');
+
+    expect(address).toBe('/settings?calendar=permissionMissing');
+    expect(google.revokedTokens).toEqual([]);
+    expect(status.body).toEqual({ state: 'connected' });
+  });
+
   it('refuses a state value with one changed character', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
@@ -142,6 +157,16 @@ describe('Google Calendar connections that do not finish', () => {
       missingSettings: ['GOOGLE_CLIENT_SECRET', 'CALENDAR_TOKEN_ENCRYPTION_KEY'],
     });
     expect(start.status).toBe(412);
+  });
+
+  it('reports a failed connection when Google answers a server without the settings', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, { googleSettings: {} });
+    const { agent } = await signUpCalendarUser(app, '203.0.113.100');
+
+    const address = await finishConnection(agent, '/api/calendar/google/callback?code=a&state=b');
+
+    expect(address).toBe('/settings?calendar=failed');
   });
 
   it('returns to Settings and stores nothing when the session ended before Google answered', async () => {
