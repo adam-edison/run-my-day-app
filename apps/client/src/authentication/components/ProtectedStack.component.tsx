@@ -24,6 +24,7 @@ export function ProtectedStack() {
       >
         <Stack.Protected guard={isAppShown}>
           <Stack.Screen name="index" />
+          <Stack.Screen name="routines/index" />
           <Stack.Screen name="tasks/index" />
           <Stack.Screen name="tasks/[id]" />
           <Stack.Screen name="history/index" />

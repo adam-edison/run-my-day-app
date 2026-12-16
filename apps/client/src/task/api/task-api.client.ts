@@ -24,6 +24,7 @@ import {
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
+import { toRejection } from '../../server-connection/server-connection.error';
 import type { TaskApiClientInput } from '../task.domain';
 
 const REJECTION_BY_CODE: Partial<Record<string, TaskRejection>> = {
@@ -62,7 +63,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };
     } catch (error) {
-      return this.toRejection(error, REJECTION_BY_CODE);
+      return toRejection(error, REJECTION_BY_CODE);
     }
   }
 
@@ -71,7 +72,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.get(request, { signal });
       return { type: 'loaded', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -113,7 +114,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -122,7 +123,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       await this.serverConnection.rpc.tasks.delete(request, { signal });
       return { type: 'deleted' };
     } catch (error) {
-      return this.toRejection(error, TASK_REJECTION_BY_CODE);
+      return toRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 
@@ -137,23 +138,6 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: stepRefusal };
     }
 
-    return this.toRejection(error, rejectionByCode);
-  }
-
-  private toRejection<Rejection>(
-    error: unknown,
-    rejectionByCode: Partial<Record<string, Rejection>>
-  ): { type: 'rejected'; rejection: Rejection } {
-    if (!(error instanceof ORPCError)) {
-      throw error;
-    }
-
-    const rejection = rejectionByCode[error.code];
-
-    if (rejection === undefined) {
-      throw error;
-    }
-
-    return { type: 'rejected', rejection };
+    return toRejection(error, rejectionByCode);
   }
 }

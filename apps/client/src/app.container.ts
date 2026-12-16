@@ -18,6 +18,7 @@ import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
+import { RoutineApiClient } from './routine/api/routine-api.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
@@ -49,6 +50,7 @@ export function createAppClients(): AppClients {
   return {
     taskApi: new TaskApiClient({ serverConnection }),
     copiedSteps: new CopiedStepsClient(),
+    routineApi: new RoutineApiClient({ serverConnection }),
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),

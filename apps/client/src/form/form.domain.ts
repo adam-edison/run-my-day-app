@@ -146,6 +146,32 @@ export interface IconProps {
   'aria-hidden'?: boolean;
 }
 
+interface UnconfirmedSave {
+  message: string;
+  actionTitle: string;
+  onAction: () => void;
+}
+
+export interface AddFormTexts {
+  formLabel: string;
+  fieldLabel: string;
+  placeholder: string;
+  savingMessage: string;
+}
+
+export interface AddFormProps {
+  texts: AddFormTexts;
+  value: string;
+  fieldError: string | null;
+  saveError: string | null;
+  canAdd: boolean;
+  isSaving: boolean;
+  unconfirmedSave: UnconfirmedSave | null;
+  autoFocus?: boolean;
+  onChangeValue: (value: string) => void;
+  onSubmit: () => void;
+}
+
 export interface ReadOnlyFieldsProps {
   isReadOnly: boolean;
   children: ReactNode;
