@@ -10,7 +10,12 @@ export {
   toMonthTitle,
   toWeekdayHeaders,
 } from './due-picker.helpers';
-export { formatEstimate, toTaskEstimateSeconds, toTaskEstimateText } from './task-estimate.helpers';
+export {
+  formatEstimate,
+  toTaskEstimateSeconds,
+  toTaskEstimateText,
+  toTaskSummaryText,
+} from './task-estimate.helpers';
 export {
   applyStepProgress,
   completeAllSteps,

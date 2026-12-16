@@ -9,8 +9,7 @@ import type { AreaLinkProps } from '../navigation.domain';
 export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { icon: Icon, name, pages } = area;
-  const [firstPage] = pages;
+  const { icon: Icon, name, landingPath } = area;
   const pathname = usePathname();
   const isStacked = layout === 'stacked';
   const color = isCurrent ? colors.accentForeground : colors.foreground;
@@ -30,12 +29,12 @@ export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
     </Pressable>
   );
 
-  if (pathname === firstPage.path) {
+  if (pathname === landingPath) {
     return link;
   }
 
   return (
-    <Link href={firstPage.path} dismissTo asChild>
+    <Link href={landingPath} dismissTo asChild>
       {link}
     </Link>
   );

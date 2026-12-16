@@ -1,6 +1,7 @@
 import Calendar from 'lucide-react-native/icons/calendar';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import History from 'lucide-react-native/icons/history';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { ComponentType, PropsWithChildren } from 'react';
 
@@ -9,13 +10,14 @@ import type { ScreenHeaderActions } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
-  path: '/tasks' | '/history';
+  path: '/routines' | '/tasks' | '/history';
   icon: ComponentType<IconProps>;
 }
 
 export interface NavigationArea {
   name: string;
   icon: ComponentType<IconProps>;
+  landingPath: NavigationPage['path'];
   pages: [NavigationPage, ...NavigationPage[]];
 }
 
@@ -28,11 +30,16 @@ export const navigationAreas: NavigationArea[] = [
   {
     name: 'Plan',
     icon: Calendar,
-    pages: [{ name: 'Tasks', path: '/tasks', icon: SquareCheck }],
+    landingPath: '/tasks',
+    pages: [
+      { name: 'Routines', path: '/routines', icon: RefreshCw },
+      { name: 'Tasks', path: '/tasks', icon: SquareCheck },
+    ],
   },
   {
     name: 'Progress',
     icon: ChartLine,
+    landingPath: '/history',
     pages: [{ name: 'History', path: '/history', icon: History }],
   },
 ];
@@ -62,4 +69,14 @@ export interface AreaTabsProps {
   currentPage: NavigationPage;
   count: number | null;
   isStretched: boolean;
+}
+
+type LeaveEvent =
+  { type: 'leaveRequested' } | { type: 'leaveCanceled' } | { type: 'changesDiscarded' };
+
+export interface BlockedLeaveInput {
+  isLeaveBlocked: boolean;
+  isDone: boolean;
+  onDone: () => void;
+  send: (event: LeaveEvent) => void;
 }

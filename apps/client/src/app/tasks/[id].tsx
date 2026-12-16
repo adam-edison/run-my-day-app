@@ -8,11 +8,16 @@ export default function TaskEditor() {
 
   return (
     <ScreenLayout title="Edit task">
-      <TaskEditorScreen key={id} id={id} onDone={returnToTaskList} />
+      <TaskEditorScreen key={id} id={id} onDone={returnToPreviousScreen} />
     </ScreenLayout>
   );
 }
 
-function returnToTaskList() {
-  router.dismissTo('/tasks');
+function returnToPreviousScreen() {
+  if (router.canGoBack()) {
+    router.back();
+    return;
+  }
+
+  router.replace('/tasks');
 }
