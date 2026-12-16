@@ -1,0 +1,29 @@
+interface StepSetup {
+  title: string;
+  estimateSeconds: number;
+}
+
+export interface TaskSetup {
+  title: string;
+  steps?: StepSetup[];
+  due?: { date: string; time: string | null } | null;
+  repeat?: unknown;
+  status?: string;
+}
+
+interface CreatedStep {
+  id: string;
+  title: string;
+}
+
+export interface CreatedTask {
+  id: string;
+  steps: CreatedStep[];
+}
+
+export interface RunScreenLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  areTextsInsideTheirCards: boolean;
+}
