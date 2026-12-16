@@ -30,7 +30,15 @@ import type {
   RoutineEditorApis,
   RoutineEditorEffects,
   RoutineEditorMachineTypes,
+  RoutineEditorRejection,
 } from './routine-editor.domain';
+
+const staleEntryRejections: RoutineEditorRejection[] = [
+  'entryMissing',
+  'containsItself',
+  'tooDeep',
+  'tooLong',
+];
 
 export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEditorEffects) {
   return setup({
@@ -57,7 +65,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       recordCreatedTask: assign(toCreatedTaskContents),
       recordRefreshedTasks: assign(toRefreshedContents),
       refreshOnStaleEntries: enqueueActions(({ context, enqueue }) => {
-        if (context.rejection === 'entryMissing' || context.rejection === 'containsItself') {
+        if (context.rejection !== null && staleEntryRejections.includes(context.rejection)) {
           enqueue.raise({ type: 'refreshed' });
         }
       }),

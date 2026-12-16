@@ -154,4 +154,11 @@ export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
   selectedKeys: string[];
 }
 
+export interface MatchingEntriesInput {
+  tasks: Task[];
+  routines: Routine[];
+  routineId: string;
+  text: string;
+}
+
 export const matchingEntryLimit = 5;

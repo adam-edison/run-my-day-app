@@ -1,7 +1,12 @@
 import { hasRoutine } from '../routine/routine-nesting.helpers';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
-import { type EntryContent, type EntryDraft, matchingEntryLimit } from './routine-editor.domain';
+import {
+  type EntryContent,
+  type EntryDraft,
+  type MatchingEntriesInput,
+  matchingEntryLimit,
+} from './routine-editor.domain';
 
 export function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
   return entries.map(entry =>
@@ -39,22 +44,22 @@ export function refreshEntryDrafts(
   });
 }
 
-export function toMatchingTasks(tasks: Task[], text: string): Task[] {
-  return toMatches(tasks, text, task => task.title);
-}
-
-export function toMatchingRoutines(routines: Routine[], routineId: string, text: string) {
-  const choices = routines.filter(routine => !hasRoutine(routine, routineId));
-  return toMatches(choices, text, routine => routine.name);
-}
-
-function toMatches<Item>(items: Item[], text: string, readName: (item: Item) => string): Item[] {
+export function toMatchingEntries({ tasks, routines, routineId, text }: MatchingEntriesInput) {
   const searched = text.trim().toLocaleLowerCase();
 
   if (searched === '') {
     return [];
   }
 
-  const matches = items.filter(item => readName(item).toLocaleLowerCase().includes(searched));
+  const taskMatches = tasks.filter(task => isMatch(task.title, searched)).map(task => ({ task }));
+  const choices = routines.filter(routine => !hasRoutine(routine, routineId));
+  const routineMatches = choices
+    .filter(routine => isMatch(routine.name, searched))
+    .map(routine => ({ routine }));
+  const matches: EntryContent[] = [...taskMatches, ...routineMatches];
   return matches.slice(0, matchingEntryLimit);
+}
+
+function isMatch(name: string, searched: string): boolean {
+  return name.toLocaleLowerCase().includes(searched);
 }

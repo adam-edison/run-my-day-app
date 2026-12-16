@@ -2,8 +2,7 @@ import {
   createRoutineEditorMachine,
   type EntryContent,
   type RoutineDraft,
-  toMatchingRoutines,
-  toMatchingTasks,
+  toMatchingEntries,
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
 import { toTaskListItems } from '@run-my-day/core/task-screen';
@@ -64,10 +63,8 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     const task = taskItems.find(item => item.id === entry.task.id);
     return task === undefined ? [] : [{ entry, task }];
   });
-  const matches: EntryContent[] = [
-    ...toMatchingTasks(state.tasks, taskTitle).map(task => ({ task })),
-    ...toMatchingRoutines(state.routines, id, taskTitle).map(routine => ({ routine })),
-  ];
+  const { tasks, routines } = state;
+  const matches = toMatchingEntries({ tasks, routines, routineId: id, text: taskTitle });
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),

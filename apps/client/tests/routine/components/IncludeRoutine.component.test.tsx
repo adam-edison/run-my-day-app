@@ -26,15 +26,13 @@ describe('routines inside routines in the routine editor', () => {
     const matches = screen.getByLabelText('Matching tasks and routines');
     const option = within(matches).getByRole('option', { name: 'Add Cleaning routine' });
 
-    expect(within(option).getByText('Routine · 2 tasks · 2 steps · 10 min')).toBeOnTheScreen();
+    expect(within(option).getByText('Routine · 2 steps · 10 min')).toBeOnTheScreen();
     expect(within(matches).queryByRole('option', { name: 'Add Morning routine' })).toBeNull();
 
     await user.press(option);
 
     const list = screen.getByLabelText('Tasks in this routine');
-    expect(
-      within(list).getByText('Included routine · 2 tasks · 2 steps · 10 min')
-    ).toBeOnTheScreen();
+    expect(within(list).getByText('Included routine · 2 steps · 10 min')).toBeOnTheScreen();
     expect(screen.getByText('3 tasks · 3 steps · 15 min')).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'cleaning']);

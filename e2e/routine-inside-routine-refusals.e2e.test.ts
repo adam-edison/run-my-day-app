@@ -4,8 +4,8 @@ import {
   addRoutineThroughApi,
   addTaskThroughApi,
   saveRoutineThroughApi,
-  signUp,
 } from './_fixtures/routines';
+import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -24,7 +24,7 @@ test.describe('routine inside routine refusals', () => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    await signUp(page, 'routine-inside-loop@example.com');
+    await createAccount(page, 'routine-inside-loop@example.com');
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     const weekday = await addRoutineThroughApi(page, 'Weekday routine', []);
@@ -59,13 +59,14 @@ test.describe('routine inside routine refusals', () => {
     await page.reload();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
   });
+
   test('saves routines 3 deep and refuses a fourth level until it is removed', async ({ page }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
     const refusal = page.getByText(
-      'Routines can nest at most 3 deep, counting the outer routine. Level 0 would be deeper.'
+      'Routines can nest at most 3 deep, counting the outer routine. Level 0 would be 4 deep.'
     );
-    await signUp(page, 'routine-inside-deep@example.com');
+    await createAccount(page, 'routine-inside-deep@example.com');
     await addRoutineThroughApi(page, 'Level 3', []);
     const level2 = await addRoutineThroughApi(page, 'Level 2', []);
     const level1 = await addRoutineThroughApi(page, 'Level 1', [{ routineId: level2 }]);
@@ -97,7 +98,7 @@ test.describe('routine inside routine refusals', () => {
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    await signUp(page, 'routine-inside-long@example.com');
+    await createAccount(page, 'routine-inside-long@example.com');
     const longWork = await addTaskThroughApi(page, 'Long work', 23 * 3600);
     const tidy = await addTaskThroughApi(page, 'Tidy desk', 1800);
     await addTaskThroughApi(page, 'Read', 3600);
@@ -120,6 +121,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(page.getByText('Long routine would be longer than 24 hours.')).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
+
   test('fits long routine names, five routine matches, and a refusal at desktop and phone sizes', async ({
     page,
   }) => {
@@ -131,7 +133,7 @@ test.describe('routine inside routine refusals', () => {
       form: page.getByRole('form', { name: 'Add a task' }),
       rows: entries.getByRole('listitem'),
     };
-    await signUp(page, 'routine-inside-fit@example.com');
+    await createAccount(page, 'routine-inside-fit@example.com');
     const longWork = await addTaskThroughApi(page, 'Long work', 23 * 3600 + 1800);
     await addTaskThroughApi(page, 'Read', 3600);
     const inner = await addRoutineThroughApi(page, `Inner routine ${longPart}`, []);

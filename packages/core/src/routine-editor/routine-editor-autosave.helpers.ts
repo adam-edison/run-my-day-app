@@ -2,13 +2,7 @@ import { assertEvent } from 'xstate';
 
 import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
-import { isRoutineTooLong } from '../routine/routine-estimate.helpers';
-import {
-  findTooDeepRoutines,
-  findTooLongContainers,
-  toContainerTooLongMessage,
-  toTooDeepMessage,
-} from '../routine/routine-nesting.helpers';
+import { findSaveProblems } from '../routine/routine-nesting.helpers';
 import {
   type RoutineEntryRequest,
   routineNameSchema,
@@ -21,8 +15,6 @@ import type {
   RoutineEditorContext,
   RoutineEditorPieceInput,
 } from './routine-editor.domain';
-
-const tooLongMessage = 'A routine can be at most 24 hours.';
 
 export function isDraftInvalid({ context }: RoutineEditorPieceInput): boolean {
   return hasDraftErrors(context, context.draft);
@@ -90,17 +82,6 @@ function toEntriesErrors(
   routines: RoutineEditorContext['routines'],
   { name, entries }: RoutineDraft
 ): string[] {
-  const draft = { id: routineId, name, entries };
-  const tooDeep = findTooDeepRoutines(draft, routines);
-
-  if (tooDeep.length > 0) {
-    return [toTooDeepMessage(tooDeep)];
-  }
-
-  if (isRoutineTooLong(entries)) {
-    return [tooLongMessage];
-  }
-
-  const containers = findTooLongContainers(draft, routines);
-  return containers.length === 0 ? [] : [toContainerTooLongMessage(containers)];
+  const problems = findSaveProblems({ id: routineId, name, entries }, routines);
+  return problems.map(problem => problem.message);
 }

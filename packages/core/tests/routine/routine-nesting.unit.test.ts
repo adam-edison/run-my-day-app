@@ -112,7 +112,7 @@ describe('routines nested more than 3 deep', () => {
 
     expect(toTooDeepMessage(names)).toBe(
       'Routines can nest at most 3 deep, counting the outer routine. ' +
-        'Morning routine would be deeper.'
+        'Morning routine would be 4 deep.'
     );
   });
 
@@ -122,6 +122,8 @@ describe('routines nested more than 3 deep', () => {
     const morning = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
     const draft = { id: 'day', name: 'Day routine', entries: [{ routine: morning }] };
 
-    expect(findTooDeepRoutines(draft, [kitchen, cleaning, morning])).toEqual(['Day routine']);
+    expect(findTooDeepRoutines(draft, [kitchen, cleaning, morning])).toEqual([
+      { name: 'Day routine', depth: 4 },
+    ]);
   });
 });

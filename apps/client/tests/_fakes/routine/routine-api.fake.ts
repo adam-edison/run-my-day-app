@@ -1,7 +1,7 @@
 import {
   type CreateRoutineRequest,
   type CreateRoutineResult,
-  findRoutineCycle,
+  findSaveProblems,
   type Routine,
   type RoutineIdRequest,
   type UpdateRoutineRequest,
@@ -19,8 +19,6 @@ import { TaskApiFake } from '../task/task-api.fake';
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
 const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
-
-const containsItself = { type: 'rejected', rejection: 'containsItself' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
@@ -85,8 +83,10 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     );
     const routine = { ...stored, name: request.name, entries };
 
-    if (findRoutineCycle(routine).length > 0) {
-      return containsItself;
+    const [problem] = findSaveProblems(routine, this.routines);
+
+    if (problem !== undefined) {
+      return { type: 'rejected', rejection: problem.rejection };
     }
 
     this.routines = this.routines.map(candidate =>

@@ -25,7 +25,11 @@ interface RoutineSave {
   entries: object[];
 }
 
-export async function addLongTask(client: RoutineClient, title: string, estimateSeconds: number) {
+export async function addTaskWithEstimate(
+  client: RoutineClient,
+  title: string,
+  estimateSeconds: number
+) {
   const created = await client.post('/rpc/tasks/create').send({ json: { title } });
   const { id } = created.body.json;
   const steps = [{ title, estimateSeconds }];

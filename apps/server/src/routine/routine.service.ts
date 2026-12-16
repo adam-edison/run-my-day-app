@@ -1,16 +1,11 @@
 import {
   type CreateRoutineRequest,
   type EstimatedRoutine,
-  findRoutineCycle,
-  findTooDeepRoutines,
-  findTooLongContainers,
-  isRoutineTooLong,
+  findSaveProblems,
   type Routine,
   type RoutineEntryRequest,
   type RoutineIdRequest,
-  toContainerTooLongMessage,
-  toRoutineCycleMessage,
-  toTooDeepMessage,
+  type RoutineSaveProblem,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
@@ -85,31 +80,22 @@ export class RoutineService implements RoutineServiceInterface {
 }
 
 function refuseBrokenLimits(draft: EstimatedRoutine, saved: SavedEntries): void {
-  const cycle = findRoutineCycle(draft);
-
-  if (cycle.length > 0) {
-    const message = toRoutineCycleMessage(cycle);
-    throw new RoutineContainsItselfError(message);
-  }
-
   const routines = toRoutines(saved);
-  const tooDeep = findTooDeepRoutines(draft, routines);
+  const [problem] = findSaveProblems(draft, routines);
 
-  if (tooDeep.length > 0) {
-    const message = toTooDeepMessage(tooDeep);
-    throw new RoutineTooDeepError(message);
+  if (problem !== undefined) {
+    throw toSaveProblemError(problem);
+  }
+}
+
+function toSaveProblemError({ rejection, message }: RoutineSaveProblem): Error {
+  if (rejection === 'containsItself') {
+    return new RoutineContainsItselfError(message);
   }
 
-  if (isRoutineTooLong(draft.entries)) {
-    throw new RoutineTooLongError();
-  }
-
-  const containers = findTooLongContainers(draft, routines);
-
-  if (containers.length > 0) {
-    const message = toContainerTooLongMessage(containers);
-    throw new RoutineTooLongError(message);
-  }
+  return rejection === 'tooDeep'
+    ? new RoutineTooDeepError(message)
+    : new RoutineTooLongError(message);
 }
 
 function requireRoutine(id: string, { routinesById }: SavedEntries): SavedRoutine {

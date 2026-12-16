@@ -1,7 +1,41 @@
 import { isRoutineTooLong } from './routine-estimate.helpers';
-import { type EstimatedEntry, type EstimatedRoutine, maxRoutineDepth } from './routine.domain';
+import {
+  type DeepRoutine,
+  type EstimatedEntry,
+  type EstimatedRoutine,
+  maxRoutineDepth,
+  routineDepthLimitMessage,
+  type RoutineSaveProblem,
+  routineTooLongMessage,
+} from './routine.domain';
 
 const nameList = new Intl.ListFormat('en', { type: 'conjunction' });
+
+export function findSaveProblems(
+  draft: EstimatedRoutine,
+  routines: EstimatedRoutine[]
+): RoutineSaveProblem[] {
+  const cycle = findRoutineCycle(draft);
+
+  if (cycle.length > 0) {
+    return [{ rejection: 'containsItself', message: toRoutineCycleMessage(cycle) }];
+  }
+
+  const tooDeep = findTooDeepRoutines(draft, routines);
+
+  if (tooDeep.length > 0) {
+    return [{ rejection: 'tooDeep', message: toTooDeepMessage(tooDeep) }];
+  }
+
+  if (isRoutineTooLong(draft.entries)) {
+    return [{ rejection: 'tooLong', message: routineTooLongMessage }];
+  }
+
+  const containers = findTooLongContainers(draft, routines);
+  return containers.length === 0
+    ? []
+    : [{ rejection: 'tooLong', message: toContainerTooLongMessage(containers) }];
+}
 
 export function findRoutineCycle(routine: EstimatedRoutine): string[] {
   const path = findPathTo(routine.id, routine.entries);
@@ -32,15 +66,15 @@ export function toContainerTooLongMessage(names: string[]): string {
 export function findTooDeepRoutines(
   draft: EstimatedRoutine,
   routines: EstimatedRoutine[]
-): string[] {
+): DeepRoutine[] {
   const changed = [draft, ...toChangedContainers(draft, routines)];
-  const tooDeep = changed.filter(routine => toRoutineDepth(routine) > maxRoutineDepth);
-  return tooDeep.map(routine => routine.name);
+  const depths = changed.map(routine => ({ name: routine.name, depth: toRoutineDepth(routine) }));
+  return depths.filter(routine => routine.depth > maxRoutineDepth);
 }
 
-export function toTooDeepMessage(names: string[]): string {
-  const limit = `Routines can nest at most ${maxRoutineDepth} deep, counting the outer routine.`;
-  return `${limit} ${nameList.format(names)} would be deeper.`;
+export function toTooDeepMessage(routines: DeepRoutine[]): string {
+  const parts = routines.map(({ name, depth }) => `${name} would be ${depth} deep`);
+  return `${routineDepthLimitMessage} ${nameList.format(parts)}.`;
 }
 
 function toRoutineDepth(routine: EstimatedRoutine): number {

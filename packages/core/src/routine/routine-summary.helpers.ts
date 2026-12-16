@@ -11,6 +11,13 @@ export function toRoutineSummaryText(entries: EstimatedEntry[]): string {
   return `${tasks} · ${steps} · ${estimate}`;
 }
 
+export function toRoutineStepSummaryText(entries: EstimatedEntry[]): string {
+  const { stepCount } = toRoutineCounts(entries);
+  const steps = toCountText(stepCount, 'step');
+  const estimateSeconds = toRoutineEstimateSeconds(entries);
+  return `${steps} · ${formatEstimate(estimateSeconds)}`;
+}
+
 function toRoutineCounts(entries: EstimatedEntry[]): RoutineCounts {
   return entries.reduce(
     (counts, entry) => {

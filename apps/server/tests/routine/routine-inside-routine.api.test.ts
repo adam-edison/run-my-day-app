@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  addLongTask,
+  addTaskWithEstimate,
   addRoutine,
   openRoutineApi,
   saveRoutine,
@@ -12,8 +12,8 @@ const userId = '2f6e1c3a-7b4d-4e9f-8a2c-5d1b0e3f7a64';
 describe('routines inside routines through the API', () => {
   it('saves a routine inside a routine and reads it back with its own entries', async () => {
     const client = openRoutineApi(userId);
-    const wipe = await addLongTask(client, 'Wipe counter', 300);
-    const shower = await addLongTask(client, 'Shower', 600);
+    const wipe = await addTaskWithEstimate(client, 'Wipe counter', 300);
+    const shower = await addTaskWithEstimate(client, 'Shower', 600);
     const cleaning = await addRoutine(client, 'Cleaning routine');
     const morning = await addRoutine(client, 'Morning routine');
     const cleaningEntries = [{ taskId: wipe }];
@@ -39,9 +39,33 @@ describe('routines inside routines through the API', () => {
     ]);
   });
 
+  it('keeps one routine inside two routines and reads it back in both', async () => {
+    const client = openRoutineApi(userId);
+    const cleaning = await addRoutine(client, 'Cleaning routine');
+    const morning = await addRoutine(client, 'Morning routine');
+    const evening = await addRoutine(client, 'Evening routine');
+    const entries = [{ routineId: cleaning }];
+
+    await saveRoutine(client, { id: morning, name: 'Morning routine', entries });
+    await saveRoutine(client, { id: evening, name: 'Evening routine', entries });
+    const list = await client.post('/rpc/routines/list').send({ json: {} });
+    const innerNames = list.body.json.map(
+      (routine: { name: string; entries: { routine: { name: string } }[] }) => ({
+        name: routine.name,
+        inner: routine.entries.map(entry => entry.routine.name),
+      })
+    );
+
+    expect(innerNames).toEqual([
+      { name: 'Cleaning routine', inner: [] },
+      { name: 'Morning routine', inner: ['Cleaning routine'] },
+      { name: 'Evening routine', inner: ['Cleaning routine'] },
+    ]);
+  });
+
   it('refuses a routine that contains itself directly and keeps its saved entries', async () => {
     const client = openRoutineApi(userId);
-    const wipe = await addLongTask(client, 'Wipe counter', 300);
+    const wipe = await addTaskWithEstimate(client, 'Wipe counter', 300);
     const cleaning = await addRoutine(client, 'Cleaning routine');
     const name = 'Cleaning routine';
     await saveRoutine(client, { id: cleaning, name, entries: [{ taskId: wipe }] });
@@ -80,8 +104,8 @@ describe('routines inside routines through the API', () => {
 
   it('refuses a routine that passes 24 hours through the routine inside it', async () => {
     const client = openRoutineApi(userId);
-    const longWork = await addLongTask(client, 'Long work', 23 * 3600);
-    const read = await addLongTask(client, 'Read', 2 * 3600);
+    const longWork = await addTaskWithEstimate(client, 'Long work', 23 * 3600);
+    const read = await addTaskWithEstimate(client, 'Read', 2 * 3600);
     const short = await addRoutine(client, 'Short routine');
     const long = await addRoutine(client, 'Long routine');
     await saveRoutine(client, { id: short, name: 'Short routine', entries: [{ taskId: read }] });
@@ -98,9 +122,9 @@ describe('routines inside routines through the API', () => {
 
   it('refuses an inner routine save that would make a routine holding it longer than 24 hours', async () => {
     const client = openRoutineApi(userId);
-    const longWork = await addLongTask(client, 'Long work', 23 * 3600);
-    const tidy = await addLongTask(client, 'Tidy desk', 1800);
-    const read = await addLongTask(client, 'Read', 3600);
+    const longWork = await addTaskWithEstimate(client, 'Long work', 23 * 3600);
+    const tidy = await addTaskWithEstimate(client, 'Tidy desk', 1800);
+    const read = await addTaskWithEstimate(client, 'Read', 3600);
     const short = await addRoutine(client, 'Short routine');
     const long = await addRoutine(client, 'Long routine');
     const longEntries = [{ taskId: longWork }, { routineId: short }];
@@ -149,7 +173,7 @@ describe('routines inside routines through the API', () => {
     expect(refused.body.json.code).toBe('TOO_DEEP');
     expect(refused.body.json.message).toBe(
       'Routines can nest at most 3 deep, counting the outer routine. ' +
-        'Morning routine would be deeper.'
+        'Morning routine would be 4 deep.'
     );
   });
 });

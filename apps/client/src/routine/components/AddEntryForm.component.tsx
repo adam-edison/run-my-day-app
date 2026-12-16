@@ -1,4 +1,4 @@
-import { toRoutineSummaryText } from '@run-my-day/core/routine';
+import { toRoutineStepSummaryText } from '@run-my-day/core/routine';
 import type { EntryContent } from '@run-my-day/core/routine-editor';
 import { toTaskSummaryText } from '@run-my-day/core/task';
 import { useState } from 'react';
@@ -109,7 +109,7 @@ function toOption(match: EntryContent) {
   }
 
   const { id, name, entries } = match.routine;
-  const caption = `Routine · ${toRoutineSummaryText(entries)}`;
+  const caption = `Routine · ${toRoutineStepSummaryText(entries)}`;
   return { id: `matching-routine-${id}`, name, caption };
 }
 

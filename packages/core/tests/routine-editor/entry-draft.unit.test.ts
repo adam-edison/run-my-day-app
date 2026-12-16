@@ -2,34 +2,64 @@ import { describe, expect, it } from 'vitest';
 
 import {
   refreshEntryDrafts,
-  toMatchingRoutines,
-  toMatchingTasks,
+  toMatchingEntries,
 } from '../../src/routine-editor/entry-draft.helpers';
 import { toEntryNames, toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
-describe('matching tasks for the add field', () => {
+describe('matching tasks and routines for the add field', () => {
   it('lists the tasks whose titles contain the typed text, ignoring case', () => {
     const tasks = [toTask('Pack gym bag', 300), toTask('Shower', 600), toTask('Gym', 3600)];
 
-    const titles = toMatchingTasks(tasks, ' GYM ').map(task => task.title);
+    const matches = toMatchingEntries({ tasks, routines: [], routineId: 'open', text: ' GYM ' });
 
-    expect(titles).toEqual(['Pack gym bag', 'Gym']);
+    expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym']);
   });
 
-  it('lists no tasks while the field is blank', () => {
+  it('lists nothing while the field is blank', () => {
     const tasks = [toTask('Shower', 600)];
 
-    expect(toMatchingTasks(tasks, '   ')).toEqual([]);
+    expect(toMatchingEntries({ tasks, routines: [], routineId: 'open', text: '   ' })).toEqual([]);
   });
 
-  it('lists at most five matching tasks', () => {
-    const tasks = ['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run 5', 'Run 6'].map(title =>
-      toTask(title, 600)
-    );
+  it('lists the matching tasks before the matching routines, five at most', () => {
+    const tasks = ['Run 1', 'Run 2', 'Run 3', 'Run 4'].map(title => toTask(title, 600));
+    const routines = [toRoutine('Run routine A', []), toRoutine('Run routine B', [])];
 
-    const titles = toMatchingTasks(tasks, 'run').map(task => task.title);
+    const matches = toMatchingEntries({ tasks, routines, routineId: 'open', text: 'run' });
 
-    expect(titles).toEqual(['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run 5']);
+    expect(toEntryNames(matches)).toEqual(['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run routine A']);
+  });
+
+  it('leaves out the open routine', () => {
+    const morning = toRoutine('Morning routine', []);
+    const cleaning = toRoutine('Cleaning routine', []);
+    const routines = [morning, cleaning];
+
+    const matches = toMatchingEntries({
+      tasks: [],
+      routines,
+      routineId: morning.id,
+      text: 'ROUTINE',
+    });
+
+    expect(toEntryNames(matches)).toEqual(['Cleaning routine']);
+  });
+
+  it('leaves out every routine that contains the open routine, directly or through others', () => {
+    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 300)]);
+    const morning = toRoutine('Morning routine', [cleaning]);
+    const weekday = toRoutine('Weekday routine', [morning]);
+    const evening = toRoutine('Evening routine', []);
+    const routines = [cleaning, morning, weekday, evening];
+
+    const matches = toMatchingEntries({
+      tasks: [],
+      routines,
+      routineId: cleaning.id,
+      text: 'routine',
+    });
+
+    expect(toEntryNames(matches)).toEqual(['Evening routine']);
   });
 });
 
@@ -48,29 +78,6 @@ describe('entries after a task is deleted', () => {
 
     expect(morningTitles).toEqual(['Pack gym bag', 'Vitamins']);
     expect(eveningTitles).toEqual(['Read']);
-  });
-});
-
-describe('matching routines for the add field', () => {
-  it('lists the other routines whose names contain the typed text, ignoring case', () => {
-    const morning = toRoutine('Morning routine', []);
-    const cleaning = toRoutine('Cleaning routine', []);
-    const evening = toRoutine('Evening wind-down', []);
-
-    const names = toMatchingRoutines([morning, cleaning, evening], morning.id, 'ROUTINE');
-
-    expect(names.map(routine => routine.name)).toEqual(['Cleaning routine']);
-  });
-
-  it('leaves out every routine that contains the open routine, directly or through others', () => {
-    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 300)]);
-    const morning = toRoutine('Morning routine', [cleaning]);
-    const weekday = toRoutine('Weekday routine', [morning]);
-    const evening = toRoutine('Evening routine', []);
-
-    const names = toMatchingRoutines([cleaning, morning, weekday, evening], cleaning.id, 'routine');
-
-    expect(names.map(routine => routine.name)).toEqual(['Evening routine']);
   });
 });
 

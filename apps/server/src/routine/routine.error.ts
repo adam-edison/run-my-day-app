@@ -1,3 +1,5 @@
+import { routineTooLongMessage } from '@run-my-day/core/routine';
+
 export class RoutineNotFoundError extends Error {
   constructor() {
     super('Routine not found');
@@ -27,7 +29,7 @@ export class RoutineTooDeepError extends Error {
 }
 
 export class RoutineTooLongError extends Error {
-  constructor(message = 'A routine can be at most 24 hours.') {
+  constructor(message = routineTooLongMessage) {
     super(message);
     this.name = 'RoutineTooLongError';
   }

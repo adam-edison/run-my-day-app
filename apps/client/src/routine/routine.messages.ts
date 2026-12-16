@@ -1,4 +1,9 @@
-import { type RoutineRejection, toRoutineCycleMessage } from '@run-my-day/core/routine';
+import {
+  routineDepthLimitMessage,
+  type RoutineRejection,
+  routineTooLongMessage,
+  toRoutineCycleMessage,
+} from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
@@ -32,8 +37,8 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   notFound: 'This routine could not be found.',
   entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
   containsItself: 'This routine would contain itself.',
-  tooLong: 'A routine can be at most 24 hours.',
-  tooDeep: 'Routines can nest at most 3 deep, counting the outer routine.',
+  tooLong: routineTooLongMessage,
+  tooDeep: routineDepthLimitMessage,
 };
 
 export function toRoutineEditorError(

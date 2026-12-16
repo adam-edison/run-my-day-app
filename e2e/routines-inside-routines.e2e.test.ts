@@ -3,8 +3,8 @@ import {
   addRoutineThroughApi,
   addTaskThroughApi,
   saveRoutineThroughApi,
-  signUp,
 } from './_fixtures/routines';
+import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -27,7 +27,7 @@ test.describe('routines inside routines', () => {
       form: page.getByRole('form', { name: 'Add a task' }),
       rows: entries.getByRole('listitem'),
     };
-    await signUp(page, 'routine-inside-keyboard@example.com');
+    await createAccount(page, 'routine-inside-keyboard@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     const sweep = await addTaskThroughApi(page, 'Sweep floor', 300);
     await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }, { taskId: sweep }]);
@@ -39,7 +39,7 @@ test.describe('routines inside routines', () => {
     await field.fill('routine');
 
     await expect(matches.getByRole('option')).toHaveText([
-      /Cleaning routine.*Routine · 2 tasks · 2 steps · 10 min/,
+      /Cleaning routine.*Routine · 2 steps · 10 min/,
     ]);
 
     await field.press('ArrowDown');
@@ -47,7 +47,7 @@ test.describe('routines inside routines', () => {
 
     await expect(entries.getByRole('listitem')).toHaveText([
       /Shower/,
-      /Cleaning routine.*Included routine · 2 tasks · 2 steps · 10 min/,
+      /Cleaning routine.*Included routine · 2 steps · 10 min/,
     ]);
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -74,12 +74,13 @@ test.describe('routines inside routines', () => {
       '4 tasks · 4 steps · 20 min'
     );
   });
+
   test('follows an inner routine changed and a task deleted in another tab', async ({
     page,
     context,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    await signUp(page, 'routine-inside-other-tab@example.com');
+    await createAccount(page, 'routine-inside-other-tab@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     const sweep = await addTaskThroughApi(page, 'Sweep floor', 300);
     const mop = await addTaskThroughApi(page, 'Mop floor', 300);
@@ -88,7 +89,7 @@ test.describe('routines inside routines', () => {
     await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
-    await expect(entries.getByText('Included routine · 2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
     const otherTab = await context.newPage();
 
     await saveRoutineThroughApi(otherTab, {
@@ -99,7 +100,7 @@ test.describe('routines inside routines', () => {
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 3 tasks · 3 steps · 15 min')).toBeVisible();
+    await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
 
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Sweep floor', exact: true }).click();
@@ -109,18 +110,19 @@ test.describe('routines inside routines', () => {
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
     await expect(
       page.getByText('2 tasks · 2 steps · 10 min', { exact: true }).filter({ visible: true })
     ).toBeVisible();
   });
+
   test('keeps an added routine on screen and saves it again after a server error', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
     const failedSaves: string[] = [];
-    await signUp(page, 'routine-inside-error@example.com');
+    await createAccount(page, 'routine-inside-error@example.com');
     await addRoutineThroughApi(page, 'Cleaning routine', []);
     await addRoutineThroughApi(page, 'Morning routine', []);
     await page.goto('/routines');
@@ -153,7 +155,7 @@ test.describe('routines inside routines by touch', () => {
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    await signUp(page, 'routine-inside-touch@example.com');
+    await createAccount(page, 'routine-inside-touch@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }]);
     const shower = await addTaskThroughApi(page, 'Shower', 300);

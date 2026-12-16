@@ -58,14 +58,6 @@ export async function addTasksAndOpenRoutine(
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
-export async function signUp(page: Page, email: string): Promise<void> {
-  const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  await page.goto('/create-account');
-  await fillNewAccount(page, account);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByLabel('Task title')).toBeVisible();
-}
-
 export async function addTaskThroughApi(
   page: Page,
   title: string,

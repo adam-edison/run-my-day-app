@@ -92,7 +92,7 @@ describe('routine editor with routines inside routines', () => {
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(state.entriesError).toBe(
       'Routines can nest at most 3 deep, counting the outer routine. ' +
-        'Morning routine would be deeper.'
+        'Morning routine would be 4 deep.'
     );
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });

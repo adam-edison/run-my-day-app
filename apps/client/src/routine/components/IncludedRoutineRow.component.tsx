@@ -1,4 +1,4 @@
-import { toRoutineSummaryText } from '@run-my-day/core/routine';
+import { toRoutineStepSummaryText } from '@run-my-day/core/routine';
 import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -18,7 +18,7 @@ export function IncludedRoutineRow({ routine, leading }: IncludedRoutineRowProps
         <View style={styles.details}>
           <ThemedText style={styles.name}>{routine.name}</ThemedText>
           <ThemedText variant="muted" style={styles.caption}>
-            {`Included routine · ${toRoutineSummaryText(routine.entries)}`}
+            {`Included routine · ${toRoutineStepSummaryText(routine.entries)}`}
           </ThemedText>
         </View>
       </View>
