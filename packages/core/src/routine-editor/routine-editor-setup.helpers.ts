@@ -21,6 +21,7 @@ import {
   toRefreshedContents,
   toResaveAfterMissingTask,
   toRemovalChange,
+  toRestoredChange,
   toTaskAddProblemContents,
   toToggledSelection,
 } from './routine-editor-changes.helpers';
@@ -49,6 +50,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
     actions: {
       raiseNameChange: raise(toNameChange),
       raiseMove: raise(toMoveChange),
+      raiseRestored: raise(toRestoredChange),
       raiseRemoval: raise(toRemovalChange),
       raiseAddedTask: raise(input => toAddedTaskChange(effects, input)),
       clearTaskTitle: () => effects.clearTaskTitle(),

@@ -43,7 +43,10 @@ export function createRoutineEditorMachine(
       ...toLoadingStates('loadRoutine', readRoutineIdRequest),
       open: {
         type: 'parallel',
-        on: { nameChanged: { actions: 'raiseNameChange' } },
+        on: {
+          nameChanged: { actions: 'raiseNameChange' },
+          draftRestored: { actions: 'raiseRestored' },
+        },
         states: {
           entries: {
             initial: 'editing',

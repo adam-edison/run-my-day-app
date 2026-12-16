@@ -18,6 +18,11 @@ export function toNameChange({ context, event }: RoutineEditorPieceInput): Routi
   return { type: 'draftChanged', draft, timing: 'typed' };
 }
 
+export function toRestoredChange({ event }: RoutineEditorPieceInput): RoutineEditorEvent {
+  assertEvent(event, 'draftRestored');
+  return { type: 'draftChanged', draft: event.draft, timing: 'tapped' };
+}
+
 export function toMoveChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'entryMoved');
   const entries = moveKeyedDraft(context.draft.entries, event.key, event.toIndex);
