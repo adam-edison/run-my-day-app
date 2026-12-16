@@ -1,11 +1,10 @@
-import { useRef } from 'react';
 import { type DimensionValue, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import { useEscapeKey } from '../hooks/use-escape-key.hook';
-import type { DialogProps, ViewElement } from '../layout.domain';
+import { useCloseRequest } from '../hooks/use-close-request.hook';
+import type { DialogProps } from '../layout.domain';
 import { DialogContents } from './DialogContents.component';
 import { DialogHeader } from './DialogHeader.component';
 
@@ -24,10 +23,9 @@ export function Dialog({
   children,
 }: DialogProps) {
   const styles = useStyles();
-  const dialogRef = useRef<ViewElement>(null);
   const isPhone = useScreenSizeName() === 'phone';
   const isFullScreen = isFullScreenOnPhone && isPhone;
-  useEscapeKey(isOpen && isDismissible, onClose, dialogRef);
+  const onRequestClose = useCloseRequest(isOpen, onClose, isDismissible);
 
   return (
     <Modal
@@ -36,14 +34,13 @@ export function Dialog({
       visible={isOpen}
       onShow={onShow}
       onDismiss={onDismiss}
-      onRequestClose={onClose}
+      onRequestClose={onRequestClose}
     >
       <View style={[styles.scrim, isFullScreen && styles.fullScreenScrim]}>
         {isDismissible && (
           <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
         )}
         <View
-          ref={dialogRef}
           role="dialog"
           aria-label={title}
           aria-modal

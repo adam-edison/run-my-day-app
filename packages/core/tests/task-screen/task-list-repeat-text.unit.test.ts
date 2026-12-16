@@ -27,7 +27,7 @@ describe('repeat text in task list items', () => {
       {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
-        ends: { type: 'afterCount' as const, count: 3 },
+        ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
       {
         type: 'dueDates' as const,
@@ -112,7 +112,7 @@ describe('repeat text in task list items', () => {
         type: 'completionDate' as const,
         interval: 3,
         unit: 'weeks' as const,
-        ends: { type: 'afterCount' as const, count: 2 },
+        ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
       },
       {
         type: 'specificDates' as const,

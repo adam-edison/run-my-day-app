@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { toNextOccurrence } from '../task/next-occurrence.helpers';
 import {
+  endCountSchema,
   type Repeat,
   type RepeatEnds,
   type RepeatEndsDraft,
@@ -24,7 +25,7 @@ export function withDraftEnds(repeat: Repeat | null, ends: RepeatEndsDraft | nul
     return repeat;
   }
 
-  return { ...repeat, ends: toEnds(ends) };
+  return { ...repeat, ends: toEnds(ends, 0) };
 }
 
 export function toFirstEndDate(dueDate: string): string {
@@ -47,8 +48,8 @@ export function toEndCalendarHint(dueDate: string, today: string): string {
   return `Choose a date on or after ${dayText}`;
 }
 
-export function readCountIssues(count: string): string[] {
-  const ends = toEnds({ choice: 'afterCount', date: '', count });
+export function readCountIssues(count: string, completedCount: number): string[] {
+  const ends = toEnds({ choice: 'afterCount', date: '', count }, completedCount);
   const parsed = repeatEndsSchema.safeParse(ends);
 
   if (parsed.success) {
@@ -108,14 +109,13 @@ function toEndDateBoxText(date: string, today: string): string {
 }
 
 function toEndCountBoxText(count: string): string {
-  const issues = readCountIssues(count);
+  const text = count.trim();
+  const times = Number(text);
 
-  if (issues.length > 0) {
+  if (text === '' || !endCountSchema.safeParse(times).success) {
     return 'End by a repeat count';
   }
 
-  const text = count.trim();
-  const times = Number(text);
   return `Ends after ${times} ${times === 1 ? 'time' : 'times'}`;
 }
 
@@ -148,14 +148,14 @@ function toEndsDraft(repeat: Repeat | null): RepeatEndsDraft {
   return endlessDraft;
 }
 
-function toEnds({ choice, date, count }: RepeatEndsDraft): RepeatEnds {
+function toEnds({ choice, date, count }: RepeatEndsDraft, completedCount: number): RepeatEnds {
   if (choice === 'onDate') {
     return { type: 'onDate', date: date.trim() };
   }
 
   if (choice === 'afterCount') {
     const text = count.trim();
-    return { type: 'afterCount', count: text === '' ? Number.NaN : Number(text) };
+    return { type: 'afterCount', count: text === '' ? Number.NaN : Number(text), completedCount };
   }
 
   return { type: 'never' };

@@ -2,7 +2,7 @@ import type { NewTaskDraft } from '@run-my-day/core/task';
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { UnconfirmedSave } from './task.domain';
+import type { UnconfirmedSave } from '../form/form.domain';
 
 export interface QuickAddFormProps {
   draft: NewTaskDraft;

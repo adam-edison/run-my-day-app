@@ -99,7 +99,7 @@ describe('task screen', () => {
 
     await userEvent.setup().press(await screen.findByText('5 min'));
 
-    expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
   });
 
   it("shows each task's estimate as the sum of its steps' estimates", async () => {
