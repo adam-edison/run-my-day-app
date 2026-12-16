@@ -20,7 +20,7 @@ import { RunUpNext } from './RunUpNext.component';
 export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
-  const { state, now, confirmDone, retry } = useRoutineRun(id);
+  const { state, now, isScreenOnRefused, confirmDone, retry } = useRoutineRun(id);
   const { phase, routineName, steps, currentIndex } = state;
   useScreenHeaderActions({
     start: <IconButton label="Back to routines" icon={ArrowLeft} onPress={onLeave} />,
@@ -62,6 +62,11 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
 
   return (
     <View style={styles.column}>
+      {isScreenOnRefused ? (
+        <ThemedText role="alert" variant="error">
+          The browser did not keep the screen on, so it may turn off during this run.
+        </ThemedText>
+      ) : null}
       {notes}
       <View style={isPhone ? styles.column : styles.row}>
         <RunStepPanel state={state} now={now} onDone={confirmDone} />

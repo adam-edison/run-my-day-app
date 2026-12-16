@@ -1,0 +1,14 @@
+export interface HeldScreenWakeLock {
+  release(): void;
+}
+
+export interface ScreenKeeping {
+  held: HeldScreenWakeLock | null;
+  isStopped: boolean;
+  setIsRefused: (isRefused: boolean) => void;
+}
+
+export interface ScreenWakeLockInterface {
+  keepScreenOn(): Promise<HeldScreenWakeLock | null>;
+  onPageShown(listener: () => void): () => void;
+}

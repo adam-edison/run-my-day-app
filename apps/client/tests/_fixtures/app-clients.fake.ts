@@ -17,6 +17,7 @@ import type {
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
+import type { ScreenWakeLockInterface } from '../../src/screen-wake-lock/screen-wake-lock.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
 import { PasswordStrengthFake } from '../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
@@ -28,6 +29,7 @@ import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
+import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
@@ -45,6 +47,7 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
+  screenWakeLock?: ScreenWakeLockInterface;
   ids?: IdClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
@@ -77,6 +80,7 @@ function createDataClientsFake({
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+  screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
@@ -89,6 +93,7 @@ function createDataClientsFake({
     dayAndTimeApi,
     deviceTimeZone,
     clock,
+    screenWakeLock,
     ids,
   };
 }

@@ -19,6 +19,7 @@ import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
+import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 
@@ -56,6 +57,7 @@ export function createAppClients(): AppClients {
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     deviceTimeZone: new DeviceTimeZoneClient(),
     clock: new ClockClient(),
+    screenWakeLock: new ScreenWakeLockClient(),
     ids: new IdClient(),
     authentication,
     authenticationEffects,
