@@ -1,4 +1,4 @@
-import { assign, fromPromise, setup } from 'xstate';
+import { assertEvent, assign, fromPromise, setup } from 'xstate';
 
 import type {
   CalendarConnectionResult,
@@ -38,7 +38,6 @@ export function createCalendarScreenMachine(
     context: {
       status: null,
       message: connectionResult === 'connected' ? null : connectionResult,
-      calendarId: null,
     },
     initial: 'loading',
     states: {
@@ -55,10 +54,7 @@ export function createCalendarScreenMachine(
           retried: { target: 'reloading', actions: assign({ message: null }) },
           connectPressed: { target: 'connecting', actions: assign({ message: null }) },
           disconnectPressed: { target: 'disconnecting', actions: assign({ message: null }) },
-          chosen: {
-            target: 'choosing',
-            actions: assign({ message: null, calendarId: ({ event }) => event.calendarId }),
-          },
+          chosen: { target: 'choosing', actions: assign({ message: null }) },
         },
       },
       reloading: {
@@ -87,7 +83,10 @@ export function createCalendarScreenMachine(
       choosing: {
         invoke: {
           src: 'chooseBlocksCalendar',
-          input: ({ context }) => context.calendarId ?? '',
+          input: ({ event }) => {
+            assertEvent(event, 'chosen');
+            return event.calendarId;
+          },
           onDone: [
             {
               guard: ({ event }) => event.output.type === 'calendarMissing',

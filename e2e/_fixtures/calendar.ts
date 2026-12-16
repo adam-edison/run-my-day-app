@@ -103,5 +103,10 @@ export async function readCalendarDialogLayout(page: Page): Promise<CalendarDial
     isListInsideDialog: isBoxWithin(listBox, dialogBox),
     isCancelOnScreen: await isInsideScreen(page, cancel),
     isLastCalendarReachable: isBoxWithin(lastCalendarBox, listBox),
+    isLastNameWhole: await lastCalendar.evaluate(element => {
+      const text = element.querySelector('div') ?? element;
+      const style = getComputedStyle(text);
+      return style.webkitLineClamp === 'none' && text.scrollHeight <= text.clientHeight + 1;
+    }),
   };
 }

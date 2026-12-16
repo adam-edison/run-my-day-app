@@ -7,7 +7,8 @@ import type {
   GoogleCalendarListClientInterface,
   GoogleOAuthClientInterface,
 } from './calendar.domain';
-import { CalendarNotConfiguredError, GoogleGrantRejectedError } from './calendar.error';
+import { toTokenData } from './calendar.domain';
+import { CalendarNotConfiguredError, StoredTokenUnreadableError } from './calendar.error';
 
 export class CalendarListService implements CalendarListServiceInterface {
   private readonly userId: string;
@@ -29,7 +30,7 @@ export class CalendarListService implements CalendarListServiceInterface {
   }
 
   private readStoredToken(encryptedRefreshToken: string): string {
-    const tokenData = `refresh-token:${this.userId}`;
+    const tokenData = toTokenData(this.userId);
 
     try {
       return this.cryptoClient.decrypt(encryptedRefreshToken, tokenData);
@@ -38,7 +39,7 @@ export class CalendarListService implements CalendarListServiceInterface {
         throw error;
       }
 
-      throw new GoogleGrantRejectedError({ cause: error });
+      throw new StoredTokenUnreadableError({ cause: error });
     }
   }
 }

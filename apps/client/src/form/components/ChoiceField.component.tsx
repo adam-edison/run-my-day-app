@@ -39,7 +39,6 @@ export function ChoiceField({
   const choice = useChoiceAfterClose(onChoose, isChosenAfterClose);
   const boxLabel = shownValue ?? toValueLabel(choices, selectedValue, emptyLabel);
   const shownChoices = search === undefined ? choices : search.filter(searchText);
-  const lineLimit = toLineLimit(isOneLine);
 
   return (
     <View style={styles.field}>
@@ -57,7 +56,7 @@ export function ChoiceField({
               setIsOpen(true);
             }}
           >
-            <Text style={styles.value} numberOfLines={lineLimit}>
+            <Text style={styles.value} numberOfLines={toLineLimit(isOneLine)}>
               {boxLabel}
             </Text>
             <ChevronDown
@@ -113,9 +112,7 @@ export function ChoiceField({
                 choice.choose(option.value);
               }}
             >
-              <Text style={styles.choiceText} numberOfLines={lineLimit}>
-                {option.label}
-              </Text>
+              <Text style={styles.choiceText}>{option.label}</Text>
             </Pressable>
           ))}
         </ScrollView>

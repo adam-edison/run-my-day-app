@@ -50,6 +50,7 @@ export class GoogleCalendarListClient implements GoogleCalendarListClientInterfa
     const url = new URL(`${this.calendarApi}/users/me/calendarList`);
     url.searchParams.set('maxResults', PAGE_SIZE);
     url.searchParams.set('showHidden', 'true');
+    url.searchParams.set('minAccessRole', 'reader');
 
     if (pageToken !== undefined) {
       url.searchParams.set('pageToken', pageToken);

@@ -166,4 +166,5 @@ export interface CalendarDialogLayout {
   isListInsideDialog: boolean;
   isCancelOnScreen: boolean;
   isLastCalendarReachable: boolean;
+  isLastNameWhole: boolean;
 }

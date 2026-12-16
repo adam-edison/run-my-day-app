@@ -23,6 +23,7 @@ const DIALOG_FITS = {
   isListInsideDialog: true,
   isCancelOnScreen: true,
   isLastCalendarReachable: true,
+  isLastNameWhole: true,
 };
 
 calendarTest.use({ viewport: PHONE });

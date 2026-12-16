@@ -9,6 +9,7 @@ export interface FakeCalendarEntry {
   summaryOverride?: string;
   primary?: boolean;
   hidden?: boolean;
+  accessRole?: 'freeBusyReader' | 'reader' | 'writer' | 'owner';
 }
 
 export class GoogleCalendarListFake {
@@ -40,7 +41,12 @@ export class GoogleCalendarListFake {
     }
 
     const showsHidden = parameters.get('showHidden') === 'true';
-    const shown = this.calendars.filter(calendar => showsHidden || calendar.hidden !== true);
+    const needsReader = parameters.get('minAccessRole') === 'reader';
+    const shown = this.calendars.filter(
+      calendar =>
+        (showsHidden || calendar.hidden !== true) &&
+        (!needsReader || calendar.accessRole !== 'freeBusyReader')
+    );
     const start = Number(parameters.get('pageToken') ?? '0');
     const end = start + this.pageSize;
     const nextPage = end < shown.length ? { nextPageToken: String(end) } : {};

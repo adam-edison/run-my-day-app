@@ -17,6 +17,7 @@ import {
   GOOGLE_CALENDAR_SCOPES,
   type CalendarListServiceInterface,
   type GoogleOAuthClientInterface,
+  toTokenData,
 } from './calendar.domain';
 import {
   BlocksCalendarMissingError,
@@ -24,6 +25,7 @@ import {
   ExpiredConnectionAttemptError,
   GoogleGrantRejectedError,
   GoogleRequestError,
+  StoredTokenUnreadableError,
 } from './calendar.error';
 
 const ATTEMPT_LIFETIME_MILLISECONDS = 10 * 60 * 1000;
@@ -126,9 +128,12 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     if (error instanceof GoogleGrantRejectedError) {
-      this.loggerClient.warn('The stored Google Calendar grant no longer works', {
-        reason: error.cause === undefined ? 'rejectedByGoogle' : 'unreadable',
-      });
+      this.loggerClient.warn('Google rejected the stored Google Calendar grant');
+      return { state: 'reconnectNeeded' };
+    }
+
+    if (error instanceof StoredTokenUnreadableError) {
+      this.loggerClient.warn('The stored Google Calendar token could not be decrypted');
       return { state: 'reconnectNeeded' };
     }
 
@@ -199,7 +204,7 @@ export class CalendarService implements CalendarServiceInterface {
   }
 
   private async replaceConnection(refreshToken: string): Promise<void> {
-    const tokenData = this.toTokenData();
+    const tokenData = toTokenData(this.userId);
     const encryptedRefreshToken = this.cryptoClient.encrypt(refreshToken, tokenData);
     await this.repository.saveConnection({ userId: this.userId, encryptedRefreshToken });
   }
@@ -214,7 +219,7 @@ export class CalendarService implements CalendarServiceInterface {
 
   private async revokeStoredToken(encryptedRefreshToken: string): Promise<void> {
     try {
-      const tokenData = this.toTokenData();
+      const tokenData = toTokenData(this.userId);
       const token = this.cryptoClient.decrypt(encryptedRefreshToken, tokenData);
       await this.revokeQuietly(token);
     } catch (error) {
@@ -232,9 +237,5 @@ export class CalendarService implements CalendarServiceInterface {
 
   private toAttemptData(): string {
     return `connection-attempt:${this.userId}`;
-  }
-
-  private toTokenData(): string {
-    return `refresh-token:${this.userId}`;
   }
 }

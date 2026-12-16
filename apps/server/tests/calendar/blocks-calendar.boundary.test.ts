@@ -13,7 +13,7 @@ import {
 } from '../_fixtures/calendar/calendar-app';
 
 describe('Blocks calendar choice with PostgreSQL and a fake Google service', () => {
-  it('lists every Google calendar on every page, the main calendar first and the rest by name', async () => {
+  it('lists every calendar whose events it can read, on every page, the main calendar first and the rest by name', async () => {
     const google = await startGoogleServiceFake();
     google.calendarList.pageSize = 2;
     google.calendarList.calendars = [
@@ -23,6 +23,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
       { id: 'errands-id', summary: 'Shared errands', summaryOverride: 'Errands' },
       { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
       { id: 'holidays-id', summary: 'Holidays', hidden: true },
+      { id: 'colleague-id', summary: 'Colleague', accessRole: 'freeBusyReader' },
     ];
     const app = createCalendarApp(google);
     const { agent } = await signUpCalendarUser(app, '192.0.2.11');

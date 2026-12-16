@@ -41,7 +41,6 @@ export interface CalendarScreenState {
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
   message: CalendarMessage | null;
-  calendarId: string | null;
 }
 
 export type CalendarScreenEvent =

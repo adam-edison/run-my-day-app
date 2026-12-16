@@ -15,6 +15,10 @@ import type { LoggerClientInterface } from '../logging/logging.domain';
 
 export const GOOGLE_CALENDAR_CALLBACK_PATH = '/api/calendar/google/callback';
 
+export function toTokenData(userId: string): string {
+  return `refresh-token:${userId}`;
+}
+
 export const GOOGLE_CALENDAR_SCOPES = [
   'https://www.googleapis.com/auth/calendar.events.readonly',
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
