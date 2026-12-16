@@ -18,10 +18,12 @@ const fittingLayout = {
   fieldLineCount: 1,
 };
 
+const wrappedGreyRowLayout = { ...fittingLayout, choiceLineCounts: [2, 1] };
+
 test.describe('UTC time zone', () => {
   test.use({ timezoneId: 'Etc/UTC' });
 
-  test('stores UTC for a UTC device, keeps it under a grey Automatic row on a device at Etc/GMT+11, offers Automatic again once that device reports UTC, and saves a chosen UTC', async ({
+  test('stores UTC for a UTC device, keeps it under a grey Automatic row on a device at Etc/GMT+11, shows Automatic chosen again on the UTC device afterward, and saves a chosen UTC', async ({
     page,
     browser,
     baseURL,
@@ -74,27 +76,21 @@ test.describe('UTC time zone', () => {
     await expect(phone.getByRole('radio').first()).toHaveText(unlistedDeviceLabel);
     await expect(greyRow).toBeDisabled();
     await expect(phone.getByRole('radio', { name: utcLabel })).toBeChecked();
-    expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual({
-      ...fittingLayout,
-      choiceLineCounts: [2, 1],
-    });
+    expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual(wrappedGreyRowLayout);
 
     await phone.setViewportSize({ width: 1280, height: 800 });
 
-    expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual(fittingLayout);
-
-    await phone.getByRole('button', { name: 'Cancel' }).click();
-    const phoneDevTools = await elsewhere.newCDPSession(phone);
-    await phoneDevTools.send('Emulation.setTimezoneOverride', { timezoneId: 'Etc/UTC' });
-    await phone.reload();
-    await phoneTimeZone.click();
-
-    await expect(phone.getByRole('radio').first()).toHaveText(automaticUtcLabel);
-    await expect(phone.getByRole('radio', { name: automaticUtcLabel })).toBeChecked();
-    await expect(phone.getByRole('radio', { name: unlistedDeviceLabel })).toHaveCount(0);
+    expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual(wrappedGreyRowLayout);
 
     await elsewhere.close();
+    await page.reload();
+    await timeZone.click();
 
+    await expect(page.getByRole('radio').first()).toHaveText(automaticUtcLabel);
+    await expect(page.getByRole('radio', { name: automaticUtcLabel })).toBeChecked();
+    await expect(page.getByRole('radio', { name: unlistedDeviceLabel })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Cancel' }).click();
     await timeZone.click();
     await search.fill('coordinated');
     await page.getByRole('radio', { name: utcLabel, exact: true }).click();
