@@ -2,15 +2,24 @@ import { eq } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
+  BlocksCalendarChoice,
   CalendarConnection,
   CalendarConnectionRepositoryInput,
   CalendarConnectionRepositoryInterface,
+  StoredCalendarConnection,
+  StoredConnectionRow,
 } from './calendar.domain';
 import { googleCalendarConnection } from './calendar-connection.schema';
 
 const connectionColumns = {
   userId: googleCalendarConnection.userId,
   encryptedRefreshToken: googleCalendarConnection.encryptedRefreshToken,
+};
+
+const storedConnectionColumns = {
+  ...connectionColumns,
+  blocksCalendarId: googleCalendarConnection.blocksCalendarId,
+  blocksCalendarName: googleCalendarConnection.blocksCalendarName,
 };
 
 export class CalendarConnectionRepository implements CalendarConnectionRepositoryInterface {
@@ -20,12 +29,13 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
     this.transaction = databaseTransaction;
   }
 
-  findConnections(userId: string): Promise<CalendarConnection[]> {
+  async findConnections(userId: string): Promise<StoredCalendarConnection[]> {
     const ownedByUser = eq(googleCalendarConnection.userId, userId);
-    return this.transaction
-      .select(connectionColumns)
+    const rows = await this.transaction
+      .select(storedConnectionColumns)
       .from(googleCalendarConnection)
       .where(ownedByUser);
+    return rows.map(toStoredConnection);
   }
 
   async saveConnection(connection: CalendarConnection): Promise<void> {
@@ -38,6 +48,14 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
       });
   }
 
+  async saveBlocksCalendar({ userId, blocksCalendar }: BlocksCalendarChoice): Promise<void> {
+    const ownedByUser = eq(googleCalendarConnection.userId, userId);
+    await this.transaction
+      .update(googleCalendarConnection)
+      .set({ blocksCalendarId: blocksCalendar.id, blocksCalendarName: blocksCalendar.name })
+      .where(ownedByUser);
+  }
+
   deleteConnections(userId: string): Promise<CalendarConnection[]> {
     const ownedByUser = eq(googleCalendarConnection.userId, userId);
     return this.transaction
@@ -45,4 +63,14 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
       .where(ownedByUser)
       .returning(connectionColumns);
   }
+}
+
+function toStoredConnection({
+  blocksCalendarId,
+  blocksCalendarName,
+  ...connection
+}: StoredConnectionRow): StoredCalendarConnection {
+  const blocksCalendar =
+    blocksCalendarId === null ? null : { id: blocksCalendarId, name: blocksCalendarName ?? '' };
+  return { ...connection, blocksCalendar };
 }

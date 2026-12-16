@@ -51,7 +51,7 @@ export async function signUpCalendarUser(app: Express, clientAddress: string) {
   const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': clientAddress } });
   const cookie = readSessionCookie(signUp);
   const agent = request.agent(app).set({ 'X-CSRF-Token': 'orpc', Cookie: cookie });
-  return { agent, userId: String(signUp.body.user.id) };
+  return { agent, cookie, userId: String(signUp.body.user.id) };
 }
 
 export async function startConnection(agent: TestAgent): Promise<string> {

@@ -2,6 +2,7 @@ import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarStatus,
+  ChooseBlocksCalendarRequest,
 } from '@run-my-day/core/calendar';
 
 import type { GoogleCalendarConfig } from '../app-config.domain';
@@ -14,11 +15,14 @@ import {
   type CalendarServiceInput,
   type CalendarServiceInterface,
   GOOGLE_CALENDAR_SCOPES,
+  type CalendarListServiceInterface,
   type GoogleOAuthClientInterface,
 } from './calendar.domain';
 import {
+  BlocksCalendarMissingError,
   CalendarNotConfiguredError,
   ExpiredConnectionAttemptError,
+  GoogleGrantRejectedError,
   GoogleRequestError,
 } from './calendar.error';
 
@@ -30,6 +34,7 @@ export class CalendarService implements CalendarServiceInterface {
   private readonly repository: CalendarConnectionRepositoryInterface;
   private readonly cryptoClient: CalendarCryptoClientInterface;
   private readonly googleOAuthClient: GoogleOAuthClientInterface;
+  private readonly calendarListService: CalendarListServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
@@ -39,13 +44,42 @@ export class CalendarService implements CalendarServiceInterface {
     this.repository = input.calendarConnectionRepository;
     this.cryptoClient = input.calendarCryptoClient;
     this.googleOAuthClient = input.googleOAuthClient;
+    this.calendarListService = input.calendarListService;
     this.clockClient = input.clockClient;
     this.loggerClient = input.loggerClient;
   }
 
   async findStatus(): Promise<CalendarStatus> {
-    const connections = await this.repository.findConnections(this.userId);
-    return connections.length > 0 ? { state: 'connected' } : this.toUnconnectedStatus();
+    const [connection] = await this.repository.findConnections(this.userId);
+
+    if (connection === undefined) {
+      return this.toUnconnectedStatus();
+    }
+
+    try {
+      const { encryptedRefreshToken, blocksCalendar } = connection;
+      const calendars = await this.calendarListService.listCalendars(encryptedRefreshToken);
+      return { state: 'connected', calendars, blocksCalendar };
+    } catch (error) {
+      return this.toCalendarFailureStatus(error);
+    }
+  }
+
+  async chooseBlocksCalendar({ calendarId }: ChooseBlocksCalendarRequest): Promise<CalendarStatus> {
+    const status = await this.findStatus();
+
+    if (status.state !== 'connected') {
+      return status;
+    }
+
+    const blocksCalendar = status.calendars.find(calendar => calendar.id === calendarId);
+
+    if (blocksCalendar === undefined) {
+      throw new BlocksCalendarMissingError();
+    }
+
+    await this.repository.saveBlocksCalendar({ userId: this.userId, blocksCalendar });
+    return { ...status, blocksCalendar };
   }
 
   startConnection(): CalendarConnectionStart {
@@ -84,6 +118,26 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     return this.toUnconnectedStatus();
+  }
+
+  private toCalendarFailureStatus(error: unknown): CalendarStatus {
+    if (error instanceof CalendarNotConfiguredError) {
+      return this.toUnconnectedStatus();
+    }
+
+    if (error instanceof GoogleGrantRejectedError) {
+      this.loggerClient.warn('The stored Google Calendar grant no longer works', {
+        reason: error.cause === undefined ? 'rejectedByGoogle' : 'unreadable',
+      });
+      return { state: 'reconnectNeeded' };
+    }
+
+    if (error instanceof GoogleRequestError) {
+      this.loggerClient.error(error, 'Google did not send the calendar list');
+      return { state: 'calendarsUnavailable' };
+    }
+
+    throw error;
   }
 
   private toUnconnectedStatus(): CalendarStatus {

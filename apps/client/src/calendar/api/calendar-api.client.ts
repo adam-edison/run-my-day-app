@@ -1,5 +1,13 @@
-import type { CalendarConnectionStart, CalendarStatus } from '@run-my-day/core/calendar';
-import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
+import { ORPCError } from '@orpc/client';
+import type {
+  CalendarConnectionStart,
+  CalendarStatus,
+  ChooseBlocksCalendarRequest,
+} from '@run-my-day/core/calendar';
+import type {
+  CalendarApiInterface,
+  ChooseBlocksCalendarResult,
+} from '@run-my-day/core/calendar-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import type { CalendarApiClientInput } from '../calendar.domain';
@@ -21,5 +29,23 @@ export class CalendarApiClient implements CalendarApiInterface {
 
   disconnectCalendar(signal: AbortSignal): Promise<CalendarStatus> {
     return this.serverConnection.rpc.calendar.disconnect({}, { signal });
+  }
+
+  async chooseBlocksCalendar(
+    request: ChooseBlocksCalendarRequest,
+    signal: AbortSignal
+  ): Promise<ChooseBlocksCalendarResult> {
+    try {
+      const status = await this.serverConnection.rpc.calendar.chooseBlocksCalendar(request, {
+        signal,
+      });
+      return { type: 'chosen', status };
+    } catch (error) {
+      if (error instanceof ORPCError && error.code === 'NOT_FOUND') {
+        return { type: 'calendarMissing' };
+      }
+
+      throw error;
+    }
   }
 }

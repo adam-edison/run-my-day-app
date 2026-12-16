@@ -18,3 +18,17 @@ export class ExpiredConnectionAttemptError extends Error {
     this.name = 'ExpiredConnectionAttemptError';
   }
 }
+
+export class GoogleGrantRejectedError extends Error {
+  constructor(options?: ErrorOptions) {
+    super('Google no longer accepts the stored Google Calendar grant', options);
+    this.name = 'GoogleGrantRejectedError';
+  }
+}
+
+export class BlocksCalendarMissingError extends Error {
+  constructor() {
+    super('The chosen calendar is not in the Google calendar list');
+    this.name = 'BlocksCalendarMissingError';
+  }
+}
