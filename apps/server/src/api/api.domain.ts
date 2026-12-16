@@ -9,6 +9,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
+import type { ProjectServiceInterface } from '../project/project.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
   TaskProgressServiceInterface,
@@ -26,6 +27,7 @@ interface ApiServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   routineService: RoutineServiceInterface;
+  projectService: ProjectServiceInterface;
   taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
@@ -40,6 +42,7 @@ export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
+  projectController: { routes: Router<typeof contract.projects, ApiContext> };
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };

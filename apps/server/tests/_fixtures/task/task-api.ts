@@ -5,6 +5,7 @@ import { ActivityLogRepositoryFake } from '../../_fakes/activity-log/activity-lo
 import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/authentication-client.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
+import { ProjectRepositoryFake } from '../../_fakes/project/project-repository.fake';
 import { RoutineRepositoryFake } from '../../_fakes/routine/routine-repository.fake';
 import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
 import { TaskViewRepositoryFake } from '../../_fakes/task-view/task-view-repository.fake';
@@ -20,6 +21,7 @@ export function openTaskApiWithClock(userId: string, clockClient: ClockClientFak
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
     taskRepository: asValue(new TaskRepositoryFake()),
     routineRepository: asValue(new RoutineRepositoryFake()),
+    projectRepository: asValue(new ProjectRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
     dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),

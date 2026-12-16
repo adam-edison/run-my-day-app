@@ -52,6 +52,8 @@ import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
 import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
+import { ProjectController } from './project/project.controller';
+import type { ProjectRepositoryInterface, ProjectServiceInterface } from './project/project.domain';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
@@ -114,6 +116,9 @@ interface AppServices {
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
+  projectController: ProjectController;
+  projectService: ProjectServiceInterface;
+  projectRepository: ProjectRepositoryInterface;
   taskViewController: TaskViewController;
   taskViewService: TaskViewServiceInterface;
   taskViewRepository: TaskViewRepositoryInterface;
@@ -172,6 +177,7 @@ function addServices(container: AppContainer): void {
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
     routineController: asClass(RoutineController).singleton(),
+    projectController: asClass(ProjectController).singleton(),
     taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
     dayAndTimeController: asClass(DayAndTimeController).singleton(),

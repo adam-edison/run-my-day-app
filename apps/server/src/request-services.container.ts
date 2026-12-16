@@ -4,6 +4,8 @@ import { ActivityLogRepository } from './activity-log/activity-log.repository';
 import { ActivityLogService } from './activity-log/activity-log.service';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
+import { ProjectRepository } from './project/project.repository';
+import { ProjectService } from './project/project.service';
 import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
 import { TaskRepository } from './task/task.repository';
@@ -26,6 +28,8 @@ export function addRequestServices(container: AppContainer): void {
     taskRepository: asClass(TaskRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),
+    projectService: asClass(ProjectService).scoped(),
+    projectRepository: asClass(ProjectRepository).scoped(),
     taskViewService: asClass(TaskViewService).scoped(),
     taskViewRepository: asClass(TaskViewRepository).scoped(),
     activityLogService: asClass(ActivityLogService).scoped(),
