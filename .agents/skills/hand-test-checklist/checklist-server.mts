@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import {
@@ -459,3 +459,17 @@ createServer((request, response) => {
 
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
+
+let isUpdating = false;
+
+function updateCopies() {
+  if (isUpdating) return;
+  isUpdating = true;
+  const script = new URL('./update-copies.mts', import.meta.url).pathname;
+  spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' }).on('exit', () => {
+    isUpdating = false;
+  });
+}
+
+setInterval(updateCopies, 60_000);
+updateCopies();
