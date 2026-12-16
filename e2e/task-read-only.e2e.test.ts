@@ -131,7 +131,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, longTitle);
     await setTodayWithRepeat(page, 'Daily');
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');

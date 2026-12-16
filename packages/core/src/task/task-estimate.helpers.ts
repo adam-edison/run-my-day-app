@@ -12,6 +12,16 @@ export function toTaskEstimateText(steps: Pick<Step, 'estimateSeconds'>[]): stri
   return formatEstimate(seconds);
 }
 
+export function toTaskSummaryText(steps: Pick<Step, 'estimateSeconds'>[]): string {
+  const stepCount = toCountText(steps.length, 'step');
+  const estimate = toTaskEstimateText(steps);
+  return `${stepCount} · ${estimate}`;
+}
+
+export function toCountText(count: number, noun: string): string {
+  return count === 1 ? `1 ${noun}` : `${count} ${noun}s`;
+}
+
 export function formatEstimate(seconds: number): string {
   const hours = Math.floor(seconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);

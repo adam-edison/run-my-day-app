@@ -77,23 +77,37 @@ describe('routines with PostgreSQL', () => {
     expect(get.body.entries).toEqual([]);
   });
 
-  it('removes a deleted task from every routine', async () => {
+  it('removes a deleted task from every routine and saves the rest afterwards', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.125');
     const shower = await client.post('/api/tasks').send({ title: 'Shower' });
     const vitamins = await client.post('/api/tasks').send({ title: 'Vitamins' });
-    const create = await client.post('/api/routines').send({ name: 'Morning routine' });
-    const path = '/api/routines/' + create.body.id;
-    await client.patch(path).send({
+    const morning = await client.post('/api/routines').send({ name: 'Morning routine' });
+    const evening = await client.post('/api/routines').send({ name: 'Evening routine' });
+    const morningPath = '/api/routines/' + morning.body.id;
+    const eveningPath = '/api/routines/' + evening.body.id;
+    await client.patch(morningPath).send({
       name: 'Morning routine',
       entries: [{ taskId: shower.body.id }, { taskId: vitamins.body.id }],
     });
+    await client.patch(eveningPath).send({
+      name: 'Evening routine',
+      entries: [{ taskId: shower.body.id }],
+    });
 
     const deleted = await client.delete('/api/tasks/' + shower.body.id);
-    const get = await client.get(path);
+    const morningGet = await client.get(morningPath);
+    const eveningGet = await client.get(eveningPath);
+    const resaved = await client.patch(morningPath).send({
+      name: 'Morning routine',
+      entries: [{ taskId: vitamins.body.id }, { taskId: vitamins.body.id }],
+    });
 
     expect(deleted.status).toBe(200);
-    expect(get.body.entries).toEqual([{ id: expect.any(String), task: vitamins.body }]);
+    expect(morningGet.body.entries).toEqual([{ id: expect.any(String), task: vitamins.body }]);
+    expect(eveningGet.body.entries).toEqual([]);
+    expect(resaved.status).toBe(200);
+    expect(resaved.body.entries).toHaveLength(2);
   });
 
   it('rejects a routine insert for another user', async () => {

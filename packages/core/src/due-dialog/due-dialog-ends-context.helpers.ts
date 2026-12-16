@@ -2,7 +2,7 @@ import { assertEvent } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth } from '../task/due-picker.helpers';
 import type { DueDialogPieceInput } from './due-dialog.domain';
-import { readDialogEndsIssues, toDraftMonth } from './due-dialog.helpers';
+import { readDialogEndsIssues, toDraftCompletedCount, toDraftMonth } from './due-dialog.helpers';
 import { readCountIssues, toEditedEnds } from './due-dialog-ends.helpers';
 
 export function isEndsInvalid(piece: DueDialogPieceInput): boolean {
@@ -20,11 +20,11 @@ export function isEndCountChosen({ event }: DueDialogPieceInput): boolean {
 }
 
 export function isEndCountInvalid({ context }: DueDialogPieceInput): boolean {
-  return readCountIssues(toEditedEnds(context).count).length > 0;
+  return readContextCountIssues(context).length > 0;
 }
 
 export function toCountErrorContents({ context }: DueDialogPieceInput) {
-  const [issue] = readCountIssues(toEditedEnds(context).count);
+  const [issue] = readContextCountIssues(context);
   return { countError: issue ?? null };
 }
 
@@ -74,4 +74,10 @@ export function toShiftedEndMonthContents({ context, event }: DueDialogPieceInpu
 export function toEndThisMonthContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'endThisMonthPressed');
   return { endMonth: toCalendarMonth(event.today) };
+}
+
+function readContextCountIssues(context: DueDialogPieceInput['context']): string[] {
+  const { count } = toEditedEnds(context);
+  const completedCount = toDraftCompletedCount(context);
+  return readCountIssues(count, completedCount);
 }
