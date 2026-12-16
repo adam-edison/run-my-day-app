@@ -6,6 +6,8 @@ const nameSchemas = createRequiredTextSchemas('name');
 
 export const maxRoutineEstimateSeconds = 24 * 60 * 60;
 
+export const maxRoutineDepth = 3;
+
 export const routineNameSchema = nameSchemas.request;
 
 export const createRoutineRequestSchema = z.strictObject({ name: routineNameSchema });

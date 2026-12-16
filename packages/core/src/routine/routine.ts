@@ -3,8 +3,10 @@ export { isRoutineTooLong, toRoutineEstimateSeconds } from './routine-estimate.h
 export {
   hasRoutine,
   findRoutineCycle,
+  findTooDeepRoutines,
   findTooLongContainers,
   toContainerTooLongMessage,
   toRoutineCycleMessage,
+  toTooDeepMessage,
 } from './routine-nesting.helpers';
 export { toRoutineSummaryText } from './routine-summary.helpers';

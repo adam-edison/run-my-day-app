@@ -22,7 +22,7 @@ export interface RoutineDraft {
 }
 
 export type RoutineEditorRejection =
-  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself' | 'tooLong';
+  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself' | 'tooLong' | 'tooDeep';
 
 interface RoutineEditorRefusal {
   type: 'rejected';

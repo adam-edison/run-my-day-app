@@ -59,6 +59,39 @@ test.describe('routine inside routine refusals', () => {
     await page.reload();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
   });
+  test('saves routines 3 deep and refuses a fourth level until it is removed', async ({ page }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const refusal = page.getByText(
+      'Routines can nest at most 3 deep, counting the outer routine. Level 0 would be deeper.'
+    );
+    await signUp(page, 'routine-inside-deep@example.com');
+    await addRoutineThroughApi(page, 'Level 3', []);
+    const level2 = await addRoutineThroughApi(page, 'Level 2', []);
+    const level1 = await addRoutineThroughApi(page, 'Level 1', [{ routineId: level2 }]);
+    const saved = await saveRoutineThroughApi(page, {
+      id: await addRoutineThroughApi(page, 'Level 0', []),
+      name: 'Level 0',
+      entries: [{ routineId: level1 }],
+    });
+    expect(saved.status()).toBe(200);
+    await page.goto('/routines/' + level2);
+
+    await field.fill('Level 3');
+    await page.getByRole('option', { name: 'Add Level 3' }).click();
+
+    await expect(refusal).toBeVisible();
+    await expect(entries.getByRole('listitem')).toHaveText([/Level 3/]);
+    await expect(page.getByText('All changes saved')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('checkbox', { name: 'Select Level 3' }).click();
+    await page.getByRole('button', { name: 'Remove from routine' }).click();
+
+    await expect(refusal).toBeHidden();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
   test('refuses a change that makes a routine holding this one longer than 24 hours', async ({
     page,
   }) => {

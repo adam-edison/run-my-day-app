@@ -19,6 +19,13 @@ export class RoutineContainsItselfError extends Error {
   }
 }
 
+export class RoutineTooDeepError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RoutineTooDeepError';
+  }
+}
+
 export class RoutineTooLongError extends Error {
   constructor(message = 'A routine can be at most 24 hours.') {
     super(message);

@@ -2,6 +2,7 @@ import {
   type CreateRoutineRequest,
   type EstimatedRoutine,
   findRoutineCycle,
+  findTooDeepRoutines,
   findTooLongContainers,
   isRoutineTooLong,
   type Routine,
@@ -9,6 +10,7 @@ import {
   type RoutineIdRequest,
   toContainerTooLongMessage,
   toRoutineCycleMessage,
+  toTooDeepMessage,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
@@ -24,6 +26,7 @@ import {
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
+  RoutineTooDeepError,
   RoutineTooLongError,
 } from './routine.error';
 
@@ -89,11 +92,18 @@ function refuseBrokenLimits(draft: EstimatedRoutine, saved: SavedEntries): void 
     throw new RoutineContainsItselfError(message);
   }
 
+  const routines = toRoutines(saved);
+  const tooDeep = findTooDeepRoutines(draft, routines);
+
+  if (tooDeep.length > 0) {
+    const message = toTooDeepMessage(tooDeep);
+    throw new RoutineTooDeepError(message);
+  }
+
   if (isRoutineTooLong(draft.entries)) {
     throw new RoutineTooLongError();
   }
 
-  const routines = toRoutines(saved);
   const containers = findTooLongContainers(draft, routines);
 
   if (containers.length > 0) {

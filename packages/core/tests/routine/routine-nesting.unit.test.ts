@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   hasRoutine,
   findRoutineCycle,
+  findTooDeepRoutines,
   findTooLongContainers,
   toContainerTooLongMessage,
   toRoutineCycleMessage,
+  toTooDeepMessage,
 } from '../../src/routine/routine-nesting.helpers';
 
 const wipeCounter = { task: { steps: [{ estimateSeconds: 300 }] } };
@@ -87,5 +89,39 @@ describe('routines that would pass 24 hours through a routine inside them', () =
     expect(toContainerTooLongMessage(['Long routine', 'Day routine'])).toBe(
       'Long routine and Day routine would be longer than 24 hours.'
     );
+  });
+});
+
+describe('routines nested more than 3 deep', () => {
+  it('saves Morning > Cleaning > Kitchen, 3 deep counting the outer routine', () => {
+    const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+    const draft = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
+
+    expect(findTooDeepRoutines(draft, [kitchen, cleaning, draft])).toEqual([]);
+  });
+
+  it('refuses Counters inside Kitchen, naming Morning, which would be 4 deep', () => {
+    const counters = { id: 'counters', name: 'Counters routine', entries: [wipeCounter] };
+    const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+    const morning = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
+    const draft = { ...kitchen, entries: [{ routine: counters }] };
+
+    const names = findTooDeepRoutines(draft, [counters, kitchen, cleaning, morning]);
+
+    expect(toTooDeepMessage(names)).toBe(
+      'Routines can nest at most 3 deep, counting the outer routine. ' +
+        'Morning routine would be deeper.'
+    );
+  });
+
+  it('refuses a routine that would itself hold routines 4 deep', () => {
+    const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+    const morning = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
+    const draft = { id: 'day', name: 'Day routine', entries: [{ routine: morning }] };
+
+    expect(findTooDeepRoutines(draft, [kitchen, cleaning, morning])).toEqual(['Day routine']);
   });
 });

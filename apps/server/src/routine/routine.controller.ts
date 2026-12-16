@@ -6,6 +6,7 @@ import {
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
+  RoutineTooDeepError,
   RoutineTooLongError,
 } from './routine.error';
 
@@ -48,6 +49,10 @@ function toRoutineApiError(error: unknown): unknown {
 
   if (error instanceof RoutineContainsItselfError) {
     return new ORPCError('CONTAINS_ITSELF', { status: 422, message: error.message });
+  }
+
+  if (error instanceof RoutineTooDeepError) {
+    return new ORPCError('TOO_DEEP', { status: 422, message: error.message });
   }
 
   if (error instanceof RoutineTooLongError) {

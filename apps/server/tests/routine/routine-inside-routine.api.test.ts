@@ -126,4 +126,30 @@ describe('routines inside routines through the API', () => {
     expect(refused.status).toBe(409);
     expect(refused.body.json).toMatchObject({ code: 'CONFLICT' });
   });
+
+  it('saves routines 3 deep and refuses a fourth level, naming the outer routine', async () => {
+    const client = openRoutineApi(userId);
+    const counters = await addRoutine(client, 'Counters routine');
+    const kitchen = await addRoutine(client, 'Kitchen routine');
+    const cleaning = await addRoutine(client, 'Cleaning routine');
+    const morning = await addRoutine(client, 'Morning routine');
+    const cleaningEntries = [{ routineId: kitchen }];
+    await saveRoutine(client, { id: cleaning, name: 'Cleaning routine', entries: cleaningEntries });
+
+    const entries = [{ routineId: cleaning }];
+    const saved = await saveRoutine(client, { id: morning, name: 'Morning routine', entries });
+    const kitchenEntries = [{ routineId: counters }];
+    const refused = await saveRoutine(client, {
+      id: kitchen,
+      name: 'Kitchen routine',
+      entries: kitchenEntries,
+    });
+
+    expect([saved.status, refused.status]).toEqual([200, 422]);
+    expect(refused.body.json.code).toBe('TOO_DEEP');
+    expect(refused.body.json.message).toBe(
+      'Routines can nest at most 3 deep, counting the outer routine. ' +
+        'Morning routine would be deeper.'
+    );
+  });
 });

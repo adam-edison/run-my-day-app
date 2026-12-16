@@ -1,5 +1,5 @@
 import { isRoutineTooLong } from './routine-estimate.helpers';
-import type { EstimatedEntry, EstimatedRoutine } from './routine.domain';
+import { type EstimatedEntry, type EstimatedRoutine, maxRoutineDepth } from './routine.domain';
 
 const nameList = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -20,16 +20,41 @@ export function findTooLongContainers(
   draft: EstimatedRoutine,
   routines: EstimatedRoutine[]
 ): string[] {
-  const containers = routines.filter(
-    routine => routine.id !== draft.id && hasRoutine(routine, draft.id)
-  );
-  const changed = containers.map(routine => withDraft(routine, draft));
+  const changed = toChangedContainers(draft, routines);
   const tooLong = changed.filter(routine => isRoutineTooLong(routine.entries));
   return tooLong.map(routine => routine.name);
 }
 
 export function toContainerTooLongMessage(names: string[]): string {
   return `${nameList.format(names)} would be longer than 24 hours.`;
+}
+
+export function findTooDeepRoutines(
+  draft: EstimatedRoutine,
+  routines: EstimatedRoutine[]
+): string[] {
+  const changed = [draft, ...toChangedContainers(draft, routines)];
+  const tooDeep = changed.filter(routine => toRoutineDepth(routine) > maxRoutineDepth);
+  return tooDeep.map(routine => routine.name);
+}
+
+export function toTooDeepMessage(names: string[]): string {
+  const limit = `Routines can nest at most ${maxRoutineDepth} deep, counting the outer routine.`;
+  return `${limit} ${nameList.format(names)} would be deeper.`;
+}
+
+function toRoutineDepth(routine: EstimatedRoutine): number {
+  const innerDepths = routine.entries.flatMap(entry =>
+    'routine' in entry ? [toRoutineDepth(entry.routine)] : []
+  );
+  return 1 + Math.max(0, ...innerDepths);
+}
+
+function toChangedContainers(draft: EstimatedRoutine, routines: EstimatedRoutine[]) {
+  const containers = routines.filter(
+    routine => routine.id !== draft.id && hasRoutine(routine, draft.id)
+  );
+  return containers.map(routine => withDraft(routine, draft));
 }
 
 function findPathTo(routineId: string, entries: EstimatedEntry[]): string[] {

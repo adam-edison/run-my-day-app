@@ -33,6 +33,7 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
   containsItself: 'This routine would contain itself.',
   tooLong: 'A routine can be at most 24 hours.',
+  tooDeep: 'Routines can nest at most 3 deep, counting the outer routine.',
 };
 
 export function toRoutineEditorError(

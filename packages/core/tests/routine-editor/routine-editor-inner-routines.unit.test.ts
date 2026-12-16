@@ -76,4 +76,24 @@ describe('routine editor with routines inside routines', () => {
     expect(toEntryNames(state.entries)).toEqual(['Tidy desk', 'Read']);
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
+
+  it('refuses to save a routine that would make a routine holding it more than 3 deep', async () => {
+    const counters = toRoutine('Counters routine', []);
+    const kitchen = toRoutine('Kitchen routine', []);
+    const cleaning = toRoutine('Cleaning routine', [kitchen]);
+    const morning = toRoutine('Morning routine', [cleaning]);
+    const { actor, routineApi } = await startReadyRoutineEditor({
+      routine: kitchen,
+      routines: [counters, kitchen, cleaning, morning],
+    });
+
+    actor.send({ type: 'routineChosen', routine: counters });
+
+    const state = toRoutineEditorState(actor.getSnapshot());
+    expect(state.entriesError).toBe(
+      'Routines can nest at most 3 deep, counting the outer routine. ' +
+        'Morning routine would be deeper.'
+    );
+    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+  });
 });

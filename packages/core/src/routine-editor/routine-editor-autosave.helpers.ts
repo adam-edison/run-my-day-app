@@ -4,8 +4,10 @@ import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import { isRoutineTooLong } from '../routine/routine-estimate.helpers';
 import {
+  findTooDeepRoutines,
   findTooLongContainers,
   toContainerTooLongMessage,
+  toTooDeepMessage,
 } from '../routine/routine-nesting.helpers';
 import {
   type RoutineEntryRequest,
@@ -88,10 +90,17 @@ function toEntriesErrors(
   routines: RoutineEditorContext['routines'],
   { name, entries }: RoutineDraft
 ): string[] {
+  const draft = { id: routineId, name, entries };
+  const tooDeep = findTooDeepRoutines(draft, routines);
+
+  if (tooDeep.length > 0) {
+    return [toTooDeepMessage(tooDeep)];
+  }
+
   if (isRoutineTooLong(entries)) {
     return [tooLongMessage];
   }
 
-  const containers = findTooLongContainers({ id: routineId, name, entries }, routines);
+  const containers = findTooLongContainers(draft, routines);
   return containers.length === 0 ? [] : [toContainerTooLongMessage(containers)];
 }
