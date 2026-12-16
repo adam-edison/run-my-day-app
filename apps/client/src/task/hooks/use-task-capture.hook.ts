@@ -9,11 +9,11 @@ import { useNewTaskDraft } from './use-new-task-draft.hook';
 
 const CAPTURE_DRAFT_KEY = 'capture-draft';
 
-export function useTaskCapture(onClose: () => void) {
+export function useTaskCapture(onCaptured: () => void) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {
-      closeCapture: onClose,
+      closeCapture: onCaptured,
     })
   );
   const [snapshot, send] = useMachine(machine);
@@ -40,7 +40,7 @@ export function useTaskCapture(onClose: () => void) {
       send({ type: 'submitted', draft: newTask.draft });
     },
     openTasks(): void {
-      onClose();
+      onCaptured();
       router.navigate('/tasks');
     },
   };

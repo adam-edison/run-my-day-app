@@ -209,4 +209,5 @@ export interface DeleteTaskConfirmationProps {
 
 export interface TaskCaptureDialogProps {
   onClose: () => void;
+  onCaptured: () => void;
 }

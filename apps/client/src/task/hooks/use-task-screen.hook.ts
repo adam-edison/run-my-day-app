@@ -10,6 +10,7 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useAddressKey } from '../../authentication/hooks/use-kept-input.hook';
+import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useNewTaskDraft } from './use-new-task-draft.hook';
 
@@ -27,6 +28,7 @@ export function useTaskScreen() {
   const newTask = useNewTaskDraft(keptInputKey, () => send({ type: 'draftChanged' }));
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
+  useRefreshOnCapture(refresh);
 
   const { tasks, dayAndTimeHistory, titleError, dueError, saveRejection } = snapshot.context;
   const state: TaskScreenState = {

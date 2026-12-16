@@ -3,6 +3,7 @@ import {
   userEvent,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react-native';
 
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -57,6 +58,21 @@ describe('task capture dialog', () => {
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
   });
 
+  it('shows a task captured on the Tasks page in the list at once', async () => {
+    await openTasks(createAppClientsFake());
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service', {
+      submitEditing: true,
+    });
+
+    expect(await screen.findByRole('link', { name: 'Book car service' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
+  });
+
   it('keeps the dialog open with a message when the title contains only spaces', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
@@ -104,6 +120,23 @@ describe('task capture dialog', () => {
 
     expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+  });
+
+  it('shows an unconfirmed task in the list when the user opens Tasks from the Tasks page', async () => {
+    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Pay rent', {
+      submitEditing: true,
+    });
+    await user.press(await screen.findByRole('button', { name: 'Open Tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
   });
 
   it('hides the Close button while the task is being added', async () => {
