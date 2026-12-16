@@ -98,6 +98,18 @@ export async function isEachInside(items: Locator, outer: Locator): Promise<bool
   return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
 }
 
+export async function isEachInsideWidth(items: Locator, outer: Locator): Promise<boolean> {
+  const outerBox = await outer.boundingBox();
+  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
+  return (
+    outerBox !== null &&
+    boxes.length > 0 &&
+    boxes.every(
+      box => box !== null && box.x >= outerBox.x && box.x + box.width <= outerBox.x + outerBox.width
+    )
+  );
+}
+
 export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   const results = await Promise.all((await items.all()).map(isRoundInItsCell));
   return results.length > 0 && results.every(Boolean);

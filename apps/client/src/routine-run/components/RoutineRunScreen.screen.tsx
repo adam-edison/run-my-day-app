@@ -1,4 +1,5 @@
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -13,14 +14,16 @@ import { useRoutineRun } from '../hooks/use-routine-run.hook';
 import type { RoutineRunScreenProps } from '../routine-run.domain';
 import { RunComplete } from './RunComplete.component';
 import { RunSaveNotes } from './RunSaveNotes.component';
+import { RunStepBar } from './RunStepBar.component';
 import { RunStepList } from './RunStepList.component';
 import { RunStepPanel } from './RunStepPanel.component';
-import { RunUpNext } from './RunUpNext.component';
+import { RunStepSheet } from './RunStepSheet.component';
 
 export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
   const { state, now, confirmDone, retry } = useRoutineRun(id);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const { phase, routineName, steps, currentIndex } = state;
   useScreenHeaderActions({
     start: <IconButton label="Back to routines" icon={ArrowLeft} onPress={onLeave} />,
@@ -66,7 +69,21 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
       <View style={isPhone ? styles.column : styles.row}>
         <RunStepPanel state={state} now={now} onDone={confirmDone} />
         {isPhone ? (
-          <RunUpNext routineName={routineName} nextSteps={steps.slice(currentIndex + 1)} />
+          <>
+            <RunStepBar
+              routineName={routineName}
+              previousStep={steps[currentIndex - 1]}
+              nextStep={steps[currentIndex + 1]}
+              onPress={() => setIsSheetOpen(true)}
+            />
+            <RunStepSheet
+              routineName={routineName}
+              steps={steps}
+              currentIndex={currentIndex}
+              isOpen={isSheetOpen}
+              onClose={() => setIsSheetOpen(false)}
+            />
+          </>
         ) : (
           <RunStepList routineName={routineName} steps={steps} currentIndex={currentIndex} />
         )}

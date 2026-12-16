@@ -17,9 +17,22 @@ export interface RunStepListProps {
   currentIndex: number;
 }
 
-export interface RunUpNextProps {
+export interface RunStepRowsProps {
+  steps: RunStep[];
+  currentIndex: number;
+  onCurrentRowLayout?: (top: number) => void;
+}
+
+export interface RunStepBarProps {
   routineName: string;
-  nextSteps: RunStep[];
+  previousStep: RunStep | undefined;
+  nextStep: RunStep | undefined;
+  onPress: () => void;
+}
+
+export interface RunStepSheetProps extends RunStepListProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export interface RunCompleteProps {
