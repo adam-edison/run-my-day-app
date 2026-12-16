@@ -1,6 +1,13 @@
-import { type APIRequestContext, type Page, request } from '@playwright/test';
+import { type APIRequestContext, expect, type Page, request } from '@playwright/test';
 
 import type { Account } from './account.domain';
+
+export async function createAccount(page: Page, email: string): Promise<void> {
+  await page.goto('/create-account');
+  await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('tablist', { name: 'Areas' })).toBeVisible();
+}
 
 export async function fillNewAccount(page: Page, account: Account): Promise<void> {
   const form = page.getByRole('form', { name: 'Create an account' });
