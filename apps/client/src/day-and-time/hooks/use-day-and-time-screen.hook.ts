@@ -3,6 +3,7 @@ import {
   createDayAndTimeScreenMachine,
   type DayAndTimeDraft,
   type DayAndTimeScreenState,
+  toTimeZoneOptions,
 } from '@run-my-day/core/day-and-time-screen';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
@@ -16,14 +17,13 @@ import {
 
 export function useDayAndTimeScreen() {
   const { dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
-  const [timeZoneChoices] = useState(() => {
+  const [timeZone] = useState(() => deviceTimeZone.readTimeZone());
+  const [timeZoneOptions] = useState(() => {
     const now = clock.now().toISOString();
-    return listTimeZoneChoices(now);
+    const timeZoneChoices = listTimeZoneChoices(now);
+    return toTimeZoneOptions(timeZoneChoices, timeZone, now);
   });
-  const [machine] = useState(() => {
-    const timeZone = deviceTimeZone.readTimeZone();
-    return createDayAndTimeScreenMachine(dayAndTimeApi, timeZone);
-  });
+  const [machine] = useState(() => createDayAndTimeScreenMachine(dayAndTimeApi, timeZone));
   const [snapshot, send] = useMachine(machine);
   const {
     draft,
@@ -50,7 +50,7 @@ export function useDayAndTimeScreen() {
   return {
     state,
     deviceTimeZone: deviceZone,
-    timeZoneChoices,
+    timeZoneOptions,
     retryLoad(): void {
       send({ type: 'retried' });
     },

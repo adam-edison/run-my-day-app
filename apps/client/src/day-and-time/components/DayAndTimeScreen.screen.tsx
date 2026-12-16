@@ -3,10 +3,13 @@ import {
   type DayOfTheWeek,
   daysOfTheWeek,
   filterTimeZoneChoices,
-  type TimeZoneChoice,
-  toDeviceTimeZones,
 } from '@run-my-day/core/day-and-time';
-import type { DayAndTimeDraft } from '@run-my-day/core/day-and-time-screen';
+import {
+  automaticTimeZone,
+  type DayAndTimeDraft,
+  type TimeZoneOption,
+  toTimeZoneChange,
+} from '@run-my-day/core/day-and-time-screen';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -19,8 +22,6 @@ import { spacing } from '../../theme/theme.domain';
 import { useDayAndTimeScreen } from '../hooks/use-day-and-time-screen.hook';
 
 const HOURS_PER_DAY = 24;
-
-const AUTOMATIC = 'automatic';
 
 const dayLabels: Record<DayOfTheWeek, string> = {
   monday: 'Monday',
@@ -42,8 +43,7 @@ const errorMessages: Record<DayAndTimeRejection | 'saveUnconfirmed', string> = {
 const firstDayChoices: Choice[] = daysOfTheWeek.map(day => ({ value: day, label: dayLabels[day] }));
 
 export function DayAndTimeScreen() {
-  const { state, deviceTimeZone, timeZoneChoices, retryLoad, choose } = useDayAndTimeScreen();
-  const timeZoneOptions = toTimeZoneOptions(timeZoneChoices, deviceTimeZone);
+  const { state, deviceTimeZone, timeZoneOptions, retryLoad, choose } = useDayAndTimeScreen();
   const { phase, draft, timeZoneError, rejection, saveUnconfirmed } = state;
 
   if (phase === 'loading') {
@@ -112,52 +112,18 @@ export function DayAndTimeScreen() {
   );
 }
 
-function toDevicePrimaryTimeZone(deviceTimeZone: string): string | null {
-  const [timeZone = null] = toDeviceTimeZones(deviceTimeZone);
-  return timeZone;
-}
-
-function toTimeZoneOptions(
-  timeZoneChoices: TimeZoneChoice[],
-  deviceTimeZone: string
-): TimeZoneChoice[] {
-  const devicePrimary = toDevicePrimaryTimeZone(deviceTimeZone);
-  const deviceChoice = timeZoneChoices.find(choice => choice.timeZone === devicePrimary);
-
-  if (deviceChoice === undefined) {
-    return timeZoneChoices;
-  }
-
-  const automatic = {
-    timeZone: AUTOMATIC,
-    label: `Automatic: ${deviceChoice.label}`,
-    offsetInMinutes: deviceChoice.offsetInMinutes,
-    searchTerms: ['Automatic', ...deviceChoice.searchTerms],
-  };
-  return [automatic, ...timeZoneChoices];
-}
-
-function toChoice({ timeZone, label }: TimeZoneChoice): Choice {
-  return { value: timeZone, label };
+function toChoice({ timeZone, label, isChoosable }: TimeZoneOption): Choice {
+  return { value: timeZone, label, isDisabled: !isChoosable };
 }
 
 function toSelectedTimeZone(
   draft: DayAndTimeDraft,
-  timeZoneOptions: TimeZoneChoice[]
+  timeZoneOptions: TimeZoneOption[]
 ): string | null {
-  const followsDevice = timeZoneOptions.some(option => option.timeZone === AUTOMATIC);
+  const followsDevice = timeZoneOptions.some(option => option.timeZone === automaticTimeZone);
   const isAutomatic =
     draft.timeZoneMode === 'automatic' && draft.timeZone !== null && followsDevice;
-  return isAutomatic ? AUTOMATIC : draft.timeZone;
-}
-
-function toTimeZoneChange(value: string, deviceTimeZone: string): Partial<DayAndTimeDraft> {
-  if (value === AUTOMATIC) {
-    const timeZone = toDevicePrimaryTimeZone(deviceTimeZone);
-    return { timeZoneMode: 'automatic', timeZone };
-  }
-
-  return { timeZoneMode: 'fixed', timeZone: value };
+  return isAutomatic ? automaticTimeZone : draft.timeZone;
 }
 
 function toDayStartChoices(dayStartsAt: string): Choice[] {

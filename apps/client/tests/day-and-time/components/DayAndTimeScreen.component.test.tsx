@@ -61,7 +61,7 @@ describe('day and time settings screen', () => {
     ).toBeOnTheScreen();
   });
 
-  it('shows the stored UTC, with no Automatic choice, on a device at Etc/GMT+11, and saves nothing', async () => {
+  it('shows the stored UTC chosen under a grey Automatic row that names Etc/GMT+11, and saves nothing when that row is pressed', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake([
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
@@ -81,8 +81,21 @@ describe('day and time settings screen', () => {
       })
     );
 
+    const greyRow = screen.getByRole('radio', {
+      name: "Automatic: this device's time zone, Etc/GMT+11, is not in the list",
+    });
+
+    expect(screen.getAllByRole('radio')[0]).toBe(greyRow);
+    expect(greyRow).toBeDisabled();
+    expect(greyRow).not.toBeChecked();
     expect(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })).toBeChecked();
-    expect(screen.queryByRole('radio', { name: /^Automatic/ })).not.toBeOnTheScreen();
+
+    await user.press(greyRow);
+
+    expect(greyRow).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Time zone, (GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 

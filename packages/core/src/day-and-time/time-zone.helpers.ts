@@ -110,12 +110,21 @@ export function listTimeZoneChoices(
   return sortedZoneOffsets.map(toTimeZoneChoice);
 }
 
+export function readOffsetsInMinutes(timeZone: string, moment: string): number[] {
+  const instant = Temporal.Instant.from(moment);
+  return toOffsetsInMinutes(timeZone, instant);
+}
+
 function toZoneOffsets(zone: RawTimeZone, instant: Temporal.Instant): ZoneOffset[] {
   const place = [zone.alternativeName, ...zone.mainCities.slice(0, 1)].join(' - ');
+  const offsetsInMinutes = toOffsetsInMinutes(zone.name, instant);
+  return offsetsInMinutes.map(offsetInMinutes => ({ zone, place, offsetInMinutes }));
+}
 
+function toOffsetsInMinutes(timeZone: string, instant: Temporal.Instant): number[] {
   try {
-    const { offsetNanoseconds } = instant.toZonedDateTimeISO(zone.name);
-    return [{ zone, place, offsetInMinutes: offsetNanoseconds / NANOSECONDS_PER_MINUTE }];
+    const { offsetNanoseconds } = instant.toZonedDateTimeISO(timeZone);
+    return [offsetNanoseconds / NANOSECONDS_PER_MINUTE];
   } catch {
     return [];
   }

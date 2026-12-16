@@ -10,6 +10,7 @@ import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../th
 import type { Choice, ChoiceFieldProps } from '../form.domain';
 import { Button } from './Button.component';
 import { ChoiceFieldLabel } from './ChoiceFieldLabel.component';
+import { ChoiceOption } from './ChoiceOption.component';
 import { ChoiceSearchField } from './ChoiceSearchField.component';
 import { useChoiceAfterClose } from '../hooks/use-choice-after-close.hook';
 import { FormErrorMessage } from './FormErrorMessage.component';
@@ -103,20 +104,16 @@ export function ChoiceField({
         )}
         <ScrollView role="radiogroup" aria-label={label} style={styles.choices}>
           {shownChoices.map(option => (
-            <Pressable
+            <ChoiceOption
               key={option.value}
-              role="radio"
-              aria-checked={option.value === selectedValue}
-              style={[styles.choice, option.value === selectedValue && styles.selectedChoice]}
-              onPress={() => {
+              choice={option}
+              isSelected={option.value === selectedValue}
+              isOneLine={isOneLine}
+              onChoose={value => {
                 setIsOpen(false);
-                choice.choose(option.value);
+                choice.choose(value);
               }}
-            >
-              <Text style={styles.choiceText} numberOfLines={lineLimit}>
-                {option.label}
-              </Text>
-            </Pressable>
+            />
           ))}
         </ScrollView>
         <Button title="Cancel" onPress={() => setIsOpen(false)} />
@@ -192,11 +189,4 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontSize: fontSize.button,
   },
   choices: { maxHeight: 360 },
-  choice: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radius.row,
-  },
-  selectedChoice: { backgroundColor: colors.background },
-  choiceText: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
 }));
