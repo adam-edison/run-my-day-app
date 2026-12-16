@@ -1,8 +1,10 @@
 import { toRoutineSummaryText } from '@run-my-day/core/routine';
+import Play from 'lucide-react-native/icons/play';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { IconButton } from '../../form/components/IconButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -25,9 +27,9 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
   return (
     <View role="list" aria-label="Routines" style={styles.list}>
       {routines.map(routine => (
-        <View key={routine.id} role="listitem">
+        <View key={routine.id} role="listitem" style={styles.row}>
           <Link href={{ pathname: '/routines/[id]', params: { id: routine.id } }} asChild>
-            <Pressable aria-label={routine.name} style={styles.row}>
+            <Pressable aria-label={routine.name} style={styles.link}>
               <View style={styles.iconCircle}>
                 <RefreshCw
                   size={16}
@@ -44,25 +46,44 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
               </View>
             </Pressable>
           </Link>
+          <IconButton
+            label={`Start ${routine.name}`}
+            icon={Play}
+            onPress={() => startRun(routine.id)}
+          />
         </View>
       ))}
     </View>
   );
 }
 
+function startRun(id: string): void {
+  router.push({ pathname: '/routines/[id]/run', params: { id } });
+}
+
 const useStyles = themedStyles(colors => ({
   list: { gap: spacing.sm },
   row: {
     minHeight: rowMinHeight,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
+    paddingRight: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.xs,
     backgroundColor: colors.popover,
     borderColor: colors.border,
     borderRadius: radius.row,
     borderWidth: 1,
+  },
+  link: {
+    flex: 1,
+    minWidth: 0,
+    alignSelf: 'stretch',
+    paddingVertical: spacing.sm,
+    paddingLeft: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderRadius: radius.row,
   },
   iconCircle: {
     alignItems: 'center',
