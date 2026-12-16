@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { isInsideScreen } from './_fixtures/boxes';
 import { readWhichRowsAreOnOneLine, readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -32,8 +33,7 @@ test.describe('task view filters', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     for (const title of ['Reply to boss', 'Pay rent', 'Reply to Sam']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 

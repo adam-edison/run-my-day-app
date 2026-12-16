@@ -1,4 +1,4 @@
-import type { CreateTaskRequest, CreateTaskResult } from '@run-my-day/core/task';
+import type { CreateTaskInput, CreateTaskResult } from '@run-my-day/core/task';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import { TaskApiFake } from './task-api.fake';
@@ -11,7 +11,7 @@ export class PendingTaskSaveApiFake extends TaskApiFake implements TaskApiInterf
   }
 
   override async createTask(
-    request: CreateTaskRequest,
+    request: CreateTaskInput,
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
     await this.saveFinished.promise;

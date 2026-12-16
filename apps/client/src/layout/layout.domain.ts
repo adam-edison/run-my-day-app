@@ -22,6 +22,7 @@ export type DialogProps = PropsWithChildren<{
   title: string;
   isOpen: boolean;
   isDismissible?: boolean;
+  isHeaderHidden?: boolean;
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
@@ -44,6 +45,7 @@ export type AnchoredDialogProps = PropsWithChildren<{
 }>;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
+  isHidden?: boolean;
   isDismissible: boolean;
 };
 

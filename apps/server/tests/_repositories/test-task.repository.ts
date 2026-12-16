@@ -99,7 +99,15 @@ export class TestTaskRepository {
         timeSpentSeconds: null,
       },
     ];
-    const newTask = { title, status: 'ready' as const, priority: 'none' as const, steps, userId };
+    const newTask = {
+      title,
+      status: 'ready' as const,
+      priority: 'none' as const,
+      due: null,
+      repeat: null,
+      steps,
+      userId,
+    };
     const { task } = await this.databaseClient.runAsUser({
       userId,
       run: transaction =>
