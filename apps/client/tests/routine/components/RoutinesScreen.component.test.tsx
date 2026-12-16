@@ -1,6 +1,7 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { FailingRoutineListApiFake } from '../../_fakes/routine/failing-routine-list-api.fake';
+import { PendingRoutineSaveApiFake } from '../../_fakes/routine/pending-routine-save-api.fake';
 import { RefusingRoutineSaveApiFake } from '../../_fakes/routine/refusing-routine-save-api.fake';
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -130,5 +131,24 @@ describe('routines screen', () => {
     expect(routinesTab).toHaveAccessibleName('Routines 0');
     expect(tasksTab).toHaveAccessibleName('Tasks');
     expect(otherTabs).toEqual([]);
+  });
+
+  it('keeps the field open during a save, and keeps the name typed during it', async () => {
+    const routineApi = new PendingRoutineSaveApiFake();
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+    await screen.findByText('No routines yet.');
+    const user = userEvent.setup();
+    const field = screen.getByLabelText('Routine name');
+
+    await user.type(field, 'Evening routine', { submitEditing: true, skipBlur: true });
+
+    expect(await screen.findByText('Adding routine…')).toBeOnTheScreen();
+    expect(field).toBeEnabled();
+
+    await user.type(field, 'Weekend', { skipBlur: true });
+    await act(() => routineApi.finishSave());
+
+    expect(await screen.findByText('Evening routine')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('Weekend');
   });
 });

@@ -16,6 +16,7 @@ import {
   useKeptInput,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { EntryActions, EntryItem } from '../routine.domain';
@@ -24,11 +25,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   const draftKey = useAddressKey('routine-draft');
   const taskTitleKey = useAddressKey('routine-task-title');
-  const [taskTitle, setTaskTitle] = useState(useKeptInput<string>(taskTitleKey) ?? '');
+  const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
+  const taskTitle = titleField.text;
   const [machine] = useState(() =>
     createRoutineEditorMachine(
       { routineApi, taskApi, dayAndTimeApi },
-      { createKey: () => ids.createId(), clearTaskTitle: () => setTaskTitle('') },
+      { createKey: () => ids.createId(), clearTaskTitle: titleField.clearSubmittedText },
       { id }
     )
   );
@@ -85,15 +87,17 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
     changeTaskTitle(title: string): void {
-      setTaskTitle(title);
+      titleField.setText(title);
       send({ type: 'taskTitleChanged' });
     },
-    chooseEntry: (content: EntryContent) =>
+    chooseEntry(content: EntryContent): void {
+      titleField.submitText();
       send(
         'task' in content
           ? { type: 'taskChosen', task: content.task }
           : { type: 'routineChosen', routine: content.routine }
-      ),
-    submitTaskTitle: () => send({ type: 'newTaskRequested', title: taskTitle }),
+      );
+    },
+    submitTaskTitle: () => send({ type: 'newTaskRequested', title: titleField.submitText() }),
   };
 }
