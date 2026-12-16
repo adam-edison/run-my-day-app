@@ -1,3 +1,4 @@
+import { keepCompletions } from '../task/repeat-completions.helpers';
 import type { StepStatus, Task } from '../task/task.domain';
 import { toDueDraft } from './task-changes.helpers';
 import type { TaskDraft, TaskEditorContext } from './task-editor.domain';
@@ -9,7 +10,8 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
   const isDueUnchanged = isSameValue(draft.due, savedDue);
   const isRepeatUnchanged = isSameValue(draft.repeat, savedProgress.repeat);
   const due = isDueUnchanged ? toDueDraft(task.due) : draft.due;
-  const repeat = isDueUnchanged && isRepeatUnchanged ? task.repeat : draft.repeat;
+  const repeat =
+    isDueUnchanged && isRepeatUnchanged ? task.repeat : keepCompletions(task.repeat, draft.repeat);
   const savedEntries = task.steps.map(step => [step.id, step.status] as const);
   const savedStatuses = new Map(savedEntries);
   return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };

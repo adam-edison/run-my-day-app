@@ -8,6 +8,7 @@ import type {
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
 
+import type { AddFormProps } from '../form/form.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { PriorityMenuProps } from './priority.domain';
@@ -16,7 +17,7 @@ export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-type TaskSummary = Pick<
+export type TaskSummary = Pick<
   TaskListItem,
   'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
@@ -40,6 +41,13 @@ export interface TaskLoadFailureProps {
 
 export interface TaskItemsProps {
   tasks: TaskSummary[];
+}
+
+export interface TaskRowProps {
+  task: TaskSummary;
+  caption: string;
+  leading?: ReactNode;
+  isLinkDisabled?: boolean;
 }
 
 export interface TaskEditorScreenProps {
@@ -200,26 +208,13 @@ export interface DeleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface LeaveTaskConfirmationProps {
-  isOpen: boolean;
-  reason: string;
-  onLeave: () => void;
-  onCancel: () => void;
-}
-
-interface UnconfirmedSave {
-  message: string;
-  actionTitle: string;
-  onAction: () => void;
-}
-
 export interface AddTaskFormProps {
   title: string;
   titleError: string | null;
   saveError: string | null;
   canAddTask: boolean;
   isSaving: boolean;
-  unconfirmedSave: UnconfirmedSave | null;
+  unconfirmedSave: AddFormProps['unconfirmedSave'];
   autoFocus?: boolean;
   onChangeTitle: (title: string) => void;
   onSubmitTask: () => void;

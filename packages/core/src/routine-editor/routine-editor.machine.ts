@@ -1,0 +1,136 @@
+import { and, not } from 'xstate';
+
+import type { RoutineIdRequest } from '../routine/routine.domain';
+import { readNewTaskTitle } from './routine-editor-changes.helpers';
+import {
+  leaveDialogStates,
+  readRoutineIdRequest,
+  toSaveRequest,
+} from './routine-editor-autosave.helpers';
+import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
+import { setupRoutineEditor } from './routine-editor-setup.helpers';
+import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
+
+const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
+
+const addedTask = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedTask'] as const;
+
+export function createRoutineEditorMachine(
+  apis: RoutineEditorApis,
+  effects: RoutineEditorEffects,
+  { id }: RoutineIdRequest
+) {
+  return setupRoutineEditor(apis, effects).createMachine({
+    id: 'routineEditor',
+    context: {
+      routineId: id,
+      draft: { name: '', entries: [] },
+      tasks: [],
+      dayAndTimeHistory: [],
+      nameError: null,
+      entriesError: null,
+      rejection: null,
+      taskTitleError: null,
+      taskAddProblem: null,
+      selectedKeys: [],
+      retryCount: 0,
+      hasPendingChange: false,
+      isLeaving: false,
+      isTaskPending: false,
+    },
+    initial: 'loading',
+    states: {
+      ...toLoadingStates('loadRoutine', readRoutineIdRequest),
+      open: {
+        type: 'parallel',
+        on: {
+          nameChanged: { actions: 'raiseNameChange' },
+          draftRestored: { actions: 'raiseRestored' },
+        },
+        states: {
+          entries: {
+            initial: 'editing',
+            states: {
+              editing: {
+                on: {
+                  entryMoved: { actions: 'raiseMove' },
+                  selectStarted: { target: 'selecting', actions: 'clearSelection' },
+                },
+              },
+              selecting: {
+                on: {
+                  entryToggled: { actions: 'toggleSelection' },
+                  allSelected: { actions: 'selectAll' },
+                  noneSelected: { actions: 'clearSelection' },
+                  selectedRemoved: { actions: ['raiseRemoval', 'clearSelection'] },
+                  selectEnded: { target: 'editing', actions: 'clearSelection' },
+                },
+              },
+            },
+          },
+          adding: {
+            initial: 'idle',
+            states: {
+              idle: {
+                on: {
+                  taskTitleChanged: { actions: 'clearTaskAddProblem' },
+                  taskChosen: { actions: addedTask },
+                  newTaskRequested: [
+                    { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
+                    { target: 'creating', actions: ['clearTaskAddProblem', 'markTaskPending'] },
+                  ],
+                },
+              },
+              creating: {
+                invoke: { src: 'createTask', input: readNewTaskTitle },
+                on: {
+                  taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedTask] },
+                  taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },
+                  taskCreateUnconfirmed: { target: 'idle', actions: 'recordTaskAddProblem' },
+                },
+              },
+            },
+          },
+          autosave: {
+            ...autosaveRegion,
+            states: {
+              ...autosaveRegion.states,
+              refused: { entry: 'refreshOnMissingTask' },
+              saved: {
+                always: {
+                  guard: and(['isLeaving', not('isTaskPending')]),
+                  target: '#routineEditor.done',
+                },
+                on: {
+                  leaveRequested: [
+                    { guard: 'isTaskPending', actions: 'markLeaving' },
+                    { target: '#routineEditor.done' },
+                  ],
+                },
+              },
+            },
+          },
+          refreshing: {
+            initial: 'idle',
+            states: {
+              idle: { on: { refreshed: 'loading' } },
+              loading: {
+                invoke: { src: 'refreshTasks', input: null },
+                on: {
+                  refreshed: { target: 'loading', reenter: true },
+                  tasksRefreshed: {
+                    target: 'idle',
+                    actions: ['resaveAfterMissingTask', 'recordRefreshedTasks'],
+                  },
+                  refreshFailed: 'idle',
+                },
+              },
+            },
+          },
+          dialog: { initial: 'closed', states: leaveDialogStates },
+        },
+      },
+      done: { type: 'final' },
+    },
+  });
+}

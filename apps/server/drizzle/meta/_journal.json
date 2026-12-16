@@ -113,6 +113,13 @@
       "when": 1797531409000,
       "tag": "0015_task_view",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797704209000,
+      "tag": "0017_repeat_completed_count",
+      "breakpoints": true
     }
   ]
 }

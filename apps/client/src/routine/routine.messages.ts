@@ -1,0 +1,51 @@
+import type { RoutineRejection } from '@run-my-day/core/routine';
+import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
+
+import type { AddFormTexts } from '../form/form.domain';
+import { toTaskSaveError } from '../task/task.messages';
+
+const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
+  invalidName: 'The server rejected this name. Edit it and try again.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to add this routine.',
+  forbidden: 'You do not have permission to add routines.',
+};
+
+export function toRoutineSaveError(rejection: RoutineRejection | null): string | null {
+  return rejection === null ? null : ROUTINE_SAVE_ERRORS[rejection];
+}
+
+const UNCONFIRMED_ROUTINE = 'The server did not confirm the routine.';
+
+export const ROUTINES_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_ROUTINE} Refresh to check whether it was added.`;
+
+export const ADD_ROUTINE_TEXTS: AddFormTexts = {
+  formLabel: 'Add a routine',
+  fieldLabel: 'Routine name',
+  placeholder: 'Add a routine, press Enter',
+  savingMessage: 'Adding routine…',
+};
+
+const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
+  invalidName: 'The server rejected this name. Edit it to save again.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
+  forbidden: 'You do not have permission to edit this routine.',
+  notFound: 'This routine could not be found.',
+  taskMissing: 'A task in this routine was deleted. Open the routine again to see its tasks.',
+  tooLong: 'A routine can be at most 24 hours.',
+};
+
+export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
+  return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
+}
+
+const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
+
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Type its title and pick it from the list if it shows.`;
+
+export function toTaskAddError(problem: TaskAddProblem | null): string | null {
+  if (problem === null) {
+    return null;
+  }
+
+  return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
+}

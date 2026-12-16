@@ -4,7 +4,7 @@ import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.doma
 import { restartRecurringTask } from '../../src/task/task-progress.helpers';
 
 describe('a recurring task at the end of its repeat', () => {
-  it('counts down the times left, then stays Done with its due date unchanged and its repeat removed', () => {
+  it('counts each completion, then stays Done with its due date unchanged and its repeat removed', () => {
     const history: DayAndTimeHistory = [
       {
         effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -24,7 +24,7 @@ describe('a recurring task at the end of its repeat', () => {
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount' as const, count: 2 },
+        ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
       },
       steps: [
         {
@@ -50,7 +50,7 @@ describe('a recurring task at the end of its repeat', () => {
       {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },
     ]);
     expect(ended).toEqual({ ...lastCompleted, repeat: null });
