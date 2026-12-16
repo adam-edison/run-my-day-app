@@ -4,7 +4,7 @@ import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
-import { RoutineTaskMissingError } from '../../src/routine/routine.error';
+import { RoutineEntryMissingError } from '../../src/routine/routine.error';
 import { RoutineRepository } from '../../src/routine/routine.repository';
 
 describe('routines with PostgreSQL', () => {
@@ -127,7 +127,7 @@ describe('routines with PostgreSQL', () => {
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('turns an entry for a task deleted during the save into a missing task refusal', async () => {
+  it('turns an entry for a task deleted during the save into a missing entry refusal', async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();
 
@@ -147,6 +147,6 @@ describe('routines with PostgreSQL', () => {
           );
         },
       })
-    ).rejects.toBeInstanceOf(RoutineTaskMissingError);
+    ).rejects.toBeInstanceOf(RoutineEntryMissingError);
   });
 });

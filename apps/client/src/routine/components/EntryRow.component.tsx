@@ -6,6 +6,7 @@ import { RowSelectToggle } from '../../form/components/RowSelectToggle.component
 import { TaskRow } from '../../task/components/TaskRow.component';
 import { spacing } from '../../theme/theme.domain';
 import type { EntryRowProps } from '../routine.domain';
+import { IncludedRoutineRow } from './IncludedRoutineRow.component';
 
 const LEAD_HEIGHT = 44;
 
@@ -17,19 +18,20 @@ export function EntryRow({
   onMoveEntry,
   onToggleSelected,
 }: EntryRowProps) {
-  const { entry, task } = item;
+  const { entry } = item;
+  const name = 'task' in item ? item.task.title : item.routine.name;
   const leading = (
     <View style={styles.lead}>
       {onToggleSelected === null ? (
         <RowDragHandle
-          name={task.title}
+          name={name}
           height={LEAD_HEIGHT}
           isDraggable={canEdit}
           onMove={offset => onMoveEntry(entry.key, index + offset)}
         />
       ) : (
         <RowSelectToggle
-          name={task.title}
+          name={name}
           isSelected={isSelected}
           height={LEAD_HEIGHT}
           onToggle={() => onToggleSelected(entry.key)}
@@ -39,13 +41,21 @@ export function EntryRow({
   );
 
   return (
-    <View role="listitem" aria-label={task.title}>
-      <TaskRow
-        task={task}
-        caption={toTaskSummaryText(task.steps)}
-        leading={leading}
-        isLinkDisabled={onToggleSelected !== null}
-      />
+    <View role="listitem" aria-label={name}>
+      {'task' in item ? (
+        <TaskRow
+          task={item.task}
+          caption={toTaskSummaryText(item.task.steps)}
+          leading={leading}
+          isLinkDisabled={onToggleSelected !== null}
+        />
+      ) : (
+        <IncludedRoutineRow
+          routine={item.routine}
+          leading={leading}
+          isLinkDisabled={onToggleSelected !== null}
+        />
+      )}
     </View>
   );
 }
