@@ -1,5 +1,6 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
+import { isMovingBack } from './task-lock.helpers';
 import type {
   CompletionMoment,
   NextDueTask,
@@ -88,9 +89,9 @@ export function keepStepProgress(
   stepRequests: StepRequest[],
   status: TaskStatus
 ): StepUpdate[] {
-  const isMovingBack = saved.status === 'done' && status !== 'done';
+  const isMovedBack = isMovingBack(saved.status, status);
   return stepRequests.map(stepRequest => {
-    const savedStep = isMovingBack
+    const savedStep = isMovedBack
       ? undefined
       : saved.steps.find(step => step.id === stepRequest.id);
     const stepStatus = savedStep?.status ?? 'ready';

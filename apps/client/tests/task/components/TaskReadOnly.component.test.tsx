@@ -111,7 +111,7 @@ describe('a Done or Canceled task in the task editor', () => {
     ]);
   });
 
-  it('moves a Done task back to Ready from its Status menu, and its step becomes Ready to mark done again', async () => {
+  it('moves a Done task back to Ready from its Status menu, and its title and its step become editable again', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',

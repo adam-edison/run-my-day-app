@@ -1,5 +1,6 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
+import { isMovingBack } from '../task/task-lock.helpers';
 import { keepCurrentProgress } from './task-editor-saved-progress.helpers';
 import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
@@ -13,9 +14,9 @@ export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
   return JSON.stringify(event.previous) === JSON.stringify(event.draft);
 }
 
-export function isMovingBack({ event }: TaskEditorPieceInput): boolean {
+export function isMovingBackChange({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return event.previous.status === 'done' && event.draft.status !== 'done';
+  return isMovingBack(event.previous.status, event.draft.status);
 }
 
 export function isSameTypedField({ context, event }: TaskEditorPieceInput): boolean {
@@ -86,7 +87,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
-          { guard: 'isMovingBack', actions: 'clearHistory' },
+          { guard: 'isMovingBackChange', actions: 'clearHistory' },
           { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
           { actions: 'recordHistory' },
         ],
@@ -97,7 +98,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
-          { guard: 'isMovingBack', target: 'settled', actions: 'clearHistory' },
+          { guard: 'isMovingBackChange', target: 'settled', actions: 'clearHistory' },
           { guard: 'isSameTypedField', target: 'typing', reenter: true },
           {
             guard: 'isTypedChange',

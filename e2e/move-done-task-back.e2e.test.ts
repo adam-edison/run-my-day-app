@@ -10,7 +10,7 @@ test.describe('a Done task moves back to another status', () => {
     { width: 393, height: 659 },
     { width: 1280, height: 800 },
   ]) {
-    test(`moves a Done task back to Ready after a reload at ${viewport.width}x${viewport.height}, resets its steps, and completes it again`, async ({
+    test(`moves a Done task back to Ready after a reload at ${viewport.width}x${viewport.height}, resets its steps with no Undo left, and completes it again`, async ({
       page,
     }) => {
       const title = page.getByRole('textbox', { name: 'Title', exact: true });

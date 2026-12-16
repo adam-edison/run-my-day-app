@@ -118,7 +118,7 @@ describe('step progress on save', () => {
 });
 
 describe('a Done task moves back to another status', () => {
-  it('resets Dishes and Counters of the Done "Clean kitchen" to Ready when it moves to Ready, and refuses "Floor" until then', () => {
+  it('keeps Done "Clean kitchen" progress when saved as Done, resets Dishes and Counters when it moves to Ready, and saves "Floor" as Ready only after that', () => {
     const cleanKitchen = {
       id: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -159,7 +159,13 @@ describe('a Done task moves back to another status', () => {
     const keptDone = keepStepProgress(cleanKitchen, sameSteps, 'done');
     const movedBack = keepStepProgress(cleanKitchen, sameSteps, 'ready');
     const statusAfter = toStatusAfterSteps(movedBack, 'ready');
-    const readyKitchen = { ...cleanKitchen, status: 'ready' as const };
+    const readySteps = cleanKitchen.steps.map(step => ({
+      ...step,
+      status: 'ready' as const,
+      timeSpentSeconds: null,
+    }));
+    const readyKitchen = { ...cleanKitchen, status: 'ready' as const, steps: readySteps };
+    const floorSaved = keepStepProgress(readyKitchen, withFloor.steps, 'ready');
 
     expect(keptDone.map(step => [step.title, step.status, step.timeSpentSeconds])).toEqual([
       ['Dishes', 'done', 720],
@@ -172,5 +178,34 @@ describe('a Done task moves back to another status', () => {
     expect(statusAfter).toBe('ready');
     expect(isLockedTaskEdited(cleanKitchen, withFloor)).toBe(true);
     expect(isLockedTaskEdited(readyKitchen, withFloor)).toBe(false);
+    expect(floorSaved[2]).toEqual({
+      title: 'Floor',
+      estimateSeconds: 600,
+      status: 'ready',
+      timeSpentSeconds: null,
+    });
+  });
+
+  it('resets the done step of the Done "Pay rent" when it moves to Canceled', () => {
+    const payRent = {
+      status: 'done' as const,
+      steps: [
+        {
+          id: '6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d',
+          title: 'Pay rent',
+          estimateSeconds: 300,
+          status: 'done' as const,
+          timeSpentSeconds: 240,
+        },
+      ],
+    };
+    const stepRequests = [
+      { id: '6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d', title: 'Pay rent', estimateSeconds: 300 },
+    ];
+
+    const canceled = keepStepProgress(payRent, stepRequests, 'canceled');
+
+    expect(canceled.map(step => [step.status, step.timeSpentSeconds])).toEqual([['ready', null]]);
+    expect(toStatusAfterSteps(canceled, 'canceled')).toBe('canceled');
   });
 });

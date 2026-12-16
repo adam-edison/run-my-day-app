@@ -102,7 +102,7 @@ A repeat by due dates has an "if missed" setting. **Owe all**, the default, move
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, and steps stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status, which resets its steps to Ready, as in steps.md. Deleting a task with a terminal status stays possible, because deleting is not an edit.
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, and steps stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Deleting a task with a terminal status stays possible, because deleting is not an edit.
 
 ```text
 "Pay rent", Done
