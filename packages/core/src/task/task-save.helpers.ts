@@ -1,12 +1,12 @@
 import { fromCallback } from 'xstate';
 
+import { taskTitleSchema } from './task.domain';
 import {
   type CreateTaskRequest,
   type CreateTaskResult,
   type TaskCreateApiInterface,
   type TaskSaveEvent,
-  taskTitleSchema,
-} from './task.domain';
+} from './task-create.domain';
 
 export function isTitleInvalid(title: string): boolean {
   return !taskTitleSchema.safeParse(title).success;
@@ -17,8 +17,8 @@ export function readTitleError(title: string): string {
   return parsed.error?.issues[0]?.message ?? 'Enter a valid title.';
 }
 
-export function toCreateTaskRequest(title: string): CreateTaskRequest {
-  return { title: taskTitleSchema.parse(title) };
+export function toCreateTaskRequest(title: string, operationId?: string): CreateTaskRequest {
+  return { title: taskTitleSchema.parse(title), operationId };
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {

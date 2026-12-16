@@ -27,6 +27,7 @@ describe('leaving and deleting in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -54,13 +55,20 @@ describe('leaving and deleting in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task });
 
@@ -99,13 +107,20 @@ describe('leaving and deleting in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task });
 
@@ -153,13 +168,20 @@ describe('leaving and deleting in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });

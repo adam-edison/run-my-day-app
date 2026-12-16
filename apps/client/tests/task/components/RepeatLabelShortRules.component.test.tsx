@@ -12,6 +12,7 @@ describe('short repeat rules in the task list', () => {
         id: 's1',
         title: 'First step',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

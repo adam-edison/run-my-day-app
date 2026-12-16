@@ -31,10 +31,11 @@ test.describe('task delete event', () => {
 
     const tasks = await page.request.get('/api/tasks', { headers: csrf });
     const task: SavedTask = (await tasks.json())[0];
-    const steps = task.steps.map(({ id, title, estimateSeconds }) => ({
+    const steps = task.steps.map(({ id, title, estimateSeconds, loopCount }) => ({
       id,
       title,
       estimateSeconds,
+      loopCount,
     }));
     const update = await page.request.patch('/api/tasks/' + task.id, {
       headers: csrf,

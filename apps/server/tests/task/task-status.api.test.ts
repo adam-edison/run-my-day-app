@@ -14,7 +14,14 @@ describe('task status API', () => {
         repeat: null,
         title: 'Paint walls',
         status: 'backlog',
-        steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Paint walls',
+            estimateSeconds: 300,
+            loopCount: 1,
+          },
+        ],
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -38,7 +45,14 @@ describe('task status API', () => {
         repeat: null,
         title: 'Paint walls',
         status: 'done',
-        steps: [{ id: create.body.json.steps[0].id, title: 'Paint walls', estimateSeconds: 300 }],
+        steps: [
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Paint walls',
+            estimateSeconds: 300,
+            loopCount: 1,
+          },
+        ],
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -69,6 +83,7 @@ describe('task status API', () => {
           id: steps[0].id,
           title: 'Buy stamps',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'done',
           timeSpentSeconds: 2100,
         },
@@ -89,8 +104,8 @@ describe('task status API', () => {
         repeat: null,
         title: 'Clean kitchen',
         steps: [
-          { id: steps[0].id, title: 'Dishes', estimateSeconds: 600 },
-          { title: 'Floor', estimateSeconds: 600 },
+          { id: steps[0].id, title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+          { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
         ],
       },
     });
@@ -146,8 +161,8 @@ describe('task status API', () => {
         title: 'Clean kitchen',
         status: 'ready',
         steps: [
-          { id: steps[0].id, title: 'Dishes', estimateSeconds: 600 },
-          { title: 'Floor', estimateSeconds: 600 },
+          { id: steps[0].id, title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+          { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
         ],
       },
     });
@@ -165,7 +180,7 @@ describe('task status API', () => {
         repeat: null,
         title: 'Clean kitchen',
         status: 'ready',
-        steps: [{ id: steps[0].id, title: 'Dishes', estimateSeconds: 600 }],
+        steps: [{ id: steps[0].id, title: 'Dishes', estimateSeconds: 600, loopCount: 1 }],
       },
     });
 
