@@ -18,6 +18,7 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: null },
@@ -63,6 +64,7 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:00' },
@@ -103,6 +105,7 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:00' },
@@ -141,6 +144,7 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:15' },

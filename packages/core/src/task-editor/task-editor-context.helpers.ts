@@ -21,7 +21,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     unconfirmedChange: null,
     completedDue: null,
     selectedKeys: [],
-    savedProgress: { status: 'ready', steps: [], due: null, repeat: null },
+    savedProgress: { status: 'ready', steps: [], due: null, repeat: null, lastCompletedAt: null },
     pendingAction: { type: 'completeTask' },
     isReplaying: false,
     undoEntries: [],

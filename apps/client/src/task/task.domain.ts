@@ -13,7 +13,15 @@ export interface TaskApiClientInput {
 
 export type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
+  | 'id'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'steps'
+  | 'dueStatus'
+  | 'dueText'
+  | 'repeatText'
+  | 'lastDoneText'
 >;
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
@@ -53,6 +61,7 @@ export interface DueLineProps {
   dueText: string;
   isOverdue: boolean;
   repeatText: string | null;
+  lastDoneText: string | null;
 }
 
 export interface RepeatLabelProps {

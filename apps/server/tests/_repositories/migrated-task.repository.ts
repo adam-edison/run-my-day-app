@@ -8,6 +8,7 @@ import type {
   MigratedEvent,
   MigratedEventChanges,
   MigratedStatus,
+  MigratedStatusEvent,
   MigratedStep,
   MigratedRepeatChange,
   MigratedRepeatEdit,
@@ -96,6 +97,20 @@ export class MigratedTaskRepository {
     await this.database.execute(
       sql`insert into "activity_log" ("user_id", "occurred_at", "item_type", "item_id", "event_type", "changes")
         values (${userId}, now(), ${itemType}, ${itemId}, ${eventType}, ${JSON.stringify(changes)}::jsonb)`
+    );
+  }
+
+  async insertStatusEvent({
+    userId,
+    itemType,
+    itemId,
+    status,
+    occurredAt,
+  }: MigratedStatusEvent): Promise<void> {
+    const changes = JSON.stringify({ status: { old: 'ready', new: status } });
+    await this.database.execute(
+      sql`insert into "activity_log" ("user_id", "occurred_at", "item_type", "item_id", "event_type", "changes")
+        values (${userId}, ${occurredAt}, ${itemType}, ${itemId}, 'statusChanged', ${changes}::jsonb)`
     );
   }
 

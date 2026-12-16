@@ -8,6 +8,7 @@ describe('a Done task moves back to another status', () => {
     const cleanKitchen = {
       id: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'done' as const,
       priority: 'none' as const,

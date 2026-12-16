@@ -81,6 +81,7 @@ describe('task definition', () => {
       priority: 'none' as const,
       due: null,
       repeat: null,
+      lastCompletedAt: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

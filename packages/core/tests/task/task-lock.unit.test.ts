@@ -7,6 +7,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
     const payRent = {
       id: '1d2c3b4a-5f6e-4a7b-8c9d-0e1f2a3b4c5d',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'done' as const,
       priority: 'none' as const,
@@ -46,6 +47,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
     const callTheBank = {
       id: '2e3d4c5b-6a7f-4b8c-9d0e-1f2a3b4c5d6e',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Call the bank',
       status: 'canceled' as const,
       priority: 'high' as const,

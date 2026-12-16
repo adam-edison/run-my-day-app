@@ -18,6 +18,7 @@ describe('the due date dialog in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: null,
@@ -59,6 +60,7 @@ describe('the due date dialog in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: null,
@@ -98,6 +100,7 @@ describe('the due date dialog in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: null },
@@ -136,6 +139,7 @@ describe('the due date dialog in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: null },

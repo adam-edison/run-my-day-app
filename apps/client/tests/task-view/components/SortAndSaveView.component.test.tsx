@@ -13,6 +13,7 @@ describe('sorting and saving a task view', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'low',
         due: null,
@@ -23,6 +24,7 @@ describe('sorting and saving a task view', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'urgent',
         due: null,
@@ -33,6 +35,7 @@ describe('sorting and saving a task view', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         due: null,
@@ -68,6 +71,7 @@ describe('sorting and saving a task view', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         due: null,
@@ -78,6 +82,7 @@ describe('sorting and saving a task view', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         due: null,

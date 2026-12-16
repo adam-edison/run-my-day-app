@@ -143,11 +143,14 @@ const stepProgressSchema = z.strictObject({
   timeSpentSeconds: timeSpentSecondsSchema,
 });
 
+const lastCompletedAtSchema = z.iso.datetime().nullable();
+
 const taskProgressShape = {
   status: taskStatusSchema,
   steps: z.array(stepProgressSchema),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
@@ -179,6 +182,7 @@ export const taskSchema = z.strictObject({
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 });
 
 export const taskListSchema = z.array(taskSchema);

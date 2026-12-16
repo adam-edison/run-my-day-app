@@ -18,6 +18,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: null },
@@ -57,6 +58,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: null,
@@ -94,6 +96,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:00' },
@@ -129,6 +132,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:00' },
@@ -162,6 +166,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-19', time: '17:00' },

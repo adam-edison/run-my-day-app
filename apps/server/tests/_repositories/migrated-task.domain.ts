@@ -40,6 +40,14 @@ export interface MigratedEvent {
   changes: object;
 }
 
+export interface MigratedStatusEvent {
+  userId: string;
+  itemType: 'task' | 'step';
+  itemId: string;
+  status: string;
+  occurredAt: string;
+}
+
 export interface MigratedEventChanges extends Record<string, unknown> {
   eventType: string;
   changes: object;

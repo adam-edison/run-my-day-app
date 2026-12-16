@@ -34,6 +34,7 @@ describe('completions that show no completion confirmation in the task editor ma
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,
@@ -74,6 +75,7 @@ describe('completions that show no completion confirmation in the task editor ma
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
       repeat: null,
       title: 'Call the bank',
@@ -110,6 +112,7 @@ describe('completions that show no completion confirmation in the task editor ma
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
       repeat: {
         type: 'dueDates' as const,

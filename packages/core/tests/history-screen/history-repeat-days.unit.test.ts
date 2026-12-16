@@ -34,6 +34,7 @@ describe('repeat changes on the History page', () => {
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Take out recycling',
           status: 'ready' as const,
@@ -111,6 +112,7 @@ describe('repeat changes on the History page', () => {
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Vitamins',
           status: 'done' as const,

@@ -53,6 +53,19 @@ export interface TaskRowLayout {
   isEachPartOnOneLine: boolean;
 }
 
+export interface CrowdedTaskRowLayout {
+  isRowOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideRow: boolean;
+  arePartsApart: boolean;
+  isEachPartOnOneLine: boolean;
+}
+
+export interface CrowdedTaskRowParts {
+  row: Locator;
+  parts: Locator[];
+}
+
 export interface TaskRowParts {
   row: Locator;
   lineParts: Locator[];
