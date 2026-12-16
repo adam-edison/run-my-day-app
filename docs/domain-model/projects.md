@@ -1,8 +1,8 @@
 # Project
 
-A project is an ordered list of one-time tasks. A project never contains a recurring task. The depth is always project, then task, then step.
+A project is an ordered list of one-time tasks. A project never contains a recurring task. The depth is always project, then task, then step. A task belongs to at most one project, and adding it to another project moves it there. Deleting a project deletes its tasks.
 
-A project has an order setting: in order, the default, or any order. In order, a project's tasks run in their set order, and a task can run only when every earlier task in the project is complete. Run My Day reads this from the project's order, with no stored condition. In any order, every task in the project can run at any time.
+A project has an order setting: in order, the default, or any order. In order, a project's tasks run in their set order, and a task can run only when every earlier task in the project is complete. Run My Day reads this from the project's order, with no stored condition. A Canceled task counts as complete for this check, so it does not hold back the tasks after it. In any order, every task in the project can run at any time.
 
 ```text
 "Paint the bedroom": Buy paint, Move furniture, Tape edges
