@@ -30,7 +30,8 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Build the branch with `npm install` and `npm run build:web` in its worktree.
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
-- Wait for `COPY READY http://localhost:<port> sign-up 200` in the log.
+- Wait for `COPY READY http://localhost:<port>` in the log, after `COPY SIGN-UP http://localhost:<port> 200`.
+- Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
 - Put the copy's address in the preconditions, then run the format check again.
 
 ## 4. Put the checklist on the page
@@ -39,7 +40,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - When the checklist server does not answer at http://localhost:3099, start `node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts`, with its output appended to `/tmp/test-copy/checklist-server.log`.
 - Copy the steps file to `~/run-my-day-hand-tests/`.
 - Run `gh pr ready <number>` for each pull request of the branch.
-- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
+- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|COPY|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
 
 ## 5. Act on each result
 
