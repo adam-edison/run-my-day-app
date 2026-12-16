@@ -94,6 +94,32 @@ ${preconditions}
 </section>`;
 }
 
+function lastSubmission(ticket: string): string {
+  const times = readdirSync(RESULTS_FOLDER)
+    .filter(name => name.startsWith(`${ticket}-`))
+    .map(name => statSync(`${RESULTS_FOLDER}/${name}`).mtimeMs);
+  if (times.length === 0) return 'Not submitted yet';
+  const submittedAt = new Date(Math.max(...times));
+  const dateFormat: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  };
+  const readable = submittedAt.toLocaleString('en-US', dateFormat);
+  return `Last submitted ${readable} (${timeAgo(submittedAt)})`;
+}
+
+function timeAgo(date: Date): string {
+  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+  const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (minutes < 60) return relative.format(-minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return relative.format(-hours, 'hour');
+  return relative.format(-Math.round(hours / 24), 'day');
+}
+
 function ticketPage(ticket: string): string {
   const handTest = readHandTest(ticket);
   const address = readCopies()[ticket];
@@ -103,6 +129,7 @@ function ticketPage(ticket: string): string {
 <title>#${ticket} hand test</title><style>${STYLE}</style></head><body><main>
 <p><a href="/">All hand tests</a></p>
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
+<p class="submitted">${lastSubmission(ticket)}</p>
 <div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
 <footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
@@ -139,7 +166,7 @@ function indexPage(): string {
   const rows = listTickets()
     .map(ticket => {
       const handTest = readHandTest(ticket);
-      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div></li>`;
+      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div><div class="submitted">${lastSubmission(ticket)}</div></li>`;
     })
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Hand tests</title><style>${STYLE}</style></head>
