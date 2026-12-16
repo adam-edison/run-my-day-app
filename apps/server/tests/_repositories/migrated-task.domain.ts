@@ -42,8 +42,7 @@ export interface MigratedEvent {
 
 export interface MigratedStatusEvent {
   userId: string;
-  itemType: 'task' | 'step';
-  itemId: string;
+  taskId: string;
   status: string;
   occurredAt: string;
 }

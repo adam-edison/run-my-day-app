@@ -102,15 +102,14 @@ export class MigratedTaskRepository {
 
   async insertStatusEvent({
     userId,
-    itemType,
-    itemId,
+    taskId,
     status,
     occurredAt,
   }: MigratedStatusEvent): Promise<void> {
     const changes = JSON.stringify({ status: { old: 'ready', new: status } });
     await this.database.execute(
       sql`insert into "activity_log" ("user_id", "occurred_at", "item_type", "item_id", "event_type", "changes")
-        values (${userId}, ${occurredAt}, ${itemType}, ${itemId}, 'statusChanged', ${changes}::jsonb)`
+        values (${userId}, ${occurredAt}, 'task', ${taskId}, 'statusChanged', ${changes}::jsonb)`
     );
   }
 

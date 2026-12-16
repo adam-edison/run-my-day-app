@@ -10,8 +10,8 @@ export function toCustomInput({ context, event }: DueDialogPieceInput): CustomRe
   assertEvent(event, 'customChosen');
   const dialogDate = context.draft.trim();
   const dueDate = dueDateSchema.safeParse(dialogDate).success ? dialogDate : event.today;
-  const { repeat } = toDraftRepeat({ ...context, draft: dueDate });
-  const draft = context.custom ?? toCustomDraft(repeat);
+  const draft =
+    context.custom ?? toCustomDraft(toDraftRepeat({ ...context, draft: dueDate }).repeat);
   return { draft: toPageDraft(draft, dueDate), dueDate };
 }
 

@@ -36,22 +36,19 @@ describe('task last completed migration', () => {
       await migratedTasks.insertRepeatingTask({ userId, title: 'Clean the gutters', repeat });
       await migratedTasks.insertStatusEvent({
         userId,
-        itemType: 'task',
-        itemId: plantsId,
+        taskId: plantsId,
         status: 'done',
         occurredAt: '2026-12-09T15:00:00.000Z',
       });
       await migratedTasks.insertStatusEvent({
         userId,
-        itemType: 'task',
-        itemId: plantsId,
+        taskId: plantsId,
         status: 'done',
         occurredAt: '2026-12-16T15:00:00.000Z',
       });
       await migratedTasks.insertStatusEvent({
         userId,
-        itemType: 'task',
-        itemId: plantsId,
+        taskId: plantsId,
         status: 'started',
         occurredAt: '2026-12-17T15:00:00.000Z',
       });
