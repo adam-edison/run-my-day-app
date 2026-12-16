@@ -1,4 +1,5 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { NewTaskDraft, NewTaskErrors } from '../task/new-task.domain';
 import type { DueStatus, Task, TaskRejection } from '../task/task.domain';
 import type {
   CreateTaskRequest,
@@ -30,21 +31,20 @@ export interface TaskListMoment {
 }
 
 export interface TaskScreenEffects {
-  clearTitle(): void;
+  clearDraft(): void;
 }
 
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
 
-interface TaskScreenContents {
+interface TaskScreenContents extends NewTaskErrors {
   tasks: Task[];
   dayAndTimeHistory: DayAndTimeVersion[];
-  titleError: string | null;
   saveRejection: TaskRejection | null;
 }
 
 export interface TaskScreenState extends TaskScreenContents {
   phase: TaskScreenPhase;
-  title: string;
+  draft: NewTaskDraft;
 }
 
 export interface TaskScreenContext extends TaskScreenContents {
@@ -54,8 +54,8 @@ export interface TaskScreenContext extends TaskScreenContents {
 }
 
 export type TaskScreenEvent =
-  | { type: 'titleChanged' }
-  | { type: 'submitted'; title: string; operationId: string }
+  | { type: 'draftChanged' }
+  | { type: 'submitted'; draft: NewTaskDraft; operationId?: string }
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
@@ -74,9 +74,10 @@ export interface TaskScreenPieceInput {
 export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
   dayAndTimeHistory: [],
-  request: { title: '' },
+  request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
   unconfirmedRequest: null,
   titleError: null,
+  dueError: null,
   saveRejection: null,
   refreshPending: false,
 };

@@ -7,9 +7,19 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { DialogHeaderProps } from '../layout.domain';
 
-export function DialogHeader({ title, header, isDismissible, onClose }: DialogHeaderProps) {
+export function DialogHeader({
+  title,
+  header,
+  isHidden = false,
+  isDismissible,
+  onClose,
+}: DialogHeaderProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+
+  if (isHidden) {
+    return null;
+  }
 
   return (
     <View style={styles.header}>

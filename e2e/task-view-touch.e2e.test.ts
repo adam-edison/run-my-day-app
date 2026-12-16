@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
 
@@ -23,8 +24,7 @@ test.describe('task views by touch', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).tap();
     for (const title of ['Reply to boss', 'Pay rent']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 

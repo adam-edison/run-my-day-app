@@ -48,10 +48,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ steps, userId, ...fields }: NewTask): Promise<TaskCreation> {
+  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<TaskCreation> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ ...fields, userId })
+      .values({ ...fields, ...toDueColumns(due), repeat, userId })
       .onConflictDoNothing({ target: [task.userId, task.operationId] })
       .returning(taskColumns);
 
@@ -98,14 +98,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     const matchesTask = ownedTask(id, userId);
     const [row] = await this.transaction
       .update(task)
-      .set({
-        title,
-        status,
-        priority,
-        dueDate: due?.date ?? null,
-        dueTime: due?.time ?? null,
-        repeat,
-      })
+      .set({ title, status, priority, ...toDueColumns(due), repeat })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -218,6 +211,10 @@ function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
   const belongsToTask = eq(step.taskId, taskId);
   const ownedByUser = eq(step.userId, userId);
   return and(belongsToTask, ownedByUser);
+}
+
+function toDueColumns(due: NewTask['due']) {
+  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
 }
 
 function ownedOperation(operationId: string | undefined, userId: string) {
