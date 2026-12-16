@@ -5,19 +5,15 @@ import type { MatchHighlightInput } from '../routine.domain';
 
 const STEPS: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
-export function useMatchHighlight({
-  matchingTasks,
-  onChooseTask,
-  onSubmitTitle,
-}: MatchHighlightInput) {
+export function useMatchHighlight({ matches, onChooseEntry, onSubmitTitle }: MatchHighlightInput) {
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
   const [isClosed, setClosed] = useState(false);
-  const shownTasks = isClosed ? [] : matchingTasks;
-  const highlightedTask = highlightedIndex === null ? undefined : shownTasks[highlightedIndex];
+  const shownMatches = isClosed ? [] : matches;
+  const highlightedMatch = highlightedIndex === null ? undefined : shownMatches[highlightedIndex];
 
   return {
-    shownTasks,
-    highlightedTask,
+    shownMatches,
+    highlightedMatch,
     reset(): void {
       setHighlightedIndex(null);
       setClosed(false);
@@ -29,17 +25,17 @@ export function useMatchHighlight({
       if (key === 'Escape') {
         setHighlightedIndex(null);
         setClosed(true);
-      } else if (step !== undefined && shownTasks.length > 0) {
+      } else if (step !== undefined && shownMatches.length > 0) {
         event.preventDefault();
-        const nextIndex = toNextIndex(highlightedIndex, step, shownTasks.length);
+        const nextIndex = toNextIndex(highlightedIndex, step, shownMatches.length);
         setHighlightedIndex(nextIndex);
       }
     },
     submit(): void {
-      if (highlightedTask === undefined) {
+      if (highlightedMatch === undefined) {
         onSubmitTitle();
       } else {
-        onChooseTask(highlightedTask);
+        onChooseEntry(highlightedMatch);
       }
       setHighlightedIndex(null);
     },

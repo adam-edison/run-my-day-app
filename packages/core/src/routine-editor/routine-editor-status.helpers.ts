@@ -4,7 +4,8 @@ import type { RoutineEditorSnapshot } from './routine-editor-actor.domain';
 import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.domain';
 
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
-  const { draft, tasks, dayAndTimeHistory, nameError, entriesError, rejection } = snapshot.context;
+  const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
+  const { nameError, entriesError, rejection } = snapshot.context;
   const { taskTitleError, taskAddProblem, selectedKeys } = snapshot.context;
   const phase = toPhase(snapshot);
   const saveStatus = toSaveStatus(snapshot);
@@ -18,6 +19,7 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     isAddingTask,
     isLeaveBlocked: phase !== 'done' && (saveStatus !== 'saved' || isAddingTask),
     tasks,
+    routines,
     dayAndTimeHistory,
     nameError,
     entriesError,
