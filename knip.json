@@ -3,7 +3,7 @@
   "ignoreBinaries": ["doppler"],
   "workspaces": {
     ".": {
-      "entry": ["tools/**/run-*.ts"]
+      "entry": ["tools/**/run-*.ts", ".agents/skills/*/*.mts"]
     },
     "apps/server": {
       "entry": ["drizzle.config.ts", "bin/*.script.ts"],
