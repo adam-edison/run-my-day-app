@@ -158,8 +158,18 @@ export interface TaskViewMoment {
 
 export type TaskViewRead = (task: Task, moment: TaskViewMoment) => TaskViewValue;
 
+export type TaskViewValueKind =
+  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids';
+
+export interface TaskViewOperatorChoice {
+  operator: TaskViewOperator;
+  valueKind: TaskViewValueKind;
+}
+
 export interface TaskViewPropertyDefinition {
   operationSchema: z.ZodType;
+  operators: TaskViewOperatorChoice[];
+  options: readonly string[];
   read: TaskViewRead;
   sortValue: TaskViewRead;
 }

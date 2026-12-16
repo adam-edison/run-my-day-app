@@ -1,5 +1,8 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
+import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
+import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
+import { toDraftQuery } from './picked-tasks.helpers';
 import {
   initialTaskViewPickerContext,
   type TaskViewApiInterface,
@@ -21,11 +24,23 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       }),
       recordChosenView: assign(({ event }) => {
         assertEvent(event, 'viewChosen');
-        return { chosenViewId: event.id };
+        return { chosenViewId: event.id, draft: null };
       }),
       recordSearch: assign(({ event }) => {
         assertEvent(event, 'searched');
         return { search: event.search };
+      }),
+      recordFilterEdit: assign(({ context, event }) => {
+        assertEvent(event, 'filterEdited');
+        const query = toDraftQuery(context);
+        const filter = toEditedFilter(query.filter, event.edit);
+        return { draft: { ...query, filter } };
+      }),
+      recordSortsEdit: assign(({ context, event }) => {
+        assertEvent(event, 'sortsEdited');
+        const query = toDraftQuery(context);
+        const sorts = toEditedSorts(query.sorts, event.edit);
+        return { draft: { ...query, sorts } };
       }),
       recordFind: assign(({ event }) => {
         assertEvent(event, 'viewsFound');
@@ -39,6 +54,8 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       viewChosen: { actions: 'recordChosenView' },
       searched: { actions: 'recordSearch' },
       viewsFound: { actions: 'recordFind' },
+      filterEdited: { actions: 'recordFilterEdit' },
+      sortsEdited: { actions: 'recordSortsEdit' },
     },
     states: {
       loading: {
