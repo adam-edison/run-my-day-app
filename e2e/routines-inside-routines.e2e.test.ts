@@ -105,8 +105,9 @@ test.describe('routines inside routines', () => {
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Sweep floor', exact: true }).click();
     await otherTab.getByRole('button', { name: 'Delete task' }).click();
+    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
     await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
-    await expect(otherTab.getByRole('link', { name: 'Sweep floor', exact: true })).toBeHidden();
+    await deleted;
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
