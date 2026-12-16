@@ -130,7 +130,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
-    const task = await this.taskRepository.getTask(request, this.userId);
+    const task = await this.taskRepository.lockTask(request, this.userId);
     await this.taskRepository.deleteTask(request, this.userId);
     const occurredAt = this.readTime();
     const event = toTaskDeletedEvent(task, occurredAt);

@@ -21,6 +21,10 @@ export interface CreatedTask {
   steps: CreatedStep[];
 }
 
+export interface IncludedRoutine {
+  routineId: string;
+}
+
 export interface RunScreenLayout {
   isPageInsideScreenWidth: boolean;
   arePartsOnScreen: boolean;

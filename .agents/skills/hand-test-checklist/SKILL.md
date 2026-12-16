@@ -1,0 +1,49 @@
+---
+name: hand-test-checklist
+description: Check a hand test's format and every quoted text against the built branch, start the branch's test copy, and put its checklist on the developer's checklist page. Use in step 14 of the next-ticket skill, and before any hand test or retest goes to the developer.
+---
+
+# Hand test checklist
+
+The developer runs each hand test from a checklist page at http://localhost:3099, with the app in a second window. Every quoted text must be text the developer can see on screen at the window size in the preconditions. A checklist goes on the page only after every check below passes.
+
+## 1. Check the format
+
+- Write `/tmp/test-steps-<number>.md` by following the hand-test-steps skill.
+- Run `node_modules/.bin/tsx .agents/skills/hand-test-checklist/check-format.mts /tmp/test-steps-<number>.md` from the repository root.
+- Fix each problem it lists until it prints `FORMAT OK`. It refuses a step with more than one action, a case without Steps or Expected, and preconditions without an address, a window size, and the sign-in.
+
+## 2. Walk every step in a browser
+
+- In the branch's worktree, copy `walk-template.txt` from this folder to `e2e/zz-walk-<number>.e2e.test.ts`, and set its ticket number and window size from the preconditions.
+- Write one block per test case. Do each step exactly as written, and find each control by the text a person sees: `page.getByText`, `page.getByPlaceholder`, or the field next to a visible label. Never find a control the steps name by `getByRole` with a name, `getByLabel`, or an `aria-label`, because those read names that are not on screen.
+- Press a control the steps quote with `await press(page, '<its visible text>')`, which counts the text as seen. Wait for each new screen to finish opening before the next step, because a closing screen can still hold the same text.
+- End each block with `await recordCase(page, '<case number>')`. It saves a screenshot and the visible text of that moment.
+- Only text shown by the browser's own tools, such as a DevTools panel, goes in `browserToolTexts`. Every other quote must be checked.
+- Run it with `npm run test:e2e -- e2e/zz-walk-<number>.e2e.test.ts`. The test fails when any quoted text of the steps file was never visible, and lists the missing quotes.
+- Open every screenshot in `/tmp/walk-<number>/` and compare it with its case's Expected list, line by line. Text that is cut off, wrapped, or hidden counts as a failure.
+- Fix the steps or the code until the walk passes and every screenshot matches. Then delete the walk file. It is never committed.
+
+## 3. Start the test copy
+
+- Build the branch with `npm install` and `npm run build:web` in its worktree.
+- Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
+- From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
+- Wait for `COPY READY http://localhost:<port> sign-up 200` in the log.
+- Put the copy's address in the preconditions, then run the format check again.
+
+## 4. Put the checklist on the page
+
+- Add `"<number>": "http://localhost:<port>"` to `/tmp/test-copy/copies.json`.
+- When the checklist server does not answer at http://localhost:3099, start `node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts`, with its output appended to `/tmp/test-copy/checklist-server.log`.
+- Copy the steps file to `~/run-my-day-hand-tests/`.
+- Run `gh pr ready <number>` for each pull request of the branch.
+- Watch `/tmp/test-copy/checklist-server.log` for `RESULTS <number>`. Each submit writes `~/run-my-day-hand-tests/results/<number>-<time>.md`.
+
+## After a fix
+
+Run sections 1, 2, and 4 again, and restart the copy with a fresh database. Rebuild before the walk, so it checks what the developer will see.
+
+## After the merge
+
+Stop the copy, and remove its entry from `/tmp/test-copy/copies.json`.

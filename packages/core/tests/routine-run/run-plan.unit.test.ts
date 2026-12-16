@@ -116,4 +116,26 @@ describe('which routine entries play', () => {
 
     expect(titles).toEqual(['Shower', 'Vitamins']);
   });
+
+  it('plays the entries of a routine inside the routine in their place, and passes over a Backlog task inside it', () => {
+    const kitchen = toRoutine('Kitchen routine', [
+      toTask('Dishes', 600),
+      { ...toTask('Fix tap', 600), status: 'backlog' as const },
+    ]);
+    const cleaning = toRoutine('Cleaning routine', [kitchen, toTask('Vacuum', 300)]);
+    const morning = toRoutine('Morning routine', [
+      toTask('Make bed', 60),
+      cleaning,
+      toTask('Shower', 300),
+    ]);
+
+    const runSteps = toRunSteps(morning, newYorkHistory, '2026-12-16T12:00:00.000Z');
+
+    expect(runSteps.map(step => step.taskTitle)).toEqual([
+      'Make bed',
+      'Dishes',
+      'Vacuum',
+      'Shower',
+    ]);
+  });
 });

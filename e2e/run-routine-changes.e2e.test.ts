@@ -57,6 +57,31 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page.getByText('No task in this routine plays now.')).toBeVisible();
   });
 
+  test('plays the tasks of a routine inside the routine in their place', async ({ page }) => {
+    const current = page.getByRole('region', { name: 'Current step' });
+    await createAccount(page, 'run-routine-inside@example.com');
+    const makeBed = await addTask(page, { title: 'Make bed' });
+    const dishes = await addTask(page, { title: 'Dishes' });
+    const shower = await addTask(page, { title: 'Shower' });
+    const kitchenId = await addRoutine(page, 'Kitchen routine', [dishes]);
+    await addRoutine(page, 'Morning routine', [makeBed, { routineId: kitchenId }, shower]);
+
+    await startRoutine(page, 'Morning routine');
+
+    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+
+    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expect(current.getByRole('heading', { name: 'Dishes' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+
+    await expect(current.getByText('Step 3 of 3')).toBeVisible();
+    await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
+  });
+
   test('starts a partly done task at its next step, and starts the run again after a reload', async ({
     page,
   }) => {
