@@ -86,7 +86,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           onSubmitTitle={editor.submitTaskTitle}
           onFocusField={editor.entryActions.stopSelecting}
         />
-        <FormErrorMessage message={toRoutineEditorError(rejection, state.cycle)} />
+        <FormErrorMessage message={toRoutineEditorError(rejection)} />
       </View>
       <LeaveConfirmation
         isOpen={isLeaveOpen}

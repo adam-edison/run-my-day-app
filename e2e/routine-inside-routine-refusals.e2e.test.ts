@@ -3,6 +3,7 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
+  removeEntry,
   saveRoutineThroughApi,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/service-worker';
@@ -18,12 +19,13 @@ const laidOut = {
 };
 
 test.describe('routine inside routine refusals', () => {
-  test('leaves out routines that lead back, and names the loop that another tab makes', async ({
+  test('lists routines that lead back, refuses one on its row, and refuses the loop another tab makes', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const refusal = page.getByText('A routine cannot contain itself', { exact: true });
     await createAccount(page, 'routine-inside-loop@example.com');
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
@@ -33,7 +35,17 @@ test.describe('routine inside routine refusals', () => {
 
     await field.fill('routine');
 
-    await expect(matches.getByRole('option')).toHaveText([/Weekday routine/]);
+    await expect(matches.getByRole('option')).toHaveCount(3);
+    await matches.getByRole('option', { name: 'Add Morning routine' }).click();
+
+    await expect(refusal).toBeVisible();
+    await expect(entries.getByRole('listitem')).toHaveText([/Morning routine/]);
+    await expect(page.getByText('All changes saved')).toBeHidden();
+
+    await removeEntry(page, 'Morning routine');
+
+    await expect(refusal).toBeHidden();
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
     const saved = await saveRoutineThroughApi(page, {
       id: weekday,
@@ -41,19 +53,13 @@ test.describe('routine inside routine refusals', () => {
       entries: [{ routineId: morning }],
     });
     expect(saved.status()).toBe(200);
+    await field.fill('Weekday');
     await matches.getByRole('option', { name: 'Add Weekday routine' }).click();
 
-    await expect(
-      page.getByText(
-        'Cleaning routine would contain itself: Cleaning routine → Weekday routine → ' +
-          'Morning routine → Cleaning routine.'
-      )
-    ).toBeVisible();
+    await expect(refusal).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Weekday routine/]);
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
-    await page.getByRole('checkbox', { name: 'Select Weekday routine' }).click();
-    await page.getByRole('button', { name: 'Remove from routine' }).click();
+    await removeEntry(page, 'Weekday routine');
 
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
@@ -63,9 +69,7 @@ test.describe('routine inside routine refusals', () => {
   test('saves routines 3 deep and refuses a fourth level until it is removed', async ({ page }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    const refusal = page.getByText(
-      'Routines can nest at most 3 deep, counting the outer routine. Level 0 would be 4 deep.'
-    );
+    const refusal = page.getByText('Routines can nest at most 3 deep', { exact: true });
     await createAccount(page, 'routine-inside-deep@example.com');
     await addRoutineThroughApi(page, 'Level 3', []);
     const level2 = await addRoutineThroughApi(page, 'Level 2', []);

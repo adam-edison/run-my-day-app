@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
@@ -27,7 +27,6 @@ describe('routines inside routines in the routine editor', () => {
     const option = within(matches).getByRole('option', { name: 'Add Cleaning routine' });
 
     expect(within(option).getByText('Routine · 2 steps · 10 min')).toBeOnTheScreen();
-    expect(within(matches).queryByRole('option', { name: 'Add Morning routine' })).toBeNull();
 
     await user.press(option);
 
@@ -38,22 +37,41 @@ describe('routines inside routines in the routine editor', () => {
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'cleaning']);
   });
 
-  it('does not offer a routine that already contains the open routine', async () => {
+  it('offers a routine that already contains the open routine, and refuses it on its row without saving', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const morning = toRoutine('morning', 'Morning routine', [cleaning]);
-    const evening = toRoutine('evening', 'Evening routine', []);
-    const { clients } = createRoutineClients([cleaning, morning, evening], []);
+    const { clients, routineApi } = createRoutineClients([cleaning, morning], []);
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task title'), 'routine');
+    await user.type(await screen.findByLabelText('Task title'), 'Morning');
+    await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
-    const matches = screen.getByLabelText('Matching tasks and routines');
-    expect(within(matches).getAllByRole('option')).toHaveLength(1);
-    expect(within(matches).getByRole('option', { name: 'Add Evening routine' })).toBeOnTheScreen();
+    const list = screen.getByLabelText('Tasks in this routine');
+    expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
+    expect(screen.getByText('A routine cannot contain itself')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(routineApi.savedRequests).toHaveLength(0);
   });
 
-  it('shows the routines that lead back when the server refuses a routine that contains itself', async () => {
+  it('opens an included routine from its row and returns to the outer routine with Back', async () => {
+    const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
+    const morning = toRoutine('morning', 'Morning routine', [cleaning]);
+    const { clients } = createRoutineClients([cleaning, morning], []);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.press(
+      await screen.findByLabelText('Cleaning routine, Included routine · 0 steps · 0 min')
+    );
+
+    expect(await screen.findByDisplayValue('Cleaning routine')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back to routines' }));
+    await waitFor(() => expect(screen.queryByDisplayValue('Cleaning routine')).toBeNull());
+    expect(screen.getByDisplayValue('Morning routine')).toBeOnTheScreen();
+  });
+
+  it('shows the loop refusal when the server refuses a routine that another tab made lead back', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const weekday = toRoutine('weekday', 'Weekday routine', []);
     const morning = toRoutine('morning', 'Morning routine', [cleaning]);
@@ -70,12 +88,7 @@ describe('routines inside routines in the routine editor', () => {
 
     await user.press(screen.getByRole('option', { name: 'Add Weekday routine' }));
 
-    expect(
-      await screen.findByText(
-        'Cleaning routine would contain itself: Cleaning routine → Weekday routine → ' +
-          'Morning routine → Cleaning routine.'
-      )
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
     const list = screen.getByLabelText('Tasks in this routine');
     expect(within(list).getByText('Weekday routine')).toBeOnTheScreen();
   });

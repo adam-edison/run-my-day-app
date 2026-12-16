@@ -1,11 +1,10 @@
 import { findSaveStatus } from '../editor/save-status.helpers';
-import { findRoutineCycle } from '../routine/routine-nesting.helpers';
 import type { SaveStatus } from '../task-editor/task-editor.domain';
 import type { RoutineEditorSnapshot } from './routine-editor-actor.domain';
 import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.domain';
 
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
-  const { routineId, draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
+  const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
   const { nameError, entriesError, rejection } = snapshot.context;
   const { taskTitleError, taskAddProblem, selectedKeys } = snapshot.context;
   const phase = toPhase(snapshot);
@@ -21,7 +20,6 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     isLeaveBlocked: phase !== 'done' && (saveStatus !== 'saved' || isAddingTask),
     tasks,
     routines,
-    cycle: findRoutineCycle({ id: routineId, ...draft }),
     dayAndTimeHistory,
     nameError,
     entriesError,

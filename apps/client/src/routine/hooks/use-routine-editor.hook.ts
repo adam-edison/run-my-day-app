@@ -64,7 +64,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     return task === undefined ? [] : [{ entry, task }];
   });
   const { tasks, routines } = state;
-  const matches = toMatchingEntries({ tasks, routines, routineId: id, text: taskTitle });
+  const matches = toMatchingEntries({ tasks, routines, text: taskTitle });
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),

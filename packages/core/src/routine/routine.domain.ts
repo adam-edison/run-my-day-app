@@ -10,7 +10,9 @@ export const maxRoutineDepth = 3;
 
 export const routineTooLongMessage = 'A routine can be at most 24 hours.';
 
-export const routineDepthLimitMessage = `Routines can nest at most ${maxRoutineDepth} deep, counting the outer routine.`;
+export const routineDepthLimitMessage = `Routines can nest at most ${maxRoutineDepth} deep`;
+
+export const routineContainsItselfMessage = 'A routine cannot contain itself';
 
 export const routineNameSchema = nameSchemas.request;
 
@@ -66,11 +68,6 @@ export type EstimatedEntry =
 export interface RoutineCounts {
   taskCount: number;
   stepCount: number;
-}
-
-export interface DeepRoutine {
-  name: string;
-  depth: number;
 }
 
 export interface RoutineSaveProblem {

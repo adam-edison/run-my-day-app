@@ -97,3 +97,10 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
   const { id, ...data } = routine;
   return page.request.patch('/api/routines/' + id, { headers: csrf, data });
 }
+
+export async function removeEntry(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Select tasks' }).click();
+  await page.getByRole('checkbox', { name: `Select ${name}` }).click();
+  await page.getByRole('button', { name: 'Remove from routine' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+}

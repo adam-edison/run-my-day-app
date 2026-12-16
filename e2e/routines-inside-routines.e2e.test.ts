@@ -40,6 +40,7 @@ test.describe('routines inside routines', () => {
 
     await expect(matches.getByRole('option')).toHaveText([
       /Cleaning routine.*Routine · 2 steps · 10 min/,
+      /Morning routine.*Routine · 1 step · 5 min/,
     ]);
 
     await field.press('ArrowDown');

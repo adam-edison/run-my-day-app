@@ -141,23 +141,26 @@ export interface RoutineEditorPieceInput {
   event: RoutineEditorEvent;
 }
 
-export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
-  tasks: Task[];
-  routines: Routine[];
-  cycle: string[];
-  dayAndTimeHistory: DayAndTimeVersion[];
-  nameError: string | null;
-  entriesError: string | null;
-  rejection: RoutineEditorRejection | null;
-  taskTitleError: string | null;
-  taskAddProblem: TaskAddProblem | null;
-  selectedKeys: string[];
-}
+export interface RoutineEditorState
+  extends
+    RoutineEditorStatus,
+    RoutineDraft,
+    Pick<
+      RoutineEditorContext,
+      | 'tasks'
+      | 'routines'
+      | 'dayAndTimeHistory'
+      | 'nameError'
+      | 'entriesError'
+      | 'rejection'
+      | 'taskTitleError'
+      | 'taskAddProblem'
+      | 'selectedKeys'
+    > {}
 
 export interface MatchingEntriesInput {
   tasks: Task[];
   routines: Routine[];
-  routineId: string;
   text: string;
 }
 

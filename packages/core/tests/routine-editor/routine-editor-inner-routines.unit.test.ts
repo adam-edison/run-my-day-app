@@ -27,7 +27,7 @@ describe('routine editor with routines inside routines', () => {
     expect(request.entries[1]).toEqual({ routineId: cleaning.id });
   });
 
-  it('names the routines that lead back after a refused save that would contain itself', async () => {
+  it('keeps the entry after the server refuses a save that would contain itself', async () => {
     const cleaning = toRoutine('Cleaning routine', []);
     const weekday = toRoutine('Weekday routine', []);
     const morning = toRoutine('Morning routine', [cleaning]);
@@ -45,18 +45,10 @@ describe('routine editor with routines inside routines', () => {
     actor.send({ type: 'routineChosen', routine: weekday });
 
     await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).cycle).toEqual([
-        'Cleaning routine',
-        'Weekday routine',
-        'Morning routine',
-        'Cleaning routine',
-      ])
+      expect(toRoutineEditorState(actor.getSnapshot()).rejection).toBe('containsItself')
     );
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect([state.rejection, toEntryNames(state.entries)]).toEqual([
-      'containsItself',
-      ['Weekday routine'],
-    ]);
+    expect(toEntryNames(state.entries)).toEqual(['Weekday routine']);
   });
 
   it('refuses to save a change that makes a routine holding this one longer than 24 hours', async () => {
@@ -90,10 +82,7 @@ describe('routine editor with routines inside routines', () => {
     actor.send({ type: 'routineChosen', routine: counters });
 
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entriesError).toBe(
-      'Routines can nest at most 3 deep, counting the outer routine. ' +
-        'Morning routine would be 4 deep.'
-    );
+    expect(state.entriesError).toBe('Routines can nest at most 3 deep');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 });

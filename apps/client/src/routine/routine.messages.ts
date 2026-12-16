@@ -1,8 +1,8 @@
 import {
+  routineContainsItselfMessage,
   routineDepthLimitMessage,
   type RoutineRejection,
   routineTooLongMessage,
-  toRoutineCycleMessage,
 } from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
@@ -36,19 +36,12 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   forbidden: 'You do not have permission to edit this routine.',
   notFound: 'This routine could not be found.',
   entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
-  containsItself: 'This routine would contain itself.',
+  containsItself: routineContainsItselfMessage,
   tooLong: routineTooLongMessage,
   tooDeep: routineDepthLimitMessage,
 };
 
-export function toRoutineEditorError(
-  rejection: RoutineEditorRejection | null,
-  cycle: string[] = []
-): string | null {
-  if (rejection === 'containsItself' && cycle.length > 0) {
-    return toRoutineCycleMessage(cycle);
-  }
-
+export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
   return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
 }
 

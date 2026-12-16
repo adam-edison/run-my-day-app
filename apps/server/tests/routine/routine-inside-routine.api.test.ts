@@ -77,12 +77,12 @@ describe('routines inside routines through the API', () => {
     expect(refused.status).toBe(422);
     expect(refused.body.json).toMatchObject({
       code: 'CONTAINS_ITSELF',
-      message: 'Cleaning routine would contain itself: Cleaning routine → Cleaning routine.',
+      message: 'A routine cannot contain itself',
     });
     expect(get.body.json.entries).toHaveLength(1);
   });
 
-  it('refuses a routine that contains itself through two other routines, naming each one', async () => {
+  it('refuses a routine that contains itself through two other routines', async () => {
     const client = openRoutineApi(userId);
     const cleaning = await addRoutine(client, 'Cleaning routine');
     const morning = await addRoutine(client, 'Morning routine');
@@ -96,10 +96,10 @@ describe('routines inside routines through the API', () => {
     const refused = await saveRoutine(client, { id: cleaning, name: 'Cleaning routine', entries });
 
     expect(refused.status).toBe(422);
-    expect(refused.body.json.message).toBe(
-      'Cleaning routine would contain itself: Cleaning routine → Weekday routine → ' +
-        'Morning routine → Cleaning routine.'
-    );
+    expect(refused.body.json).toMatchObject({
+      code: 'CONTAINS_ITSELF',
+      message: 'A routine cannot contain itself',
+    });
   });
 
   it('refuses a routine that passes 24 hours through the routine inside it', async () => {
@@ -151,7 +151,7 @@ describe('routines inside routines through the API', () => {
     expect(refused.body.json).toMatchObject({ code: 'CONFLICT' });
   });
 
-  it('saves routines 3 deep and refuses a fourth level, naming the outer routine', async () => {
+  it('saves routines 3 deep and refuses a fourth level', async () => {
     const client = openRoutineApi(userId);
     const counters = await addRoutine(client, 'Counters routine');
     const kitchen = await addRoutine(client, 'Kitchen routine');
@@ -171,9 +171,6 @@ describe('routines inside routines through the API', () => {
 
     expect([saved.status, refused.status]).toEqual([200, 422]);
     expect(refused.body.json.code).toBe('TOO_DEEP');
-    expect(refused.body.json.message).toBe(
-      'Routines can nest at most 3 deep, counting the outer routine. ' +
-        'Morning routine would be 4 deep.'
-    );
+    expect(refused.body.json.message).toBe('Routines can nest at most 3 deep');
   });
 });

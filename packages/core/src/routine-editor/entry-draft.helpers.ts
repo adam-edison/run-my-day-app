@@ -1,4 +1,3 @@
-import { hasRoutine } from '../routine/routine-nesting.helpers';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 import {
@@ -44,7 +43,7 @@ export function refreshEntryDrafts(
   });
 }
 
-export function toMatchingEntries({ tasks, routines, routineId, text }: MatchingEntriesInput) {
+export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInput) {
   const searched = text.trim().toLocaleLowerCase();
 
   if (searched === '') {
@@ -52,8 +51,7 @@ export function toMatchingEntries({ tasks, routines, routineId, text }: Matching
   }
 
   const taskMatches = tasks.filter(task => isMatch(task.title, searched)).map(task => ({ task }));
-  const choices = routines.filter(routine => !hasRoutine(routine, routineId));
-  const routineMatches = choices
+  const routineMatches = routines
     .filter(routine => isMatch(routine.name, searched))
     .map(routine => ({ routine }));
   const matches: EntryContent[] = [...taskMatches, ...routineMatches];
