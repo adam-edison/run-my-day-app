@@ -22,7 +22,7 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task title'), 'routine');
+    await user.type(await screen.findByLabelText('Task or routine'), 'routine');
     const matches = screen.getByLabelText('Matching tasks and routines');
     const option = within(matches).getByRole('option', { name: 'Add Cleaning routine' });
 
@@ -30,7 +30,7 @@ describe('routines inside routines in the routine editor', () => {
 
     await user.press(option);
 
-    const list = screen.getByLabelText('Tasks in this routine');
+    const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Included routine · 2 steps · 10 min')).toBeOnTheScreen();
     expect(screen.getByText('3 tasks · 3 steps · 15 min')).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
@@ -44,10 +44,10 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task title'), 'Morning');
+    await user.type(await screen.findByLabelText('Task or routine'), 'Morning');
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
-    const list = screen.getByLabelText('Tasks in this routine');
+    const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
     expect(screen.getByText('A routine cannot contain itself')).toBeOnTheScreen();
     expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
@@ -78,7 +78,7 @@ describe('routines inside routines in the routine editor', () => {
     const { clients, routineApi } = createRoutineClients([cleaning, weekday, morning], []);
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText('Task title'), 'Weekday');
+    await user.type(await screen.findByLabelText('Task or routine'), 'Weekday');
     const elsewhere = {
       id: 'weekday',
       name: 'Weekday routine',
@@ -89,7 +89,35 @@ describe('routines inside routines in the routine editor', () => {
     await user.press(screen.getByRole('option', { name: 'Add Weekday routine' }));
 
     expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks in this routine');
+    const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Weekday routine')).toBeOnTheScreen();
+  });
+
+  it('names tasks and routines in the labels of a routine with a task and an included routine', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
+    const morning = toRoutine('morning', 'Morning routine', [shower, cleaning]);
+    const { clients } = createRoutineClients([cleaning, morning], [shower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    expect(within(list).getByText('Shower')).toBeOnTheScreen();
+    expect(within(list).getByText('Cleaning routine')).toBeOnTheScreen();
+    expect(screen.getByText('Tasks and routines')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Add a task or routine')).toBeOnTheScreen();
+    const field = screen.getByLabelText('Task or routine');
+    expect(field).toHaveProp('placeholder', 'Add a task or routine, press Enter');
+    await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
+    expect(screen.getByLabelText('Selected tasks and routines')).toBeOnTheScreen();
+  });
+
+  it('names tasks and routines in the empty text of a routine', async () => {
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([morning], []);
+    await openTasks(clients, '/routines/morning');
+
+    expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
+    expect(screen.queryByText('No tasks yet.')).not.toBeOnTheScreen();
   });
 });
