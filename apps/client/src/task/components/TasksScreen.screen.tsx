@@ -12,9 +12,9 @@ import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import { AddTaskForm } from './AddTaskForm.component';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
 import type { TaskListView } from '../task.domain';
+import { QuickAddForm } from './QuickAddForm.component';
 import { TaskList } from './TaskList.component';
 import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 
@@ -23,10 +23,11 @@ export function TasksScreen() {
   const isPhone = useScreenSizeName() === 'phone';
   const {
     state,
+    newTask,
+    calendarSettings,
     allItems,
     items,
     areDoneAndCanceledShown,
-    changeTitle,
     submitTask,
     refreshTasks,
     showDoneAndCanceled,
@@ -46,9 +47,10 @@ export function TasksScreen() {
           {chosenName}
         </ThemedText>
       )}
-      <AddTaskForm
-        title={state.title}
+      <QuickAddForm
+        draft={state.draft}
         titleError={state.titleError}
+        dueError={state.dueError}
         saveError={toTaskSaveError(state.saveRejection)}
         canAddTask={state.phase === 'ready' || state.phase === 'saving'}
         isSaving={state.phase === 'saving'}
@@ -61,8 +63,14 @@ export function TasksScreen() {
               }
             : null
         }
-        onChangeTitle={changeTitle}
-        onSubmitTask={submitTask}
+        calendarSettings={calendarSettings}
+        onChangeTitle={newTask.changeTitle}
+        onChangeStatus={newTask.changeStatus}
+        onChangePriority={newTask.changePriority}
+        onChangeDue={newTask.changeDue}
+        onAddTask={submitTask}
+        closeLabel="Clear"
+        onClose={newTask.discard}
       />
       <TaskViewTools
         search={picker.search}

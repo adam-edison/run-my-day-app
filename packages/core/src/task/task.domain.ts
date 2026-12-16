@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
-import { optionalRepeatSchema } from './repeat.domain';
+import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
@@ -78,7 +78,7 @@ export const taskTitleSchema = titleSchemas.request;
 
 export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
 
-const optionalDueSchema = dueSchema.nullable();
+export const optionalDueSchema = dueSchema.nullable();
 
 export const dueDraftSchema = z
   .strictObject({ date: z.string().trim(), time: z.string().trim() })
@@ -117,23 +117,25 @@ const taskChangesShape = {
   repeat: optionalRepeatSchema,
 };
 
-export const taskDraftSchema = z
-  .strictObject({ ...taskChangesShape, due: dueDraftSchema })
-  .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue)
-  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T): T {
+  return schema
+    .refine(hasDueForRepeat, repeatNeedsDue)
+    .refine(isRepeatComingDue, repeatNeverDue)
+    .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+}
+
+const taskDraftShape = z.strictObject({ ...taskChangesShape, due: dueDraftSchema });
+
+export const taskDraftSchema = withRepeatRules(taskDraftShape);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
-export const updateTaskRequestSchema = taskIdRequestSchema
-  .extend(taskChangesShape)
-  .extend({
-    status: chosenTaskStatusSchema.optional(),
-    editEventId: z.uuid().nullable().default(null),
-  })
-  .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue)
-  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
+  status: chosenTaskStatusSchema.optional(),
+  editEventId: z.uuid().nullable().default(null),
+});
+
+export const updateTaskRequestSchema = withRepeatRules(updateTaskShape);
 
 const stepProgressSchema = z.strictObject({
   id: z.uuid(),

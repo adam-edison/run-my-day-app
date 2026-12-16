@@ -123,6 +123,10 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
   });
 }
 
+export function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
+  return status === 'done' || status === 'skipped';
+}
+
 function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueTask {
   const { due, repeat } = task;
 
@@ -140,8 +144,4 @@ function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueT
 
   const moved = { ...task, due: { ...due, date: next.dueDate }, repeat: next.repeat };
   return { type: 'moved', task: moved };
-}
-
-function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
-  return status === 'done' || status === 'skipped';
 }

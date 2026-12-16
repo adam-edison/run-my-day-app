@@ -164,7 +164,7 @@ export interface IconProps {
   'aria-hidden'?: boolean;
 }
 
-interface UnconfirmedSave {
+export interface UnconfirmedSave {
   message: string;
   actionTitle: string;
   onAction: () => void;
@@ -182,6 +182,13 @@ export interface AddFormTexts {
   fieldLabel: string;
   placeholder: string;
   savingMessage: string;
+}
+
+export interface SaveStatusProps {
+  isSaving: boolean;
+  savingMessage: string;
+  saveError: string | null;
+  unconfirmedSave: UnconfirmedSave | null;
 }
 
 export interface AddFormProps {

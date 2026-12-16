@@ -16,8 +16,9 @@ import {
 } from './task-screen.domain';
 import {
   createTaskSaveRequest,
-  isTitleInvalid,
-  readTitleError,
+  isNewTaskInvalid,
+  noNewTaskErrors,
+  readNewTaskErrors,
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
 
@@ -32,11 +33,11 @@ export function createTaskScreenMachine(
       loadTasks: createTaskLoadRequest(taskApi, dayAndTimeApi),
       createTask: createTaskSaveRequest(taskApi),
     },
-    guards: { titleInvalid: isSubmittedTitleInvalid },
+    guards: { draftInvalid: isSubmittedDraftInvalid },
     actions: {
       recordLoadedTasks: assign(toLoadedContents),
-      clearTitleErrors: assign(toClearedContents),
-      recordTitleError: assign(toTitleErrorContents),
+      clearDraftErrors: assign({ ...noNewTaskErrors, saveRejection: null }),
+      recordDraftErrors: assign(toDraftErrorContents),
       recordRequest: assign(toRequestContents),
       recordSavedTask: assign(toSavedContents),
       recordUnconfirmedRequest: assign(({ context }) => ({ unconfirmedRequest: context.request })),
@@ -48,7 +49,7 @@ export function createTaskScreenMachine(
           enqueue.raise({ type: 'refreshed' });
         }
       }),
-      clearTitle: () => effects.clearTitle(),
+      clearDraft: () => effects.clearDraft(),
     },
   }).createMachine({
     context: initialTaskScreenContents,
@@ -66,9 +67,9 @@ export function createTaskScreenMachine(
       ready: {
         on: {
           refreshed: 'loading',
-          titleChanged: { actions: 'clearTitleErrors' },
+          draftChanged: { actions: 'clearDraftErrors' },
           submitted: [
-            { guard: 'titleInvalid', actions: 'recordTitleError' },
+            { guard: 'draftInvalid', actions: 'recordDraftErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
         },
@@ -79,7 +80,7 @@ export function createTaskScreenMachine(
           refreshed: { actions: 'deferRefresh' },
           saved: {
             target: 'ready',
-            actions: ['recordSavedTask', 'clearTitle', 'refreshIfPending'],
+            actions: ['recordSavedTask', 'clearDraft', 'refreshIfPending'],
           },
           saveRefused: { target: 'ready', actions: ['recordSaveRefusal', 'refreshIfPending'] },
           saveUnconfirmed: {
@@ -98,24 +99,19 @@ function toLoadedContents({ event }: TaskScreenPieceInput) {
   return { tasks: event.tasks, dayAndTimeHistory: event.dayAndTimeHistory };
 }
 
-function toClearedContents({ event }: TaskScreenPieceInput) {
-  assertEvent(event, 'titleChanged');
-  return { titleError: null, saveRejection: null };
+function isSubmittedDraftInvalid({ event }: TaskScreenPieceInput): boolean {
+  assertEvent(event, 'submitted');
+  return isNewTaskInvalid(event.draft);
 }
 
-function isSubmittedTitleInvalid({ event }: TaskScreenPieceInput): boolean {
+function toDraftErrorContents({ event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  return isTitleInvalid(event.title);
-}
-
-function toTitleErrorContents({ event }: TaskScreenPieceInput) {
-  assertEvent(event, 'submitted');
-  return { titleError: readTitleError(event.title) };
+  return readNewTaskErrors(event.draft);
 }
 
 function toRequestContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  const request = toCreateTaskRequest(event.title, event.operationId);
+  const request = toCreateTaskRequest(event.draft, event.operationId);
   const { unconfirmedRequest } = context;
   const isRetry = unconfirmedRequest?.title === request.title;
   return { request: isRetry ? unconfirmedRequest : request, saveRejection: null };
@@ -124,7 +120,7 @@ function toRequestContents({ context, event }: TaskScreenPieceInput) {
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'saved');
   const tasks = mergeTask(context.tasks, event.task);
-  return { tasks, titleError: null, unconfirmedRequest: null };
+  return { tasks, ...noNewTaskErrors, unconfirmedRequest: null };
 }
 
 function toSaveRefusalContents({ event }: TaskScreenPieceInput) {

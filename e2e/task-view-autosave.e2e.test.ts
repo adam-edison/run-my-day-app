@@ -1,6 +1,7 @@
 import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -21,8 +22,7 @@ test.describe('saving a task view on its own', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     for (const title of ['Reply to boss', 'Reply to Ann']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
@@ -85,8 +85,7 @@ test.describe('saving a task view on its own', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     for (const title of ['Reply to boss', 'Reply to Ann']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });

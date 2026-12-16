@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -20,8 +21,7 @@ test.describe('task views when something goes wrong', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Reply to boss');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Reply to boss');
     await expect(page.getByRole('link', { name: 'Reply to boss', exact: true })).toBeVisible();
     await createTaskView(page, 'Bills', { type: 'group', match: 'all', conditions: [] });
 

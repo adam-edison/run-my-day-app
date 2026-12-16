@@ -24,6 +24,8 @@ describe('task priority with PostgreSQL', () => {
         run: transaction =>
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId,
+            due: null,
+            repeat: null,
             title: 'Pay rent',
             status: 'ready',
             priority: 'critical' as 'urgent',
