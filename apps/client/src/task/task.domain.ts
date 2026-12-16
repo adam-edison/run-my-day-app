@@ -3,7 +3,6 @@ import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/ta
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
 
-import type { AddFormProps } from '../form/form.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { PriorityMenuProps } from './priority.domain';
@@ -191,18 +190,7 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface AddTaskFormProps {
-  title: string;
-  titleError: string | null;
-  saveError: string | null;
-  canAddTask: boolean;
-  isSaving: boolean;
-  unconfirmedSave: AddFormProps['unconfirmedSave'];
-  autoFocus?: boolean;
-  onChangeTitle: (title: string) => void;
-  onSubmitTask: () => void;
-}
-
 export interface TaskCaptureDialogProps {
   onClose: () => void;
+  onCaptured: () => void;
 }

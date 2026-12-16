@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   completeAllSteps,
-  type CreateTaskRequest,
+  type CreateTaskInput,
   type CreateTaskResult,
   isStepDone,
   keepLoopCounts,
@@ -69,7 +69,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   }
 
   async createTask(
-    { title, operationId }: CreateTaskRequest,
+    {
+      title,
+      status = 'ready',
+      priority = 'none',
+      due = null,
+      repeat = null,
+      operationId,
+    }: CreateTaskInput,
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
@@ -86,12 +93,12 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const task = {
       id: randomUUID(),
       title,
-      status: 'ready' as const,
-      priority: 'none' as const,
+      status,
+      priority,
       createdAt,
       steps,
-      due: null,
-      repeat: null,
+      due,
+      repeat,
     };
     this.savedTasks.push(task);
 

@@ -18,7 +18,10 @@ test.describe('completing a task by hand', () => {
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await page.getByRole('button', { name: 'Status, Ready' }).click();
+    await page
+      .getByRole('form', { name: 'Edit task' })
+      .getByRole('button', { name: 'Status, Inbox' })
+      .click();
     await page.getByRole('menuitem', { name: 'Done' }).click();
     const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
 

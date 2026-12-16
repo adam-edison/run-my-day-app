@@ -19,6 +19,8 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     status,
     priority,
     steps,
+    due,
+    repeat,
     userId,
     operationId,
   }: NewTask): Promise<TaskCreation> {
@@ -38,8 +40,8 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       priority,
       createdAt,
       steps: toSteps(steps),
-      due: null,
-      repeat: null,
+      due,
+      repeat,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);

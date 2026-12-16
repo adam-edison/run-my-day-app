@@ -1,13 +1,20 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import type { TaskProgress } from './saved-task.domain';
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
-  await page.getByLabel('Task title').fill(title);
-  await page.getByLabel('Task title').press('Enter');
+  await addReadyTask(page, title);
   await page.getByRole('link', { name: title, exact: true }).click();
+}
+
+export async function addReadyTask(page: Page, title: string): Promise<void> {
+  await page.getByLabel('Task title').fill(title);
+  await page.getByRole('button', { name: 'Status, Inbox' }).click();
+  await page.getByRole('menuitem', { name: 'Ready' }).click();
+  await expect(page.getByRole('menu', { name: 'Status' })).toHaveCount(0);
+  await page.getByLabel('Task title').press('Enter');
 }
 
 export async function completeAllSteps(page: Page, status: string): Promise<void> {

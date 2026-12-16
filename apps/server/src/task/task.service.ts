@@ -63,10 +63,10 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
   }
 
-  async createTask({ title, operationId }: CreateTaskRequest): Promise<Task> {
+  async createTask(request: CreateTaskRequest): Promise<Task> {
     const steps = [
       {
-        title,
+        title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
         status: 'ready' as const,
@@ -74,10 +74,7 @@ export class TaskService implements TaskServiceInterface {
       },
     ];
     const { task, isNew } = await this.taskRepository.createTask({
-      title,
-      operationId,
-      status: 'ready',
-      priority: 'none',
+      ...request,
       steps,
       userId: this.userId,
     });

@@ -23,9 +23,11 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 
-export interface NewTask extends CreateTaskRequest {
+export interface NewTask extends Pick<
+  CreateTaskRequest,
+  'title' | 'priority' | 'due' | 'repeat' | 'operationId'
+> {
   status: TaskStatus;
-  priority: TaskPriority;
   steps: StepUpdate[];
   userId: string;
 }
