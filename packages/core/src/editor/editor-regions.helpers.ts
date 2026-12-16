@@ -32,6 +32,57 @@ export function toAutosaveGuards(machineId: string) {
   return { isSaved, isUnsaved, leaveDialogStates };
 }
 
+export function withDeleteStops<Region extends ReturnType<typeof toAutosaveRegion>>(
+  region: Region
+) {
+  return {
+    ...region,
+    on: {
+      ...region.on,
+      deleteConfirmed: '.stopped',
+      deleteRefused: '.beforeDelete',
+      deleteUnconfirmed: '.beforeDelete',
+    },
+    states: {
+      ...region.states,
+      stopped: { on: { draftChanged: {}, leaveRequested: {} } },
+      beforeDelete: { type: 'history' },
+    },
+  } as const;
+}
+
+export function toDeleteDialogRegion<Delete extends string, Input>(
+  machineId: string,
+  deleteSource: Delete,
+  input: Input
+) {
+  const { leaveDialogStates } = toAutosaveGuards(machineId);
+  return {
+    initial: 'closed',
+    states: {
+      ...leaveDialogStates,
+      closed: {
+        ...leaveDialogStates.closed,
+        on: { ...leaveDialogStates.closed.on, deleteRequested: 'confirmingDelete' },
+      },
+      confirmingDelete: {
+        on: {
+          deleteCanceled: 'closed',
+          deleteConfirmed: { target: 'deleting', actions: 'clearErrors' },
+        },
+      },
+      deleting: {
+        invoke: { src: deleteSource, input },
+        on: {
+          deleted: `#${machineId}.done`,
+          deleteRefused: { target: 'closed', actions: 'recordRefusal' },
+          deleteUnconfirmed: { target: 'closed', actions: 'recordDeleteUnconfirmed' },
+        },
+      },
+    },
+  } as const;
+}
+
 export function toLoadingStates<Load extends string, Input>(load: Load, input: Input) {
   return {
     loading: {

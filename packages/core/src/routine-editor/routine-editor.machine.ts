@@ -2,16 +2,19 @@ import { and, not } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { toNewTaskRequest } from './routine-editor-changes.helpers';
+import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
 import {
-  leaveDialogStates,
-  readRoutineIdRequest,
-  toSaveRequest,
-} from './routine-editor-autosave.helpers';
-import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
+  toAutosaveRegion,
+  toDeleteDialogRegion,
+  toLoadingStates,
+  withDeleteStops,
+} from '../editor/editor-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
 
-const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
+const savingRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
+
+const autosaveRegion = withDeleteStops(savingRegion);
 
 const addedEntry = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedEntry'] as const;
 
@@ -31,6 +34,7 @@ export function createRoutineEditorMachine(
       nameError: null,
       entriesError: null,
       rejection: null,
+      isDeleteUnconfirmed: false,
       taskTitleError: null,
       taskAddProblem: null,
       unconfirmedTaskRequest: null,
@@ -130,7 +134,7 @@ export function createRoutineEditorMachine(
               },
             },
           },
-          dialog: { initial: 'closed', states: leaveDialogStates },
+          dialog: toDeleteDialogRegion('routineEditor', 'deleteRoutine', readRoutineIdRequest),
         },
       },
       done: { type: 'final' },

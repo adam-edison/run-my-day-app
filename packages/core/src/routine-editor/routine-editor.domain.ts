@@ -1,3 +1,4 @@
+import type { EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -34,10 +35,13 @@ export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEd
 
 export type SaveRoutineResult = { type: 'saved'; routine: Routine } | RoutineEditorRefusal;
 
+export type DeleteRoutineResult = { type: 'deleted' } | RoutineEditorRefusal;
+
 export interface RoutineEditorApiInterface {
   listRoutines(signal: AbortSignal): Promise<Routine[]>;
   getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult>;
   saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
+  deleteRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<DeleteRoutineResult>;
 }
 
 export interface RoutineEditorApis {
@@ -56,7 +60,7 @@ export type EntryMode = 'editing' | 'selecting';
 export type TaskAddProblem =
   { type: 'refused'; rejection: TaskRejection } | { type: 'unconfirmed' };
 
-export type RoutineEditorPhase = 'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'done';
+export type RoutineEditorPhase = EditorPhase;
 
 interface RoutineEditorStatus {
   phase: RoutineEditorPhase;
@@ -75,6 +79,7 @@ export interface RoutineEditorContext {
   nameError: string | null;
   entriesError: string | null;
   rejection: RoutineEditorRejection | null;
+  isDeleteUnconfirmed: boolean;
   taskTitleError: string | null;
   taskAddProblem: TaskAddProblem | null;
   unconfirmedTaskRequest: CreateTaskInput | null;
@@ -126,7 +131,13 @@ export type RoutineEditorEvent =
   | { type: 'saveUnconfirmed' }
   | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
-  | { type: 'changesDiscarded' };
+  | { type: 'changesDiscarded' }
+  | { type: 'deleteRequested' }
+  | { type: 'deleteCanceled' }
+  | { type: 'deleteConfirmed' }
+  | { type: 'deleted' }
+  | { type: 'deleteRefused'; rejection: RoutineEditorRejection }
+  | { type: 'deleteUnconfirmed' };
 
 export type AttemptRoutineEditorRequest<Input> = (
   input: Input,
@@ -155,6 +166,7 @@ export interface RoutineEditorState
       | 'nameError'
       | 'entriesError'
       | 'rejection'
+      | 'isDeleteUnconfirmed'
       | 'taskTitleError'
       | 'taskAddProblem'
       | 'selectedKeys'

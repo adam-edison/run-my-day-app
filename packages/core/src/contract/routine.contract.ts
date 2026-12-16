@@ -30,4 +30,8 @@ export const routineContract = {
     })
     .input(updateRoutineRequestSchema)
     .output(routineSchema),
+  delete: oc
+    .route({ method: 'DELETE', path: '/routines/{id}', summary: 'Delete a routine' })
+    .input(routineIdRequestSchema)
+    .output(z.strictObject({})),
 };

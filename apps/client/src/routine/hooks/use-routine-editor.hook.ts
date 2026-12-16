@@ -105,5 +105,8 @@ export function useRoutineEditor(id: string, onDone: () => void) {
         operationId: ids.createId(),
       });
     },
+    requestDelete: () => send({ type: 'deleteRequested' }),
+    cancelDelete: () => send({ type: 'deleteCanceled' }),
+    confirmDelete: () => send({ type: 'deleteConfirmed' }),
   };
 }

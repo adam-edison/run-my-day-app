@@ -1,10 +1,5 @@
 import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
-import type {
-  StepDraft,
-  StepMode,
-  StepPastePosition,
-  TaskEditorState,
-} from '@run-my-day/core/task-editor';
+import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
 
@@ -134,13 +129,6 @@ export interface PasteMenuProps {
   onClose: () => void;
 }
 
-export interface TaskEditorHeaderActionsProps {
-  phase: TaskEditorState['phase'];
-  onLeave: () => void;
-  onClose: () => void;
-  onDelete: () => void;
-}
-
 export interface TaskEditorBarProps {
   undoControls: UndoControls;
   canEdit: boolean;
@@ -198,13 +186,6 @@ export interface CancelRepeatingTaskConfirmationProps {
 
 export interface CompleteTaskConfirmationProps {
   isOpen: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-export interface DeleteTaskConfirmationProps {
-  isOpen: boolean;
-  isDeleting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
