@@ -107,7 +107,9 @@ test.describe('due date first in the task list row', () => {
 
     await page.setViewportSize({ width: 360, height: 640 });
     await expect(claimDue).toBeVisible();
+    await claimRow.row.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(laidOut);
+    await bankRow.row.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
 
     for (const viewport of [
