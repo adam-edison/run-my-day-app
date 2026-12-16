@@ -34,7 +34,7 @@ export function TaskNotes({
     <ReadOnlyFields isReadOnly={isReadOnly}>
       <FormField
         label="Notes"
-        placeholder="Write notes in Markdown"
+        placeholder={canEdit ? 'Write notes in Markdown' : undefined}
         value={notes}
         errorMessage={notesError}
         isRequired={false}

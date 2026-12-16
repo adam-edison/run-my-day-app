@@ -13,7 +13,7 @@ const laidOut = {
 };
 
 test.describe('task notes', () => {
-  test('writes notes with a heading, a list, a link, and a collapsible section, keeps them formatted after a reload, shows a script as text, and records the edit', async ({
+  test('writes notes with a heading, a list, a link, and a collapsible section, keeps them formatted after a reload, shows a script as text, undoes the last edit, and records the edit', async ({
     page,
   }) => {
     const account = {

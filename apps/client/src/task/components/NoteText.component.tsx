@@ -1,12 +1,11 @@
 import { type Href, Link } from 'expo-router';
-import { Platform, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { monoFontFamily } from '../../theme/font-family.config';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { NoteTextProps } from '../notes.domain';
-
-const monoFontFamily = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 export function NoteText({ spans, ...textProps }: NoteTextProps) {
   const styles = useStyles();

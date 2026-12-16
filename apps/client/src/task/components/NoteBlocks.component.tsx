@@ -1,6 +1,7 @@
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { monoFontFamily } from '../../theme/font-family.config';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { NoteBlockViewProps, NoteBlocksProps } from '../notes.domain';
@@ -15,8 +16,6 @@ const headingSizes = [
   fontSize.body,
   fontSize.body,
 ];
-
-const monoFontFamily = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 export function NoteBlocks({ blocks }: NoteBlocksProps) {
   return (
