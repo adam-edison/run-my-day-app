@@ -9,16 +9,19 @@ import { RoutineIcon } from './RoutineIcon.component';
 
 export function IncludedRoutineRow({ routine, leading }: IncludedRoutineRowProps) {
   const styles = useStyles();
+  const caption = `Included routine · ${toRoutineStepSummaryText(routine.entries)}`;
 
   return (
     <View style={styles.row}>
       {leading}
-      <View style={styles.content}>
+      <View aria-label={`${routine.name}, ${caption}`} style={styles.content}>
         <RoutineIcon />
         <View style={styles.details}>
-          <ThemedText style={styles.name}>{routine.name}</ThemedText>
-          <ThemedText variant="muted" style={styles.caption}>
-            {`Included routine · ${toRoutineStepSummaryText(routine.entries)}`}
+          <ThemedText numberOfLines={1} style={styles.name}>
+            {routine.name}
+          </ThemedText>
+          <ThemedText numberOfLines={1} variant="muted" style={styles.caption}>
+            {caption}
           </ThemedText>
         </View>
       </View>

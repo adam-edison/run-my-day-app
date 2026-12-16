@@ -88,8 +88,10 @@ export function AddEntryForm({
               >
                 {'routine' in match && <RoutineIcon />}
                 <View style={styles.optionText}>
-                  <ThemedText style={styles.title}>{option.name}</ThemedText>
-                  <ThemedText variant="muted" style={styles.summary}>
+                  <ThemedText numberOfLines={1} style={styles.title}>
+                    {option.name}
+                  </ThemedText>
+                  <ThemedText numberOfLines={1} variant="muted" style={styles.summary}>
                     {option.caption}
                   </ThemedText>
                 </View>

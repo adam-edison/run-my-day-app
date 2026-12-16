@@ -58,14 +58,25 @@ export async function addTasksAndOpenRoutine(
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
-export async function addTaskThroughApi(
+export function addTaskThroughApi(
   page: Page,
   title: string,
   estimateSeconds: number
 ): Promise<string> {
+  return addTaskWithStepsThroughApi(page, title, [estimateSeconds]);
+}
+
+export async function addTaskWithStepsThroughApi(
+  page: Page,
+  title: string,
+  stepSeconds: number[]
+): Promise<string> {
   const created = await page.request.post('/api/tasks', { headers: csrf, data: { title } });
   const { id } = await created.json();
-  const steps = [{ title, estimateSeconds }];
+  const steps = stepSeconds.map((estimateSeconds, index) => ({
+    title: `${title} ${index + 1}`,
+    estimateSeconds,
+  }));
   const data = { title, steps, due: null, repeat: null, editEventId: null };
   await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
   return id;
