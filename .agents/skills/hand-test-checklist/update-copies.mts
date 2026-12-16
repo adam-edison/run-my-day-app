@@ -74,8 +74,9 @@ function updateCopy(copy: Copy): void {
   if (!mergeMain(copy)) return;
   const after = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (after === copy.commit) return;
-  const changed = copy.commit ? run(worktree, 'git', ['diff', '--name-only', copy.commit, after]) : '';
-  if (!copy.commit || changed.split('\n').includes('package-lock.json')) {
+  const diffArguments = ['diff', '--name-only', copy.commit ?? after, after];
+  const changed = run(worktree, 'git', diffArguments).split('\n');
+  if (!copy.commit || changed.includes('package-lock.json')) {
     run(worktree, 'npm', ['install']);
   }
   run(worktree, 'npm', ['run', 'build:web']);
