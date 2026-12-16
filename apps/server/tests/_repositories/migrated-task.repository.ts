@@ -5,6 +5,8 @@ import type {
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
 import type {
+  MigratedEvent,
+  MigratedEventChanges,
   MigratedStatus,
   MigratedStep,
   MigratedRepeatChange,
@@ -40,11 +42,18 @@ export class MigratedTaskRepository {
     );
   }
 
-  async insertReadyTaskWithNoPriority({ userId, title }: MigratedTask): Promise<void> {
-    await this.database.execute(
+  async insertReadyTaskWithNoPriority({ userId, title }: MigratedTask): Promise<string> {
+    const result = await this.database.execute<{ id: string }>(
       sql`insert into "task" ("user_id", "title", "status", "priority")
-        values (${userId}, ${title}, 'ready', 'none')`
+        values (${userId}, ${title}, 'ready', 'none') returning "id"`
     );
+    const [row] = result.rows;
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no task after inserting it');
+    }
+
+    return row.id;
   }
 
   async insertRepeatingTask({ userId, title, repeat }: MigratedRepeatingTask): Promise<string> {
@@ -77,10 +86,38 @@ export class MigratedTaskRepository {
     return result.rows;
   }
 
+  async insertEvent({
+    userId,
+    itemType,
+    itemId,
+    eventType,
+    changes,
+  }: MigratedEvent): Promise<void> {
+    await this.database.execute(
+      sql`insert into "activity_log" ("user_id", "occurred_at", "item_type", "item_id", "event_type", "changes")
+        values (${userId}, now(), ${itemType}, ${itemId}, ${eventType}, ${JSON.stringify(changes)}::jsonb)`
+    );
+  }
+
+  async findEventChanges(itemId: string): Promise<MigratedEventChanges[]> {
+    const result = await this.database.execute<MigratedEventChanges>(
+      sql`select "event_type" as "eventType", "changes" from "activity_log"
+        where "item_id" = ${itemId} order by "event_type"`
+    );
+    return result.rows;
+  }
+
   async insertStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
     await this.database.execute(
       sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds")
         values (${userId}, ${taskId}, 0, ${title}, 300)`
+    );
+  }
+
+  async insertReadyStep({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
+    await this.database.execute(
+      sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "status")
+        values (${userId}, ${taskId}, 0, ${title}, 60, 'ready')`
     );
   }
 

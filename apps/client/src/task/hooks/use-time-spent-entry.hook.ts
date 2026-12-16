@@ -1,6 +1,6 @@
 import {
   appendDurationDigit,
-  deleteDurationDigit,
+  deleteLastDigit,
   formatDurationDigits,
   toDurationDigits,
   toDurationSeconds,
@@ -24,7 +24,7 @@ export function useTimeSpentEntry(
       setIsSuggested(false);
     },
     deleteDigit(): void {
-      const remaining = isSuggested ? '' : deleteDurationDigit(digits);
+      const remaining = isSuggested ? '' : deleteLastDigit(digits);
       setDigits(remaining);
       setIsSuggested(false);
     },

@@ -19,6 +19,7 @@ describe('repeats in the task list', () => {
             id: 's1',
             title: 'Call the bank',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

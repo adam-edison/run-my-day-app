@@ -20,6 +20,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     id: randomUUID(),
     title: fields.title,
     estimateSeconds: 300,
+    loopCount: 1,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };

@@ -16,6 +16,7 @@ Write two files, where `<number>` is the ticket number:
 - Number the steps in each file. The automated steps start at "Open the app", and the hand test starts with its preconditions.
 - The hand test is one common happy path through the change, in a few steps. The developer judges how it looks, reads, and feels, and whether it works the way they want.
 - The automated steps cover the ticket's scope and every edge case that applies, such as undo, a Done task, a deleted item, a phone-width screen, and an error from the server. Give each step one action.
+- The automated steps leave out cases of the app open in more than one tab of the same browser until Alpha 2. A case from another device still counts.
 - The automated steps also check the display of each screen the change touches, at desktop and phone width, for the kinds of display bugs found before: content cut off or outside the screen, elements overlapping, a gap under a bar, and text outside its menu or dialog. Use the measuring helpers in `e2e/_fixtures/layout.ts`, and add one when a check needs it.
 - Each display check measures both the easiest case and the hardest case. Both cases use two sizes: 1280 by 800 for a desktop, and 393 by 659, the visible area of an iPhone 16 in Safari with its toolbars showing. The easiest case is the plain content. The hardest case is the content that makes the screen tallest or widest: every optional field and row shown, the longest text the feature can produce, and an error message. For example, the date dialog with a repeat, an end date, and an error, and a task row with the longest repeat text.
 - Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
@@ -31,6 +32,7 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 - Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
 - Its "Steps:" list is numbered, with exactly one action per step, such as one press, one typed text, or one reload.
 - A step names what it presses whenever the pressed text doesn't say it, such as `Press the existing task "Make bed" in the suggestions under the field.`
+- A step names each field or control by the text the developer sees on it, its label or its grey hint text, and by where it sits on the page, such as `Click the "Add a task" field at the top of the Tasks page.` A step never uses a name the screen doesn't show, such as "the box's field" or "the add field".
 - Its "Expected:" list follows, with one checkable fact per bullet. The test case has one expected result, checked after its last step.
 - An `[assumption]` goes in the Expected list as its own bullet.
 

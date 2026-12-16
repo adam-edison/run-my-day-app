@@ -8,7 +8,6 @@ import type {
   UpdateTaskRequest,
 } from '../task/task.domain';
 import type {
-  AttemptTaskEditorRequest,
   DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -17,6 +16,7 @@ import type {
   TaskEditorApis,
   TaskEditorEvent,
 } from './task-editor.domain';
+import type { AttemptTaskEditorRequest } from './task-editor-actor.domain';
 
 export function createTaskEditorRequest<Request extends TaskIdRequest>(
   taskApi: TaskEditorApiInterface,

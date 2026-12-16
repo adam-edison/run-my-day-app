@@ -6,6 +6,7 @@ import {
   type CreateTaskRequest,
   type CreateTaskResult,
   isStepDone,
+  keepLoopCounts,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -69,7 +70,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   async createTask({ title }: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
     const createdAt = new Date().toISOString();
-    const step = { id: randomUUID(), title, estimateSeconds: 300 };
+    const step = { id: randomUUID(), title, estimateSeconds: 300, loopCount: 1 };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
     const task = {
       id: randomUUID(),
@@ -101,7 +102,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     const requestedStatus = request.status ?? task.status;
-    const steps = keepStepProgress(task, request.steps, requestedStatus);
+    const stepEdits = keepLoopCounts(task.steps, request.steps);
+    const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
     task.due = request.due;

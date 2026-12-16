@@ -34,7 +34,14 @@ describe('activity log API', () => {
           title: { old: null, new: 'Pay rent' },
           steps: {
             old: null,
-            new: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+            new: [
+              {
+                id: create.body.json.steps[0].id,
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+              },
+            ],
           },
         },
       },
@@ -55,7 +62,14 @@ describe('activity log API', () => {
         changes: {
           title: { old: 'Pay December rent', new: null },
           steps: {
-            old: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+            old: [
+              {
+                id: create.body.json.steps[0].id,
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+              },
+            ],
             new: null,
           },
           status: { old: 'ready', new: null },
@@ -151,7 +165,7 @@ describe('activity log API', () => {
       json: {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay rent',
-        steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
+        steps: [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
         due: null,
         repeat: null,
         editEventId: null,

@@ -24,6 +24,7 @@ export interface StepDraft {
   key: string;
   title: string;
   estimateSeconds: number;
+  loopCount: number;
   status: StepStatus;
 }
 
@@ -216,12 +217,6 @@ export interface TaskEditorPieceInput {
   context: TaskEditorContext;
   event: TaskEditorEvent;
 }
-
-export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
-  api: TaskEditorApiInterface,
-  request: Request,
-  signal: AbortSignal
-) => Promise<TaskEditorEvent>;
 
 export const noFieldErrors: TaskEditorFieldErrors = {
   titleError: null,

@@ -25,6 +25,7 @@ import type {
   TaskRowLayout,
   TaskRowParts,
 } from './layout.domain';
+import { readDigitDialogLayout } from './step-layout';
 
 export async function bottomEdge(locator: Locator): Promise<number> {
   const box = await locator.boundingBox();
@@ -148,17 +149,12 @@ export async function readHistoryLayout(
 }
 
 export async function readStepLengthDialogLayout(page: Page): Promise<StepLengthDialogLayout> {
-  const dialog = page.getByRole('dialog', { name: 'Step length' });
-  const length = dialog.getByLabel('Length', { exact: true });
-  const parts = dialog.getByRole('button').or(length).or(dialog.getByRole('alert'));
-  const boxes = await Promise.all((await parts.all()).map(part => part.boundingBox()));
-
-  return {
-    isDialogOnScreen: await isInsideScreen(page, dialog),
-    arePartsInsideDialog: await isEachInside(parts, dialog),
-    arePartsApart: hasNoOverlaps(boxes),
-    isLengthTextWhole: await length.evaluate(element => element.scrollWidth <= element.clientWidth),
-  };
+  const { isFieldTextWhole, ...layout } = await readDigitDialogLayout(
+    page,
+    'Step length',
+    'Length'
+  );
+  return { ...layout, isLengthTextWhole: isFieldTextWhole };
 }
 
 export async function readRoutineListLayout(

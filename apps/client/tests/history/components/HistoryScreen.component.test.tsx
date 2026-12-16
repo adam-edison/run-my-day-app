@@ -9,7 +9,12 @@ describe('History screen', () => {
   it('lists a task added, renamed, and deleted by day, newest first', async () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+      },
     ];
     const historyApi = new HistoryApiFake([
       {
