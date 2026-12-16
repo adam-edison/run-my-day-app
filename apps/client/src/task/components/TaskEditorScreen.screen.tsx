@@ -36,6 +36,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   taskLocked:
     'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
     'Your changes are not saved.',
+  alreadyDone: 'This step was already done elsewhere, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',

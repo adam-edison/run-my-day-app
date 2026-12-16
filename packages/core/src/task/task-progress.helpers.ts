@@ -23,6 +23,10 @@ export function markStepDone(
   );
 }
 
+export function isStepDone(steps: Step[], stepId: string): boolean {
+  return steps.some(step => step.id === stepId && step.status === 'done');
+}
+
 export function completeAllSteps(steps: Step[]): Step[] {
   return steps.map(step =>
     isStepEnded(step) ? step : { ...step, status: 'done', timeSpentSeconds: step.estimateSeconds }

@@ -44,6 +44,7 @@ import {
   toPendingActionContents,
   toRecordedProgress,
   toReplayedActionContents,
+  toStepFoundDoneContents,
   toStepMarkedDoneContents,
 } from './task-editor-step-done.helpers';
 import { toAllSelected, toToggledSelection } from './task-editor-selection.helpers';
@@ -106,6 +107,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordRefusal: assign(toRefusalContents),
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
+      recordStepFoundDone: assign(toStepFoundDoneContents),
       recordCompletion: assign(toCompletionContents),
       recordProgressHistory: assign(toRecordedProgress),
       recordPendingAction: assign(toPendingActionContents),

@@ -61,6 +61,11 @@ export async function attemptStepDone(
 ): Promise<TaskEditorEvent> {
   try {
     const result = await taskApi.markStepDone(request, signal);
+
+    if (result.type === 'rejected' && result.rejection === 'alreadyDone') {
+      return await toStepFoundDoneEvent(taskApi, request, signal);
+    }
+
     return toStepDoneEvent(result);
   } catch {
     return { type: 'markUnconfirmed' };
@@ -142,6 +147,17 @@ function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
   }
 
   return { type: 'saveRefused', rejection: result.rejection };
+}
+
+async function toStepFoundDoneEvent(
+  taskApi: TaskEditorApiInterface,
+  { id }: MarkStepDoneRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  const result = await taskApi.getTask({ id }, signal);
+  return result.type === 'loaded'
+    ? { type: 'stepFoundDone', task: result.task }
+    : { type: 'markRefused', rejection: result.rejection };
 }
 
 function toStepDoneEvent(result: MarkStepDoneResult): TaskEditorEvent {

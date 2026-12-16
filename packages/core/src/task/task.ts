@@ -20,6 +20,7 @@ export {
   applyStepProgress,
   completeAllSteps,
   isDoneStepChanged,
+  isStepDone,
   keepStepProgress,
   markStepDone,
   restartRecurringTask,

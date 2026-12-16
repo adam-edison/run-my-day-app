@@ -5,6 +5,7 @@ import {
   completeAllSteps,
   type CreateTaskRequest,
   type CreateTaskResult,
+  isStepDone,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -114,6 +115,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   async markStepDone(request: MarkStepDoneRequest): Promise<MarkStepDoneResult> {
     this.stepDoneRequests.push(request);
+    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (saved !== undefined && isStepDone(saved.steps, request.stepId)) {
+      return { type: 'rejected', rejection: 'alreadyDone' };
+    }
+
     const task = this.changeProgress(request.id, steps =>
       markStepDone(steps, request.stepId, request.timeSpentSeconds)
     );
