@@ -22,6 +22,11 @@ describe('step loop count migration', () => {
     const tasks = new TestTaskRepository({ databaseClient });
     const stepId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
     const plank = { id: stepId, title: 'Plank', estimateSeconds: 60 };
+    const squat = {
+      id: '7f9b1d3e-5a7c-4e9f-b1c2-d3e4f5a6b7c8',
+      title: 'Squat',
+      estimateSeconds: 30,
+    };
 
     try {
       const userId = await users.createUser({ name: 'Test user', email: 'old@example.com' });
@@ -33,6 +38,13 @@ describe('step loop count migration', () => {
         itemId: taskId,
         eventType: 'added',
         changes: { title: { old: null, new: 'Core' }, steps: { old: null, new: [plank] } },
+      });
+      await migratedTasks.insertEvent({
+        userId,
+        itemType: 'task',
+        itemId: taskId,
+        eventType: 'edited',
+        changes: { steps: { old: [plank], new: [plank, squat] } },
       });
       await migratedTasks.insertEvent({
         userId,
@@ -68,6 +80,18 @@ describe('step loop count migration', () => {
           changes: {
             title: { old: null, new: 'Core' },
             steps: { old: null, new: [{ ...plank, loopCount: 1 }] },
+          },
+        },
+        {
+          eventType: 'edited',
+          changes: {
+            steps: {
+              old: [{ ...plank, loopCount: 1 }],
+              new: [
+                { ...plank, loopCount: 1 },
+                { ...squat, loopCount: 1 },
+              ],
+            },
           },
         },
       ]);
