@@ -298,6 +298,18 @@ Clean kitchen
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
 ```
 
+A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
+
+```text
+Clean kitchen, Done
+  [x] Dishes     done, 12 min time spent
+  [x] Counters   done, 5 min time spent
+  you add the step "Floor"         -> refused, the task is Done
+  you change the status to Ready   -> Dishes and Counters are Ready, with no time spent
+                                      the History still shows Dishes 12 min and Counters 5 min
+  you add the step "Floor"         -> saved, Floor is Ready
+```
+
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
 
 ```text
@@ -523,10 +535,13 @@ estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
 
 ## Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is at least 1, where 1 means no loop, with no maximum. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
+Step "10 push-ups", x 999 loops                -> accepted
+Step "10 push-ups", x 1000 loops               -> refused
+Step "10 push-ups", x 0 loops                  -> refused
 ```
 
 Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.

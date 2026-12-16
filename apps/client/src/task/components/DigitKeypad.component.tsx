@@ -5,11 +5,11 @@ import { IconButton } from '../../form/components/IconButton.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { DurationKeypadProps } from '../step.domain';
+import type { DigitKeypadProps } from '../step.domain';
 
 const KEY_ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['0']];
 
-export function DurationKeypad({
+export function DigitKeypad({
   label,
   display,
   placeholder,
@@ -19,7 +19,7 @@ export function DurationKeypad({
   onDeleteDigit,
   onChoose,
   inputRef,
-}: DurationKeypadProps) {
+}: DigitKeypadProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 

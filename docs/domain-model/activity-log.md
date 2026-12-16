@@ -2,7 +2,7 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title or estimate, each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, or loop count, each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
@@ -19,7 +19,7 @@ Edits to one item in one editing session are recorded as one edit event. The ses
     -> one edit event at 10:03: title "Pay rent" -> "Pay December rent", due none -> Dec 18
 ```
 
-A step is an item of its own. Adding, deleting, renaming, or changing the estimate of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
+A step is an item of its own. Adding, deleting, renaming, or changing the estimate or the loop count of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
 11:00  in "Clean kitchen", you add the step "Floor"

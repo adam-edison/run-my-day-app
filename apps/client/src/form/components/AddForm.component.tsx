@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { AddFormProps } from '../form.domain';
+import { useEnterKey } from '../hooks/use-enter-key.hook';
 import { FormField } from './FormField.component';
 import { SaveStatus } from './SaveStatus.component';
 
@@ -21,6 +22,11 @@ export function AddForm({
   onSubmit,
 }: AddFormProps) {
   const colors = useThemeColors();
+  const enterProps = useEnterKey(() => {
+    if (canAdd && !isSaving) {
+      onSubmit();
+    }
+  });
 
   return (
     <View role="form" aria-label={texts.formLabel} style={styles.form}>
@@ -43,7 +49,11 @@ export function AddForm({
         editable={canAdd}
         autoFocus={autoFocus}
         aria-busy={isSaving}
-        onSubmitEditing={onSubmit}
+        {...enterProps}
+        onKeyPress={event => {
+          fieldProps?.onKeyPress?.(event);
+          enterProps.onKeyPress?.(event);
+        }}
       />
       <SaveStatus
         isSaving={isSaving}

@@ -48,10 +48,11 @@ export function useTaskScreen() {
     state,
     newTask,
     calendarSettings: toDueCalendarSettings({ dayAndTimeHistory, deviceTimeZone: timeZone, now }),
+    allItems: items,
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
     submitTask(): void {
-      send({ type: 'submitted', draft: newTask.draft });
+      send({ type: 'submitted', draft: newTask.submit() });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

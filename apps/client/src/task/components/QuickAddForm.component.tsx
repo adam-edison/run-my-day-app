@@ -8,6 +8,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
+import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
@@ -39,7 +40,13 @@ export function QuickAddForm({
   const styles = useStyles();
   const colors = useThemeColors();
   const hasTitle = draft.title.trim() !== '';
-  const canSubmit = canAddTask && hasTitle;
+  const canChoose = canAddTask && !isSaving;
+  const canSubmit = canChoose && hasTitle;
+  const enterProps = useEnterKey(() => {
+    if (canChoose) {
+      onAddTask();
+    }
+  });
   const titleRef = useFocusAfterSave(isSaving);
   const [areMoreShown, setMoreShown] = useState(false);
   const isMoreShown = areMoreShown || draft.priority !== 'none';
@@ -62,7 +69,7 @@ export function QuickAddForm({
           editable={canAddTask}
           autoFocus={autoFocus}
           aria-busy={isSaving}
-          onSubmitEditing={onAddTask}
+          {...enterProps}
         />
         <View style={styles.bottomRow}>
           <View style={styles.chips}>
@@ -78,25 +85,25 @@ export function QuickAddForm({
               }
               isChosen={isMoreShown}
               isExpanded={isMoreShown}
-              canChoose={canAddTask}
+              canChoose={canChoose}
               onPress={() => setMoreShown(isShown => !isShown)}
             />
             <NewTaskStatusChip
               status={draft.status}
-              canChoose={canAddTask}
+              canChoose={canChoose}
               onChangeStatus={onChangeStatus}
             />
             <DueChips
               due={draft.due}
               repeat={draft.repeat}
-              canChoose={canAddTask}
+              canChoose={canChoose}
               calendarSettings={calendarSettings}
               onChangeDue={onChangeDue}
             />
             {isMoreShown && (
               <PriorityChip
                 priority={draft.priority}
-                canChoose={canAddTask}
+                canChoose={canChoose}
                 onChangePriority={onChangePriority}
               />
             )}

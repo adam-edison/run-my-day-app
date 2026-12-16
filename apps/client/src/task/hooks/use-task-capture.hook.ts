@@ -37,7 +37,7 @@ export function useTaskCapture(onCaptured: () => void) {
       now: clock.now().toISOString(),
     }),
     submitTask(): void {
-      send({ type: 'submitted', draft: newTask.draft });
+      send({ type: 'submitted', draft: newTask.submit() });
     },
     openTasks(): void {
       onCaptured();

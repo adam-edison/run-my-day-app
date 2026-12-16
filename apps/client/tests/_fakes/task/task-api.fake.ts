@@ -5,6 +5,7 @@ import {
   completeAllSteps,
   type CreateTaskInput,
   type CreateTaskResult,
+  keepLoopCounts,
   keepStepProgress,
   markStepDone,
   type MarkStepDoneRequest,
@@ -71,7 +72,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   ): Promise<CreateTaskResult> {
     this.createSignals.push(signal);
     const createdAt = new Date().toISOString();
-    const step = { id: randomUUID(), title, estimateSeconds: 300 };
+    const step = { id: randomUUID(), title, estimateSeconds: 300, loopCount: 1 };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
     const task = {
       id: randomUUID(),
@@ -102,12 +103,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const steps = keepStepProgress(task.steps, request.steps);
+    const requestedStatus = request.status ?? task.status;
+    const stepEdits = keepLoopCounts(task.steps, request.steps);
+    const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
-    task.status = toStatusAfterSteps(task.steps, request.status ?? task.status);
+    task.status = toStatusAfterSteps(task.steps, requestedStatus);
     task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();

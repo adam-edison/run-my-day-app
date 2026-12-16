@@ -22,6 +22,7 @@ describe('client RPC adapters for the routine editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Shower',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -75,8 +76,10 @@ describe('client RPC adapters for the routine editor', () => {
       { code: 'UNAUTHORIZED', status: 401, rejection: 'unauthorized' },
       { code: 'FORBIDDEN', status: 403, rejection: 'forbidden' },
       { code: 'BAD_REQUEST', status: 400, rejection: 'invalidName' },
-      { code: 'CONFLICT', status: 409, rejection: 'taskMissing' },
+      { code: 'CONFLICT', status: 409, rejection: 'entryMissing' },
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'tooLong' },
+      { code: 'CONTAINS_ITSELF', status: 422, rejection: 'containsItself' },
+      { code: 'TOO_DEEP', status: 422, rejection: 'tooDeep' },
     ];
     const replies = [...saveFailures, { code: 'BAD_REQUEST', status: 400 }].values();
     const origin = await startHttpServer((_request, response) => {

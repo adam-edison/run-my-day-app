@@ -1,4 +1,4 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
@@ -37,6 +37,13 @@ export interface FieldMessageInput {
 
 export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
+}
+
+export interface SearchFieldProps {
+  label: string;
+  value: string;
+  style?: ComponentProps<typeof View>['style'];
+  onChangeText: (value: string) => void;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
@@ -154,6 +161,13 @@ export interface UnconfirmedSave {
   onAction: () => void;
 }
 
+export interface WebKeyPress {
+  key: string;
+  isComposing?: boolean;
+  keyCode?: number;
+  shiftKey?: boolean;
+}
+
 export interface AddFormTexts {
   formLabel: string;
   fieldLabel: string;
@@ -180,35 +194,6 @@ export interface AddFormProps {
   fieldProps?: TextInputProps;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
-}
-
-export interface RowSelectToggleProps {
-  name: string;
-  isSelected: boolean;
-  height: number;
-  onToggle: () => void;
-}
-
-export interface RowDragHandleProps {
-  name: string;
-  height: number;
-  isDraggable: boolean;
-  onMove?: (offset: number) => void;
-}
-
-export interface MoveButtonsProps {
-  name: string;
-  index: number;
-  count: number;
-  canMove: boolean;
-  onMove: (toIndex: number) => void;
-}
-
-export interface SelectAllToggleProps {
-  isAllSelected: boolean;
-  canSelect: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
 }
 
 export interface LeaveConfirmationProps {

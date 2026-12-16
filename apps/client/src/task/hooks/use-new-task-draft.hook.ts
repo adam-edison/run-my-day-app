@@ -6,7 +6,7 @@ import {
   type Repeat,
   type TaskPriority,
 } from '@run-my-day/core/task';
-import { type Dispatch, type SetStateAction, useState } from 'react';
+import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
 
 import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
 
@@ -14,6 +14,7 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
   const [draft, setDraft] = useState(useKeptInput<NewTaskDraft>(keptInputKey) ?? emptyNewTaskDraft);
   useKeepOnExpiry(keptInputKey, isDraftTouched(draft) ? draft : null);
 
+  const submittedTitle = useRef('');
   const change = toDraftChanger(setDraft, onChange);
 
   return {
@@ -23,9 +24,21 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changePriority: (priority: TaskPriority) => change({ priority }),
     changeDue: (due: DueDraft, repeat: Repeat | null) =>
       change({ due, repeat: due.date.trim() === '' ? null : repeat }),
-    clear: () => setDraft(emptyNewTaskDraft),
+    submit(): NewTaskDraft {
+      submittedTitle.current = draft.title;
+      return draft;
+    },
+    clear: () =>
+      setDraft(({ title }) => ({
+        ...emptyNewTaskDraft,
+        title: withoutSubmittedTitle(title, submittedTitle.current),
+      })),
     discard: () => change(emptyNewTaskDraft),
   };
+}
+
+function withoutSubmittedTitle(title: string, submitted: string): string {
+  return title.startsWith(submitted) ? title.slice(submitted.length) : title;
 }
 
 function isDraftTouched({ title, status, priority, due, repeat }: NewTaskDraft): boolean {

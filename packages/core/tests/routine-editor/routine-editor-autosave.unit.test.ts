@@ -68,7 +68,7 @@ describe('routine editor autosave', () => {
     const routine = toRoutine('Morning routine', [shower]);
     const saveRoutine = vi
       .fn<RoutineEditorApiInterface['saveRoutine']>()
-      .mockResolvedValue({ type: 'rejected', rejection: 'taskMissing' });
+      .mockResolvedValue({ type: 'rejected', rejection: 'entryMissing' });
     const { actor } = await startReadyRoutineEditor({ routine, saveRoutine });
 
     actor.send({ type: 'nameChanged', name: 'Morning' });
@@ -78,7 +78,7 @@ describe('routine editor autosave', () => {
       expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('refused')
     );
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect([state.rejection, state.phase]).toEqual(['taskMissing', 'confirmingLeave']);
+    expect([state.rejection, state.phase]).toEqual(['entryMissing', 'confirmingLeave']);
   });
 
   it('retries an unconfirmed save after one second', async () => {

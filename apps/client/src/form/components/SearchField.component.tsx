@@ -1,0 +1,54 @@
+import Search from 'lucide-react-native/icons/search';
+import { TextInput, View } from 'react-native';
+
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import type { SearchFieldProps } from '../form.domain';
+
+export function SearchField({ label, value, style, onChangeText }: SearchFieldProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
+
+  return (
+    <View style={[styles.search, style]}>
+      <Search
+        size={17}
+        color={colors.mutedForeground}
+        strokeWidth={iconStrokeWidth}
+        style={styles.icon}
+        aria-hidden
+      />
+      <TextInput
+        aria-label={label}
+        placeholder={label}
+        placeholderTextColor={colors.mutedForeground}
+        value={value}
+        style={styles.searchInput}
+        onChangeText={onChangeText}
+      />
+    </View>
+  );
+}
+
+const useStyles = themedStyles(colors => ({
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 44,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+  },
+  icon: { flexShrink: 0 },
+  searchInput: {
+    flex: 1,
+    height: '100%',
+    color: colors.foreground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+  },
+}));
