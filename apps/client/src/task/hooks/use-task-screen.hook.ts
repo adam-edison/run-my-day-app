@@ -13,6 +13,7 @@ import {
   useKeepOnExpiry,
   useKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
@@ -23,6 +24,7 @@ export function useTaskScreen() {
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  useMinuteRender(clock);
   const [machine] = useState(() =>
     createTaskScreenMachine(taskApi, dayAndTimeApi, {
       clearTitle: titleField.clearSubmittedText,
