@@ -11,7 +11,7 @@ import {
   defaultTimeZoneMode,
   shortDayNames,
 } from './day-and-time.domain';
-import { toPrimaryTimeZoneOr } from './time-zone.helpers';
+import { toDeviceRuleTimeZone } from './time-zone.helpers';
 import type { SettingsChain } from './user-date.domain';
 
 export function toUserDate(history: DayAndTimeHistory, moment: string): string {
@@ -47,7 +47,7 @@ export function toDayAndTimeHistory(
     return [firstVersion, ...laterVersions];
   }
 
-  const timeZone = toPrimaryTimeZoneOr(deviceTimeZone, deviceTimeZone);
+  const timeZone = toDeviceRuleTimeZone(deviceTimeZone);
   const defaultVersion: DayAndTimeVersion = {
     effectiveFrom: new Date(0).toISOString(),
     dayStartsAt: defaultDayStartsAt,
