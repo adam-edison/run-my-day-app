@@ -179,6 +179,8 @@ export const taskSchema = z.strictObject({
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  snoozedUntil: z.iso.datetime().optional(),
+  duplicateOf: z.strictObject({ id: z.uuid(), title: storedTitleSchema }).optional(),
 });
 
 export const taskListSchema = z.array(taskSchema);

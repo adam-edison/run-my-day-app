@@ -4,9 +4,11 @@ export function toShownTasks<ListedTask extends Pick<Task, 'status'>>(
   tasks: ListedTask[],
   areDoneAndCanceledShown: boolean
 ): ListedTask[] {
+  const reviewedTasks = tasks.filter(task => task.status !== 'inbox');
+
   if (areDoneAndCanceledShown) {
-    return tasks;
+    return reviewedTasks;
   }
 
-  return tasks.filter(task => task.status !== 'done' && task.status !== 'canceled');
+  return reviewedTasks.filter(task => task.status !== 'done' && task.status !== 'canceled');
 }

@@ -17,6 +17,7 @@
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
     "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",
+    "./inbox-review": "./src/inbox-review/inbox-review.ts",
     "./routine": "./src/routine/routine.ts",
     "./routine-editor": "./src/routine-editor/routine-editor.ts",
     "./routine-run": "./src/routine-run/routine-run.ts",
