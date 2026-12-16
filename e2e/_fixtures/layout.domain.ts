@@ -79,6 +79,7 @@ export interface EditorRepeatParts {
 export interface FilterRowLayout {
   areButtonsOnScreen: boolean;
   areButtonsApart: boolean;
+  areLabelsWhole: boolean;
   areButtonsInReadingOrder: boolean;
   areLinesLeftAligned: boolean;
   isRowInsideItsWidth: boolean;
@@ -185,6 +186,14 @@ export interface ReadOnlyEditorLayout {
   areFieldsApart: boolean;
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
+}
+
+export interface TimeZoneListLayout {
+  isDialogInsideScreen: boolean;
+  areChoicesInsideDialog: boolean;
+  isPageInsideScreenWidth: boolean;
+  choiceLineCounts: number[];
+  fieldLineCount: number;
 }
 
 export interface DeleteDialogLayout {

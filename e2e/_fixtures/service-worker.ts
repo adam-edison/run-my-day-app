@@ -1,6 +1,5 @@
 import { type BrowserContext, expect, type Page, type Route } from '@playwright/test';
 
-import { fillNewAccount } from './account';
 import { publishNewServiceWorkerBuild } from './web-build';
 
 const SERVICE_WORKER_WAIT_MILLISECONDS = 30_000;
@@ -15,13 +14,6 @@ export const READ_WAITING_WORKER =
 export const JOIN_SERVICE_WORKER_UPDATE =
   'navigator.serviceWorker.getRegistration()' +
   ".then(registration => registration.update().then(() => 'updated', () => 'failed'))";
-
-export async function createAccount(page: Page, email: string): Promise<void> {
-  await page.goto('/create-account');
-  await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('tablist', { name: 'Areas' })).toBeVisible();
-}
 
 export async function openAppWithServiceWorker(page: Page): Promise<void> {
   await page.goto('/');
