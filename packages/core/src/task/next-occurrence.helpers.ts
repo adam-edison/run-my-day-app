@@ -72,11 +72,13 @@ function toEndedOccurrence(repeat: RuleRepeat, ends: RepeatEnds, dueDate: string
     return { type: 'moved', dueDate, repeat };
   }
 
-  if (ends.count <= 1) {
+  const completedCount = ends.completedCount + 1;
+
+  if (completedCount >= ends.count) {
     return ended;
   }
 
-  const counted = { type: 'afterCount' as const, count: ends.count - 1 };
+  const counted = { ...ends, completedCount };
   return { type: 'moved', dueDate, repeat: { ...repeat, ends: counted } };
 }
 

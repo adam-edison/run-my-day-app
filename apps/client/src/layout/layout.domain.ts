@@ -1,4 +1,4 @@
-import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
+import type { ComponentRef, PropsWithChildren, ReactNode } from 'react';
 import type { GestureResponderEvent, View } from 'react-native';
 
 export interface ScreenHeaderActions {
@@ -14,9 +14,8 @@ export interface ScreenSlots {
 
 export type ViewElement = ComponentRef<typeof View>;
 
-export interface EscapeListenerInput {
-  onEscape: () => void;
-  insideRef?: RefObject<ViewElement | null>;
+export interface EscapeLayer {
+  onEscape: (() => void) | null;
 }
 
 export type DialogProps = PropsWithChildren<{

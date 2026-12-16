@@ -112,7 +112,7 @@ describe('custom repeat page in the due date dialog', () => {
     const repeat = {
       type: 'dueDates' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount' as const, count: 10 },
+      ends: { type: 'afterCount' as const, count: 10, completedCount: 0 },
     };
 
     actor.send({
@@ -130,7 +130,12 @@ describe('custom repeat page in the due date dialog', () => {
 
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2027-01-14', time: '' },
-      { type: 'completionDate', interval: 3, unit: 'days', ends: { type: 'afterCount', count: 10 } }
+      {
+        type: 'completionDate',
+        interval: 3,
+        unit: 'days',
+        ends: { type: 'afterCount', count: 10, completedCount: 0 },
+      }
     );
   });
 

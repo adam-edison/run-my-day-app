@@ -114,6 +114,18 @@ export interface StepLengthDialogLayout {
   isLengthTextWhole: boolean;
 }
 
+export interface RoutineListLayout {
+  isPageInsideScreenWidth: boolean;
+  areRowsInsideScreenWidth: boolean;
+  areTextsInsideRows: boolean;
+  arePartsApart: boolean;
+}
+
+export interface RoutineListParts {
+  form: Locator;
+  rows: Locator;
+}
+
 export interface CompletionToastLayout {
   isToastOnScreen: boolean;
   isPageInsideScreenWidth: boolean;

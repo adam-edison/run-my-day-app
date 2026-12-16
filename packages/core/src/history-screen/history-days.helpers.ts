@@ -8,7 +8,7 @@ import {
   toUserDate,
 } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
-import { toRepeatText, toTimesLeftText } from '../task/repeat-text.helpers';
+import { toEndCountText, toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
@@ -167,7 +167,7 @@ function toRepeatChangeText(repeat: Repeat | null, isStatusMoment: boolean): str
   }
 
   if (isStatusMoment && repeat.type !== 'specificDates' && repeat.ends.type === 'afterCount') {
-    return toTimesLeftText(repeat.ends.count);
+    return toEndCountText(repeat.ends);
   }
 
   const text = toRepeatText(repeat);
