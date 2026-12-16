@@ -37,7 +37,7 @@ test.describe('task view after tasks change', () => {
     await page.getByRole('link', { name: 'Reply to boss', exact: true }).click();
     await page.getByLabel('Title', { exact: true }).fill('Pay the boss back');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to Ann/]);
