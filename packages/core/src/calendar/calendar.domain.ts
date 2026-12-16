@@ -12,6 +12,7 @@ export const calendarConnectionResults = [
   'permissionMissing',
   'expired',
   'failed',
+  'clientRefused',
 ] as const;
 
 export const CALENDAR_RESULT_PARAMETER = 'calendar';

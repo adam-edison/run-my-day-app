@@ -52,4 +52,32 @@ calendarTest.describe('A Google client that Google refuses', () => {
       await expect(card).toContainText('Google Calendar is not connected.');
     }
   );
+
+  calendarTest(
+    'names the server settings to check after Google refuses the client during connecting',
+    async ({ page, google }) => {
+      await openSettingsAsNewUser(page, {
+        name: 'Ada',
+        email: 'refused-client-connect@example.com',
+        password: 'a-long-test-password',
+      });
+      const card = calendarCard(page);
+      google.refusedClientError = 'invalid_client';
+
+      await card.getByRole('button', { name: 'Connect Google Calendar' }).click();
+
+      await expect(card).toContainText(
+        "Google Calendar was not connected, because Google does not accept this server's " +
+          'Google client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in ' +
+          'the server settings.'
+      );
+      await expect(card).toContainText('Google Calendar is not connected.');
+      await expect(page).toHaveURL(/\/settings$/);
+
+      for (const viewport of [PHONE, DESKTOP]) {
+        await page.setViewportSize(viewport);
+        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+      }
+    }
+  );
 });

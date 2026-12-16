@@ -23,6 +23,7 @@ import {
   BlocksCalendarMissingError,
   CalendarNotConfiguredError,
   ExpiredConnectionAttemptError,
+  GoogleClientRefusedError,
   GoogleRequestError,
 } from './calendar.error';
 
@@ -170,6 +171,11 @@ export class CalendarService implements CalendarServiceInterface {
   private toFailedResult(error: unknown): CalendarConnectionResult {
     if (error instanceof ExpiredConnectionAttemptError) {
       return 'expired';
+    }
+
+    if (error instanceof GoogleClientRefusedError) {
+      this.loggerClient.error(error, 'Google refused the Google client in the server settings');
+      return 'clientRefused';
     }
 
     if (error instanceof GoogleRequestError) {

@@ -165,4 +165,18 @@ describe('calendar settings', () => {
       expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
     });
   });
+
+  it('names the server settings to check when Google refused the client during connecting', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'notConnected' });
+
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=clientRefused');
+
+    expect(
+      await screen.findByText(
+        "Google Calendar was not connected, because Google does not accept this server's Google " +
+          'client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the ' +
+          'server settings.'
+      )
+    ).toBeOnTheScreen();
+  });
 });
