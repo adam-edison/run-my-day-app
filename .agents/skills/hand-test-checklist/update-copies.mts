@@ -9,6 +9,7 @@ interface Copy {
   port: number;
   commit?: string;
   skippedAt?: string;
+  conflictAt?: string;
 }
 
 function run(worktree: string, command: string, commandArguments: string[]): string {
@@ -42,7 +43,11 @@ function mergeMain(copy: Copy): boolean {
     return true;
   } catch {
     run(copy.worktree, 'git', ['merge', '--abort']);
-    console.log(`COPY CONFLICTS ${copy.port} ${copy.worktree}`);
+    const main = run(copy.worktree, 'git', ['rev-parse', 'origin/main']);
+    if (copy.conflictAt !== main) {
+      saveCopy({ ...copy, conflictAt: main });
+      console.log(`COPY CONFLICTS ${copy.port} ${copy.worktree}`);
+    }
     return false;
   }
 }
