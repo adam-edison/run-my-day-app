@@ -1,5 +1,7 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+
+import type { ViewElement } from '../layout/layout.domain';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -168,8 +170,50 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  fieldProps?: TextInputProps;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
+}
+
+export interface RowSelectToggleProps {
+  name: string;
+  isSelected: boolean;
+  height: number;
+  onToggle: () => void;
+}
+
+export interface RowDragHandleProps {
+  name: string;
+  height: number;
+  isDraggable: boolean;
+  onMove?: (offset: number) => void;
+}
+
+export interface MoveButtonsProps {
+  name: string;
+  index: number;
+  count: number;
+  canMove: boolean;
+  onMove: (toIndex: number) => void;
+}
+
+export interface SelectAllToggleProps {
+  isAllSelected: boolean;
+  canSelect: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
+}
+
+export interface LeaveConfirmationProps {
+  isOpen: boolean;
+  reason: string;
+  onLeave: () => void;
+  onCancel: () => void;
+}
+
+export interface ElementKeyDownInput {
+  elementRef: RefObject<ViewElement | null>;
+  onKeyDown: ((event: KeyboardEvent) => void) | undefined;
 }
 
 export interface ReadOnlyFieldsProps {

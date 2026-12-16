@@ -1,13 +1,14 @@
 import { isTerminalStatus } from '@run-my-day/core/task';
 import type {
-  SaveStatus,
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,
 } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
+import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
+import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -16,7 +17,7 @@ import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { CompletionToast } from './CompletionToast.component';
 import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
-import { LeaveTaskConfirmation } from './LeaveTaskConfirmation.component';
+
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
@@ -35,22 +36,6 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
-};
-
-const saveStatusTexts: Record<SaveStatus, string> = {
-  saved: 'All changes saved',
-  saving: 'Saving…',
-  invalid: 'Not saved. Fix the errors below to save.',
-  retrying: 'Not saved yet. The app keeps trying to reach the server.',
-  refused: 'Not saved.',
-};
-
-const unsavedReasons: Record<SaveStatus, string> = {
-  saved: '',
-  saving: '',
-  invalid: 'A field has an error, so your changes are not saved.',
-  retrying: 'The app could not reach the server, so your changes are not saved.',
-  refused: 'The server refused your changes, so they are not saved.',
 };
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
@@ -121,7 +106,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <TaskEditorForm
         title={state.title}
         titleError={state.titleError}
-        saveStatusText={saveStatusTexts[saveStatus]}
+        saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}
         errorMessage={errorMessage}
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
@@ -156,9 +141,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onConfirm={editor.confirmDelete}
         onCancel={editor.cancelDelete}
       />
-      <LeaveTaskConfirmation
+      <LeaveConfirmation
         isOpen={isLeaveOpen}
-        reason={unsavedReasons[saveStatus]}
+        reason={UNSAVED_REASONS[saveStatus]}
         onLeave={editor.leaveWithoutChange}
         onCancel={editor.cancelLeave}
       />

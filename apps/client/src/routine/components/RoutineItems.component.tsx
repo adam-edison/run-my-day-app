@@ -1,6 +1,7 @@
 import { toRoutineSummaryText } from '@run-my-day/core/routine';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
-import { View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -24,21 +25,25 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
   return (
     <View role="list" aria-label="Routines" style={styles.list}>
       {routines.map(routine => (
-        <View key={routine.id} role="listitem" style={styles.row}>
-          <View style={styles.iconCircle}>
-            <RefreshCw
-              size={16}
-              color={colors.accentForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-          </View>
-          <View style={styles.details}>
-            <ThemedText style={styles.name}>{routine.name}</ThemedText>
-            <ThemedText variant="muted" style={styles.summary}>
-              {toRoutineSummaryText(routine.entries)}
-            </ThemedText>
-          </View>
+        <View key={routine.id} role="listitem">
+          <Link href={{ pathname: '/routines/[id]', params: { id: routine.id } }} asChild>
+            <Pressable aria-label={routine.name} style={styles.row}>
+              <View style={styles.iconCircle}>
+                <RefreshCw
+                  size={16}
+                  color={colors.accentForeground}
+                  strokeWidth={iconStrokeWidth}
+                  aria-hidden
+                />
+              </View>
+              <View style={styles.details}>
+                <ThemedText style={styles.name}>{routine.name}</ThemedText>
+                <ThemedText variant="muted" style={styles.summary}>
+                  {toRoutineSummaryText(routine.entries)}
+                </ThemedText>
+              </View>
+            </Pressable>
+          </Link>
         </View>
       ))}
     </View>

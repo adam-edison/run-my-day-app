@@ -17,7 +17,7 @@ export function TaskEditorHeaderActions({
   useScreenHeaderActions({
     start: (
       <IconButton
-        label="Back to tasks"
+        label="Back"
         icon={ArrowLeft}
         disabled={!canAct}
         onPress={isLoaded ? onLeave : onClose}

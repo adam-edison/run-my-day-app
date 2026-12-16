@@ -36,7 +36,7 @@ test.describe('due date calendar', () => {
     await expect(dueDateDialog(page)).toBeHidden();
     await expect(dueDate).toHaveValue('2026-12-19');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();

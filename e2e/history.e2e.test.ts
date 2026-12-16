@@ -19,7 +19,7 @@ test.describe('History', () => {
 
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await page
       .getByRole('tablist', { name: 'Areas' })
       .getByRole('tab', { name: 'Progress' })
