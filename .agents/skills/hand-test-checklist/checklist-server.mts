@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import {
@@ -459,3 +459,22 @@ createServer((request, response) => {
 
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
+
+let mainCommit = '';
+let isUpdating = false;
+
+function updateCopiesWhenMainMoves() {
+  if (isUpdating) return;
+  const remote = execFileSync('git', ['ls-remote', 'origin', 'main'], { encoding: 'utf8' });
+  const commit = remote.split('\t')[0] ?? '';
+  if (!commit || commit === mainCommit) return;
+  mainCommit = commit;
+  isUpdating = true;
+  const script = new URL('./update-copies.mts', import.meta.url).pathname;
+  spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' }).on('exit', () => {
+    isUpdating = false;
+  });
+}
+
+setInterval(updateCopiesWhenMainMoves, 60_000);
+updateCopiesWhenMainMoves();
