@@ -6,6 +6,7 @@ import type { MenuItemProps } from '../layout.domain';
 
 export function MenuItem({
   label,
+  spokenLabel,
   leading,
   isBusy = false,
   isDisabled = false,
@@ -17,7 +18,7 @@ export function MenuItem({
   return (
     <Pressable
       role="menuitem"
-      aria-label={label}
+      aria-label={spokenLabel ?? label}
       aria-busy={isBusy}
       disabled={isBusy || isDisabled}
       style={[styles.item, isChosen && styles.chosenItem, isDisabled && styles.disabled]}

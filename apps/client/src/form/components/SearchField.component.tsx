@@ -12,7 +12,13 @@ export function SearchField({ label, value, style, onChangeText }: SearchFieldPr
 
   return (
     <View style={[styles.search, style]}>
-      <Search size={17} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+      <Search
+        size={17}
+        color={colors.mutedForeground}
+        strokeWidth={iconStrokeWidth}
+        style={styles.icon}
+        aria-hidden
+      />
       <TextInput
         aria-label={label}
         placeholder={label}
@@ -37,6 +43,7 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
+  icon: { flexShrink: 0 },
   searchInput: {
     flex: 1,
     height: '100%',

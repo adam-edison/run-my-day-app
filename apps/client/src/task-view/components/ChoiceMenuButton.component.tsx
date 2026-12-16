@@ -20,12 +20,13 @@ export function ChoiceMenuButton<Value extends string>({
   const menu = useMenuAnchor();
   const chosen = choices.find(choice => choice.value === value);
   const valueLabel = chosen?.label ?? 'Choose';
+  const spokenValue = chosen?.spokenLabel ?? valueLabel;
 
   return (
     <>
       <Pressable
         role="button"
-        aria-label={`${label}, ${valueLabel}`}
+        aria-label={`${label}, ${spokenValue}`}
         aria-haspopup="menu"
         aria-expanded={menu.isOpen}
         style={styles.button}
@@ -52,6 +53,7 @@ export function ChoiceMenuButton<Value extends string>({
           <MenuItem
             key={choice.value}
             label={choice.label}
+            spokenLabel={choice.spokenLabel}
             isChosen={choice.value === value}
             onPress={() => {
               menu.close();
@@ -68,10 +70,13 @@ const useStyles = themedStyles(colors => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.xxs,
+    flexShrink: 1,
+    minWidth: 0,
     height: 36,
     maxWidth: '100%',
-    paddingHorizontal: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.pill,

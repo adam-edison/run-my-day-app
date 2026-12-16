@@ -25,11 +25,11 @@ export function FilterConnector({ index, group, groupPath, onEdit }: FilterConne
 
   return (
     <View style={styles.cell}>
-      <ThemedText variant="muted">{index === 0 ? 'Where' : match?.label}</ThemedText>
+      <ThemedText variant="muted">{match?.label}</ThemedText>
     </View>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  cell: { width: 76, alignItems: 'flex-start' },
+  cell: { alignItems: 'flex-start' },
 }));
