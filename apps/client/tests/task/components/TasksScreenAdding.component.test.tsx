@@ -150,4 +150,23 @@ describe('adding a task on the task screen', () => {
     expect(await screen.findByRole('link', { name: 'Water plants' })).toBeOnTheScreen();
     expect(taskApi.listSignals).toHaveLength(2);
   });
+
+  it('keeps the field open during a save, and keeps the title typed during it', async () => {
+    const taskApi = new PendingTaskSaveApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+    const title = screen.getByLabelText('Task title');
+
+    await user.type(title, 'Pay rent', { submitEditing: true, skipBlur: true });
+
+    expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
+    expect(title).toBeEnabled();
+
+    await user.type(title, 'Water', { skipBlur: true });
+    await act(() => taskApi.finishSave());
+
+    expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
+    expect(title).toHaveDisplayValue('Water');
+  });
 });

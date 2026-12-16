@@ -154,6 +154,13 @@ interface UnconfirmedSave {
   onAction: () => void;
 }
 
+export interface WebKeyPress {
+  key: string;
+  isComposing?: boolean;
+  keyCode?: number;
+  shiftKey?: boolean;
+}
+
 export interface AddFormTexts {
   formLabel: string;
   fieldLabel: string;

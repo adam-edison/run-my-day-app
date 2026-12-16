@@ -64,4 +64,32 @@ describe('adding tasks in the routine editor', () => {
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
     });
   });
+
+  it('adds nothing on the web when Enter confirms an input method conversion or comes with Shift', async () => {
+    await withWebPlatform(async () => {
+      const taskApi = new PendingTaskSaveApiFake();
+      const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
+      await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
+      const user = userEvent.setup();
+      const field = await screen.findByLabelText('Task title');
+      const composingEnter = {
+        nativeEvent: { key: 'Enter', isComposing: true },
+        preventDefault: jest.fn(),
+      };
+      const shiftEnter = {
+        nativeEvent: { key: 'Enter', shiftKey: true },
+        preventDefault: jest.fn(),
+      };
+
+      await user.type(field, 'Stretch', { skipBlur: true });
+      await act(() => fireEvent(field, 'keyPress', composingEnter));
+      await act(() => fireEvent(field, 'keyPress', shiftEnter));
+
+      expect(screen.queryByText('Adding task…')).not.toBeOnTheScreen();
+      expect(composingEnter.preventDefault).not.toHaveBeenCalled();
+      expect(shiftEnter.preventDefault).not.toHaveBeenCalled();
+      expect(field).toHaveDisplayValue('Stretch');
+      expect(taskApi.createSignals).toHaveLength(0);
+    });
+  });
 });

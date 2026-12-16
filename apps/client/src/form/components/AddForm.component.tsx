@@ -25,7 +25,7 @@ export function AddForm({
 }: AddFormProps) {
   const colors = useThemeColors();
   const enterProps = useEnterKey(() => {
-    if (!isSaving) {
+    if (canAdd && !isSaving) {
       onSubmit();
     }
   });
