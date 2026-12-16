@@ -162,7 +162,7 @@ export interface PriorityMenuLayout {
 export interface MenuLayout {
   isMenuOnScreen: boolean;
   areItemsInsideMenu: boolean;
-  isFocusedItemOnScreen: boolean;
+  isFocusedItemInsideMenu: boolean;
 }
 
 export interface TaskViewsLayout {

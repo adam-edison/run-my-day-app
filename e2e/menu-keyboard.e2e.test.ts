@@ -6,7 +6,9 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
-const laidOut = { isMenuOnScreen: true, areItemsInsideMenu: true, isFocusedItemOnScreen: true };
+const laidOut = { isMenuOnScreen: true, areItemsInsideMenu: true, isFocusedItemInsideMenu: true };
+
+const scrolled = { isMenuOnScreen: true, areItemsInsideMenu: false, isFocusedItemInsideMenu: true };
 
 test.describe('menus by keyboard', () => {
   test('focuses the chosen or first item when a menu opens, and moves between items with Up, Down, Home, and End in every shared menu', async ({
@@ -112,6 +114,7 @@ test.describe('menus by keyboard', () => {
     await editorStatus.focus();
     await page.keyboard.press('Enter');
     await expect(statusMenu.getByRole('menuitem', { name: 'Done', exact: true })).toBeDisabled();
+    await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(statusMenu.getByRole('menuitem', { name: 'Done', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
@@ -119,9 +122,20 @@ test.describe('menus by keyboard', () => {
     await page.keyboard.press('ArrowDown');
     await expect(statusMenu.getByRole('menuitem', { name: 'Canceled', exact: true })).toBeFocused();
     await page.keyboard.press('Escape');
+    await expect(editorStatus).toBeFocused();
     await releaseUpdate();
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(editorStatus).toBeVisible();
+
+    await page.setViewportSize({ width: 393, height: 420 });
+    await editorStatus.focus();
+    await page.keyboard.press('Enter');
+    await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
+    await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(scrolled);
+    await page.keyboard.press('End');
+    await expect(statusMenu.getByRole('menuitem', { name: 'Canceled', exact: true })).toBeFocused();
+    await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(scrolled);
+    await page.keyboard.press('Escape');
+    await expect(editorStatus).toBeFocused();
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await editorStatus.focus();
@@ -129,6 +143,7 @@ test.describe('menus by keyboard', () => {
     await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(laidOut);
     await page.keyboard.press('Escape');
+    await expect(editorStatus).toBeFocused();
 
     await page.getByRole('button', { name: 'Account', exact: true }).focus();
     await page.keyboard.press('Enter');

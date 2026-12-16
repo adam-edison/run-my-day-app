@@ -10,11 +10,11 @@ import type { MenuProps } from '../layout.domain';
 export function Menu({ label, isOpen, anchor, footer, onClose, children }: MenuProps) {
   const styles = useStyles();
   const onRequestClose = useCloseRequest(isOpen, onClose);
-  const { menuRef, chosenItemRef } = useMenuFocus(isOpen);
+  const { menuRef, chosenItemRef } = useMenuFocus(isOpen, anchor !== null);
 
   return (
     <Modal transparent visible={isOpen} animationType="none" onRequestClose={onRequestClose}>
-      <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
+      <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
       <View style={[styles.popup, anchor ?? styles.unmeasured]}>
         <View ref={menuRef} role="menu" aria-label={label} style={styles.menu}>
           <ChosenMenuItemContext value={chosenItemRef}>

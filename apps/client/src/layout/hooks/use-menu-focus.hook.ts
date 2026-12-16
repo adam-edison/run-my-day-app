@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
 import type { ViewElement } from '../layout.domain';
 
-export function useMenuFocus(isOpen: boolean) {
+export function useMenuFocus(isOpen: boolean, isPositioned: boolean) {
   const chosenItemRef = useRef<ViewElement>(null);
-  const [menu, setMenu] = useState<ViewElement | null>(null);
+  const menuRef = useRef<ViewElement>(null);
 
   useEffect(() => {
-    const element = isOpen && Platform.OS === 'web' ? toHtmlElement(menu) : null;
+    const isReady = isOpen && isPositioned && Platform.OS === 'web';
+    const element = isReady ? toHtmlElement(menuRef.current) : null;
 
     if (element === null) {
       return;
@@ -19,9 +20,9 @@ export function useMenuFocus(isOpen: boolean) {
     globalThis.document.addEventListener('keydown', listener);
 
     return () => globalThis.document.removeEventListener('keydown', listener);
-  }, [isOpen, menu]);
+  }, [isOpen, isPositioned]);
 
-  return { menuRef: setMenu, chosenItemRef };
+  return { menuRef, chosenItemRef };
 }
 
 function toMenuListener(menu: HTMLElement) {
