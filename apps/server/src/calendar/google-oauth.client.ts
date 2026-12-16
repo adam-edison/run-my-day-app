@@ -28,10 +28,12 @@ const tokenResponseSchema = z.looseObject({
 
 const accessTokenResponseSchema = z.looseObject({ access_token: z.string().min(1) });
 
-const rejectedGrantResponseSchema = z.looseObject({ error: z.literal('invalid_grant') });
+const rejectedGrantResponseSchema = z.looseObject({
+  error: z.enum(['invalid_grant', 'unauthorized_client']),
+});
 
 const refusedClientResponseSchema = z.looseObject({
-  error: z.enum(['invalid_client', 'unauthorized_client', 'deleted_client']),
+  error: z.enum(['invalid_client', 'deleted_client']),
 });
 
 export class GoogleOAuthClient implements GoogleOAuthClientInterface {

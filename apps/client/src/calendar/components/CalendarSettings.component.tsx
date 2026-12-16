@@ -168,7 +168,7 @@ function toStatusText(status: CalendarStatus): string {
 
   if (status.state === 'clientRefused') {
     return (
-      "Google refuses this server's Google client. " +
+      "Google does not accept this server's Google client ID or secret. " +
       'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
     );
   }

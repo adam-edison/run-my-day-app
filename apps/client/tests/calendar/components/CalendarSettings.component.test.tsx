@@ -155,8 +155,8 @@ describe('calendar settings', () => {
 
       expect(
         await screen.findByText(
-          "Google refuses this server's Google client. Check GOOGLE_CLIENT_ID and " +
-            'GOOGLE_CLIENT_SECRET in the server settings.'
+          "Google does not accept this server's Google client ID or secret. " +
+            'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
         )
       ).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeOnTheScreen();

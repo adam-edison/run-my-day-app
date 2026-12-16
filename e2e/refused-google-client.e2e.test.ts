@@ -36,8 +36,8 @@ calendarTest.describe('A Google client that Google refuses', () => {
       await page.reload();
 
       await expect(card).toContainText(
-        "Google refuses this server's Google client. Check GOOGLE_CLIENT_ID and " +
-          'GOOGLE_CLIENT_SECRET in the server settings.'
+        "Google does not accept this server's Google client ID or secret. " +
+          'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
       );
       await expect(card.getByRole('button', { name: 'Try again' })).toHaveCount(0);
       await expect(card.getByRole('button', { name: /^Blocks calendar, / })).toHaveCount(0);

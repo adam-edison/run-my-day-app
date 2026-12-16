@@ -39,7 +39,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
     expect(statusWithRightSecret.body).toMatchObject({ state: 'connected', blocksCalendar: null });
   });
 
-  it.each(['invalid_client', 'unauthorized_client', 'deleted_client'] as const)(
+  it.each(['invalid_client', 'deleted_client'] as const)(
     'reports the refused client when Google answers the refresh with %s',
     async refusedClientError => {
       const google = await startGoogleServiceFake();
@@ -53,6 +53,18 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
       expect(status.body).toEqual({ state: 'clientRefused' });
     }
   );
+
+  it('asks to connect again when Google says the stored grant belongs to another client', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const { agent } = await signUpCalendarUser(app, '192.0.2.34');
+
+    await connectCalendar(agent);
+    google.refusedClientError = 'unauthorized_client';
+    const status = await agent.get('/api/settings/calendar');
+
+    expect(status.body).toEqual({ state: 'reconnectNeeded' });
+  });
 
   it('disconnects while Google refuses the client', async () => {
     const google = await startGoogleServiceFake();
