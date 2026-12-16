@@ -51,6 +51,6 @@ export class TaskViewApiClient implements TaskViewApiInterface {
   async listRoutineTaskIds(signal: AbortSignal): Promise<string[]> {
     const routines = await this.serverConnection.rpc.routines.list({}, { signal });
     const entries = routines.flatMap(routine => routine.entries);
-    return entries.map(entry => entry.task.id);
+    return entries.flatMap(entry => ('task' in entry ? [entry.task.id] : []));
   }
 }
