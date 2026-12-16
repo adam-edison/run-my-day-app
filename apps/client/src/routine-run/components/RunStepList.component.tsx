@@ -38,7 +38,7 @@ export function RunStepList({ routineName, steps, currentIndex }: RunStepListPro
                     size={ICON_SIZE}
                     color={colors.mutedForeground}
                     strokeWidth={iconStrokeWidth}
-                    aria-label="Ended"
+                    aria-label="Done"
                   />
                 )}
               </View>

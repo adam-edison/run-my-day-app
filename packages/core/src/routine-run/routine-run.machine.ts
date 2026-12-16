@@ -1,7 +1,6 @@
 import { assertEvent, assign, setup } from 'xstate';
 
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
-import { toRetryDelay } from '../editor/editor-regions.helpers';
 import type {
   RoutineRunApis,
   RoutineRunClock,
@@ -20,7 +19,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     actors: createRoutineRunRequests(apis),
     delays: {
       stepTimeLeft: ({ context }) => toTimeLeft(context, clock),
-      retryDelay: toRetryDelay,
     },
     guards: {
       isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
@@ -46,9 +44,8 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         const realSeconds = toRealSeconds(now - context.currentStartedAt);
         return toEndedStepContents(context, realSeconds, now);
       }),
-      dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1), retryCount: 0 })),
+      dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1) })),
       recordSaveRefusal: assign(toSaveRefusalContents),
-      countRetry: assign(({ context }) => ({ retryCount: context.retryCount + 1 })),
     },
   }).createMachine({
     context: ({ input }) => ({
@@ -59,7 +56,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       currentStartedAt: 0,
       saves: [],
       notes: [],
-      retryCount: 0,
     }),
     initial: 'loading',
     states: {
@@ -98,10 +94,8 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 on: {
                   saved: { target: 'idle', actions: 'dropSentSave' },
                   saveRefused: { target: 'idle', actions: ['recordSaveRefusal', 'dropSentSave'] },
-                  saveUnconfirmed: 'retrying',
                 },
               },
-              retrying: { after: { retryDelay: 'sending' }, exit: 'countRetry' },
             },
           },
         },

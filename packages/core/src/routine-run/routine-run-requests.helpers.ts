@@ -56,7 +56,7 @@ async function attemptStepSave(
       ? { type: 'saved' }
       : { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) };
   } catch {
-    return { type: 'saveUnconfirmed' };
+    return { type: 'saveRefused', reason: 'unconfirmed' };
   }
 }
 

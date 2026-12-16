@@ -3,22 +3,25 @@ import { Temporal } from 'temporal-polyfill';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
-import { isStepEnded } from '../task/task-progress.helpers';
+import { completeAllSteps, isStepEnded, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Task, TaskStatus } from '../task/task.domain';
 import type { RunStep } from './routine-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
 export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: string): RunStep[] {
-  const playedTaskIds = new Set<string>();
-  const playingTasks = routine.entries
-    .map(entry => entry.task)
-    .filter(task => {
-      const isPlaying = !playedTaskIds.has(task.id) && isTaskPlaying(task, history, now);
-      playedTaskIds.add(task.id);
-      return isPlaying;
-    });
-  return playingTasks.flatMap(toOpenRunSteps);
+  const tasksAfterRun = new Map<string, Task>();
+  return routine.entries.flatMap(entry => {
+    const task = tasksAfterRun.get(entry.task.id) ?? entry.task;
+
+    if (!isTaskPlaying(task, history, now)) {
+      return [];
+    }
+
+    const completed = toCompletedTask(task, history, now);
+    tasksAfterRun.set(task.id, completed);
+    return toOpenRunSteps(task);
+  });
 }
 
 function toOpenRunSteps(task: Task): RunStep[] {
@@ -31,6 +34,12 @@ function toOpenRunSteps(task: Task): RunStep[] {
       stepTitle: step.title,
       estimateSeconds: step.estimateSeconds,
     }));
+}
+
+function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): Task {
+  const steps = completeAllSteps(task.steps);
+  const done = { ...task, steps, status: 'done' as const };
+  return restartRecurringTask(done, { history, now });
 }
 
 function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {

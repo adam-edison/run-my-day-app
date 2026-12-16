@@ -49,7 +49,7 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
     );
   }
 
-  const notes = <RunSaveNotes notes={state.notes} isRetryingSave={state.isRetryingSave} />;
+  const notes = <RunSaveNotes notes={state.notes} />;
 
   if (phase === 'complete') {
     return (
@@ -66,7 +66,7 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
       <View style={isPhone ? styles.column : styles.row}>
         <RunStepPanel state={state} now={now} onDone={confirmDone} />
         {isPhone ? (
-          <RunUpNext routineName={routineName} nextStep={steps[currentIndex + 1]} />
+          <RunUpNext routineName={routineName} nextSteps={steps.slice(currentIndex + 1)} />
         ) : (
           <RunStepList routineName={routineName} steps={steps} currentIndex={currentIndex} />
         )}

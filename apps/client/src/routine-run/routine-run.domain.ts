@@ -19,7 +19,7 @@ export interface RunStepListProps {
 
 export interface RunUpNextProps {
   routineName: string;
-  nextStep: RunStep | undefined;
+  nextSteps: RunStep[];
 }
 
 export interface RunCompleteProps {
@@ -30,7 +30,6 @@ export interface RunCompleteProps {
 
 export interface RunSaveNotesProps {
   notes: SaveNote[];
-  isRetryingSave: boolean;
 }
 
 export interface CountdownProps {

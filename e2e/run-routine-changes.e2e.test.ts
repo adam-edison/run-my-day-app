@@ -2,21 +2,20 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import {
   addRoutine,
   addTask,
-  createAccount,
+  readTask,
+  toTimesSpent,
   deleteTask,
   failNextRequest,
   markFirstStepDone,
-  readDueDate,
-  readTaskStatus,
-  readTimesSpent,
   startRoutine,
 } from './_fixtures/routine-run';
+import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('which entries a run plays, and changes during a run', () => {
-  test('passes over a Backlog task and a task due in two days, plays a weekly task due yesterday, and moves it a week on', async ({
+  test('passes over a Backlog task and a task due in two days, plays a task due yesterday that repeats every 7 days, and moves its due date past today', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -45,11 +44,13 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: 'Evening routine complete' })).toBeVisible();
-    await expect.poll(() => readDueDate(page, waterPlants)).not.toBe(yesterday);
-    const movedDue = (await readDueDate(page, waterPlants)) ?? '';
+    await expect
+      .poll(async () => (await readTask(page, waterPlants)).due?.date)
+      .not.toBe(yesterday);
+    const movedDue = (await readTask(page, waterPlants)).due?.date ?? '';
     expect(movedDue > today).toBe(true);
-    expect(await readTaskStatus(page, waterPlants)).toBe('ready');
-    expect(await readTimesSpent(page, waterPlants)).toEqual([null]);
+    expect((await readTask(page, waterPlants)).status).toBe('ready');
+    expect(toTimesSpent(await readTask(page, waterPlants))).toEqual([null]);
 
     await startRoutine(page, 'Evening routine');
 
@@ -81,7 +82,9 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
-    await expect.poll(() => readTimesSpent(page, cleanKitchen)).toEqual([60, 1, null]);
+    await expect
+      .poll(async () => toTimesSpent(await readTask(page, cleanKitchen)))
+      .toEqual([60, 1, null]);
     await page.clock.fastForward('02:00');
     await expect(timer).toHaveText(/^7:5\d$|^8:00$/);
 
@@ -92,7 +95,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(timer).toHaveText(/^9:5\d$|^10:00$/);
   });
 
-  test('keeps running when a task is deleted elsewhere or a save goes unanswered, and says which step was not saved', async ({
+  test('keeps running when a task is deleted elsewhere or a save cannot reach the server, and says which step may not be saved', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -109,24 +112,23 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await done.click();
 
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(page.getByText('“Make bed” was not saved, because it was deleted.')).toBeVisible();
+    await expect(
+      page.getByText('“Make bed” was not saved, because it or its task was deleted.')
+    ).toBeVisible();
 
     await failNextRequest(page, '**/rpc/tasks/markStepDone');
     await done.click();
 
     await expect(current.getByRole('heading', { name: 'Stretch' })).toBeVisible();
     await expect(
-      page.getByText('Not saved yet. The app keeps trying to reach the server.')
+      page.getByText('“Shower” may not be saved, because the app could not reach the server.')
     ).toBeVisible();
-    await expect.poll(() => readTaskStatus(page, shower)).toBe('done');
-    await expect(
-      page.getByText('Not saved yet. The app keeps trying to reach the server.')
-    ).toBeHidden();
+    expect((await readTask(page, shower)).status).toBe('ready');
 
     await done.click();
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-    await expect.poll(() => readTaskStatus(page, stretch)).toBe('done');
+    await expect.poll(async () => (await readTask(page, stretch)).status).toBe('done');
   });
 
   test('says a routine that does not exist could not be found, and tries a failed load again', async ({

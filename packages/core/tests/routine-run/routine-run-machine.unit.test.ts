@@ -83,7 +83,7 @@ describe('a routine run', () => {
     actor.stop();
   });
 
-  it('keeps running and notes a step whose task was deleted, and tries an unanswered save again', async () => {
+  it('keeps running and notes a step whose task was deleted, and an unanswered save that it does not send again', async () => {
     const makeBed = toTask('Make bed', 60);
     const shower = toTask('Shower', 60);
     const stretch = toTask('Stretch', 60);
@@ -99,15 +99,15 @@ describe('a routine run', () => {
     await vi.advanceTimersByTimeAsync(0);
     actor.send({ type: 'doneConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
-    const whileRetrying = toRoutineRunState(actor.getSnapshot());
-    await vi.advanceTimersByTimeAsync(SECOND);
-    const afterRetry = toRoutineRunState(actor.getSnapshot());
+    await vi.advanceTimersByTimeAsync(10 * SECOND);
+    const state = toRoutineRunState(actor.getSnapshot());
 
-    expect(whileRetrying.notes).toEqual([{ stepTitle: 'Do it', reason: 'deleted' }]);
-    expect(whileRetrying.isRetryingSave).toBe(true);
-    expect(whileRetrying.steps[whileRetrying.currentIndex]?.taskTitle).toBe('Stretch');
-    expect(afterRetry.isRetryingSave).toBe(false);
-    expect(markStepDone).toHaveBeenCalledTimes(3);
+    expect(state.notes).toEqual([
+      { stepTitle: 'Do it', reason: 'deleted' },
+      { stepTitle: 'Do it', reason: 'unconfirmed' },
+    ]);
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Stretch');
+    expect(markStepDone).toHaveBeenCalledTimes(2);
     actor.stop();
   });
 

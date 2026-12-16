@@ -1,18 +1,9 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-import { fillNewAccount } from './account';
 import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
-import type { CreatedTask, RunScreenLayout, TaskSetup } from './routine-run.domain';
+import type { CreatedTask, RunScreenLayout, SavedTask, TaskSetup } from './routine-run.domain';
 
 const CSRF_HEADERS = { 'x-csrf-token': 'orpc' };
-
-export async function createAccount(page: Page, email: string): Promise<void> {
-  const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  await page.goto('/create-account');
-  await fillNewAccount(page, account);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByLabel('Task title')).toBeVisible();
-}
 
 export async function addTask(page: Page, setup: TaskSetup): Promise<CreatedTask> {
   const created = await page.request.post('/api/tasks', {
@@ -65,31 +56,16 @@ export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<
   });
 }
 
-export async function readTaskStatus(page: Page, task: CreatedTask): Promise<string> {
+export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask> {
   const response = await page.request.get(`/api/tasks/${task.id}`, {
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });
-  const body: { status: string } = await response.json();
-  return body.status;
+  return response.json();
 }
 
-export async function readTimesSpent(page: Page, task: CreatedTask): Promise<(number | null)[]> {
-  const response = await page.request.get(`/api/tasks/${task.id}`, {
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-  const body: { steps: { timeSpentSeconds: number | null }[] } = await response.json();
-  return body.steps.map(step => step.timeSpentSeconds);
-}
-
-export async function readDueDate(page: Page, task: CreatedTask): Promise<string | null> {
-  const response = await page.request.get(`/api/tasks/${task.id}`, {
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-  const body: { due: { date: string } | null } = await response.json();
-  return body.due?.date ?? null;
+export function toTimesSpent(task: SavedTask): (number | null)[] {
+  return task.steps.map(step => step.timeSpentSeconds);
 }
 
 export async function startRoutine(page: Page, name: string): Promise<void> {

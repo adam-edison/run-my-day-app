@@ -9,7 +9,6 @@ export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState
     steps,
     currentIndex,
     currentEndsAt: toCurrentEndsAt(snapshot.context),
-    isRetryingSave: snapshot.matches({ active: { saving: 'retrying' } }),
     notes,
   };
 }

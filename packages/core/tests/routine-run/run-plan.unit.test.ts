@@ -9,6 +9,7 @@ describe('which routine entries play', () => {
     const monday = '2026-12-14T12:00:00.000Z';
     const tuesday = '2026-12-15T12:00:00.000Z';
     const wednesday = '2026-12-16T12:00:00.000Z';
+    const friday = '2026-12-18T12:00:00.000Z';
     const waterPlants = {
       ...toTask('Water plants', 300),
       due: { date: '2026-12-14', time: null },
@@ -28,6 +29,8 @@ describe('which routine entries play', () => {
     const movedWaterPlants = completeAt(waterPlants, monday);
     const onTuesday = toPlayingTitles([movedWaterPlants, payRent], tuesday);
     const onWednesday = toPlayingTitles([movedWaterPlants, payRent], wednesday);
+    const fridayWaterPlants = completeAt(movedWaterPlants, wednesday);
+    const onFriday = toPlayingTitles([fridayWaterPlants], friday);
     const onDecemberFirst = toPlayingTitles([payRent], '2026-12-01T12:00:00.000Z');
     const afterRentPaid = toPlayingTitles([completeAt(payRent, wednesday)], wednesday);
 
@@ -35,6 +38,8 @@ describe('which routine entries play', () => {
     expect(onMonday).toEqual(['Water plants', 'Pay rent']);
     expect(onTuesday).toEqual(['Pay rent']);
     expect(onWednesday).toEqual(['Water plants', 'Pay rent']);
+    expect(fridayWaterPlants.due).toEqual({ date: '2026-12-18', time: null });
+    expect(onFriday).toEqual(['Water plants']);
     expect(onDecemberFirst).toEqual(['Pay rent']);
     expect(afterRentPaid).toEqual([]);
   });
@@ -101,7 +106,7 @@ describe('which routine entries play', () => {
     ]);
   });
 
-  it('plays a task that appears twice in a routine only once in a run', () => {
+  it('plays a one-time task that appears twice in a routine once, because the first entry completes it', () => {
     const shower = toTask('Shower', 60);
 
     const titles = toPlayingTitles(

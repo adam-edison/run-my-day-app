@@ -27,3 +27,9 @@ export interface RunScreenLayout {
   arePartsApart: boolean;
   areTextsInsideTheirCards: boolean;
 }
+
+export interface SavedTask {
+  status: string;
+  due: { date: string } | null;
+  steps: { timeSpentSeconds: number | null }[];
+}
