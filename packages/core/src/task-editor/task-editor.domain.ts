@@ -1,3 +1,4 @@
+import type { EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -70,8 +71,7 @@ export interface TaskEditorEffects {
   copySteps(steps: StepDraft[]): void;
 }
 
-export type TaskEditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
+export type TaskEditorPhase = EditorPhase;
 
 export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused';
 
