@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { RefusingDayAndTimeApiFake } from '../../_fakes/day-and-time/refusing-day-and-time-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
@@ -60,7 +61,7 @@ describe('day and time settings screen', () => {
     ).toBeOnTheScreen();
   });
 
-  it('shows the stored UTC, with no Automatic choice, on a device at Etc/GMT+11', async () => {
+  it('shows the stored UTC, with no Automatic choice, on a device at Etc/GMT+11, and saves nothing', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake([
       {
         effectiveFrom: '2026-12-01T00:00:00.000Z',
@@ -83,6 +84,25 @@ describe('day and time settings screen', () => {
     expect(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: /^Automatic/ })).not.toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
+  });
+
+  it('shows a time zone message when the server refuses the chosen time zone', async () => {
+    const dayAndTimeApi = new RefusingDayAndTimeApiFake('invalidSettings');
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+    await user.press(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server does not accept this time zone. Choose another time zone.'
+    );
+    expect(screen.queryByText(/title/i)).not.toBeOnTheScreen();
   });
 
   it('shows the latest saved settings', async () => {

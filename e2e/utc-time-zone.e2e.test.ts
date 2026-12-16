@@ -1,6 +1,6 @@
-import { chooseFromAccountMenu, fillSignIn } from './_fixtures/account';
+import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { createAccount, readTimeZoneListLayout } from './_fixtures/time-zone';
+import { readTimeZoneListLayout } from './_fixtures/time-zone-layout';
 
 const utcLabel = '(GMT+0) Coordinated Universal Time';
 
@@ -18,7 +18,7 @@ const fittingLayout = {
 test.describe('UTC time zone', () => {
   test.use({ timezoneId: 'Etc/UTC' });
 
-  test('stores UTC for a UTC device, offers it in the list, and keeps it on a device outside the list', async ({
+  test('stores UTC for a UTC device, offers it in the list, keeps it on a device outside the list, and saves a chosen UTC', async ({
     page,
     browser,
     baseURL,

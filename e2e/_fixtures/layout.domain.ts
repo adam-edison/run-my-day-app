@@ -151,3 +151,10 @@ export interface ReadOnlyEditorLayout {
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
 }
+
+export interface TimeZoneListLayout {
+  isDialogInsideScreen: boolean;
+  areChoicesInsideDialog: boolean;
+  isPageInsideScreenWidth: boolean;
+  choiceLineCount: number;
+}

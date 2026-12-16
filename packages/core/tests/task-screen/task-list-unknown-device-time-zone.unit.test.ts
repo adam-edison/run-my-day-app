@@ -47,7 +47,7 @@ describe('task list due status on a device time zone outside the list', () => {
     expect(items.map(item => item.dueStatus)).toEqual(['overdue']);
   });
 
-  it('makes "due Fri 09:00" due today at 16:00 UTC Thursday on a device at Etc/GMT-14', () => {
+  it('counts Etc/GMT-14 as 14 hours ahead of UTC, so "due Fri 09:00" is due today at 16:00 UTC Thursday', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
