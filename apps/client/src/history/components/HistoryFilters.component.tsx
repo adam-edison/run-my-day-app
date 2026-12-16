@@ -1,10 +1,9 @@
 import { historyKindChoices, historyRangeChoices } from '@run-my-day/core/history-screen';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
@@ -19,10 +18,10 @@ export function HistoryFilters({
 }: HistoryFiltersProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const isPhone = useScreenSizeName() === 'phone';
-  const [barWidth, setBarWidth] = useState(Number.POSITIVE_INFINITY);
+  const { width: windowWidth } = useWindowDimensions();
+  const [barWidth, setBarWidth] = useState(windowWidth);
   const [isRangeMenuOpen, setIsRangeMenuOpen] = useState(false);
-  const isCompact = isPhone || barWidth < compactBarWidth;
+  const isCompact = barWidth < compactBarWidth;
   const rangeLabel = historyRangeChoices.find(choice => choice.value === filter.range)?.label;
 
   return (

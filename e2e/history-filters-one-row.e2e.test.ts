@@ -94,6 +94,9 @@ test.describe('History filters on one row', () => {
     await expect(page.getByText('Run My Day', { exact: true })).toBeVisible();
     await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
 
+    await page.setViewportSize({ width: 740, height: 800 });
+    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
+
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(desktopLayout);
   });
