@@ -28,6 +28,7 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 
 - Under the title, a "Preconditions:" line says where to open the app, at what window size, and how to sign in.
 - Each test case starts with a `## <number>. <short goal>` heading.
+- Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
 - Its "Steps:" list is numbered, with exactly one action per step, such as one press, one typed text, or one reload.
 - Its "Expected:" list follows, with one checkable fact per bullet. The test case has one expected result, checked after its last step.
 - An `[assumption]` goes in the Expected list as its own bullet.

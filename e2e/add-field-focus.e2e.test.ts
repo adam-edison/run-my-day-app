@@ -1,6 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
 import { holdNextRequest } from './_fixtures/held-request';
-import { addTasksAndOpenRoutine } from './_fixtures/routines';
+import {
+  addRoutineThroughApi,
+  addTaskThroughApi,
+  addTasksAndOpenRoutine,
+} from './_fixtures/routines';
+import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -36,6 +41,37 @@ test.describe('add field focus', () => {
       await expect(page.getByText('All changes saved')).toBeVisible();
     });
   }
+
+  test('adds an included routine with Enter, then a typed task, with no click between them', async ({
+    page,
+  }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    await createAccount(page, 'add-focus-included@example.com');
+    const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
+    await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }]);
+    await addRoutineThroughApi(page, 'Morning routine', []);
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'Morning routine' }).click();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
+
+    await field.click();
+    await page.keyboard.type('Cleaning');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+
+    await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+
+    await page.keyboard.type('Stretch');
+    await page.keyboard.press('Enter');
+
+    await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/, /Stretch/]);
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
 
   test('keeps the text typed while a new task saves, and keeps the field focused', async ({
     page,

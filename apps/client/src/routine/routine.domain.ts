@@ -1,6 +1,11 @@
 import type { Routine } from '@run-my-day/core/routine';
-import type { EntryDraft, EntryMode, RoutineEditorState } from '@run-my-day/core/routine-editor';
-import type { Task } from '@run-my-day/core/task';
+import type {
+  EntryContent,
+  EntryDraft,
+  EntryMode,
+  RoutineEditorState,
+} from '@run-my-day/core/routine-editor';
+import type { ReactNode } from 'react';
 
 import type { TaskSummary } from '../task/task.domain';
 
@@ -45,10 +50,7 @@ export interface EntryActions {
   removeSelected: () => void;
 }
 
-export interface EntryItem {
-  entry: EntryDraft;
-  task: TaskSummary;
-}
+export type EntryItem = { entry: EntryDraft } & ({ task: TaskSummary } | { routine: Routine });
 
 export interface EntryListProps {
   entries: EntryItem[];
@@ -83,9 +85,15 @@ export interface EntrySelectionBarProps {
   onDone: () => void;
 }
 
+export interface IncludedRoutineRowProps {
+  routine: Routine;
+  leading: ReactNode;
+  isLinkDisabled: boolean;
+}
+
 export interface MatchHighlightInput {
-  matchingTasks: Task[];
-  onChooseTask: (task: Task) => void;
+  matches: EntryContent[];
+  onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
 }
 
@@ -93,11 +101,11 @@ export interface AddEntryFormProps {
   title: string;
   titleError: string | null;
   saveError: string | null;
-  matchingTasks: Task[];
+  matches: EntryContent[];
   canAdd: boolean;
   isAdding: boolean;
   onChangeTitle: (title: string) => void;
-  onChooseTask: (task: Task) => void;
+  onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
   onFocusField: () => void;
 }

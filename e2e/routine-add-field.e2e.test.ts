@@ -30,7 +30,7 @@ test.describe('routine add field', () => {
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
-    const matches = page.getByRole('listbox', { name: 'Matching tasks' });
+    const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const showNotes = matches.getByRole('option', { name: 'Add Show notes' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
@@ -84,7 +84,7 @@ test.describe('routine add field', () => {
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
-    const matches = page.getByRole('listbox', { name: 'Matching tasks' });
+    const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const showNotes = matches.getByRole('option', { name: 'Add Show notes' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
@@ -123,7 +123,7 @@ test.describe('routine add field', () => {
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
-    const matches = page.getByRole('listbox', { name: 'Matching tasks' });
+    const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
     await page.setViewportSize({ width: 1280, height: 800 });

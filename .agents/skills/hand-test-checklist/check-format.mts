@@ -30,6 +30,9 @@ cases.forEach((block, index) => {
   const heading = block.split('\n')[0];
   const name = `Case ${index + 1}`;
   if (!new RegExp(`^${index + 1}\\. \\S`).test(heading)) problems.push(`${name}: its heading must be "## ${index + 1}. <goal>".`);
+  const unquotedHeading = heading.replace(/"[^"]*"/g, '""');
+  const twoBehaviors = `${name}: its goal joins two behaviors with "and". Split it into two test cases.`;
+  if (/\band\b/i.test(unquotedHeading)) problems.push(twoBehaviors);
   const stepsAt = block.search(/^Steps:\s*$/m);
   const expectedAt = block.search(/^Expected:\s*$/m);
   if (stepsAt < 0) problems.push(`${name}: it needs a "Steps:" list.`);
