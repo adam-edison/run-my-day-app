@@ -298,6 +298,18 @@ Clean kitchen
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
 ```
 
+A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
+
+```text
+Clean kitchen, Done
+  [x] Dishes     done, 12 min time spent
+  [x] Counters   done, 5 min time spent
+  you add the step "Floor"         -> refused, the task is Done
+  you change the status to Ready   -> Dishes and Counters are Ready, with no time spent
+                                      the History still shows Dishes 12 min and Counters 5 min
+  you add the step "Floor"         -> saved, Floor is Ready
+```
+
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
 
 ```text

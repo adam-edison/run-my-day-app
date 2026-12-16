@@ -28,7 +28,9 @@
     "./task-editor": "./src/task-editor/task-editor.ts",
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
-    "./task-view": "./src/task-view/task-view.ts"
+    "./task-view": "./src/task-view/task-view.ts",
+    "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
+    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

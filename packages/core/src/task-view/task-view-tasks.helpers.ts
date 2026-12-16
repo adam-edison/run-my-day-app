@@ -17,16 +17,16 @@ import type {
   TaskViewSortValuePair,
 } from './task-view.domain';
 
-export function toTaskViewTasks(
+export function toTaskViewTasks<ViewTask extends Task>(
   { filter, sorts }: TaskViewQuery,
-  tasks: Task[],
+  tasks: ViewTask[],
   context: TaskViewContext
-): Task[] {
+): ViewTask[] {
   const today = toUserDate(context.history, context.now);
   const moment: TaskViewMoment = { ...context, today };
   const shownTasks = tasks.filter(task => isShownByInboxRule(filter, task));
   const matchingTasks = shownTasks.filter(task => isGroupMatch(filter, task, moment));
-  const sortedTasks = matchingTasks.map(task => ({
+  const sortedTasks: TaskViewSortedTask<ViewTask>[] = matchingTasks.map(task => ({
     task,
     values: sorts.map(sort => toSortValue(sort, task, moment)),
   }));
