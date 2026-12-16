@@ -94,12 +94,14 @@ ${preconditions}
 </section>`;
 }
 
-function lastSubmission(ticket: string): string {
-  const times = readdirSync(RESULTS_FOLDER)
+function lastSubmission(ticket: string, caseCount: number): string {
+  const files = readdirSync(RESULTS_FOLDER)
     .filter(name => name.startsWith(`${ticket}-`))
-    .map(name => statSync(`${RESULTS_FOLDER}/${name}`).mtimeMs);
-  if (times.length === 0) return 'Not submitted yet';
-  const submittedAt = new Date(Math.max(...times));
+    .map(name => `${RESULTS_FOLDER}/${name}`)
+    .sort((first, second) => statSync(second).mtimeMs - statSync(first).mtimeMs);
+  if (files.length === 0) return 'Not submitted yet';
+  const latest = files[0];
+  const submittedAt = new Date(statSync(latest).mtimeMs);
   const dateFormat: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     month: 'short',
@@ -108,7 +110,12 @@ function lastSubmission(ticket: string): string {
     minute: '2-digit',
   };
   const readable = submittedAt.toLocaleString('en-US', dateFormat);
-  return `Last submitted ${readable} (${timeAgo(submittedAt)})`;
+  const report = readFileSync(latest, 'utf8');
+  const passed = report.match(/^\d+\. passed$/gm)?.length ?? 0;
+  const failed = report.match(/^\d+\. failed$/gm)?.length ?? 0;
+  const unchecked = Math.max(caseCount - passed - failed, 0);
+  const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
+  return `Last submitted ${readable} (${timeAgo(submittedAt)}): ${counts}`;
 }
 
 function timeAgo(date: Date): string {
@@ -129,7 +136,7 @@ function ticketPage(ticket: string): string {
 <title>#${ticket} hand test</title><style>${STYLE}</style></head><body><main>
 <p><a href="/">All hand tests</a></p>
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
-<p class="submitted">${lastSubmission(ticket)}</p>
+<p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
 <div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
 <footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
@@ -166,7 +173,7 @@ function indexPage(): string {
   const rows = listTickets()
     .map(ticket => {
       const handTest = readHandTest(ticket);
-      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div><div class="submitted">${lastSubmission(ticket)}</div></li>`;
+      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div><div class="submitted">${lastSubmission(ticket, handTest.cases.length)}</div></li>`;
     })
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Hand tests</title><style>${STYLE}</style></head>
