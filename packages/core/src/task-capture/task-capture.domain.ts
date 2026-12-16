@@ -1,4 +1,5 @@
-import type { CreateTaskRequest, TaskRejection, TaskSaveEvent } from '../task/task.domain';
+import type { TaskRejection } from '../task/task.domain';
+import type { CreateTaskRequest, TaskSaveEvent } from '../task/task-create.domain';
 
 export interface TaskCaptureEffects {
   closeCapture(): void;

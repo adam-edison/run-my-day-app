@@ -89,7 +89,7 @@ export class TestTaskRepository {
     });
   }
 
-  createTaskWithOneStep(userId: string, title: string): Promise<Task> {
+  async createTaskWithOneStep(userId: string, title: string): Promise<Task> {
     const steps = [
       {
         title,
@@ -100,11 +100,12 @@ export class TestTaskRepository {
       },
     ];
     const newTask = { title, status: 'ready' as const, priority: 'none' as const, steps, userId };
-    return this.databaseClient.runAsUser({
+    const { task } = await this.databaseClient.runAsUser({
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).createTask(newTask),
     });
+    return task;
   }
 
   deleteTask(userId: string, id: string): Promise<void> {
