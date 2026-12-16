@@ -40,6 +40,51 @@ describe('day and time settings screen', () => {
     ).toBeChecked();
   });
 
+  it('shows Automatic with Coordinated Universal Time chosen for a device set to UTC', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    expect(
+      screen.getByRole('radio', { name: 'Automatic: (GMT+0) Coordinated Universal Time' })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows the stored UTC, with no Automatic choice, on a device at Etc/GMT+11', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake([
+      {
+        effectiveFrom: '2026-12-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+    const deviceTimeZone = new DeviceTimeZoneFake('Etc/GMT+11');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    expect(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: /^Automatic/ })).not.toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([]);
+  });
+
   it('shows the latest saved settings', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake([
       {

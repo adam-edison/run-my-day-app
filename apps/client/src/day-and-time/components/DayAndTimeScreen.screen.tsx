@@ -79,7 +79,7 @@ export function DayAndTimeScreen() {
       <ChoiceField
         label="Time zone"
         choices={timeZoneOptions.map(toChoice)}
-        selectedValue={toSelectedTimeZone(draft)}
+        selectedValue={toSelectedTimeZone(draft, timeZoneOptions)}
         emptyLabel="Choose a time zone"
         errorMessage={timeZoneError}
         disabled={isSaving}
@@ -140,8 +140,13 @@ function toChoice({ timeZone, label }: TimeZoneChoice): Choice {
   return { value: timeZone, label };
 }
 
-function toSelectedTimeZone(draft: DayAndTimeDraft): string | null {
-  const isAutomatic = draft.timeZoneMode === 'automatic' && draft.timeZone !== null;
+function toSelectedTimeZone(
+  draft: DayAndTimeDraft,
+  timeZoneOptions: TimeZoneChoice[]
+): string | null {
+  const followsDevice = timeZoneOptions.some(option => option.timeZone === AUTOMATIC);
+  const isAutomatic =
+    draft.timeZoneMode === 'automatic' && draft.timeZone !== null && followsDevice;
   return isAutomatic ? AUTOMATIC : draft.timeZone;
 }
 

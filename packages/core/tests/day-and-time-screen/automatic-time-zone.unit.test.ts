@@ -40,7 +40,7 @@ describe('automatic time zone', () => {
     ]);
   });
 
-  it('saves Africa/Abidjan for a device that reports UTC, Etc/UTC, GMT, or Etc/GMT', () => {
+  it('saves UTC for a device that reports UTC, Etc/UTC, GMT, or Etc/GMT', () => {
     const requests = [
       ...toAutomaticTimeZoneRequests([], 'UTC'),
       ...toAutomaticTimeZoneRequests([], 'Etc/UTC'),
@@ -48,21 +48,37 @@ describe('automatic time zone', () => {
       ...toAutomaticTimeZoneRequests([], 'Etc/GMT'),
     ];
 
-    expect(requests.map(request => request.timeZone)).toEqual([
-      'Africa/Abidjan',
-      'Africa/Abidjan',
-      'Africa/Abidjan',
-      'Africa/Abidjan',
-    ]);
+    expect(requests.map(request => request.timeZone)).toEqual(['UTC', 'UTC', 'UTC', 'UTC']);
   });
 
-  it('shows Africa/Abidjan on the settings screen for a UTC device with no settings', () => {
-    expect(toDayAndTimeDraft([], 'UTC')).toEqual({
+  it('shows UTC on the settings screen for an Etc/UTC device with no settings', () => {
+    expect(toDayAndTimeDraft([], 'Etc/UTC')).toEqual({
       dayStartsAt: '04:00',
       timeZoneMode: 'automatic',
-      timeZone: 'Africa/Abidjan',
+      timeZone: 'UTC',
       firstDayOfWeek: 'monday',
     });
+  });
+
+  it('saves UTC in place of Africa/Abidjan when Automatic is on and the device reports UTC', () => {
+    const history = [
+      {
+        effectiveFrom: '2026-12-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic' as const,
+        timeZone: 'Africa/Abidjan',
+        firstDayOfWeek: 'monday' as const,
+      },
+    ];
+
+    expect(toAutomaticTimeZoneRequests(history, 'UTC')).toEqual([
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
   });
 
   it('saves nothing when the time zone is fixed, unchanged, or unknown', () => {
