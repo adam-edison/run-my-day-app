@@ -1,3 +1,4 @@
+import type { EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -58,8 +59,7 @@ export type EntryMode = 'editing' | 'selecting';
 export type TaskAddProblem =
   { type: 'refused'; rejection: TaskRejection } | { type: 'unconfirmed' };
 
-export type RoutineEditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
+export type RoutineEditorPhase = EditorPhase;
 
 interface RoutineEditorStatus {
   phase: RoutineEditorPhase;

@@ -1,7 +1,5 @@
-import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
-import type { SaveStatus, TaskEditorState } from '@run-my-day/core/task-editor';
-
-type EditorPhase = TaskEditorState['phase'] | RoutineEditorState['phase'];
+import type { EditorPhase } from '@run-my-day/core/editor';
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 
 export interface DeleteConfirmationProps {
   title: string;

@@ -45,7 +45,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <View style={styles.form}>
         {header}
         <FormErrorMessage
-          message={toRoutineEditorError(rejection) ?? 'Your routine could not be loaded.'}
+          message={toRoutineEditorError(rejection, false) ?? 'Your routine could not be loaded.'}
         />
         {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
