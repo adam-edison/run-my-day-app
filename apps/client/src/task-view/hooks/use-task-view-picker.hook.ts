@@ -1,9 +1,12 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import { toConditionCount } from '@run-my-day/core/task-view-builder';
 import {
   createTaskViewPickerMachine,
+  toDraftQuery,
   toFoundChoices,
   toPickedTasks,
+  toShownQuery,
   toTaskViewChoices,
 } from '@run-my-day/core/task-view-picker';
 import { useMachine } from '@xstate/react';
@@ -11,7 +14,7 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { allTasksName, type TaskViewListProps } from '../task-view.domain';
+import { allTasksName, type FilterBuilderProps, type TaskViewListProps } from '../task-view.domain';
 
 export function useTaskViewPicker(
   allTasks: TaskListItem[],
@@ -24,11 +27,13 @@ export function useTaskViewPicker(
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
-  const { taskViews, routineTaskIds, chosenViewId, search, find } = snapshot.context;
+  const { context } = snapshot;
+  const { taskViews, routineTaskIds, chosenViewId, search, find } = context;
   const chosenView = taskViews.find(view => view.id === chosenViewId) ?? null;
+  const { isQueried, query } = toShownQuery(context);
   const input = {
-    tasks: chosenView === null ? shownTasks : allTasks,
-    view: chosenView,
+    tasks: isQueried ? allTasks : shownTasks,
+    view: isQueried ? query : null,
     search,
     routineTaskIds,
     dayAndTimeHistory,
@@ -48,13 +53,25 @@ export function useTaskViewPicker(
     onRetry: refresh,
   };
 
+  const pickedTasks = toPickedTasks(input);
+  const { filter } = toDraftQuery(context);
+  const filterBuilderProps: FilterBuilderProps = {
+    filter,
+    tasks: allTasks,
+    matchCount: pickedTasks.length,
+    taskCount: input.tasks.length,
+    onEdit: edit => send({ type: 'filterEdited', edit }),
+  };
+
   return {
-    chosenView,
+    isQueried,
+    conditionCount: toConditionCount(query.filter),
     chosenName: chosenView?.name ?? allTasksName,
-    isNarrowed: chosenView !== null || search.trim() !== '',
+    isNarrowed: isQueried || search.trim() !== '',
     search,
-    pickedTasks: toPickedTasks(input),
+    pickedTasks,
     viewListProps,
+    filterBuilderProps,
     searchTasks(text: string): void {
       send({ type: 'searched', search: text });
     },

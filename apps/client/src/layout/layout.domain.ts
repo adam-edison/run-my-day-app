@@ -75,8 +75,11 @@ export interface MenuTriggerBox {
 }
 
 export interface MenuAnchor {
-  top: number;
-  right: number;
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  maxHeight: number;
 }
 
 export type MenuProps = PropsWithChildren<{

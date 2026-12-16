@@ -149,6 +149,7 @@ export interface TaskViewsLayout {
   isPageInsideScreenWidth: boolean;
   arePartsApart: boolean;
   isEachViewRowOnOneLine: boolean;
+  areViewRowsApart: boolean;
   areViewRowsInsideTheList: boolean;
 }
 

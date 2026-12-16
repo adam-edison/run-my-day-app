@@ -1,0 +1,108 @@
+import { screen, userEvent, within } from '@testing-library/react-native';
+
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openTasks } from '../../_fixtures/task/task-routes';
+
+describe('filter rows and groups', () => {
+  it('skips Steps until a number is typed, and keeps the second row at 1 after the first row is removed', async () => {
+    const user = userEvent.setup();
+    const step = { estimateSeconds: 300, status: 'ready' as const, timeSpentSeconds: null };
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready',
+        priority: 'none',
+        due: null,
+        repeat: null,
+        title: 'Pay rent',
+        steps: [{ ...step, id: 's1', title: 'Pay' }],
+      },
+      {
+        id: 'b',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        status: 'ready',
+        priority: 'none',
+        due: null,
+        repeat: null,
+        title: 'Clean kitchen',
+        steps: [
+          { ...step, id: 's2', title: 'Dishes' },
+          { ...step, id: 's3', title: 'Counters' },
+          { ...step, id: 's4', title: 'Floor' },
+        ],
+      },
+      {
+        id: 'c',
+        createdAt: '2026-12-10T12:00:00.000Z',
+        status: 'ready',
+        priority: 'none',
+        due: null,
+        repeat: null,
+        title: 'Water plants',
+        steps: [
+          { ...step, id: 's5', title: 'Fill can' },
+          { ...step, id: 's6', title: 'Water' },
+        ],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
+    await screen.findByRole('link', { name: 'Pay rent' });
+    await user.press(screen.getByRole('button', { name: 'Filter' }));
+    const filters = screen.getByLabelText('Filters');
+    await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
+    await user.press(within(filters).getByRole('button', { name: 'Field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Steps' }));
+
+    expect(within(filters).getByText('3 of 3 tasks match')).toBeOnTheScreen();
+
+    await user.type(within(filters).getByLabelText('Value'), '3');
+    await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
+    await user.press(within(filters).getByRole('button', { name: 'Field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Steps' }));
+    const [, secondValue] = within(filters).getAllByLabelText('Value');
+    await user.type(secondValue!, '1');
+
+    expect(within(filters).getByText('0 of 3 tasks match')).toBeOnTheScreen();
+
+    await user.press(within(filters).getByRole('button', { name: 'Remove filter Steps is 3' }));
+
+    expect(within(filters).getByLabelText('Value')).toHaveDisplayValue('1');
+    expect(within(filters).getByText('1 of 3 tasks match')).toBeOnTheScreen();
+    expect(
+      within(screen.getByLabelText('Tasks')).getByRole('link', { name: 'Pay rent' })
+    ).toBeOnTheScreen();
+  });
+
+  it('adds a group inside a group, and offers no Add group at the third level', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([
+      {
+        id: 'a',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        status: 'ready',
+        priority: 'none',
+        due: null,
+        repeat: null,
+        title: 'Pay rent',
+        steps: [],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
+    await screen.findByRole('link', { name: 'Pay rent' });
+    await user.press(screen.getByRole('button', { name: 'Filter' }));
+    const filters = screen.getByLabelText('Filters');
+    await user.press(within(filters).getByRole('button', { name: 'Add group' }));
+    const [outerGroup] = within(filters).getAllByLabelText('Filter group');
+    await user.press(within(outerGroup!).getByRole('button', { name: 'Add group' }));
+
+    const groups = within(filters).getAllByLabelText('Filter group');
+    expect(groups).toHaveLength(2);
+    expect(within(groups[1]!).queryByRole('button', { name: 'Add group' })).toBeNull();
+    expect(within(groups[1]!).getByRole('button', { name: 'Add filter' })).toBeOnTheScreen();
+  });
+});

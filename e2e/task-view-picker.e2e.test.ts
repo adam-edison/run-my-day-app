@@ -27,6 +27,7 @@ test.describe('task view picker', () => {
       isPageInsideScreenWidth: true,
       arePartsApart: true,
       isEachViewRowOnOneLine: true,
+      areViewRowsApart: true,
       areViewRowsInsideTheList: true,
     };
 
