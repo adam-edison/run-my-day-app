@@ -1,4 +1,5 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -19,6 +20,7 @@ import type {
   AppUpdateInterface,
   ContractVersionCheckInterface,
 } from './app-update/app-update.domain';
+import type { AuthorizationPageInterface } from './calendar/calendar.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
@@ -31,6 +33,8 @@ export interface AppClients {
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  calendarApi: CalendarApiInterface;
+  authorizationPage: AuthorizationPageInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;
   ids: IdClientInterface;

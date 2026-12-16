@@ -151,3 +151,12 @@ export interface ReadOnlyEditorLayout {
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
 }
+
+export interface CalendarCardLayout {
+  isPageInsideScreenWidth: boolean;
+  isHeadingOnScreen: boolean;
+  isEachPartInsideCard: boolean;
+  arePartsStacked: boolean;
+  arePartsApart: boolean;
+  isEachButtonOnOneLine: boolean;
+}

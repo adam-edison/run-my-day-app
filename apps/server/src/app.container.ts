@@ -27,6 +27,7 @@ import type {
   SignedInUser,
 } from './authentication/authentication.domain';
 import { BetterAuthClient } from './authentication/better-auth.client';
+import { addCalendarServices, type CalendarServices } from './calendar/calendar.container';
 import { SignedInUserMiddleware } from './authentication/signed-in-user.middleware';
 import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
@@ -73,7 +74,7 @@ import { UserTransactionMiddleware } from './transactions/user-transaction.middl
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addRequestServices } from './request-services.container';
 
-interface AppServices {
+interface AppServices extends CalendarServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -142,6 +143,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addClients(container);
   addServices(container);
   addRequestServices(container);
+  addCalendarServices(container);
   addMiddlewares(container);
 
   return container;

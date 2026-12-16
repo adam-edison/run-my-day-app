@@ -12,6 +12,8 @@ import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { AuthorizationPageClient } from './calendar/api/authorization-page.client';
+import { CalendarApiClient } from './calendar/api/calendar-api.client';
 import { ClockClient } from './clock/api/clock.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
@@ -54,6 +56,8 @@ export function createAppClients(): AppClients {
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    calendarApi: new CalendarApiClient({ serverConnection }),
+    authorizationPage: new AuthorizationPageClient(),
     deviceTimeZone: new DeviceTimeZoneClient(),
     clock: new ClockClient(),
     ids: new IdClient(),

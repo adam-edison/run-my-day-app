@@ -1,4 +1,5 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -14,6 +15,7 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
+import type { AuthorizationPageInterface } from '../../src/calendar/calendar.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
@@ -22,6 +24,8 @@ import { PasswordStrengthFake } from '../_fakes/authentication/password-strength
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../_fakes/authentication/session.fake';
 import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
+import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
+import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
@@ -43,6 +47,8 @@ interface AppClientFakes {
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
+  calendarApi?: CalendarApiInterface;
+  authorizationPage?: AuthorizationPageInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
   ids?: IdClientInterface;
@@ -59,7 +65,15 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+  const calendarClients = createCalendarClientsFake(fakes);
+  return { ...dataClients, ...authenticationClients, ...appUpdateClients, ...calendarClients };
+}
+
+function createCalendarClientsFake({
+  calendarApi = new CalendarApiFake(),
+  authorizationPage = new AuthorizationPageFake(),
+}: AppClientFakes) {
+  return { calendarApi, authorizationPage };
 }
 
 function createAppUpdateClientsFake({

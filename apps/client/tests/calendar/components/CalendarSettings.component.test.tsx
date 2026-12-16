@@ -1,0 +1,121 @@
+import { userEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+
+import { AuthorizationPageFake } from '../../_fakes/calendar/authorization-page.fake';
+import { CalendarApiFake, FAKE_AUTHORIZATION_URL } from '../../_fakes/calendar/calendar-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
+
+describe('calendar settings', () => {
+  it('names every missing server setting and offers no connect button', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'notConfigured',
+      missingSettings: [
+        'GOOGLE_CLIENT_ID',
+        'GOOGLE_CLIENT_SECRET',
+        'CALENDAR_TOKEN_ENCRYPTION_KEY',
+      ],
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(
+      await screen.findByText(
+        'Google Calendar needs these server settings: GOOGLE_CLIENT_ID, ' +
+          'GOOGLE_CLIENT_SECRET, and CALENDAR_TOKEN_ENCRYPTION_KEY.'
+      )
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Connect Google Calendar' })).toBeNull();
+  });
+
+  it('names the two missing settings joined by and', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'notConfigured',
+      missingSettings: ['GOOGLE_CLIENT_SECRET', 'CALENDAR_TOKEN_ENCRYPTION_KEY'],
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(
+      await screen.findByText(
+        'Google Calendar needs these server settings: GOOGLE_CLIENT_SECRET and ' +
+          'CALENDAR_TOKEN_ENCRYPTION_KEY.'
+      )
+    ).toBeOnTheScreen();
+  });
+
+  it("opens Google's consent page when Connect Google Calendar is pressed", async () => {
+    const calendarApi = new CalendarApiFake({ state: 'notConnected' });
+    const authorizationPage = new AuthorizationPageFake();
+
+    await openSettings(createAppClientsFake({ calendarApi, authorizationPage }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('Google Calendar is not connected.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Connect Google Calendar' }));
+
+    expect(await screen.findByText('Opening Google…')).toBeOnTheScreen();
+    expect(authorizationPage.openedAddresses).toEqual([FAKE_AUTHORIZATION_URL]);
+  });
+
+  it('shows a message and keeps the connect button when the server does not start a connection', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'notConnected' });
+    calendarApi.failsStart = true;
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Connect Google Calendar' }));
+
+    expect(
+      await screen.findByText('Google Calendar could not be connected. Try again.')
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Connect Google Calendar' })).toBeEnabled();
+  });
+
+  it('shows the connection and disconnects it when Disconnect is pressed', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'connected' });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('Google Calendar is connected.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Disconnect' }));
+
+    expect(await screen.findByText('Google Calendar is not connected.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Connect Google Calendar' })).toBeOnTheScreen();
+    expect(calendarApi.disconnectCount).toBe(1);
+  });
+
+  it('keeps the connection and shows a message when the server does not disconnect', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'connected' });
+    calendarApi.failsDisconnect = true;
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Disconnect' }));
+
+    expect(
+      await screen.findByText('Google Calendar could not be disconnected. Try again.')
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Google Calendar is connected.')).toBeOnTheScreen();
+  });
+
+  it('explains a refused permission after Google sends the browser back', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'notConnected' });
+
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=denied');
+
+    expect(
+      await screen.findByText(
+        'Google Calendar was not connected, because Google did not get your permission.'
+      )
+    ).toBeOnTheScreen();
+  });
+
+  it('shows no message after Google sends the browser back connected', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'connected' });
+
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=connected');
+
+    expect(await screen.findByText('Google Calendar is connected.')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
