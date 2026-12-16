@@ -1,6 +1,6 @@
 import { countTextLines, isEachInside, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { addRoutineThroughApi, addTaskWithStepsThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });

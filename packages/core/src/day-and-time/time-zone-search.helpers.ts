@@ -10,7 +10,10 @@ const offsetQuery = /^(?:gmt|utc)?(?:([+-]?)(\d{1,2})(?::(\d{2}))?)?$/;
 
 const MINUTES_PER_HOUR = 60;
 
-export function filterTimeZoneChoices(choices: TimeZoneChoice[], search: string): TimeZoneChoice[] {
+export function filterTimeZoneChoices<Option extends TimeZoneChoice>(
+  choices: Option[],
+  search: string
+): Option[] {
   const searchText = toSearchText(search);
   const query = searchText.replace(spaces, '');
 
