@@ -36,6 +36,13 @@ export async function typeDueTime(page: Page, time: string): Promise<void> {
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
+export async function typeDueDateAndTime(page: Page, date: string, time: string): Promise<void> {
+  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
+  await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
+  await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+}
+
 export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {
   const dialog = dueDateDialog(page);
   await page.getByRole('button', { name: 'Open the due date dialog' }).click();
