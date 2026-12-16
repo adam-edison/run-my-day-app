@@ -48,7 +48,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - Send each failed case and its notes to the ticket's builder.
 - File each ticket a note asks for, with the milestone the note names, and add it to the build order.
 - Answer each question a note asks.
-- When every case passes and no note asks for a change, ask the developer to merge the ticket's pull requests.
+- When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
 
 ## After a fix
 

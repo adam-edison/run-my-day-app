@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -5,8 +6,21 @@ import { homedir } from 'node:os';
 const PORT = 3099;
 const STEPS_FOLDER = '/tmp';
 const COPIES_FILE = '/tmp/test-copy/copies.json';
+const MERGE_QUEUE_FILE = '/tmp/test-copy/merge-queue.json';
 const RESULTS_FOLDER = `${homedir()}/run-my-day-hand-tests/results`;
 mkdirSync(RESULTS_FOLDER, { recursive: true });
+
+interface PullRequest {
+  number: number;
+  title: string;
+  url: string;
+  headRefName: string;
+}
+
+interface QueuedMerge {
+  number: number;
+  reason: string;
+}
 
 interface TestCase {
   title: string;
@@ -94,13 +108,75 @@ ${preconditions}
 </section>`;
 }
 
-function lastSubmission(ticket: string, caseCount: number): string {
-  const files = readdirSync(RESULTS_FOLDER)
+function readOpenPullRequests(): PullRequest[] {
+  const fields = 'number,title,url,headRefName';
+  const listArguments = ['pr', 'list', '--state', 'open', '--limit', '200', '--json', fields];
+  try {
+    const output = execFileSync('gh', listArguments, { encoding: 'utf8' });
+    return JSON.parse(output);
+  } catch {
+    return [];
+  }
+}
+
+function readMergeQueue(): QueuedMerge[] {
+  return existsSync(MERGE_QUEUE_FILE) ? JSON.parse(readFileSync(MERGE_QUEUE_FILE, 'utf8')) : [];
+}
+
+function pullRequestLinks(ticket: string, pullRequests: PullRequest[]): string {
+  const links = pullRequests
+    .filter(pullRequest => pullRequest.headRefName.startsWith(`${ticket}-`))
+    .sort((first, second) => first.number - second.number)
+    .map(pullRequest => `<a href="${pullRequest.url}" target="_blank">#${pullRequest.number}</a>`);
+  return links.length ? `<div>Pull requests: ${links.join(', ')}</div>` : '';
+}
+
+function mergeSection(pullRequests: PullRequest[]): string {
+  const open = new Map(pullRequests.map(pullRequest => [pullRequest.number, pullRequest]));
+  const rows = readMergeQueue()
+    .filter(entry => open.has(entry.number))
+    .map(entry => {
+      const pullRequest = open.get(entry.number) as PullRequest;
+      const link = `<a href="${pullRequest.url}" target="_blank"><b>#${entry.number}</b> ${escapeHtml(pullRequest.title)}</a>`;
+      return `<li>${link}<div>${escapeHtml(entry.reason)}</div></li>`;
+    });
+  const nothing = '<p>Nothing to merge.</p>';
+  const list = rows.length ? `<ol class="index">${rows.join('\n')}</ol>` : nothing;
+  return `<h1>Ready to merge, in this order</h1>${list}`;
+}
+
+function latestResult(ticket: string): string | undefined {
+  return readdirSync(RESULTS_FOLDER)
     .filter(name => name.startsWith(`${ticket}-`))
     .map(name => `${RESULTS_FOLDER}/${name}`)
-    .sort((first, second) => statSync(second).mtimeMs - statSync(first).mtimeMs);
-  if (files.length === 0) return 'Not submitted yet';
-  const latest = files[0];
+    .sort((first, second) => statSync(second).mtimeMs - statSync(first).mtimeMs)[0];
+}
+
+function stepsChangedAt(ticket: string): number {
+  return statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
+}
+
+function submittedAt(ticket: string): number | undefined {
+  const latest = latestResult(ticket);
+  return latest ? statSync(latest).mtimeMs : undefined;
+}
+
+function countResults(report: string, caseCount: number) {
+  const passed = report.match(/^\d+\. passed$/gm)?.length ?? 0;
+  const failed = report.match(/^\d+\. failed$/gm)?.length ?? 0;
+  return { passed, failed, unchecked: Math.max(caseCount - passed - failed, 0) };
+}
+
+function isWaiting(ticket: string): boolean {
+  const latest = latestResult(ticket);
+  if (!latest || statSync(latest).mtimeMs < stepsChangedAt(ticket)) return true;
+  const caseCount = readHandTest(ticket).cases.length;
+  return countResults(readFileSync(latest, 'utf8'), caseCount).unchecked > 0;
+}
+
+function lastSubmission(ticket: string, caseCount: number): string {
+  const latest = latestResult(ticket);
+  if (!latest) return 'Not submitted yet';
   const submittedAt = new Date(statSync(latest).mtimeMs);
   const dateFormat: Intl.DateTimeFormatOptions = {
     weekday: 'short',
@@ -111,9 +187,7 @@ function lastSubmission(ticket: string, caseCount: number): string {
   };
   const readable = submittedAt.toLocaleString('en-US', dateFormat);
   const report = readFileSync(latest, 'utf8');
-  const passed = report.match(/^\d+\. passed$/gm)?.length ?? 0;
-  const failed = report.match(/^\d+\. failed$/gm)?.length ?? 0;
-  const unchecked = Math.max(caseCount - passed - failed, 0);
+  const { passed, failed, unchecked } = countResults(report, caseCount);
   const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
   return `Last submitted ${readable} (${timeAgo(submittedAt)}): ${counts}`;
 }
@@ -135,6 +209,7 @@ function ticketPage(ticket: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>#${ticket} hand test</title><style>${STYLE}</style></head><body><main>
 <p><a href="/">All hand tests</a></p>
+${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
 <p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
 <div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
@@ -168,16 +243,32 @@ document.getElementById('submit').onclick = async () => {
 </script></body></html>`;
 }
 
+function indexRow(ticket: string, address: string, pullRequests: PullRequest[]): string {
+  const handTest = readHandTest(ticket);
+  const caseCount = handTest.cases.length;
+  const link = `<a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a>`;
+  const details = `<div>${caseCount} test cases · ${address}</div>`;
+  const submitted = `<div class="submitted">${lastSubmission(ticket, caseCount)}</div>`;
+  return `<li>${link}${details}${pullRequestLinks(ticket, pullRequests)}${submitted}</li>`;
+}
+
 function indexPage(): string {
   const copies = readCopies();
-  const rows = listTickets()
-    .map(ticket => {
-      const handTest = readHandTest(ticket);
-      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div><div class="submitted">${lastSubmission(ticket, handTest.cases.length)}</div></li>`;
-    })
-    .join('\n');
+  const pullRequests = readOpenPullRequests();
+  const tickets = listTickets();
+  const waiting = tickets
+    .filter(isWaiting)
+    .sort((first, second) => stepsChangedAt(first) - stepsChangedAt(second));
+  const submitted = tickets
+    .filter(ticket => !isWaiting(ticket))
+    .sort((first, second) => (submittedAt(second) ?? 0) - (submittedAt(first) ?? 0));
+  const row = (ticket: string) => indexRow(ticket, copies[ticket], pullRequests);
+  const rows = (list: string[]) => list.map(row).join('\n');
+  const list = (tickets: string[]) => `<ol class="index">${rows(tickets)}</ol>`;
+  const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
+  const submittedList = submitted.length ? list(submitted) : '';
   return `<!doctype html><html><head><meta charset="utf-8"><title>Hand tests</title><style>${STYLE}</style></head>
-<body><main><h1>Hand tests waiting</h1><ol class="index">${rows}</ol></main></body></html>`;
+<body><main>${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
 }
 
 createServer((request, response) => {
