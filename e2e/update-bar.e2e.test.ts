@@ -1,5 +1,5 @@
+import { createAccount } from './_fixtures/account';
 import {
-  createAccount,
   openSignedInAppWithServiceWorker,
   READ_WAITING_WORKER,
   subscribeRequestUrls,
