@@ -132,9 +132,12 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
     try {
       return await response.json();
     } catch (error) {
-      throw new GoogleRequestError(`Google sent a ${request} answer that is not JSON`, {
-        cause: error,
-      });
+      throw new GoogleRequestError(
+        `Google sent a ${request} answer with ${response.status} that is not JSON`,
+        {
+          cause: error,
+        }
+      );
     }
   }
 
