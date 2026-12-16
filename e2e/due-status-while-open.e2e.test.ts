@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { typeDueDateAndTime } from './_fixtures/due';
+import { typeDueDate, typeDueDateAndTime } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -16,7 +16,7 @@ const laidOut = {
 };
 
 test.describe('due statuses while the task list stays open', () => {
-  test('turns a task overdue at its due time, shows tomorrow as today after midnight, and turns it overdue after the next day start, without a reload', async ({
+  test("turns a task overdue at its due time, shows tomorrow's task as due today after the day start, and turns it overdue a day later, without a reload", async ({
     page,
   }) => {
     const account = {
@@ -57,7 +57,7 @@ test.describe('due statuses while the task list stays open', () => {
     await expect(bank).not.toHaveCSS('border-left-width', '4px');
 
     await addAndOpenTask(page, 'Pay rent');
-    await typeDueDateAndTime(page, '2026-12-19', '');
+    await typeDueDate(page, '2026-12-19');
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
@@ -75,16 +75,10 @@ test.describe('due statuses while the task list stays open', () => {
     await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
     await expect(titleField).toHaveValue('Buy stamps');
 
-    await page.clock.fastForward('14:01:00');
+    await page.clock.fastForward('18:01:00');
 
     await expect(rent.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
     await expect(rent.getByText('Today')).toHaveCSS('color', accent);
-    await expect(rent).not.toHaveCSS('border-left-width', '4px');
-    await expect(bank.getByRole('img', { name: 'Fri 10:00, overdue', exact: true })).toBeVisible();
-
-    await page.clock.fastForward('04:00:00');
-
-    await expect(rent.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
     await expect(rent).not.toHaveCSS('border-left-width', '4px');
 
     await page.clock.fastForward('24:00:00');

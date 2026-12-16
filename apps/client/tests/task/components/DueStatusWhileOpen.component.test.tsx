@@ -42,7 +42,7 @@ describe('due statuses while the task list stays open', () => {
     expect(row).toHaveStyle({ borderLeftWidth: 4, borderLeftColor: '#A8321F' });
   });
 
-  it("shows tomorrow's task as due today and today's undated task as overdue once the open list passes the 4:00 day start", async () => {
+  it("shows tomorrow's task as due today and today's task with no due time as overdue once the open list passes the 4:00 day start", async () => {
     jest.useFakeTimers({ now: new Date('2026-12-19T04:30:00.000Z') });
     const taskApi = new TaskApiFake([
       {
