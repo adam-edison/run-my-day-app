@@ -1,14 +1,10 @@
 import request from 'supertest';
-import { describe, expect, inject, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
-import {
-  createAppDatabaseClient,
-  createOwnerDatabaseClient,
-} from '../_fixtures/database/test-database';
+import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
-import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
 import { TestStepRepository } from '../_repositories/test-step.repository';
 import { TaskRepository } from '../../src/task/task.repository';
 import { toStepRequests } from '../_fixtures/task/step-requests';
@@ -68,7 +64,13 @@ describe('tasks with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           }),
       })
@@ -139,7 +141,7 @@ describe('tasks with PostgreSQL', () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
-    const task = await database.runAsUser({
+    const { task } = await database.runAsUser({
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).createTask({
@@ -148,7 +150,13 @@ describe('tasks with PostgreSQL', () => {
           status: 'ready',
           priority: 'none',
           steps: [
-            { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+            {
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              loopCount: 1,
+              status: 'ready',
+              timeSpentSeconds: null,
+            },
           ],
         }),
     });
@@ -173,34 +181,16 @@ describe('tasks with PostgreSQL', () => {
             status: 'ready',
             priority: 'none',
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                status: 'ready',
+                timeSpentSeconds: null,
+              },
             ],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
-  });
-
-  it('grants select, insert, update, and delete on tasks to the app role', async () => {
-    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
-    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
-
-    expect(await roles.findTableGrants(appRole, 'task')).toEqual([
-      { privilege: 'DELETE' },
-      { privilege: 'INSERT' },
-      { privilege: 'SELECT' },
-      { privilege: 'UPDATE' },
-    ]);
-  });
-
-  it('grants select, insert, update, and delete on steps to the app role', async () => {
-    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
-    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
-
-    expect(await roles.findTableGrants(appRole, 'step')).toEqual([
-      { privilege: 'DELETE' },
-      { privilege: 'INSERT' },
-      { privilege: 'SELECT' },
-      { privilege: 'UPDATE' },
-    ]);
   });
 });

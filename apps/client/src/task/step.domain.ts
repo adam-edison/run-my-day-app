@@ -26,7 +26,7 @@ export interface StepTimeSpentDialogProps {
   onClose: () => void;
 }
 
-export interface DurationKeypadProps {
+export interface DigitKeypadProps {
   label: string;
   display: string;
   placeholder?: string;
@@ -40,5 +40,44 @@ export interface DurationKeypadProps {
 
 export interface StepEstimateDialogProps {
   onChoose: (estimateSeconds: number) => void;
+  onClose: () => void;
+}
+
+export interface StepLoopCountDialogProps {
+  onChoose: (loopCount: number) => void;
+  onClose: () => void;
+}
+
+export interface StepLoopButtonProps {
+  name: string;
+  loopCount: number;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface DigitEntry {
+  display: string;
+  hasDigits: boolean;
+  error: string | null;
+  typeDigit: (digit: string) => void;
+  deleteDigit: () => void;
+  choose: () => void;
+}
+
+export interface DigitEntryRules {
+  appendDigit: (digits: string, digit: string) => string;
+  toDisplay: (digits: string) => string;
+  toValue: (digits: string) => number;
+  schema: { safeParse: (value: number) => DigitEntryParse };
+}
+
+type DigitEntryParse =
+  { success: true; data: number } | { success: false; error: { issues: { message: string }[] } };
+
+export interface DigitEntryDialogProps {
+  title: string;
+  label: string;
+  placeholder?: string;
+  entry: DigitEntry;
   onClose: () => void;
 }

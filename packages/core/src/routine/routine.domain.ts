@@ -1,10 +1,19 @@
 import { z } from 'zod';
 
-import { createRequiredTextSchemas, type Step, taskSchema } from '../task/task.domain';
+import type { EstimatedStep } from '../task/task-edit.domain';
+import { createRequiredTextSchemas, taskSchema } from '../task/task.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
 export const maxRoutineEstimateSeconds = 24 * 60 * 60;
+
+export const maxRoutineDepth = 3;
+
+export const routineTooLongMessage = 'A routine can be at most 24 hours.';
+
+export const routineDepthLimitMessage = `Routines can nest at most ${maxRoutineDepth} deep`;
+
+export const routineContainsItselfMessage = 'A routine cannot contain itself';
 
 export const routineNameSchema = nameSchemas.request;
 
@@ -12,20 +21,34 @@ export const createRoutineRequestSchema = z.strictObject({ name: routineNameSche
 
 export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 
-export const routineEntryRequestSchema = z.strictObject({ taskId: z.uuid() });
+export const routineEntryRequestSchema = z.union([
+  z.strictObject({ taskId: z.uuid() }),
+  z.strictObject({ routineId: z.uuid() }),
+]);
 
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
   name: routineNameSchema,
   entries: z.array(routineEntryRequestSchema),
 });
 
-export const routineEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+const taskEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
+
+const innerRoutineEntrySchema = z.strictObject({
+  id: z.uuid(),
+  get routine() {
+    return routineSchema;
+  },
+});
+
+export const routineEntrySchema = z.union([taskEntrySchema, innerRoutineEntrySchema]);
 
 export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
-  entries: z.array(routineEntrySchema),
+  get entries(): z.ZodArray<typeof routineEntrySchema> {
+    return z.array(routineEntrySchema);
+  },
 });
 
 export const routineListSchema = z.array(routineSchema);
@@ -40,8 +63,22 @@ export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 
-export interface EstimatedEntry {
-  task: { steps: Pick<Step, 'estimateSeconds'>[] };
+export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: EstimatedRoutine };
+
+export interface RoutineCounts {
+  taskCount: number;
+  stepCount: number;
+}
+
+export interface RoutineSaveProblem {
+  rejection: 'containsItself' | 'tooDeep' | 'tooLong';
+  message: string;
+}
+
+export interface EstimatedRoutine {
+  id: string;
+  name: string;
+  entries: EstimatedEntry[];
 }
 
 export type RoutineRejection = 'invalidName' | 'unauthorized' | 'forbidden';

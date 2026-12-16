@@ -29,7 +29,7 @@ export function RoutinesScreen() {
         value={state.name}
         fieldError={state.nameError}
         saveError={toRoutineSaveError(state.saveRejection)}
-        canAdd={state.phase === 'ready'}
+        canAdd={state.phase === 'ready' || state.phase === 'saving'}
         isSaving={state.phase === 'saving'}
         unconfirmedSave={
           state.phase === 'saveUnconfirmed'

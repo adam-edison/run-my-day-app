@@ -21,8 +21,7 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
-   - Estimate the ticket's source lines: the lines that its branch will add or change, without tests, markdown, generated files such as migration snapshots, `package-lock.json`, and binary files.
-   - When the estimate is over 600 lines, propose a split into tickets that each fit, and wait for the developer's approval. Create the approved tickets in the build order, and start with the first one.
+   - Build the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450.
 5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
@@ -36,13 +35,12 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Open the hand test file with `subl -b /tmp/test-steps-<number>.md`, which opens it without taking focus. Ask the developer to correct it, and wait for the answer before building.
+   - Report the questions the steps raise, and wait for the answers before building.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
-   - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
-   - To take new commits from main or a lower branch, run `gh stack rebase`, then `gh stack push`. Force pushes to stack branches are allowed; force pushes to main and develop stay blocked.
+   - When the ticket needs work from an unmerged ticket, wait for that pull request to merge, or build the missing work on this branch and close both tickets with this pull request.
 7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
-   - A branch holds only its ticket's scope. When a question or finding needs work outside that scope, such as a missing piece that this ticket depends on, file it as its own ticket before this one in the build order, and build it on its own branch first.
+   - A branch holds only its feature. When a question or finding needs work outside the feature, file it as its own ticket. When the feature depends on a missing piece, build that piece on this branch.
 8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
    - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
@@ -51,16 +49,14 @@ Build one ticket at a time.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
-   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit in another tab, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Give each case its expected result, try it, and take screenshots at 1280 by 800 for a desktop and 393 by 659 for an iPhone 16 in Safari. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
+   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Skip cases of the app open in more than one tab of the same browser until Alpha 2. An edit from another device still counts. Add each multi-tab case you find as a scope line in #482, with the ticket number. Give each case its expected result, try it, and take screenshots at 1280 by 800 for a desktop and 393 by 659 for an iPhone 16 in Safari. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
 10. Follow the review skill.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
-   - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
-14. Prepare port 3100 for the developer. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or, in a stack, run `gh stack rebase` and `gh stack push`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then, in the main checkout, run `git switch --detach <branch>`, `npm install`, `npm run db:reset`, `npm run db:migrate`, and `npm run build:web`, then open the steps file with `subl -b`. Check that port 3100 answers. When it does not, or the change needs a server restart, give the developer the exact `!` command.
-   - Run `gh pr ready <number>` for each pull request of the branch once its audit and screenshots pass, so the Check workflow runs before the developer merges.
+14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Open the hand test file again with `subl -b`.
+15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 

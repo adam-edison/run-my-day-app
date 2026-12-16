@@ -1,12 +1,10 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DueStatus, Task, TaskRejection } from '../task/task.domain';
 import type {
   CreateTaskRequest,
-  DueStatus,
-  Task,
   TaskCreateApiInterface,
-  TaskRejection,
   TaskSaveEvent,
-} from '../task/task.domain';
+} from '../task/task-create.domain';
 
 export interface TaskApiInterface extends TaskCreateApiInterface {
   listTasks(signal: AbortSignal): Promise<Task[]>;
@@ -51,12 +49,13 @@ export interface TaskScreenState extends TaskScreenContents {
 
 export interface TaskScreenContext extends TaskScreenContents {
   request: CreateTaskRequest;
+  unconfirmedRequest: CreateTaskRequest | null;
   refreshPending: boolean;
 }
 
 export type TaskScreenEvent =
   | { type: 'titleChanged' }
-  | { type: 'submitted'; title: string }
+  | { type: 'submitted'; title: string; operationId: string }
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
@@ -76,6 +75,7 @@ export const initialTaskScreenContents: TaskScreenContext = {
   tasks: [],
   dayAndTimeHistory: [],
   request: { title: '' },
+  unconfirmedRequest: null,
   titleError: null,
   saveRejection: null,
   refreshPending: false,

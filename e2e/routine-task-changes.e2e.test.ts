@@ -41,7 +41,9 @@ test.describe('routine after task changes', () => {
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Vitamins', exact: true }).click();
     await otherTab.getByRole('button', { name: 'Delete task' }).click();
+    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
     await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
+    await deleted;
     await expect(otherTab.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

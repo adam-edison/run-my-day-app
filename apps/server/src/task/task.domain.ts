@@ -30,6 +30,11 @@ export interface NewTask extends CreateTaskRequest {
   userId: string;
 }
 
+export interface TaskCreation {
+  task: Task;
+  isNew: boolean;
+}
+
 export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
@@ -40,7 +45,7 @@ export interface TaskUpdate extends TaskIdRequest {
 }
 
 export interface TaskRepositoryInterface {
-  createTask(task: NewTask): Promise<Task>;
+  createTask(task: NewTask): Promise<TaskCreation>;
   findTasks(userId: string): Promise<Task[]>;
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;

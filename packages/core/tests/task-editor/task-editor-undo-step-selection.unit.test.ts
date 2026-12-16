@@ -26,6 +26,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           id: dishesId,
           title: 'Dishes',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -35,12 +36,14 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       key: dishesId,
       title: 'Dishes',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
     };
     const pasted = {
       key: pastedId,
       title: 'Dishes',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
     };
     const due = { date: '', time: '' };
@@ -87,6 +90,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           id: dishesId,
           title: 'Dishes',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -94,6 +98,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           id: floorId,
           title: 'Floor',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -103,9 +108,16 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       key: dishesId,
       title: 'Dishes',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
     };
-    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
+    const floor = {
+      key: floorId,
+      title: 'Floor',
+      estimateSeconds: 300,
+      loopCount: 1,
+      status: 'ready' as const,
+    };
     const due = { date: '', time: '' };
     const { actor } = await startReadyEditor({ task });
 

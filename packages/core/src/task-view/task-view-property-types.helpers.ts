@@ -1,12 +1,17 @@
 import { z } from 'zod';
 
-import type { TaskViewPropertyDefinition, TaskViewRead } from './task-view.domain';
+import type {
+  TaskViewOperatorChoice,
+  TaskViewPropertyDefinition,
+  TaskViewRead,
+  TaskViewValueKind,
+} from './task-view.domain';
 
 export const textOperators = [
-  'is',
-  'isNot',
   'contains',
   'doesNotContain',
+  'is',
+  'isNot',
   'startsWith',
   'endsWith',
 ] as const;
@@ -30,6 +35,8 @@ export const numberOperators = [
 
 const emptyOperation = z.strictObject({ operator: z.enum(emptyOperators) });
 
+const emptyChoices = toChoices(emptyOperators, 'none');
+
 export const relativeDateSchema = z.strictObject({
   daysFromToday: z.int().min(-36_600).max(36_600),
 });
@@ -41,7 +48,8 @@ export function textProperty(read: TaskViewRead): TaskViewPropertyDefinition {
     z.strictObject({ operator: z.enum(textOperators), value: z.string() }),
     emptyOperation,
   ]);
-  return { operationSchema, read, sortValue: read };
+  const operators = [...toChoices(textOperators, 'text'), ...emptyChoices];
+  return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
 export function optionProperty<Option extends string>(
@@ -54,8 +62,15 @@ export function optionProperty<Option extends string>(
     z.strictObject({ operator: z.enum(optionListOperators), value: optionList }),
     emptyOperation,
   ]);
+  const operators = [
+    ...toChoices(optionOperators, 'option'),
+    ...toChoices(optionListOperators, 'options'),
+    ...emptyChoices,
+  ];
   return {
     operationSchema,
+    operators,
+    options: option.options,
     read,
     sortValue: (task, moment) => {
       const value = read(task, moment);
@@ -72,7 +87,8 @@ export function dateProperty(
     z.strictObject({ operator: z.enum(dateOperators), value: dateOperandSchema }),
     emptyOperation,
   ]);
-  return { operationSchema, read, sortValue };
+  const operators = [...toChoices(dateOperators, 'date'), ...emptyChoices];
+  return { operationSchema, operators, options: [], read, sortValue };
 }
 
 export function numberProperty(read: TaskViewRead): TaskViewPropertyDefinition {
@@ -80,17 +96,27 @@ export function numberProperty(read: TaskViewRead): TaskViewPropertyDefinition {
     z.strictObject({ operator: z.enum(numberOperators), value: z.number() }),
     emptyOperation,
   ]);
-  return { operationSchema, read, sortValue: read };
+  const operators = [...toChoices(numberOperators, 'number'), ...emptyChoices];
+  return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
 export function checkboxProperty(read: TaskViewRead): TaskViewPropertyDefinition {
   const operationSchema = z.strictObject({ operator: z.literal('is'), value: z.boolean() });
-  return { operationSchema, read, sortValue: read };
+  const operators = toChoices(['is'], 'boolean');
+  return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
 export function idProperty(read: TaskViewRead): TaskViewPropertyDefinition {
   const id = z.uuid();
   const ids = z.array(id).min(1);
   const operationSchema = z.strictObject({ operator: z.enum(optionListOperators), value: ids });
-  return { operationSchema, read, sortValue: read };
+  const operators = toChoices(optionListOperators, 'ids');
+  return { operationSchema, operators, options: [], read, sortValue: read };
+}
+
+function toChoices(
+  operators: readonly TaskViewOperatorChoice['operator'][],
+  valueKind: TaskViewValueKind
+): TaskViewOperatorChoice[] {
+  return operators.map(operator => ({ operator, valueKind }));
 }

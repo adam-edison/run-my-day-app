@@ -6,6 +6,7 @@ import { optionalRepeatSchema } from './repeat.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
+  stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
@@ -88,14 +89,13 @@ export const dueDraftSchema = z
   .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
   .pipe(optionalDueSchema);
 
-export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });
-
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema.optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -163,6 +163,7 @@ export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema,
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });
@@ -186,20 +187,6 @@ export const savedTaskSchema = z.strictObject({
 });
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
-
-export type CreateTaskResult =
-  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
-
-export interface TaskCreateApiInterface {
-  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
-}
-
-export type TaskSaveEvent =
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
-
-export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
@@ -226,15 +213,9 @@ export type Step = z.infer<typeof stepSchema>;
 export type Due = z.infer<typeof dueSchema>;
 
 export type DueDraft = z.input<typeof dueDraftSchema>;
-export type StepUpdate = StepRequest & Pick<Step, 'status' | 'timeSpentSeconds'>;
-
 export type Task = z.infer<typeof taskSchema>;
 
 export type SavedTask = z.infer<typeof savedTaskSchema>;
-
-export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
-  steps: StepRequest[];
-};
 
 export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 

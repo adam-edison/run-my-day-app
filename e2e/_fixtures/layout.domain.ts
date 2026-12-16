@@ -107,6 +107,21 @@ export interface HistoryParts {
   entries: Locator;
 }
 
+export interface DigitDialogLayout {
+  isDialogOnScreen: boolean;
+  arePartsInsideDialog: boolean;
+  arePartsApart: boolean;
+  isFieldTextWhole: boolean;
+}
+
+export interface StepRowsLayout {
+  areRowsInsideScreenWidth: boolean;
+  areLoopButtonsBesideMoveButtons: boolean;
+  areLengthButtonsAboveLoopButtons: boolean;
+  arePartsApart: boolean;
+  summaryLineCount: number;
+}
+
 export interface StepLengthDialogLayout {
   isDialogOnScreen: boolean;
   arePartsInsideDialog: boolean;
@@ -142,6 +157,26 @@ export interface PriorityMenuLayout {
   isEachItemOnOneLine: boolean;
   isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
+}
+
+export interface TaskViewsLayout {
+  arePartsOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsApart: boolean;
+  isEachViewRowOnOneLine: boolean;
+  areViewRowsApart: boolean;
+  areViewRowsInsideTheList: boolean;
+}
+
+export interface TaskViewDialogPlace {
+  isJustUnderTheTitle: boolean;
+  isOnScreen: boolean;
+}
+
+export interface TaskViewsParts {
+  parts: Locator[];
+  list: Locator;
+  rows: Locator;
 }
 
 export interface ReadOnlyEditorLayout {

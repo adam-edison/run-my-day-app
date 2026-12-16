@@ -33,7 +33,9 @@ const LOAD_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
 const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
   ...LOAD_REJECTION_BY_CODE,
   BAD_REQUEST: 'invalidName',
-  CONFLICT: 'taskMissing',
+  CONFLICT: 'entryMissing',
+  CONTAINS_ITSELF: 'containsItself',
+  TOO_DEEP: 'tooDeep',
   UNPROCESSABLE_CONTENT: 'tooLong',
 };
 

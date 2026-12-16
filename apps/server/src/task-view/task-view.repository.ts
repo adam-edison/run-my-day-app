@@ -70,13 +70,13 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
   }
 
   async updateTaskView(
-    { id, name, filter, sorts }: UpdateTaskViewRequest,
+    { id, filter, sorts }: UpdateTaskViewRequest,
     userId: string
   ): Promise<TaskView> {
     const matchesTaskView = ownedTaskView(id, userId);
     const [row] = await this.transaction
       .update(taskView)
-      .set({ name, filter, sorts })
+      .set({ filter, sorts })
       .where(matchesTaskView)
       .returning(taskViewColumns);
 
