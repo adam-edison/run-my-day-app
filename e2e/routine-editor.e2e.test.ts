@@ -14,10 +14,10 @@ test.describe('routine editor', () => {
       email: 'routine-editor@example.com',
       password: 'a-long-test-password',
     };
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    const taskField = page.getByLabel('Task title');
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+    const taskField = page.getByLabel('Task or routine');
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const laidOut = {
@@ -30,14 +30,14 @@ test.describe('routine editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(taskField).toBeVisible();
+    await expect(page.getByLabel('Task title')).toBeVisible();
     await page.goto('/routines');
     await page.getByLabel('Routine name').fill('Morning routine');
     await page.getByLabel('Routine name').press('Enter');
     await page.getByRole('link', { name: 'Morning routine' }).click();
 
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
     await taskField.fill('Shower');
     await taskField.press('Enter');
@@ -89,11 +89,11 @@ test.describe('routine editor', () => {
       password: 'a-long-test-password',
     };
     const longPart = 'before the early train on the days with a gym class and a long meeting';
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    const taskField = page.getByLabel('Task title');
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+    const taskField = page.getByLabel('Task or routine');
     const nameField = page.getByLabel('Name', { exact: true });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const laidOut = {
@@ -107,7 +107,7 @@ test.describe('routine editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(taskField).toBeVisible();
+    await expect(page.getByLabel('Task title')).toBeVisible();
     await page.goto('/routines');
     await page.getByLabel('Routine name').fill('Morning');
     await page.getByLabel('Routine name').press('Enter');
@@ -142,9 +142,11 @@ test.describe('routine editor', () => {
       await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
     }
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await expect
-      .poll(() => isInsideScreen(page, page.getByRole('toolbar', { name: 'Selected tasks' })))
+      .poll(() =>
+        isInsideScreen(page, page.getByRole('toolbar', { name: 'Selected tasks and routines' }))
+      )
       .toBe(true);
   });
 });

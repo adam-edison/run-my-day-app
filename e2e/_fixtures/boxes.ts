@@ -56,6 +56,17 @@ export async function isPageInsideScreenWidth(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 }
 
+export async function isPlaceholderWhole(field: Locator): Promise<boolean> {
+  return field.evaluate(element => {
+    const input = element as HTMLInputElement;
+    const typed = input.value;
+    input.value = input.placeholder;
+    const isWhole = input.scrollWidth <= input.clientWidth;
+    input.value = typed;
+    return isWhole;
+  });
+}
+
 export async function countTextLines(part: Locator): Promise<number> {
   return part.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
