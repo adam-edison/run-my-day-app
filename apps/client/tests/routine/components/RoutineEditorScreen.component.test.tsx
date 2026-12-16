@@ -4,7 +4,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
   toRoutine,
-  toSavedTaskIds,
+  toSavedEntryIds,
   toTask,
 } from '../../_fixtures/routine/routine-editor';
 
@@ -59,7 +59,7 @@ describe('routine editor', () => {
       fireEvent(handle, 'accessibilityAction', { nativeEvent: { actionName: 'moveDown' } })
     );
 
-    expect(toSavedTaskIds(routineApi)).toEqual(['vitamins', 'shower']);
+    expect(toSavedEntryIds(routineApi)).toEqual(['vitamins', 'shower']);
   });
 
   it('opens a task from the routine, renames it, and returns to the routine showing the new title', async () => {
@@ -101,13 +101,13 @@ describe('routine editor', () => {
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText('Task title'), 'gym');
-    const matches = screen.getByLabelText('Matching tasks');
+    const matches = screen.getByLabelText('Matching tasks and routines');
     expect(within(matches).getByText('2 steps · 5 min')).toBeOnTheScreen();
     await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
-    expect(toSavedTaskIds(routineApi)).toEqual(['shower', 'pack-bag']);
+    expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'pack-bag']);
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
-    expect(screen.queryByLabelText('Matching tasks')).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Matching tasks and routines')).not.toBeOnTheScreen();
   });
 
   it('creates a new task from the typed title when Enter is pressed and adds it', async () => {
@@ -123,7 +123,7 @@ describe('routine editor', () => {
     expect(within(list).getByText('Stretch')).toBeOnTheScreen();
     const created = taskApi.tasks.map(task => task.title);
     expect(created).toEqual(['Stretch']);
-    expect(toSavedTaskIds(routineApi)).toEqual([taskApi.tasks[0]?.id]);
+    expect(toSavedEntryIds(routineApi)).toEqual([taskApi.tasks[0]?.id]);
     expect(screen.getByText('1 task · 1 step · 5 min')).toBeOnTheScreen();
   });
 
@@ -155,7 +155,7 @@ describe('routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(toSavedTaskIds(routineApi)).toEqual(['shower', 'vitamins']);
+    expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'vitamins']);
     expect(screen.getByRole('button', { name: 'Select tasks' })).toBeOnTheScreen();
   });
 

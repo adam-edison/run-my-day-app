@@ -3,7 +3,9 @@ import ChartLine from 'lucide-react-native/icons/chart-line';
 import History from 'lucide-react-native/icons/history';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
+import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { ScreenHeaderActions } from '../layout/layout.domain';
@@ -79,4 +81,11 @@ export interface BlockedLeaveInput {
   isDone: boolean;
   onDone: () => void;
   send: (event: LeaveEvent) => void;
+}
+
+export interface RowLinkProps extends PropsWithChildren {
+  href: Href;
+  label: string;
+  isDisabled: boolean;
+  style: StyleProp<ViewStyle>;
 }

@@ -1,0 +1,204 @@
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+
+const PORT = 3099;
+const STEPS_FOLDER = '/tmp';
+const COPIES_FILE = '/tmp/test-copy/copies.json';
+const RESULTS_FOLDER = `${homedir()}/run-my-day-hand-tests/results`;
+mkdirSync(RESULTS_FOLDER, { recursive: true });
+
+interface TestCase {
+  title: string;
+  preconditions: string;
+  steps: string[];
+  expected: string[];
+}
+
+interface HandTest {
+  title: string;
+  preconditions: string;
+  cases: TestCase[];
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatText(text: string): string {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/"([^"]+)"/g, '<q>$1</q>')
+    .replace(/(https?:\/\/[^\s,)]+)/g, '<a href="$1" target="_blank">$1</a>')
+    .replace(/\[assumption\]/g, '<span class="assumption">assumption</span>');
+}
+
+function readCopies(): Record<string, string> {
+  return existsSync(COPIES_FILE) ? JSON.parse(readFileSync(COPIES_FILE, 'utf8')) : {};
+}
+
+function readList(block: string, label: string): string[] {
+  const items: string[] = [];
+  let inside = false;
+  for (const line of block.split('\n')) {
+    if (/^[A-Z][a-z]+:/.test(line)) {
+      inside = line.startsWith(`${label}:`);
+      continue;
+    }
+    const item = line.match(/^\s*(?:\d+\.|-)\s+(.*)$/)?.[1]?.trim();
+    if (inside && item) items.push(item);
+  }
+  return items;
+}
+
+function readLine(block: string, label: string): string {
+  return block.match(new RegExp(`^${label}:[ \\t]*(\\S.*)$`, 'm'))?.[1]?.trim() ?? '';
+}
+
+function readHandTest(ticket: string): HandTest {
+  const text = readFileSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`, 'utf8');
+  const [head, ...blocks] = text.split(/^## /m);
+  const heading = head.match(/^# (.+)$/m)?.[1] ?? `Ticket ${ticket}`;
+  const title = heading.replace(/^Hand test for (#\d+:\s*)?/, '');
+  const cases = blocks.map(block => ({
+    title: block.split('\n')[0].replace(/^\d+\.\s*/, '').trim(),
+    preconditions: readLine(block, 'Preconditions'),
+    steps: readList(block, 'Steps'),
+    expected: readList(block, 'Expected'),
+  }));
+  return { title, preconditions: readLine(head, 'Preconditions'), cases };
+}
+
+function listTickets(): string[] {
+  const copies = readCopies();
+  return readdirSync(STEPS_FOLDER)
+    .map(name => name.match(/^test-steps-(\d+)\.md$/)?.[1])
+    .filter((ticket): ticket is string => Boolean(ticket && copies[ticket]));
+}
+
+const STYLE = readFileSync(new URL('./checklist.css', import.meta.url), 'utf8');
+
+function caseSection(testCase: TestCase, index: number): string {
+  const preconditions = testCase.preconditions
+    ? `<h3>Preconditions</h3><p>${formatText(testCase.preconditions)}</p>`
+    : '';
+  const steps = testCase.steps.map(step => `<li>${formatText(step)}</li>`).join('');
+  const expected = testCase.expected.map(line => `<li>${formatText(line)}</li>`).join('');
+  return `<section data-case="${index + 1}">
+<h2>${index + 1}. ${formatText(testCase.title)}</h2>
+${preconditions}
+<h3>Steps</h3><ol class="steps">${steps}</ol>
+<h3>Expected result</h3><ul class="expected">${expected}</ul>
+<div class="buttons"><button class="pass" type="button">Passed</button><button class="fail" type="button">Failed</button></div>
+<textarea placeholder="Actual result or notes"></textarea>
+</section>`;
+}
+
+function lastSubmission(ticket: string): string {
+  const times = readdirSync(RESULTS_FOLDER)
+    .filter(name => name.startsWith(`${ticket}-`))
+    .map(name => statSync(`${RESULTS_FOLDER}/${name}`).mtimeMs);
+  if (times.length === 0) return 'Not submitted yet';
+  const submittedAt = new Date(Math.max(...times));
+  const dateFormat: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  };
+  const readable = submittedAt.toLocaleString('en-US', dateFormat);
+  return `Last submitted ${readable} (${timeAgo(submittedAt)})`;
+}
+
+function timeAgo(date: Date): string {
+  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+  const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (minutes < 60) return relative.format(-minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return relative.format(-hours, 'hour');
+  return relative.format(-Math.round(hours / 24), 'day');
+}
+
+function ticketPage(ticket: string): string {
+  const handTest = readHandTest(ticket);
+  const address = readCopies()[ticket];
+  const version = statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
+  const sections = handTest.cases.map(caseSection).join('\n');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#${ticket} hand test</title><style>${STYLE}</style></head><body><main>
+<p><a href="/">All hand tests</a></p>
+<h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
+<p class="submitted">${lastSubmission(ticket)}</p>
+<div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
+${sections}</main>
+<footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
+<script>
+const key = 'hand-test-${ticket}-${version}';
+const saved = JSON.parse(localStorage.getItem(key) || '{}');
+const sections = [...document.querySelectorAll('section')];
+function save() {
+  const state = {};
+  sections.forEach(section => { state[section.dataset.case] = { result: section.className, notes: section.querySelector('textarea').value }; });
+  localStorage.setItem(key, JSON.stringify(state));
+  const done = sections.filter(section => section.className).length;
+  document.getElementById('status').textContent = done + ' of ' + sections.length + ' test cases checked';
+}
+sections.forEach(section => {
+  const state = saved[section.dataset.case] || {};
+  section.className = state.result || '';
+  section.querySelector('textarea').value = state.notes || '';
+  section.querySelector('.pass').onclick = () => { section.className = section.className === 'passed' ? '' : 'passed'; save(); };
+  section.querySelector('.fail').onclick = () => { section.className = section.className === 'failed' ? '' : 'failed'; save(); };
+  section.querySelector('textarea').oninput = save;
+});
+save();
+document.getElementById('submit').onclick = async () => {
+  const results = sections.map(section => ({ step: section.dataset.case, result: section.className || 'not checked', notes: section.querySelector('textarea').value }));
+  const response = await fetch('/results/${ticket}', { method: 'POST', body: JSON.stringify(results) });
+  document.getElementById('status').textContent = response.ok ? 'Sent to Claude' : 'Could not send';
+};
+</script></body></html>`;
+}
+
+function indexPage(): string {
+  const copies = readCopies();
+  const rows = listTickets()
+    .map(ticket => {
+      const handTest = readHandTest(ticket);
+      return `<li><a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a><div>${handTest.cases.length} test cases · ${copies[ticket]}</div><div class="submitted">${lastSubmission(ticket)}</div></li>`;
+    })
+    .join('\n');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Hand tests</title><style>${STYLE}</style></head>
+<body><main><h1>Hand tests waiting</h1><ol class="index">${rows}</ol></main></body></html>`;
+}
+
+createServer((request, response) => {
+  const path = request.url ?? '/';
+  const resultMatch = path.match(/^\/results\/(\d+)$/);
+  if (request.method === 'POST' && resultMatch) {
+    let body = '';
+    request.on('data', chunk => (body += chunk));
+    request.on('end', () => {
+      const ticket = resultMatch[1];
+      const results: { step: string; result: string; notes: string }[] = JSON.parse(body);
+      const lines = results.map(entry => {
+        const notes = entry.notes ? `\n   Notes: ${entry.notes.replace(/\n/g, '\n   ')}` : '';
+        return `${entry.step}. ${entry.result}${notes}`;
+      });
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const report = `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`;
+      writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, report);
+      console.log(`RESULTS ${ticket}`);
+      response.writeHead(200).end('ok');
+    });
+    return;
+  }
+  const ticketMatch = path.match(/^\/(\d+)$/);
+  try {
+    const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+  } catch (error) {
+    response.writeHead(404).end(String(error));
+  }
+}).listen(PORT, () => console.log(`CHECKLISTS READY http://localhost:${PORT}`));
