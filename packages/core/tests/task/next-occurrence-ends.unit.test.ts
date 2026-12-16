@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { toNextOccurrence } from '../../src/task/next-occurrence.helpers';
 
 describe('ends', () => {
-  it('moves daily ending after 2 times from Dec 16 to Dec 17, then ends', () => {
+  it('moves daily ending after 2 times from Dec 16 to Dec 17 with 1 done, then ends', () => {
     const first = toNextOccurrence({
       repeat: {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 2 },
+        ends: { type: 'afterCount', count: 2, completedCount: 0 },
       },
       dueDate: '2026-12-16',
       today: '2026-12-13',
@@ -18,7 +18,7 @@ describe('ends', () => {
       repeat: {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },
       dueDate: '2026-12-17',
       today: '2026-12-13',
@@ -32,7 +32,7 @@ describe('ends', () => {
         repeat: {
           type: 'dueDates',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 1 },
+          ends: { type: 'afterCount', count: 2, completedCount: 1 },
         },
       },
       { type: 'ended' },
@@ -75,7 +75,7 @@ describe('ends', () => {
         type: 'completionDate',
         interval: 3,
         unit: 'days',
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 1, completedCount: 0 },
       },
       dueDate: '2026-12-16',
       today: '2026-12-16',

@@ -75,7 +75,24 @@ A repeat must be able to come due at all. A repeat that has no date it can fall 
 
 An edit that leaves no due date after the current one is allowed, and the current due date becomes the last one. This covers a moved due date, a changed repeat, and a chosen end: a daily task due December 16 that ends December 17 can move to December 17. Completing the task on its last due date completes it for good.
 
-A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end after a number of times counts the due dates, the current one included. An end date before the due date is refused. The smallest number of times is 1. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end date before the due date is refused. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
+
+An end after a number of times keeps the number as you set it, and counts the completions of the task's repeat. Only a completion counts. A date the task moves past without a completion, and a skip, use up nothing. The repeat ends when the completions reach the number. The task shows the number with its progress, such as "3 times · 1 done, 2 left". Changing the number keeps the completions: after 1 completion, changing 3 to 10 shows "10 times · 1 done, 9 left". The number must be more than the completions so far, and the smallest number is 1. Changing the repeat's pattern keeps the completions: after 1 completion of 10, changing daily to weekly shows "10 times · 1 done, 9 left". Only removing the repeat starts over with no completions. Changing the end to Endless also drops the completions, so choosing a number of times again starts at 0 done. Undoing a completion takes it back, so completing, undoing, and completing again counts 1 completion, dated at the second.
+
+```text
+"Antibiotics", daily, ends after 3 times, due Dec 16
+
+Dec 16  completed               -> due Dec 17, 3 times · 1 done, 2 left
+        number changed to 10    -> 10 times · 1 done, 9 left
+        number changed to 1     -> refused: 1 completion is already done
+        changed to weekly       -> 10 times · 1 done, 9 left
+        end changed to Endless, then to 10 times -> 10 times · 0 done, 10 left
+        repeat removed, then daily, ends after 3 times added -> 3 times · 0 done, 3 left
+
+"Vitamins", daily, ends after 3 times, due Dec 16
+
+Dec 16  completed, then undone, then completed again  -> 3 times · 1 done, 2 left
+```
 
 Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
 

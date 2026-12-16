@@ -110,7 +110,7 @@ describe('completions that show no completion confirmation in the task editor ma
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount' as const, count: 1 },
+        ends: { type: 'afterCount' as const, count: 1, completedCount: 0 },
       },
       title: 'Water plants',
       status: 'ready' as const,

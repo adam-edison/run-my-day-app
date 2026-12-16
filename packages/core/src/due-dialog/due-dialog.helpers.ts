@@ -9,6 +9,7 @@ import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { toRepeatLabel } from '../task/repeat-text.helpers';
+import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
 import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
 import type {
@@ -68,6 +69,11 @@ export function toCustomBoxText(context: ShownEndsInput): string {
   return repeat === null ? customLabel : toRepeatLabel(repeat);
 }
 
+export function toDraftCompletedCount(context: ShownEndsInput): number {
+  const { repeat } = toDraftRepeat(context);
+  return toCompletedCount(repeat);
+}
+
 export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
   assertEvent(event, 'setPressed');
   return toDraftRepeat({ ...context, draft: due.date, repeat: event.repeat });
@@ -120,10 +126,12 @@ function toDraftRepeat(input: ShownEndsInput): RepeatChange {
     const isDueDate = dueDateSchema.safeParse(draft).success;
     const chosen = isDueDate ? toCustomRepeat(custom, draft) : null;
     const editedEnds = toEditedEnds(input);
-    return { repeat: withDraftEnds(chosen, editedEnds) };
+    const ended = withDraftEnds(chosen, editedEnds);
+    return { repeat: keepCompletions(repeat, ended) };
   }
 
   const chosen =
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
-  return { repeat: withDraftEnds(chosen, ends) };
+  const ended = withDraftEnds(chosen, ends);
+  return { repeat: keepCompletions(repeat, ended) };
 }
