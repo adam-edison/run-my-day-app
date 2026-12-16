@@ -11,7 +11,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('repeat end count flows', () => {
-  test('counts 1 completion after complete, undo, and complete again, and starts over at 0 done after a pattern change or a removed repeat', async ({
+  test('counts 1 completion after complete, undo, and complete again, keeps them through a pattern change, and starts over at 0 done after a removed repeat', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
@@ -36,15 +36,18 @@ test.describe('repeat end count flows', () => {
     await page.getByRole('radio', { name: /^Weekly on / }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await expect(repeatIcon(page)).toHaveAccessibleName(/^Repeats weekly on \w+, 3 times · 0 done/);
+    await expect(repeatIcon(page)).toHaveAccessibleName(
+      /^Repeats weekly on \w+, 3 times · 1 done, 2 left$/
+    );
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await dialog.getByRole('button', { name: /^Repeat, Weekly on / }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await completeAllSteps(page, 'Ready');
     await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await completeAllSteps(page, 'Ready');
+    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 2 done, 1 left');
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
@@ -63,7 +66,7 @@ test.describe('repeat end count flows', () => {
     await openHistory(page);
     const vitamins = page.getByRole('listitem').filter({ hasText: 'Vitamins' });
     await expect(vitamins.filter({ hasText: 'Status changed to Done' })).toHaveCount(2);
-    await expect(vitamins.filter({ hasText: '3 times · 1 done, 2 left' })).toHaveCount(2);
+    await expect(vitamins.filter({ hasText: '3 times · 2 done, 1 left' })).toHaveCount(1);
   });
 
   test('refuses a number not above the completions made in another tab with its own message, and shows those completions after the other tab saves', async ({

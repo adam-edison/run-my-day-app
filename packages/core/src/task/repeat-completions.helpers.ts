@@ -1,13 +1,11 @@
 import type { Repeat } from './repeat.domain';
-import { toSortedJson } from './sorted-json.helpers';
 
 export function keepCompletions(saved: Repeat | null, edited: Repeat | null) {
   if (edited === null || edited.type === 'specificDates' || edited.ends.type !== 'afterCount') {
     return edited;
   }
 
-  const isSamePattern = saved !== null && toPatternKey(saved) === toPatternKey(edited);
-  const completedCount = isSamePattern ? toCompletedCount(saved) : 0;
+  const completedCount = toCompletedCount(saved);
   return { ...edited, ends: { ...edited.ends, completedCount } };
 }
 
@@ -25,9 +23,4 @@ export function toCompletedCount(repeat: Repeat | null): number {
   }
 
   return repeat.ends.completedCount;
-}
-
-function toPatternKey(repeat: Repeat): string {
-  const pattern = { ...repeat, ends: undefined };
-  return toSortedJson(pattern);
 }

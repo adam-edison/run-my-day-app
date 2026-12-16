@@ -92,7 +92,7 @@ describe('a repeat that ends after a number of times', () => {
     );
   });
 
-  it('starts over with no completions when the pattern changes from daily to weekly', () => {
+  it('keeps 1 completion of 10 when the pattern changes from daily to weekly', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
@@ -106,7 +106,7 @@ describe('a repeat that ends after a number of times', () => {
     actor.send({ type: 'setPressed', repeat, today: '2026-12-17', firstDayOfWeek: 'monday' });
     const [, savedRepeat] = effects.setDue.mock.lastCall ?? [];
 
-    expect(toRepeatText(savedRepeat)).toBe('weekly on Thursday, 10 times · 0 done, 10 left');
+    expect(toRepeatText(savedRepeat)).toBe('weekly on Thursday, 10 times · 1 done, 9 left');
   });
 
   it('gives only the range message for 0 times when nothing is done yet', () => {
