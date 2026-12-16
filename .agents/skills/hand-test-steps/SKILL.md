@@ -31,6 +31,7 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 - Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
 - Its "Steps:" list is numbered, with exactly one action per step, such as one press, one typed text, or one reload.
 - A step names what it presses whenever the pressed text doesn't say it, such as `Press the existing task "Make bed" in the suggestions under the field.`
+- A step names each field or control by the text the developer sees on it, its label or its grey hint text, and by where it sits on the page, such as `Click the "Add a task" field at the top of the Tasks page.` A step never uses a name the screen doesn't show, such as "the box's field" or "the add field".
 - Its "Expected:" list follows, with one checkable fact per bullet. The test case has one expected result, checked after its last step.
 - An `[assumption]` goes in the Expected list as its own bullet.
 
