@@ -43,3 +43,17 @@ export type Routine = z.infer<typeof routineSchema>;
 export interface EstimatedEntry {
   task: { steps: Pick<Step, 'estimateSeconds'>[] };
 }
+
+export type RoutineRejection = 'invalidName' | 'unauthorized' | 'forbidden';
+
+export type CreateRoutineResult =
+  { type: 'created'; routine: Routine } | { type: 'rejected'; rejection: RoutineRejection };
+
+export interface RoutineCreateApiInterface {
+  createRoutine(request: CreateRoutineRequest, signal: AbortSignal): Promise<CreateRoutineResult>;
+}
+
+export type RoutineSaveEvent =
+  | { type: 'saved'; routine: Routine }
+  | { type: 'saveRefused'; rejection: RoutineRejection }
+  | { type: 'saveUnconfirmed' };

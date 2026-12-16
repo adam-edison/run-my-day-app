@@ -80,7 +80,7 @@ test.describe('task list', () => {
 
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue('2099-01-15 17:00');
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
 
@@ -118,7 +118,7 @@ test.describe('task list', () => {
 
     await expect(title).toHaveValue('Pay December rent');
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const renamed = page.getByRole('link', { name: 'Pay December rent', exact: true });
 
@@ -175,7 +175,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
@@ -232,7 +232,7 @@ test.describe('task list', () => {
       'Counters'
     );
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
@@ -285,7 +285,7 @@ test.describe('task list', () => {
     await expect(page.getByRole('checkbox', { name: 'Buy stamps done' })).toBeChecked();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByText('Every task is Done or Canceled.')).toBeVisible();
 

@@ -122,7 +122,7 @@ describe('repeat preset in the due date dialog', () => {
     const repeat = {
       type: 'dueDates' as const,
       rule: { frequency: 'monthly' as const, interval: 1, on: { type: 'day' as const, day: 31 } },
-      ends: { type: 'afterCount' as const, count: 3 },
+      ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
     };
 
     actor.send({
@@ -145,7 +145,7 @@ describe('repeat preset in the due date dialog', () => {
       {
         type: 'dueDates',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 30 } },
-        ends: { type: 'afterCount', count: 3 },
+        ends: { type: 'afterCount', count: 3, completedCount: 0 },
       }
     );
   });

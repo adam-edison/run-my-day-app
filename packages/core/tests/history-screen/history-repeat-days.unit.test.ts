@@ -62,14 +62,14 @@ describe('repeat changes on the History page', () => {
     ]);
   });
 
-  it('names the times left after a completion and the repeat ended by the last completion', () => {
+  it('names the completions after a completion and the repeat ended by the last completion', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const twice = {
       type: 'dueDates' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount' as const, count: 2 },
+      ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
     };
-    const once = { ...twice, ends: { type: 'afterCount' as const, count: 1 } };
+    const once = { ...twice, ends: { type: 'afterCount' as const, count: 2, completedCount: 1 } };
 
     const days = toHistoryDays({
       events: [
@@ -135,7 +135,7 @@ describe('repeat changes on the History page', () => {
     expect(days[0]?.entries.map(({ change }) => change)).toEqual([
       'Repeat ended',
       'Status changed to Done',
-      '1 time left',
+      '2 times · 1 done, 1 left',
       'Status changed to Done',
     ]);
   });
