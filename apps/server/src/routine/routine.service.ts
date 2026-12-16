@@ -67,6 +67,10 @@ export class RoutineService implements RoutineServiceInterface {
     return toRoutine(updated, saved);
   }
 
+  deleteRoutine(request: RoutineIdRequest): Promise<void> {
+    return this.routineRepository.deleteRoutine(request, this.userId);
+  }
+
   private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
     const routines = await this.routineRepository.findRoutines(this.userId);
     const entries = [...routines.flatMap(routine => routine.entries), ...requested];

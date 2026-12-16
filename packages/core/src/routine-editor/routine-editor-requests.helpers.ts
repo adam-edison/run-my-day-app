@@ -51,6 +51,16 @@ export function createRoutineEditorRequests({
         return { type: 'saveUnconfirmed' };
       }
     }),
+    deleteRoutine: fromAttempt<RoutineIdRequest>(async (request, signal) => {
+      try {
+        const result = await routineApi.deleteRoutine(request, signal);
+        return result.type === 'deleted'
+          ? { type: 'deleted' }
+          : { type: 'deleteRefused', rejection: result.rejection };
+      } catch {
+        return { type: 'deleteUnconfirmed' };
+      }
+    }),
     createTask: fromAttempt<string>(async (title, signal) => {
       try {
         const request = { title: taskTitleSchema.parse(title) };

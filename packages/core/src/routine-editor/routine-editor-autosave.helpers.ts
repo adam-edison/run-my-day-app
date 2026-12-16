@@ -1,7 +1,5 @@
 import { assertEvent } from 'xstate';
 
-import { toAutosaveGuards } from '../editor/editor-regions.helpers';
-
 import { findSaveProblems } from '../routine/routine-nesting.helpers';
 import {
   type RoutineEntryRequest,
@@ -33,7 +31,14 @@ export function isTypedChange({ event }: RoutineEditorPieceInput): boolean {
 export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
   const errors = toDraftErrors(context, event.draft);
-  return { draft: event.draft, ...errors, rejection: null, retryCount: 0, isTaskPending: false };
+  return {
+    draft: event.draft,
+    ...errors,
+    rejection: null,
+    isDeleteUnconfirmed: false,
+    retryCount: 0,
+    isTaskPending: false,
+  };
 }
 
 export function toLoadedContents({ event }: RoutineEditorPieceInput) {
@@ -45,7 +50,7 @@ export function toLoadedContents({ event }: RoutineEditorPieceInput) {
 }
 
 export function toRefusalContents({ event }: RoutineEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused']);
+  assertEvent(event, ['loadRefused', 'saveRefused', 'deleteRefused']);
   return { rejection: event.rejection };
 }
 
@@ -58,8 +63,6 @@ export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRouti
 export function readRoutineIdRequest({ context }: RoutineEditorPieceInput) {
   return { id: context.routineId };
 }
-
-export const { leaveDialogStates } = toAutosaveGuards('routineEditor');
 
 function toEntryRequest(entry: EntryDraft): RoutineEntryRequest {
   return 'task' in entry ? { taskId: entry.task.id } : { routineId: entry.routine.id };

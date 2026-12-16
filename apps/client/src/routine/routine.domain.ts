@@ -1,10 +1,5 @@
 import type { Routine } from '@run-my-day/core/routine';
-import type {
-  EntryContent,
-  EntryDraft,
-  EntryMode,
-  RoutineEditorState,
-} from '@run-my-day/core/routine-editor';
+import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { ReactNode } from 'react';
 
 import type { TaskSummary } from '../task/task.domain';
@@ -27,17 +22,9 @@ export interface RoutineItemsProps {
   routines: Routine[];
 }
 
-type RoutineEditorPhase = RoutineEditorState['phase'];
-
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
-}
-
-export interface RoutineEditorHeaderActionsProps {
-  phase: RoutineEditorPhase;
-  onLeave: () => void;
-  onClose: () => void;
 }
 
 export interface EntryActions {
