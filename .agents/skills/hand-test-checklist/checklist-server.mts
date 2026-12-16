@@ -58,7 +58,8 @@ function readLine(block: string, label: string): string {
 function readHandTest(ticket: string): HandTest {
   const text = readFileSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`, 'utf8');
   const [head, ...blocks] = text.split(/^## /m);
-  const title = (head.match(/^# (.+)$/m)?.[1] ?? `Ticket ${ticket}`).replace(/^Hand test for (#\d+:\s*)?/, '');
+  const heading = head.match(/^# (.+)$/m)?.[1] ?? `Ticket ${ticket}`;
+  const title = heading.replace(/^Hand test for (#\d+:\s*)?/, '');
   const cases = blocks.map(block => ({
     title: block.split('\n')[0].replace(/^\d+\.\s*/, '').trim(),
     preconditions: readLine(block, 'Preconditions'),
@@ -75,34 +76,7 @@ function listTickets(): string[] {
     .filter((ticket): ticket is string => Boolean(ticket && copies[ticket]));
 }
 
-const STYLE = `
-body { font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0; background: #f7f3ec; color: #2b2620; }
-main { max-width: 760px; margin: 0 auto; padding: 20px 20px 120px; }
-h1 { font-size: 22px; margin: 0 0 8px; }
-.setup { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12px; padding: 10px 16px; margin: 12px 0 20px; }
-section { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; }
-section.passed { background: #eef7ea; border-color: #b9d9ad; }
-section.failed { background: #fbecea; border-color: #e3b1aa; }
-h2 { font-size: 17px; margin: 0 0 8px; }
-h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #7a6c58; margin: 12px 0 4px; }
-ol.steps { margin: 0; padding-left: 26px; }
-ol.steps li { padding: 3px 0; }
-ul.expected { margin: 0; padding-left: 22px; }
-ul.expected li { padding: 2px 0; }
-.buttons { display: flex; gap: 8px; margin-top: 12px; }
-.buttons button { font: inherit; padding: 4px 16px; border-radius: 999px; border: 1px solid #cbbda5; background: #fff; cursor: pointer; }
-section.passed .pass { background: #5c9a47; color: #fff; border-color: #5c9a47; }
-section.failed .fail { background: #c0503f; color: #fff; border-color: #c0503f; }
-textarea { display: block; width: 100%; margin-top: 10px; min-height: 48px; font: inherit; border: 1px solid #e6dccb; border-radius: 8px; padding: 6px 8px; box-sizing: border-box; }
-code { background: #f0e8da; padding: 0 4px; border-radius: 4px; }
-q { font-weight: 600; }
-.assumption { font-size: 12px; background: #f1d4a3; padding: 1px 6px; border-radius: 999px; }
-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fffdf8; border-top: 1px solid #e6dccb; padding: 12px 20px; display: flex; gap: 12px; align-items: center; justify-content: center; }
-footer button { font: inherit; font-weight: 600; padding: 8px 22px; border-radius: 999px; border: 0; background: #e2a33b; cursor: pointer; }
-#status { color: #4a4238; }
-ol.index { list-style: none; padding: 0; }
-ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
-`;
+const STYLE = readFileSync(new URL('./checklist.css', import.meta.url), 'utf8');
 
 function caseSection(testCase: TestCase, index: number): string {
   const preconditions = testCase.preconditions
@@ -181,9 +155,13 @@ createServer((request, response) => {
     request.on('end', () => {
       const ticket = resultMatch[1];
       const results: { step: string; result: string; notes: string }[] = JSON.parse(body);
-      const lines = results.map(entry => `${entry.step}. ${entry.result}${entry.notes ? `\n   Notes: ${entry.notes.replace(/\n/g, '\n   ')}` : ''}`);
+      const lines = results.map(entry => {
+        const notes = entry.notes ? `\n   Notes: ${entry.notes.replace(/\n/g, '\n   ')}` : '';
+        return `${entry.step}. ${entry.result}${notes}`;
+      });
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`);
+      const report = `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`;
+      writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, report);
       console.log(`RESULTS ${ticket}`);
       response.writeHead(200).end('ok');
     });

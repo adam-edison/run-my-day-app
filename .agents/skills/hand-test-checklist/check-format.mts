@@ -10,12 +10,19 @@ const problems: string[] = [];
 const [head, ...cases] = text.split(/^## /m);
 const preconditions = head.match(/^Preconditions:(.*)$/m)?.[1] ?? '';
 
-if (!/^# Hand test for #\d+: /m.test(head)) problems.push('The title must start with "# Hand test for #<number>: ".');
-if (!preconditions) problems.push('A "Preconditions:" line must follow the title.');
-if (preconditions && !/https?:\/\/localhost:\d+/.test(preconditions)) problems.push('The preconditions must give the copy\'s address.');
-if (preconditions && !/\d+ by \d+ pixels|desktop-width|393 pixels/.test(preconditions)) problems.push('The preconditions must give the window size.');
-if (preconditions && !/hand-test@example\.com/.test(preconditions)) problems.push('The preconditions must say how to sign in.');
-if (cases.length === 0) problems.push('The hand test needs at least one "## <number>. <goal>" test case.');
+const titleProblem = 'The title must start with "# Hand test for #<number>: ".';
+const addressPattern = /https?:\/\/localhost:\d+/;
+const sizePattern = /\d+ by \d+ pixels|desktop-width|393 pixels/;
+const headProblems: [boolean, string][] = [
+  [!/^# Hand test for #\d+: /m.test(head), titleProblem],
+  [!preconditions, 'A "Preconditions:" line must follow the title.'],
+  [!addressPattern.test(preconditions), "The preconditions must give the copy's address."],
+  [!sizePattern.test(preconditions), 'The preconditions must give the window size.'],
+  [!/hand-test@example\.com/.test(preconditions), 'The preconditions must say how to sign in.'],
+];
+for (const [failed, problem] of headProblems) if (failed) problems.push(problem);
+const noCasesProblem = 'The hand test needs at least one "## <number>. <goal>" test case.';
+if (cases.length === 0) problems.push(noCasesProblem);
 
 const extraAction = /,\s+(and|then)\s+|;\s|\.\s+[A-Z]|\b(then|and then|after that)\b|\band (press|type|choose|open|tap|click|reload|go|select|add|set|wait)\b/i;
 
