@@ -25,7 +25,7 @@ async function recordCase(page: Page, name: string): Promise<void> {
   const values = await page
     .locator('input, textarea')
     .evaluateAll(fields => fields.map(field => (field as HTMLInputElement).value));
-  const screen = [visible, ...placeholders, ...values].join('\n');
+  const screen = [visible, ...placeholders, ...values].join('\n').replace(/ /g, ' ');
   quotes.filter(quote => screen.includes(quote)).forEach(quote => seen.add(quote));
   await page.screenshot({ path: `${folder}/case-${name}.png` });
 }
