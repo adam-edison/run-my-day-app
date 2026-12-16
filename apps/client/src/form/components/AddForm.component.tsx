@@ -5,6 +5,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { AddFormProps } from '../form.domain';
+import { useEnterKey } from '../hooks/use-enter-key.hook';
 import { Button } from './Button.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { FormField } from './FormField.component';
@@ -23,6 +24,11 @@ export function AddForm({
   onSubmit,
 }: AddFormProps) {
   const colors = useThemeColors();
+  const enterProps = useEnterKey(() => {
+    if (!isSaving) {
+      onSubmit();
+    }
+  });
 
   return (
     <View role="form" aria-label={texts.formLabel} style={styles.form}>
@@ -45,7 +51,11 @@ export function AddForm({
         editable={canAdd}
         autoFocus={autoFocus}
         aria-busy={isSaving}
-        onSubmitEditing={onSubmit}
+        {...enterProps}
+        onKeyPress={event => {
+          fieldProps?.onKeyPress?.(event);
+          enterProps.onKeyPress?.(event);
+        }}
       />
       {isSaving && (
         <ThemedText aria-live="polite" variant="muted">

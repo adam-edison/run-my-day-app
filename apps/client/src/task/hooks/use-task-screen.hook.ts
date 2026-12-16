@@ -13,19 +13,22 @@ import {
   useKeepOnExpiry,
   useKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useTaskScreen() {
   const keptInputKey = useAddressKey('task-title');
-  const [title, setTitle] = useState(useKeptInput<string>(keptInputKey) ?? '');
-  useKeepOnExpiry(keptInputKey, title || null);
+  const titleField = useAddFieldText(useKeptInput<string>(keptInputKey) ?? '');
+  useKeepOnExpiry(keptInputKey, titleField.text || null);
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
   const [machine] = useState(() =>
-    createTaskScreenMachine(taskApi, dayAndTimeApi, { clearTitle: () => setTitle('') })
+    createTaskScreenMachine(taskApi, dayAndTimeApi, {
+      clearTitle: titleField.clearSubmittedText,
+    })
   );
-  const [snapshot, send, actor] = useMachine(machine);
+  const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
@@ -34,7 +37,7 @@ export function useTaskScreen() {
     phase: snapshot.value,
     tasks,
     dayAndTimeHistory,
-    title,
+    title: titleField.text,
     titleError,
     saveRejection,
   };
@@ -50,15 +53,11 @@ export function useTaskScreen() {
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
     changeTitle(value: string): void {
-      const current = actor.getSnapshot();
-
-      if (current.value === 'ready') {
-        setTitle(value);
-        send({ type: 'titleChanged' });
-      }
+      titleField.setText(value);
+      send({ type: 'titleChanged' });
     },
     submitTask(): void {
-      send({ type: 'submitted', title });
+      send({ type: 'submitted', title: titleField.submitText() });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

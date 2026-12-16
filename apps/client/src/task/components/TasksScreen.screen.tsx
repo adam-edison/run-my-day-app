@@ -35,7 +35,7 @@ export function TasksScreen() {
         title={state.title}
         titleError={state.titleError}
         saveError={toTaskSaveError(state.saveRejection)}
-        canAddTask={state.phase === 'ready'}
+        canAddTask={state.phase === 'ready' || state.phase === 'saving'}
         isSaving={state.phase === 'saving'}
         unconfirmedSave={
           state.phase === 'saveUnconfirmed'

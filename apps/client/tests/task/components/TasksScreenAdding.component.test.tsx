@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
 import { RefusingTaskSaveApiFake } from '../../_fakes/task/refusing-task-save-api.fake';
@@ -32,7 +32,13 @@ describe('adding a task on the task screen', () => {
       await screen.findByText('No tasks yet.');
 
       const user = userEvent.setup();
-      await user.type(screen.getByLabelText('Task title'), ' ', { submitEditing: true });
+      await user.type(screen.getByLabelText('Task title'), ' ');
+      await act(() =>
+        fireEvent(screen.getByLabelText('Task title'), 'keyPress', {
+          nativeEvent: { key: 'Enter' },
+          preventDefault: () => undefined,
+        })
+      );
 
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('Enter a title.');
