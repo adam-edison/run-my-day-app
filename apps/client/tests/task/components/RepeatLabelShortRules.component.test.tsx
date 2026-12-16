@@ -31,7 +31,7 @@ describe('short repeat rules in the task list', () => {
         repeat: {
           type: 'dueDates' as const,
           rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
-          ends: { type: 'afterCount' as const, count: 3 },
+          ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
         },
       },
       {

@@ -78,13 +78,15 @@ Moving the due date moves only this due date; the chosen days and the gap count 
 
 ### Ends
 
-A repeat by due dates or by completion date ends never, on a date, or after a number of times. The count includes the current due date. When no due date is left, completing the task completes it for good and removes its repeat.
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end after a number of times counts completions only, and keeps the number as you set it. When no due date is left, completing the task completes it for good and removes its repeat.
 
 | Task                                 | Due    | Completions                                              |
 | ------------------------------------ | ------ | -------------------------------------------------------- |
 | Daily, ends after 2 times            | Dec 16 | Dec 16 moves it to Dec 17. Dec 17 completes it for good. |
 | Daily, ends on Dec 17                | Dec 16 | Dec 16 moves it to Dec 17. Dec 17 completes it for good. |
 | By specific dates, Dec 16 and Dec 18 | Dec 16 | Dec 16 moves it to Dec 18. Dec 18 completes it for good. |
+
+"Antibiotics", daily, ends after 3 times, due Dec 16, shows "3 times · 0 done, 3 left". Completed on Dec 16, it is due Dec 17 and shows "3 times · 1 done, 2 left". Changing the number to 10 shows "10 times · 1 done, 9 left". A number of 1 is refused, because 1 completion is already done.
 
 ### Months after completion
 
