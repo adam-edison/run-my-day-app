@@ -6,6 +6,7 @@ import { optionalRepeatSchema } from './repeat.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
+  stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
@@ -94,6 +95,7 @@ export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema.optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -161,6 +163,7 @@ export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema,
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });
@@ -210,15 +213,9 @@ export type Step = z.infer<typeof stepSchema>;
 export type Due = z.infer<typeof dueSchema>;
 
 export type DueDraft = z.input<typeof dueDraftSchema>;
-export type StepUpdate = StepRequest & Pick<Step, 'status' | 'timeSpentSeconds'>;
-
 export type Task = z.infer<typeof taskSchema>;
 
 export type SavedTask = z.infer<typeof savedTaskSchema>;
-
-export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
-  steps: StepRequest[];
-};
 
 export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 

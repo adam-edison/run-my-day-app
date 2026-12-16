@@ -10,6 +10,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
+import { StepLoopCountDialog } from './StepLoopCountDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
 import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
@@ -27,6 +28,7 @@ export function StepList({
   toast,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const [loopStepKey, setLoopStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const doneStep = steps.find(step => step.key === doneStepKey);
   const isSelecting = stepMode === 'selecting';
@@ -85,6 +87,7 @@ export function StepList({
               canMarkDone={canMarkStepDone && stepMode === 'editing'}
               onRenameStep={stepActions.renameStep}
               onOpenEstimate={setEstimateStepKey}
+              onOpenLoopCount={setLoopStepKey}
               onOpenTimeSpent={setDoneStepKey}
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
@@ -103,6 +106,15 @@ export function StepList({
             setEstimateStepKey(null);
           }}
           onClose={() => setEstimateStepKey(null)}
+        />
+      )}
+      {loopStepKey !== null && (
+        <StepLoopCountDialog
+          onChoose={loopCount => {
+            stepActions.changeStepLoopCount(loopStepKey, loopCount);
+            setLoopStepKey(null);
+          }}
+          onClose={() => setLoopStepKey(null)}
         />
       )}
       {doneStep !== undefined && (

@@ -3,8 +3,10 @@ import {
   type ActivityEvent,
   editEventWindowMilliseconds,
   type EditEventAction,
+  type PresentStepState,
   type StepChange,
   type StepChangeEvent,
+  type StepEditedChanges,
   type StepEventFields,
   type StepState,
 } from './activity-log.domain';
@@ -75,52 +77,66 @@ function toVisitStart(open: ActivityEvent, beforeSave: StepState): StepState {
   }
 
   if (open.eventType === 'deleted') {
-    const { title, estimateSeconds } = open.changes;
-    return { type: 'present', title: title.old, estimateSeconds: estimateSeconds.old };
+    const { title, estimateSeconds, loopCount } = open.changes;
+    return {
+      type: 'present',
+      title: title.old,
+      estimateSeconds: estimateSeconds.old,
+      loopCount: loopCount.old,
+    };
   }
 
   if (open.eventType !== 'edited' || beforeSave.type === 'missing') {
     return beforeSave;
   }
 
-  const { title, estimateSeconds } = open.changes;
+  return toEditStart(open.changes, beforeSave);
+}
+
+function toEditStart(
+  { title, estimateSeconds, loopCount }: StepEditedChanges,
+  beforeSave: PresentStepState
+): StepState {
   return {
     type: 'present',
     title: title?.old ?? beforeSave.title,
     estimateSeconds: estimateSeconds?.old ?? beforeSave.estimateSeconds,
+    loopCount: loopCount?.old ?? beforeSave.loopCount,
   };
 }
 
-function toAddedChanges({ title, estimateSeconds }: Extract<StepState, { type: 'present' }>) {
+function toAddedChanges({ title, estimateSeconds, loopCount }: PresentStepState) {
   return {
     eventType: 'added' as const,
     changes: {
       title: { old: null, new: title },
       estimateSeconds: { old: null, new: estimateSeconds },
+      loopCount: { old: null, new: loopCount },
     },
   };
 }
 
-function toDeletedChanges({ title, estimateSeconds }: Extract<StepState, { type: 'present' }>) {
+function toDeletedChanges({ title, estimateSeconds, loopCount }: PresentStepState) {
   return {
     eventType: 'deleted' as const,
     changes: {
       title: { old: title, new: null },
       estimateSeconds: { old: estimateSeconds, new: null },
+      loopCount: { old: loopCount, new: null },
     },
   };
 }
 
-function toFieldChanges(
-  before: Extract<StepState, { type: 'present' }>,
-  after: Extract<StepState, { type: 'present' }>
-) {
+function toFieldChanges(before: PresentStepState, after: PresentStepState) {
   const isTitleChanged = before.title !== after.title;
   const isEstimateChanged = before.estimateSeconds !== after.estimateSeconds;
   const title = isTitleChanged ? { title: { old: before.title, new: after.title } } : {};
   const estimate = { old: before.estimateSeconds, new: after.estimateSeconds };
   const estimateSeconds = isEstimateChanged ? { estimateSeconds: estimate } : {};
-  return { ...title, ...estimateSeconds };
+  const isLoopCountChanged = before.loopCount !== after.loopCount;
+  const loops = { old: before.loopCount, new: after.loopCount };
+  const loopCount = isLoopCountChanged ? { loopCount: loops } : {};
+  return { ...title, ...estimateSeconds, ...loopCount };
 }
 
 function toStepState(task: Task, stepId: string): StepState {
@@ -130,7 +146,8 @@ function toStepState(task: Task, stepId: string): StepState {
     return { type: 'missing' };
   }
 
-  return { type: 'present', title: step.title, estimateSeconds: step.estimateSeconds };
+  const { title, estimateSeconds, loopCount } = step;
+  return { type: 'present', title, estimateSeconds, loopCount };
 }
 
 function isSameState(first: StepState, second: StepState): boolean {

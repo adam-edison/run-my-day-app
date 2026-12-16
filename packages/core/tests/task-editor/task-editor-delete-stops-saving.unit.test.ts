@@ -26,13 +26,20 @@ describe('deleting in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task });
 

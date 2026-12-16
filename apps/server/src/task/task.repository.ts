@@ -36,6 +36,7 @@ const stepColumns = {
   position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,
+  loopCount: step.loopCount,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
 };
@@ -179,14 +180,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     return entries.map(({ row, steps }) => this.toTask(row, steps));
   }
 
-  private toStep({
-    id,
-    title,
-    estimateSeconds,
-    status,
-    timeSpentSeconds,
-  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    return { id, title, estimateSeconds, status, timeSpentSeconds };
+  private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+    const { id, title, estimateSeconds, loopCount, status, timeSpentSeconds } = row;
+    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds };
   }
 
   private toTask(

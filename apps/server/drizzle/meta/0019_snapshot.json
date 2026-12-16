@@ -1,5 +1,5 @@
 {
-  "id": "22d4647c-3570-444f-a471-a5159b4007ff",
+  "id": "13b51971-4f49-49d7-b79f-c3b6613faad9",
   "prevId": "dc921f68-b1b7-402e-8489-e12091596642",
   "version": "7",
   "dialect": "postgresql",
@@ -761,11 +761,11 @@
           "method": "btree",
           "with": {}
         },
-        "routine_entry_inner_routine_id_index": {
-          "name": "routine_entry_inner_routine_id_index",
+        "routine_entry_user_id_index": {
+          "name": "routine_entry_user_id_index",
           "columns": [
             {
-              "expression": "inner_routine_id",
+              "expression": "user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -776,11 +776,11 @@
           "method": "btree",
           "with": {}
         },
-        "routine_entry_user_id_index": {
-          "name": "routine_entry_user_id_index",
+        "routine_entry_inner_routine_id_index": {
+          "name": "routine_entry_inner_routine_id_index",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "inner_routine_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1186,6 +1186,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "loop_count": {
+          "name": "loop_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
         "status": {
           "name": "status",
           "type": "text",
@@ -1275,6 +1281,10 @@
         "step_estimate_is_positive": {
           "name": "step_estimate_is_positive",
           "value": "\"step\".\"estimate_seconds\" > 0"
+        },
+        "step_loop_count_is_in_range": {
+          "name": "step_loop_count_is_in_range",
+          "value": "\"step\".\"loop_count\" BETWEEN 1 AND 999"
         },
         "step_status_is_known": {
           "name": "step_status_is_known",
@@ -1370,12 +1380,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "operation_id": {
-          "name": "operation_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1423,16 +1427,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "task_user_id_operation_id_unique": {
-          "name": "task_user_id_operation_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "operation_id"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {
         "row_of_signed_in_user": {
           "name": "row_of_signed_in_user",

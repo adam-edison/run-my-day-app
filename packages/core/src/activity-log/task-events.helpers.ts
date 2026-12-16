@@ -135,7 +135,12 @@ function toFieldChange<Field extends string, Value>(field: Field, old: Value, va
 }
 
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+  return steps.map(({ id, title, estimateSeconds, loopCount }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+  }));
 }
 
 function mergeFieldChange<Value>(

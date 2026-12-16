@@ -14,6 +14,7 @@ export function toTask(title: string, estimateSeconds: number): Task {
     id: crypto.randomUUID(),
     title: 'Do it',
     estimateSeconds,
+    loopCount: 1,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };

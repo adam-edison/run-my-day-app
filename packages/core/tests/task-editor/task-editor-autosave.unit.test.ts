@@ -28,13 +28,20 @@ describe('saving each change in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task, editEventId });
 
@@ -73,7 +80,7 @@ describe('saving each change in the task editor machine', () => {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         title: 'Pay December rent',
         priority: 'none',
-        steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+        steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300, loopCount: 1 }],
         due: null,
         repeat: null,
         editEventId,
@@ -98,6 +105,7 @@ describe('saving each change in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -105,7 +113,13 @@ describe('saving each change in the task editor machine', () => {
     };
     const { actor, taskApi } = await startReadyEditor({ task });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 600, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({
@@ -139,13 +153,20 @@ describe('saving each change in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task });
 

@@ -24,6 +24,7 @@ describe('task view picker', () => {
             id: 's1',
             title: 'Reply',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
           },
@@ -38,7 +39,14 @@ describe('task view picker', () => {
         repeat: null,
         title: 'Pay rent',
         steps: [
-          { id: 's2', title: 'Pay', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+          {
+            id: 's2',
+            title: 'Pay',
+            estimateSeconds: 300,
+            loopCount: 1,
+            status: 'ready',
+            timeSpentSeconds: null,
+          },
         ],
       },
     ]);
@@ -89,6 +97,7 @@ describe('task view picker', () => {
             id: 's1',
             title: 'Dishes',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready',
             timeSpentSeconds: null,
           },
@@ -103,7 +112,14 @@ describe('task view picker', () => {
         repeat: null,
         title: 'Pay rent',
         steps: [
-          { id: 's2', title: 'Pay', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+          {
+            id: 's2',
+            title: 'Pay',
+            estimateSeconds: 300,
+            loopCount: 1,
+            status: 'ready',
+            timeSpentSeconds: null,
+          },
         ],
       },
     ]);

@@ -63,7 +63,7 @@ async function lockTaskRow(databaseTransaction: DatabaseTransaction, taskId: str
 async function insertTaskRow(databaseTransaction: DatabaseTransaction, heldTask: HeldTask) {
   const { id, userId, title } = heldTask;
   const row = { ...heldTask, status: 'ready' as const, priority: 'none' as const };
-  const stepRow = { taskId: id, userId, title, position: 0, estimateSeconds: 300 };
+  const stepRow = { taskId: id, userId, title, position: 0, estimateSeconds: 300, loopCount: 1 };
   await databaseTransaction.insert(task).values(row);
   await databaseTransaction.insert(step).values({ ...stepRow, status: 'ready' });
   return readBackendProcess(databaseTransaction);
