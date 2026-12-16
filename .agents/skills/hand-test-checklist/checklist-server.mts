@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -19,6 +19,8 @@ const MERGE_QUEUE_FILE = '/tmp/test-copy/merge-queue.json';
 const RESULTS_FOLDER = `${homedir()}/run-my-day-hand-tests/results`;
 const SCREENSHOTS_FOLDER = `${RESULTS_FOLDER}/screenshots`;
 mkdirSync(SCREENSHOTS_FOLDER, { recursive: true });
+const PASSES_FOLDER = `${RESULTS_FOLDER}/passes`;
+mkdirSync(PASSES_FOLDER, { recursive: true });
 
 interface PullRequest {
   number: number;
@@ -113,14 +115,53 @@ function listTickets(): string[] {
 const STYLE = readFileSync(new URL('./checklist.css', import.meta.url), 'utf8');
 const SCRIPT = readFileSync(new URL('./checklist.js', import.meta.url), 'utf8');
 
-function caseSection(testCase: TestCase, index: number): string {
+function caseKey(testCase: TestCase): string {
+  return createHash('sha256').update(JSON.stringify(testCase)).digest('hex').slice(0, 16);
+}
+
+function readPasses(ticket: string): Record<string, string> {
+  const file = `${PASSES_FOLDER}/${ticket}.json`;
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+}
+
+function recordPasses(ticket: string, results: ResultEntry[]) {
+  const passes = readPasses(ticket);
+  const cases = readHandTest(ticket).cases;
+  for (const entry of results) {
+    const testCase = cases[Number(entry.step) - 1];
+    if (!testCase) continue;
+    const key = caseKey(testCase);
+    if (entry.result === 'passed') passes[key] ??= new Date().toISOString();
+    if (entry.result === 'failed') delete passes[key];
+  }
+  writeFileSync(`${PASSES_FOLDER}/${ticket}.json`, JSON.stringify(passes, null, 2));
+}
+
+function casesToTest(ticket: string): number {
+  const passes = readPasses(ticket);
+  return readHandTest(ticket).cases.filter(testCase => !passes[caseKey(testCase)]).length;
+}
+
+function earlierPassNote(passedAt: string | undefined, hasEarlierPasses: boolean): string {
+  if (passedAt) {
+    const date = new Date(passedAt).toLocaleString('en-US', { month: 'short', day: 'numeric' });
+    return `<p class="earlier">Passed on ${date}, and unchanged since. No need to test it again.</p>`;
+  }
+  return hasEarlierPasses ? '<p class="new-case">New or changed since your last test.</p>' : '';
+}
+
+function caseSection(testCase: TestCase, index: number, passes: Record<string, string>): string {
+  const passedAt = passes[caseKey(testCase)];
+  const note = earlierPassNote(passedAt, Object.keys(passes).length > 0);
+  const passedAttribute = passedAt ? ' data-passed-earlier="true"' : '';
   const preconditions = testCase.preconditions
     ? `<h3>Preconditions</h3><p>${formatText(testCase.preconditions)}</p>`
     : '';
   const steps = testCase.steps.map(step => `<li>${formatText(step)}</li>`).join('');
   const expected = testCase.expected.map(line => `<li>${formatText(line)}</li>`).join('');
-  return `<section data-case="${index + 1}">
+  return `<section data-case="${index + 1}"${passedAttribute}>
 <h2>${index + 1}. ${formatText(testCase.title)}</h2>
+${note}
 ${preconditions}
 <h3>Steps</h3><ol class="steps">${steps}</ol>
 <h3>Expected result</h3><ul class="expected">${expected}</ul>
@@ -240,10 +281,7 @@ function countResults(report: string, caseCount: number) {
 }
 
 function isWaiting(ticket: string): boolean {
-  const latest = latestResult(ticket);
-  if (!latest || statSync(latest).mtimeMs < stepsChangedAt(ticket)) return true;
-  const caseCount = readHandTest(ticket).cases.length;
-  return countResults(readFileSync(latest, 'utf8'), caseCount).unchecked > 0;
+  return casesToTest(ticket) > 0;
 }
 
 function lastSubmission(ticket: string, caseCount: number): string {
@@ -277,7 +315,10 @@ function ticketPage(ticket: string): string {
   const handTest = readHandTest(ticket);
   const address = readCopies()[ticket];
   const version = statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
-  const sections = handTest.cases.map(caseSection).join('\n');
+  const passes = readPasses(ticket);
+  const sections = handTest.cases
+    .map((testCase, index) => caseSection(testCase, index, passes))
+    .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>#${ticket} hand test</title><style>${STYLE}</style></head>
 <body data-ticket="${ticket}" data-version="${version}"><main>
@@ -295,7 +336,13 @@ function indexRow(ticket: string, address: string, pullRequests: PullRequest[]):
   const handTest = readHandTest(ticket);
   const caseCount = handTest.cases.length;
   const link = `<a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a>`;
-  const details = `<div>${caseCount} test cases · ${address}</div>`;
+  const toTest = casesToTest(ticket);
+  const plural = (count: number) => (count === 1 ? 'test case' : 'test cases');
+  const toTestText =
+    toTest === caseCount
+      ? `${caseCount} ${plural(caseCount)}`
+      : `${toTest} of ${caseCount} ${plural(caseCount)} to test`;
+  const details = `<div>${toTestText} · ${address}</div>`;
   const submitted = `<div class="submitted">${lastSubmission(ticket, caseCount)}</div>`;
   return `<li>${link}${details}${pullRequestLinks(ticket, pullRequests)}${submitted}</li>`;
 }
@@ -377,6 +424,7 @@ createServer((request, response) => {
       const ticket = resultMatch[1];
       const results: ResultEntry[] = JSON.parse(body);
       const lines = results.map(resultLines);
+      recordPasses(ticket, results);
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       const report = `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`;
       writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, report);

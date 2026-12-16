@@ -42,3 +42,5 @@ ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12p
 #screenshot-viewer { max-width: 95vw; max-height: 95vh; padding: 0; border: none; background: none; }
 #screenshot-viewer::backdrop { background: rgb(0 0 0 / 70%); }
 #screenshot-viewer img { display: block; max-width: 95vw; max-height: 95vh; }
+.earlier { color: #3d7a3a; font-weight: 600; margin: 4px 0 8px; }
+.new-case { color: #a8641a; font-weight: 600; margin: 4px 0 8px; }

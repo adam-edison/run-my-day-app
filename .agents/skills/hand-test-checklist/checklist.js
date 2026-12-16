@@ -144,7 +144,7 @@ function toggleResult(section, result) {
 sections.forEach(section => {
   const state = saved[section.dataset.case] || {};
   const textarea = section.querySelector('textarea');
-  section.className = state.result || '';
+  section.className = state.result ?? (section.dataset.passedEarlier ? 'passed' : '');
   textarea.value = state.notes || '';
   screenshotsByCase[section.dataset.case] = state.screenshots || [];
   textarea.before(createScreenshotRow());
