@@ -88,6 +88,7 @@ export interface EntrySelectionBarProps {
 export interface IncludedRoutineRowProps {
   routine: Routine;
   leading: ReactNode;
+  isLinkDisabled: boolean;
 }
 
 export interface MatchHighlightInput {

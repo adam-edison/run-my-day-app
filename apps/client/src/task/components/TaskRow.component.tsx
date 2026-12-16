@@ -1,7 +1,7 @@
 import { type TaskPriority, taskStatusLabels } from '@run-my-day/core/task';
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
@@ -46,16 +46,15 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
     </>
   );
   const label = toRowLabel(task.title, task.priority);
-  const link = isLinkDisabled ? (
-    <View aria-label={label} style={contentStyle}>
+  const link = (
+    <RowLink
+      href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
+      label={label}
+      isDisabled={isLinkDisabled}
+      style={contentStyle}
+    >
       {content}
-    </View>
-  ) : (
-    <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
-      <Pressable aria-label={label} style={contentStyle}>
-        {content}
-      </Pressable>
-    </Link>
+    </RowLink>
   );
 
   if (!hasLeading) {

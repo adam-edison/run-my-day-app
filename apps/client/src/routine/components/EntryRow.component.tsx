@@ -50,7 +50,11 @@ export function EntryRow({
           isLinkDisabled={onToggleSelected !== null}
         />
       ) : (
-        <IncludedRoutineRow routine={item.routine} leading={leading} />
+        <IncludedRoutineRow
+          routine={item.routine}
+          leading={leading}
+          isLinkDisabled={onToggleSelected !== null}
+        />
       )}
     </View>
   );
