@@ -10,8 +10,3 @@ export interface BlockedSessionCount extends Record<string, unknown> {
 export interface BackendProcess extends Record<string, unknown> {
   pid: number;
 }
-
-export interface LockGate {
-  release?: () => void;
-  markLocked?: (holderId: number) => void;
-}

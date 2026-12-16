@@ -6,12 +6,7 @@ import type {
   RepositoryDatabaseClientInterface,
 } from '../../src/database/database.domain';
 import { task } from '../../src/task/task.schema';
-import type {
-  BackendProcess,
-  BlockedSessionCount,
-  HeldTaskLock,
-  LockGate,
-} from './task-lock.domain';
+import type { BackendProcess, BlockedSessionCount, HeldTaskLock } from './task-lock.domain';
 
 export class TaskLockRepository {
   private readonly database: Database;
@@ -21,34 +16,40 @@ export class TaskLockRepository {
   }
 
   async holdTaskLock(taskId: string): Promise<HeldTaskLock> {
-    const gate: LockGate = {};
+    let release!: () => void;
+    let markLocked!: (holderId: number) => void;
     const released = new Promise<void>(resolve => {
-      gate.release = resolve;
+      release = resolve;
     });
     const locked = new Promise<number>(resolve => {
-      gate.markLocked = resolve;
+      markLocked = resolve;
     });
     const transaction = this.database.transaction(async databaseTransaction => {
-      gate.markLocked?.(await this.lockRow(databaseTransaction, taskId));
+      markLocked(await this.lockRow(databaseTransaction, taskId));
       await released;
     });
-    const holderId = await locked;
+    const holderId = await Promise.race([locked, transaction.then(() => 0)]);
 
     return {
       countWaiters: () => this.countBlockedSessions(holderId),
       release: async () => {
-        gate.release?.();
+        release();
         await transaction;
       },
     };
   }
 
   private async lockRow(databaseTransaction: DatabaseTransaction, taskId: string) {
-    await databaseTransaction
+    const rows = await databaseTransaction
       .select({ id: task.id })
       .from(task)
       .where(eq(task.id, taskId))
       .for('update');
+
+    if (rows.length === 0) {
+      throw new Error('No task has the ID ' + taskId + '.');
+    }
+
     const result = await databaseTransaction.execute<BackendProcess>(
       sql`SELECT pg_backend_pid() AS pid`
     );
