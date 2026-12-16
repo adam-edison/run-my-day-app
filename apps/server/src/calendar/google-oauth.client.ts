@@ -14,6 +14,7 @@ import {
 } from './calendar.domain';
 import {
   CalendarNotConfiguredError,
+  GoogleClientRefusedError,
   GoogleGrantRejectedError,
   GoogleRequestError,
 } from './calendar.error';
@@ -28,6 +29,10 @@ const tokenResponseSchema = z.looseObject({
 const accessTokenResponseSchema = z.looseObject({ access_token: z.string().min(1) });
 
 const rejectedGrantResponseSchema = z.looseObject({ error: z.literal('invalid_grant') });
+
+const refusedClientResponseSchema = z.looseObject({
+  error: z.enum(['invalid_client', 'unauthorized_client', 'deleted_client']),
+});
 
 export class GoogleOAuthClient implements GoogleOAuthClientInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
@@ -91,6 +96,10 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
       client_secret: credentials.clientSecret,
     });
     const body = await this.readJson(response);
+
+    if (refusedClientResponseSchema.safeParse(body).success) {
+      throw new GoogleClientRefusedError();
+    }
 
     if (rejectedGrantResponseSchema.safeParse(body).success) {
       throw new GoogleGrantRejectedError();

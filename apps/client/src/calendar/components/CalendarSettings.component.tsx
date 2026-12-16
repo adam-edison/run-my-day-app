@@ -166,6 +166,13 @@ function toStatusText(status: CalendarStatus): string {
     return 'Google Calendar is connected.';
   }
 
+  if (status.state === 'clientRefused') {
+    return (
+      "Google refuses this server's Google client. " +
+      'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
+    );
+  }
+
   if (status.state === 'reconnectNeeded') {
     return 'Google no longer accepts the connection. Connect Google Calendar again.';
   }

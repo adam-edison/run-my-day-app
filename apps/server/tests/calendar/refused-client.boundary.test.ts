@@ -1,0 +1,70 @@
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+
+import {
+  FAKE_GOOGLE_CLIENT_ID,
+  FAKE_TOKEN_ENCRYPTION_KEY,
+} from '../_fakes/google/google-service.fake';
+import {
+  connectCalendar,
+  createCalendarApp,
+  signUpCalendarUser,
+  startGoogleServiceFake,
+} from '../_fixtures/calendar/calendar-app';
+
+describe('A Google client that Google refuses, with PostgreSQL and a fake Google service', () => {
+  it('reports the refused client when the server restarts with a wrong client secret, and saves no choice', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const { agent, cookie } = await signUpCalendarUser(app, '192.0.2.31');
+    const appWithWrongSecret = createCalendarApp(google, {
+      googleSettings: {
+        GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID,
+        GOOGLE_CLIENT_SECRET: 'a-wrong-client-secret',
+        CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
+      },
+    });
+    const headers = { 'X-CSRF-Token': 'orpc', Cookie: cookie };
+
+    await connectCalendar(agent);
+    const status = await request(appWithWrongSecret).get('/api/settings/calendar').set(headers);
+    const choice = await request(appWithWrongSecret)
+      .put('/api/settings/calendar/blocks-calendar')
+      .set(headers)
+      .send({ calendarId: 'ada@example.com' });
+    const statusWithRightSecret = await agent.get('/api/settings/calendar');
+
+    expect(status.body).toEqual({ state: 'clientRefused' });
+    expect(choice.body).toEqual({ state: 'clientRefused' });
+    expect(statusWithRightSecret.body).toMatchObject({ state: 'connected', blocksCalendar: null });
+  });
+
+  it.each(['invalid_client', 'unauthorized_client', 'deleted_client'] as const)(
+    'reports the refused client when Google answers the refresh with %s',
+    async refusedClientError => {
+      const google = await startGoogleServiceFake();
+      const app = createCalendarApp(google);
+      const { agent } = await signUpCalendarUser(app, '192.0.2.32');
+
+      await connectCalendar(agent);
+      google.refusedClientError = refusedClientError;
+      const status = await agent.get('/api/settings/calendar');
+
+      expect(status.body).toEqual({ state: 'clientRefused' });
+    }
+  );
+
+  it('disconnects while Google refuses the client', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const { agent } = await signUpCalendarUser(app, '192.0.2.33');
+
+    await connectCalendar(agent);
+    google.refusedClientError = 'deleted_client';
+    const disconnect = await agent.delete('/api/settings/calendar/connection');
+    const status = await agent.get('/api/settings/calendar');
+
+    expect(disconnect.body).toEqual({ state: 'notConnected' });
+    expect(status.body).toEqual({ state: 'notConnected' });
+  });
+});

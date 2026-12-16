@@ -23,10 +23,13 @@ interface IssuedCode {
   scopes: string[];
 }
 
+export type RefusedClientError = 'invalid_client' | 'unauthorized_client' | 'deleted_client';
+
 export class GoogleServiceFake {
   consentAnswer: ConsentAnswer = 'allow';
   failsTokenExchange = false;
   failsRevoke = false;
+  refusedClientError: RefusedClientError | null = null;
   readonly calendarList = new GoogleCalendarListFake();
   readonly authorizationRequests: URLSearchParams[] = [];
   readonly issuedRefreshTokens: string[] = [];
@@ -162,13 +165,21 @@ export class GoogleServiceFake {
   }
 
   private answerRefresh(form: URLSearchParams, response: ServerResponse): void {
+    const isKnownClient =
+      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
+      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+
+    if (this.refusedClientError !== null || !isKnownClient) {
+      const error = this.refusedClientError ?? 'invalid_client';
+      sendJson(response, 401, { error, error_description: 'Unauthorized' });
+      return;
+    }
+
     const refreshToken = form.get('refresh_token') ?? '';
     const isValid =
       this.issuedRefreshTokens.includes(refreshToken) &&
       !this.rejectedRefreshTokens.has(refreshToken) &&
-      !this.revokedTokens.includes(refreshToken) &&
-      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
-      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+      !this.revokedTokens.includes(refreshToken);
 
     if (!isValid) {
       sendJson(response, 400, { error: 'invalid_grant' });

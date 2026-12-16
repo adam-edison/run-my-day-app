@@ -23,9 +23,7 @@ import {
   BlocksCalendarMissingError,
   CalendarNotConfiguredError,
   ExpiredConnectionAttemptError,
-  GoogleGrantRejectedError,
   GoogleRequestError,
-  StoredTokenUnreadableError,
 } from './calendar.error';
 
 const ATTEMPT_LIFETIME_MILLISECONDS = 10 * 60 * 1000;
@@ -59,11 +57,13 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     try {
-      const { encryptedRefreshToken, blocksCalendar } = connection;
-      const calendars = await this.calendarListService.listCalendars(encryptedRefreshToken);
-      return { state: 'connected', calendars, blocksCalendar };
+      return await this.calendarListService.findConnectedStatus(connection);
     } catch (error) {
-      return this.toCalendarFailureStatus(error);
+      if (error instanceof CalendarNotConfiguredError) {
+        return this.toUnconnectedStatus();
+      }
+
+      throw error;
     }
   }
 
@@ -120,29 +120,6 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     return this.toUnconnectedStatus();
-  }
-
-  private toCalendarFailureStatus(error: unknown): CalendarStatus {
-    if (error instanceof CalendarNotConfiguredError) {
-      return this.toUnconnectedStatus();
-    }
-
-    if (error instanceof GoogleGrantRejectedError) {
-      this.loggerClient.warn('Google rejected the stored Google Calendar grant');
-      return { state: 'reconnectNeeded' };
-    }
-
-    if (error instanceof StoredTokenUnreadableError) {
-      this.loggerClient.warn('The stored Google Calendar token could not be decrypted');
-      return { state: 'reconnectNeeded' };
-    }
-
-    if (error instanceof GoogleRequestError) {
-      this.loggerClient.error(error, 'Google did not send the calendar list');
-      return { state: 'calendarsUnavailable' };
-    }
-
-    throw error;
   }
 
   private toUnconnectedStatus(): CalendarStatus {

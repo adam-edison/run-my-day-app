@@ -146,4 +146,23 @@ describe('calendar settings', () => {
     expect(await screen.findByText('Connect Google Calendar from the web app.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Connect Google Calendar' })).toBeNull();
   });
+
+  it('names the server settings to check when Google refuses the Google client', async () => {
+    await withWebPlatform(async () => {
+      const calendarApi = new CalendarApiFake({ state: 'clientRefused' });
+
+      await openSettings(createAppClientsFake({ calendarApi }));
+
+      expect(
+        await screen.findByText(
+          "Google refuses this server's Google client. Check GOOGLE_CLIENT_ID and " +
+            'GOOGLE_CLIENT_SECRET in the server settings.'
+        )
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Connect Google Calendar' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
+    });
+  });
 });
