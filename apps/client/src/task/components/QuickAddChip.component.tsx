@@ -14,6 +14,7 @@ export function QuickAddChip({
   isMenuOpen,
   isExpanded,
   canChoose,
+  disabledReason,
   onPress,
 }: QuickAddChipProps) {
   const styles = useStyles();
@@ -24,7 +25,7 @@ export function QuickAddChip({
   return (
     <Pressable
       role="button"
-      aria-label={toChipLabel(label, text)}
+      aria-label={toChipLabel(label, disabledReason ?? text)}
       aria-haspopup={hasMenu ? 'menu' : undefined}
       aria-expanded={hasMenu ? isMenuOpen : isExpanded}
       disabled={!canChoose}

@@ -16,7 +16,7 @@ export async function completeAllSteps(page: Page, status: string): Promise<void
 }
 
 export async function openHistory(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back to tasks' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Progress' }).click();
 }
 

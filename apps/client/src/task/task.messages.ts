@@ -1,5 +1,6 @@
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
 
+import type { AddFormTexts } from '../form/form.domain';
 import type { PriorityMark } from './priority.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -18,6 +19,13 @@ export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
 
+export const ADD_TASK_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task',
+  fieldLabel: 'Task title',
+  placeholder: 'Add a task, press Enter',
+  savingMessage: 'Adding task…',
+};
+
 export const PRIORITY_MARKS: Record<TaskPriority, PriorityMark> = {
   urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },
   high: { text: 'P2', spoken: 'Priority 2, High' },
@@ -33,3 +41,5 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   low: 'P4 - Low',
   none: 'No priority',
 };
+
+export const REPEAT_NEEDS_DATE_REASON = 'choose a date first';

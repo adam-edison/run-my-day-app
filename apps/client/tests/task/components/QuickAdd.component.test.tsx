@@ -82,9 +82,15 @@ describe('quick add', () => {
     const user = userEvent.setup();
 
     await user.type(screen.getByLabelText('Task title'), 'Water the plants');
-    await user.press(screen.getByRole('button', { name: 'Repeat' }));
+    await user.press(screen.getByRole('button', { name: 'Date' }));
+    await user.press(
+      within(screen.getByLabelText('Choose the due date')).getByRole('button', { name: 'Today' })
+    );
+    await user.press(
+      within(screen.getByLabelText('Choose the due date')).getByRole('button', { name: 'Set date' })
+    );
+    await user.press(await screen.findByRole('button', { name: 'Repeat' }));
     const dialog = screen.getByLabelText('Choose the due date');
-    await user.press(within(dialog).getByRole('button', { name: 'Today' }));
     await user.press(within(dialog).getByRole('button', { name: /^Repeat, / }));
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -144,5 +150,37 @@ describe('quick add', () => {
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
       ['Call the dentist', 'inbox'],
     ]);
+  });
+
+  it('keeps the Repeat chip disabled until a date is chosen, and removes the repeat and disables it again when the date is removed', async () => {
+    const taskApi = new TaskApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+
+    expect(screen.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
+
+    await user.press(screen.getByRole('button', { name: 'Date' }));
+    const chooseDate = within(screen.getByLabelText('Choose the due date'));
+    await user.press(chooseDate.getByRole('button', { name: 'Today' }));
+    await user.press(chooseDate.getByRole('button', { name: /^Repeat, / }));
+    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(chooseDate.getByRole('button', { name: 'Set date' }));
+    expect(await screen.findByRole('button', { name: 'Repeat, Daily' })).toBeEnabled();
+
+    await user.press(screen.getByRole('button', { name: /^Date, / }));
+    const clearDate = within(screen.getByLabelText('Choose the due date'));
+    await user.clear(clearDate.getByLabelText('Date'));
+    await user.press(clearDate.getByRole('button', { name: 'Set date' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Repeat, choose a date first' })
+    ).toBeDisabled();
+    await user.press(screen.getByRole('button', { name: 'Date' }));
+    const chooseAgain = within(screen.getByLabelText('Choose the due date'));
+    await user.press(chooseAgain.getByRole('button', { name: 'Today' }));
+    await user.press(chooseAgain.getByRole('button', { name: 'Set date' }));
+    expect(await screen.findByRole('button', { name: 'Repeat' })).toBeEnabled();
+    expect(taskApi.createSignals).toEqual([]);
   });
 });

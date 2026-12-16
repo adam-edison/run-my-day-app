@@ -9,7 +9,7 @@ import type {
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { UnconfirmedSave } from './task.domain';
+import type { UnconfirmedSave } from '../form/form.domain';
 
 export interface QuickAddFormProps {
   draft: NewTaskDraft;
@@ -38,6 +38,7 @@ export interface QuickAddChipProps {
   isMenuOpen?: boolean;
   isExpanded?: boolean;
   canChoose: boolean;
+  disabledReason?: string;
   onPress: (event: GestureResponderEvent) => void;
 }
 

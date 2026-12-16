@@ -1,14 +1,9 @@
-import { Button } from '../../form/components/Button.component';
+import { Button } from './Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import type { LeaveTaskConfirmationProps } from '../task.domain';
+import type { LeaveConfirmationProps } from '../form.domain';
 
-export function LeaveTaskConfirmation({
-  isOpen,
-  reason,
-  onLeave,
-  onCancel,
-}: LeaveTaskConfirmationProps) {
+export function LeaveConfirmation({ isOpen, reason, onLeave, onCancel }: LeaveConfirmationProps) {
   return (
     <Dialog title="Leave without your unsaved changes?" isOpen={isOpen} onClose={onCancel}>
       <ThemedText>{reason}</ThemedText>

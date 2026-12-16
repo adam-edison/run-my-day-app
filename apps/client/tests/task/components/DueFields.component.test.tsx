@@ -50,7 +50,7 @@ describe('the due date dialog in the task editor', () => {
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: null },
     ]);
-    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+    await user.press(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('Tomorrow')).toBeOnTheScreen();
   });
 

@@ -1,3 +1,4 @@
+import { moveKeyedDraft } from '../../src/editor/keyed-draft.helpers';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -5,7 +6,6 @@ import {
   changeStepEstimateDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
-  moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,
@@ -75,7 +75,7 @@ describe('step drafts in the task editor', () => {
       { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
     ];
 
-    const moved = moveStepDraft(steps, 'floor', 0);
+    const moved = moveKeyedDraft(steps, 'floor', 0);
 
     expect(moved.map(step => step.title)).toEqual(['Floor', 'Dishes', 'Counters']);
   });
@@ -86,7 +86,7 @@ describe('step drafts in the task editor', () => {
       { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
     ];
 
-    const moved = moveStepDraft(steps, 'floor', 2);
+    const moved = moveKeyedDraft(steps, 'floor', 2);
 
     expect(moved.map(step => step.title)).toEqual(['Dishes', 'Floor']);
   });

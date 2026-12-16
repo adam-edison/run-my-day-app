@@ -9,6 +9,7 @@ import {
 import {
   type CalendarRule,
   type CompletionUnit,
+  type EndCount,
   frequencyUnits,
   type MonthlyOn,
   type MonthlyPosition,
@@ -95,8 +96,9 @@ export function toShortRepeatText(repeat: Repeat): string {
   return toShortRuleText(repeat.rule);
 }
 
-export function toTimesLeftText(count: number): string {
-  return `${count} ${count === 1 ? 'time' : 'times'} left`;
+export function toEndCountText({ count, completedCount }: EndCount): string {
+  const times = `${count} ${count === 1 ? 'time' : 'times'}`;
+  return `${times} · ${completedCount} done, ${count - completedCount} left`;
 }
 
 export function toRuleLabel(rule: CalendarRule): string {
@@ -191,8 +193,7 @@ function toEndsText(ends: RepeatEnds): string {
   }
 
   if (ends.type === 'afterCount') {
-    const timesLeft = toTimesLeftText(ends.count);
-    return `, ${timesLeft}`;
+    return `, ${toEndCountText(ends)}`;
   }
 
   return '';

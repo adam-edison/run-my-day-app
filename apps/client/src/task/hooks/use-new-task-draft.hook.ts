@@ -21,7 +21,8 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changeTitle: (title: string) => change({ title }),
     changeStatus: (status: NewTaskStatus) => change({ status }),
     changePriority: (priority: TaskPriority) => change({ priority }),
-    changeDue: (due: DueDraft, repeat: Repeat | null) => change({ due, repeat }),
+    changeDue: (due: DueDraft, repeat: Repeat | null) =>
+      change({ due, repeat: due.date.trim() === '' ? null : repeat }),
     clear: () => setDraft(emptyNewTaskDraft),
     discard: () => change(emptyNewTaskDraft),
   };

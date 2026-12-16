@@ -30,7 +30,7 @@ test.describe('Quick add', () => {
     const dueDay = dayFromToday(3);
     const form = quickAddForm(page);
     const title = form.getByLabel('Task title');
-    const backToTasks = page.getByRole('button', { name: 'Back to tasks' });
+    const back = page.getByRole('button', { name: 'Back', exact: true });
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -40,7 +40,7 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: 'Add task' })).toBeDisabled();
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
     await expect(form.getByRole('button', { name: 'Priority', exact: true })).toHaveCount(0);
 
     await title.fill('Confirm catering');
@@ -55,6 +55,7 @@ test.describe('Quick add', () => {
     const dueText = `${toShortWeekdayName(dueDay)} 12:00`;
     await expect(form.getByRole('button', { name: `Date, ${dueText}` })).toBeVisible();
 
+    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
     const repeatField = dueDateDialog(page).getByRole('button', {
       name: 'Repeat, Does not repeat',
@@ -85,7 +86,7 @@ test.describe('Quick add', () => {
     await expect(title).toHaveValue('');
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
     await expect(form.getByRole('button', { name: 'Priority', exact: true })).toBeVisible();
     await expect(title).toBeFocused();
 
@@ -100,11 +101,11 @@ test.describe('Quick add', () => {
     await expect(page.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Priority, P2 - High' })).toBeVisible();
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue(`${toIsoDate(dueDay)} 12:00`);
-    await backToTasks.click();
+    await back.click();
 
     await plants.click();
     await expect(page.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
-    await backToTasks.click();
+    await back.click();
 
     await title.fill('Pay rent');
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
@@ -117,7 +118,9 @@ test.describe('Quick add', () => {
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
     await expect(capture.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
-    await expect(capture.getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    await expect(
+      capture.getByRole('button', { name: 'Repeat, choose a date first' })
+    ).toBeDisabled();
     await capture.getByLabel('Task title').fill('Book car service');
     await capture.getByRole('button', { name: 'Add task' }).click();
     await expect(capture).toHaveCount(0);

@@ -7,9 +7,23 @@ import {
   newTaskDraftSchema,
   type NewTaskErrors,
 } from './new-task.domain';
-import type { CreateTaskResult, TaskCreateApiInterface, TaskSaveEvent } from './task.domain';
+import {
+  type CreateTaskResult,
+  type TaskCreateApiInterface,
+  type TaskSaveEvent,
+  taskTitleSchema,
+} from './task.domain';
 
 export const noNewTaskErrors: NewTaskErrors = { titleError: null, dueError: null };
+
+export function isTitleInvalid(title: string): boolean {
+  return !taskTitleSchema.safeParse(title).success;
+}
+
+export function readTitleError(title: string): string {
+  const parsed = taskTitleSchema.safeParse(title);
+  return parsed.error?.issues[0]?.message ?? 'Enter a valid title.';
+}
 
 export function isNewTaskInvalid(draft: NewTaskDraft): boolean {
   return !newTaskDraftSchema.safeParse(draft).success;

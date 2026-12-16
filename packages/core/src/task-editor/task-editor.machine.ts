@@ -1,11 +1,9 @@
-import { and } from 'xstate';
-
 import {
-  isSaved,
-  isUnsaved,
+  leaveDialogStates,
   readTaskIdRequest,
   toSaveRequest,
 } from './task-editor-autosave.helpers';
+import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { historyRegion } from './task-editor-history.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
@@ -14,6 +12,8 @@ import { completionRegion } from './task-editor-completion.helpers';
 import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-editor.domain';
 
 const change = { actions: 'raiseChange' } as const;
+
+const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,
@@ -25,15 +25,7 @@ export function createTaskEditorMachine(
     context: createTaskEditorContext(input),
     initial: 'loading',
     states: {
-      loading: {
-        invoke: { src: 'loadTask', input: readTaskIdRequest },
-        on: {
-          loaded: { target: 'open', actions: 'recordLoadedDraft' },
-          loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
-          loadFailed: 'loadFailed',
-        },
-      },
-      loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
+      ...toLoadingStates('loadTask', readTaskIdRequest),
       open: {
         type: 'parallel',
         on: {
@@ -69,54 +61,15 @@ export function createTaskEditorMachine(
             },
           },
           autosave: {
-            initial: 'saved',
+            ...autosaveRegion,
             on: {
-              draftChanged: [
-                { guard: 'isEventDraftInvalid', target: '.invalid', actions: 'recordDraft' },
-                { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
-                { target: '.saving', actions: 'recordDraft' },
-              ],
+              ...autosaveRegion.on,
               deleteConfirmed: '.stopped',
               deleteRefused: '.beforeDelete',
               deleteUnconfirmed: '.beforeDelete',
             },
             states: {
-              saved: {
-                always: { guard: 'isLeaving', target: '#taskEditor.done' },
-                on: { leaveRequested: '#taskEditor.done' },
-              },
-              waiting: {
-                after: { typedChangeSaveDelay: 'saving' },
-                on: {
-                  draftChanged: {
-                    guard: 'isValidTypedChange',
-                    target: 'waiting',
-                    reenter: true,
-                    actions: 'recordDraft',
-                  },
-                  leaveRequested: { target: 'saving', actions: 'markLeaving' },
-                },
-              },
-              saving: {
-                entry: 'recordSaving',
-                invoke: { src: 'saveTask', input: toSaveRequest },
-                on: {
-                  draftChanged: { actions: ['recordDraft', 'markPendingChange'] },
-                  leaveRequested: { actions: 'markLeaving' },
-                  saved: [
-                    { guard: 'hasPendingChange', target: 'resuming', actions: 'recordSaved' },
-                    { target: 'saved', actions: 'recordSaved' },
-                  ],
-                  saveRefused: { target: 'refused', actions: 'recordRefusal' },
-                  saveUnconfirmed: 'retrying',
-                },
-              },
-              resuming: {
-                always: [{ guard: 'isDraftInvalid', target: 'invalid' }, { target: 'saving' }],
-              },
-              invalid: {},
-              retrying: { after: { retryDelay: 'resuming' }, exit: 'countRetry' },
-              refused: {},
+              ...autosaveRegion.states,
               stopped: { on: { draftChanged: {}, leaveRequested: {} } },
               beforeDelete: { type: 'history' },
             },
@@ -127,20 +80,10 @@ export function createTaskEditorMachine(
           dialog: {
             initial: 'closed',
             states: {
+              ...leaveDialogStates,
               closed: {
-                always: {
-                  guard: and(['isLeaving', isUnsaved]),
-                  target: 'confirmingLeave',
-                  actions: 'clearLeaving',
-                },
-                on: {
-                  deleteRequested: 'confirmingDelete',
-                  leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' },
-                },
-              },
-              confirmingLeave: {
-                always: { guard: isSaved, target: '#taskEditor.done' },
-                on: { leaveCanceled: 'closed', changesDiscarded: '#taskEditor.done' },
+                ...leaveDialogStates.closed,
+                on: { ...leaveDialogStates.closed.on, deleteRequested: 'confirmingDelete' },
               },
               confirmingDelete: {
                 on: {

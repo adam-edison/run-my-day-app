@@ -126,7 +126,7 @@ test.describe('repeat in the task editor', () => {
     await expect(repeatText).toBeVisible();
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(rowRepeat).toBeVisible();
     expect(await readTaskRowLayout(page, rowParts)).toEqual(rowLaidOut);
   });

@@ -4,11 +4,10 @@ import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
+import { SaveStatus } from '../../form/components/SaveStatus.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
@@ -119,18 +118,12 @@ export function QuickAddForm({
         </View>
         <FormErrorMessage message={dueError} />
       </View>
-      {isSaving && (
-        <ThemedText aria-live="polite" variant="muted">
-          Adding task…
-        </ThemedText>
-      )}
-      <FormErrorMessage message={saveError} />
-      {unconfirmedSave !== null && (
-        <>
-          <FormErrorMessage message={unconfirmedSave.message} />
-          <Button title={unconfirmedSave.actionTitle} onPress={unconfirmedSave.onAction} />
-        </>
-      )}
+      <SaveStatus
+        isSaving={isSaving}
+        savingMessage="Adding task…"
+        saveError={saveError}
+        unconfirmedSave={unconfirmedSave}
+      />
     </View>
   );
 }

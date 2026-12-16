@@ -35,18 +35,6 @@ export function changeStepEstimateDraft(
   return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
 }
 
-export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
-  const step = steps.find(candidate => candidate.key === key);
-  const isInRange = toIndex >= 0 && toIndex < steps.length;
-
-  if (step === undefined || !isInRange) {
-    return steps;
-  }
-
-  const remaining = steps.filter(candidate => candidate.key !== key);
-  return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
-}
-
 export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
   const remaining = steps.filter(step => !keys.includes(step.key));
 

@@ -1,3 +1,4 @@
+import { toSortedJson } from '../task/sorted-json.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
 
@@ -152,20 +153,6 @@ function mergeFieldChange<Value>(
   const oldText = toSortedJson(change.old);
   const newText = toSortedJson(change.new);
   return oldText === newText ? [] : [change];
-}
-
-function toSortedJson(value: unknown): string {
-  return JSON.stringify(value, (_key, part: unknown) => sortObjectKeys(part));
-}
-
-function sortObjectKeys(part: unknown): unknown {
-  if (part === null || typeof part !== 'object' || Array.isArray(part)) {
-    return part;
-  }
-
-  const entries = Object.entries(part);
-  const sorted = entries.sort(([first], [second]) => first.localeCompare(second));
-  return Object.fromEntries(sorted);
 }
 
 function toSharedStepOrder(steps: Step[], otherSteps: Step[]): string[] {
