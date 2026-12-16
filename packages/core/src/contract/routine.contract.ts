@@ -26,7 +26,7 @@ export const routineContract = {
     .route({
       method: 'PATCH',
       path: '/routines/{id}',
-      summary: "Save a routine's name and its ordered task entries",
+      summary: "Save a routine's name and its ordered task and routine entries",
     })
     .input(updateRoutineRequestSchema)
     .output(routineSchema),

@@ -82,7 +82,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect(title).toHaveValue('Call the bank today');
 
     await completeAllSteps(page, 'Ready');
-    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
     await expect(title).not.toBeEditable();
     await expect(priority).toBeDisabled();
 

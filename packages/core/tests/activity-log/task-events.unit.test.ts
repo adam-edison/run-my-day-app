@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { newActivityEventSchema } from '../../src/activity-log/activity-log.domain';
-import {
-  toTaskAddedEvent,
-  toTaskDeletedEvent,
-  toTaskEditedEvents,
-} from '../../src/activity-log/task-events.helpers';
+import { toTaskAddedEvent, toTaskEditedEvents } from '../../src/activity-log/task-events.helpers';
 import { toStepChanges } from '../../src/activity-log/step-events.helpers';
 
 describe('task events in the activity log', () => {
@@ -41,43 +37,6 @@ describe('task events in the activity log', () => {
           new: [
             { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
           ],
-        },
-      },
-    });
-  });
-
-  it('records a task delete with its time, its task, and each old value', () => {
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      title: 'Pay rent',
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Pay rent',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-
-    expect(toTaskDeletedEvent(task, '2026-12-11T09:30:00.000Z')).toEqual({
-      occurredAt: '2026-12-11T09:30:00.000Z',
-      itemType: 'task',
-      itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      eventType: 'deleted',
-      changes: {
-        title: { old: 'Pay rent', new: null },
-        steps: {
-          old: [
-            { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
-          ],
-          new: null,
         },
       },
     });

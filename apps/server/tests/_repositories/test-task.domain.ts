@@ -3,3 +3,8 @@ export interface TasksAtTheSameTime {
   createdAt: Date;
   tasks: { id: string; title: string }[];
 }
+
+export interface ReadDuringDelete {
+  userId: string;
+  deletedId: string;
+}

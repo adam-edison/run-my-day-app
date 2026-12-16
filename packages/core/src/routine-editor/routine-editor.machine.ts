@@ -13,7 +13,7 @@ import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.d
 
 const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
-const addedTask = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedTask'] as const;
+const addedEntry = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedEntry'] as const;
 
 export function createRoutineEditorMachine(
   apis: RoutineEditorApis,
@@ -26,6 +26,7 @@ export function createRoutineEditorMachine(
       routineId: id,
       draft: { name: '', entries: [] },
       tasks: [],
+      routines: [],
       dayAndTimeHistory: [],
       nameError: null,
       entriesError: null,
@@ -74,7 +75,8 @@ export function createRoutineEditorMachine(
               idle: {
                 on: {
                   taskTitleChanged: { actions: 'clearTaskAddProblem' },
-                  taskChosen: { actions: addedTask },
+                  taskChosen: { actions: addedEntry },
+                  routineChosen: { actions: addedEntry },
                   newTaskRequested: [
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
                     { target: 'creating', actions: ['clearTaskAddProblem', 'markTaskPending'] },
@@ -84,7 +86,7 @@ export function createRoutineEditorMachine(
               creating: {
                 invoke: { src: 'createTask', input: readNewTaskTitle },
                 on: {
-                  taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedTask] },
+                  taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedEntry] },
                   taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },
                   taskCreateUnconfirmed: { target: 'idle', actions: 'recordTaskAddProblem' },
                 },
@@ -95,7 +97,7 @@ export function createRoutineEditorMachine(
             ...autosaveRegion,
             states: {
               ...autosaveRegion.states,
-              refused: { entry: 'refreshOnMissingTask' },
+              refused: { entry: 'refreshOnStaleEntries' },
               saved: {
                 always: {
                   guard: and(['isLeaving', not('isTaskPending')]),
