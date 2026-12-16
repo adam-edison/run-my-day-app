@@ -1,4 +1,5 @@
 export type {
+  DeleteRoutineResult,
   EntryContent,
   EntryDraft,
   EntryMode,

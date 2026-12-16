@@ -110,4 +110,37 @@ describe('client RPC adapters for the routine editor', () => {
     }
     await expect(routineApi.getRoutine({ id: 'not-a-routine-id' }, signal)).rejects.toThrow();
   });
+
+  it('deletes a routine through RPC and reports a routine that is already gone', async () => {
+    const id = '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d';
+    const receive = vi.fn();
+    const replies = [
+      { status: 200, body: { json: {} } },
+      { status: 404, body: { json: { defined: false, code: 'NOT_FOUND', status: 404 } } },
+    ].values();
+    const origin = await startHttpServer(async (request, response) => {
+      receive(request.url, await json(request));
+      const reply = replies.next().value ?? { status: 500, body: {} };
+      response.writeHead(reply.status, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(reply.body));
+    });
+    const routineApi = new RoutineApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
+      }),
+    });
+    const { signal } = new AbortController();
+
+    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({ type: 'deleted' });
+    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({
+      type: 'rejected',
+      rejection: 'notFound',
+    });
+    expect(receive.mock.calls).toEqual([
+      ['/rpc/routines/delete', { json: { id } }],
+      ['/rpc/routines/delete', { json: { id } }],
+    ]);
+  });
 });
