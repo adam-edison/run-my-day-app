@@ -71,6 +71,13 @@ export async function countTextLines(part: Locator): Promise<number> {
   });
 }
 
+export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
+  const isUncut = await part.evaluate(element =>
+    [element, ...element.querySelectorAll('*')].every(node => node.scrollWidth <= node.clientWidth)
+  );
+  return isUncut && (await countTextLines(part)) === 1;
+}
+
 export async function countPhraseLines(part: Locator, phrase: string): Promise<number> {
   return part.evaluate((element, wanted) => {
     const node = element.firstChild;
