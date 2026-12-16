@@ -88,7 +88,6 @@ export const createTaskViewRequestSchema = z.strictObject({ name: taskViewNameSc
 export const taskViewIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const updateTaskViewRequestSchema = taskViewIdRequestSchema.extend({
-  name: taskViewNameSchema,
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
 });

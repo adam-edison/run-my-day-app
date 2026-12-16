@@ -52,7 +52,7 @@ export function AddEntryForm({
         value={title}
         fieldError={titleError}
         saveError={saveError}
-        canAdd={canAdd && !isAdding}
+        canAdd={canAdd}
         isSaving={isAdding}
         unconfirmedSave={null}
         fieldProps={{

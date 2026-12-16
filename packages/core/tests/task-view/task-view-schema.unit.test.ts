@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  createTaskViewRequestSchema,
   taskViewFilterSchema,
   taskViewSortsSchema,
   updateTaskViewRequestSchema,
@@ -103,20 +104,17 @@ describe('task view sort rules', () => {
 
 describe('task view name', () => {
   it('trims the name "  Email  " to "Email"', () => {
-    const request = {
-      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      name: '  Email  ',
-      filter: { type: 'group', match: 'all', conditions: [] },
-      sorts: [],
-    };
-
-    expect(updateTaskViewRequestSchema.parse(request).name).toBe('Email');
+    expect(createTaskViewRequestSchema.parse({ name: '  Email  ' }).name).toBe('Email');
   });
 
   it('refuses a name with only spaces', () => {
+    expect(createTaskViewRequestSchema.safeParse({ name: '   ' }).success).toBe(false);
+  });
+
+  it('refuses a name in a filter and sort update', () => {
     const request = {
       id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      name: '   ',
+      name: 'Email',
       filter: { type: 'group', match: 'all', conditions: [] },
       sorts: [],
     };

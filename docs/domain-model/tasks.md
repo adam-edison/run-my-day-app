@@ -4,6 +4,8 @@
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task except Inbox tasks. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
+A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Backlog), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
+
 ## Task
 
 A task title must contain text. The app trims leading and trailing whitespace using the ECMAScript whitespace and line terminator set. The database requires titles to be stored in that trimmed form.

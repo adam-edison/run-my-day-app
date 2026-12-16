@@ -1,14 +1,11 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
-import { useState } from 'react';
 import { View } from 'react-native';
 
-import { SearchField } from '../../form/components/SearchField.component';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
-import { FilterBuilder } from '../../task-view/components/FilterBuilder.component';
-import { FilterToggle } from '../../task-view/components/FilterToggle.component';
 import { TaskViewList } from '../../task-view/components/TaskViewList.component';
 import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
+import { TaskViewTools } from '../../task-view/components/TaskViewTools.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -24,7 +21,6 @@ import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.mess
 export function TasksScreen() {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const {
     state,
     allItems,
@@ -54,7 +50,7 @@ export function TasksScreen() {
         title={state.title}
         titleError={state.titleError}
         saveError={toTaskSaveError(state.saveRejection)}
-        canAddTask={state.phase === 'ready'}
+        canAddTask={state.phase === 'ready' || state.phase === 'saving'}
         isSaving={state.phase === 'saving'}
         unconfirmedSave={
           state.phase === 'saveUnconfirmed'
@@ -68,20 +64,15 @@ export function TasksScreen() {
         onChangeTitle={changeTitle}
         onSubmitTask={submitTask}
       />
-      <View style={styles.toolbar}>
-        <SearchField
-          label="Search tasks"
-          value={picker.search}
-          style={styles.search}
-          onChangeText={picker.searchTasks}
-        />
-        <FilterToggle
-          count={picker.conditionCount}
-          isOpen={isFilterOpen}
-          onToggle={() => setIsFilterOpen(!isFilterOpen)}
-        />
-      </View>
-      {isFilterOpen && <FilterBuilder {...picker.filterBuilderProps} />}
+      <TaskViewTools
+        search={picker.search}
+        conditionCount={picker.conditionCount}
+        filterBuilderProps={picker.filterBuilderProps}
+        sortListProps={picker.sortListProps}
+        saveViewProps={picker.saveViewProps}
+        viewAutosaveProps={picker.viewAutosaveProps}
+        onSearch={picker.searchTasks}
+      />
       {!picker.isQueried && (
         <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
       )}
@@ -89,15 +80,13 @@ export function TasksScreen() {
     </Card>
   );
 
-  if (isPhone) {
-    return card;
-  }
-
   return (
-    <View style={styles.columns}>
-      <View style={styles.panel}>
-        <TaskViewList {...viewListProps} />
-      </View>
+    <View style={isPhone ? styles.stack : styles.columns}>
+      {!isPhone && (
+        <View style={styles.panel}>
+          <TaskViewList {...viewListProps} />
+        </View>
+      )}
       {card}
     </View>
   );
@@ -124,9 +113,8 @@ function toTaskListView(
 }
 
 const useStyles = themedStyles(() => ({
+  stack: { flex: 1 },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxl },
   panel: { width: 260, paddingTop: spacing.xxl },
   card: { flex: 1, minWidth: 0 },
-  toolbar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  search: { flex: 1, minWidth: 0 },
 }));

@@ -31,6 +31,14 @@ export function toDraftQuery({
   return { filter, sorts };
 }
 
+export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {
+  return taskViews.some(view => view.id === chosenViewId);
+}
+
+export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolean {
+  return toQueryText(first) === toQueryText(second);
+}
+
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
   const { filter, sorts } = toDraftQuery(context);
   const finishedFilter = toFinishedFilter(filter);
@@ -80,4 +88,18 @@ function toSearchedTasks<SearchedTask extends Task>(
     const titles = [task.title, ...task.steps.map(step => step.title)];
     return titles.some(title => title.toLocaleLowerCase().includes(text));
   });
+}
+
+function toQueryText(query: TaskViewQuery): string {
+  return JSON.stringify(query, toSortedKeys);
+}
+
+function toSortedKeys(_key: string, value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return value;
+  }
+
+  const entries = Object.entries(value);
+  entries.sort(([first], [second]) => first.localeCompare(second));
+  return Object.fromEntries(entries);
 }

@@ -60,6 +60,7 @@ export interface DialogScrollView {
 
 export interface MenuItemProps {
   label: string;
+  spokenLabel?: string;
   leading?: ReactNode;
   isBusy?: boolean;
   isDisabled?: boolean;

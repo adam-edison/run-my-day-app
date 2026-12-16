@@ -26,8 +26,8 @@ export function FilterTextInput({ label, value, placeholder, onChangeText }: Fil
 const useStyles = themedStyles(colors => ({
   input: {
     flexGrow: 1,
-    flexBasis: 120,
-    minWidth: 0,
+    flexBasis: 0,
+    minWidth: 64,
     height: 36,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
