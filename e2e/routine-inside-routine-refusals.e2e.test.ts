@@ -1,0 +1,134 @@
+import { hasNoOverlaps, isEachInside, isPageInsideScreenWidth } from './_fixtures/boxes';
+import { readRoutineListLayout } from './_fixtures/layout';
+import {
+  addRoutineThroughApi,
+  addTaskThroughApi,
+  saveRoutineThroughApi,
+  signUp,
+} from './_fixtures/routines';
+import { expect, test } from './_fixtures/test-with-server';
+
+test.use({ viewport: { width: 393, height: 659 } });
+
+const laidOut = {
+  isPageInsideScreenWidth: true,
+  areRowsInsideScreenWidth: true,
+  areTextsInsideRows: true,
+  arePartsApart: true,
+};
+
+test.describe('routine inside routine refusals', () => {
+  test('leaves out routines that lead back, and names the loop that another tab makes', async ({
+    page,
+  }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    await signUp(page, 'routine-inside-loop@example.com');
+    const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
+    const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
+    const weekday = await addRoutineThroughApi(page, 'Weekday routine', []);
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'Cleaning routine' }).click();
+
+    await field.fill('routine');
+
+    await expect(matches.getByRole('option')).toHaveText([/Weekday routine/]);
+
+    const saved = await saveRoutineThroughApi(page, {
+      id: weekday,
+      name: 'Weekday routine',
+      entries: [{ routineId: morning }],
+    });
+    expect(saved.status()).toBe(200);
+    await matches.getByRole('option', { name: 'Add Weekday routine' }).click();
+
+    await expect(
+      page.getByText(
+        'Cleaning routine would contain itself: Cleaning routine → Weekday routine → ' +
+          'Morning routine → Cleaning routine.'
+      )
+    ).toBeVisible();
+    await expect(entries.getByRole('listitem')).toHaveText([/Weekday routine/]);
+
+    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('checkbox', { name: 'Select Weekday routine' }).click();
+    await page.getByRole('button', { name: 'Remove from routine' }).click();
+
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
+  });
+  test('refuses a change that makes a routine holding this one longer than 24 hours', async ({
+    page,
+  }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    await signUp(page, 'routine-inside-long@example.com');
+    const longWork = await addTaskThroughApi(page, 'Long work', 23 * 3600);
+    const tidy = await addTaskThroughApi(page, 'Tidy desk', 1800);
+    await addTaskThroughApi(page, 'Read', 3600);
+    const short = await addRoutineThroughApi(page, 'Short routine', [{ taskId: tidy }]);
+    await addRoutineThroughApi(page, 'Long routine', [{ taskId: longWork }, { routineId: short }]);
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'Short routine' }).click();
+
+    await field.fill('Read');
+    await page.getByRole('option', { name: 'Add Read' }).click();
+
+    await expect(page.getByText('Long routine would be longer than 24 hours.')).toBeVisible();
+    await expect(entries.getByRole('listitem')).toHaveText([/Tidy desk/, /Read/]);
+    await expect(page.getByText('All changes saved')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('checkbox', { name: 'Select Read' }).click();
+    await page.getByRole('button', { name: 'Remove from routine' }).click();
+
+    await expect(page.getByText('Long routine would be longer than 24 hours.')).toBeHidden();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+  test('fits long routine names, five routine matches, and a refusal at desktop and phone sizes', async ({
+    page,
+  }) => {
+    const field = page.getByRole('combobox', { name: 'Task title' });
+    const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const longPart = 'on gym days with a long meeting and the early train to the city';
+    const parts = {
+      form: page.getByRole('form', { name: 'Add a task' }),
+      rows: entries.getByRole('listitem'),
+    };
+    await signUp(page, 'routine-inside-fit@example.com');
+    const longWork = await addTaskThroughApi(page, 'Long work', 23 * 3600 + 1800);
+    await addTaskThroughApi(page, 'Read', 3600);
+    const inner = await addRoutineThroughApi(page, `Inner routine ${longPart}`, []);
+    for (const number of [1, 2, 3, 4, 5]) {
+      await addRoutineThroughApi(page, `Extra routine ${number} ${longPart}`, []);
+    }
+    await addRoutineThroughApi(page, `Outer routine ${longPart}`, [
+      { taskId: longWork },
+      { routineId: inner },
+    ]);
+    await page.goto('/routines/' + inner);
+
+    await field.fill('Read');
+    await page.getByRole('option', { name: 'Add Read' }).click();
+    await expect(page.getByText(/would be longer than 24 hours/)).toBeVisible();
+    await field.fill('Extra');
+    await expect(matches.getByRole('option')).toHaveCount(5);
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 393, height: 659 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const refusal = page.getByText(/would be longer than 24 hours/);
+      await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+      await expect.poll(() => isPageInsideScreenWidth(page)).toBe(true);
+      await expect.poll(() => isEachInside(matches.getByRole('option'), matches)).toBe(true);
+      await expect
+        .poll(async () => hasNoOverlaps([await matches.boundingBox(), await refusal.boundingBox()]))
+        .toBe(true);
+    }
+  });
+});
