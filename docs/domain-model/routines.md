@@ -38,6 +38,16 @@ Morning routine: Pack gym bag, Vitamins
 Evening routine: Read
 ```
 
+Deleting a routine removes it from every routine that contains it, the same way. Its own entries stay as tasks and routines of their own.
+
+```text
+Cleaning routine: Wipe counter
+Morning routine: Shower, Cleaning routine, Vitamins
+delete the routine Cleaning routine
+Morning routine: Shower, Vitamins
+Wipe counter is still a task
+```
+
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
 
 A routine run is complete when its last entry ends, and incomplete when the run stops before then, such as at a block end.

@@ -1,30 +1,32 @@
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 
-import { IconButton } from '../../form/components/IconButton.component';
+import { IconButton } from './IconButton.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
-import type { TaskEditorHeaderActionsProps } from '../task.domain';
+import type { EditorHeaderActionsProps } from '../editor.domain';
 
-export function TaskEditorHeaderActions({
+export function EditorHeaderActions({
   phase,
+  backLabel,
+  deleteLabel,
   onLeave,
   onClose,
   onDelete,
-}: TaskEditorHeaderActionsProps) {
+}: EditorHeaderActionsProps) {
   const isLoaded = phase !== 'loading' && phase !== 'loadFailed';
   const canAct = phase === 'ready' || !isLoaded;
 
   useScreenHeaderActions({
     start: (
       <IconButton
-        label="Back"
+        label={backLabel}
         icon={ArrowLeft}
         disabled={!canAct}
         onPress={isLoaded ? onLeave : onClose}
       />
     ),
     end: isLoaded ? (
-      <IconButton label="Delete task" icon={Trash2} disabled={!canAct} onPress={onDelete} />
+      <IconButton label={deleteLabel} icon={Trash2} disabled={!canAct} onPress={onDelete} />
     ) : null,
   });
 

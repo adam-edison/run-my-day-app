@@ -51,17 +51,22 @@ export async function startReadyRoutineEditor({
     .fn<RoutineEditorApiInterface['saveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine }),
   createTask = vi.fn<TaskApiInterface['createTask']>(),
+  deleteRoutine = vi
+    .fn<RoutineEditorApiInterface['deleteRoutine']>()
+    .mockResolvedValue({ type: 'deleted' }),
 }: {
   routine: Routine;
   tasks?: Task[];
   routines?: Routine[];
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
+  deleteRoutine?: RoutineEditorApiInterface['deleteRoutine'];
 }) {
   const routineApi = {
     listRoutines: vi.fn().mockResolvedValue(routines),
     getRoutine: vi.fn().mockResolvedValue({ type: 'loaded', routine }),
     saveRoutine,
+    deleteRoutine,
   };
   const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };

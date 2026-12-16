@@ -33,6 +33,7 @@ export interface RoutineRepositoryInterface {
   findRoutines(userId: string): Promise<SavedRoutine[]>;
   lockRoutines(userId: string): Promise<void>;
   updateRoutine(update: UpdateRoutineRequest, userId: string): Promise<SavedRoutine>;
+  deleteRoutine(request: RoutineIdRequest, userId: string): Promise<void>;
 }
 
 export interface RoutineServiceInterface {
@@ -40,6 +41,7 @@ export interface RoutineServiceInterface {
   findRoutines(): Promise<Routine[]>;
   getRoutine(request: RoutineIdRequest): Promise<Routine>;
   updateRoutine(request: UpdateRoutineRequest): Promise<Routine>;
+  deleteRoutine(request: RoutineIdRequest): Promise<void>;
 }
 
 export interface RoutineRepositoryInput {
