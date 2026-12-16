@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { refreshEntryDrafts, toMatchingTasks } from '../../src/routine-editor/entry-draft.helpers';
-import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import {
+  refreshEntryDrafts,
+  toMatchingRoutines,
+  toMatchingTasks,
+} from '../../src/routine-editor/entry-draft.helpers';
+import { toEntryNames, toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 
 describe('matching tasks for the add field', () => {
   it('lists the tasks whose titles contain the typed text, ignoring case', () => {
@@ -39,10 +43,51 @@ describe('entries after a task is deleted', () => {
     const evening = [shower, read].map(task => ({ key: task.title, task }));
     const remainingTasks = [packBag, vitamins, read];
 
-    const morningTitles = refreshEntryDrafts(morning, remainingTasks).map(({ task }) => task.title);
-    const eveningTitles = refreshEntryDrafts(evening, remainingTasks).map(({ task }) => task.title);
+    const morningTitles = toEntryNames(refreshEntryDrafts(morning, remainingTasks, []));
+    const eveningTitles = toEntryNames(refreshEntryDrafts(evening, remainingTasks, []));
 
     expect(morningTitles).toEqual(['Pack gym bag', 'Vitamins']);
     expect(eveningTitles).toEqual(['Read']);
+  });
+});
+
+describe('matching routines for the add field', () => {
+  it('lists the other routines whose names contain the typed text, ignoring case', () => {
+    const morning = toRoutine('Morning routine', []);
+    const cleaning = toRoutine('Cleaning routine', []);
+    const evening = toRoutine('Evening wind-down', []);
+
+    const names = toMatchingRoutines([morning, cleaning, evening], morning.id, 'ROUTINE');
+
+    expect(names.map(routine => routine.name)).toEqual(['Cleaning routine']);
+  });
+
+  it('leaves out every routine that contains the open routine, directly or through others', () => {
+    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 300)]);
+    const morning = toRoutine('Morning routine', [cleaning]);
+    const weekday = toRoutine('Weekday routine', [morning]);
+    const evening = toRoutine('Evening routine', []);
+
+    const names = toMatchingRoutines([cleaning, morning, weekday, evening], cleaning.id, 'routine');
+
+    expect(names.map(routine => routine.name)).toEqual(['Evening routine']);
+  });
+});
+
+describe('entries after a routine changes elsewhere', () => {
+  it('takes the inner routine as it is now, and drops an inner routine that is gone', () => {
+    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 300)]);
+    const laundry = toRoutine('Laundry routine', []);
+    const shower = toTask('Shower', 600);
+    const entries = [
+      { key: 'a', task: shower },
+      { key: 'b', routine: cleaning },
+      { key: 'c', routine: laundry },
+    ];
+    const changedCleaning = { ...cleaning, name: 'Kitchen cleaning' };
+
+    const refreshed = refreshEntryDrafts(entries, [shower], [changedCleaning]);
+
+    expect(toEntryNames(refreshed)).toEqual(['Shower', 'Kitchen cleaning']);
   });
 });

@@ -1,4 +1,4 @@
-import type { RoutineRejection } from '@run-my-day/core/routine';
+import { type RoutineRejection, toRoutineCycleMessage } from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
@@ -30,11 +30,19 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
   forbidden: 'You do not have permission to edit this routine.',
   notFound: 'This routine could not be found.',
-  taskMissing: 'A task in this routine was deleted. Open the routine again to see its tasks.',
+  entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
+  containsItself: 'This routine would contain itself.',
   tooLong: 'A routine can be at most 24 hours.',
 };
 
-export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
+export function toRoutineEditorError(
+  rejection: RoutineEditorRejection | null,
+  cycle: string[] = []
+): string | null {
+  if (rejection === 'containsItself' && cycle.length > 0) {
+    return toRoutineCycleMessage(cycle);
+  }
+
   return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
 }
 

@@ -23,6 +23,20 @@ describe('routine estimate', () => {
     expect(toRoutineEstimateSeconds(entries)).toBe(120);
   });
 
+  it('includes the estimate of a routine inside it', () => {
+    const cleaning = {
+      id: 'cleaning',
+      name: 'Cleaning routine',
+      entries: [
+        { task: { steps: [{ estimateSeconds: 300 }] } },
+        { task: { steps: [{ estimateSeconds: 600 }] } },
+      ],
+    };
+    const entries = [{ task: { steps: [{ estimateSeconds: 900 }] } }, { routine: cleaning }];
+
+    expect(toRoutineEstimateSeconds(entries)).toBe(1800);
+  });
+
   it('is zero for a routine with no entries', () => {
     expect(toRoutineEstimateSeconds([])).toBe(0);
   });
@@ -36,6 +50,17 @@ describe('routine length limit', () => {
     ];
 
     expect(isRoutineTooLong(entries)).toBe(false);
+  });
+
+  it('refuses a routine that passes 24 hours through a routine inside it', () => {
+    const inner = {
+      id: 'inner',
+      name: 'Inner routine',
+      entries: [{ task: { steps: [{ estimateSeconds: 401 }] } }],
+    };
+    const entries = [{ task: { steps: [{ estimateSeconds: 86_000 }] } }, { routine: inner }];
+
+    expect(isRoutineTooLong(entries)).toBe(true);
   });
 
   it('refuses a routine of 24 hours and 1 second', () => {

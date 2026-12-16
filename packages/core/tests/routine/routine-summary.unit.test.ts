@@ -13,6 +13,20 @@ describe('routine summary', () => {
     expect(toRoutineSummaryText(entries)).toBe('3 tasks · 5 steps · 1 h 55 min');
   });
 
+  it('counts the tasks and steps inside an included routine', () => {
+    const cleaning = {
+      id: 'cleaning',
+      name: 'Cleaning routine',
+      entries: [
+        { task: { steps: [{ estimateSeconds: 300 }] } },
+        { task: { steps: [{ estimateSeconds: 300 }] } },
+      ],
+    };
+    const entries = [{ task: { steps: [{ estimateSeconds: 300 }] } }, { routine: cleaning }];
+
+    expect(toRoutineSummaryText(entries)).toBe('3 tasks · 3 steps · 15 min');
+  });
+
   it('uses the singular for one task with one step', () => {
     const entries = [{ task: { steps: [{ estimateSeconds: 300 }] } }];
 

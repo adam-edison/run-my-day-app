@@ -1,10 +1,11 @@
 import {
   createRoutineEditorMachine,
+  type EntryContent,
   type RoutineDraft,
+  toMatchingRoutines,
   toMatchingTasks,
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
-import type { Task } from '@run-my-day/core/task';
 import { toTaskListItems } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
@@ -50,15 +51,23 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     send,
   });
   const taskItems = toTaskListItems({
-    tasks: state.entries.map(entry => entry.task),
+    tasks: state.entries.flatMap(entry => ('task' in entry ? [entry.task] : [])),
     dayAndTimeHistory: state.dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),
   });
-  const entryItems: EntryItem[] = state.entries.flatMap((entry, index) => {
-    const task = taskItems[index];
+  const entryItems = state.entries.flatMap((entry): EntryItem[] => {
+    if ('routine' in entry) {
+      return [{ entry, routine: entry.routine }];
+    }
+
+    const task = taskItems.find(item => item.id === entry.task.id);
     return task === undefined ? [] : [{ entry, task }];
   });
+  const matches: EntryContent[] = [
+    ...toMatchingTasks(state.tasks, taskTitle).map(task => ({ task })),
+    ...toMatchingRoutines(state.routines, id, taskTitle).map(routine => ({ routine })),
+  ];
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),
@@ -74,7 +83,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     state,
     entryItems,
     taskTitle,
-    matchingTasks: toMatchingTasks(state.tasks, taskTitle),
+    matches,
     entryActions,
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
@@ -82,7 +91,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       setTaskTitle(title);
       send({ type: 'taskTitleChanged' });
     },
-    chooseTask: (task: Task) => send({ type: 'taskChosen', task }),
+    chooseEntry: (content: EntryContent) =>
+      send(
+        'task' in content
+          ? { type: 'taskChosen', task: content.task }
+          : { type: 'routineChosen', routine: content.routine }
+      ),
     submitTaskTitle: () => send({ type: 'newTaskRequested', title: taskTitle }),
   };
 }

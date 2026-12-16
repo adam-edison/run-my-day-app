@@ -12,7 +12,7 @@ import {
 } from './routine-editor-autosave.helpers';
 import {
   isNewTaskTitleInvalid,
-  toAddedTaskChange,
+  toAddedEntryChange,
   toAllSelected,
   toCreatedTaskContents,
   toInvalidTaskTitleContents,
@@ -52,12 +52,12 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       raiseMove: raise(toMoveChange),
       raiseRestored: raise(toRestoredChange),
       raiseRemoval: raise(toRemovalChange),
-      raiseAddedTask: raise(input => toAddedTaskChange(effects, input)),
+      raiseAddedEntry: raise(input => toAddedEntryChange(effects, input)),
       clearTaskTitle: () => effects.clearTaskTitle(),
       recordCreatedTask: assign(toCreatedTaskContents),
       recordRefreshedTasks: assign(toRefreshedContents),
-      refreshOnMissingTask: enqueueActions(({ context, enqueue }) => {
-        if (context.rejection === 'taskMissing') {
+      refreshOnStaleEntries: enqueueActions(({ context, enqueue }) => {
+        if (context.rejection === 'entryMissing' || context.rejection === 'containsItself') {
           enqueue.raise({ type: 'refreshed' });
         }
       }),

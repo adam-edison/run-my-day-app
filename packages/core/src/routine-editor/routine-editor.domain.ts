@@ -12,17 +12,17 @@ import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
 import type { Task, TaskRejection } from '../task/task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
-export interface EntryDraft {
-  key: string;
-  task: Task;
-}
+export type EntryContent = { task: Task } | { routine: Routine };
+
+export type EntryDraft = EntryContent & { key: string };
 
 export interface RoutineDraft {
   name: string;
   entries: EntryDraft[];
 }
 
-export type RoutineEditorRejection = RoutineRejection | 'notFound' | 'taskMissing' | 'tooLong';
+export type RoutineEditorRejection =
+  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself' | 'tooLong';
 
 interface RoutineEditorRefusal {
   type: 'rejected';
@@ -34,6 +34,7 @@ export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEd
 export type SaveRoutineResult = { type: 'saved'; routine: Routine } | RoutineEditorRefusal;
 
 export interface RoutineEditorApiInterface {
+  listRoutines(signal: AbortSignal): Promise<Routine[]>;
   getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult>;
   saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
 }
@@ -68,6 +69,7 @@ export interface RoutineEditorContext {
   routineId: string;
   draft: RoutineDraft;
   tasks: Task[];
+  routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
   nameError: string | null;
   entriesError: string | null;
@@ -83,11 +85,22 @@ export interface RoutineEditorContext {
 
 export type RoutineEditorEvent =
   | { type: 'retried' }
-  | { type: 'loaded'; routine: Routine; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
+  | {
+      type: 'loaded';
+      routine: Routine;
+      tasks: Task[];
+      routines: Routine[];
+      dayAndTimeHistory: DayAndTimeVersion[];
+    }
   | { type: 'loadRefused'; rejection: RoutineEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'refreshed' }
-  | { type: 'tasksRefreshed'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
+  | {
+      type: 'tasksRefreshed';
+      tasks: Task[];
+      routines: Routine[];
+      dayAndTimeHistory: DayAndTimeVersion[];
+    }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
   | { type: 'draftRestored'; draft: RoutineDraft }
@@ -95,6 +108,7 @@ export type RoutineEditorEvent =
   | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
+  | { type: 'routineChosen'; routine: Routine }
   | { type: 'newTaskRequested'; title: string }
   | { type: 'taskCreated'; task: Task }
   | { type: 'taskCreateRefused'; rejection: TaskRejection }
@@ -129,6 +143,8 @@ export interface RoutineEditorPieceInput {
 
 export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
   tasks: Task[];
+  routines: Routine[];
+  cycle: string[];
   dayAndTimeHistory: DayAndTimeVersion[];
   nameError: string | null;
   entriesError: string | null;
@@ -138,4 +154,4 @@ export interface RoutineEditorState extends RoutineEditorStatus, RoutineDraft {
   selectedKeys: string[];
 }
 
-export const matchingTaskLimit = 5;
+export const matchingEntryLimit = 5;

@@ -1,9 +1,10 @@
-import type {
-  CreateRoutineRequest,
-  CreateRoutineResult,
-  Routine,
-  RoutineIdRequest,
-  UpdateRoutineRequest,
+import {
+  type CreateRoutineRequest,
+  type CreateRoutineResult,
+  findRoutineCycle,
+  type Routine,
+  type RoutineIdRequest,
+  type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
   LoadRoutineResult,
@@ -17,7 +18,9 @@ import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
-const taskMissing = { type: 'rejected', rejection: 'taskMissing' } as const;
+const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
+
+const containsItself = { type: 'rejected', rejection: 'containsItself' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
@@ -63,18 +66,29 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const entryTasks = request.entries.map(({ taskId }) =>
-      tasks.find(candidate => candidate.id === taskId)
-    );
+    const contents = request.entries.map(entry => {
+      if ('taskId' in entry) {
+        const task = tasks.find(candidate => candidate.id === entry.taskId);
+        return task === undefined ? null : { task };
+      }
 
-    if (entryTasks.includes(undefined)) {
-      return taskMissing;
+      const routine = this.routines.find(candidate => candidate.id === entry.routineId);
+      return routine === undefined ? null : { routine };
+    });
+
+    if (contents.includes(null)) {
+      return entryMissing;
     }
 
-    const entries = entryTasks.flatMap((task, index) =>
-      task === undefined ? [] : [{ id: `${request.id}-entry-${index}`, task }]
+    const entries = contents.flatMap((content, index) =>
+      content === null ? [] : [{ id: `${request.id}-entry-${index}`, ...content }]
     );
     const routine = { ...stored, name: request.name, entries };
+
+    if (findRoutineCycle(routine).length > 0) {
+      return containsItself;
+    }
+
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate
     );

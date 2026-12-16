@@ -6,6 +6,8 @@ import type {
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
+import type { Task } from '@run-my-day/core/task';
+
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -15,19 +17,21 @@ export interface NewRoutine extends CreateRoutineRequest {
   userId: string;
 }
 
-export interface SavedRoutineEntry extends RoutineEntryRequest {
-  id: string;
-}
+export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
 export interface SavedRoutine extends Omit<Routine, 'entries'> {
   entries: SavedRoutineEntry[];
 }
 
+export interface SavedEntries {
+  tasksById: Map<string, Task>;
+  routinesById: Map<string, SavedRoutine>;
+}
+
 export interface RoutineRepositoryInterface {
   createRoutine(routine: NewRoutine): Promise<SavedRoutine>;
   findRoutines(userId: string): Promise<SavedRoutine[]>;
-  getRoutine(request: RoutineIdRequest, userId: string): Promise<SavedRoutine>;
-  lockRoutine(request: RoutineIdRequest, userId: string): Promise<void>;
+  lockRoutines(userId: string): Promise<void>;
   updateRoutine(update: UpdateRoutineRequest, userId: string): Promise<SavedRoutine>;
 }
 
