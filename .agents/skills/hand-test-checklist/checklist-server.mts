@@ -325,6 +325,10 @@ function timeAgo(date: Date): string {
   return relative.format(-Math.round(hours / 24), 'day');
 }
 
+const NEW_TAB_TEXT =
+  'Use a new browser tab, so DevTools settings from another test, such as Offline ' +
+  'or a time zone override, do not apply here.';
+
 function ticketPage(ticket: string): string {
   const handTest = readHandTest(ticket);
   const address = readCopies()[ticket];
@@ -340,7 +344,7 @@ function ticketPage(ticket: string): string {
 ${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
 <p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
-<div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
+<div class="setup"><b>Before you start:</b> ${NEW_TAB_TEXT} ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
 <footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
 <script>${SCRIPT}</script></body></html>`;
