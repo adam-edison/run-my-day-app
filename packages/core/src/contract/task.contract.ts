@@ -1,7 +1,6 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { createTaskRequestSchema } from '../task/new-task.domain';
 import {
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
@@ -11,6 +10,7 @@ import {
   taskSchema,
   updateTaskRequestSchema,
 } from '../task/task.domain';
+import { createTaskRequestSchema } from '../task/task-create.domain';
 
 export const taskContract = {
   create: oc

@@ -1,8 +1,7 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
 import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
-import type { CreateTaskRequest } from '../task/new-task.domain';
-import type { TaskCreateApiInterface } from '../task/task.domain';
+import type { CreateTaskRequest, TaskCreateApiInterface } from '../task/task-create.domain';
 import {
   createTaskSaveRequest,
   isNewTaskInvalid,

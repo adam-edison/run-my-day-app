@@ -1,6 +1,7 @@
 export * from './repeat.domain';
 export * from './new-task.domain';
 export * from './task.domain';
+export * from './task-create.domain';
 export * from './task-edit.domain';
 export * from './step-limits.domain';
 export * from './task-priority.domain';
@@ -22,6 +23,7 @@ export {
   applyStepProgress,
   completeAllSteps,
   isDoneStepChanged,
+  isStepDone,
   keepLoopCounts,
   keepStepProgress,
   markStepDone,

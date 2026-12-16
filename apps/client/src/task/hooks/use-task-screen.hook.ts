@@ -18,7 +18,7 @@ export function useTaskScreen() {
   const keptInputKey = useAddressKey('task-draft');
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
 
-  const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   const [machine] = useState(() =>
     createTaskScreenMachine(taskApi, dayAndTimeApi, {
       clearDraft: () => newTask.clear(),
@@ -52,7 +52,7 @@ export function useTaskScreen() {
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
     submitTask(): void {
-      send({ type: 'submitted', draft: newTask.submit() });
+      send({ type: 'submitted', draft: newTask.submit(), operationId: ids.createId() });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

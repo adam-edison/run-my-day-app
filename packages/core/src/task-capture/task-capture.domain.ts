@@ -1,6 +1,7 @@
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { CreateTaskRequest, NewTaskDraft, NewTaskErrors } from '../task/new-task.domain';
-import type { TaskRejection, TaskSaveEvent } from '../task/task.domain';
+import type { NewTaskDraft, NewTaskErrors } from '../task/new-task.domain';
+import type { TaskRejection } from '../task/task.domain';
+import type { CreateTaskRequest, TaskSaveEvent } from '../task/task-create.domain';
 
 export interface TaskCaptureEffects {
   closeCapture(): void;

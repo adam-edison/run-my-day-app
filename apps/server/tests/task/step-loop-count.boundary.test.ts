@@ -18,7 +18,7 @@ describe('step loop count with PostgreSQL', () => {
       },
     ];
 
-    const task = await database.runAsUser({
+    const { task } = await database.runAsUser({
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).createTask({

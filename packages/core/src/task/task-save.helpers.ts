@@ -1,18 +1,14 @@
 import { fromCallback } from 'xstate';
 
-import {
-  type CreateTaskInput,
-  type CreateTaskRequest,
-  type NewTaskDraft,
-  newTaskDraftSchema,
-  type NewTaskErrors,
-} from './new-task.domain';
-import {
-  type CreateTaskResult,
-  type TaskCreateApiInterface,
-  type TaskSaveEvent,
-  taskTitleSchema,
-} from './task.domain';
+import { taskTitleSchema } from './task.domain';
+import { type NewTaskDraft, newTaskDraftSchema, type NewTaskErrors } from './new-task.domain';
+import type {
+  CreateTaskInput,
+  CreateTaskRequest,
+  CreateTaskResult,
+  TaskCreateApiInterface,
+  TaskSaveEvent,
+} from './task-create.domain';
 
 export const noNewTaskErrors: NewTaskErrors = { titleError: null, dueError: null };
 
@@ -36,8 +32,8 @@ export function readNewTaskErrors(draft: NewTaskDraft): NewTaskErrors {
   return { titleError: titleIssue?.message ?? null, dueError: dueIssue?.message ?? null };
 }
 
-export function toCreateTaskRequest(draft: NewTaskDraft): CreateTaskRequest {
-  return newTaskDraftSchema.parse(draft);
+export function toCreateTaskRequest(draft: NewTaskDraft, operationId?: string): CreateTaskRequest {
+  return { ...newTaskDraftSchema.parse(draft), operationId };
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {

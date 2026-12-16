@@ -48,6 +48,11 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   PRECONDITION_FAILED: 'endCountBelowCompletions',
 };
 
+const MARK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  ...TASK_REJECTION_BY_CODE,
+  CONFLICT: 'alreadyDone',
+};
+
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
 
@@ -94,7 +99,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
     } catch (error) {
-      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
+      return this.toEditorRejection(error, MARK_REJECTION_BY_CODE);
     }
   }
 

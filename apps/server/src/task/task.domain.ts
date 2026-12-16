@@ -23,10 +23,18 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 
-export interface NewTask extends Pick<CreateTaskRequest, 'title' | 'priority' | 'due' | 'repeat'> {
+export interface NewTask extends Pick<
+  CreateTaskRequest,
+  'title' | 'priority' | 'due' | 'repeat' | 'operationId'
+> {
   status: TaskStatus;
   steps: StepUpdate[];
   userId: string;
+}
+
+export interface TaskCreation {
+  task: Task;
+  isNew: boolean;
 }
 
 export interface TaskUpdate extends TaskIdRequest {
@@ -39,7 +47,7 @@ export interface TaskUpdate extends TaskIdRequest {
 }
 
 export interface TaskRepositoryInterface {
-  createTask(task: NewTask): Promise<Task>;
+  createTask(task: NewTask): Promise<TaskCreation>;
   findTasks(userId: string): Promise<Task[]>;
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;

@@ -4,8 +4,8 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
-import type { CreateTaskRequest } from '../task/new-task.domain';
 import type { Task } from '../task/task.domain';
+import type { CreateTaskRequest } from '../task/task-create.domain';
 import {
   initialTaskScreenContents,
   type TaskApiInterface,
@@ -40,6 +40,7 @@ export function createTaskScreenMachine(
       recordDraftErrors: assign(toDraftErrorContents),
       recordRequest: assign(toRequestContents),
       recordSavedTask: assign(toSavedContents),
+      recordUnconfirmedRequest: assign(({ context }) => ({ unconfirmedRequest: context.request })),
       recordSaveRefusal: assign(toSaveRefusalContents),
       deferRefresh: assign({ refreshPending: true }),
       clearPendingRefresh: assign({ refreshPending: false }),
@@ -82,7 +83,10 @@ export function createTaskScreenMachine(
             actions: ['recordSavedTask', 'clearDraft', 'refreshIfPending'],
           },
           saveRefused: { target: 'ready', actions: ['recordSaveRefusal', 'refreshIfPending'] },
-          saveUnconfirmed: { target: 'saveUnconfirmed', actions: 'refreshIfPending' },
+          saveUnconfirmed: {
+            target: 'saveUnconfirmed',
+            actions: ['recordUnconfirmedRequest', 'refreshIfPending'],
+          },
         },
       },
       saveUnconfirmed: { on: { refreshed: 'loading' } },
@@ -105,16 +109,18 @@ function toDraftErrorContents({ event }: TaskScreenPieceInput) {
   return readNewTaskErrors(event.draft);
 }
 
-function toRequestContents({ event }: TaskScreenPieceInput) {
+function toRequestContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
-  const request = toCreateTaskRequest(event.draft);
-  return { request, saveRejection: null };
+  const request = toCreateTaskRequest(event.draft, event.operationId);
+  const { unconfirmedRequest } = context;
+  const isRetry = unconfirmedRequest?.title === request.title;
+  return { request: isRetry ? unconfirmedRequest : request, saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'saved');
   const tasks = mergeTask(context.tasks, event.task);
-  return { tasks, ...noNewTaskErrors };
+  return { tasks, ...noNewTaskErrors, unconfirmedRequest: null };
 }
 
 function toSaveRefusalContents({ event }: TaskScreenPieceInput) {

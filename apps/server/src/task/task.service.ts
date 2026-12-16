@@ -63,25 +63,26 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
   }
 
-  async createTask({ title, status, priority, due, repeat }: CreateTaskRequest): Promise<Task> {
+  async createTask(request: CreateTaskRequest): Promise<Task> {
     const steps = [
       {
-        title,
+        title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
-    const task = await this.taskRepository.createTask({
-      title,
-      status,
-      priority,
+    const { task, isNew } = await this.taskRepository.createTask({
+      ...request,
       steps,
-      due,
-      repeat,
       userId: this.userId,
     });
+
+    if (!isNew) {
+      return task;
+    }
+
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);

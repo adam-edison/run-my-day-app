@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
-import type { CreateTaskInput } from './new-task.domain';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
   repeatedStepMessage,
@@ -190,18 +189,6 @@ export const savedTaskSchema = z.strictObject({
 });
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
-
-export type CreateTaskResult =
-  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
-
-export interface TaskCreateApiInterface {
-  createTask(request: CreateTaskInput, signal: AbortSignal): Promise<CreateTaskResult>;
-}
-
-export type TaskSaveEvent =
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 

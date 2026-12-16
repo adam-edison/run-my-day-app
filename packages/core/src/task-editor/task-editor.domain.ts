@@ -37,7 +37,7 @@ export interface TaskDraft {
   repeat: Repeat | null;
 }
 
-type TaskConflict = 'doneStepLocked' | 'endCountBelowCompletions' | 'taskLocked';
+type TaskConflict = 'doneStepLocked' | 'endCountBelowCompletions' | 'taskLocked' | 'alreadyDone';
 export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | StepLimitRefusal;
 
 export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
@@ -175,6 +175,7 @@ export type TaskEditorEvent =
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'stepMarkedDone'; task: Task }
+  | { type: 'stepFoundDone'; task: Task }
   | { type: 'markRefused'; rejection: TaskEditorRejection }
   | { type: 'markUnconfirmed' }
   | { type: 'taskCompleteConfirmed' }
@@ -216,12 +217,6 @@ export interface TaskEditorPieceInput {
   context: TaskEditorContext;
   event: TaskEditorEvent;
 }
-
-export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
-  api: TaskEditorApiInterface,
-  request: Request,
-  signal: AbortSignal
-) => Promise<TaskEditorEvent>;
 
 export const noFieldErrors: TaskEditorFieldErrors = {
   titleError: null,
