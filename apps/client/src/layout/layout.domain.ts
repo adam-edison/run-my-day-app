@@ -77,7 +77,8 @@ export interface MenuTriggerBox {
 export interface MenuAnchor {
   top?: number;
   bottom?: number;
-  right: number;
+  left?: number;
+  right?: number;
   maxHeight: number;
 }
 

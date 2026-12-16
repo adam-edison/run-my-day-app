@@ -35,14 +35,19 @@ export function useMenuAnchor() {
 }
 
 function toAnchor(trigger: MenuTriggerBox, windowWidth: number, windowHeight: number): MenuAnchor {
-  const right = windowWidth - trigger.x - trigger.width;
+  const side = toSide(trigger, windowWidth);
   const top = trigger.y + trigger.height + MENU_GAP;
   const roomBelow = windowHeight - top - MENU_GAP;
   const roomAbove = trigger.y - MENU_GAP * 2;
 
   if (roomBelow >= MENU_MIN_HEIGHT || roomBelow >= roomAbove) {
-    return { top, right, maxHeight: roomBelow };
+    return { top, ...side, maxHeight: roomBelow };
   }
 
-  return { bottom: windowHeight - trigger.y + MENU_GAP, right, maxHeight: roomAbove };
+  return { bottom: windowHeight - trigger.y + MENU_GAP, ...side, maxHeight: roomAbove };
+}
+
+function toSide(trigger: MenuTriggerBox, windowWidth: number): Pick<MenuAnchor, 'left' | 'right'> {
+  const isInLeftHalf = trigger.x + trigger.width / 2 < windowWidth / 2;
+  return isInLeftHalf ? { left: trigger.x } : { right: windowWidth - trigger.x - trigger.width };
 }
