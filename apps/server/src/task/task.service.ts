@@ -11,10 +11,12 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  defaultStepLoopCount,
   isDoneStepChanged,
   isEndCountBelowCompletions,
   keepCompletions,
   isLockedTaskEdited,
+  keepLoopCounts,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -66,6 +68,7 @@ export class TaskService implements TaskServiceInterface {
       {
         title,
         estimateSeconds: defaultStepEstimateSeconds,
+        loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -96,11 +99,12 @@ export class TaskService implements TaskServiceInterface {
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const savedPriority = priority ?? before.priority;
     const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
-    const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };
+    const stepEdits = keepLoopCounts(before.steps, steps);
+    const edit = { title, priority: savedPriority, steps: stepEdits, due, repeat: savedRepeat };
 
     refuseEdit(before, edit);
 
-    const savedSteps = keepStepProgress(before.steps, steps);
+    const savedSteps = keepStepProgress(before.steps, stepEdits);
     const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
     const update = {
       id,

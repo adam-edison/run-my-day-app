@@ -121,6 +121,7 @@ describe('adding a task on the task screen', () => {
           id: 's1',
           title: 'Pay rent',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

@@ -1,11 +1,12 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
+import { defaultStepLoopCount } from './step-limits.domain';
+import type { StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
   NextDueTask,
   Step,
   StepRequest,
-  StepUpdate,
   Task,
   TaskOutcome,
   TaskProgress,
@@ -83,21 +84,31 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
+export function keepLoopCounts(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
     const saved = savedSteps.find(step => step.id === stepRequest.id);
-    const status = saved?.status ?? 'ready';
-    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status, timeSpentSeconds };
+    const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
+    return { ...stepRequest, loopCount };
   });
 }
 
-export function isDoneStepChanged(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
+export function keepStepProgress(savedSteps: Step[], stepEdits: StepEdit[]): StepUpdate[] {
+  return stepEdits.map(stepEdit => {
+    const saved = savedSteps.find(step => step.id === stepEdit.id);
+    const status = saved?.status ?? 'ready';
+    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
+    return { ...stepEdit, status, timeSpentSeconds };
+  });
+}
+
+export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): boolean {
   const doneSteps = savedSteps.filter(step => step.status === 'done');
   return doneSteps.some(doneStep => {
-    const requested = stepRequests.find(stepRequest => stepRequest.id === doneStep.id);
+    const requested = stepEdits.find(stepEdit => stepEdit.id === doneStep.id);
     const isSame =
-      requested?.title === doneStep.title && requested.estimateSeconds === doneStep.estimateSeconds;
+      requested?.title === doneStep.title &&
+      requested.estimateSeconds === doneStep.estimateSeconds &&
+      requested.loopCount === doneStep.loopCount;
     return !isSame;
   });
 }

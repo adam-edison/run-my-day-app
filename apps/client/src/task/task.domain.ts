@@ -85,6 +85,7 @@ interface StepActions {
   addStep: () => void;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
+  changeStepLoopCount: (key: string, loopCount: number) => void;
   moveStep: (key: string, toIndex: number) => void;
   startDrag: () => void;
   endDrag: (key: string, toIndex: number) => void;
@@ -164,6 +165,7 @@ export interface StepRowProps {
   onRenameStep: (key: string, title: string) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
+  onOpenLoopCount: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   isSelected: boolean;

@@ -27,6 +27,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -38,7 +39,13 @@ describe('how leaving and deleting end in the task editor machine', () => {
       .mockImplementation(() => new Promise(resolve => pendingSaves.push(resolve)));
     const { actor } = await startReadyEditor({ task, saveTask });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({ type: 'selectStarted' });
@@ -78,6 +85,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -86,7 +94,13 @@ describe('how leaving and deleting end in the task editor machine', () => {
     const saveTask = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'unauthorized' });
     const { actor } = await startReadyEditor({ task, saveTask });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({
@@ -124,6 +138,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -135,7 +150,13 @@ describe('how leaving and deleting end in the task editor machine', () => {
       .mockResolvedValue({ type: 'saved', savedTask: { task, editEventId: null } });
     const { actor } = await startReadyEditor({ task, saveTask });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({
@@ -174,6 +195,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

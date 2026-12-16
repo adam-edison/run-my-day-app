@@ -120,6 +120,13 @@
       "when": 1797704209000,
       "tag": "0017_repeat_completed_count",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797790609000,
+      "tag": "0019_step_loop_count",
+      "breakpoints": true
     }
   ]
 }

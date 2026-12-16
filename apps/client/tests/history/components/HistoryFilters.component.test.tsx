@@ -17,7 +17,12 @@ afterEach(() => {
 describe('History search and filters', () => {
   it('searches titles, filters by kind, and widens the date range from the last 7 days', async () => {
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+      },
     ];
     const historyApi = new HistoryApiFake([
       {
@@ -79,7 +84,12 @@ describe('History search and filters', () => {
   it('finds an entry by the repeat in its detail line', async () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Water plants', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Water plants',
+        estimateSeconds: 300,
+        loopCount: 1,
+      },
     ];
     const historyApi = new HistoryApiFake([
       {

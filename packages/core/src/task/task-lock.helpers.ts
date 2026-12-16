@@ -1,4 +1,5 @@
-import type { Task, TaskEdit, TaskStatus } from './task.domain';
+import type { TaskEdit } from './task-edit.domain';
+import type { Task, TaskStatus } from './task.domain';
 
 export function isTerminalStatus(status: TaskStatus): boolean {
   return status === 'done' || status === 'canceled';
@@ -9,10 +10,11 @@ export function isLockedTaskEdited(saved: Task, edit: TaskEdit): boolean {
 }
 
 function toEditedFields({ title, priority, steps, due, repeat }: TaskEdit): string {
-  const stepFields = steps.map(({ id, title: stepTitle, estimateSeconds }) => ({
+  const stepFields = steps.map(({ id, title: stepTitle, estimateSeconds, loopCount }) => ({
     id,
     title: stepTitle,
     estimateSeconds,
+    loopCount,
   }));
   return JSON.stringify({ title, priority, steps: stepFields, due, repeat });
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
-import { timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 
@@ -11,6 +11,7 @@ const taskStepValueSchema = z.strictObject({
   id: z.uuid(),
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
+  loopCount: stepLoopCountSchema,
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
@@ -90,6 +91,7 @@ const stepAddedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
+    loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
   }),
 });
 
@@ -98,6 +100,7 @@ const stepDeletedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
+    loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
   }),
 });
 
@@ -109,6 +112,7 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
       estimateSeconds: z
         .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
         .optional(),
+      loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
@@ -155,6 +159,8 @@ export type StepChangeEvent = Extract<
   { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
 >;
 
+export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
+
 export interface FieldChange<Value> {
   old: Value;
   new: Value;
@@ -176,7 +182,10 @@ export interface OpenEditEventInput {
 }
 
 export type StepState =
-  { type: 'missing' } | { type: 'present'; title: string; estimateSeconds: number };
+  | { type: 'missing' }
+  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
+
+export type PresentStepState = Extract<StepState, { type: 'present' }>;
 
 export interface StepChange {
   stepId: string;
