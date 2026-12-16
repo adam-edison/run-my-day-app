@@ -17,6 +17,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 
 - In the branch's worktree, copy `walk-template.e2e.test.ts` from this folder to `e2e/zz-walk-<number>.e2e.test.ts`, and set its ticket number and window size from the preconditions.
 - Write one block per test case. Do each step exactly as written, and find each control by the text a person sees: `page.getByText`, `page.getByPlaceholder`, or the field next to a visible label. Never find a control the steps name by `getByRole` with a name, `getByLabel`, or an `aria-label`, because those read names that are not on screen.
+- Press a control the steps quote with `await press(page, '<its visible text>')`, which counts the text as seen. Wait for each new screen to finish opening before the next step, because a closing screen can still hold the same text.
 - End each block with `await recordCase(page, '<case number>')`. It saves a screenshot and the visible text of that moment.
 - Only text shown by the browser's own tools, such as a DevTools panel, goes in `browserToolTexts`. Every other quote must be checked.
 - Run it with `npm run test:e2e -- e2e/zz-walk-<number>.e2e.test.ts`. The test fails when any quoted text of the steps file was never visible, and lists the missing quotes.

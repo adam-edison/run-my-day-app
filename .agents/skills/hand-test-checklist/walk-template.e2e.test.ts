@@ -30,6 +30,11 @@ async function recordCase(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${folder}/case-${name}.png` });
 }
 
+async function press(page: Page, visibleText: string): Promise<void> {
+  await page.getByText(visibleText, { exact: true }).filter({ visible: true }).first().click();
+  seen.add(visibleText);
+}
+
 test(`walk the hand test for #${ticket}`, async ({ page }) => {
   test.setTimeout(300_000);
   mkdirSync(folder, { recursive: true });
