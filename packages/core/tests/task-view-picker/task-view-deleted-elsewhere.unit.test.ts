@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  isNewViewEdited,
+  type TaskViewApiInterface,
+  toDraftQuery,
+} from '../../src/task-view-picker/task-view-picker';
+import { startTaskViewPicker } from '../_fixtures/task-view/started-task-view-picker';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('a task view deleted on another device', () => {
+  it('keeps the unsaved filter Title contains "milk" when its autosave finds "Errands" deleted, and saves it as "Milk run"', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const milk = {
+      type: 'group' as const,
+      match: 'all' as const,
+      conditions: [
+        {
+          type: 'condition' as const,
+          property: 'title' as const,
+          operator: 'contains' as const,
+          value: 'milk',
+        },
+      ],
+    };
+    const milkRun = { ...errands, id: '2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e', name: 'Milk run' };
+    const createTaskView = vi
+      .fn<TaskViewApiInterface['createTaskView']>()
+      .mockResolvedValue(milkRun);
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValueOnce({ type: 'missing' })
+      .mockResolvedValue({ type: 'saved', view: { ...milkRun, filter: milk } });
+    const actor = await startTaskViewPicker({
+      taskViews: [errands],
+      createTaskView,
+      updateTaskView,
+    });
+
+    actor.send({ type: 'viewChosen', id: errands.id });
+    actor.send({ type: 'filterEdited', edit: { type: 'conditionAdded', groupPath: [] } });
+    actor.send({
+      type: 'filterEdited',
+      edit: {
+        type: 'conditionChanged',
+        place: { groupPath: [], index: 0 },
+        change: { type: 'value', value: 'milk' },
+      },
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    const afterReload = actor.getSnapshot().context;
+    actor.send({ type: 'saveNameChanged', name: 'Milk run' });
+    actor.send({ type: 'saveRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(afterReload.chosenViewId).toBeNull();
+    expect(afterReload.isDeletedElsewhere).toBe(true);
+    expect(toDraftQuery(afterReload)).toEqual({ filter: milk, sorts: [] });
+    expect(isNewViewEdited(afterReload)).toBe(true);
+    expect(updateTaskView).toHaveBeenCalledWith(
+      { id: '2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e', filter: milk, sorts: [] },
+      expect.any(AbortSignal)
+    );
+    const { context } = actor.getSnapshot();
+    expect(context.chosenViewId).toBe('2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e');
+    expect(context.isDeletedElsewhere).toBe(false);
+  });
+
+  it('keeps the unfinished filter "Title contains" when a reload finds the open "Errands" gone', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const listTaskViews = vi
+      .fn<TaskViewApiInterface['listTaskViews']>()
+      .mockResolvedValueOnce([errands])
+      .mockResolvedValue([]);
+    const actor = await startTaskViewPicker({ listTaskViews });
+
+    actor.send({ type: 'viewChosen', id: errands.id });
+    actor.send({ type: 'filterEdited', edit: { type: 'conditionAdded', groupPath: [] } });
+    actor.send({ type: 'refreshed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const { context } = actor.getSnapshot();
+    expect(context.taskViews).toEqual([]);
+    expect(context.chosenViewId).toBeNull();
+    expect(context.isDeletedElsewhere).toBe(true);
+    expect(toDraftQuery(context).filter.conditions).toEqual([
+      { type: 'condition', property: 'title', operator: 'contains', value: '' },
+    ]);
+  });
+
+  it('shows every task when a reload finds the open "Errands" gone with no unsaved change', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
+    };
+    const listTaskViews = vi
+      .fn<TaskViewApiInterface['listTaskViews']>()
+      .mockResolvedValueOnce([errands])
+      .mockResolvedValue([]);
+    const actor = await startTaskViewPicker({ listTaskViews });
+
+    actor.send({ type: 'viewChosen', id: errands.id });
+    actor.send({ type: 'refreshed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const { context } = actor.getSnapshot();
+    expect(context.chosenViewId).toBeNull();
+    expect(context.isDeletedElsewhere).toBe(true);
+    expect(isNewViewEdited(context)).toBe(false);
+  });
+
+  it('closes the rename dialog and shows every task when renaming the open "Errands" finds it deleted', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const renameTaskView = vi
+      .fn<TaskViewApiInterface['renameTaskView']>()
+      .mockResolvedValue({ type: 'missing' });
+    const actor = await startTaskViewPicker({ taskViews: [errands], renameTaskView });
+
+    actor.send({ type: 'viewChosen', id: errands.id });
+    actor.send({ type: 'renameOpened', id: errands.id });
+    actor.send({ type: 'renameNameChanged', name: 'Shopping' });
+    actor.send({ type: 'renameRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const { context } = actor.getSnapshot();
+    expect(context.renamingViewId).toBeNull();
+    expect(context.taskViews).toEqual([]);
+    expect(context.chosenViewId).toBeNull();
+    expect(context.isDeletedElsewhere).toBe(true);
+  });
+});

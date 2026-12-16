@@ -1,8 +1,8 @@
-import { assertEvent, assign, fromCallback, not, raise, setup, stateIn } from 'xstate';
+import { assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
-import { isChosenViewSaved, toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, toChosenView, toDraftQuery } from './picked-tasks.helpers';
 import {
   createTaskViewAutosaveRequest,
   isDraftSaved,
@@ -14,6 +14,24 @@ import {
   toUnsavedView,
 } from './task-view-autosave.helpers';
 import {
+  createTaskViewDeleteRequest,
+  createTaskViewRenameRequest,
+  isDeleteOpen,
+  isRenameReady,
+  isUnsavedViewDeleting,
+  taskViewDeleteRegion,
+  taskViewRenameRegion,
+  toAutosaveMissing,
+  toDeletedViews,
+  toOpenedDelete,
+  toOpenedRename,
+  toRenamedViews,
+  toRenameMissing,
+  toRenameName,
+  toRenameProblem,
+} from './task-view-manage.helpers';
+import { createTaskViewLoadRequest, toLoadedViews } from './task-view-load.helpers';
+import {
   createTaskViewSaveRequest,
   isNewViewReady,
   toCreatedView,
@@ -24,13 +42,18 @@ import {
 import {
   initialTaskViewPickerContext,
   type TaskViewApiInterface,
-  type TaskViewPickerEvent,
   type TaskViewPickerMachineTypes,
   taskViewRetryDelayMilliseconds,
   taskViewSaveDelayMilliseconds,
 } from './task-view-picker.domain';
 
 const isCreating = stateIn({ ready: { create: 'creating' } });
+
+const isRenaming = stateIn({ ready: { rename: 'renaming' } });
+
+const isDeleting = stateIn({ ready: { delete: 'deleting' } });
+
+const isBusy = or([isCreating, isRenaming, isDeleting]);
 
 export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
   return setup({
@@ -39,6 +62,8 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       loadTaskViews: createTaskViewLoadRequest(taskViewApi),
       saveTaskView: createTaskViewSaveRequest(taskViewApi),
       autosaveTaskView: createTaskViewAutosaveRequest(taskViewApi),
+      renameTaskView: createTaskViewRenameRequest(taskViewApi),
+      deleteTaskView: createTaskViewDeleteRequest(taskViewApi),
     },
     delays: {
       taskViewSaveDelay: taskViewSaveDelayMilliseconds,
@@ -48,25 +73,17 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       isNewViewReady,
       isOnAllTasks: ({ context }) => !isChosenViewSaved(context),
       isOnSavedView: ({ context }) => isChosenViewSaved(context),
-      isNotCreating: not(isCreating),
+      isNotBusy: not(isBusy),
+      isRenameReady,
+      isDeleteOpen,
+      isUnsavedViewDeleting,
       isDraftSaved,
       isDraftSent,
       isDraftUnfinished,
     },
     actions: {
-      recordLoadedViews: assign(({ context, event }) => {
-        assertEvent(event, 'loaded');
-        const { taskViews, routineTaskIds } = event;
-        const isChosenViewKept = taskViews.some(view => view.id === context.chosenViewId);
-        const chosenViewId = isChosenViewKept ? context.chosenViewId : null;
-        return { taskViews, routineTaskIds, chosenViewId };
-      }),
-      recordChosenView: assign(({ context, event }) => {
-        assertEvent(event, 'viewChosen');
-        const view = context.taskViews.find(item => item.id === event.id);
-        const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
-        return { chosenViewId: event.id, draft: null, openedQuery };
-      }),
+      recordLoadedViews: assign(toLoadedViews),
+      recordChosenView: assign(toChosenView),
       recordSearch: assign(({ event }) => {
         assertEvent(event, 'searched');
         return { search: event.search };
@@ -100,6 +117,19 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       openSave: assign({ isSaveOpen: true, saveProblems: [], hasSaveFailed: false }),
       closeSave: assign({ isSaveOpen: false }),
       recordSaveFailure: assign({ hasSaveFailed: true }),
+      recordAutosaveMissing: assign(toAutosaveMissing),
+      openRename: assign(toOpenedRename),
+      closeRename: assign({ renamingViewId: null, renameName: '' }),
+      recordRenameName: assign(toRenameName),
+      recordRenameProblem: assign(toRenameProblem),
+      clearRenameProblem: assign({ renameProblem: null, hasRenameFailed: false }),
+      recordRenamedView: assign(toRenamedViews),
+      recordRenameMissing: assign(toRenameMissing),
+      recordRenameFailure: assign({ hasRenameFailed: true }),
+      openDelete: assign(toOpenedDelete),
+      closeDelete: assign({ deletingViewId: null, hasDeleteFailed: false }),
+      recordDeletedView: assign(toDeletedViews),
+      recordDeleteFailure: assign({ hasDeleteFailed: true }),
       recordFind: assign(({ event }) => {
         assertEvent(event, 'viewsFound');
         return { find: event.find };
@@ -164,32 +194,10 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
             },
           },
           autosave: taskViewAutosaveRegion,
+          rename: taskViewRenameRegion,
+          delete: taskViewDeleteRegion,
         },
       },
     },
   });
-}
-
-function createTaskViewLoadRequest(taskViewApi: TaskViewApiInterface) {
-  return fromCallback<TaskViewPickerEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptTaskViewLoad(taskViewApi, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptTaskViewLoad(
-  taskViewApi: TaskViewApiInterface,
-  signal: AbortSignal
-): Promise<TaskViewPickerEvent> {
-  try {
-    const viewList = taskViewApi.listTaskViews(signal);
-    const routineTaskIdList = taskViewApi.listRoutineTaskIds(signal);
-    const [taskViews, routineTaskIds] = await Promise.all([viewList, routineTaskIdList]);
-    return { type: 'loaded', taskViews, routineTaskIds };
-  } catch {
-    return { type: 'loadFailed' };
-  }
 }

@@ -1,9 +1,15 @@
 import type {
   CreateTaskViewRequest,
+  RenameTaskViewRequest,
   TaskView,
+  TaskViewIdRequest,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
-import type { TaskViewApiInterface, TaskViewSaveResult } from '@run-my-day/core/task-view-picker';
+import type {
+  TaskViewApiInterface,
+  TaskViewDeleteResult,
+  TaskViewSaveResult,
+} from '@run-my-day/core/task-view-picker';
 
 export class TaskViewApiFake implements TaskViewApiInterface {
   private readonly taskViews: TaskView[];
@@ -42,11 +48,33 @@ export class TaskViewApiFake implements TaskViewApiInterface {
     const stored = this.taskViews[index];
 
     if (stored === undefined) {
-      return { type: 'refused' };
+      return { type: 'missing' };
     }
 
     const view = { ...stored, filter, sorts };
     this.taskViews[index] = view;
     return { type: 'saved', view: structuredClone(view) };
+  }
+
+  async renameTaskView({ id, name }: RenameTaskViewRequest): Promise<TaskViewSaveResult> {
+    const index = this.taskViews.findIndex(view => view.id === id);
+    const stored = this.taskViews[index];
+
+    if (stored === undefined) {
+      return { type: 'missing' };
+    }
+
+    const view = { ...stored, name: name.trim() };
+    this.taskViews[index] = view;
+    return { type: 'saved', view: structuredClone(view) };
+  }
+
+  async deleteTaskView({ id }: TaskViewIdRequest): Promise<TaskViewDeleteResult> {
+    const index = this.taskViews.findIndex(view => view.id === id);
+    if (index !== -1) {
+      this.taskViews.splice(index, 1);
+    }
+
+    return { type: 'deleted' };
   }
 }
