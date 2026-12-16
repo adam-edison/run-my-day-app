@@ -12,7 +12,6 @@ import type {
   ProgressAction,
   TaskEditorEvent,
   TaskEditorPieceInput,
-  TaskEditorRejection,
 } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
@@ -26,8 +25,14 @@ export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInpu
 export function toStepFoundDoneContents(input: TaskEditorPieceInput) {
   const { context } = input;
   const undoEntries = context.isReplaying ? context.undoEntries.slice(0, -1) : context.undoEntries;
-  const rejection: TaskEditorRejection = 'alreadyDone';
-  return { ...toStepMarkedDoneContents(input), undoEntries, isReplaying: false, rejection };
+  const marked = toStepMarkedDoneContents(input);
+  return {
+    ...marked,
+    undoEntries,
+    redoEntries: [],
+    isReplaying: false,
+    rejection: 'alreadyDone' as const,
+  };
 }
 
 export function toRecordedProgress({ context }: TaskEditorPieceInput) {

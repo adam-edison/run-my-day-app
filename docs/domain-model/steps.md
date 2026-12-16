@@ -255,7 +255,7 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:45  "Laundry is done" -> Laundry is Done
 ```
 
-When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run. A step that is already done cannot be marked done again, and it keeps its time spent.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min

@@ -45,7 +45,7 @@ test.describe('undoing a step marked done by hand', () => {
     await openHistory(page);
 
     await expect(page.getByRole('listitem').filter({ hasText: 'Added' }).first()).toBeVisible();
-    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 20 min' })).toHaveCount(0);
+    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 12 min' })).toHaveCount(0);
 
     await page.goto(`/tasks/${id}`);
     await expect(markFirst).toBeEnabled();
@@ -53,9 +53,7 @@ test.describe('undoing a step marked done by hand', () => {
     await markFirst.click();
     await page.getByRole('button', { name: 'Mark done' }).click();
 
-    await expect(alert).toHaveText(
-      'This step was already done elsewhere, so it was not marked done again.'
-    );
+    await expect(alert).toHaveText('This step is already done, so it was not marked done again.');
     await expect(firstDone).toBeChecked();
     await expect(undo).toBeDisabled();
     expect((await readTaskThroughApi(page, id)).steps[0]).toMatchObject({
@@ -89,5 +87,10 @@ test.describe('undoing a step marked done by hand', () => {
       await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
       await expect.poll(() => isInsideScreen(page, bar)).toBe(true);
     }
+
+    await openHistory(page);
+
+    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 20 min' })).toHaveCount(1);
+    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 12 min' })).toHaveCount(0);
   });
 });

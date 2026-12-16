@@ -54,7 +54,7 @@ describe('marking a step that is already done', () => {
     await user.press(screen.getByRole('button', { name: 'Mark done' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This step was already done elsewhere, so it was not marked done again.'
+      'This step is already done, so it was not marked done again.'
     );
     expect(screen.getByRole('checkbox', { name: 'Dishes done' })).toBeChecked();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
