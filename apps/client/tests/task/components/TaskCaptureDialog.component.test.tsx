@@ -3,6 +3,7 @@ import {
   userEvent,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react-native';
 
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -55,6 +56,21 @@ describe('task capture dialog', () => {
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+  });
+
+  it('shows a task captured on the Tasks page in the list at once', async () => {
+    await openTasks(createAppClientsFake());
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service', {
+      submitEditing: true,
+    });
+
+    expect(await screen.findByRole('link', { name: 'Book car service' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
   });
 
   it('keeps the dialog open with a message when the title contains only spaces', async () => {

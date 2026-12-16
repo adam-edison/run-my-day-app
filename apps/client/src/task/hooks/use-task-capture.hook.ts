@@ -8,11 +8,11 @@ import { useNewTaskDraft } from './use-new-task-draft.hook';
 
 const CAPTURE_DRAFT_KEY = 'capture-draft';
 
-export function useTaskCapture(onClose: () => void) {
+export function useTaskCapture(onClose: () => void, onCaptured: () => void) {
   const { taskApi, dayAndTimeApi } = useAppClients();
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {
-      closeCapture: onClose,
+      closeCapture: onCaptured,
       openTask: (id: string) => router.navigate({ pathname: '/tasks/[id]', params: { id } }),
     })
   );
