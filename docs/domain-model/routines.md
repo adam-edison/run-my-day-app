@@ -2,7 +2,7 @@
 
 A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
 
-Routines nest at most 3 deep, counting the outer routine. Saving a routine that would make any routine deeper is refused, including a routine that holds it.
+Routines nest at most 3 levels deep, counting the outer routine. Saving a routine that would make any routine deeper is refused, including a routine that holds it.
 
 ```text
 Morning routine > Cleaning routine > Kitchen routine   -> saved, 3 deep
@@ -14,7 +14,19 @@ Morning routine contains Cleaning routine
 put Morning routine inside Cleaning routine            -> refused, Cleaning routine would contain itself
 ```
 
-A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. Saving a routine that would be longer is refused.
+A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. The estimate counts every loop and every routine inside the routine. Saving a routine that would be longer is refused. A save to a task or a routine inside a routine is also refused when it would make that routine longer than 24 hours.
+
+```text
+Evening routine
+  Dishes task        Step "Wash"  20 min  x 3 loops   -> 1 h
+  Reading routine
+    Read task        Step "Read"  22 h                -> 22 h
+Evening routine: 23 h                                 -> saved
+
+add Journal task, Step "Write" 1 h 0 min 1 s:
+  to Evening routine   -> refused, Evening routine would be 24 h 0 min 1 s
+  to Reading routine   -> refused, Evening routine would be longer than 24 hours
+```
 
 Deleting a task removes its entries from every routine. The other entries keep their order.
 
