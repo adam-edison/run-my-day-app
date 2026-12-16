@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { isInsideScreen } from './_fixtures/boxes';
 import { readWhichRowsAreOnOneLine, readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -100,6 +101,15 @@ test.describe('task view filters', () => {
         ).toMatchObject({ arePartsOnScreen: true, isPageInsideScreenWidth: true });
       }
     }
+
+    await page.setViewportSize({ width: 393, height: 659 });
+    const fieldButton = filters.getByRole('button', { name: 'Field, Title' });
+    await fieldButton.scrollIntoViewIfNeeded();
+    await fieldButton.click();
+    const fieldMenu = page.getByRole('menu', { name: 'Field' });
+    await expect(fieldMenu.locator('..')).not.toHaveCSS('opacity', '0');
+    expect(await isInsideScreen(page, fieldMenu)).toBe(true);
+    await page.keyboard.press('Escape');
 
     await filters.getByRole('button', { name: 'Clear' }).click();
     await expect(taskLinks).toHaveCount(3);
