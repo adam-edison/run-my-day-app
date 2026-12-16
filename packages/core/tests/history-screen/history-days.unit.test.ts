@@ -41,6 +41,10 @@ describe('History days', () => {
         changes: {
           title: { old: 'Pay December rent', new: null },
           steps: { old: steps, new: null },
+          status: { old: 'ready' as const, new: null },
+          priority: { old: 'none' as const, new: null },
+          due: { old: null, new: null },
+          repeat: { old: null, new: null },
         },
       },
     ];

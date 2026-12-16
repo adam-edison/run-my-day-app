@@ -26,8 +26,12 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
   };
 }
 
-export function toRoutine(id: string, name: string, tasks: Task[]): Routine {
-  const entries = tasks.map((task, index) => ({ id: `${id}-entry-${index}`, task }));
+export function toRoutine(id: string, name: string, contents: (Task | Routine)[]): Routine {
+  const entries = contents.map((content, index) =>
+    'title' in content
+      ? { id: `${id}-entry-${index}`, task: content }
+      : { id: `${id}-entry-${index}`, routine: content }
+  );
   return { id, createdAt: '2026-12-10T10:00:00.000Z', name, entries };
 }
 
@@ -42,6 +46,7 @@ export function createRoutineClients(
   return { clients, taskApi, routineApi };
 }
 
-export function toSavedTaskIds(routineApi: RoutineApiFake): string[] | undefined {
-  return routineApi.savedRequests.at(-1)?.entries.map(entry => entry.taskId);
+export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
+  const entries = routineApi.savedRequests.at(-1)?.entries;
+  return entries?.map(entry => ('taskId' in entry ? entry.taskId : entry.routineId));
 }

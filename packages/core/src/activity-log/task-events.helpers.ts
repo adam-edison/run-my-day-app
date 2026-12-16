@@ -24,6 +24,10 @@ export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityE
     changes: {
       title: { old: task.title, new: null },
       steps: { old: toStepDefinitions(task.steps), new: null },
+      status: { old: task.status, new: null },
+      priority: { old: task.priority, new: null },
+      due: { old: task.due, new: null },
+      repeat: { old: task.repeat, new: null },
     },
   };
 }

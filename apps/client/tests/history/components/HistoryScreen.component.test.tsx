@@ -42,6 +42,10 @@ describe('History screen', () => {
         changes: {
           title: { old: 'Pay December rent', new: null },
           steps: { old: steps, new: null },
+          status: { old: 'ready', new: null },
+          priority: { old: 'none', new: null },
+          due: { old: null, new: null },
+          repeat: { old: null, new: null },
         },
       },
     ]);

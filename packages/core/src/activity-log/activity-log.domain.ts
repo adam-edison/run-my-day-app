@@ -45,6 +45,10 @@ const taskDeletedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
+    status: z.strictObject({ old: taskStatusSchema, new: z.null() }),
+    priority: z.strictObject({ old: taskPrioritySchema, new: z.null() }),
+    due: z.strictObject({ old: taskDueValueSchema, new: z.null() }),
+    repeat: z.strictObject({ old: taskRepeatValueSchema, new: z.null() }),
   }),
 });
 

@@ -72,6 +72,10 @@ describe('activity log API', () => {
             ],
             new: null,
           },
+          status: { old: 'ready', new: null },
+          priority: { old: 'none', new: null },
+          due: { old: null, new: null },
+          repeat: { old: null, new: null },
         },
       },
     ]);
