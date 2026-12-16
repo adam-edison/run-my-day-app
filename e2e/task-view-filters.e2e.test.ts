@@ -106,8 +106,9 @@ test.describe('task view filters', () => {
     const fieldButton = filters.getByRole('button', { name: 'Field, Title' });
     await fieldButton.scrollIntoViewIfNeeded();
     await fieldButton.click();
-    await expect(page.getByRole('menuitem', { name: 'Created' })).toBeVisible();
-    expect(await isInsideScreen(page, page.getByRole('menu', { name: 'Field' }))).toBe(true);
+    const fieldMenu = page.getByRole('menu', { name: 'Field' });
+    await expect(fieldMenu.locator('..')).not.toHaveCSS('opacity', '0');
+    expect(await isInsideScreen(page, fieldMenu)).toBe(true);
     await page.keyboard.press('Escape');
 
     await filters.getByRole('button', { name: 'Clear' }).click();
