@@ -23,12 +23,7 @@ export interface RunStepRowsProps {
   onCurrentRowLayout?: (top: number) => void;
 }
 
-export interface RunStepBarProps {
-  routineName: string;
-  previousStep: RunStep | undefined;
-  nextStep: RunStep | undefined;
-  onPress: () => void;
-}
+export type RunStepBarProps = RunStepListProps;
 
 export interface RunStepSheetProps extends RunStepListProps {
   isOpen: boolean;

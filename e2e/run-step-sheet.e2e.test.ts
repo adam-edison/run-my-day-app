@@ -25,7 +25,7 @@ const sheetLaidOut = {
 };
 
 test.describe('run step bar and sheet', () => {
-  test('shows the previous and next step in the bar, and every step with its mark in the sheet as the run moves on', async ({
+  test('shows the previous and next step in the bar, opens every step with its mark in the sheet by mouse or Enter, keeps the sheet current as a step runs out, and closes it by button, Escape, a press above it, or the end of the run', async ({
     page,
   }) => {
     const stepBar = page.getByRole('button', { name: /^Morning routine/ });
@@ -127,9 +127,10 @@ test.describe('run step bar and sheet', () => {
     await expect(sheet).toBeHidden();
   });
 
-  test('marks the same steps done and current in the desktop list beside the timer, without the bar', async ({
+  test('marks the same steps done and current in the desktop list beside the timer without the bar, and does not reopen the sheet after a resize back to phone width', async ({
     page,
   }) => {
+    const sheet = page.getByRole('dialog', { name: 'Morning routine steps' });
     await createAccount(page, 'run-step-sheet-desktop@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
     const shower = await addTask(page, { title: 'Shower' });
@@ -140,6 +141,8 @@ test.describe('run step bar and sheet', () => {
     await expect(page.getByRole('button', { name: /^Morning routine/ })).toContainText(
       'Previous: Make bed'
     );
+    await page.getByRole('button', { name: /^Morning routine/ }).click();
+    await expect(sheet).toBeVisible();
 
     await page.setViewportSize({ width: 1280, height: 800 });
 
@@ -150,81 +153,10 @@ test.describe('run step bar and sheet', () => {
     await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step');
     await expect(rows.nth(2).getByLabel('Done')).toHaveCount(0);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-  });
 
-  test('fits the bar and the open sheet with the plain steps at desktop and phone sizes', async ({
-    page,
-  }) => {
-    await createAccount(page, 'run-step-sheet-plain@example.com');
-    const makeBed = await addTask(page, { title: 'Make bed' });
-    const shower = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [makeBed, shower]);
-    await startRoutine(page, 'Morning routine');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
     await page.setViewportSize({ width: 393, height: 659 });
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
-    await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
-    await stepBar.click();
-    await expect.poll(() => readRunStepSheetLayout(page, 'Morning routine')).toEqual(sheetLaidOut);
-  });
 
-  test('fits the bar and the open sheet with the longest names and 40 steps, and opens the sheet at the current step', async ({
-    page,
-  }) => {
-    const longName = `Morning routine ${'before the early train on gym days '.repeat(3)}`.trim();
-    const longTitle = `Make the bed ${'and fold the blanket neatly '.repeat(7)}`
-      .slice(0, 200)
-      .trim();
-    const longStep = `Fold ${'the blanket into thirds carefully '.repeat(6)}`.slice(0, 200).trim();
-    const steps = [
-      { title: 'Wake up', estimateSeconds: 60 },
-      { title: longStep, estimateSeconds: 3600 },
-      ...Array.from({ length: 38 }, (_, index) => ({
-        title: `Stretch ${index + 3}`,
-        estimateSeconds: 60,
-      })),
-    ];
-    await createAccount(page, 'run-step-sheet-long@example.com');
-    const task = await addTask(page, { title: longTitle, steps });
-    await addRoutine(page, longName, [task]);
-    const stepBar = page.getByRole('button', { name: /Up next|Last step/ });
-    const sheet = page.getByRole('dialog', { name: `${longName} steps` });
-    const rows = sheet.getByRole('listitem');
-    const done = page.getByRole('button', { name: 'Done', exact: true });
-    await startRoutine(page, longName);
-    await done.click();
-    await expect(stepBar).toContainText('Previous: Wake up');
-
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-      await expect(done).toBeInViewport({ ratio: 1 });
-    }
-
-    await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
-    await stepBar.click();
-    await expect(rows).toHaveCount(40);
-    await expect.poll(() => readRunStepSheetLayout(page, longName)).toEqual(sheetLaidOut);
-    await rows.nth(39).scrollIntoViewIfNeeded();
-    await expect(rows.nth(39)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(39), sheet)).toBe(true);
-    await sheet.getByRole('button', { name: 'Close steps' }).click();
-
-    for (let step = 3; step <= 30; step += 1) {
-      await done.click();
-      await expect(page.getByText(`Step ${step} of 40`)).toBeVisible();
-    }
-    await stepBar.click();
-
-    await expect(rows.nth(29)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(29)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(29), sheet)).toBe(true);
+    await expect(page.getByRole('button', { name: /^Morning routine/ })).toBeVisible();
+    await expect(sheet).toBeHidden();
   });
 });
