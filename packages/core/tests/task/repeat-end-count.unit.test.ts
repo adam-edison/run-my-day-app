@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DayAndTimeHistory } from '../../src/day-and-time/day-and-time.domain';
+import { keepCompletions } from '../../src/task/repeat-completions.helpers';
 import { repeatEndsSchema } from '../../src/task/repeat.domain';
 import { toRepeatText } from '../../src/task/repeat-text.helpers';
 import { restartRecurringTask } from '../../src/task/task-progress.helpers';
@@ -115,5 +116,20 @@ describe('a repeat that ends after a number of times', () => {
     expect(parsed.error?.issues.map(issue => issue.message)).toEqual([
       'Enter a number of times from 1 to 999.',
     ]);
+  });
+
+  it('starts at 0 done when the end changes to Endless and then back to 10 times', () => {
+    const rule = { frequency: 'daily' as const, interval: 1, skipWeekends: false };
+    const counted = {
+      type: 'dueDates' as const,
+      rule,
+      ends: { type: 'afterCount' as const, count: 10, completedCount: 1 },
+    };
+    const endless = { type: 'dueDates' as const, rule, ends: { type: 'never' as const } };
+
+    const savedEndless = keepCompletions(counted, endless);
+    const countedAgain = keepCompletions(savedEndless, counted);
+
+    expect(countedAgain && toRepeatText(countedAgain)).toBe('daily, 10 times · 0 done, 10 left');
   });
 });
