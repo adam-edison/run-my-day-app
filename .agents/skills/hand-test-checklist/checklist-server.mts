@@ -119,6 +119,17 @@ function readOpenPullRequests(): PullRequest[] {
   }
 }
 
+function readCriticalTickets(): Set<string> {
+  const filter = ['--label', 'critical', '--json', 'number', '--jq', '.[].number'];
+  const listArguments = ['issue', 'list', ...filter];
+  try {
+    const output = execFileSync('gh', listArguments, { encoding: 'utf8' });
+    return new Set(output.split('\n').filter(Boolean));
+  } catch {
+    return new Set();
+  }
+}
+
 function readMergeQueue(): QueuedMerge[] {
   return existsSync(MERGE_QUEUE_FILE) ? JSON.parse(readFileSync(MERGE_QUEUE_FILE, 'utf8')) : [];
 }
@@ -256,9 +267,11 @@ function indexPage(): string {
   const copies = readCopies();
   const pullRequests = readOpenPullRequests();
   const tickets = listTickets();
+  const critical = readCriticalTickets();
+  const rank = (ticket: string) => (critical.has(ticket) ? 0 : 1);
   const waiting = tickets
     .filter(isWaiting)
-    .sort((first, second) => stepsChangedAt(first) - stepsChangedAt(second));
+    .sort((first, second) => rank(first) - rank(second) || stepsChangedAt(first) - stepsChangedAt(second));
   const submitted = tickets
     .filter(ticket => !isWaiting(ticket))
     .sort((first, second) => (submittedAt(second) ?? 0) - (submittedAt(first) ?? 0));
