@@ -24,4 +24,6 @@ footer button { font: inherit; font-weight: 600; padding: 8px 22px; border-radiu
 #status { color: #4a4238; }
 ol.index { list-style: none; padding: 0; }
 ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
-.submitted { color: #7a6c58; font-size: 14px; margin: 0 0 12px; }
+.submitted { background: #f0e8da; border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; margin: 6px 0 12px; }
+.passed-count { color: #3f7a2c; }
+.failed-count { color: #b0402f; }
