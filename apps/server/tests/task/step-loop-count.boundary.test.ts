@@ -26,6 +26,8 @@ describe('step loop count with PostgreSQL', () => {
           title: 'Push-ups',
           status: 'ready',
           priority: 'none',
+          due: null,
+          repeat: null,
           steps,
         }),
     });
@@ -55,6 +57,8 @@ describe('step loop count with PostgreSQL', () => {
             title: 'Push-ups',
             status: 'ready',
             priority: 'none',
+            due: null,
+            repeat: null,
             steps,
           }),
       })

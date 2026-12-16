@@ -7,7 +7,8 @@ import {
   readTitleError,
   toRetryRequest,
 } from '../task/task-save.helpers';
-import type { CreateTaskRequest } from '../task/task-create.domain';
+import { taskTitleSchema } from '../task/task.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
@@ -105,9 +106,10 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
   return { taskTitleError: readTitleError(event.title), taskAddProblem: null };
 }
 
-export function toNewTaskRequest({ context, event }: RoutineEditorPieceInput): CreateTaskRequest {
+export function toNewTaskRequest({ context, event }: RoutineEditorPieceInput): CreateTaskInput {
   assertEvent(event, 'newTaskRequested');
-  return toRetryRequest(context.unconfirmedTaskRequest, event.title, event.operationId);
+  const request = { title: taskTitleSchema.parse(event.title), operationId: event.operationId };
+  return toRetryRequest(context.unconfirmedTaskRequest, request);
 }
 
 export function toToggledSelection({ context, event }: RoutineEditorPieceInput) {

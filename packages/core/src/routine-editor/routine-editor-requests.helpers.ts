@@ -1,7 +1,7 @@
 import { fromCallback } from 'xstate';
 
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
-import type { CreateTaskRequest } from '../task/task-create.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import type {
   AttemptRoutineEditorRequest,
   RoutineEditorApis,
@@ -51,7 +51,7 @@ export function createRoutineEditorRequests({
         return { type: 'saveUnconfirmed' };
       }
     }),
-    createTask: fromAttempt<CreateTaskRequest>(async (request, signal) => {
+    createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
       try {
         const result = await taskApi.createTask(request, signal);
         return result.type === 'created'

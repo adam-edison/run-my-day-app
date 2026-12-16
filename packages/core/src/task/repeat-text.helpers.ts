@@ -123,6 +123,10 @@ export function toMonthlyText(on: MonthlyOn): string {
   return `${positionNames[on.position]} ${dayNames[on.day]}`;
 }
 
+export function toSentence(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
 function toShortRuleText(rule: CalendarRule): string {
   if (rule.frequency === 'daily' && rule.skipWeekends && rule.interval === 1) {
     return 'weekdays';
@@ -151,10 +155,6 @@ function toShortDaysText(days: DayOfTheWeek[]): string {
 function toShortUnitText(interval: number, unit: CompletionUnit): string {
   const names = shortUnitNames[unit];
   return `${interval} ${interval === 1 ? names.one : names.many}`;
-}
-
-function toSentence(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
 function toRuleText(rule: CalendarRule): string {
