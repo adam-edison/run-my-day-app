@@ -1,0 +1,109 @@
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
+import { dueDateDialog } from './_fixtures/due';
+import { readTaskRowLayout } from './_fixtures/layout';
+import { openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
+import { expect, test } from './_fixtures/test-with-server';
+
+test.use({ viewport: { width: 393, height: 659 } });
+
+const laidOut = {
+  isRowOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsInsideRow: true,
+  arePartsSideBySide: true,
+  areLinePartsCentered: true,
+  isEachPartOnOneLine: true,
+};
+
+test.describe('new task added from the routine editor', () => {
+  test('repeats a new task daily from today, brings it back tomorrow after a run, lets the task editor remove the repeat, and leaves a chosen existing task unchanged', async ({
+    page,
+  }) => {
+    const today = toIsoDate(dayFromToday(0));
+    const tomorrow = toIsoDate(dayFromToday(1));
+    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
+    const read = entries.getByRole('listitem', { name: 'Read', exact: true });
+    const dueField = page.getByLabel('Due', { exact: true });
+    const editorRepeat = page.getByRole('img', { name: 'Repeats daily', exact: true });
+    const saved = page.getByText('All changes saved').locator('visible=true');
+    const taskField = page.getByLabel('Task title');
+    await openRoutineWithTasks(page, 'routine-new-task-repeat@example.com', ['Stretch']);
+
+    await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
+    await expect(stretch.getByRole('img', { name: 'Repeats daily', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
+    await expect(stretch.getByRole('img', { name: 'Repeats daily', exact: true })).toBeVisible();
+
+    await stretch.getByRole('link').click();
+    await expect(dueField).toHaveValue(today);
+    await expect(editorRepeat).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await page.getByRole('button', { name: 'Start Morning routine' }).click();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
+
+    await page.goto('/tasks');
+    const stretchTask = page.getByRole('link', { name: 'Stretch', exact: true });
+    await expect(stretchTask.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
+    await expect(
+      stretchTask.getByRole('img', { name: 'Repeats daily', exact: true })
+    ).toBeVisible();
+
+    await stretchTask.click();
+    await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
+    await expect(dueField).toHaveValue(tomorrow);
+    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Remove the repeat' }).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
+    await expect(dueField).toHaveValue(tomorrow);
+    await expect(page.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
+    await expect(saved).toBeVisible();
+
+    await page.getByRole('button', { name: 'Back' }).click();
+    await taskField.fill('Read');
+    await taskField.press('Enter');
+    await expect(page.getByRole('link', { name: 'Read', exact: true })).toBeVisible();
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'Morning routine' }).click();
+    await expect(stretch.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
+    await expect(stretch.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
+    await taskField.fill('Rea');
+    await page
+      .getByRole('listbox', { name: 'Matching tasks and routines' })
+      .getByRole('option', { name: 'Add Read' })
+      .click();
+
+    await expect(read).toBeVisible();
+    await expect(saved).toBeVisible();
+    await expect(read.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
+    await expect(read.getByText(/^(Today|Tomorrow)/)).toHaveCount(0);
+  });
+
+  test('fits a new task row with its due date and repeat at desktop and phone sizes, with the shortest and the longest title', async ({
+    page,
+  }) => {
+    const longTitle = `Stretch ${'the hamstrings and the calves slowly '.repeat(6)}`
+      .slice(0, 200)
+      .trim();
+    await openRoutineWithTasks(page, 'routine-new-task-repeat-fit@example.com', [
+      'Stretch',
+      longTitle,
+    ]);
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 393, height: 659 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const title of ['Stretch', longTitle]) {
+        const parts = toDailyEntryParts(page, title);
+        await parts.row.scrollIntoViewIfNeeded();
+        await expect.poll(() => readTaskRowLayout(page, parts)).toEqual(laidOut);
+      }
+    }
+  });
+});
