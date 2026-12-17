@@ -114,12 +114,7 @@ export function toDraftErrorContents({ context }: DueDialogPieceInput) {
   return { error: dateIssue?.message ?? null, timeError: timeIssue?.message ?? null };
 }
 
-function readDraftIssues(input: DialogDueInput) {
-  const dialogDue = toDialogDue(input);
-  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
-}
-
-function toDraftRepeat(input: ShownEndsInput): RepeatChange {
+export function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   const { draft, repeat, preset, ends, custom } = input;
 
   if (preset === 'custom' && custom !== null) {
@@ -134,4 +129,9 @@ function toDraftRepeat(input: ShownEndsInput): RepeatChange {
     preset === null ? repeat : toPresetRepeat({ preset, dueDate: draft, repeat }).repeat;
   const ended = withDraftEnds(chosen, ends);
   return { repeat: keepCompletions(repeat, ended) };
+}
+
+function readDraftIssues(input: DialogDueInput) {
+  const dialogDue = toDialogDue(input);
+  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
 }
