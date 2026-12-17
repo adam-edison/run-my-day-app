@@ -127,6 +127,12 @@ export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
 
 export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';
 
+export const RENAME_FAILED_MESSAGE = 'Your view could not be renamed. Try again.';
+
+export const DELETE_FAILED_MESSAGE = 'Your view could not be deleted. Try again.';
+
+export const VIEW_DELETED_ELSEWHERE_MESSAGE = 'This view was deleted on another device.';
+
 export function toOptionChoices(property: TaskViewProperty): FilterChoice<string>[] {
   const options = toOptions(property);
   return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));

@@ -1,5 +1,6 @@
 import type {
   CreateTaskViewRequest,
+  RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
   UpdateTaskViewRequest,
@@ -34,5 +35,13 @@ export class TaskViewService implements TaskViewServiceInterface {
 
   updateTaskView(request: UpdateTaskViewRequest): Promise<TaskView> {
     return this.taskViewRepository.updateTaskView(request, this.userId);
+  }
+
+  renameTaskView(request: RenameTaskViewRequest): Promise<TaskView> {
+    return this.taskViewRepository.renameTaskView(request, this.userId);
+  }
+
+  deleteTaskView(request: TaskViewIdRequest): Promise<void> {
+    return this.taskViewRepository.deleteTaskView(request, this.userId);
   }
 }

@@ -6,6 +6,12 @@ import {
   type DueDialogMachineTypes,
   initialDueDialogContents,
 } from './due-dialog.domain';
+import {
+  isRepeatDateMissing,
+  toDateClearedContents,
+  toRepeatDateErrorContents,
+  toRepeatDateErrorForgotten,
+} from './due-dialog-clear-context.helpers';
 import { toCustomDoneContents, toCustomInput } from './due-dialog-custom-context.helpers';
 import {
   isDraftInvalid,
@@ -53,6 +59,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     guards: {
       isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
+      isRepeatDateMissing: isRepeatDateMissing,
       isEndsInvalid: isEndsInvalid,
       isEndDateChosen: isEndDateChosen,
       isEndCountChosen: isEndCountChosen,
@@ -63,6 +70,9 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       openDialog: assign(toOpenContents),
       forgetReturningFocus: assign({ isReturningFocus: false }),
       recordDraft: assign(toDraftContents),
+      clearDate: assign(toDateClearedContents),
+      recordRepeatDateError: assign(toRepeatDateErrorContents),
+      forgetRepeatDateError: assign(toRepeatDateErrorForgotten),
       recordTime: assign(toTimeContents),
       openClock: assign(toClockOpenContents),
       restoreTime: assign(toRestoredTimeContents),
@@ -109,7 +119,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           date: {
             on: {
               shortcutChosen: { actions: 'recordShortcutDate' },
-              presetChosen: { actions: 'recordPreset' },
+              presetChosen: { actions: ['recordPreset', 'forgetRepeatDateError'] },
               customChosen: { target: 'custom' },
               monthShifted: { actions: 'shiftMonth' },
               thisMonthPressed: { actions: 'showThisMonth' },
@@ -176,9 +186,11 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
         },
         on: {
           draftChanged: { actions: 'recordDraft' },
+          dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
+            { guard: 'isRepeatDateMissing', actions: 'recordRepeatDateError' },
             { guard: 'isEndsInvalid', actions: 'recordEndsError' },
             { target: 'closed', actions: ['setDue', 'recordReturningFocus', 'returnFocus'] },
           ],

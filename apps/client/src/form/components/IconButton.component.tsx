@@ -12,6 +12,7 @@ export function IconButton({
   caption,
   disabled,
   isSkippedByTab = false,
+  menuState,
   onPress,
 }: IconButtonProps) {
   const styles = useStyles();
@@ -23,6 +24,8 @@ export function IconButton({
       ref={ref}
       role="button"
       aria-label={label}
+      aria-haspopup={menuState === undefined ? undefined : 'menu'}
+      aria-expanded={menuState === undefined ? undefined : menuState === 'open'}
       tabIndex={isSkippedByTab ? -1 : 0}
       disabled={disabled}
       style={[

@@ -3,6 +3,7 @@ import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
+import { FieldClearButton } from '../../form/components/FieldClearButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -26,6 +27,7 @@ export function DueDialog({
   repeatEnds,
   custom,
   onChangeDraft,
+  onClearDraft,
   onSet,
   setPresses,
   isRepeatFocused = false,
@@ -94,6 +96,20 @@ export function DueDialog({
               enterKeyHint="done"
               onChangeText={onChangeDraft}
               {...enterProps}
+              trailing={
+                draft === '' ? undefined : (
+                  <FieldClearButton
+                    label="Clear the date"
+                    disabled={!canEdit}
+                    onPress={() => {
+                      onClearDraft();
+                      if (!isPhone) {
+                        dateRef.current?.focus();
+                      }
+                    }}
+                  />
+                )
+              }
             />
           </View>
           <View style={styles.cell}>

@@ -4,7 +4,9 @@ import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
+  RenameTaskViewRequest,
   TaskView,
+  TaskViewIdRequest,
   TaskViewQuery,
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
@@ -19,9 +21,14 @@ export interface TaskViewApiInterface {
   listRoutineTaskIds(signal: AbortSignal): Promise<string[]>;
   createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
   updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
+  renameTaskView(request: RenameTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
+  deleteTaskView(request: TaskViewIdRequest, signal: AbortSignal): Promise<TaskViewDeleteResult>;
 }
 
-export type TaskViewSaveResult = { type: 'saved'; view: TaskView } | { type: 'refused' };
+export type TaskViewSaveResult =
+  { type: 'saved'; view: TaskView } | { type: 'missing' } | { type: 'refused' };
+
+export type TaskViewDeleteResult = { type: 'deleted' } | { type: 'refused' };
 
 export interface TaskViewPickerContext {
   taskViews: TaskView[];
@@ -36,6 +43,14 @@ export interface TaskViewPickerContext {
   saveName: string;
   saveProblems: TaskViewSaveProblem[];
   hasSaveFailed: boolean;
+  renamingViewId: string | null;
+  renameName: string;
+  renameProblem: string | null;
+  hasRenameFailed: boolean;
+  isRenamedViewMissing: boolean;
+  deletingViewId: string | null;
+  hasDeleteFailed: boolean;
+  isDeletedElsewhere: boolean;
 }
 
 export interface TaskViewSaveProblem {
@@ -58,13 +73,26 @@ export type TaskViewPickerEvent =
   | { type: 'viewAutosaved'; view: TaskView }
   | { type: 'autosaveRefused' }
   | { type: 'autosaveFailed' }
+  | { type: 'autosaveMissing' }
   | { type: 'saveOpened' }
   | { type: 'saveClosed' }
   | { type: 'saveNameChanged'; name: string }
   | { type: 'saveRequested' }
   | { type: 'viewCreated'; view: TaskView }
   | { type: 'viewSaved'; view: TaskView }
-  | { type: 'saveFailed' };
+  | { type: 'saveFailed' }
+  | { type: 'renameOpened'; id: string }
+  | { type: 'renameClosed' }
+  | { type: 'renameNameChanged'; name: string }
+  | { type: 'renameRequested' }
+  | { type: 'viewRenamed'; view: TaskView }
+  | { type: 'renameMissing' }
+  | { type: 'renameFailed' }
+  | { type: 'deleteOpened'; id: string }
+  | { type: 'deleteClosed' }
+  | { type: 'deleteConfirmed' }
+  | { type: 'viewDeleted' }
+  | { type: 'deleteFailed' };
 
 export interface TaskViewPickerMachineTypes {
   context: TaskViewPickerContext;
@@ -75,6 +103,12 @@ export interface KeptTaskViewEdit {
   viewId: string | null;
   draft: TaskViewQuery | null;
   saveName: string;
+  renaming?: TaskViewRenameInput;
+}
+
+export interface TaskViewRenameInput {
+  viewId: string;
+  name: string;
 }
 
 export interface TaskViewPickerPieceInput {
@@ -139,4 +173,12 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   saveName: '',
   saveProblems: [],
   hasSaveFailed: false,
+  renamingViewId: null,
+  renameName: '',
+  renameProblem: null,
+  hasRenameFailed: false,
+  isRenamedViewMissing: false,
+  deletingViewId: null,
+  hasDeleteFailed: false,
+  isDeletedElsewhere: false,
 };
