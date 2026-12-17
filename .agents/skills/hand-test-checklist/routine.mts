@@ -1,13 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { readJson, type Places } from './hand-tests.mts';
+import { readJson, type Places, type TicketPullRequest } from './hand-tests.mts';
 
-export interface RoutinePullRequest {
-  number: number;
+export interface RoutinePullRequest extends TicketPullRequest {
   title: string;
   url: string;
-  headRefName: string;
   headRefOid: string;
-  isDraft: boolean;
 }
 
 export interface CopyStart {

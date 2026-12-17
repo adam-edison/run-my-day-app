@@ -1,14 +1,15 @@
 import {
   escapeHtml,
   listTickets,
+  passedTickets,
   readHandTest,
   readJson,
   readMergeQueue,
   ticketOf,
+  ticketPullRequests,
   type Places,
 } from './hand-tests.mts';
 import type { Leftover, RoutinePullRequest } from './routine.mts';
-import { passedTickets, ticketPullRequests } from './routine-steps.mts';
 
 export interface RoutineSections {
   notes: string;

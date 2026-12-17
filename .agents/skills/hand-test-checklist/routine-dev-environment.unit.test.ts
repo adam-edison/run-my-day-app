@@ -82,4 +82,62 @@ describe('the dev environment on port 3100', () => {
       'AUTO DEV-ENVIRONMENT FAILED: Command failed: npm run build:web',
     ]);
   });
+
+  it('records main as built on its first run without rebuilding', async () => {
+    const places = makePlaces();
+    const routine = makeRoutine(places);
+
+    await runRoutineSteps(routine);
+
+    expect(callsOf(routine).filter(call => /^(git switch|npm|restart)/.test(call))).toEqual([]);
+    expect(JSON.parse(readFileSync(places.devEnvironmentFile, 'utf8'))).toEqual({
+      commit: 'main-commit',
+    });
+  });
+
+  it('reports a server that did not restart', async () => {
+    const places = makePlaces();
+    writeJson(places.devEnvironmentFile, { commit: 'built-commit' });
+    const answers = { 'git diff --name-only built-commit main-commit': 'apps/client/src/b.ts' };
+    const devServerProblem = 'port 3100 did not answer its health check';
+    const routine = makeRoutine(places, { answers, devServerProblem });
+
+    await runRoutineSteps(routine);
+
+    expect(linesOf(routine)).toEqual([
+      'AUTO DEV-ENVIRONMENT main-com',
+      'AUTO DEV-ENVIRONMENT FAILED: port 3100 did not answer its health check',
+    ]);
+  });
+
+  it('does not rebuild while the main checkout is on another branch', async () => {
+    const places = makePlaces();
+    writeJson(places.devEnvironmentFile, { commit: 'built-commit' });
+    const answers = {
+      'git diff --name-only built-commit main-commit': 'apps/client/src/b.ts',
+      'git branch --show-current': '572-developer-setup',
+    };
+    const routine = makeRoutine(places, { answers });
+
+    await runRoutineSteps(routine);
+
+    expect(callsOf(routine).filter(call => /^(git switch|npm|restart)/.test(call))).toEqual([]);
+    expect(linesOf(routine)).toEqual([
+      `AUTO DEV-ENVIRONMENT SKIPPED: the branch 572-developer-setup is checked out in ${places.mainCheckout}`,
+    ]);
+  });
+
+  it('reports a failed fetch once and still cleans up and starts copies', async () => {
+    const places = makePlaces();
+    const answers = { 'git fetch': new Error('fatal: unable to access github.com') };
+    const routine = makeRoutine(places, { answers });
+
+    await runRoutineSteps(routine);
+    await runRoutineSteps(routine);
+
+    expect(callsOf(routine).filter(call => call.startsWith('git worktree list'))).toHaveLength(4);
+    expect(linesOf(routine)).toEqual([
+      'AUTO DEV-ENVIRONMENT FETCH FAILED: fatal: unable to access github.com',
+    ]);
+  });
 });

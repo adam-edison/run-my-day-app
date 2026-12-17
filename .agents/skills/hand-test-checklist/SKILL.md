@@ -57,6 +57,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - When every case has passed and the newest result has no notes, the server adds each ready pull request of the ticket to `/tmp/test-copy/merge-queue.json`, in number order. It logs `AUTO MERGE-QUEUE <pull request>` for each one.
 - When every case has passed but the newest result has notes, the page lists the ticket under "Notes to handle". Act on each note. When no note asks for a change, add the ticket's pull requests to the merge queue yourself, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`.
 - Add a pull request with nothing to test on screen to the merge queue the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links.
+- Each `AUTO FAILED: <reason>` line means a routine step stopped partway that minute. Read the reason, fix what it names, and tell the developer when you cannot.
 - The page lists each open pull request with no hand test on the page and no merge entry under "Not set up yet". Set up its hand test, add it to the merge queue, or leave it while its builder works on it.
 
 ## Ask the developer a decision
@@ -85,6 +86,7 @@ After a merge that changes more than skill files, the server rebuilds the dev en
 
 - In the main checkout, it runs `git switch --detach origin/main`, `npm ci`, `npm run build:web`, and `npm run db:migrate`. Then it restarts the `npm run start:server` process that it started itself.
 - It logs `AUTO DEV-ENVIRONMENT <commit>`, then `AUTO DEV-ENVIRONMENT READY` or `AUTO DEV-ENVIRONMENT FAILED: <reason>`. Tell the developer about a failure.
-- It skips the rebuild while the main checkout has uncommitted changes, and logs `AUTO DEV-ENVIRONMENT SKIPPED` once. Keep work in worktrees, so the main checkout stays clean.
+- It skips the rebuild while the main checkout has uncommitted changes or has a branch other than main checked out, and logs `AUTO DEV-ENVIRONMENT SKIPPED` once. Keep work in worktrees, so the main checkout stays clean and on main.
+- On `AUTO DEV-ENVIRONMENT FETCH FAILED`, check the network and GitHub. The server tries again every minute.
 - It cannot restart a port 3100 server that another process started, and reports that the port is in use. Ask the developer to stop that server.
 - On its first run, the server records the current main commit as built, and rebuilds only after main moves.

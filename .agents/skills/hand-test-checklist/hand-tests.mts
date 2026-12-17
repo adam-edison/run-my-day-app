@@ -36,6 +36,12 @@ export const PLACES: Places = {
   mainCheckout: resolve(import.meta.dirname, '../../..'),
 };
 
+export interface TicketPullRequest {
+  number: number;
+  headRefName: string;
+  isDraft: boolean;
+}
+
 export interface QueuedMerge {
   number: number;
   reason: string;
@@ -129,6 +135,20 @@ export function resultNotes(report: string): string[] {
   return [...report.matchAll(pattern)].map(
     ([, step, notes]) => `Case ${step}: ${(notes ?? '').replace(/\n {3}/g, '\n')}`
   );
+}
+
+export function passedTickets(places: Places): { ticket: string; notes: string[] }[] {
+  return listTickets(places).flatMap(ticket => {
+    const result = latestResult(places, ticket);
+    if (!result || casesToTest(places, ticket) > 0) return [];
+    return [{ ticket, notes: resultNotes(readFileSync(result, 'utf8')) }];
+  });
+}
+
+export function ticketPullRequests<T extends TicketPullRequest>(ticket: string, open: T[]): T[] {
+  return open
+    .filter(pullRequest => !pullRequest.isDraft && ticketOf(pullRequest.headRefName) === ticket)
+    .sort((first, second) => first.number - second.number);
 }
 
 function readList(block: string, label: string): string[] {

@@ -20,21 +20,16 @@ import {
 import { routineSections } from './routine-sections.mts';
 import { runRoutineSteps } from './routine-steps.mts';
 import { realTools } from './routine-tools.mts';
+import type { RoutinePullRequest } from './routine.mts';
 
 const PORT = 3099;
 const SCREENSHOTS_FOLDER = `${PLACES.resultsFolder}/screenshots`;
 mkdirSync(SCREENSHOTS_FOLDER, { recursive: true });
 mkdirSync(PLACES.passesFolder, { recursive: true });
 
-interface PullRequest {
-  number: number;
-  title: string;
-  url: string;
-  headRefName: string;
-  headRefOid: string;
+interface PullRequest extends RoutinePullRequest {
   statusCheckRollup: CheckRun[];
   mergeable: string;
-  isDraft: boolean;
 }
 
 interface CheckRun {
@@ -391,34 +386,26 @@ createServer((request, response) => {
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
 
-let isUpdating = false;
-
-function updateCopies() {
-  if (isUpdating) return;
-  isUpdating = true;
-  const script = new URL('./update-copies.mts', import.meta.url).pathname;
-  spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' }).on('exit', () => {
-    isUpdating = false;
-  });
-}
-
-setInterval(updateCopies, 60_000);
-updateCopies();
-
 const routine = { places: PLACES, tools: realTools(PLACES), reported: new Set<string>() };
-let isRoutineRunning = false;
+let isRunning = false;
 
-async function runRoutine() {
-  if (isRoutineRunning) return;
-  isRoutineRunning = true;
+async function runEachMinute() {
+  if (isRunning) return;
+  isRunning = true;
   try {
     await runRoutineSteps(routine);
   } catch (error) {
     console.log(`AUTO FAILED: ${String(error).split('\n')[0]}`);
-  } finally {
-    isRoutineRunning = false;
   }
+  await updateCopies();
+  isRunning = false;
 }
 
-setInterval(() => void runRoutine(), 60_000);
-void runRoutine();
+function updateCopies(): Promise<void> {
+  const script = new URL('./update-copies.mts', import.meta.url).pathname;
+  const child = spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' });
+  return new Promise(done => child.on('close', () => done()));
+}
+
+setInterval(() => void runEachMinute(), 60_000);
+void runEachMinute();

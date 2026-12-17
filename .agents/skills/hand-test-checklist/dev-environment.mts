@@ -10,7 +10,13 @@ interface DevEnvironment {
 
 export async function updateDevEnvironment(routine: Routine): Promise<void> {
   const file = routine.places.devEnvironmentFile;
-  await git(routine, ['fetch', '--quiet', 'origin']);
+  try {
+    await git(routine, ['fetch', '--quiet', 'origin']);
+  } catch (error) {
+    const line = `AUTO DEV-ENVIRONMENT FETCH FAILED: ${firstLine(error)}`;
+    reportOnce(routine, line, line);
+    return;
+  }
   const main = await git(routine, ['rev-parse', 'origin/main']);
   const built = readJson<DevEnvironment | undefined>(file, undefined)?.commit;
   if (built === main) return;
@@ -32,10 +38,17 @@ async function changesMoreThanSkills(
 }
 
 async function isCheckoutClean(routine: Routine, main: string): Promise<boolean> {
-  if (!(await git(routine, ['status', '--porcelain']))) return true;
   const checkout = routine.places.mainCheckout;
-  const line = `AUTO DEV-ENVIRONMENT SKIPPED: uncommitted changes in ${checkout}`;
-  reportOnce(routine, `dev-environment-${main}`, line);
+  const branch = await git(routine, ['branch', '--show-current']);
+  const isOnMain = branch === '' || branch === 'main';
+  const isClean = !(await git(routine, ['status', '--porcelain']));
+  if (isOnMain && isClean) return true;
+  const reason = isOnMain ? 'uncommitted changes' : `the branch ${branch} is checked out`;
+  reportOnce(
+    routine,
+    `dev-environment-${main}`,
+    `AUTO DEV-ENVIRONMENT SKIPPED: ${reason} in ${checkout}`
+  );
   return false;
 }
 

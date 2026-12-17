@@ -1,5 +1,5 @@
 import { execFile, spawn, type ChildProcess, type StdioOptions } from 'node:child_process';
-import { existsSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -21,13 +21,17 @@ export function realTools(places: Places): Tools {
     stopCopy,
     startCopy,
     restartDevServer: async () => {
+      const hadServer = Boolean(devServer);
       if (devServer) await stopChild(devServer);
       if (await isPortInUse(DEV_PORT)) {
-        return `port ${DEV_PORT} is in use by a server the checklist server did not start`;
+        return hadServer
+          ? `port ${DEV_PORT} did not free within 15 seconds of stopping its server`
+          : `port ${DEV_PORT} is in use by a server the checklist server did not start`;
       }
       const output = openSync(places.devLogFile, 'a');
       const stdio: StdioOptions = ['ignore', output, output];
       devServer = spawn('npm', ['run', 'start:server'], { cwd: places.mainCheckout, stdio });
+      closeSync(output);
       return (await waitForHealth()) ? '' : `port ${DEV_PORT} did not answer its health check`;
     },
     log: line => console.log(line),
@@ -58,6 +62,7 @@ async function startCopy({ worktree, port, logFile }: CopyStart): Promise<boolea
   const stdio: StdioOptions = ['ignore', output, output];
   const options = { cwd: worktree, detached: true, stdio };
   const child = spawn(tsx, [START_COPY_SCRIPT, worktree, String(port)], options);
+  closeSync(output);
   child.unref();
   let hasExited = false;
   child.on('exit', () => (hasExited = true));
@@ -65,6 +70,7 @@ async function startCopy({ worktree, port, logFile }: CopyStart): Promise<boolea
     if (existsSync(logFile) && readFileSync(logFile, 'utf8').includes('COPY READY')) return true;
     await sleep(500);
   }
+  if (!hasExited && child.pid) process.kill(-child.pid, 'SIGTERM');
   return false;
 }
 

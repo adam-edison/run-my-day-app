@@ -1,14 +1,9 @@
-import { readFileSync } from 'node:fs';
 import {
-  casesToTest,
-  latestResult,
-  listTickets,
+  passedTickets,
   readHandTest,
   readMergeQueue,
-  resultNotes,
-  ticketOf,
+  ticketPullRequests,
   writeJson,
-  type Places,
 } from './hand-tests.mts';
 import { updateDevEnvironment } from './dev-environment.mts';
 import { cleanUpMerges } from './merge-cleanup.mts';
@@ -21,20 +16,6 @@ export async function runRoutineSteps(routine: Routine): Promise<void> {
   await updateDevEnvironment(routine);
   await cleanUpMerges(routine, open, await readPullRequests(routine, 'merged'));
   await startReadyCopies(routine, open);
-}
-
-export function passedTickets(places: Places): { ticket: string; notes: string[] }[] {
-  return listTickets(places).flatMap(ticket => {
-    const result = latestResult(places, ticket);
-    if (!result || casesToTest(places, ticket) > 0) return [];
-    return [{ ticket, notes: resultNotes(readFileSync(result, 'utf8')) }];
-  });
-}
-
-export function ticketPullRequests<T extends RoutinePullRequest>(ticket: string, open: T[]): T[] {
-  return open
-    .filter(pullRequest => !pullRequest.isDraft && ticketOf(pullRequest.headRefName) === ticket)
-    .sort((first, second) => first.number - second.number);
 }
 
 function queuePassedTests(routine: Routine, open: RoutinePullRequest[]): void {

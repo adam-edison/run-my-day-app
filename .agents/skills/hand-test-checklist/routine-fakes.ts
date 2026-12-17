@@ -12,6 +12,7 @@ interface FakeTools extends Tools {
 export interface FakeOptions {
   answers?: Record<string, string | Error>;
   copyStarts?: boolean;
+  devServerProblem?: string;
 }
 
 const DEFAULT_ANSWERS: Record<string, string> = {
@@ -85,43 +86,7 @@ export function pullRequestList(
   );
 }
 
-const COPY_COMMAND = 'node tsx /main/.agents/skills/hand-test-checklist/start-copy.mts /w/384 4100';
-
-export function writeMergedCopy(places: Places): void {
-  writeJson(`${places.copyFilesFolder}/4100.json`, { pid: 4242, worktree: '/w/384', port: 4100 });
-  writeJson(places.copiesFile, { '384': 'http://localhost:4100', '519': 'http://localhost:3600' });
-  writeJson(places.mergeQueueFile, [
-    { number: 529, reason: '#384 passed all 6 hand test cases.' },
-    { number: 550, reason: '#519 passed all 2 hand test cases.' },
-  ]);
-}
-
-export function mergedAnswers(
-  extra: Record<string, string | Error> = {}
-): Record<string, string | Error> {
-  return {
-    'gh pr list --state open': pullRequestList([{ number: 550, branch: '519-done-count' }]),
-    'gh pr list --state merged': pullRequestList([{ number: 529, branch: '384-repeat-a-task' }]),
-    'git worktree list': worktreeList([{ path: '/w/384', branch: '384-repeat-a-task' }]),
-    'ps -p 4242': COPY_COMMAND,
-    ...extra,
-  };
-}
-
-export function readyAnswers(isDraft: boolean): Record<string, string> {
-  return {
-    'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive', isDraft }]),
-    'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
-  };
-}
-
-export function writeReadyTicket(places: Places): void {
-  writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
-  writeJson(places.copiesFile, { '384': 'http://localhost:3200' });
-  writeJson(`${places.copyFilesFolder}/3300.json`, { pid: 1, worktree: '/w/519', port: 3300 });
-}
-
-function worktreeList(worktrees: { path: string; branch: string }[]): string {
+export function worktreeList(worktrees: { path: string; branch: string }[]): string {
   return worktrees
     .map(({ path, branch }) => `worktree ${path}\nHEAD abc\nbranch refs/heads/${branch}`)
     .join('\n\n');
@@ -152,7 +117,7 @@ function fakeTools(options: FakeOptions): FakeTools {
     },
     restartDevServer: async () => {
       calls.push('restart dev server');
-      return '';
+      return options.devServerProblem ?? '';
     },
     log: line => lines.push(line),
   };

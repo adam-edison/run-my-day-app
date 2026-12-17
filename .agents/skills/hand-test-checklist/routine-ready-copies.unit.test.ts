@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { writeJson } from './hand-tests.mts';
 import {
@@ -6,16 +6,22 @@ import {
   linesOf,
   makePlaces,
   makeRoutine,
-  readyAnswers,
-  writeReadyTicket,
+  pullRequestList,
+  worktreeList,
 } from './routine-fakes';
 import { runRoutineSteps } from './routine-steps.mts';
 
 describe('starting copies for ready pull requests', () => {
   it('builds the branch and starts its copy on the next free port', async () => {
     const places = makePlaces();
-    writeReadyTicket(places);
-    const routine = makeRoutine(places, { answers: readyAnswers(false) });
+    writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
+    writeJson(places.copiesFile, { '384': 'http://localhost:3200' });
+    writeJson(`${places.copyFilesFolder}/3300.json`, { pid: 1, worktree: '/w/519', port: 3300 });
+    const answers = {
+      'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive' }]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers });
 
     await runRoutineSteps(routine);
 
@@ -33,8 +39,13 @@ describe('starting copies for ready pull requests', () => {
 
   it('does not start a copy for a draft pull request', async () => {
     const places = makePlaces();
-    writeReadyTicket(places);
-    const routine = makeRoutine(places, { answers: readyAnswers(true) });
+    writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
+    const draft = { number: 601, branch: '600-archive', isDraft: true };
+    const answers = {
+      'gh pr list --state open': pullRequestList([draft]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers });
 
     await runRoutineSteps(routine);
 
@@ -43,9 +54,13 @@ describe('starting copies for ready pull requests', () => {
 
   it('does not start a second copy for a ticket already on the page', async () => {
     const places = makePlaces();
-    writeReadyTicket(places);
+    writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
     writeJson(places.copiesFile, { '600': 'http://localhost:3200' });
-    const routine = makeRoutine(places, { answers: readyAnswers(false) });
+    const answers = {
+      'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive' }]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers });
 
     await runRoutineSteps(routine);
 
@@ -54,8 +69,12 @@ describe('starting copies for ready pull requests', () => {
 
   it('reports a copy that did not start once, and does not retry the same commit', async () => {
     const places = makePlaces();
-    writeReadyTicket(places);
-    const routine = makeRoutine(places, { answers: readyAnswers(false), copyStarts: false });
+    writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
+    const answers = {
+      'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive' }]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers, copyStarts: false });
 
     await runRoutineSteps(routine);
     await runRoutineSteps(routine);
@@ -64,8 +83,6 @@ describe('starting copies for ready pull requests', () => {
     expect(linesOf(routine)).toEqual([
       `AUTO COPY FAILED 600: see ${places.copyLogsFolder}/copy-600.log`,
     ]);
-    expect(JSON.parse(readFileSync(places.copiesFile, 'utf8'))).toEqual({
-      '384': 'http://localhost:3200',
-    });
+    expect(existsSync(places.copiesFile)).toBe(false);
   });
 });
