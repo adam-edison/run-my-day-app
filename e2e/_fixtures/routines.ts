@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
+import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 
 export async function openRoutineWithTasks(
@@ -106,4 +107,20 @@ export async function removeEntry(page: Page, name: string): Promise<void> {
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
+}
+
+export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
+  const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+  const row = entries.getByRole('listitem', { name: title, exact: true });
+  const due = row.getByRole('img', { name: 'Today', exact: true });
+  const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });
+  return {
+    row,
+    lineParts: [
+      due.getByText('Today', { exact: true }),
+      repeat.locator('svg'),
+      repeat.getByText('daily', { exact: true }),
+    ],
+    estimate: row.getByText('1 step · 5 min'),
+  };
 }
