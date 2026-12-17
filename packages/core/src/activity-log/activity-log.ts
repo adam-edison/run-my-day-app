@@ -11,3 +11,4 @@ export {
 } from './task-events.helpers';
 export { toLastProgressEventIds } from './progress-events.helpers';
 export { toStepChanges, toStepEditAction } from './step-events.helpers';
+export { toRepeatBeforeRemoval } from './repeat-removal.helpers';

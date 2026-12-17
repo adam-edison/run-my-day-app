@@ -38,6 +38,22 @@ export interface StepEditLogServiceInput {
   itemEditLogService: ItemEditLogServiceInterface;
 }
 
+export interface TaskEditRecord {
+  taskId: string;
+  editEventId: string | null;
+  edits: NewActivityEvent[];
+  occurredAt: string;
+}
+
+export interface TaskEditLogServiceInterface {
+  recordTaskEdits(record: TaskEditRecord): Promise<string[]>;
+}
+
+export interface TaskEditLogServiceInput {
+  signedInUser: SignedInUser;
+  activityLogRepository: ActivityLogRepositoryInterface;
+}
+
 export interface ItemEdit {
   itemId: string;
   editEventId: string | null;

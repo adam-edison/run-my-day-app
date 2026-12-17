@@ -16,6 +16,7 @@ import type {
 import type {
   ActivityLogRepositoryInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
@@ -67,6 +68,7 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']>;
 }
 
 export interface TaskRecurrenceServiceInput {
@@ -91,6 +93,7 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   taskCommentRepository: TaskCommentRepositoryInterface;
   clockClient: ClockClientInterface;

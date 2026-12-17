@@ -14,6 +14,7 @@ import type {
   EditEventIdClientInterface,
   ItemEditLogServiceInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
@@ -115,6 +116,7 @@ interface AppServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
   itemEditLogService: ItemEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
