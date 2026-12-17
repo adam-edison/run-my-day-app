@@ -11,6 +11,7 @@ describe('steps marked done on the device', () => {
       status: 'started' as const,
       priority: 'none' as const,
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [
@@ -46,6 +47,7 @@ describe('steps marked done on the device', () => {
       status: 'started' as const,
       priority: 'none' as const,
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [

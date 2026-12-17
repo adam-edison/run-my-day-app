@@ -5,12 +5,12 @@ import {
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
   savedTaskSchema,
-  taskChangeRequestSchema,
   taskIdRequestSchema,
   taskListSchema,
   taskSchema,
   updateTaskRequestSchema,
 } from '../task/task.domain';
+import { taskChangeRequestSchema } from '../task/task-change.domain';
 import { createTaskRequestSchema } from '../task/task-create.domain';
 
 export const taskContract = {

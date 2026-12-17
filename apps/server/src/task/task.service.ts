@@ -99,14 +99,14 @@ export class TaskService implements TaskServiceInterface {
       before,
       request
     );
-    const result = toTaskUpdate(before, request, previousRepeat);
+    const occurredAt = this.readTime();
+    const result = toTaskUpdate(before, request, { previousRepeat, now: occurredAt });
 
     if (result.type === 'refused') {
       throw toEditRefusalError(result.refusal);
     }
 
     const task = await this.taskRepository.updateTask(result.update, this.userId);
-    const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
     const [taskEditEventId = null] = editEventIds;

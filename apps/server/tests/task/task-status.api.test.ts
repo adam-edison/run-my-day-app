@@ -61,7 +61,7 @@ describe('task status API', () => {
     expect(get.body.json.status).toBe('ready');
   });
 
-  it('marks the only step done with its time spent and completes the task', async () => {
+  it('marks the only step done with its time spent, and completes the task at the time of the mark', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
@@ -78,6 +78,7 @@ describe('task status API', () => {
     expect(get.body.json).toEqual({
       ...create.body.json,
       status: 'done',
+      lastCompletedAt: '2026-12-10T10:00:00.000Z',
       steps: [
         {
           id: steps[0].id,

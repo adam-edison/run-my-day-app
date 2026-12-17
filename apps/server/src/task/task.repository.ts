@@ -5,7 +5,7 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { eq, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -17,6 +17,7 @@ import type {
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
+import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
 
 const taskColumns = {
@@ -29,6 +30,7 @@ const taskColumns = {
   dueDate: task.dueDate,
   dueTime: task.dueTime,
   repeat: task.repeat,
+  lastCompletedAt: task.lastCompletedAt,
 };
 
 const stepColumns = {
@@ -91,13 +93,22 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
+    const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, priority, notes, ...toDueColumns(due), repeat })
+      .set({
+        title,
+        status,
+        priority,
+        notes,
+        ...toDueColumns(due),
+        repeat,
+        lastCompletedAt: completedAt,
+      })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -191,6 +202,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       dueDate,
       dueTime,
       repeat,
+      lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
@@ -198,35 +210,17 @@ export class TaskRepository implements TaskRepositoryInterface {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
+    return {
+      ...fields,
+      createdAt: createdAt.toISOString(),
+      steps,
+      due,
+      repeat: savedRepeat,
+      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
+    };
   }
-}
-
-function ownedTask(id: string, userId: string) {
-  const matchesId = eq(task.id, id);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesId, ownedByUser);
-}
-
-function ownedTasks(ids: string[], userId: string) {
-  const matchesIds = inArray(task.id, ids);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesIds, ownedByUser);
-}
-
-function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
-  const belongsToTask = eq(step.taskId, taskId);
-  const ownedByUser = eq(step.userId, userId);
-  return and(belongsToTask, ownedByUser);
 }
 
 function toDueColumns(due: NewTask['due']) {
   return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
-}
-
-function ownedOperation(operationId: string | undefined, userId: string) {
-  const matchesOperation =
-    operationId === undefined ? sql`false` : eq(task.operationId, operationId);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesOperation, ownedByUser);
 }

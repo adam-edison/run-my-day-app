@@ -13,11 +13,12 @@ afterEach(() => {
 });
 
 describe('undoing the completion of a recurring task in the task editor machine', () => {
-  it('shows the next due date after the completion, and brings back the earlier due date on undo', async () => {
+  it('shows the next due date after the completion, and brings back the earlier due date and last completed time on undo', async () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: '2026-12-11T15:00:00.000Z',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -39,7 +40,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
         },
       ],
     };
-    const restartedTask = { ...task, due: { date: '2026-12-25', time: null } };
+    const restartedTask = {
+      ...task,
+      due: { date: '2026-12-25', time: null },
+      lastCompletedAt: '2026-12-18T15:00:00.000Z',
+    };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
@@ -67,6 +72,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           ends: { type: 'never' },
         },
+        lastCompletedAt: '2026-12-11T15:00:00.000Z',
       },
       expect.any(AbortSignal)
     );
@@ -79,6 +85,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       repeat: {
         type: 'dueDates' as const,
         rule,

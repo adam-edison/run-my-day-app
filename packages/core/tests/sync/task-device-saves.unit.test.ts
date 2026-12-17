@@ -24,6 +24,7 @@ describe('task saves on the device', () => {
       status: 'inbox',
       priority: 'none',
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [
@@ -47,6 +48,7 @@ describe('task saves on the device', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [
@@ -95,6 +97,7 @@ describe('task saves on the device', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [
@@ -140,6 +143,7 @@ describe('task saves on the device', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      lastCompletedAt: null,
       due: null,
       repeat: null,
       steps: [

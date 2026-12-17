@@ -151,11 +151,14 @@ const stepProgressSchema = z.strictObject({
   timeSpentSeconds: timeSpentSecondsSchema,
 });
 
+const lastCompletedAtSchema = z.iso.datetime().nullable();
+
 const taskProgressShape = {
   status: taskStatusSchema,
   steps: z.array(stepProgressSchema),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
@@ -170,8 +173,6 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   timeSpentSeconds: timeSpentSecondsSchema,
   ...changeIdShape,
 });
-
-export const taskChangeRequestSchema = taskIdRequestSchema.extend(changeIdShape);
 
 export const stepSchema = z.strictObject({
   id: z.uuid(),
@@ -192,6 +193,7 @@ export const taskSchema = z.strictObject({
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 });
 
 export const taskListSchema = z.array(taskSchema);
@@ -204,8 +206,6 @@ export const savedTaskSchema = z.strictObject({
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
-
-export type TaskChangeRequest = z.infer<typeof taskChangeRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 

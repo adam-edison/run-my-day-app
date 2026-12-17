@@ -12,7 +12,7 @@ export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repe
 
 export type TaskUpdate = Pick<
   Task,
-  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat'
+  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat' | 'lastCompletedAt'
 > & {
   steps: StepUpdate[];
 };
@@ -21,3 +21,8 @@ export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCo
 
 export type TaskUpdateResult =
   { type: 'update'; update: TaskUpdate } | { type: 'refused'; refusal: TaskEditRefusal };
+
+export interface TaskUpdateMoment {
+  previousRepeat: Task['repeat'];
+  now: string;
+}

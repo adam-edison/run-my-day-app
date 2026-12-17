@@ -9,6 +9,7 @@ import {
   isStepDone,
   markStepDone,
   restartRecurringTask,
+  toLastCompletedAt,
   toStatusAfterSteps,
 } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
@@ -33,8 +34,8 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
-  const notes = '';
-  return { id: operationId, createdAt, title, status, priority, notes, steps: [step], due, repeat };
+  const fields = { title, status, priority, notes: '', due, repeat, lastCompletedAt: null };
+  return { id: operationId, createdAt, ...fields, steps: [step] };
 }
 
 export function applyTaskSave(
@@ -49,7 +50,10 @@ export function applyTaskSave(
     return { type: 'rejected', rejection: stepRefusal };
   }
 
-  const result = toTaskUpdate(before, parsed.data, before.repeat);
+  const result = toTaskUpdate(before, parsed.data, {
+    previousRepeat: before.repeat,
+    now: moment.now,
+  });
 
   if (result.type === 'refused') {
     return { type: 'rejected', rejection: result.refusal };
@@ -91,14 +95,15 @@ export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceT
 
 export function applyProgressRestore(
   before: Task,
-  { status, steps, due, repeat }: RestoreProgressRequest
+  { status, steps, due, repeat, lastCompletedAt }: RestoreProgressRequest
 ): DeviceTaskChange {
   if (isTerminalStatus(before.status) && status === before.status) {
     return { type: 'rejected', rejection: 'taskLocked' };
   }
 
   const restoredSteps = applyStepProgress(before.steps, steps);
-  return { type: 'changed', task: { ...before, status, steps: restoredSteps, due, repeat } };
+  const restored = { status, steps: restoredSteps, due, repeat, lastCompletedAt };
+  return { type: 'changed', task: { ...before, ...restored } };
 }
 
 export function withStepIds(request: UpdateTaskRequest, createId: () => string) {
@@ -116,7 +121,8 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
 
 function applyProgress(before: Task, steps: Step[], moment: DeviceMoment): DeviceTaskChange {
   const status = toStatusAfterSteps(steps, before.status);
-  const task = restartIfRecurring({ ...before, steps, status }, moment);
+  const lastCompletedAt = toLastCompletedAt(before, status, moment.now);
+  const task = restartIfRecurring({ ...before, steps, status, lastCompletedAt }, moment);
   return { type: 'changed', task };
 }
 

@@ -1,5 +1,5 @@
 {
-  "id": "27cf38e0-e043-41ad-aa80-a33d7938109f",
+  "id": "de2f8b22-5853-47f0-b493-2735a66de7f1",
   "prevId": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "version": "7",
   "dialect": "postgresql",
@@ -139,86 +139,6 @@
           ],
           "using": "\"activity_log\".\"user_id\" = signed_in_user_id()",
           "withCheck": "\"activity_log\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": true
-    },
-    "public.applied_change": {
-      "name": "applied_change",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "change_id": {
-          "name": "change_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "applied_change_user_id_user_id_fk": {
-          "name": "applied_change_user_id_user_id_fk",
-          "tableFrom": "applied_change",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "applied_change_user_id_change_id_unique": {
-          "name": "applied_change_user_id_change_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "change_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"applied_change\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"applied_change\".\"user_id\" = signed_in_user_id()"
         }
       },
       "checkConstraints": {},
@@ -1471,6 +1391,12 @@
         "operation_id": {
           "name": "operation_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_completed_at": {
+          "name": "last_completed_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }

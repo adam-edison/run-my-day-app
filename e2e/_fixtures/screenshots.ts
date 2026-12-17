@@ -7,7 +7,7 @@ export const screenSizes: ScreenSize[] = [
   { name: 'android', width: 412, height: 915 },
 ];
 
-const pageBackgrounds = {
+export const pageBackgrounds = {
   light: 'rgb(251, 247, 239)',
   dark: 'rgb(34, 33, 30)',
 };
@@ -28,6 +28,15 @@ export async function saveThemeScreenshots(
     const path = testInfo.outputPath(`${screenName}-${colorScheme}.png`);
     await page.screenshot({ path, fullPage: true });
   }
+}
+
+export async function readPageBackground(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const backgrounds = document
+      .elementsFromPoint(2, window.innerHeight - 2)
+      .map(element => getComputedStyle(element).backgroundColor);
+    return backgrounds.find(background => background.startsWith('rgb(')) ?? 'transparent';
+  });
 }
 
 function hasPageBackground(background: string): boolean {

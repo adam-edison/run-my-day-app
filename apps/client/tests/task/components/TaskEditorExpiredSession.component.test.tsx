@@ -16,6 +16,7 @@ describe('the task editor after an expired session', () => {
       {
         id: 'bank',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready',
         priority: 'none',
         notes: '',

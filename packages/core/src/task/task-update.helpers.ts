@@ -1,10 +1,16 @@
 import { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
-import type { TaskEdit, TaskEditRefusal, TaskUpdateResult } from './task-edit.domain';
+import type {
+  TaskEdit,
+  TaskEditRefusal,
+  TaskUpdateMoment,
+  TaskUpdateResult,
+} from './task-edit.domain';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import {
   isDoneStepChanged,
   keepLoopCounts,
   keepStepProgress,
+  toLastCompletedAt,
   toStatusAfterSteps,
 } from './task-progress.helpers';
 import type { Task, UpdateTaskRequest } from './task.domain';
@@ -12,7 +18,7 @@ import type { Task, UpdateTaskRequest } from './task.domain';
 export function toTaskUpdate(
   before: Task,
   request: UpdateTaskRequest,
-  previousRepeat: Task['repeat']
+  { previousRepeat, now }: TaskUpdateMoment
 ): TaskUpdateResult {
   const { id, title, status, priority, notes, steps, due, repeat } = request;
   const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
@@ -28,7 +34,8 @@ export function toTaskUpdate(
   const requestedStatus = status ?? before.status;
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const update = { ...edit, id, status: savedStatus, steps: savedSteps };
+  const lastCompletedAt = toLastCompletedAt(before, savedStatus, now);
+  const update = { ...edit, id, status: savedStatus, steps: savedSteps, lastCompletedAt };
   return { type: 'update', update };
 }
 

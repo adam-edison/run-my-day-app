@@ -1,6 +1,7 @@
 export * from './repeat.domain';
 export * from './new-task.domain';
 export * from './task.domain';
+export * from './task-change.domain';
 export * from './task-create.domain';
 export * from './task-edit.domain';
 export * from './step-limits.domain';
@@ -28,6 +29,7 @@ export {
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
+  toLastCompletedAt,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
