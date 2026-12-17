@@ -21,6 +21,7 @@ export function toTask(title: string, estimateSeconds: number): Task {
   return {
     id: crypto.randomUUID(),
     createdAt: '2026-12-15T06:00:00.000Z',
+    lastCompletedAt: null,
     title,
     status: 'ready',
     priority: 'none',

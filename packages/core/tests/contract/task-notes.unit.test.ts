@@ -36,6 +36,7 @@ describe('task notes definition', () => {
     const fixSink = {
       id: '1d2c3b4a-5f6e-4a7b-8c9d-0e1f2a3b4c5d',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Fix sink',
       status: 'done' as const,
       priority: 'none' as const,

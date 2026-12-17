@@ -11,12 +11,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('how leaving and deleting end in the task editor machine', () => {
+describe('how leaving ends in the task editor machine', () => {
   it('waits for a save in progress to finish, then leaves', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
@@ -77,6 +78,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
@@ -132,6 +134,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
