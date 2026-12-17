@@ -17,16 +17,8 @@ export function toAutosaveGuards(machineId: string) {
   ]);
   const leaveDialogStates = {
     closed: {
-      always: {
-        guard: and(['isLeaving', isUnsaved]),
-        target: 'confirmingLeave',
-        actions: 'clearLeaving',
-      },
-      on: { leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' } },
-    },
-    confirmingLeave: {
-      always: { guard: isSaved, target: `#${machineId}.done` },
-      on: { leaveCanceled: 'closed', changesDiscarded: `#${machineId}.done` },
+      always: { guard: and(['isLeaving', isUnsaved]), target: `#${machineId}.done` },
+      on: { leaveRequested: { guard: isUnsaved, target: `#${machineId}.done` } },
     },
   } as const;
   return { isSaved, isUnsaved, leaveDialogStates };

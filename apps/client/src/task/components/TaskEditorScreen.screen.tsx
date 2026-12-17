@@ -6,11 +6,12 @@ import type {
 } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
+import { useRecordedRefusalMessage } from '../../device-data/hooks/use-recorded-refusal-message.hook';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -52,6 +53,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection, unconfirmedChange } = state;
+  const saveStatusText = useSaveStatusText(saveStatus);
+  const recordedRefusal = useRecordedRefusalMessage(id, rejectionMessages);
   const header = (
     <EditorHeaderActions
       phase={phase}
@@ -87,7 +90,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const access = toEditAccess(state);
-  const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+  const errorMessage = toErrorMessage(rejection, unconfirmedChange) ?? recordedRefusal;
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,
@@ -110,7 +113,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <TaskEditorForm
         title={state.title}
         titleError={state.titleError}
-        saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}
+        saveStatusText={saveStatusText}
         errorMessage={errorMessage}
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
@@ -142,11 +145,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <EditorConfirmations
         deleteTitle="Delete this task?"
         phase={phase}
-        saveStatus={saveStatus}
         onConfirmDelete={editor.confirmDelete}
         onCancelDelete={editor.cancelDelete}
-        onLeave={editor.leaveWithoutChange}
-        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );

@@ -82,7 +82,6 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
       markLeaving: assign({ isLeaving: true }),
-      clearLeaving: assign({ isLeaving: false }),
       recordSaving: assign({ hasPendingChange: false }),
       markPendingChange: assign({ hasPendingChange: true }),
       recordSaved: assign({ retryCount: 0, rejection: null }),

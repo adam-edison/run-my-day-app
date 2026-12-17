@@ -1,5 +1,4 @@
 import { fillNewAccount } from './_fixtures/account';
-import { holdNextRequest } from './_fixtures/held-request';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
@@ -73,32 +72,20 @@ test.describe('add field focus', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('keeps the text typed while a new task saves, and keeps the field focused', async ({
-    page,
-  }) => {
+  test('adds two new tasks in a row and keeps the field focused', async ({ page }) => {
     const field = page.getByRole('combobox', { name: 'Task title' });
     const entries = page.getByRole('list', { name: 'Tasks in this routine' });
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
-    const releaseCreate = await holdNextRequest(page, '**/rpc/tasks/create');
 
     await field.click();
     await page.keyboard.type('Shower');
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('Adding task…')).toBeVisible();
-    await expect(field).toBeEditable();
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
+    await expect(field).toHaveValue('');
     await expect(field).toBeFocused();
 
     await page.keyboard.type('Floss');
-
-    await expect(field).toHaveValue('ShowerFloss');
-
-    await releaseCreate();
-
-    await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
-    await expect(field).toHaveValue('Floss');
-    await expect(field).toBeFocused();
-
     await page.keyboard.press('Enter');
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Floss/]);

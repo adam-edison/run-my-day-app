@@ -8,7 +8,7 @@ import type {
   TaskEditorStatus,
 } from './task-editor.domain';
 
-const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;
+const dialogPhases = ['confirmingDelete', 'deleting'] as const;
 
 const stepModes: StepMode[] = ['editing', 'dragging', 'selecting'];
 

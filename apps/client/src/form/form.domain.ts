@@ -196,13 +196,6 @@ export interface AddFormProps {
   onSubmit: () => void;
 }
 
-export interface LeaveConfirmationProps {
-  isOpen: boolean;
-  reason: string;
-  onLeave: () => void;
-  onCancel: () => void;
-}
-
 export interface ElementKeyDownInput {
   elementRef: RefObject<ViewElement | null>;
   onKeyDown: ((event: KeyboardEvent) => void) | undefined;

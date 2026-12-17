@@ -5,9 +5,15 @@
     ".": {
       "entry": ["tools/**/run-*.ts", ".agents/skills/*/*.mts"]
     },
+    "apps/client": {
+      "ignoreDependencies": ["babel-preset-expo"],
+      "ignoreFiles": ["drizzle/migrations.d.ts"]
+    },
     "apps/server": {
       "entry": ["drizzle.config.ts", "bin/*.script.ts"],
-      "drizzle": { "config": [] }
+      "drizzle": {
+        "config": []
+      }
     },
     "packages/static-checks": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"],

@@ -1,5 +1,4 @@
 import type { EditorPhase } from '@run-my-day/core/editor';
-import type { SaveStatus } from '@run-my-day/core/task-editor';
 
 export interface DeleteConfirmationProps {
   title: string;
@@ -21,9 +20,6 @@ export interface EditorHeaderActionsProps {
 export interface EditorConfirmationsProps {
   deleteTitle: string;
   phase: EditorPhase;
-  saveStatus: SaveStatus;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
-  onLeave: () => void;
-  onCancelLeave: () => void;
 }

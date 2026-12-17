@@ -42,9 +42,7 @@ test.describe('delete a routine after changes from elsewhere', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
-  test('says the routine could not be found when another tab already deleted it', async ({
-    page,
-  }) => {
+  test('deletes a routine that another device already deleted, with no error', async ({ page }) => {
     await createAccount(page, 'delete-routine-elsewhere@example.com');
     const gone = await addRoutineThroughApi(page, 'Gone routine', []);
     await page.goto('/routines/' + gone);
@@ -53,12 +51,14 @@ test.describe('delete a routine after changes from elsewhere', () => {
 
     await deleteOpenRoutine(page);
 
-    await expect(page.getByRole('alert')).toHaveText('This routine could not be found.');
-    await expect(page.getByRole('dialog', { name: 'Delete this routine?' })).toBeHidden();
+    await expect(page).toHaveURL(/\/routines$/);
+    await expect(page.getByText('No routines yet.')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
-  test('keeps the routine open and says how to check after a server error', async ({ page }) => {
-    const longName = 'Flaky routine '.repeat(15).trim().slice(0, 200);
+  test('deletes a routine while the server fails, and sends the deletion once it answers', async ({
+    page,
+  }) => {
     await createAccount(page, 'delete-routine-error@example.com');
     const flaky = await addRoutineThroughApi(page, 'Flaky routine', []);
     await page.goto('/routines/' + flaky);
@@ -67,35 +67,25 @@ test.describe('delete a routine after changes from elsewhere', () => {
 
     await deleteOpenRoutine(page);
 
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server did not confirm the deletion. See whether your routine list still has it.'
-    );
-    await expect(page.getByRole('dialog', { name: 'Delete this routine?' })).toBeHidden();
-    await expect(readVisibleName(page)).toHaveValue('Flaky routine');
+    await expect(page).toHaveURL(/\/routines$/);
+    await expect(page.getByText('No routines yet.')).toBeVisible();
+    const kept = await page.request.get('/api/routines/' + flaky, { headers: csrf });
+    expect(kept.status()).toBe(200);
 
     await page.unroute('**/rpc/routines/delete');
-    await page.route('**/rpc/routines/update', route => route.abort('failed'));
-    await readVisibleName(page).fill(longName);
-    await expect(page.getByText('Not saved yet. The app keeps trying')).toBeVisible();
-    await page.route('**/rpc/routines/delete', route => route.abort('failed'));
-    await deleteOpenRoutine(page);
 
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server did not confirm the deletion. See whether your routine list still has it.'
-    );
-    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
+    await expect
+      .poll(async () => {
+        const deleted = await page.request.get('/api/routines/' + flaky, { headers: csrf });
+        return deleted.status();
+      })
+      .toBe(404);
   });
 
-  test('saves the outer routine in another tab after its included routine was deleted', async ({
+  test('shows the refusal when another device deleted an included routine before a save', async ({
     page,
-    context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).filter({
-      visible: true,
-    });
-    await createAccount(page, 'delete-routine-other-tab@example.com');
+    await createAccount(page, 'delete-routine-other-device@example.com');
     const shower = await addTaskThroughApi(page, 'Shower', 300);
     const kitchen = await addRoutineThroughApi(page, 'Kitchen routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [
@@ -103,24 +93,23 @@ test.describe('delete a routine after changes from elsewhere', () => {
       { routineId: kitchen },
     ]);
     await page.goto('/routines/' + morning);
-    await expect(entries.getByRole('listitem')).toHaveText([/^Shower/, /^Kitchen routine/]);
-    const otherTab = await context.newPage();
-    await otherTab.goto('/routines/' + kitchen);
-    await expect(readVisibleName(otherTab)).toHaveValue('Kitchen routine');
-    await deleteOpenRoutine(otherTab);
-    await expect(otherTab).toHaveURL(/\/routines$/);
-    await page.bringToFront();
+    await expect(readVisibleName(page)).toHaveValue('Morning routine');
+    await page.request.delete('/api/routines/' + kitchen, { headers: csrf });
 
     await readVisibleName(page).fill('Morning start');
 
-    await expect
-      .poll(async () => {
-        const saved = await page.request.get('/api/routines/' + morning, { headers: csrf });
-        const { name, entries: savedEntries } = await saved.json();
-        return { name, entryCount: savedEntries.length };
-      })
-      .toEqual({ name: 'Morning start', entryCount: 1 });
-    await expect(entries.getByRole('listitem')).toHaveText([/^Shower/]);
-    await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveText(
+      'The server refused a change made on this device, so it was undone. ' +
+        'A task or routine in this routine was deleted. Open the routine again.'
+    );
+    const saved = await page.request.get('/api/routines/' + morning, { headers: csrf });
+    const { name, entries } = await saved.json();
+    expect({ name, entryCount: entries.length }).toEqual({
+      name: 'Morning routine',
+      entryCount: 1,
+    });
+    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
   });
 });

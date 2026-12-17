@@ -3,7 +3,7 @@ import type { SaveStatus } from '../task-editor/task-editor.domain';
 import type { RoutineEditorSnapshot } from './routine-editor-actor.domain';
 import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.domain';
 
-const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;
+const dialogPhases = ['confirmingDelete', 'deleting'] as const;
 
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
   const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;

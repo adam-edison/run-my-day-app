@@ -159,7 +159,7 @@ describe('routine editor', () => {
     expect(screen.getByRole('button', { name: 'Select tasks' })).toBeOnTheScreen();
   });
 
-  it('does not save a blank name and asks before leaving without it', async () => {
+  it('does not save a blank name and returns to the routine list without it', async () => {
     const routine = toRoutine('morning', 'Morning routine', []);
     const { clients, routineApi } = createRoutineClients([routine], []);
     await openTasks(clients, '/routines/morning');
@@ -168,9 +168,7 @@ describe('routine editor', () => {
     await user.clear(await screen.findByDisplayValue('Morning routine'));
     await user.press(screen.getByRole('button', { name: 'Back to routines' }));
 
-    expect(screen.getByText('Enter a name.')).toBeOnTheScreen();
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
-    expect(await screen.findByText('Leave without your unsaved changes?')).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: 'Morning routine' })).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
   });
 

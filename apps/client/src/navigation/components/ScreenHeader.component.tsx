@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { OfflineBadge } from '../../device-data/components/OfflineBadge.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -24,6 +25,7 @@ export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
         </ThemedText>
         {actions?.end}
         {!isPhone && <CaptureButton />}
+        <OfflineBadge />
         <AccountMenu />
       </View>
     );
@@ -42,6 +44,7 @@ export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
         </ThemedText>
         {!isPhone && <View style={styles.grow}>{tabs}</View>}
         {!isPhone && <CaptureButton />}
+        <OfflineBadge />
         <AccountMenu />
       </View>
       {isPhone && tabs}

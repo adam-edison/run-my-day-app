@@ -30,7 +30,7 @@ export const ADD_ROUTINE_TEXTS: AddFormTexts = {
   savingMessage: 'Adding routine…',
 };
 
-const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
+export const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
   forbidden: 'You do not have permission to change this routine.',

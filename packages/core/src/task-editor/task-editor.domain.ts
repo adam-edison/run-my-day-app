@@ -163,8 +163,6 @@ export type TaskEditorEvent =
   | { type: 'stepsDeleted'; draft: TaskDraft }
   | { type: 'deleteRequested' }
   | { type: 'leaveRequested' }
-  | { type: 'leaveCanceled' }
-  | { type: 'changesDiscarded' }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
   | { type: 'loaded'; task: Task; dayAndTimeHistory: DayAndTimeVersion[] }

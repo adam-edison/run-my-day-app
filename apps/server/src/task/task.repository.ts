@@ -48,15 +48,13 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<TaskCreation> {
-    const [row] = await this.transaction
-      .insert(task)
-      .values({ ...fields, ...toDueColumns(due), repeat, userId })
-      .onConflictDoNothing({ target: [task.userId, task.operationId] })
-      .returning(taskColumns);
+  async createTask(newTask: NewTask): Promise<TaskCreation> {
+    const { steps, userId, operationId } = newTask;
+    const rows = await this.insertTask(newTask, operationId);
+    const [row] = rows.length > 0 ? rows : await this.insertTask(newTask, undefined);
 
     if (row === undefined) {
-      const firstTask = await this.findOperationTask(fields.operationId, userId);
+      const firstTask = await this.findOperationTask(operationId, userId);
       return { task: firstTask, isNew: false };
     }
 
@@ -119,6 +117,14 @@ export class TaskRepository implements TaskRepositoryInterface {
     if (row === undefined) {
       throw new TaskNotFoundError();
     }
+  }
+
+  private insertTask({ steps: _steps, due, repeat, ...fields }: NewTask, id: string | undefined) {
+    return this.transaction
+      .insert(task)
+      .values({ ...fields, id, ...toDueColumns(due), repeat })
+      .onConflictDoNothing()
+      .returning(taskColumns);
   }
 
   private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {

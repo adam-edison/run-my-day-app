@@ -73,8 +73,7 @@ export interface AreaTabsProps {
   isStretched: boolean;
 }
 
-type LeaveEvent =
-  { type: 'leaveRequested' } | { type: 'leaveCanceled' } | { type: 'changesDiscarded' };
+type LeaveEvent = { type: 'leaveRequested' };
 
 export interface BlockedLeaveInput {
   isLeaveBlocked: boolean;

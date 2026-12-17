@@ -23,6 +23,7 @@
     "./routine-screen": "./src/routine-screen/routine-screen.ts",
     "./sign-in": "./src/sign-in/sign-in.ts",
     "./sign-out": "./src/sign-out/sign-out.ts",
+    "./sync": "./src/sync/sync.ts",
     "./task": "./src/task/task.ts",
     "./task-capture": "./src/task-capture/task-capture.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",

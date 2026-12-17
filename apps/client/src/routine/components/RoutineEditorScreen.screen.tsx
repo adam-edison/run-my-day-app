@@ -1,18 +1,18 @@
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
+import { useRecordedRefusalMessage } from '../../device-data/hooks/use-recorded-refusal-message.hook';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
-
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { ROUTINE_EDITOR_ERRORS, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 
@@ -20,6 +20,8 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const editor = useRoutineEditor(id, onDone);
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
+  const saveStatusText = useSaveStatusText(saveStatus);
+  const recordedRefusal = useRecordedRefusalMessage(id, ROUTINE_EDITOR_ERRORS);
   const header = (
     <EditorHeaderActions
       phase={phase}
@@ -63,7 +65,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       {header}
       <View style={styles.form}>
         <ThemedText variant="muted" aria-live="polite">
-          {SAVE_STATUS_TEXTS[saveStatus]}
+          {saveStatusText}
         </ThemedText>
         <FormField
           label="Name"
@@ -92,16 +94,15 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           onSubmitTitle={editor.submitTaskTitle}
           onFocusField={editor.entryActions.stopSelecting}
         />
-        <FormErrorMessage message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed)} />
+        <FormErrorMessage
+          message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed) ?? recordedRefusal}
+        />
       </View>
       <EditorConfirmations
         deleteTitle="Delete this routine?"
         phase={phase}
-        saveStatus={saveStatus}
         onConfirmDelete={editor.confirmDelete}
         onCancelDelete={editor.cancelDelete}
-        onLeave={editor.leaveWithoutChange}
-        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );

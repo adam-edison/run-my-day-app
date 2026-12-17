@@ -63,7 +63,7 @@ describe('routine editor autosave', () => {
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
-  it('shows the refusal and asks before leaving when the server refuses the save', async () => {
+  it('leaves once the server refuses the save that leaving waited for', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);
     const saveRoutine = vi
@@ -74,11 +74,8 @@ describe('routine editor autosave', () => {
     actor.send({ type: 'nameChanged', name: 'Morning' });
     actor.send({ type: 'leaveRequested' });
 
-    await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('refused')
-    );
-    const state = toRoutineEditorState(actor.getSnapshot());
-    expect([state.rejection, state.phase]).toEqual(['entryMissing', 'confirmingLeave']);
+    await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done'));
+    expect(saveRoutine).toHaveBeenCalledTimes(1);
   });
 
   it('retries an unconfirmed save after one second', async () => {
@@ -110,19 +107,15 @@ describe('routine editor autosave', () => {
     expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done');
   });
 
-  it('asks before leaving with a name that cannot be saved', async () => {
+  it('leaves at once with a name that cannot be saved and does not save it', async () => {
     const routine = toRoutine('Morning routine', []);
-    const { actor } = await startReadyRoutineEditor({ routine });
+    const { actor, routineApi } = await startReadyRoutineEditor({ routine });
 
     actor.send({ type: 'nameChanged', name: '' });
     actor.send({ type: 'leaveRequested' });
-    const phaseWhileAsking = toRoutineEditorState(actor.getSnapshot()).phase;
-    actor.send({ type: 'changesDiscarded' });
 
-    expect([phaseWhileAsking, toRoutineEditorState(actor.getSnapshot()).phase]).toEqual([
-      'confirmingLeave',
-      'done',
-    ]);
+    expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done');
+    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
   it('saves a restored draft right away', async () => {

@@ -9,3 +9,12 @@ export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'>;
 export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
   steps: StepEdit[];
 };
+
+export type TaskUpdate = Pick<Task, 'id' | 'title' | 'status' | 'priority' | 'due' | 'repeat'> & {
+  steps: StepUpdate[];
+};
+
+export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
+
+export type TaskUpdateResult =
+  { type: 'update'; update: TaskUpdate } | { type: 'refused'; refusal: TaskEditRefusal };

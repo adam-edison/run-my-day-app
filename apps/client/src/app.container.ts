@@ -14,6 +14,15 @@ import { RememberedSessionStateClient } from './authentication/api/remembered-se
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { ClockClient } from './clock/api/clock.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
+import { ConnectionEventsClient } from './device-data/api/connection-events.client';
+import { DeviceDataClient } from './device-data/api/device-data.client';
+import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
+import { DeviceLoaderClient } from './device-data/api/device-loader.client';
+import { DeviceRoutineClient } from './device-data/api/device-routine.client';
+import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceUserClient } from './device-data/api/device-user.client';
+import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
+import { SyncServerClient } from './device-data/api/sync-server.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
@@ -48,17 +57,32 @@ export function createAppClients(): AppClients {
     keptInput
   );
 
-  return {
+  const clock = new ClockClient();
+  const ids = new IdClient();
+  const serverApis = {
     taskApi: new TaskApiClient({ serverConnection }),
-    copiedSteps: new CopiedStepsClient(),
-    taskViewApi: new TaskViewApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
+    dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+  };
+  const deviceData = new DeviceDataClient(new DeviceUserClient());
+  const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
+  const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
+  const routineApi = new DeviceRoutineClient({ deviceLoader, ids, clock });
+
+  return {
+    taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
+    copiedSteps: new CopiedStepsClient(),
+    taskViewApi: new TaskViewApiClient({ serverConnection, routineApi }),
+    routineApi,
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
-    dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
     deviceTimeZone: new DeviceTimeZoneClient(),
-    clock: new ClockClient(),
-    ids: new IdClient(),
+    deviceData,
+    connectionEvents: new ConnectionEventsClient(),
+    syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
+    clock,
+    ids,
     authentication,
     authenticationEffects,
     sessionState,

@@ -9,6 +9,7 @@ import { AuthenticationEffectsClient } from '../../src/authentication/api/authen
 import { KeptInputClient } from '../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
+import { ConnectionEventsClient } from '../../src/device-data/api/connection-events.client';
 import type {
   PasswordStrengthInterface,
   RememberedSignInInterface,
@@ -26,6 +27,8 @@ import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
+import { DeviceDataFake } from '../_fakes/device-data/device-data.fake';
+import { createSyncApisFake } from '../_fakes/device-data/sync-apis.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
@@ -85,6 +88,9 @@ function createDataClientsFake({
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
   return {
+    deviceData: new DeviceDataFake(),
+    connectionEvents: new ConnectionEventsClient(),
+    syncApis: createSyncApisFake(),
     taskApi,
     taskViewApi,
     routineApi,

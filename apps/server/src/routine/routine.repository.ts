@@ -1,6 +1,8 @@
 import type {
   RoutineEntryRequest,
   RoutineIdRequest,
+  SavedRoutine,
+  SavedRoutineEntry,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -10,8 +12,6 @@ import type {
   NewRoutine,
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
-  SavedRoutine,
-  SavedRoutineEntry,
 } from './routine.domain';
 import { RoutineEntryMissingError, RoutineNotFoundError } from './routine.error';
 import { routineEntry } from './routine-entry.schema';
@@ -44,17 +44,19 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
     const [row] = await this.transaction
       .insert(routine)
-      .values({ name, userId })
+      .values({ id: operationId, name, userId })
+      .onConflictDoNothing({ target: routine.id })
       .returning(routineColumns);
 
-    if (row === undefined) {
-      throw new Error('PostgreSQL returned no routine after inserting it');
+    if (row !== undefined) {
+      return toSavedRoutine(row, []);
     }
 
-    return toSavedRoutine(row, []);
+    const [firstRoutine] = await this.findRoutinesWithId(operationId, userId);
+    return firstRoutine ?? this.insertRoutine(name, userId);
   }
 
   async findRoutines(userId: string): Promise<SavedRoutine[]> {
@@ -111,6 +113,27 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     if (row === undefined) {
       throw new RoutineNotFoundError();
     }
+  }
+
+  private async findRoutinesWithId(
+    id: string | undefined,
+    userId: string
+  ): Promise<SavedRoutine[]> {
+    const routines = await this.findRoutines(userId);
+    return routines.filter(saved => saved.id === id);
+  }
+
+  private async insertRoutine(name: string, userId: string): Promise<SavedRoutine> {
+    const [row] = await this.transaction
+      .insert(routine)
+      .values({ name, userId })
+      .returning(routineColumns);
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no routine after the insert');
+    }
+
+    return toSavedRoutine(row, []);
   }
 
   private async insertEntries(

@@ -1,12 +1,10 @@
 import type {
   CreateRoutineRequest,
   Routine,
-  RoutineEntryRequest,
   RoutineIdRequest,
+  SavedRoutine,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
-
-import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
@@ -15,17 +13,6 @@ import type { TaskRepositoryInterface } from '../task/task.domain';
 
 export interface NewRoutine extends CreateRoutineRequest {
   userId: string;
-}
-
-export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
-
-export interface SavedRoutine extends Omit<Routine, 'entries'> {
-  entries: SavedRoutineEntry[];
-}
-
-export interface SavedEntries {
-  tasksById: Map<string, Task>;
-  routinesById: Map<string, SavedRoutine>;
 }
 
 export interface RoutineRepositoryInterface {

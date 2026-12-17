@@ -9,6 +9,7 @@ import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
+import type { SyncApis } from '@run-my-day/core/sync';
 
 import type {
   KeptInputInterface,
@@ -22,6 +23,10 @@ import type {
 } from './app-update/app-update.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
+import type {
+  ConnectionEventsInterface,
+  DeviceDataInterface,
+} from './device-data/device-data.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
 
@@ -34,6 +39,9 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
+  deviceData: DeviceDataInterface;
+  connectionEvents: ConnectionEventsInterface;
+  syncApis: SyncApis;
   clock: ClockClientInterface;
   ids: IdClientInterface;
   authentication: AuthenticationInterface;
