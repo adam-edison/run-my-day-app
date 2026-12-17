@@ -1,10 +1,8 @@
 import { assertEvent } from 'xstate';
 
-import type { DueDialogPieceInput } from './due-dialog.domain';
+import { type DueDialogPieceInput, noDateMessage } from './due-dialog.domain';
 import { toShownPreset } from './due-dialog.helpers';
 import { endlessDraft } from './due-dialog-ends.helpers';
-
-const noDateMessage = 'Enter a due date, or press the X to remove the date and its repeat.';
 
 export function toDateClearedContents() {
   return {
@@ -30,6 +28,8 @@ export function toRepeatDateErrorContents() {
   return { error: noDateMessage };
 }
 
-export function toRepeatDateErrorForgotten({ context }: DueDialogPieceInput) {
-  return { error: context.error === noDateMessage ? null : context.error };
+export function toRepeatDateErrorForgotten({ context, event }: DueDialogPieceInput) {
+  assertEvent(event, 'presetChosen');
+  const isRepeatRemoved = event.preset === 'none' && context.draft.trim() === '';
+  return { error: isRepeatRemoved ? null : context.error };
 }

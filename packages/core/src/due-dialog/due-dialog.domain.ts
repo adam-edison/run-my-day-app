@@ -150,6 +150,8 @@ export interface DueCalendarSettings {
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
+export const noDateMessage = 'Enter a due date, or press the X to remove the date and its repeat.';
+
 export const initialDueDialogContents: DueDialogContext = {
   openedDate: '',
   draft: '',
