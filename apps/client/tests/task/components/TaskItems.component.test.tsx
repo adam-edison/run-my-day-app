@@ -10,6 +10,7 @@ describe('task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'backlog' as const,
         priority: 'none' as const,
         notes: '',
@@ -30,6 +31,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'done' as const,
         priority: 'none' as const,
         notes: '',
@@ -50,6 +52,7 @@ describe('task list rows', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        lastCompletedAt: null,
         status: 'canceled' as const,
         priority: 'none' as const,
         notes: '',
@@ -96,6 +99,7 @@ describe('task list rows', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'done' as const,
         priority: 'none' as const,
         notes: '',

@@ -120,8 +120,6 @@ export const repeatUnitsChoices: Choice[] = [
   { value: 'years', label: 'Years' },
 ];
 
-export const repeatTypeHint = 'Due dates keep the rhythm. Completion date keeps the gap.';
-
 export const skipWeekendsHint = 'Saturday and Sunday dates are dropped, and counting goes on.';
 
 export const monthDayHint = 'A month without this day, such as the 31st in April, is skipped.';
