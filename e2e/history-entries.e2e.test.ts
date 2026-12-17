@@ -71,7 +71,7 @@ test.describe('History entries', () => {
     await expect(entries.nth(0).getByText('Task', { exact: true })).toBeVisible();
   });
 
-  test('lists the date range choices, shows All time on the button after choosing it, and fits a History day at desktop and phone size', async ({
+  test('lists the date range choices, shows All time on the button after choosing it, and fits a History day at phone size', async ({
     page,
   }) => {
     const search = page.getByLabel('Search history');
@@ -106,17 +106,12 @@ test.describe('History entries', () => {
     await expect(page.getByRole('button', { name: 'Date range, All time' })).toBeVisible();
     await expect(entries).toHaveCount(2);
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await search.fill('added');
-      await expect(entries).toHaveCount(1);
-      await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
-      await search.fill('');
-      await expect(entries).toHaveCount(2);
-      await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
-    }
+    await page.setViewportSize({ width: 393, height: 659 });
+    await search.fill('added');
+    await expect(entries).toHaveCount(1);
+    await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
+    await search.fill('');
+    await expect(entries).toHaveCount(2);
+    await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
   });
 });

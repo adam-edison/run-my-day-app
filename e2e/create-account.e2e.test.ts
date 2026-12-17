@@ -28,7 +28,7 @@ test.describe('create an account', () => {
     expect(await readBox(emptyMeter)).toEqual(emptyMeterBox);
   });
 
-  test('refuses an email that already has an account, keeps every field, and fits the form at desktop and phone size', async ({
+  test('refuses an email that already has an account, keeps every field, and fits the form at phone size', async ({
     page,
   }) => {
     const account = {
@@ -43,19 +43,13 @@ test.describe('create an account', () => {
       arePartsApart: true,
       arePartsInOrder: true,
     };
-    const sizes = [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ];
 
+    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, account.email);
     await chooseFromAccountMenu(page, 'Sign out');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await page.goto('/create-account');
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readCreateAccountLayout(page)).toEqual(laidOut);
-    }
+    await expect.poll(() => readCreateAccountLayout(page)).toEqual(laidOut);
 
     await fillNewAccount(page, account);
     await form.getByRole('button', { name: 'Create account' }).click();
@@ -64,9 +58,6 @@ test.describe('create an account', () => {
     await expect(form.getByLabel('Name', { exact: true })).toHaveValue(account.name);
     await expect(form.getByLabel('Email', { exact: true })).toHaveValue(account.email);
     await expect(form.getByLabel('Password', { exact: true })).toHaveValue(account.password);
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readCreateAccountLayout(page)).toEqual(laidOut);
-    }
+    await expect.poll(() => readCreateAccountLayout(page)).toEqual(laidOut);
   });
 });

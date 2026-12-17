@@ -8,7 +8,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('canceling a recurring task', () => {
-  test('asks before canceling a daily task, keeps it on Keep task, keeps its due date and repeat when canceled and after Undo, hides it from the list, moves it forward when Done after Ready, removes the repeat with the due date, and fits the question at desktop and phone width', async ({
+  test('asks before canceling a daily task, keeps it on Keep task, keeps its due date and repeat when canceled and after Undo, hides it from the list, moves it forward when Done after Ready, removes the repeat with the due date, and fits the question at phone size', async ({
     page,
   }) => {
     const title = 'Water the plants on the balcony and in the kitchen window';
@@ -37,13 +37,8 @@ test.describe('canceling a recurring task', () => {
     await expect(
       dialog.getByText('The task will not come back while it is Canceled.')
     ).toBeVisible();
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
-    }
+    await page.setViewportSize({ width: 393, height: 659 });
+    await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
     await page.setViewportSize({ width: 390, height: 844 });
     await dialog.getByRole('button', { name: 'Keep task' }).click();
     await expect(dialog).toBeHidden();

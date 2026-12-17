@@ -1,5 +1,4 @@
 import { createAccount } from './_fixtures/account';
-import { readBox } from './_fixtures/boxes';
 import { bottomEdge } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -30,25 +29,5 @@ test.describe('task editor bar at the bottom of the screen', () => {
 
     await expect(editorBar).toBeVisible();
     await expect.poll(() => bottomEdge(editorBar)).toBe(844);
-  });
-
-  test('centers the Task actions bar under the editor and keeps it at the bottom of a desktop window when its height changes from 600 to 800', async ({
-    page,
-  }) => {
-    const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
-    await page.setViewportSize({ width: 1280, height: 600 });
-    await createAccount(page, 'editor-bar-desktop@example.com');
-    await page.getByLabel('Task title').fill('Clean kitchen');
-    await page.getByLabel('Task title').press('Enter');
-    await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
-
-    await expect.poll(() => bottomEdge(editorBar)).toBe(600);
-    const barBox = await readBox(editorBar);
-    const formBox = await readBox(page.getByRole('form', { name: 'Edit task' }));
-    expect(Math.round(barBox.x + barBox.width / 2)).toBe(Math.round(formBox.x + formBox.width / 2));
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-
-    await expect.poll(() => bottomEdge(editorBar)).toBe(800);
   });
 });

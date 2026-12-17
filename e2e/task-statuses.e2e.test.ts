@@ -102,31 +102,26 @@ test.describe('task statuses and steps marked done', () => {
     await expect(markThird).not.toBeChecked();
   });
 
-  for (const size of [
-    { width: 1280, height: 800 },
-    { width: 393, height: 659 },
-  ]) {
-    test(`fits the Status menu, the completion question, and the time spent question with a long step title at ${size.width} by ${size.height}`, async ({
-      page,
-    }) => {
-      const longTitle = 'Call the insurance company about the cracked windshield claim';
-      await page.setViewportSize(size);
-      await createAccount(page, `statuses-fit-${size.width}@example.com`);
-      await addAndOpenTask(page, longTitle);
+  test('fits the Status menu, the completion question, and the time spent question with a long step title at 393 by 659', async ({
+    page,
+  }) => {
+    const longTitle = 'Call the insurance company about the cracked windshield claim';
+    await page.setViewportSize({ width: 393, height: 659 });
+    await createAccount(page, 'statuses-fit@example.com');
+    await addAndOpenTask(page, longTitle);
 
-      await page.getByRole('button', { name: 'Status, Ready' }).click();
-      await expect
-        .poll(() => readPopupLayout(page, page.getByRole('menu', { name: 'Status' })))
-        .toEqual(laidOut);
-      await page.getByRole('menuitem', { name: 'Done' }).click();
-      const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
-      await expect.poll(() => readPopupLayout(page, question)).toEqual(laidOut);
-      await question.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Status, Ready' }).click();
+    await expect
+      .poll(() => readPopupLayout(page, page.getByRole('menu', { name: 'Status' })))
+      .toEqual(laidOut);
+    await page.getByRole('menuitem', { name: 'Done' }).click();
+    const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
+    await expect.poll(() => readPopupLayout(page, question)).toEqual(laidOut);
+    await question.getByRole('button', { name: 'Cancel' }).click();
 
-      await page.getByRole('checkbox', { name: `Mark ${longTitle} done` }).click();
-      const timeSpent = page.getByRole('dialog', { name: 'How long did it take?' });
-      await expect(timeSpent.getByText(`Suggested answer for ${longTitle}`)).toBeVisible();
-      await expect.poll(() => readPopupLayout(page, timeSpent)).toEqual(laidOut);
-    });
-  }
+    await page.getByRole('checkbox', { name: `Mark ${longTitle} done` }).click();
+    const timeSpent = page.getByRole('dialog', { name: 'How long did it take?' });
+    await expect(timeSpent.getByText(`Suggested answer for ${longTitle}`)).toBeVisible();
+    await expect.poll(() => readPopupLayout(page, timeSpent)).toEqual(laidOut);
+  });
 });

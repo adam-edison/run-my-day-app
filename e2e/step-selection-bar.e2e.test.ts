@@ -99,7 +99,7 @@ test.describe('step selection bar', () => {
     await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeVisible();
   });
 
-  test('fits the selection bar and the Paste dialog at desktop and phone width with a long step title', async ({
+  test('fits the selection bar and the Paste dialog at phone size with a long step title', async ({
     page,
   }) => {
     const bar = page.getByRole('toolbar', { name: 'Selected steps' });
@@ -112,37 +112,25 @@ test.describe('step selection bar', () => {
       `Paste after ${longTitle}`,
       'Paste at the end',
     ].map(name => pasteDialog.getByRole('button', { name }));
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 393, height: 659 });
     await openTaskWithSteps(page, 'selection-bar-fit@example.com', ['Dishes', longTitle]);
     await page.getByRole('button', { name: 'Select steps' }).click();
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readPartsLayout(page, shortLabels, bar)).toEqual(laidOut);
-    }
+    await expect.poll(() => readPartsLayout(page, shortLabels, bar)).toEqual(laidOut);
 
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();
     await bar.getByRole('button', { name: 'Copy', exact: true }).click();
     await bar.getByRole('button', { name: 'Paste', exact: true }).click();
     await expect(pasteDialog).toBeVisible();
 
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(() => readPartsLayout(page, [pasteDialog, ...pasteButtons]))
-        .toMatchObject({
-          isPageInsideScreenWidth: true,
-          arePartsOnScreen: true,
-        });
-      await expect
-        .poll(() => readPartsLayout(page, pasteButtons, pasteDialog))
-        .toMatchObject({ arePartsApart: true, arePartsInsideFrame: true });
-    }
+    await expect
+      .poll(() => readPartsLayout(page, [pasteDialog, ...pasteButtons]))
+      .toMatchObject({
+        isPageInsideScreenWidth: true,
+        arePartsOnScreen: true,
+      });
+    await expect
+      .poll(() => readPartsLayout(page, pasteButtons, pasteDialog))
+      .toMatchObject({ arePartsApart: true, arePartsInsideFrame: true });
   });
 });

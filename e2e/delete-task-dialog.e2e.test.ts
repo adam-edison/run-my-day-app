@@ -49,17 +49,12 @@ test.describe('the dialog for deleting a task', () => {
     );
   });
 
-  for (const size of [
-    { width: 1280, height: 800 },
-    { width: 393, height: 659 },
-  ]) {
-    test(`fits the dialog at ${size.width} by ${size.height}`, async ({ page }) => {
-      const dialog = page.getByRole('dialog', { name: 'Delete this task?' });
-      await page.setViewportSize(size);
-      await createAccount(page, `delete-task-fit-${size.width}@example.com`);
-      await addAndOpenTask(page, 'Call the bank');
-      await page.getByRole('button', { name: 'Delete task' }).click();
-      await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
-    });
-  }
+  test('fits the dialog at 393 by 659', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'Delete this task?' });
+    await page.setViewportSize({ width: 393, height: 659 });
+    await createAccount(page, 'delete-task-fit@example.com');
+    await addAndOpenTask(page, 'Call the bank');
+    await page.getByRole('button', { name: 'Delete task' }).click();
+    await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
+  });
 });

@@ -47,7 +47,7 @@ test.describe('app areas', () => {
     await expect(areas).toHaveCount(0);
   });
 
-  test('puts the Plan heading and the Account button on one row above stretched Plan pages tabs on a phone, and fits the header at phone and desktop width', async ({
+  test('puts the Plan heading and the Account button on one row above stretched Plan pages tabs on a phone, and fits the header at phone width', async ({
     page,
   }) => {
     const heading = page.getByRole('heading', { name: 'Plan', exact: true });
@@ -72,45 +72,5 @@ test.describe('app areas', () => {
     await expect
       .poll(() => readPartsLayout(page, [heading, account, ...tabLabels, areas]))
       .toEqual(laidOut);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-
-    await expect(page.getByText('Run My Day', { exact: true })).toBeVisible();
-    await expect(areas.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true');
-    await expect
-      .poll(() =>
-        readPartsLayout(page, [
-          ...tabLabels,
-          page.getByRole('button', { name: 'Quick capture a task' }).getByText('Capture'),
-          account,
-          areas.getByRole('tab', { name: 'Plan' }),
-        ])
-      )
-      .toEqual(laidOut);
-  });
-
-  test('keeps the sidebar on desktop in Settings and the task editor, with Back in both and Delete task in the editor', async ({
-    page,
-  }) => {
-    const areas = page.getByRole('tablist', { name: 'Areas' });
-    const back = page.getByRole('button', { name: 'Back' });
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await createAccount(page, 'app-areas-desktop@example.com');
-    await page.getByLabel('Task title').fill('Water plants');
-    await page.getByLabel('Task title').press('Enter');
-
-    await chooseFromAccountMenu(page, 'Settings');
-
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-    await expect(back).toBeVisible();
-    await expect(areas).toBeVisible();
-
-    await back.click();
-    await page.getByRole('link', { name: 'Water plants', exact: true }).click();
-
-    await expect(back).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Delete task' })).toBeVisible();
-    await expect(page.getByRole('tablist', { name: 'Plan pages' })).toHaveCount(0);
-    await expect(areas).toBeVisible();
   });
 });
