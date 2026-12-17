@@ -44,6 +44,14 @@ export function startRun(tasks: Task[], markStepDoneRequest: MarkStepDone) {
   return startRunOf(routine, getRoutine, markStepDoneRequest);
 }
 
+export function startRunLoading(
+  routine: Routine,
+  getRoutine: RoutineRunApis['routineApi']['getRoutine'],
+  markStepDoneRequest: MarkStepDone
+) {
+  return startRunOf(routine, getRoutine, markStepDoneRequest);
+}
+
 export function startMissingRun() {
   const routine = toRoutine('Morning routine', []);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
