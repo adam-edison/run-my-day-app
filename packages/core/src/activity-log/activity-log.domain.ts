@@ -125,6 +125,34 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
+const commentTextValueSchema = z.string().min(1);
+
+const commentEventFieldsSchema = eventFieldsSchema.extend({
+  itemType: z.literal('comment'),
+  taskId: z.uuid(),
+});
+
+const commentAddedEventSchema = commentEventFieldsSchema.extend({
+  eventType: z.literal('added'),
+  changes: z.strictObject({
+    text: z.strictObject({ old: z.null(), new: commentTextValueSchema }),
+  }),
+});
+
+const commentEditedEventSchema = commentEventFieldsSchema.extend({
+  eventType: z.literal('edited'),
+  changes: z.strictObject({
+    text: z.strictObject({ old: commentTextValueSchema, new: commentTextValueSchema }),
+  }),
+});
+
+const commentDeletedEventSchema = commentEventFieldsSchema.extend({
+  eventType: z.literal('deleted'),
+  changes: z.strictObject({
+    text: z.strictObject({ old: commentTextValueSchema, new: z.null() }),
+  }),
+});
+
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
@@ -134,6 +162,9 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  commentAddedEventSchema,
+  commentEditedEventSchema,
+  commentDeletedEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -147,6 +178,9 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  commentAddedEventSchema.extend({ id: z.uuid() }),
+  commentEditedEventSchema.extend({ id: z.uuid() }),
+  commentDeletedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;

@@ -46,8 +46,21 @@ export function toEditEventAction(
   return { type: 'replace', event: { ...openEvent, occurredAt: edit.occurredAt, changes } };
 }
 
+export function toMergedEditAction(
+  open: ActivityEvent | undefined,
+  event: NewActivityEvent | undefined
+): EditEventAction {
+  if (open === undefined) {
+    return event === undefined ? { type: 'none' } : { type: 'add', event };
+  }
+
+  return event === undefined
+    ? { type: 'delete', id: open.id }
+    : { type: 'replace', event: { ...event, id: open.id } };
+}
+
 function isEditedEvent(
   event: NewActivityEvent | ActivityEvent
-): event is Extract<NewActivityEvent, { eventType: 'edited' }> {
-  return event.eventType === 'edited';
+): event is Extract<NewActivityEvent, { itemType: 'task'; eventType: 'edited' }> {
+  return event.itemType === 'task' && event.eventType === 'edited';
 }

@@ -22,6 +22,7 @@ import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
+import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -91,6 +92,7 @@ export interface TaskServiceInput {
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
+  taskCommentRepository: TaskCommentRepositoryInterface;
   clockClient: ClockClientInterface;
 }
 

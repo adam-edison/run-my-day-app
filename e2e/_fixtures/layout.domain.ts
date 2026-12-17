@@ -198,3 +198,12 @@ export interface RoutineEditorErrorLayout {
   arePartsInsideScreenWidth: boolean;
   arePartsApart: boolean;
 }
+
+export interface CommentsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideEditor: boolean;
+  arePartsApart: boolean;
+  areActionsOnDateLine: boolean;
+  isEachTextInsideItsRow: boolean;
+  areEditButtonsSideBySide: boolean;
+}

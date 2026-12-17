@@ -102,23 +102,31 @@ function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void 
 }
 
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
-  if (event.eventType === 'deleted') {
-    return event.changes.title.old;
-  }
-
   if (event.eventType === 'statusChanged') {
     return laterTitle;
+  }
+
+  if (event.itemType === 'comment') {
+    return event.changes.text.new ?? event.changes.text.old;
+  }
+
+  if (event.eventType === 'deleted') {
+    return event.changes.title.old;
   }
 
   return event.changes.title?.new ?? laterTitle;
 }
 
 function toTitleBefore(event: ActivityEvent, titleAfter: string): string {
-  if (event.eventType === 'edited') {
-    return event.changes.title?.old ?? titleAfter;
+  if (event.eventType !== 'edited') {
+    return titleAfter;
   }
 
-  return titleAfter;
+  if (event.itemType === 'comment') {
+    return event.changes.text.old;
+  }
+
+  return event.changes.title?.old ?? titleAfter;
 }
 
 function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): HistoryEntry {
@@ -138,6 +146,10 @@ function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
 
   if (event.eventType !== 'edited') {
     return event.eventType === 'added' ? 'Added' : 'Deleted';
+  }
+
+  if (event.itemType === 'comment') {
+    return `Edited · was “${event.changes.text.old}”`;
   }
 
   const parts = event.itemType === 'task' ? toTaskEditParts(event, moment) : toStepEditParts(event);

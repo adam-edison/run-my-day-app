@@ -3,6 +3,7 @@ import {
   type NewActivityEvent,
   toEditEventAction,
   toOpenEditEvents,
+  toCommentDeletedEvents,
   toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
@@ -31,6 +32,7 @@ import type {
   StepEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 import type {
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
@@ -44,6 +46,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
+  private readonly taskCommentRepository: TaskCommentRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
@@ -53,6 +56,7 @@ export class TaskService implements TaskServiceInterface {
     activityLogRepository,
     stepEditLogService,
     taskRecurrenceService,
+    taskCommentRepository,
     clockClient,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
@@ -60,6 +64,7 @@ export class TaskService implements TaskServiceInterface {
     this.activityLogRepository = activityLogRepository;
     this.stepEditLogService = stepEditLogService;
     this.taskRecurrenceService = taskRecurrenceService;
+    this.taskCommentRepository = taskCommentRepository;
     this.clockClient = clockClient;
   }
 
@@ -139,10 +144,13 @@ export class TaskService implements TaskServiceInterface {
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
     const task = await this.taskRepository.lockTask(request, this.userId);
+    const commentsRequest = { taskId: task.id };
+    const comments = await this.taskCommentRepository.findComments(commentsRequest, this.userId);
     await this.taskRepository.deleteTask(request, this.userId);
     const occurredAt = this.readTime();
+    const commentEvents = toCommentDeletedEvents(comments, task.id, occurredAt);
     const event = toTaskDeletedEvent(task, occurredAt);
-    await this.activityLogRepository.addEvents([event], this.userId);
+    await this.activityLogRepository.addEvents([...commentEvents, event], this.userId);
   }
 
   private async recordEdits(
