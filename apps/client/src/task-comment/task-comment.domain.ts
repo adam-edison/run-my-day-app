@@ -29,6 +29,17 @@ export interface TaskCommentRowProps {
   onDelete: (commentId: string) => void;
 }
 
+export interface TaskCommentAddFormProps {
+  text: string;
+  textError: string | null;
+  saveError: string | null;
+  canAdd: boolean;
+  isSaving: boolean;
+  isUnconfirmed: boolean;
+  onChangeText: (text: string) => void;
+  onAdd: () => void;
+}
+
 export interface TaskCommentEditFormProps {
   text: string;
   textError: string | null;

@@ -29,7 +29,7 @@ const task = {
 };
 
 describe('task comments in the task editor', () => {
-  it('lists saved comments with their dates and adds a new comment on top with Enter', async () => {
+  it('lists saved comments with their dates and adds a new comment on top with Add comment', async () => {
     const taskCommentApi = new TaskCommentApiFake([
       {
         id: '11111111-1111-4111-8111-111111111111',
@@ -41,9 +41,8 @@ describe('task comments in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('New comment'), 'Bought a new valve', {
-      submitEditing: true,
-    });
+    await user.type(await screen.findByLabelText('New comment'), 'Bought a new valve');
+    await user.press(screen.getByRole('button', { name: 'Add comment' }));
 
     expect(await screen.findByText('Bought a new valve')).toBeOnTheScreen();
     expect(screen.getAllByText(/^(\d+ Dec|.*valve.*)$/).map(text => text.props.children)).toEqual([
@@ -60,7 +59,8 @@ describe('task comments in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('New comment'), '   ', { submitEditing: true });
+    await user.type(await screen.findByLabelText('New comment'), '   ');
+    await user.press(screen.getByRole('button', { name: 'Add comment' }));
 
     expect(screen.getByText('Enter a comment.')).toBeOnTheScreen();
     expect(screen.getByText('No comments yet.')).toBeOnTheScreen();
@@ -152,9 +152,8 @@ describe('task comments in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('New comment'), 'Called the plumber', {
-      submitEditing: true,
-    });
+    await user.type(await screen.findByLabelText('New comment'), 'Called the plumber');
+    await user.press(screen.getByRole('button', { name: 'Add comment' }));
 
     expect(await screen.findByText('The server did not confirm this comment.')).toBeOnTheScreen();
     expect(screen.getByLabelText('New comment')).toHaveProp('value', 'Called the plumber');
@@ -190,5 +189,6 @@ describe('task comments in the task editor', () => {
     expect(screen.getByLabelText('New comment')).toHaveProp('editable', false);
     expect(screen.getByRole('button', { name: 'Edit comment' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Delete comment' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add comment' })).toBeDisabled();
   });
 });

@@ -28,10 +28,10 @@ test.describe('task comments changed on another device', () => {
     const taskId = page.url().split('/tasks/')[1] ?? '';
     const path = `/api/tasks/${taskId}/comments`;
     await newComment.fill('Plumber says the valve is worn');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(rows).toHaveCount(1);
     await newComment.fill('Bought a new valve');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(rows).toHaveCount(2);
 
     const list = await page.request.get(path, { headers: csrf });
@@ -48,7 +48,7 @@ test.describe('task comments changed on another device', () => {
       failOnStatusCode: true,
     });
     await newComment.fill('Valve replaced');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(
       comments.getByText(
         'This task was made Done or Canceled elsewhere, so its comments cannot change.'

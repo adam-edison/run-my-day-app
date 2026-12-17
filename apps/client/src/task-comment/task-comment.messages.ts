@@ -3,13 +3,13 @@ import type {
   UnconfirmedCommentChange,
 } from '@run-my-day/core/task-comment-list';
 
-import type { AddFormTexts } from '../form/form.domain';
-
-export const ADD_COMMENT_TEXTS: AddFormTexts = {
+export const ADD_COMMENT_TEXTS = {
   formLabel: 'Add a comment',
   fieldLabel: 'New comment',
-  placeholder: 'Add a comment, press Enter',
-  savingMessage: 'Adding comment…',
+  placeholder: 'Write a comment in Markdown',
+  addTitle: 'Add comment',
+  retryTitle: 'Try again',
+  busyTitle: 'Adding comment…',
 };
 
 export const COMMENT_SAVE_ERRORS: Record<TaskCommentRejection, string> = {

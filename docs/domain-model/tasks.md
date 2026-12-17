@@ -157,7 +157,7 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
-A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of entries, each of which can have images. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task. Deleting a task records a deletion event for each of its comments.
+A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of Markdown entries, each of which can have links, embedded images, and collapsible sections, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task. Deleting a task records a deletion event for each of its comments.
 
 A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 

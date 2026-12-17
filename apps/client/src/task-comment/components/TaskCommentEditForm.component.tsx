@@ -1,9 +1,9 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
 import { SubmitButton } from '../../form/components/SubmitButton.component';
-import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { TaskCommentEditFormProps } from '../task-comment.domain';
 
@@ -17,11 +17,8 @@ export function TaskCommentEditForm({
   onCancel,
 }: TaskCommentEditFormProps) {
   const canEdit = canChange && !isSaving;
-  const enterProps = useEnterKey(() => {
-    if (canEdit) {
-      onSave();
-    }
-  });
+  const [isCaretAtEnd, setIsCaretAtEnd] = useState(true);
+  const end = text.length;
 
   return (
     <View role="listitem" style={styles.form}>
@@ -30,16 +27,19 @@ export function TaskCommentEditForm({
         isLabelShown={false}
         value={text}
         errorMessage={textError}
+        multiline
         editable={canEdit}
         autoFocus
-        onChangeText={onChangeText}
-        {...enterProps}
+        selection={isCaretAtEnd ? { start: end, end } : undefined}
+        onChangeText={changedText => {
+          setIsCaretAtEnd(false);
+          onChangeText(changedText);
+        }}
+        onBlur={() => setIsCaretAtEnd(false)}
         onKeyPress={event => {
           if (event.nativeEvent.key === 'Escape' && canEdit) {
             onCancel();
           }
-
-          enterProps.onKeyPress?.(event);
         }}
       />
       <View style={styles.actions}>

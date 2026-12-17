@@ -29,20 +29,19 @@ test.describe('task comments', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Fix sink');
     await expect(comments.getByText('No comments yet.')).toBeVisible();
-    await expect(newComment).toHaveAttribute('placeholder', 'Add a comment, press Enter');
+    await expect(newComment).toHaveAttribute('placeholder', 'Write a comment in Markdown');
     const taskId = page.url().split('/tasks/')[1] ?? '';
 
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByText('Enter a comment.')).toBeVisible();
     await expect(rows).toHaveCount(0);
 
     await newComment.fill('Plumber says the valve is worn');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(wornRow).toHaveText(/^\d{1,2} [A-Z][a-z]{2}.*Plumber says the valve is worn$/);
     await expect(newComment).toHaveValue('');
-    await expect(newComment).toBeFocused();
     await newComment.fill('Valve ordered');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(rows).toHaveText([/Valve ordered/, /Plumber says the valve is worn/]);
 
     await page.reload();
@@ -77,7 +76,7 @@ test.describe('task comments', () => {
 
     await loseNextResponse(page, '**/rpc/taskComments/add');
     await newComment.fill('Called the plumber');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByText('The server did not confirm this comment.')).toBeVisible();
     await expect(newComment).toHaveValue('Called the plumber');
     await comments.getByRole('button', { name: 'Try again' }).click();
@@ -137,7 +136,7 @@ test.describe('task comments', () => {
 
     await page.goto('/tasks/' + taskId);
     await newComment.fill('Temporary note');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     const temporaryRow = rows.filter({ hasText: 'Temporary note' });
     await temporaryRow.getByRole('button', { name: 'Delete comment' }).click();
     await deleteDialog.getByRole('button', { name: 'Delete' }).click();

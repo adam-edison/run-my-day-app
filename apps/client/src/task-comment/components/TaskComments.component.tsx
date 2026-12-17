@@ -4,23 +4,20 @@ import type {
 } from '@run-my-day/core/task-comment-list';
 import { StyleSheet, View } from 'react-native';
 
-import { AddForm } from '../../form/components/AddForm.component';
 import { Button } from '../../form/components/Button.component';
 import { DeleteConfirmation } from '../../form/components/DeleteConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
-import type { UnconfirmedSave } from '../../form/form.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskComments } from '../hooks/use-task-comments.hook';
 import {
-  ADD_COMMENT_TEXTS,
   COMMENT_LOAD_ERRORS,
   COMMENT_SAVE_ERRORS,
   UNCONFIRMED_COMMENT_CHANGES,
-  UNCONFIRMED_COMMENT_MESSAGE,
 } from '../task-comment.messages';
 import type { TaskCommentsProps } from '../task-comment.domain';
+import { TaskCommentAddForm } from './TaskCommentAddForm.component';
 import { TaskCommentList } from './TaskCommentList.component';
 
 export function TaskComments({
@@ -55,16 +52,15 @@ export function TaskComments({
     <View role="group" aria-label="Comments" style={styles.section}>
       <ThemedText variant="label">Comments</ThemedText>
       <ReadOnlyFields isReadOnly={isReadOnly}>
-        <AddForm
-          texts={ADD_COMMENT_TEXTS}
-          value={state.newText}
-          fieldError={state.textError}
+        <TaskCommentAddForm
+          text={state.newText}
+          textError={state.textError}
           saveError={isEditing ? null : saveError}
           canAdd={canEdit && (phase === 'ready' || phase === 'adding')}
           isSaving={phase === 'adding'}
-          unconfirmedSave={toUnconfirmedAdd(state, comments.addComment)}
-          onChangeValue={comments.changeNewText}
-          onSubmit={comments.addComment}
+          isUnconfirmed={state.unconfirmedChange === 'add'}
+          onChangeText={comments.changeNewText}
+          onAdd={comments.addComment}
         />
         <TaskCommentList
           state={state}
@@ -97,15 +93,6 @@ function toSaveError({ rejection, unconfirmedChange }: TaskCommentListState): st
 
   const isOtherChange = unconfirmedChange !== null && unconfirmedChange !== 'add';
   return isOtherChange ? UNCONFIRMED_COMMENT_CHANGES[unconfirmedChange] : null;
-}
-
-function toUnconfirmedAdd(
-  { unconfirmedChange }: TaskCommentListState,
-  onAction: () => void
-): UnconfirmedSave | null {
-  return unconfirmedChange === 'add'
-    ? { message: UNCONFIRMED_COMMENT_MESSAGE, actionTitle: 'Try again', onAction }
-    : null;
 }
 
 const styles = StyleSheet.create({

@@ -35,13 +35,13 @@ test.describe('task comment layout', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Fix sink');
     await newComment.fill('Valve ordered');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByRole('listitem')).toHaveCount(1);
 
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
 
     await newComment.fill('x'.repeat(2000));
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByRole('listitem')).toHaveCount(2);
     await comments
       .getByRole('listitem')

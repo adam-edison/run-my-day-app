@@ -24,7 +24,7 @@ test.describe('task comments after an expired session', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Fix sink');
     await newComment.fill('Plumber says the valve is worn');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByRole('listitem')).toHaveCount(1);
 
     await newComment.fill('Bought a new valve');
@@ -40,6 +40,7 @@ test.describe('task comments after an expired session', () => {
     await expect(editField).toHaveValue('Plumber says the valve is old');
     await expect(newComment).toHaveValue('Bought a new valve');
     await comments.getByRole('button', { name: 'Save' }).click();
+    await expect(editField).toHaveCount(0);
     await expect(comments.getByText('Plumber says the valve is old')).toBeVisible();
   });
 
@@ -62,14 +63,14 @@ test.describe('task comments after an expired session', () => {
     await addAndOpenTask(page, 'Fix sink');
     await newComment.fill('Bought a new valve');
     await endAccountSessions(baseURL ?? '', account);
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
 
     await expect(signInForm).toBeVisible();
     await fillSignIn(page, account);
     await signInForm.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(newComment).toHaveValue('Bought a new valve');
-    await newComment.press('Enter');
+    await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(comments.getByRole('listitem')).toHaveText([/Bought a new valve/]);
   });
 });
