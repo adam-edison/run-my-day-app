@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-27  
-**Revised:** 2026-12-05
+**Revised:** 2026-12-16
 
 ## Context and Problem Statement
 
@@ -22,12 +22,11 @@ Chosen option: "Web first, with early trials of phone capabilities", because fea
 
 - Good, because the trials show early whether the phones can do what the design assumes, before features depend on it. The trials cover background audio with the screen locked on Android and iOS, on-device text-to-speech speed with ONNX Runtime, audio starting within 100 milliseconds of its start mark on a phone, and local storage for offline use.
 - Good, because every component is a React Native component, and all logic is in the shared core package, so shared code carries over to the phones unchanged. No web-only shortcuts are taken.
-- Good, because layouts are responsive from the start, so they fit phone screens.
+- Good, because layouts target phone screens first, as DR-0105 states.
 - Bad, because mobile work waits until the features are built, except for the trials of phone capabilities.
 - Bad, because the platforms ship in order: the web app in Alpha 1, the Android app in Alpha 2, and the iOS app in Beta. The phone apps are not usable until mobile work starts.
 - Bad, because only the web platform shell is built at first. The Android and iOS parts, such as background audio, are built later in platform-specific files.
 - Bad, because a failed trial can change the design.
-- Bad, because layouts made for a desktop screen may still need changes on phones.
 
 ## Pros and Cons of the Options
 
