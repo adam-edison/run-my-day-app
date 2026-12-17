@@ -1,10 +1,11 @@
-import { and, not } from 'xstate';
+import { and, not, or } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { readNewTaskTitle } from './routine-editor-changes.helpers';
 import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
 import {
   toArchiveDialogStates,
+  toAutosaveGuards,
   toAutosaveRegion,
   toLoadingStates,
 } from '../editor/editor-regions.helpers';
@@ -14,6 +15,8 @@ import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.d
 const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
 const archiveDialogStates = toArchiveDialogStates('routineEditor');
+
+const { isSaved, isUnsaved } = toAutosaveGuards('routineEditor');
 
 const archiveAnswers = {
   archiveSaved: { target: 'closed', actions: 'recordArchiveSaved' },
@@ -39,7 +42,11 @@ const dialogRegion = {
       },
     },
     archiving: {
-      invoke: { src: 'archiveRoutine', input: readRoutineIdRequest },
+      initial: 'awaitingSave',
+      states: {
+        awaitingSave: { always: { guard: or([isSaved, isUnsaved]), target: 'sending' } },
+        sending: { invoke: { src: 'archiveRoutine', input: readRoutineIdRequest } },
+      },
       on: archiveAnswers,
     },
     restoring: {
@@ -83,8 +90,8 @@ export function createRoutineEditorMachine(
       open: {
         type: 'parallel',
         on: {
-          nameChanged: { actions: 'raiseNameChange' },
-          draftRestored: { actions: 'raiseRestored' },
+          nameChanged: { guard: not('isArchived'), actions: 'raiseNameChange' },
+          draftRestored: { guard: not('isArchived'), actions: 'raiseRestored' },
         },
         states: {
           entries: {
@@ -92,8 +99,12 @@ export function createRoutineEditorMachine(
             states: {
               editing: {
                 on: {
-                  entryMoved: { actions: 'raiseMove' },
-                  selectStarted: { target: 'selecting', actions: 'clearSelection' },
+                  entryMoved: { guard: not('isArchived'), actions: 'raiseMove' },
+                  selectStarted: {
+                    guard: not('isArchived'),
+                    target: 'selecting',
+                    actions: 'clearSelection',
+                  },
                 },
               },
               selecting: {
@@ -113,9 +124,10 @@ export function createRoutineEditorMachine(
               idle: {
                 on: {
                   taskTitleChanged: { actions: 'clearTaskAddProblem' },
-                  taskChosen: { actions: addedEntry },
-                  routineChosen: { actions: addedEntry },
+                  taskChosen: { guard: not('isArchived'), actions: addedEntry },
+                  routineChosen: { guard: not('isArchived'), actions: addedEntry },
                   newTaskRequested: [
+                    { guard: 'isArchived' },
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
                     { target: 'creating', actions: ['clearTaskAddProblem', 'markTaskPending'] },
                   ],
@@ -135,6 +147,10 @@ export function createRoutineEditorMachine(
             ...autosaveRegion,
             states: {
               ...autosaveRegion.states,
+              waiting: {
+                ...autosaveRegion.states.waiting,
+                on: { ...autosaveRegion.states.waiting.on, archiveConfirmed: 'saving' },
+              },
               refused: { entry: 'refreshOnStaleEntries' },
               saved: {
                 always: {

@@ -72,4 +72,25 @@ describe('routine archive API', () => {
     expect(archived.body.json).toMatchObject({ code: 'NOT_FOUND' });
     expect(restored.body.json).toMatchObject({ code: 'NOT_FOUND' });
   });
+
+  it('refuses to edit an archived routine and saves the edit once it is restored', async () => {
+    const client = openRoutineApi(userId);
+    const id = await addRoutine(client, 'Cleaning routine');
+    const edit = { json: { id, name: 'Kitchen routine', entries: [] } };
+
+    await client.post('/rpc/routines/archive').send({ json: { id } });
+    const refused = await client.post('/rpc/routines/update').send(edit);
+    const whileArchived = await client.post('/rpc/routines/get').send({ json: { id } });
+    await client.post('/rpc/routines/restore').send({ json: { id } });
+    const saved = await client.post('/rpc/routines/update').send(edit);
+
+    expect(refused.status).toBe(423);
+    expect(refused.body.json).toMatchObject({
+      code: 'LOCKED',
+      message: 'An archived routine cannot be edited until it is restored.',
+    });
+    expect(whileArchived.body.json).toMatchObject({ name: 'Cleaning routine', isArchived: true });
+    expect(saved.status).toBe(200);
+    expect(saved.body.json).toMatchObject({ name: 'Kitchen routine', isArchived: false });
+  });
 });

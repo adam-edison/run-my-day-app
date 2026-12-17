@@ -43,6 +43,8 @@ export const ADD_ENTRY_TEXTS: AddFormTexts = {
   savingMessage: 'Adding task…',
 };
 
+const ARCHIVED_ELSEWHERE = 'This routine was archived elsewhere, so it cannot be edited.';
+
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
@@ -52,6 +54,7 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   containsItself: routineContainsItselfMessage,
   tooLong: routineTooLongMessage,
   tooDeep: routineDepthLimitMessage,
+  routineLocked: `${ARCHIVED_ELSEWHERE} Your changes are not saved.`,
 };
 
 const UNCONFIRMED_CHANGES: Record<UnconfirmedRoutineChange, string> = {

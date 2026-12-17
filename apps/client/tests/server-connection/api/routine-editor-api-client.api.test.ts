@@ -83,6 +83,7 @@ describe('client RPC adapters for the routine editor', () => {
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'tooLong' },
       { code: 'CONTAINS_ITSELF', status: 422, rejection: 'containsItself' },
       { code: 'TOO_DEEP', status: 422, rejection: 'tooDeep' },
+      { code: 'LOCKED', status: 423, rejection: 'routineLocked' },
     ];
     const replies = [...saveFailures, { code: 'BAD_REQUEST', status: 400 }].values();
     const origin = await startHttpServer((_request, response) => {

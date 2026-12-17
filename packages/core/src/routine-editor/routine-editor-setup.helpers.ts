@@ -56,6 +56,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
       isTaskPending: ({ context }) => context.isTaskPending,
+      isArchived: ({ context }) => context.isArchived,
     },
     actions: {
       raiseNameChange: raise(toNameChange),

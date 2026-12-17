@@ -41,6 +41,30 @@ describe('archiving a routine in the routine editor', () => {
     ]);
   });
 
+  it('greys out the name and entries of an archived routine until it is restored', async () => {
+    const wipe = toTask('wipe', 'Wipe counter', [5]);
+    const cleaning = toRoutine('cleaning', 'Cleaning routine', [wipe]);
+    const { clients } = createRoutineClients([cleaning], [wipe]);
+    await openTasks(clients, '/routines/cleaning');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Archive routine' }));
+    await user.press(screen.getByRole('button', { name: 'Archive' }));
+    await screen.findByRole('button', { name: 'Restore routine' });
+
+    expect(screen.getByRole('button', { name: 'Restore routine' })).toBeEnabled();
+    expect(screen.getByLabelText('Name')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeDisabled();
+    expect(screen.queryByLabelText('Task or routine')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Restore routine' }));
+    await screen.findByRole('button', { name: 'Archive routine' });
+
+    expect(screen.getByLabelText('Name')).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeEnabled();
+    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+  });
+
   it('keeps the archived routine in the routine that holds it', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);

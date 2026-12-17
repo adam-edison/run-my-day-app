@@ -34,3 +34,10 @@ export class RoutineTooLongError extends Error {
     this.name = 'RoutineTooLongError';
   }
 }
+
+export class RoutineArchivedError extends Error {
+  constructor() {
+    super('An archived routine cannot be edited until it is restored.');
+    this.name = 'RoutineArchivedError';
+  }
+}

@@ -6,6 +6,7 @@ import {
 } from '../../src/routine-editor/routine-editor';
 import {
   startReadyRoutineEditor,
+  toEntryNames,
   toRoutine,
   toTask,
 } from '../_fixtures/routine-editor/ready-routine-editor';
@@ -108,5 +109,48 @@ describe('archiving and restoring in the routine editor machine', () => {
       expect(toRoutineEditorState(actor.getSnapshot()).unconfirmedChange).toBe('restore')
     );
     expect(toRoutineEditorState(actor.getSnapshot()).isArchived).toBe(true);
+  });
+
+  it('saves a name typed just before the archive, and then archives the routine', async () => {
+    const routine = toRoutine('Evening routine', []);
+    const { actor, routineApi } = await startReadyRoutineEditor({ routine });
+
+    actor.send({ type: 'nameChanged', name: 'Evening wind down' });
+    actor.send({ type: 'archiveRequested' });
+    actor.send({ type: 'archiveConfirmed' });
+    await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).isArchived).toBe(true));
+
+    const save = vi.mocked(routineApi.saveRoutine).mock;
+    const archive = vi.mocked(routineApi.archiveRoutine).mock;
+    expect(save.calls.map(([request]) => request.name)).toEqual(['Evening wind down']);
+    expect(save.invocationCallOrder[0]).toBeLessThan(archive.invocationCallOrder[0]!);
+  });
+
+  it('ignores every edit to an archived routine and saves nothing', async () => {
+    const shower = toTask('Shower', 600);
+    const vitamins = toTask('Vitamins', 60);
+    const routine = { ...toRoutine('Morning routine', [shower]), isArchived: true };
+    const { actor, routineApi, taskApi } = await startReadyRoutineEditor({
+      routine,
+      tasks: [shower, vitamins],
+    });
+    const [showerEntry] = actor.getSnapshot().context.draft.entries;
+
+    actor.send({ type: 'nameChanged', name: 'Evening routine' });
+    actor.send({ type: 'taskChosen', task: vitamins });
+    actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
+    actor.send({ type: 'newTaskRequested', title: 'Floss' });
+    actor.send({ type: 'selectStarted' });
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    const state = toRoutineEditorState(actor.getSnapshot());
+    expect([state.name, state.entryMode, state.saveStatus]).toEqual([
+      'Morning routine',
+      'editing',
+      'saved',
+    ]);
+    expect(toEntryNames(state.entries)).toEqual(['Shower']);
+    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
+    expect(taskApi.createTask).not.toHaveBeenCalled();
   });
 });

@@ -38,6 +38,7 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
   CONTAINS_ITSELF: 'containsItself',
   TOO_DEEP: 'tooDeep',
   UNPROCESSABLE_CONTENT: 'tooLong',
+  LOCKED: 'routineLocked',
 };
 
 export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {

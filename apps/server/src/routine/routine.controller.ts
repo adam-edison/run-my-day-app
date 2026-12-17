@@ -3,6 +3,7 @@ import { ORPCError } from '@orpc/server';
 import { resolveApiResult } from '../api/api.domain';
 import type { RoutineControllerInput } from './routine.domain';
 import {
+  RoutineArchivedError,
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
@@ -49,6 +50,10 @@ export class RoutineController {
 function toRoutineApiError(error: unknown): unknown {
   if (error instanceof RoutineNotFoundError) {
     return new ORPCError('NOT_FOUND');
+  }
+
+  if (error instanceof RoutineArchivedError) {
+    return new ORPCError('LOCKED', { status: 423, message: error.message });
   }
 
   if (error instanceof RoutineEntryMissingError) {

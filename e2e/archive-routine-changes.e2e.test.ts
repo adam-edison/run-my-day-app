@@ -28,6 +28,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await archiveOpenRoutine(page);
 
     await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(readVisibleName(page)).not.toBeEditable();
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
     await expect
       .poll(async () => {
@@ -53,14 +54,31 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await expect(page.getByRole('dialog', { name: 'Archive this routine?' })).toBeHidden();
   });
 
+  test('refuses a name change after another tab archived the routine', async ({ page }) => {
+    await createAccount(page, 'archive-routine-locked@example.com');
+    const evening = await addRoutineThroughApi(page, 'Evening routine', []);
+    await page.goto('/routines/' + evening);
+    await expect(readVisibleName(page)).toHaveValue('Evening routine');
+    await page.request.post('/api/routines/' + evening + '/archive', { headers: csrf });
+
+    await readVisibleName(page).fill('Evening wind down');
+
+    await expect(page.getByRole('alert')).toHaveText(
+      'This routine was archived elsewhere, so it cannot be edited. Your changes are not saved.'
+    );
+    const saved = await page.request.get('/api/routines/' + evening, { headers: csrf });
+    const { name, isArchived } = await saved.json();
+    expect({ name, isArchived }).toEqual({ name: 'Evening routine', isArchived: true });
+  });
+
   test('keeps the routine open and says how to check after a server error on archive and on restore', async ({
     page,
   }) => {
     const longName = 'Flaky routine '.repeat(15).trim().slice(0, 200);
     await createAccount(page, 'archive-routine-error@example.com');
-    const flaky = await addRoutineThroughApi(page, 'Flaky routine', []);
+    const flaky = await addRoutineThroughApi(page, longName, []);
     await page.goto('/routines/' + flaky);
-    await expect(readVisibleName(page)).toHaveValue('Flaky routine');
+    await expect(readVisibleName(page)).toHaveValue(longName);
     await page.route('**/rpc/routines/archive', route => route.abort('failed'));
 
     await archiveOpenRoutine(page);
@@ -70,7 +88,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
     );
     await expect(page.getByRole('dialog', { name: 'Archive this routine?' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Archive routine' })).toBeVisible();
-    await expect(readVisibleName(page)).toHaveValue('Flaky routine');
+    await expect(readVisibleName(page)).toHaveValue(longName);
 
     await page.unroute('**/rpc/routines/archive');
     await archiveOpenRoutine(page);
@@ -82,15 +100,6 @@ test.describe('archive a routine after changes from elsewhere', () => {
       'The server did not confirm the restore. Open the routine again to check.'
     );
     await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
-
-    await page.route('**/rpc/routines/update', route => route.abort('failed'));
-    await readVisibleName(page).fill(longName);
-    await expect(page.getByText('Not saved yet. The app keeps trying')).toBeVisible();
-    await page.getByRole('button', { name: 'Restore routine' }).click();
-
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server did not confirm the restore. Open the routine again to check.'
-    );
     await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
   });
 

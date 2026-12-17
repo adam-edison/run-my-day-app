@@ -21,6 +21,7 @@ import type {
   SavedRoutine,
 } from './routine.domain';
 import {
+  RoutineArchivedError,
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
@@ -62,7 +63,11 @@ export class RoutineService implements RoutineServiceInterface {
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
     await this.routineRepository.lockRoutines(this.userId);
     const saved = await this.findSavedEntries(request.entries);
-    requireRoutine(request.id, saved);
+    const routine = requireRoutine(request.id, saved);
+
+    if (routine.isArchived) {
+      throw new RoutineArchivedError();
+    }
 
     if (!request.entries.every(entry => hasSavedEntry(entry, saved))) {
       throw new RoutineEntryMissingError();
