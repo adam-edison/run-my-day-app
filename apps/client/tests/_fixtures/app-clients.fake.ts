@@ -63,9 +63,10 @@ interface AppClientFakes {
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
+  const deviceClients = createDeviceClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+  return { ...dataClients, ...deviceClients, ...authenticationClients, ...appUpdateClients };
 }
 
 function createAppUpdateClientsFake({
@@ -82,10 +83,6 @@ function createDataClientsFake({
   healthApi = new HealthApiFake(),
   historyApi = new HistoryApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
-  deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
-  clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
-  screenWakeLock = new ScreenWakeLockFake(),
-  ids = new IdClientFake(),
 }: AppClientFakes) {
   const copiedSteps = new CopiedStepsClient();
   return {
@@ -96,11 +93,16 @@ function createDataClientsFake({
     healthApi,
     historyApi,
     dayAndTimeApi,
-    deviceTimeZone,
-    clock,
-    screenWakeLock,
-    ids,
   };
+}
+
+function createDeviceClientsFake({
+  deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
+  clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+  screenWakeLock = new ScreenWakeLockFake(),
+  ids = new IdClientFake(),
+}: AppClientFakes) {
+  return { deviceTimeZone, clock, screenWakeLock, ids };
 }
 
 function createAuthenticationClientsFake({

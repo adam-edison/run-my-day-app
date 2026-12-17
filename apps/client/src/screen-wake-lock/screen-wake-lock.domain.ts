@@ -12,3 +12,13 @@ export interface ScreenWakeLockInterface {
   keepScreenOn(): Promise<HeldScreenWakeLock | null>;
   onPageShown(listener: () => void): () => void;
 }
+
+export interface KeptScreenOn {
+  isOn: boolean;
+  isRefused: boolean;
+  toggle(): void;
+}
+
+export interface KeepScreenOnButtonProps {
+  screenOn: KeptScreenOn;
+}

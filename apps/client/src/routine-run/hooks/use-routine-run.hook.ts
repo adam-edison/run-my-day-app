@@ -19,12 +19,12 @@ export function useRoutineRun(id: string) {
   const state = toRoutineRunState(snapshot);
   const isRunning = state.phase === 'running';
   const now = useTicker(clock, isRunning);
-  const { isScreenOnRefused } = useKeptScreenOn(isRunning);
+  const screenOn = useKeptScreenOn(isRunning);
 
   return {
     state,
     now,
-    isScreenOnRefused,
+    screenOn,
     confirmDone(): void {
       send({ type: 'doneConfirmed' });
     },

@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { ScreenKeeping, ScreenWakeLockInterface } from '../screen-wake-lock.domain';
+import type {
+  KeptScreenOn,
+  ScreenKeeping,
+  ScreenWakeLockInterface,
+} from '../screen-wake-lock.domain';
 
-export function useKeptScreenOn(isKeptOn: boolean) {
+export function useKeptScreenOn(isRunning: boolean): KeptScreenOn {
   const { screenWakeLock } = useAppClients();
+  const [isWanted, setIsWanted] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [isRefused, setIsRefused] = useState(false);
+  const isKeptOn = isRunning && isWanted;
 
   useEffect(() => {
     if (!isKeptOn) {
@@ -23,9 +30,23 @@ export function useKeptScreenOn(isKeptOn: boolean) {
       stopListening();
       keeping.held?.release();
     };
-  }, [screenWakeLock, isKeptOn]);
+  }, [screenWakeLock, isKeptOn, attempt]);
 
-  return { isScreenOnRefused: isKeptOn && isRefused };
+  const isOn = isWanted && !isRefused;
+
+  return {
+    isOn,
+    isRefused: isWanted && isRefused,
+    toggle(): void {
+      if (isOn) {
+        setIsWanted(false);
+        return;
+      }
+
+      setIsWanted(true);
+      setAttempt(count => count + 1);
+    },
+  };
 }
 
 async function keepScreenOn(

@@ -144,6 +144,14 @@ export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   return results.length > 0 && results.every(Boolean);
 }
 
+export function isOnTop(locator: Locator): Promise<boolean> {
+  return locator.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return element.contains(top);
+  });
+}
+
 async function isRoundInItsCell(item: Locator): Promise<boolean> {
   const box = await item.boundingBox();
   const cellBox = await item.locator('..').boundingBox();
