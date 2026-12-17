@@ -17,6 +17,8 @@ export function TaskViewTitle({
   onChoose,
   onRename,
   onDelete,
+  focusReturnViewId,
+  onFocusReturned,
   ...listProps
 }: TaskViewTitleProps) {
   const styles = useStyles();
@@ -34,6 +36,13 @@ export function TaskViewTitle({
     wasOpen.current = isOpen;
     isFocusHandedOff.current = false;
   }, [isOpen]);
+
+  useEffect(() => {
+    if (focusReturnViewId !== null && !isOpen) {
+      titleRef.current?.focus();
+      onFocusReturned();
+    }
+  }, [focusReturnViewId, isOpen, onFocusReturned]);
 
   return (
     <>
@@ -65,6 +74,8 @@ export function TaskViewTitle({
       >
         <TaskViewList
           {...listProps}
+          focusReturnViewId={null}
+          onFocusReturned={onFocusReturned}
           onChoose={id => {
             setIsOpen(false);
             onChoose(id);

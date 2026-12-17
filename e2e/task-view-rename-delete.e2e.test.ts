@@ -1,12 +1,13 @@
 import { fillNewAccount } from './_fixtures/account';
-import { checkLongNameLayout } from './_fixtures/task-view-menu-layout';
+import { isInsideScreen } from './_fixtures/boxes';
+import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView, listTaskViewNames } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('renaming and deleting task views', () => {
-  test('renames and deletes views from the picker on a phone, keeps the open view when another view changes, and drops an unsaved sort with the open view', async ({
+  test('renames and deletes views from the picker on a phone, keeps the open view when another view changes, drops an unsaved sort with the open view, and fits a long name, the menu, and both dialogs', async ({
     page,
   }) => {
     const account = {
@@ -113,8 +114,37 @@ test.describe('renaming and deleting task views', () => {
     await renameDialog.getByRole('button', { name: 'Save' }).click();
     await expect(renameDialog).toBeHidden();
 
-    await checkLongNameLayout(page, views, () => viewTitle.click());
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await checkLongNameLayout(page, page.getByLabel('Views', { exact: true }), async () => {});
+    await viewTitle.click();
+    await expect
+      .poll(() =>
+        readTaskViewsLayout(page, {
+          parts: [
+            views.getByRole('button', { name: 'A'.repeat(200), exact: true }),
+            views.getByRole('button', { name: /^More for / }),
+          ],
+          list: views,
+          rows: viewRows,
+        })
+      )
+      .toEqual({
+        arePartsOnScreen: true,
+        isPageInsideScreenWidth: true,
+        arePartsApart: true,
+        isEachViewRowOnOneLine: true,
+        areViewRowsApart: true,
+        areViewRowsInsideTheList: true,
+      });
+    await views.getByRole('button', { name: /^More for / }).click();
+    await expect.poll(() => isInsideScreen(page, page.getByRole('menu'))).toBe(true);
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await expect.poll(() => isInsideScreen(page, deleteDialog)).toBe(true);
+    await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
+    await viewTitle.click();
+    await views.getByRole('button', { name: /^More for / }).click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    await nameField.fill('');
+    await renameDialog.getByRole('button', { name: 'Save' }).click();
+    await expect(renameDialog.getByText('Enter a name.')).toBeVisible();
+    await expect.poll(() => isInsideScreen(page, renameDialog)).toBe(true);
   });
 });

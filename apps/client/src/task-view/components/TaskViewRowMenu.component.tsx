@@ -1,14 +1,11 @@
 import Ellipsis from 'lucide-react-native/icons/ellipsis';
-import { useEffect, useRef } from 'react';
-import { Pressable } from 'react-native';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import type { View } from 'react-native';
 
+import { IconButton } from '../../form/components/IconButton.component';
 import { Menu } from '../../layout/components/Menu.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
-import type { ViewElement } from '../../layout/layout.domain';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius } from '../../theme/theme.domain';
 import type { TaskViewRowMenuProps } from '../task-view.domain';
 
 export function TaskViewRowMenu({
@@ -18,10 +15,8 @@ export function TaskViewRowMenu({
   onDelete,
   onFocusReturned,
 }: TaskViewRowMenuProps) {
-  const styles = useStyles();
-  const colors = useThemeColors();
   const menu = useMenuAnchor();
-  const buttonRef = useRef<ViewElement>(null);
+  const buttonRef = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(() => {
     if (isFocusReturned) {
@@ -37,22 +32,13 @@ export function TaskViewRowMenu({
 
   return (
     <>
-      <Pressable
+      <IconButton
         ref={buttonRef}
-        role="button"
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={menu.isOpen}
-        style={styles.button}
+        label={label}
+        icon={Ellipsis}
+        menuState={menu.isOpen ? 'open' : 'closed'}
         onPress={menu.open}
-      >
-        <Ellipsis
-          aria-hidden
-          size={18}
-          strokeWidth={iconStrokeWidth}
-          color={colors.mutedForeground}
-        />
-      </Pressable>
+      />
       <Menu
         label={label}
         footer={null}
@@ -74,14 +60,3 @@ export function TaskViewRowMenu({
     </>
   );
 }
-
-const useStyles = themedStyles(() => ({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
-  },
-}));

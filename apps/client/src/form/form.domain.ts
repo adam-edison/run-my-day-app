@@ -1,5 +1,13 @@
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+import type {
+  Animated,
+  GestureResponderEvent,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
 
@@ -135,7 +143,8 @@ export interface IconButtonProps {
   caption?: string;
   disabled?: boolean;
   isSkippedByTab?: boolean;
-  onPress: () => void;
+  menuState?: 'open' | 'closed';
+  onPress: (event: GestureResponderEvent) => void;
 }
 
 export interface LabeledIconButtonProps {

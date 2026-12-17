@@ -6,7 +6,11 @@ import type {
 import { useRef, useState } from 'react';
 
 import type { DeleteViewProps, RenameViewProps } from '../task-view.domain';
-import { DELETE_FAILED_MESSAGE, RENAME_FAILED_MESSAGE } from '../task-view.messages';
+import {
+  DELETE_FAILED_MESSAGE,
+  RENAME_FAILED_MESSAGE,
+  VIEW_DELETED_ELSEWHERE_MESSAGE,
+} from '../task-view.messages';
 
 export function useTaskViewManage(
   snapshot: TaskViewPickerSnapshot,
@@ -21,7 +25,7 @@ export function useTaskViewManage(
     isSaving: snapshot.matches({ ready: { rename: 'renaming' } }),
     name: context.renameName,
     nameProblem: context.renameProblem,
-    problem: context.hasRenameFailed ? RENAME_FAILED_MESSAGE : null,
+    problem: toRenameFailure(context.isRenamedViewMissing, context.hasRenameFailed),
     onClose: () => send({ type: 'renameClosed' }),
     onNameChange: name => send({ type: 'renameNameChanged', name }),
     onSave: () => send({ type: 'renameRequested' }),
@@ -51,4 +55,12 @@ export function useTaskViewManage(
       send({ type: 'deleteOpened', id });
     },
   };
+}
+
+function toRenameFailure(isRenamedViewMissing: boolean, hasRenameFailed: boolean): string | null {
+  if (isRenamedViewMissing) {
+    return VIEW_DELETED_ELSEWHERE_MESSAGE;
+  }
+
+  return hasRenameFailed ? RENAME_FAILED_MESSAGE : null;
 }
