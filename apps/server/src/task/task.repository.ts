@@ -21,29 +21,7 @@ import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
 import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
-
-const taskColumns = {
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  notes: task.notes,
-  createdAt: task.createdAt,
-  dueDate: task.dueDate,
-  dueTime: task.dueTime,
-  repeat: task.repeat,
-};
-
-const stepColumns = {
-  id: step.id,
-  taskId: step.taskId,
-  position: step.position,
-  title: step.title,
-  estimateSeconds: step.estimateSeconds,
-  loopCount: step.loopCount,
-  status: step.status,
-  timeSpentSeconds: step.timeSpentSeconds,
-};
+import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
@@ -105,13 +83,34 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat, removedRepeat }: TaskUpdate,
+    {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      steps,
+      due,
+      repeat,
+      removedRepeat,
+      lastCompletedAt,
+    }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
+    const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, priority, notes, ...toDueColumns(due), repeat, removedRepeat })
+      .set({
+        title,
+        status,
+        priority,
+        notes,
+        ...toDueColumns(due),
+        repeat,
+        removedRepeat,
+        lastCompletedAt: completedAt,
+      })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -197,6 +196,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       dueDate,
       dueTime,
       repeat,
+      lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
@@ -204,10 +204,13 @@ export class TaskRepository implements TaskRepositoryInterface {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
+    return {
+      ...fields,
+      createdAt: createdAt.toISOString(),
+      steps,
+      due,
+      repeat: savedRepeat,
+      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
+    };
   }
-}
-
-function toDueColumns(due: NewTask['due']) {
-  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
 }

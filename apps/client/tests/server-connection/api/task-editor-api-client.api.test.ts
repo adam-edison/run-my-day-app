@@ -12,6 +12,7 @@ describe('client RPC adapters for the task editor', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       repeat: null,
       status: 'ready' as const,
       priority: 'none' as const,
@@ -85,7 +86,13 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
-    const progress = { status: 'ready' as const, steps: [], due: null, repeat: null };
+    const progress = {
+      status: 'ready' as const,
+      steps: [],
+      due: null,
+      repeat: null,
+      lastCompletedAt: null,
+    };
     await expect(taskApi.restoreProgress({ id, ...progress }, signal)).resolves.toEqual({
       type: 'restored',
       task,
@@ -108,7 +115,9 @@ describe('client RPC adapters for the task editor', () => {
       [
         '/rpc/tasks/restoreProgress',
         'orpc',
-        { json: { id, status: 'ready', steps: [], due: null, repeat: null } },
+        {
+          json: { id, status: 'ready', steps: [], due: null, repeat: null, lastCompletedAt: null },
+        },
       ],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
       ['/rpc/tasks/delete', 'orpc', { json: { id } }],

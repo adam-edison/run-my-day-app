@@ -24,6 +24,7 @@ describe('restoring task progress through the API', () => {
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
         repeat: null,
+        lastCompletedAt: null,
       },
     });
 
@@ -55,6 +56,7 @@ describe('restoring task progress through the API', () => {
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
         due: null,
         repeat: null,
+        lastCompletedAt: null,
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -137,6 +139,7 @@ describe('restoring task progress through the API', () => {
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
+        lastCompletedAt: null,
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -183,6 +186,7 @@ describe('restoring task progress through the API', () => {
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
+        lastCompletedAt: null,
       },
     });
     const task = await client.post('/rpc/tasks/get').send({ json: { id } });

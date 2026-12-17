@@ -24,6 +24,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
       notes: '',
       status: 'ready' as const,
@@ -75,6 +76,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
       notes: '',
       status: 'ready' as const,

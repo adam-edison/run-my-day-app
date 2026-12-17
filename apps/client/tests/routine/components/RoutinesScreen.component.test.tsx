@@ -27,6 +27,7 @@ describe('routines screen', () => {
             task: {
               id: 'shower',
               createdAt: '2026-12-10T09:00:00.000Z',
+              lastCompletedAt: null,
               title: 'Shower',
               status: 'ready',
               priority: 'none',

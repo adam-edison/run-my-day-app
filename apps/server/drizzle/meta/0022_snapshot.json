@@ -1,5 +1,5 @@
 {
-  "id": "3adbab76-03d2-4eae-ae28-5c605bc90aad",
+  "id": "de2f8b22-5853-47f0-b493-2735a66de7f1",
   "prevId": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "version": "7",
   "dialect": "postgresql",
@@ -1394,9 +1394,9 @@
           "primaryKey": false,
           "notNull": false
         },
-        "removed_repeat": {
-          "name": "removed_repeat",
-          "type": "jsonb",
+        "last_completed_at": {
+          "name": "last_completed_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }
