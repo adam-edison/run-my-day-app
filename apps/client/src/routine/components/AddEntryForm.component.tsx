@@ -8,9 +8,9 @@ import { AddForm } from '../../form/components/AddForm.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
-import { ADD_TASK_TEXTS } from '../../task/task.messages';
 import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
 import type { AddEntryFormProps } from '../routine.domain';
+import { ADD_ENTRY_TEXTS } from '../routine.messages';
 import { RoutineIcon } from './RoutineIcon.component';
 
 const LIST_ID = 'matching-entries';
@@ -48,7 +48,7 @@ export function AddEntryForm({
   return (
     <View style={styles.form}>
       <AddForm
-        texts={ADD_TASK_TEXTS}
+        texts={ADD_ENTRY_TEXTS}
         value={title}
         fieldError={titleError}
         saveError={saveError}

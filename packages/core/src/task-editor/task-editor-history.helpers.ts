@@ -162,6 +162,10 @@ function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
     return 'title';
   }
 
+  if (previous.notes !== draft.notes) {
+    return 'notes';
+  }
+
   if (previous.status !== draft.status) {
     return 'status';
   }

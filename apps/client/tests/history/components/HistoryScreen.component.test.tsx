@@ -44,6 +44,7 @@ describe('History screen', () => {
           steps: { old: steps, new: null },
           status: { old: 'ready', new: null },
           priority: { old: 'none', new: null },
+          notes: { old: '', new: null },
           due: { old: null, new: null },
           repeat: { old: null, new: null },
         },

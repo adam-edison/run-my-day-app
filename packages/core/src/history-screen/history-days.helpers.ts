@@ -167,13 +167,14 @@ function toTaskEditParts(
   event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
   moment: HistoryMoment
 ): string[] {
-  const { title, priority, steps, stepOrder, due, repeat } = event.changes;
+  const { title, priority, notes, steps, stepOrder, due, repeat } = event.changes;
   const momentKey = toMomentKey(event);
   const isStatusMoment = moment.statusMoments.has(momentKey);
   return [
     title === undefined ? '' : `Renamed from ${title.old}`,
     priority === undefined ? '' : `Priority changed to ${taskPriorityLabels[priority.new]}`,
     due === undefined ? '' : toDueChangeText(due.new, moment.today),
+    notes === undefined ? '' : 'Notes changed',
     repeat === undefined ? '' : toRepeatChangeText(repeat.new, isStatusMoment),
     steps === undefined ? '' : 'Steps changed',
     stepOrder === undefined ? '' : 'Steps reordered',
