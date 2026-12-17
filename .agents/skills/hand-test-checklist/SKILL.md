@@ -61,6 +61,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 Every question for the developer, including a build plan to confirm, goes on the checklist page, never only in chat.
 
 - Write `~/run-my-day-hand-tests/decisions/<ticket>-<short-name>.md`. Its first line is `# <the question>`. Then give the background, the current code with file and lines, and the proposed change, in short paragraphs. Write each option as a list item that starts `- **A. <option>**`, with its cost, and mark the recommended one.
+- Write each link to a local page with the Mac's network address from `ipconfig getifaddr en0`, such as `http://192.168.1.153:3091/`, never `localhost`, so the developer can open it on the phone. Serve design files with `python3 -m http.server <port> --bind 0.0.0.0`.
 - The page lists each decision without a newer answer under "Decisions waiting for you", with a choice for each option letter and a notes field.
 - Each `RESULTS decision-<file name>` line means the developer answered in `~/run-my-day-hand-tests/results/decision-<file name>-<time>.md`. Read it at once and act on it.
 - In chat, say only that a decision is waiting on the page, with its title.
