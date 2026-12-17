@@ -26,6 +26,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       title: 'Water plants',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-18', time: null },
       steps: [
         {
@@ -86,6 +87,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       title: 'Vitamins',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-16', time: null },
       steps: [
         {

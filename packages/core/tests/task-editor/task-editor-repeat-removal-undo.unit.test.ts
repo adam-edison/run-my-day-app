@@ -9,6 +9,7 @@ const task = {
   title: 'Antibiotics',
   status: 'ready' as const,
   priority: 'none' as const,
+  notes: '',
   due: { date: '2026-12-17', time: null },
   repeat: {
     type: 'dueDates' as const,

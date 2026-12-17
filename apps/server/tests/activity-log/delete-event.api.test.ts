@@ -56,6 +56,7 @@ describe('task delete event API', () => {
         },
         status: { old: 'backlog', new: null },
         priority: { old: 'high', new: null },
+        notes: { old: '', new: null },
         due: { old: { date: '2026-12-18', time: '17:00' }, new: null },
         repeat: {
           old: {

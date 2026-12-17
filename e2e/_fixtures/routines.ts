@@ -11,12 +11,12 @@ export async function openRoutineWithTasks(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByLabel('Task title');
-  const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+  const taskField = page.getByRole('combobox', { name: 'Task or routine' });
+  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(taskField).toBeVisible();
+  await expect(page.getByLabel('Task title')).toBeVisible();
   await page.goto('/routines');
   await page.getByLabel('Routine name').fill('Morning routine');
   await page.getByLabel('Routine name').press('Enter');
@@ -30,7 +30,10 @@ export async function openRoutineWithTasks(
   await expect(page.getByText('All changes saved')).toBeVisible();
   await expect
     .poll(() =>
-      isAbove(entries.getByRole('listitem').last(), page.getByRole('form', { name: 'Add a task' }))
+      isAbove(
+        entries.getByRole('listitem').last(),
+        page.getByRole('form', { name: 'Add a task or routine' })
+      )
     )
     .toBe(true);
 }
@@ -100,7 +103,7 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
 }
 
 export async function removeEntry(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Select tasks' }).click();
+  await page.getByRole('button', { name: 'Select tasks and routines' }).click();
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();

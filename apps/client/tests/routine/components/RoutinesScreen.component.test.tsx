@@ -30,6 +30,7 @@ describe('routines screen', () => {
               title: 'Shower',
               status: 'ready',
               priority: 'none',
+              notes: '',
               due: null,
               repeat: null,
               steps: [

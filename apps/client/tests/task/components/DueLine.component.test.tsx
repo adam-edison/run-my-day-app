@@ -14,6 +14,7 @@ describe('due dates in the task list', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Submit form',
         steps: [
           {
@@ -33,6 +34,7 @@ describe('due dates in the task list', () => {
         createdAt: '2026-12-10T11:00:00.000Z',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Pay rent',
         steps: [
           {
@@ -52,6 +54,7 @@ describe('due dates in the task list', () => {
         createdAt: '2026-12-10T12:00:00.000Z',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the dentist',
         steps: [
           {
@@ -96,6 +99,7 @@ describe('due dates in the task list', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Pay rent',
         steps: [
           {

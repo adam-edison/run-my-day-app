@@ -24,6 +24,7 @@ describe('a repeat that ends after a number of times', () => {
       title: 'Antibiotics',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-16', time: null },
       repeat: {
         type: 'dueDates' as const,

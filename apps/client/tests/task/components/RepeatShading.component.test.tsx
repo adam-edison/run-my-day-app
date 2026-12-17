@@ -20,6 +20,7 @@ describe('shaded repeat dates on the due date calendar', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: null,
       title: 'Take out recycling',
