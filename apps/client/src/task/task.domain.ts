@@ -1,16 +1,11 @@
 import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
-import type {
-  StepDraft,
-  StepMode,
-  StepPastePosition,
-  TaskEditorState,
-} from '@run-my-day/core/task-editor';
+import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
 
-import type { AddFormProps } from '../form/form.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
+import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 
 export interface TaskApiClientInput {
@@ -19,10 +14,18 @@ export interface TaskApiClientInput {
 
 export type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
+  | 'id'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'steps'
+  | 'dueStatus'
+  | 'dueText'
+  | 'repeatText'
+  | 'lastDoneText'
 >;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
@@ -59,6 +62,7 @@ export interface DueLineProps {
   dueText: string;
   isOverdue: boolean;
   repeatText: string | null;
+  lastDoneText: string | null;
 }
 
 export interface RepeatLabelProps {
@@ -70,6 +74,7 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit'>,
     PriorityMenuProps,
+    Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
   isReadOnly: boolean;
@@ -85,6 +90,7 @@ interface StepActions {
   addStep: () => void;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
+  changeStepLoopCount: (key: string, loopCount: number) => void;
   moveStep: (key: string, toIndex: number) => void;
   startDrag: () => void;
   endDrag: (key: string, toIndex: number) => void;
@@ -134,13 +140,6 @@ export interface PasteMenuProps {
   onClose: () => void;
 }
 
-export interface TaskEditorHeaderActionsProps {
-  phase: TaskEditorState['phase'];
-  onLeave: () => void;
-  onClose: () => void;
-  onDelete: () => void;
-}
-
 export interface TaskEditorBarProps {
   undoControls: UndoControls;
   canEdit: boolean;
@@ -164,6 +163,7 @@ export interface StepRowProps {
   onRenameStep: (key: string, title: string) => void;
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
+  onOpenLoopCount: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   isSelected: boolean;
@@ -201,25 +201,7 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface DeleteTaskConfirmationProps {
-  isOpen: boolean;
-  isDeleting: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-export interface AddTaskFormProps {
-  title: string;
-  titleError: string | null;
-  saveError: string | null;
-  canAddTask: boolean;
-  isSaving: boolean;
-  unconfirmedSave: AddFormProps['unconfirmedSave'];
-  autoFocus?: boolean;
-  onChangeTitle: (title: string) => void;
-  onSubmitTask: () => void;
-}
-
 export interface TaskCaptureDialogProps {
   onClose: () => void;
+  onCaptured: () => void;
 }

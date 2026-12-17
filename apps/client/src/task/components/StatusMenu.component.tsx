@@ -24,7 +24,6 @@ export function StatusMenu({
 }: StatusMenuProps) {
   const menu = useMenuAnchor();
   const label = taskStatusLabels[status];
-  const canChoose = canEdit && status !== 'done';
   const [isConfirmingComplete, setIsConfirmingComplete] = useState(false);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
@@ -33,7 +32,7 @@ export function StatusMenu({
       label="Status"
       valueLabel={label}
       leading={<TaskStatusIcon status={status} />}
-      canChoose={canChoose}
+      canChoose={canEdit}
       isSlidingIn={isSlidingIn}
       isOpen={menu.isOpen}
       onOpen={menu.open}

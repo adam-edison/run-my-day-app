@@ -10,15 +10,18 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     id: `${id}-step-${index}`,
     title: `Step ${index + 1}`,
     estimateSeconds: minutes * 60,
+    loopCount: 1,
     status: 'ready' as const,
     timeSpentSeconds: null,
   }));
   return {
     id,
     createdAt: '2026-12-10T09:00:00.000Z',
+    lastCompletedAt: null,
     title,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps,
     due: null,
     repeat: null,

@@ -8,6 +8,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { StepRowProps } from '../task.domain';
+import { StepLoopButton } from './StepLoopButton.component';
 import { StepRowLead } from './StepRowLead.component';
 
 const TITLE_LINE_HEIGHT = 22;
@@ -22,6 +23,7 @@ export function StepRow({
   canMarkDone,
   onRenameStep,
   onOpenEstimate,
+  onOpenLoopCount,
   onOpenTimeSpent,
   onMoveStep,
   isSelected,
@@ -86,13 +88,21 @@ export function StepRow({
           </ThemedText>
         </Pressable>
       </View>
-      <MoveButtons
-        name={name}
-        index={index}
-        count={stepCount}
-        canMove={canChangeStep}
-        onMove={toIndex => onMoveStep(step.key, toIndex)}
-      />
+      <View style={styles.actionLine}>
+        <StepLoopButton
+          name={name}
+          loopCount={step.loopCount}
+          canEdit={canChangeStep}
+          onPress={() => onOpenLoopCount(step.key)}
+        />
+        <MoveButtons
+          name={name}
+          index={index}
+          count={stepCount}
+          canMove={canChangeStep}
+          onMove={toIndex => onMoveStep(step.key, toIndex)}
+        />
+      </View>
     </View>
   );
 }
@@ -109,6 +119,7 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+  actionLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   number: {
     paddingVertical: TITLE_PADDING,
     color: colors.mutedForeground,

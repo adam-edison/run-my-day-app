@@ -11,14 +11,17 @@ describe('the repeat in the task editor', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Water plants',
         steps: [
           {
             id: 's1',
             title: 'Water plants',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -43,14 +46,17 @@ describe('the repeat in the task editor', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Renew passport',
         steps: [
           {
             id: 's2',
             title: 'Renew passport',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -71,14 +77,17 @@ describe('the repeat in the task editor', () => {
       {
         id: 'c',
         createdAt: '2026-12-10T12:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Take out recycling',
         steps: [
           {
             id: 's3',
             title: 'Take out recycling',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

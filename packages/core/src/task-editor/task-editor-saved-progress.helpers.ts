@@ -9,9 +9,12 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
   const savedDue = toDueDraft(savedProgress.due);
   const isDueUnchanged = isSameValue(draft.due, savedDue);
   const isRepeatUnchanged = isSameValue(draft.repeat, savedProgress.repeat);
-  const due = isDueUnchanged ? toDueDraft(task.due) : draft.due;
+  const isUndoPending = context.undoRepeatRemoval && task.repeat === null;
+  const isDueKept = isDueUnchanged && !isUndoPending;
+  const due = isDueKept ? toDueDraft(task.due) : draft.due;
+  const savedRepeat = isUndoPending ? draft.repeat : task.repeat;
   const repeat =
-    isDueUnchanged && isRepeatUnchanged ? task.repeat : keepCompletions(task.repeat, draft.repeat);
+    isDueKept && isRepeatUnchanged ? task.repeat : keepCompletions(savedRepeat, draft.repeat);
   const savedEntries = task.steps.map(step => [step.id, step.status] as const);
   const savedStatuses = new Map(savedEntries);
   return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };

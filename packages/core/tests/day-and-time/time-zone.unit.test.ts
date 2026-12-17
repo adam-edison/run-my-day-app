@@ -26,8 +26,26 @@ describe('primary time zone', () => {
     expect(toPrimaryTimeZone('America/New_York')).toBe('America/New_York');
   });
 
+  it.each(['UTC', 'Etc/UTC', 'GMT', 'Etc/GMT', 'Zulu', 'Etc/Greenwich'])(
+    'turns %s into UTC',
+    timeZone => {
+      expect(toPrimaryTimeZone(timeZone)).toBe('UTC');
+    }
+  );
+
   it('does not know a name that is not a time zone', () => {
     expect(isKnownTimeZone('Mars/Olympus_Mons')).toBe(false);
+  });
+
+  it('accepts Etc/UTC in a save request and stores it as UTC', () => {
+    const request = {
+      dayStartsAt: '04:00',
+      timeZoneMode: 'fixed',
+      timeZone: 'Etc/UTC',
+      firstDayOfWeek: 'monday',
+    };
+
+    expect(saveDayAndTimeRequestSchema.parse(request).timeZone).toBe('UTC');
   });
 
   it('turns an alias in a save request into its primary identifier', () => {
@@ -61,6 +79,17 @@ describe('time zone choices', () => {
     const primaryTimeZones = timeZones.map(toPrimaryTimeZone);
 
     expect(primaryTimeZones).toEqual(timeZones);
+  });
+
+  it('offers UTC first among the GMT+0 choices, labeled Coordinated Universal Time', () => {
+    const gmtZeroChoices = listTimeZoneChoices('2026-12-14T12:00:00Z').filter(
+      choice => choice.offsetInMinutes === 0
+    );
+
+    expect(gmtZeroChoices[0]).toMatchObject({
+      timeZone: 'UTC',
+      label: '(GMT+0) Coordinated Universal Time',
+    });
   });
 
   it('labels New York with GMT-5, its generic name, and its city in December', () => {
@@ -133,6 +162,10 @@ describe('time zone search', () => {
     expect(searchTimeZones('detroit', '2026-12-14T12:00:00Z')).toEqual(['America/New_York']);
   });
 
+  it('finds only UTC by "coordinated"', () => {
+    expect(searchTimeZones('coordinated', '2026-12-14T12:00:00Z')).toEqual(['UTC']);
+  });
+
   it('finds São Paulo by "sao paulo" without the accent', () => {
     expect(searchTimeZones('sao paulo', '2026-12-14T12:00:00Z')).toEqual(['America/Sao_Paulo']);
   });
@@ -170,13 +203,13 @@ describe('time zone search', () => {
   );
 
   it.each(['UTC', 'utc', 'GMT', 'gmt', 'gmt+0', 'utc-0'])(
-    'finds only GMT+0 zones in December, including Abidjan and London, by "%s"',
+    'finds only GMT+0 zones in December, including UTC, Abidjan, and London, by "%s"',
     search => {
       const labels = searchTimeZoneLabels(search, '2026-12-14T12:00:00Z');
       const timeZones = searchTimeZones(search, '2026-12-14T12:00:00Z');
 
       expect(labels.filter(label => !label.startsWith('(GMT+0) '))).toEqual([]);
-      expect(timeZones).toEqual(expect.arrayContaining(['Africa/Abidjan', 'Europe/London']));
+      expect(timeZones).toEqual(expect.arrayContaining(['UTC', 'Africa/Abidjan', 'Europe/London']));
     }
   );
 

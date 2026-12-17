@@ -68,23 +68,26 @@ describe('time zone search', () => {
     expect(screen.getByRole('radio', { name: '(GMT-11) Niue Time - Alofi' })).toBeOnTheScreen();
   });
 
-  it('lists Automatic first, then only GMT+0 zones including Abidjan, after typing "UTC" on a UTC device', async () => {
+  it('lists Automatic first, then only GMT+0 zones including UTC and Abidjan, after typing "UTC" on a UTC device', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('UTC');
 
     await openSettings(createAppClientsFake({ deviceTimeZone }));
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
-        name: 'Time zone, Automatic: (GMT+0) Greenwich Mean Time - Abidjan',
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
       })
     );
     await user.type(screen.getByLabelText('Search time zones'), 'UTC');
 
     const [automatic, ...zones] = screen.getAllByRole('radio');
-    expect(automatic).toHaveTextContent('Automatic: (GMT+0) Greenwich Mean Time - Abidjan');
+    expect(automatic).toHaveTextContent('Automatic: (GMT+0) Coordinated Universal Time');
     for (const zone of zones) {
       expect(zone).toHaveTextContent(/^\(GMT\+0\) /);
     }
+    expect(
+      screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
     expect(
       screen.getByRole('radio', { name: '(GMT+0) Greenwich Mean Time - Abidjan' })
     ).toBeOnTheScreen();

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
 import type { RoutineEditorApiInterface } from '../../src/routine-editor/routine-editor';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
-import type { CreateTaskResult } from '../../src/task/task.domain';
+import type { CreateTaskResult } from '../../src/task/task-create.domain';
 import {
   startReadyRoutineEditor,
   toEntryNames,

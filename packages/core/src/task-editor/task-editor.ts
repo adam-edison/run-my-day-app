@@ -8,7 +8,6 @@ export type {
   SaveStatus,
   SaveTaskResult,
   SaveTiming,
-  StepDraft,
   StepMode,
   TaskDraft,
   TaskEditorApiInterface,
@@ -18,14 +17,18 @@ export type {
   TaskEditorState,
   UnconfirmedTaskChange,
 } from './task-editor.domain';
-export type { DurationParts, StepDeletion, StepPastePosition } from './step-draft.domain';
+export type {
+  DurationParts,
+  StepDeletion,
+  StepDraft,
+  StepPastePosition,
+} from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toStepRefusals } from './step-refusal.helpers';
 export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
-  deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,
   toDurationParts,
@@ -34,6 +37,7 @@ export {
 export {
   addStepDraft,
   changeStepEstimateDraft,
+  changeStepLoopCountDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
   pasteStepDrafts,
@@ -41,3 +45,5 @@ export {
   toStepDrafts,
 } from './step-draft.helpers';
 export { toDueDraft } from './task-changes.helpers';
+export { deleteLastDigit } from './digit-entry.helpers';
+export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

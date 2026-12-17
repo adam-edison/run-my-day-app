@@ -255,7 +255,7 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:45  "Laundry is done" -> Laundry is Done
 ```
 
-When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run.
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run. A step that is already done cannot be marked done again, and it keeps its time spent.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min
@@ -296,6 +296,18 @@ A done step cannot be changed: it cannot be renamed, given another estimate, mov
 Clean kitchen
   [x] Dishes     done, 12 min  <- you rename it or delete it -> refused, Dishes stays as it was
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
+```
+
+A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
+
+```text
+Clean kitchen, Done
+  [x] Dishes     done, 12 min time spent
+  [x] Counters   done, 5 min time spent
+  you add the step "Floor"         -> refused, the task is Done
+  you change the status to Ready   -> Dishes and Counters are Ready, with no time spent
+                                      the History still shows Dishes 12 min and Counters 5 min
+  you add the step "Floor"         -> saved, Floor is Ready
 ```
 
 A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
@@ -507,7 +519,7 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 ## Groups
 
-A task or a session can put consecutive steps into a group. A group contains only steps and other groups, nested to any depth. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
+A task or a session can put consecutive steps into a group. A group contains only steps and other groups. Groups nest at most 3 levels deep, counting the outer group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
 
 ```text
 Tabata task
@@ -523,10 +535,23 @@ estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
 
 ## Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is at least 1, where 1 means no loop, with no maximum. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
+Step "10 push-ups", x 999 loops                -> accepted
+Step "10 push-ups", x 1000 loops               -> refused
+Step "10 push-ups", x 0 loops                  -> refused
+```
+
+Every task's and every group's estimate is at most 24 hours. The estimate counts every loop of every step and group inside it. A save that would make an estimate longer than 24 hours is refused. A task save that would make a routine holding the task longer than 24 hours is also refused.
+
+```text
+Road trip task
+  Step "Drive"  20 h
+  Step "Rest"   30 min   x 8 loops   -> estimate 24 h, saved
+
+Step "Rest" changed to x 9 loops     -> estimate 24 h 30 min, refused
 ```
 
 Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.

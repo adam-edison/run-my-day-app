@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
-import { timeSpentSecondsSchema } from '../task/step-limits.domain';
-import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
+import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+import {
+  dueSchema,
+  stepStatusSchema,
+  taskNotesSchema,
+  taskStatusSchema,
+} from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 
 const taskTitleValueSchema = z.string().min(1);
@@ -11,6 +16,7 @@ const taskStepValueSchema = z.strictObject({
   id: z.uuid(),
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
+  loopCount: stepLoopCountSchema,
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
@@ -36,6 +42,10 @@ const taskAddedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     steps: z.strictObject({ old: z.null(), new: taskStepsValueSchema }),
+    status: z.strictObject({ old: z.null(), new: taskStatusSchema }).optional(),
+    priority: z.strictObject({ old: z.null(), new: taskPrioritySchema }).optional(),
+    due: z.strictObject({ old: z.null(), new: dueSchema }).optional(),
+    repeat: z.strictObject({ old: z.null(), new: repeatSchema }).optional(),
   }),
 });
 
@@ -46,6 +56,7 @@ const taskDeletedEventSchema = eventFieldsSchema.extend({
     steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
     status: z.strictObject({ old: taskStatusSchema, new: z.null() }),
     priority: z.strictObject({ old: taskPrioritySchema, new: z.null() }),
+    notes: z.strictObject({ old: taskNotesSchema, new: z.null() }),
     due: z.strictObject({ old: taskDueValueSchema, new: z.null() }),
     repeat: z.strictObject({ old: taskRepeatValueSchema, new: z.null() }),
   }),
@@ -57,6 +68,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
+      notes: z.strictObject({ old: taskNotesSchema, new: taskNotesSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
@@ -94,6 +106,7 @@ const stepAddedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
+    loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
   }),
 });
 
@@ -102,6 +115,7 @@ const stepDeletedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
+    loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
   }),
 });
 
@@ -113,6 +127,7 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
       estimateSeconds: z
         .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
         .optional(),
+      loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
@@ -159,6 +174,8 @@ export type StepChangeEvent = Extract<
   { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
 >;
 
+export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
+
 export interface FieldChange<Value> {
   old: Value;
   new: Value;
@@ -180,7 +197,10 @@ export interface OpenEditEventInput {
 }
 
 export type StepState =
-  { type: 'missing' } | { type: 'present'; title: string; estimateSeconds: number };
+  | { type: 'missing' }
+  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
+
+export type PresentStepState = Extract<StepState, { type: 'present' }>;
 
 export interface StepChange {
   stepId: string;

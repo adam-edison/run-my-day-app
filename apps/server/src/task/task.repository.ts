@@ -5,17 +5,19 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { and, eq, inArray, type SQL } from 'drizzle-orm';
+import { eq, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
   TaskRepositoryInput,
+  TaskCreation,
   TaskRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
+import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
 
 const taskColumns = {
@@ -23,10 +25,12 @@ const taskColumns = {
   title: task.title,
   status: task.status,
   priority: task.priority,
+  notes: task.notes,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
   repeat: task.repeat,
+  lastCompletedAt: task.lastCompletedAt,
 };
 
 const stepColumns = {
@@ -35,6 +39,7 @@ const stepColumns = {
   position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,
+  loopCount: step.loopCount,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
 };
@@ -46,18 +51,20 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<TaskCreation> {
     const [row] = await this.transaction
       .insert(task)
-      .values({ title, status, priority, userId })
+      .values({ ...fields, ...toDueColumns(due), repeat, userId })
+      .onConflictDoNothing({ target: [task.userId, task.operationId] })
       .returning(taskColumns);
 
     if (row === undefined) {
-      throw new Error('PostgreSQL returned no task after inserting it');
+      const firstTask = await this.findOperationTask(fields.operationId, userId);
+      return { task: firstTask, isNew: false };
     }
 
     const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return this.toTask(row, savedSteps);
+    return { task: this.toTask(row, savedSteps), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -88,19 +95,21 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
+    const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const [row] = await this.transaction
       .update(task)
       .set({
         title,
         status,
         priority,
-        dueDate: due?.date ?? null,
-        dueTime: due?.time ?? null,
+        notes,
+        ...toDueColumns(due),
         repeat,
+        lastCompletedAt: completedAt,
       })
       .where(matchesTask)
       .returning(taskColumns);
@@ -122,6 +131,17 @@ export class TaskRepository implements TaskRepositoryInterface {
     if (row === undefined) {
       throw new TaskNotFoundError();
     }
+  }
+
+  private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
+    const matchesOperation = ownedOperation(operationId, userId);
+    const [found] = await this.findTasksWithSteps(matchesOperation, userId);
+
+    if (found === undefined) {
+      throw new Error('PostgreSQL found no task with the operation ID that blocked the insert');
+    }
+
+    return found;
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
@@ -165,14 +185,9 @@ export class TaskRepository implements TaskRepositoryInterface {
     return entries.map(({ row, steps }) => this.toTask(row, steps));
   }
 
-  private toStep({
-    id,
-    title,
-    estimateSeconds,
-    status,
-    timeSpentSeconds,
-  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    return { id, title, estimateSeconds, status, timeSpentSeconds };
+  private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+    const { id, title, estimateSeconds, loopCount, status, timeSpentSeconds } = row;
+    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds };
   }
 
   private toTask(
@@ -181,6 +196,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       dueDate,
       dueTime,
       repeat,
+      lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
@@ -188,24 +204,17 @@ export class TaskRepository implements TaskRepositoryInterface {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
+    return {
+      ...fields,
+      createdAt: createdAt.toISOString(),
+      steps,
+      due,
+      repeat: savedRepeat,
+      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
+    };
   }
 }
 
-function ownedTask(id: string, userId: string) {
-  const matchesId = eq(task.id, id);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesId, ownedByUser);
-}
-
-function ownedTasks(ids: string[], userId: string) {
-  const matchesIds = inArray(task.id, ids);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesIds, ownedByUser);
-}
-
-function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
-  const belongsToTask = eq(step.taskId, taskId);
-  const ownedByUser = eq(step.userId, userId);
-  return and(belongsToTask, ownedByUser);
+function toDueColumns(due: NewTask['due']) {
+  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
 }

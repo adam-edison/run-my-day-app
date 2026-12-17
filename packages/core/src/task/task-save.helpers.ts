@@ -1,12 +1,16 @@
 import { fromCallback } from 'xstate';
 
-import {
-  type CreateTaskRequest,
-  type CreateTaskResult,
-  type TaskCreateApiInterface,
-  type TaskSaveEvent,
-  taskTitleSchema,
-} from './task.domain';
+import { taskTitleSchema } from './task.domain';
+import { type NewTaskDraft, newTaskDraftSchema, type NewTaskErrors } from './new-task.domain';
+import type {
+  CreateTaskInput,
+  CreateTaskRequest,
+  CreateTaskResult,
+  TaskCreateApiInterface,
+  TaskSaveEvent,
+} from './task-create.domain';
+
+export const noNewTaskErrors: NewTaskErrors = { titleError: null, dueError: null };
 
 export function isTitleInvalid(title: string): boolean {
   return !taskTitleSchema.safeParse(title).success;
@@ -17,12 +21,23 @@ export function readTitleError(title: string): string {
   return parsed.error?.issues[0]?.message ?? 'Enter a valid title.';
 }
 
-export function toCreateTaskRequest(title: string): CreateTaskRequest {
-  return { title: taskTitleSchema.parse(title) };
+export function isNewTaskInvalid(draft: NewTaskDraft): boolean {
+  return !newTaskDraftSchema.safeParse(draft).success;
+}
+
+export function readNewTaskErrors(draft: NewTaskDraft): NewTaskErrors {
+  const issues = newTaskDraftSchema.safeParse(draft).error?.issues ?? [];
+  const titleIssue = issues.find(issue => issue.path[0] === 'title');
+  const dueIssue = issues.find(issue => issue.path[0] !== 'title');
+  return { titleError: titleIssue?.message ?? null, dueError: dueIssue?.message ?? null };
+}
+
+export function toCreateTaskRequest(draft: NewTaskDraft, operationId?: string): CreateTaskRequest {
+  return { ...newTaskDraftSchema.parse(draft), operationId };
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
-  return fromCallback<TaskSaveEvent, CreateTaskRequest>(({ input, sendBack }) => {
+  return fromCallback<TaskSaveEvent, CreateTaskInput>(({ input, sendBack }) => {
     const controller = new AbortController();
     const answer = attemptTaskSave(taskApi, input, controller.signal);
     void answer.then(sendBack);
@@ -33,7 +48,7 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
 async function attemptTaskSave(
   taskApi: TaskCreateApiInterface,
-  request: CreateTaskRequest,
+  request: CreateTaskInput,
   signal: AbortSignal
 ): Promise<TaskSaveEvent> {
   try {

@@ -1,7 +1,7 @@
 import { fromCallback } from 'xstate';
 
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
-import { toCreateTaskRequest } from '../task/task-save.helpers';
+import { taskTitleSchema } from '../task/task.domain';
 import type {
   AttemptRoutineEditorRequest,
   RoutineEditorApis,
@@ -51,9 +51,19 @@ export function createRoutineEditorRequests({
         return { type: 'saveUnconfirmed' };
       }
     }),
+    deleteRoutine: fromAttempt<RoutineIdRequest>(async (request, signal) => {
+      try {
+        const result = await routineApi.deleteRoutine(request, signal);
+        return result.type === 'deleted'
+          ? { type: 'deleted' }
+          : { type: 'deleteRefused', rejection: result.rejection };
+      } catch {
+        return { type: 'deleteUnconfirmed' };
+      }
+    }),
     createTask: fromAttempt<string>(async (title, signal) => {
       try {
-        const request = toCreateTaskRequest(title);
+        const request = { title: taskTitleSchema.parse(title) };
         const result = await taskApi.createTask(request, signal);
         return result.type === 'created'
           ? { type: 'taskCreated', task: result.task }

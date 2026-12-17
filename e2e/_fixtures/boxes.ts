@@ -2,6 +2,14 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { Box } from './layout.domain';
 
+export async function readBox(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox();
+  if (box === null) {
+    throw new Error(`${locator.toString()} is not shown on the page`);
+  }
+  return box;
+}
+
 export function hasLevelCenters(boxes: (Box | null)[]): boolean {
   const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
   return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
@@ -56,6 +64,17 @@ export async function isPageInsideScreenWidth(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 }
 
+export async function isPlaceholderWhole(field: Locator): Promise<boolean> {
+  return field.evaluate(element => {
+    const input = element as HTMLInputElement;
+    const typed = input.value;
+    input.value = input.placeholder;
+    const isWhole = input.scrollWidth <= input.clientWidth;
+    input.value = typed;
+    return isWhole;
+  });
+}
+
 export async function countTextLines(part: Locator): Promise<number> {
   return part.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -71,6 +90,29 @@ export async function countTextLines(part: Locator): Promise<number> {
   });
 }
 
+export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
+  const isUncut = await part.evaluate(element =>
+    [element, ...element.querySelectorAll('*')].every(node => node.scrollWidth <= node.clientWidth)
+  );
+  return isUncut && (await countTextLines(part)) === 1;
+}
+
+export async function countPhraseLines(part: Locator, phrase: string): Promise<number> {
+  return part.evaluate((element, wanted) => {
+    const node = element.firstChild;
+    const text = (node?.textContent ?? '').replaceAll('\u00A0', ' ');
+    const start = text.indexOf(wanted);
+    if (node === null || start < 0) {
+      return 0;
+    }
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, start + wanted.length);
+    const tops = [...range.getClientRects()].map(rect => Math.round(rect.top));
+    return new Set(tops).size;
+  }, phrase);
+}
+
 export async function isStacked(locators: Locator[]): Promise<boolean> {
   const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
   return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
@@ -80,6 +122,21 @@ export async function isEachInside(items: Locator, outer: Locator): Promise<bool
   const outerBox = await outer.boundingBox();
   const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
   return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
+}
+
+export async function isEachAsWideAs(items: Locator, outer: Locator): Promise<boolean> {
+  const outerBox = await outer.boundingBox();
+  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
+  return (
+    outerBox !== null &&
+    boxes.length > 0 &&
+    boxes.every(
+      box =>
+        box !== null &&
+        Math.abs(box.x - outerBox.x) <= 1 &&
+        Math.abs(box.width - outerBox.width) <= 1
+    )
+  );
 }
 
 export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {

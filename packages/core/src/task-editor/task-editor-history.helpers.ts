@@ -1,16 +1,22 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
+import { isMovingBack } from '../task/task-lock.helpers';
 import { keepCurrentProgress } from './task-editor-saved-progress.helpers';
 import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return event.origin === 'history';
+  return event.origin !== 'edit';
 }
 
 export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
   return JSON.stringify(event.previous) === JSON.stringify(event.draft);
+}
+
+export function isMovingBackChange({ event }: TaskEditorPieceInput): boolean {
+  assertEvent(event, 'draftChanged');
+  return isMovingBack(event.previous.status, event.draft.status);
 }
 
 export function isSameTypedField({ context, event }: TaskEditorPieceInput): boolean {
@@ -49,7 +55,7 @@ export function toUndoChangeEvent({ context }: TaskEditorPieceInput) {
     return { type: 'progressRestoreRequested' as const, progress: entry.before };
   }
 
-  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft, 'undo');
 }
 
 export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
@@ -59,7 +65,7 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
     return { type: 'progressRedoRequested' as const, action: entry.action };
   }
 
-  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft, 'redo');
 }
 
 export const historyRegion = {
@@ -81,6 +87,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
+          { guard: 'isMovingBackChange', actions: 'clearHistory' },
           { guard: 'isTypedChange', target: 'typing', actions: 'recordHistory' },
           { actions: 'recordHistory' },
         ],
@@ -91,6 +98,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: 'isIgnoredChange' },
+          { guard: 'isMovingBackChange', target: 'settled', actions: 'clearHistory' },
           { guard: 'isSameTypedField', target: 'typing', reenter: true },
           {
             guard: 'isTypedChange',
@@ -129,13 +137,13 @@ function toOppositeEntry(entry: HistoryEntry | undefined, current: TaskDraft): H
   return entry?.kind === 'progress' ? entry : { kind: 'draft', draft: current };
 }
 
-function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft) {
+function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft, origin: 'undo' | 'redo') {
   return {
     type: 'draftChanged' as const,
     draft: keepCurrentProgress(restored, previous),
     previous,
     timing: 'tapped' as const,
-    origin: 'history' as const,
+    origin,
   };
 }
 
@@ -152,6 +160,10 @@ function toKeptSelection(
 function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
   if (previous.title !== draft.title) {
     return 'title';
+  }
+
+  if (previous.notes !== draft.notes) {
+    return 'notes';
   }
 
   if (previous.status !== draft.status) {

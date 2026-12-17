@@ -11,14 +11,17 @@ describe('repeats in the task list', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the bank',
         steps: [
           {
             id: 's1',
             title: 'Call the bank',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

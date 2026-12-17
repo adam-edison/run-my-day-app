@@ -1,5 +1,7 @@
 import type { TaskPriority } from '@run-my-day/core/task';
 
+import type { MenuAnchor } from '../layout/layout.domain';
+
 export interface PriorityMark {
   text: string;
   spoken: string;
@@ -17,6 +19,14 @@ export interface PriorityFlagProps {
 export interface PriorityMenuProps {
   priority: TaskPriority;
   canEdit: boolean;
+  onChangePriority: (priority: TaskPriority) => void;
+}
+
+export interface PriorityChoiceMenuProps {
+  priority: TaskPriority;
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  onClose: () => void;
   onChangePriority: (priority: TaskPriority) => void;
 }
 

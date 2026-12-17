@@ -3,6 +3,7 @@ import {
   userEvent,
   waitFor,
   waitForElementToBeRemoved,
+  within,
 } from '@testing-library/react-native';
 
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -25,7 +26,7 @@ describe('task capture dialog', () => {
     });
 
     expect(await screen.findByRole('tab', { name: 'History' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByText('Capture a task')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Call the dentist']);
   });
 
@@ -41,7 +42,7 @@ describe('task capture dialog', () => {
       });
 
       expect(await screen.findByRole('tab', { name: 'Progress' })).toBeSelected();
-      await waitFor(() => expect(screen.queryByText('Capture a task')).toBeNull());
+      await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Water plants']);
     });
   });
@@ -57,6 +58,21 @@ describe('task capture dialog', () => {
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
   });
 
+  it('shows a task captured on the Tasks page in the list at once', async () => {
+    await openTasks(createAppClientsFake());
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Book car service', {
+      submitEditing: true,
+    });
+
+    expect(await screen.findByRole('link', { name: 'Book car service' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
+  });
+
   it('keeps the dialog open with a message when the title contains only spaces', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
@@ -66,7 +82,7 @@ describe('task capture dialog', () => {
     await user.type(screen.getByLabelText('Task title'), '   ', { submitEditing: true });
 
     expect(await screen.findByText('Enter a title.')).toBeOnTheScreen();
-    expect(screen.getByText('Capture a task')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Capture a task')).toBeOnTheScreen();
     expect(taskApi.createSignals).toEqual([]);
   });
 
@@ -103,7 +119,24 @@ describe('task capture dialog', () => {
     await user.press(screen.getByRole('button', { name: 'Open Tasks' }));
 
     expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByText('Capture a task')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+  });
+
+  it('shows an unconfirmed task in the list when the user opens Tasks from the Tasks page', async () => {
+    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
+    await openTasks(createAppClientsFake({ taskApi }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
+    const dialog = await screen.findByLabelText('Capture a task');
+    await user.type(within(dialog).getByLabelText('Task title'), 'Pay rent', {
+      submitEditing: true,
+    });
+    await user.press(await screen.findByRole('button', { name: 'Open Tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
   });
 
   it('hides the Close button while the task is being added', async () => {
@@ -121,7 +154,7 @@ describe('task capture dialog', () => {
 
     taskApi.finishSave();
 
-    await waitForElementToBeRemoved(() => screen.queryByText('Capture a task'));
+    await waitForElementToBeRemoved(() => screen.queryByLabelText('Capture a task'));
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 
@@ -134,7 +167,7 @@ describe('task capture dialog', () => {
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
-    await waitFor(() => expect(screen.queryByText('Capture a task')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.createSignals).toEqual([]);
   });
 });

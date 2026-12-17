@@ -12,9 +12,11 @@ describe('client RPC adapters for the routine editor', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       repeat: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       title: 'Shower',
       steps: [
@@ -22,6 +24,7 @@ describe('client RPC adapters for the routine editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Shower',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -108,5 +111,38 @@ describe('client RPC adapters for the routine editor', () => {
       });
     }
     await expect(routineApi.getRoutine({ id: 'not-a-routine-id' }, signal)).rejects.toThrow();
+  });
+
+  it('deletes a routine through RPC and reports a routine that is already gone', async () => {
+    const id = '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d';
+    const receive = vi.fn();
+    const replies = [
+      { status: 200, body: { json: {} } },
+      { status: 404, body: { json: { defined: false, code: 'NOT_FOUND', status: 404 } } },
+    ].values();
+    const origin = await startHttpServer(async (request, response) => {
+      receive(request.url, await json(request));
+      const reply = replies.next().value ?? { status: 500, body: {} };
+      response.writeHead(reply.status, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(reply.body));
+    });
+    const routineApi = new RoutineApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
+      }),
+    });
+    const { signal } = new AbortController();
+
+    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({ type: 'deleted' });
+    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({
+      type: 'rejected',
+      rejection: 'notFound',
+    });
+    expect(receive.mock.calls).toEqual([
+      ['/rpc/routines/delete', { json: { id } }],
+      ['/rpc/routines/delete', { json: { id } }],
+    ]);
   });
 });
