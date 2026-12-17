@@ -104,6 +104,7 @@ describe('History search and filters', () => {
           title: 'Errands',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
           due: null,
           repeat: null,
           steps: [
