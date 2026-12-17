@@ -9,7 +9,6 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   SavedTask,
-  StepStatus,
   Task,
   TaskIdRequest,
   TaskRejection,
@@ -20,14 +19,7 @@ import type {
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-
-export interface StepDraft {
-  key: string;
-  title: string;
-  estimateSeconds: number;
-  loopCount: number;
-  status: StepStatus;
-}
+import type { StepDraft } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
