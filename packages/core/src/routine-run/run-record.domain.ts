@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const routineNameSchema = z.string().min(1);
 
-export const stepRunRecordSchema = z.strictObject({
+const stepRunRecordSchema = z.strictObject({
   taskId: z.uuid(),
   stepId: z.uuid(),
   startedAt: z.iso.datetime(),
