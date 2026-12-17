@@ -6,7 +6,6 @@ import type {
 } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { useRecordedRefusalMessage } from '../../device-data/hooks/use-recorded-refusal-message.hook';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
@@ -17,30 +16,10 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
+import { TASK_EDITOR_ERRORS } from '../task.messages';
 import { CompletionToast } from './CompletionToast.component';
 
 import { TaskEditorForm } from './TaskEditorForm.component';
-
-const repeatedStepMessage =
-  'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
-
-const rejectionMessages: Record<TaskEditorRejection, string> = {
-  invalidTitle: 'The server rejected this title. Edit it to save again.',
-  unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
-  forbidden: 'You do not have permission to edit this task.',
-  notFound: 'This task could not be found.',
-  doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
-  endCountBelowCompletions:
-    'This task was completed elsewhere, so the number of times is now too low. ' +
-    'Choose a higher number to save.',
-  taskLocked:
-    'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
-    'Your changes are not saved.',
-  alreadyDone: 'This step is already done, so it was not marked done again.',
-  repeatedStep: repeatedStepMessage,
-  stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
-  timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
-};
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
@@ -54,7 +33,6 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection, unconfirmedChange } = state;
   const saveStatusText = useSaveStatusText(saveStatus);
-  const recordedRefusal = useRecordedRefusalMessage(id, rejectionMessages);
   const header = (
     <EditorHeaderActions
       phase={phase}
@@ -90,7 +68,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const access = toEditAccess(state);
-  const errorMessage = toErrorMessage(rejection, unconfirmedChange) ?? recordedRefusal;
+  const errorMessage = toErrorMessage(rejection, unconfirmedChange);
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,
@@ -176,7 +154,7 @@ function toLoadErrorMessage(rejection: TaskEditorRejection | null): string {
     return 'Your task could not be loaded.';
   }
 
-  return rejectionMessages[rejection];
+  return TASK_EDITOR_ERRORS[rejection];
 }
 
 function toErrorMessage(
@@ -184,7 +162,7 @@ function toErrorMessage(
   unconfirmedChange: UnconfirmedTaskChange | null
 ): string | null {
   if (rejection !== null) {
-    return rejectionMessages[rejection];
+    return TASK_EDITOR_ERRORS[rejection];
   }
 
   return unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];

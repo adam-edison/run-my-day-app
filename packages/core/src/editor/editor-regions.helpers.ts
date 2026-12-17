@@ -37,7 +37,7 @@ export function withDeleteStops<Region extends ReturnType<typeof toAutosaveRegio
     },
     states: {
       ...region.states,
-      stopped: { on: { draftChanged: {}, leaveRequested: {} } },
+      stopped: { on: { draftChanged: {}, leaveRequested: {}, saveRefused: {} } },
       beforeDelete: { type: 'history' },
     },
   } as const;
@@ -102,6 +102,7 @@ export function toAutosaveRegion<Done extends string, Save extends string, Input
         { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
         { target: '.saving', actions: 'recordDraft' },
       ],
+      saveRefused: { target: '.refused', actions: 'recordRefusal' },
     },
     states: {
       saved: {

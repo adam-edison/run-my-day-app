@@ -1,8 +1,18 @@
-import type { OutboxChange, OutboxEntry } from '@run-my-day/core/sync';
-import { asc, eq } from 'drizzle-orm';
+import {
+  findItemRefusals,
+  findRemovedOnAcceptance,
+  type OutboxEntry,
+  type StoredOutboxEntry,
+  toSendableEntries,
+} from '@run-my-day/core/sync';
+import { asc, eq, inArray } from 'drizzle-orm';
 
-import type { DeviceDatabase, DeviceOutboxInterface } from '../device-data.domain';
-import { outboxEntry, refusedChange } from '../device-data.schema';
+import type {
+  DeviceDatabase,
+  DeviceOutboxInterface,
+  DeviceTransaction,
+} from '../device-data.domain';
+import { deviceAppVersion, outboxEntry } from '../device-data.schema';
 
 export class DeviceOutboxClient implements DeviceOutboxInterface {
   private readonly database: DeviceDatabase;
@@ -12,48 +22,57 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
   }
 
   readQueuedEntries(): OutboxEntry[] {
-    const bySequence = asc(outboxEntry.sequence);
-    const rows = this.database.select().from(outboxEntry).orderBy(bySequence).all();
-    return rows.map(({ id, change }) => ({ id, change }));
+    const entries = readStoredEntries(this.database);
+    return toSendableEntries(entries);
   }
 
-  removeEntry(id: string): void {
-    const matchesEntry = eq(outboxEntry.id, id);
-    this.database.delete(outboxEntry).where(matchesEntry).run();
-  }
-
-  refuseEntry(entry: OutboxEntry, rejection: string): void {
-    const itemId = toItemId(entry);
-    const update = { set: { rejection }, target: refusedChange.itemId };
-    const matchesEntry = eq(outboxEntry.id, entry.id);
+  removeEntry(entry: OutboxEntry): void {
     this.database.transaction(transaction => {
-      transaction.delete(outboxEntry).where(matchesEntry).run();
+      const entries = readStoredEntries(transaction);
+      const removed = findRemovedOnAcceptance(entries, entry);
+      const isRemoved = inArray(outboxEntry.id, removed);
+      transaction.delete(outboxEntry).where(isRemoved).run();
+    });
+  }
+
+  refuseEntry({ id }: OutboxEntry, rejection: string): void {
+    const matchesEntry = eq(outboxEntry.id, id);
+    this.database.update(outboxEntry).set({ refusal: rejection }).where(matchesEntry).run();
+  }
+
+  readRefusals(itemId: string): string[] {
+    const entries = readStoredEntries(this.database);
+    return findItemRefusals(entries, itemId);
+  }
+
+  readRefusedEntries(): StoredOutboxEntry[] {
+    const entries = readStoredEntries(this.database);
+    return entries.filter(entry => entry.refusal !== null);
+  }
+
+  startVersion(version: string): void {
+    this.database.transaction(transaction => {
+      const stored = transaction.select().from(deviceAppVersion).get();
+
+      if (stored?.version === version) {
+        return;
+      }
+
+      transaction.update(outboxEntry).set({ refusal: null }).run();
+      const update = { set: { version }, target: deviceAppVersion.id };
       transaction
-        .insert(refusedChange)
-        .values({ itemId, rejection })
+        .insert(deviceAppVersion)
+        .values({ id: 1, version })
         .onConflictDoUpdate(update)
         .run();
     });
   }
-
-  readRefusal(itemId: string): string | null {
-    const matchesItem = eq(refusedChange.itemId, itemId);
-    const row = this.database.select().from(refusedChange).where(matchesItem).get();
-    return row?.rejection ?? null;
-  }
-
-  clearRefusal(itemId: string): void {
-    const matchesItem = eq(refusedChange.itemId, itemId);
-    this.database.delete(refusedChange).where(matchesItem).run();
-  }
 }
 
-function toItemId({ id, change }: OutboxEntry): string {
-  return isCreation(change) ? id : change.request.id;
-}
-
-function isCreation(
-  change: OutboxChange
-): change is Extract<OutboxChange, { type: 'createTask' | 'createRoutine' }> {
-  return change.type === 'createTask' || change.type === 'createRoutine';
+export function readStoredEntries(
+  database: DeviceDatabase | DeviceTransaction
+): StoredOutboxEntry[] {
+  const bySequence = asc(outboxEntry.sequence);
+  const rows = database.select().from(outboxEntry).orderBy(bySequence).all();
+  return rows.map(({ id, change, refusal }) => ({ id, change, refusal }));
 }

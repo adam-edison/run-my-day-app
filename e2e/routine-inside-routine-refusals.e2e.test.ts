@@ -19,7 +19,7 @@ const laidOut = {
 };
 
 test.describe('routine inside routine refusals', () => {
-  test('lists routines that lead back, refuses one on its row, and refuses the loop another tab makes', async ({
+  test('lists routines that lead back, refuses one on its row, and refuses the loop another device makes', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });

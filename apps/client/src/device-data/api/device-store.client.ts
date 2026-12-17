@@ -1,8 +1,14 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import { withoutDeletedEntries } from '@run-my-day/core/sync';
+import {
+  findRefusedEntryIds,
+  findRefusedItemIds,
+  toSendableEntries,
+  withoutDeletedEntries,
+  toKeptCopy,
+} from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
-import { asc, eq, max } from 'drizzle-orm';
+import { asc, eq, inArray, max } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
@@ -18,8 +24,8 @@ import {
   deviceRoutine,
   deviceTask,
   outboxEntry,
-  refusedChange,
 } from '../device-data.schema';
+import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
@@ -34,8 +40,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readTasks(): Task[] {
-    const byPosition = asc(deviceTask.position);
-    const rows = this.database.select().from(deviceTask).orderBy(byPosition).all();
+    const rows = readTaskRows(this.database);
     return rows.map(row => row.task);
   }
 
@@ -101,14 +106,24 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   replaceWithServerCopy({ tasks, routines, history, loadedAt }: ServerCopy): CopyReplacement {
     return this.database.transaction(transaction => {
-      const queuedEntries = transaction.select().from(outboxEntry).limit(1).all();
+      const entries = readStoredEntries(transaction);
+      const queuedEntries = toSendableEntries(entries);
 
       if (queuedEntries.length > 0) {
         return 'keptForQueuedChanges';
       }
 
-      writeTasks(transaction, tasks);
-      writeRoutines(transaction, routines);
+      const refusedItemIds = findRefusedItemIds(entries);
+      const taskRows = readTaskRows(transaction);
+      const routineRows = readRoutineRows(transaction);
+      const server = { tasks, routines: routines.map(toSavedRoutine) };
+      const device = {
+        tasks: taskRows.map(row => row.task),
+        routines: routineRows.map(row => row.routine),
+      };
+      const kept = toKeptCopy(server, device, refusedItemIds);
+      writeTasks(transaction, kept.tasks);
+      writeRoutines(transaction, kept.routines);
       writeHistory(transaction, history);
       transaction.delete(deviceLoad).run();
       transaction.insert(deviceLoad).values({ id: 1, loadedAt }).run();
@@ -118,8 +133,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 }
 
 function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {
-  const matchesItem = eq(refusedChange.itemId, itemId);
-  transaction.delete(refusedChange).where(matchesItem).run();
+  const entries = readStoredEntries(transaction);
+  const requeued = findRefusedEntryIds(entries, itemId);
+  const isRequeued = inArray(outboxEntry.id, requeued);
+  transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
   transaction.insert(outboxEntry).values(entry).run();
 }
 
@@ -149,8 +166,7 @@ function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {
   );
 }
 
-function writeRoutines(transaction: DeviceTransaction, routines: Routine[]): void {
-  const saved = routines.map(toSavedRoutine);
+function writeRoutines(transaction: DeviceTransaction, saved: SavedRoutine[]): void {
   transaction.delete(deviceRoutine).run();
   saved.forEach((routine, position) =>
     transaction.insert(deviceRoutine).values({ id: routine.id, position, routine }).run()
@@ -171,6 +187,11 @@ function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
       : { id: entry.id, routineId: entry.routine.id }
   );
   return { ...routine, entries: savedEntries };
+}
+
+function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
+  const byPosition = asc(deviceTask.position);
+  return database.select().from(deviceTask).orderBy(byPosition).all();
 }
 
 function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {

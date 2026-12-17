@@ -1,41 +1,68 @@
 import { onTestFinished, vi } from 'vitest';
 import { createActor } from 'xstate';
 
+import {
+  findItemRefusals,
+  findRefusedEntryIds,
+  findRemovedOnAcceptance,
+  toItemId,
+  toSendableEntries,
+} from '../../../src/sync/refused-entries.helpers';
 import type {
   OutboxEntry,
   OutboxInterface,
   SendResult,
+  StoredOutboxEntry,
   SyncServerInterface,
 } from '../../../src/sync/sync.domain';
 import { createSyncMachine } from '../../../src/sync/sync.machine';
 
 export class OutboxFake implements OutboxInterface {
-  readonly refusals: { id: string; rejection: string }[] = [];
-  private entries: OutboxEntry[];
+  private entries: StoredOutboxEntry[];
 
   constructor(entries: OutboxEntry[]) {
-    this.entries = [...entries];
+    this.entries = entries.map(entry => ({ ...entry, refusal: null }));
   }
 
   get entryIds(): string[] {
     return this.entries.map(entry => entry.id);
   }
 
+  get refusals(): { id: string; rejection: string }[] {
+    return this.entries.flatMap(({ id, refusal }) =>
+      refusal === null ? [] : [{ id, rejection: refusal }]
+    );
+  }
+
   queue(entry: OutboxEntry): void {
-    this.entries.push(entry);
+    const requeued = findRefusedEntryIds(this.entries, toItemId(entry));
+    this.entries = this.entries.map(stored =>
+      requeued.includes(stored.id) ? { ...stored, refusal: null } : stored
+    );
+    this.entries.push({ ...entry, refusal: null });
+  }
+
+  startNewVersion(): void {
+    this.entries = this.entries.map(entry => ({ ...entry, refusal: null }));
+  }
+
+  readRefusals(itemId: string): string[] {
+    return findItemRefusals(this.entries, itemId);
   }
 
   async readQueuedEntries(): Promise<OutboxEntry[]> {
-    return [...this.entries];
+    return toSendableEntries(this.entries);
   }
 
-  async removeEntry({ id }: OutboxEntry): Promise<void> {
-    this.entries = this.entries.filter(entry => entry.id !== id);
+  async removeEntry(entry: OutboxEntry): Promise<void> {
+    const removed = findRemovedOnAcceptance(this.entries, entry);
+    this.entries = this.entries.filter(stored => !removed.includes(stored.id));
   }
 
-  async refuseEntry(entry: OutboxEntry, rejection: string): Promise<void> {
-    this.refusals.push({ id: entry.id, rejection });
-    await this.removeEntry(entry);
+  async refuseEntry({ id }: OutboxEntry, rejection: string): Promise<void> {
+    this.entries = this.entries.map(stored =>
+      stored.id === id ? { ...stored, refusal: rejection } : stored
+    );
   }
 }
 
@@ -75,4 +102,15 @@ export function failOnceThenSend(): (entry: OutboxEntry) => Promise<SendResult> 
   send.mockRejectedValueOnce(new Error('The server cannot be reached'));
   send.mockResolvedValue({ type: 'sent' });
   return send;
+}
+
+export function toTaskSaveEntry(id: string, taskId: string, title: string): OutboxEntry {
+  const request = { id: taskId, title, priority: 'none' as const, notes: '', steps: [] };
+  const fields = { due: null, repeat: null, editEventId: null };
+  return { id, change: { type: 'updateTask', request: { ...request, ...fields } } };
+}
+
+export function toStepDoneEntry(id: string, taskId: string, stepId: string): OutboxEntry {
+  const request = { id: taskId, stepId, timeSpentSeconds: 300 };
+  return { id, change: { type: 'markStepDone', request } };
 }

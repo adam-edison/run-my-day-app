@@ -25,11 +25,12 @@ export const outboxEntry = sqliteTable('outbox_entry', {
   sequence: integer('sequence').primaryKey({ autoIncrement: true }),
   id: text('id').notNull().unique(),
   change: text('change', { mode: 'json' }).$type<OutboxChange>().notNull(),
+  refusal: text('refusal'),
 });
 
-export const refusedChange = sqliteTable('refused_change', {
-  itemId: text('item_id').primaryKey(),
-  rejection: text('rejection').notNull(),
+export const deviceAppVersion = sqliteTable('app_version', {
+  id: integer('id').primaryKey(),
+  version: text('version').notNull(),
 });
 
 export const deviceLoad = sqliteTable('device_load', {

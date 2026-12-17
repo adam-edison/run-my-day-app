@@ -6,7 +6,10 @@ import type {
 } from '../day-and-time/day-and-time.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
-import type { TaskEditorApiInterface } from '../task-editor/task-editor.domain';
+import type {
+  TaskEditorApiInterface,
+  TaskEditorRejection,
+} from '../task-editor/task-editor.domain';
 import type { MarkStepDoneRequest } from '../task/task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 
@@ -61,7 +64,8 @@ export type RoutineRunEvent =
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
   | { type: 'saved' }
-  | { type: 'saveRefused'; reason: SaveNoteReason };
+  | { type: 'saveRefused'; reason: SaveNoteReason }
+  | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;

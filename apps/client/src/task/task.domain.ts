@@ -1,5 +1,10 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
-import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
+import type { ChosenTaskStatus, Task, TaskStatus } from '@run-my-day/core/task';
+import type {
+  StepDraft,
+  StepMode,
+  StepPastePosition,
+  TaskEditorApiInterface,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
 
@@ -204,4 +209,11 @@ export interface CompleteTaskConfirmationProps {
 export interface TaskCaptureDialogProps {
   onClose: () => void;
   onCaptured: () => void;
+}
+
+export interface RefreshedTaskRead {
+  taskApi: TaskEditorApiInterface;
+  id: string;
+  signal: AbortSignal;
+  onRefresh: (task: Task) => void;
 }

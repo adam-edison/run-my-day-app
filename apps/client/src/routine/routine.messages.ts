@@ -39,7 +39,7 @@ export const ADD_ENTRY_TEXTS: AddFormTexts = {
   savingMessage: 'Adding task…',
 };
 
-export const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
+const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
   forbidden: 'You do not have permission to change this routine.',
@@ -75,4 +75,8 @@ export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   }
 
   return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
+}
+
+export function isRoutineEditorRejection(refusal: string): refusal is RoutineEditorRejection {
+  return Object.hasOwn(ROUTINE_EDITOR_ERRORS, refusal);
 }

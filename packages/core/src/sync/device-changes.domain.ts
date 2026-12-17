@@ -21,3 +21,8 @@ export type DeviceTaskChange =
 export type DeviceRoutineChange =
   | { type: 'changed'; routine: SavedRoutine }
   | { type: 'rejected'; rejection: RoutineEditorRejection };
+
+export interface DeviceCopy {
+  tasks: Task[];
+  routines: SavedRoutine[];
+}

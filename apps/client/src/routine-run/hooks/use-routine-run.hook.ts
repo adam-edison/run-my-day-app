@@ -1,9 +1,10 @@
 import { createRoutineRunMachine, toRoutineRunState } from '@run-my-day/core/routine-run';
 import { useMachine } from '@xstate/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { ClockClientInterface } from '../../clock/clock.domain';
+import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 
 const TICK_MILLISECONDS = 250;
 
@@ -16,6 +17,8 @@ export function useRoutineRun(id: string) {
     input: { routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
+  const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
+  useRefusedRunSteps(stepIds, send);
   const now = useTicker(clock, state.phase === 'running');
 
   return {

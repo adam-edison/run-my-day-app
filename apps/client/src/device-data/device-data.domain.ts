@@ -3,7 +3,7 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
-import type { OutboxChange, OutboxEntry } from '@run-my-day/core/sync';
+import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
@@ -42,10 +42,11 @@ export interface DeviceStoreInterface {
 
 export interface DeviceOutboxInterface {
   readQueuedEntries(): OutboxEntry[];
-  removeEntry(id: string): void;
+  removeEntry(entry: OutboxEntry): void;
   refuseEntry(entry: OutboxEntry, rejection: string): void;
-  readRefusal(itemId: string): string | null;
-  clearRefusal(itemId: string): void;
+  readRefusals(itemId: string): string[];
+  readRefusedEntries(): StoredOutboxEntry[];
+  startVersion(version: string): void;
 }
 
 export interface DeviceStores {
@@ -61,7 +62,7 @@ export interface DeviceDataInterface {
   notify(event: DeviceDataEvent): void;
 }
 
-export type DeviceDataEvent = 'changeQueued' | 'copyReplaced' | 'refusalRecorded';
+export type DeviceDataEvent = 'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -115,6 +116,7 @@ export interface RefusalRead {
   deviceData: DeviceDataInterface;
   itemId: string;
   signal: AbortSignal;
+  onRefusal: (refusal: string) => void;
 }
 
 export type TabLockState = 'checking' | 'held' | 'heldElsewhere';

@@ -72,6 +72,13 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   };
 }
 
+export function toRefreshedProgressContents({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, 'progressRefreshed');
+  const draft = toDraftWithSavedProgress(context, event.task);
+  const savedProgress = toTaskProgress(event.task);
+  return { draft, savedStatus: event.task.status, savedProgress };
+}
+
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
   const { status, ...changes } = toTaskChanges(context.draft);
   const isUnchosen = status === context.savedStatus || status === 'done';

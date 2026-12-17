@@ -14,12 +14,14 @@ import { DeviceStoreClient } from './device-store.client';
 
 export class DeviceDataClient implements DeviceDataInterface {
   private readonly deviceUser: DeviceUserInterface;
+  private readonly appVersion: string;
   private readonly waiters = new Set<(stores: Promise<DeviceStores>) => void>();
   private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
   private opened: { userId: string; stores: Promise<DeviceStores> } | null = null;
 
-  constructor(deviceUser: DeviceUserInterface) {
+  constructor(deviceUser: DeviceUserInterface, appVersion: string) {
     this.deviceUser = deviceUser;
+    this.appVersion = appVersion;
   }
 
   readRememberedUser(): string | null {
@@ -41,7 +43,7 @@ export class DeviceDataClient implements DeviceDataInterface {
       return this.opened.stores;
     }
 
-    const stores = openDeviceStores(userId);
+    const stores = openDeviceStores(userId, this.appVersion);
     this.opened = { userId, stores };
     this.deviceUser.remember(userId);
     this.waiters.forEach(resolve => resolve(stores));
@@ -62,9 +64,11 @@ export class DeviceDataClient implements DeviceDataInterface {
   }
 }
 
-async function openDeviceStores(userId: string): Promise<DeviceStores> {
+async function openDeviceStores(userId: string, appVersion: string): Promise<DeviceStores> {
   const sqlite = await openDatabaseAsync(`run-my-day-${userId}.db`);
   const database = drizzle(sqlite);
   await migrate(database, deviceMigrations);
-  return { store: new DeviceStoreClient(database), outbox: new DeviceOutboxClient(database) };
+  const outbox = new DeviceOutboxClient(database);
+  outbox.startVersion(appVersion);
+  return { store: new DeviceStoreClient(database), outbox };
 }

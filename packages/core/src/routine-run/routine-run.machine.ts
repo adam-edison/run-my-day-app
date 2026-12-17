@@ -9,7 +9,7 @@ import type {
   RoutineRunPieceInput,
   StepSave,
 } from './routine-run.domain';
-import { createRoutineRunRequests } from './routine-run-requests.helpers';
+import { createRoutineRunRequests, toSaveNoteReason } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
@@ -46,6 +46,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       }),
       dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1) })),
       recordSaveRefusal: assign(toSaveRefusalContents),
+      recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
     context: ({ input }) => ({
@@ -71,6 +72,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       notFound: {},
       active: {
         type: 'parallel',
+        on: { stepRefused: { actions: 'recordStepRefusal' } },
         states: {
           run: {
             initial: 'advancing',
@@ -136,6 +138,15 @@ function toSaveRefusalContents({ context, event }: RoutineRunPieceInput) {
   assertEvent(event, 'saveRefused');
   const stepTitle = readFirstSave(context).stepTitle;
   return { notes: [...context.notes, { stepTitle, reason: event.reason }] };
+}
+
+function toStepRefusalContents({ context, event }: RoutineRunPieceInput) {
+  assertEvent(event, 'stepRefused');
+  const step = context.steps.find(runStep => runStep.stepId === event.stepId);
+  const reason = toSaveNoteReason(event.rejection);
+  return step === undefined
+    ? {}
+    : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
 }
 
 function readFirstSave(context: RoutineRunContext): StepSave {

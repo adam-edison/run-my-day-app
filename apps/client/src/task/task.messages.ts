@@ -1,4 +1,5 @@
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
+import type { TaskEditorRejection } from '@run-my-day/core/task-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
 import type { QuickAddTexts } from '../form/quick-add-box.domain';
@@ -50,3 +51,28 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
 };
 
 export const REPEAT_NEEDS_DATE_REASON = 'choose a date first';
+
+const repeatedStepMessage =
+  'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
+
+export const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
+  invalidTitle: 'The server rejected this title. Edit it to save again.',
+  unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
+  forbidden: 'You do not have permission to edit this task.',
+  notFound: 'This task could not be found.',
+  doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  endCountBelowCompletions:
+    'This task was completed elsewhere, so the number of times is now too low. ' +
+    'Choose a higher number to save.',
+  taskLocked:
+    'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
+    'Your changes are not saved.',
+  alreadyDone: 'This step is already done, so it was not marked done again.',
+  repeatedStep: repeatedStepMessage,
+  stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
+  timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
+};
+
+export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
+  return Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+}

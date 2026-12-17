@@ -25,6 +25,14 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
   };
 }
 
+export function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
+  if (rejection === 'notFound') {
+    return 'deleted';
+  }
+
+  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
+}
+
 async function attemptRoutineLoad(
   { routineApi, dayAndTimeApi }: RoutineRunApis,
   id: string,
@@ -58,12 +66,4 @@ async function attemptStepSave(
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
   }
-}
-
-function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
-  if (rejection === 'notFound') {
-    return 'deleted';
-  }
-
-  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
 }

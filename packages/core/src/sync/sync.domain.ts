@@ -27,6 +27,10 @@ export interface OutboxEntry {
   change: OutboxChange;
 }
 
+export interface StoredOutboxEntry extends OutboxEntry {
+  refusal: string | null;
+}
+
 export type SendResult = { type: 'sent' } | { type: 'refused'; rejection: string };
 
 export type SendOutcome = 'sent' | 'refused' | 'empty';

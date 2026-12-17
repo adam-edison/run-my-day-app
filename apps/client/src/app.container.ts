@@ -21,6 +21,7 @@ import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
+import { readAppVersion } from './device-data/app-version.config';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
 import { TabLockClient } from './device-data/api/tab-lock.client';
@@ -65,7 +66,7 @@ export function createAppClients(): AppClients {
     routineApi: new RoutineApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
   };
-  const deviceData = new DeviceDataClient(new DeviceUserClient());
+  const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion());
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const routineApi = new DeviceRoutineClient({ deviceLoader, ids, clock });

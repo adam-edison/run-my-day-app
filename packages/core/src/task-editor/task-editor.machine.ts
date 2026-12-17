@@ -16,7 +16,21 @@ const change = { actions: 'raiseChange' } as const;
 
 const savingRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
 
-const autosaveRegion = withDeleteStops(savingRegion);
+const deleteStoppingRegion = withDeleteStops(savingRegion);
+
+const autosaveRegion = {
+  ...deleteStoppingRegion,
+  states: {
+    ...deleteStoppingRegion.states,
+    saved: {
+      ...deleteStoppingRegion.states.saved,
+      on: {
+        ...deleteStoppingRegion.states.saved.on,
+        progressRefreshed: { actions: 'recordRefreshedProgress' },
+      },
+    },
+  },
+} as const;
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,

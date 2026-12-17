@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 
-import { useRecordedRefusalMessage } from '../../device-data/hooks/use-recorded-refusal-message.hook';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
@@ -12,7 +11,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { ROUTINE_EDITOR_ERRORS, toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 
@@ -21,7 +20,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
   const saveStatusText = useSaveStatusText(saveStatus);
-  const recordedRefusal = useRecordedRefusalMessage(id, ROUTINE_EDITOR_ERRORS);
   const header = (
     <EditorHeaderActions
       phase={phase}
@@ -94,9 +92,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           onSubmitTitle={editor.submitTaskTitle}
           onFocusField={editor.entryActions.stopSelecting}
         />
-        <FormErrorMessage
-          message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed) ?? recordedRefusal}
-        />
+        <FormErrorMessage message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed)} />
       </View>
       <EditorConfirmations
         deleteTitle="Delete this routine?"

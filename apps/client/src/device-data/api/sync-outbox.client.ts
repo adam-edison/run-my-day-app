@@ -14,9 +14,10 @@ export class SyncOutboxClient implements OutboxInterface {
     return outbox.readQueuedEntries();
   }
 
-  async removeEntry({ id }: OutboxEntry): Promise<void> {
+  async removeEntry(entry: OutboxEntry): Promise<void> {
     const { outbox } = await this.deviceData.whenOpen();
-    outbox.removeEntry(id);
+    outbox.removeEntry(entry);
+    this.deviceData.notify('changeSent');
   }
 
   async refuseEntry(entry: OutboxEntry, rejection: string): Promise<void> {

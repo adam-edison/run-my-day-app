@@ -17,9 +17,11 @@ import {
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
+import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { EntryActions, EntryItem } from '../routine.domain';
+import { isRoutineEditorRejection } from '../routine.messages';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
   const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
@@ -39,6 +41,15 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   useRefreshOnReturn(refresh);
   const state = toRoutineEditorState(snapshot);
   const isOpen = snapshot.matches('open');
+  const showRefusal = useCallback(
+    (refusal: string) => {
+      if (isRoutineEditorRejection(refusal)) {
+        send({ type: 'saveRefused', rejection: refusal });
+      }
+    },
+    [send]
+  );
+  useRecordedRefusal(id, isOpen, showRefusal);
   const { draft } = snapshot.context;
   useKeepOnExpiry(draftKey, isOpen && state.saveStatus !== 'saved' ? draft : null);
   useKeepOnExpiry(taskTitleKey, taskTitle || null);

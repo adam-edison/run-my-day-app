@@ -3,6 +3,7 @@ import {
   type ChosenTaskStatus,
   type DueDraft,
   type Repeat,
+  type Task,
   type TaskPriority,
   toNextDueText,
 } from '@run-my-day/core/task';
@@ -15,7 +16,7 @@ import {
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
@@ -23,8 +24,11 @@ import {
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { CompletionView } from '../completion.domain';
+import { isTaskEditorRejection } from '../task.messages';
+import { useRefreshedProgress } from './use-refreshed-progress.hook';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
@@ -49,6 +53,20 @@ export function useTaskEditor(id: string, onDone: () => void) {
   });
   const stepActions = useStepActions(actor);
   const isOpen = snapshot.matches('open');
+  const showRefusal = useCallback(
+    (refusal: string) => {
+      if (isTaskEditorRejection(refusal)) {
+        send({ type: 'saveRefused', rejection: refusal });
+      }
+    },
+    [send]
+  );
+  useRecordedRefusal(id, isOpen, showRefusal);
+  const refreshProgress = useCallback(
+    (task: Task) => send({ type: 'progressRefreshed', task }),
+    [send]
+  );
+  useRefreshedProgress(id, isOpen, refreshProgress);
   const keptInputKey = useAddressKey('task-draft');
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
