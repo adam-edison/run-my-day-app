@@ -1,8 +1,4 @@
-import {
-  deleteOpenRoutine,
-  readRoutineEditorErrorLayout,
-  readVisibleName,
-} from './_fixtures/routine-delete';
+import { deleteOpenRoutine, readVisibleName } from './_fixtures/routine-delete';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -10,12 +6,6 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
-
-const editorLaidOut = {
-  isPageInsideScreenWidth: true,
-  arePartsInsideScreenWidth: true,
-  arePartsApart: true,
-};
 
 test.describe('delete a routine after changes from elsewhere', () => {
   test('stops a waiting name change when the routine is deleted', async ({ page }) => {
@@ -82,9 +72,12 @@ test.describe('delete a routine after changes from elsewhere', () => {
       .toBe(404);
   });
 
-  test('shows the refusal when another device deleted an included routine before a save', async ({
+  test('saves the outer routine without the included routine that another device deleted', async ({
     page,
   }) => {
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' }).filter({
+      visible: true,
+    });
     await createAccount(page, 'delete-routine-other-device@example.com');
     const shower = await addTaskThroughApi(page, 'Shower', 300);
     const kitchen = await addRoutineThroughApi(page, 'Kitchen routine', []);
@@ -93,23 +86,19 @@ test.describe('delete a routine after changes from elsewhere', () => {
       { routineId: kitchen },
     ]);
     await page.goto('/routines/' + morning);
-    await expect(readVisibleName(page)).toHaveValue('Morning routine');
+    await expect(entries.getByRole('listitem')).toHaveText([/^Shower/, /^Kitchen routine/]);
     await page.request.delete('/api/routines/' + kitchen, { headers: csrf });
 
     await readVisibleName(page).fill('Morning start');
 
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server refused a change made on this device, so it was undone. ' +
-        'A task or routine in this routine was deleted. Open the routine again.'
-    );
-    const saved = await page.request.get('/api/routines/' + morning, { headers: csrf });
-    const { name, entries } = await saved.json();
-    expect({ name, entryCount: entries.length }).toEqual({
-      name: 'Morning routine',
-      entryCount: 1,
-    });
-    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
+    await expect
+      .poll(async () => {
+        const saved = await page.request.get('/api/routines/' + morning, { headers: csrf });
+        const { name, entries: savedEntries } = await saved.json();
+        return { name, entryCount: savedEntries.length };
+      })
+      .toEqual({ name: 'Morning start', entryCount: 1 });
+    await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
 });

@@ -184,12 +184,6 @@ export interface DeleteDialogLayout {
   arePartsApart: boolean;
 }
 
-export interface RoutineEditorErrorLayout {
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideScreenWidth: boolean;
-  arePartsApart: boolean;
-}
-
 export interface NotesLayout {
   isDueAboveNotes: boolean;
   isNotesAboveSteps: boolean;

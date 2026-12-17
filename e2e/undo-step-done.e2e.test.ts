@@ -1,4 +1,4 @@
-import { isAbove, isInsideScreen } from './_fixtures/boxes';
+import { isInsideScreen } from './_fixtures/boxes';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { markStepDoneThroughApi, openHistory, readTaskThroughApi } from './_fixtures/tasks';
@@ -7,7 +7,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('undoing a step marked done by hand', () => {
-  test('undoes a step marked done, keeps it Ready after a reload with no History event, and shows a message for a step already done elsewhere', async ({
+  test('undoes a step marked done, keeps it Ready after a reload with no History event, and keeps the first time of a step already done elsewhere', async ({
     page,
   }) => {
     const alert = page.getByRole('alert');
@@ -53,25 +53,12 @@ test.describe('undoing a step marked done by hand', () => {
     await markFirst.click();
     await page.getByRole('button', { name: 'Mark done' }).click();
 
-    await expect(alert).toHaveText('This step is already done, so it was not marked done again.');
     await expect(firstDone).toBeChecked();
-    await expect(undo).toBeDisabled();
+    await expect(alert).toHaveCount(0);
     expect((await readTaskThroughApi(page, id)).steps[0]).toMatchObject({
       status: 'done',
       timeSpentSeconds: 1200,
     });
-
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await alert.scrollIntoViewIfNeeded();
-
-      await expect.poll(() => isInsideScreen(page, alert)).toBe(true);
-      await expect.poll(() => isAbove(alert, bar)).toBe(true);
-      await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
-    }
 
     await page.reload();
 
