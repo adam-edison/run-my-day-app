@@ -1,8 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
+import { openInbox } from './_fixtures/inbox-tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('Capture', () => {
-  test('adds a task with Capture from History and finds it on the Tasks page', async ({ page }) => {
+  test('adds a task with Capture from History and finds it in the Inbox on the Tasks page', async ({
+    page,
+  }) => {
     const account = { name: 'Ada', email: 'capture@example.com', password: 'a-long-test-password' };
 
     await page.goto('/create-account');
@@ -20,11 +23,14 @@ test.describe('Capture', () => {
     await expect(page.getByLabel('Search history')).toBeVisible();
 
     await page.getByRole('tab', { name: 'Plan' }).click();
+    await openInbox(page);
 
     await expect(page.getByRole('link', { name: 'Call the dentist', exact: true })).toBeVisible();
   });
 
-  test('shows a task captured on the Tasks page in the list without a reload', async ({ page }) => {
+  test('shows a task captured on the Tasks page in the Inbox without a reload', async ({
+    page,
+  }) => {
     const account = {
       name: 'Ada',
       email: 'capture-list@example.com',
@@ -42,6 +48,8 @@ test.describe('Capture', () => {
     await dialog.getByRole('button', { name: 'Add task' }).click();
 
     await expect(dialog).toHaveCount(0);
+    await expect(page.getByText('Every task is in the Inbox.')).toBeVisible();
+    await openInbox(page);
     await expect(page.getByRole('link', { name: 'Book car service', exact: true })).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Tasks 1' })).toBeVisible();
   });

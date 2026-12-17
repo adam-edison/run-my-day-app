@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
@@ -13,8 +14,7 @@ test.describe('repeating tasks', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Take out recycling');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Take out recycling');
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
     await page.getByLabel('Due', { exact: true }).click();
     const dialog = dueDateDialog(page);
@@ -27,7 +27,7 @@ test.describe('repeating tasks', () => {
 
     await page
       .getByRole('form', { name: 'Edit task' })
-      .getByRole('button', { name: 'Status, Inbox' })
+      .getByRole('button', { name: 'Status, Ready' })
       .click();
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
@@ -60,8 +60,7 @@ test.describe('repeating tasks', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Water plants');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Water plants');
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
     await page.getByLabel('Due', { exact: true }).click();
     const dialog = dueDateDialog(page);

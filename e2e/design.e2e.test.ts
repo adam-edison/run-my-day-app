@@ -2,6 +2,7 @@ import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ timezoneId: 'America/New_York' });
 
@@ -45,8 +46,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
 
     for (const title of ['Water the plants', 'Book car service']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 

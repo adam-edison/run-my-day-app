@@ -53,7 +53,8 @@ test.describe('session expiry', () => {
 
     await titleField.press('Enter');
 
-    await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
+    await expect(titleField).toHaveValue('');
+    await expect(page.getByText('Every task is in the Inbox.')).toBeVisible();
   });
 
   test('returns to the task editor with the changed title and saves it', async ({

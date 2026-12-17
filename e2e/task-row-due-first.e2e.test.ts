@@ -3,7 +3,7 @@ import { countTextLines } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -78,8 +78,7 @@ test.describe('due date first in the task list row', () => {
     await expect(bank).not.toHaveCSS('border-left-width', '4px');
     await expect(bankDue.getByText('Tomorrow 13:55')).toHaveCSS('color', 'rgb(135, 81, 0)');
 
-    await page.getByLabel('Task title').fill('Buy stamps');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Buy stamps');
     await expect(stamps).toBeVisible();
     await expect(stamps.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
     await expect(stamps.getByText(/^(Today|Tomorrow)/)).toHaveCount(0);

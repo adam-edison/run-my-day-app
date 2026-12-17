@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toDayLabel } from './_fixtures/dates';
 import { dueDateDialog, repeatCountDialog, repeatEndsBox } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
 
@@ -24,8 +25,7 @@ test.describe('repeat end count by touch', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).tap();
-    await page.getByLabel('Task title').fill('Antibiotics');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Antibiotics');
     await page.getByRole('link', { name: 'Antibiotics', exact: true }).tap();
 
     await openDueDialog.tap();

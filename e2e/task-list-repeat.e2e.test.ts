@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName, toWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, pressCalendarDay } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -59,8 +59,7 @@ test.describe('repeat in the task list', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByLabel('Task title')).toBeVisible();
 
-    await page.getByLabel('Task title').fill('Water plants');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Water plants');
     await expect(plants).toBeVisible();
     await expect(plantsDue).toHaveCount(0);
     await expect(plantsRepeat).toHaveCount(0);

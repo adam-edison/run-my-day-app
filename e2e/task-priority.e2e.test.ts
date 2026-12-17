@@ -3,7 +3,7 @@ import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { readPriorityMenuLayout } from './_fixtures/priority-layout';
-import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
+import { addAndOpenTask, addReadyTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -32,8 +32,7 @@ test.describe('task priority', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Call the bank');
     await expect(bank).toBeVisible();
     await expect(bank).toHaveAccessibleName('Call the bank');
     await expect(bank.getByRole('img', { name: /^Priority / })).toHaveCount(0);
@@ -83,7 +82,7 @@ test.describe('task priority', () => {
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
 
-    await completeAllSteps(page, 'Inbox');
+    await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
 

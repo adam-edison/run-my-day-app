@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dragClockHandTo, dueDateDialog, dueTimeDialog, typeDueDate } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
@@ -17,8 +18,7 @@ test.describe('due time clock dial', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Call the bank');
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
     await typeDueDate(page, '2099-01-15');
 
@@ -57,8 +57,7 @@ test.describe('due time clock dial', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Call the bank');
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
     await typeDueDate(page, '2099-01-15');
 

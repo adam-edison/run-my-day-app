@@ -1,6 +1,7 @@
 import rootPackage from '../package.json' with { type: 'json' };
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('app navigation', () => {
   test('closes the account menu by clicking outside it, opens Settings with the server version, moves to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
@@ -17,9 +18,7 @@ test.describe('app navigation', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Water plants');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addReadyTask(page, 'Water plants');
 
     const tasksTab = page.getByRole('tab', { name: 'Tasks 1' });
     await expect(tasksTab).toHaveAttribute('aria-selected', 'true');
@@ -91,7 +90,6 @@ test.describe('app navigation', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    const titleField = page.getByLabel('Task title');
     for (const title of [
       'One',
       'Two',
@@ -106,8 +104,7 @@ test.describe('app navigation', () => {
       'Eleven',
       'Twelve',
     ]) {
-      await titleField.fill(title);
-      await titleField.press('Enter');
+      await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 
