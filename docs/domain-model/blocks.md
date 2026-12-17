@@ -192,6 +192,7 @@ A run keeps the routine as it was when the run started. An edit applies from the
 08:00  you start the "Morning" routine: Shower, Vitamins
 08:02  you add Stretch to the end of Morning -> saved
        this run: Shower, Vitamins
+08:10  the run ends with Shower and Vitamins done
 08:15  you start Morning again
-       this run: Shower, Vitamins, Stretch
+       this run: Stretch
 ```
