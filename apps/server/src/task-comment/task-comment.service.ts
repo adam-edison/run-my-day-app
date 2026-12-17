@@ -66,7 +66,7 @@ export class TaskCommentService implements TaskCommentServiceInterface {
   async editComment(request: EditTaskCommentRequest): Promise<TaskComment> {
     const { taskId, editEventId } = request;
     await this.lockOpenTask(taskId);
-    const before = await this.taskCommentRepository.lockComment(request, this.userId);
+    const before = await this.taskCommentRepository.findComment(request, this.userId);
     const comment = await this.taskCommentRepository.editComment(request, this.userId);
     const change = { before: toCommentState(before), after: toCommentState(comment) };
     await this.recordChange({ taskId, comment, editEventId, ...change });

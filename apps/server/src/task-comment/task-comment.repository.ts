@@ -39,7 +39,7 @@ export class TaskCommentRepository implements TaskCommentRepositoryInterface {
       .returning(commentColumns);
 
     if (row === undefined) {
-      const firstComment = await this.findOperationComment(fields.operationId, userId);
+      const firstComment = await this.findOperationComment(fields, userId);
       return { comment: firstComment, isNew: false };
     }
 
@@ -59,13 +59,12 @@ export class TaskCommentRepository implements TaskCommentRepositoryInterface {
     return rows.map(toComment);
   }
 
-  async lockComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
+  async findComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
     const matchesComment = ownedComment(request, userId);
     const [row] = await this.transaction
       .select(commentColumns)
       .from(taskComment)
-      .where(matchesComment)
-      .for('update');
+      .where(matchesComment);
 
     if (row === undefined) {
       throw new TaskCommentNotFoundError();
@@ -106,17 +105,21 @@ export class TaskCommentRepository implements TaskCommentRepositoryInterface {
     return toComment(row);
   }
 
-  private async findOperationComment(operationId: string, userId: string): Promise<TaskComment> {
+  private async findOperationComment(
+    { taskId, operationId }: Omit<NewTaskComment, 'userId'>,
+    userId: string
+  ): Promise<TaskComment> {
     const matchesOperation = eq(taskComment.operationId, operationId);
+    const belongsToTask = eq(taskComment.taskId, taskId);
     const ownedByUser = eq(taskComment.userId, userId);
-    const ownedOperation = and(matchesOperation, ownedByUser);
+    const ownedOperation = and(matchesOperation, belongsToTask, ownedByUser);
     const [row] = await this.transaction
       .select(commentColumns)
       .from(taskComment)
       .where(ownedOperation);
 
     if (row === undefined) {
-      throw new Error('PostgreSQL found no comment with the operation ID that blocked the insert');
+      throw new TaskCommentNotFoundError();
     }
 
     return toComment(row);

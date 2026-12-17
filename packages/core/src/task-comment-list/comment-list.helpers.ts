@@ -2,9 +2,11 @@ import { assertEvent } from 'xstate';
 
 import { commentTextSchema } from '../task-comment/task-comment.domain';
 
-import type { TaskCommentListEffects, TaskCommentListPieceInput } from './task-comment-list.domain';
-
-const clearedMessages = { rejection: null, unconfirmedChange: null };
+import {
+  clearedMessages,
+  type TaskCommentListEffects,
+  type TaskCommentListPieceInput,
+} from './task-comment-list.domain';
 
 export function toAddedContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, 'added');

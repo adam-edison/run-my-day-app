@@ -6,6 +6,7 @@ import {
   type TaskCommentsRequest,
 } from '../task-comment/task-comment.domain';
 import {
+  clearedMessages,
   initialTaskCommentListContents,
   type TaskCommentApiInterface,
   type TaskCommentListEffects,
@@ -38,8 +39,6 @@ const unconfirmedChangeByEvent: Record<UnconfirmedCommentEventType, UnconfirmedC
   editUnconfirmed: 'edit',
   deleteUnconfirmed: 'delete',
 };
-
-const clearedMessages = { rejection: null, unconfirmedChange: null };
 
 export function createTaskCommentListMachine(
   commentApi: TaskCommentApiInterface,

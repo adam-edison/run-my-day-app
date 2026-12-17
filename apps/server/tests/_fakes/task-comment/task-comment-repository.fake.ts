@@ -32,6 +32,10 @@ export class TaskCommentRepositoryFake implements TaskCommentRepositoryInterface
       saved => saved.userId === userId && saved.operationId === operationId
     );
 
+    if (first !== undefined && first.taskId !== fields.taskId) {
+      throw new TaskCommentNotFoundError();
+    }
+
     if (first !== undefined) {
       return { comment: toComment(first), isNew: false };
     }
@@ -49,7 +53,7 @@ export class TaskCommentRepositoryFake implements TaskCommentRepositoryInterface
     return owned.map(toComment);
   }
 
-  async lockComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
+  async findComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment> {
     const comment = this.requireComment(request, userId);
     return toComment(comment);
   }

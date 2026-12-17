@@ -34,7 +34,7 @@ export interface CommentChangeRecord {
 export interface TaskCommentRepositoryInterface {
   addComment(comment: NewTaskComment): Promise<TaskCommentCreation>;
   findComments(request: TaskCommentsRequest, userId: string): Promise<TaskComment[]>;
-  lockComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment>;
+  findComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment>;
   editComment(request: EditTaskCommentRequest, userId: string): Promise<TaskComment>;
   deleteComment(request: TaskCommentIdRequest, userId: string): Promise<TaskComment>;
 }

@@ -8,6 +8,17 @@ import {
 } from './activity-log.domain';
 import { mergeTaskEditedChanges } from './task-events.helpers';
 
+export function toOpenItemEvents(
+  latestEvents: ActivityEvent[],
+  eventId: string,
+  now: string
+): ActivityEvent[] {
+  const since = Date.parse(now) - editEventWindowMilliseconds;
+  return latestEvents.filter(
+    event => event.id === eventId && Date.parse(event.occurredAt) >= since
+  );
+}
+
 export function toOpenEditEvents({
   latestEvents,
   editEventId,

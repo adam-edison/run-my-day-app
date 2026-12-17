@@ -115,6 +115,8 @@ export type AttemptTaskCommentRequest<Request extends TaskCommentsRequest> = (
   signal: AbortSignal
 ) => Promise<TaskCommentListEvent>;
 
+export const clearedMessages = { rejection: null, unconfirmedChange: null };
+
 export const initialTaskCommentListContents: TaskCommentListContents = {
   comments: [],
   textError: null,

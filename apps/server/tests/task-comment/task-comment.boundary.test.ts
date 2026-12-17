@@ -77,6 +77,21 @@ describe('task comments with PostgreSQL', () => {
     expect(second.body).toEqual(first.body);
   });
 
+  it('refuses an add on another task that reuses an operation ID', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.216');
+    const sink = await client.post('/api/tasks').send({ title: 'Fix sink' });
+    const roof = await client.post('/api/tasks').send({ title: 'Fix roof' });
+    const add = { text: 'Called the plumber', operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' };
+
+    const first = await client.post(`/api/tasks/${sink.body.id}/comments`).send(add);
+    const second = await client.post(`/api/tasks/${roof.body.id}/comments`).send(add);
+    const roofList = await client.get(`/api/tasks/${roof.body.id}/comments`);
+
+    expect([first.status, second.status]).toEqual([200, 404]);
+    expect(roofList.body).toEqual([]);
+  });
+
   it('refuses to read, add, edit, or delete another user’s comments', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const owner = await signUpAgent(app, '203.0.113.212');

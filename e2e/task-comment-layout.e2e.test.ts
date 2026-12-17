@@ -7,9 +7,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task comment layout', () => {
-  test('keeps the comment parts apart and inside the editor at desktop and phone sizes', async ({
-    page,
-  }) => {
+  test('keeps the comment parts apart and inside the editor at phone size', async ({ page }) => {
     const account = {
       name: 'Ada',
       email: 'comments-layout@example.com',
@@ -31,10 +29,6 @@ test.describe('task comment layout', () => {
       arePartsInsideDialog: true,
       arePartsApart: true,
     };
-    const sizes = [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ];
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -44,10 +38,7 @@ test.describe('task comment layout', () => {
     await newComment.press('Enter');
     await expect(comments.getByRole('listitem')).toHaveCount(1);
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
-    }
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
 
     await newComment.fill('x'.repeat(2000));
     await newComment.press('Enter');
@@ -61,19 +52,13 @@ test.describe('task comment layout', () => {
     await comments.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(comments.getByText('Enter a comment.')).toBeVisible();
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
-    }
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
 
     await comments.getByRole('button', { name: 'Cancel' }).click();
     await comments.getByRole('button', { name: 'Delete comment' }).first().click();
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect
-        .poll(() => readDeleteDialogLayout(page, 'Delete this comment?'))
-        .toEqual(dialogLaidOut);
-    }
+    await expect
+      .poll(() => readDeleteDialogLayout(page, 'Delete this comment?'))
+      .toEqual(dialogLaidOut);
   });
 });

@@ -27,7 +27,7 @@ export const taskCommentContract = {
     .route({
       method: 'PATCH',
       path: '/tasks/{taskId}/comments/{id}',
-      summary: "Edit a comment's text",
+      summary: 'Edit a comment’s text',
     })
     .input(editTaskCommentRequestSchema)
     .output(taskCommentSchema),

@@ -1,7 +1,6 @@
 import type { Task } from '../task/task.domain';
 import {
   type ActivityEvent,
-  editEventWindowMilliseconds,
   type EditEventAction,
   type PresentStepState,
   type StepChange,
@@ -21,17 +20,6 @@ export function toStepChanges(before: Task, after: Task): StepChange[] {
     after: toStepState(after, stepId),
   }));
   return changes.filter(change => !isSameState(change.before, change.after));
-}
-
-export function toOpenItemEvents(
-  latestEvents: ActivityEvent[],
-  eventId: string,
-  now: string
-): ActivityEvent[] {
-  const since = Date.parse(now) - editEventWindowMilliseconds;
-  return latestEvents.filter(
-    event => event.id === eventId && Date.parse(event.occurredAt) >= since
-  );
 }
 
 export function toStepEditAction(
