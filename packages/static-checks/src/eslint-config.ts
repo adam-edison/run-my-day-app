@@ -42,6 +42,8 @@ const projectConfigs = defineConfig(
         localStorage: 'readonly',
         fetch: 'readonly',
         ResizeObserver: 'readonly',
+        navigator: 'readonly',
+        setTimeout: 'readonly',
       },
     },
   },
