@@ -56,7 +56,7 @@ const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
 export const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
-  invalidTitle: 'The server rejected this title. Edit it to save again.',
+  invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
@@ -65,8 +65,7 @@ export const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
     'This task was completed elsewhere, so the number of times is now too low. ' +
     'Choose a higher number to save.',
   taskLocked:
-    'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
-    'Your changes are not saved.',
+    'This task is Done or Canceled, so it cannot be edited. ' + 'Your changes are not saved.',
   alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',

@@ -17,7 +17,7 @@ export {
   findAllRefusedEntryIds,
   findItemRefusals,
   findRefusedEntryIds,
-  findKeptVersionItemIds,
+  findRefusedItemIds,
   findRemovedOnAcceptance,
   toItemId,
   toSendableEntries,
