@@ -32,22 +32,50 @@ Inbox view      -> Call the dentist
 no conditions   -> Prep slides, Call the dentist
 ```
 
-A task created on the Tasks page with a view chosen takes a value that matches each filter condition of the view. A field keeps its default when the default already matches. Otherwise, it takes the one value the condition names, today for a date condition such as "is not empty" or "before Friday", or the first value of "is any of". When no value can match, the field keeps its default. You can change any value before you add the task.
+A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
+
+- "is" offers the value it names.
+- "is not" offers every other value, in the field's order.
+- "is any of" offers its values in the order listed.
+- "is none of" offers every value it leaves out, in the field's order.
+- "is empty" offers no value.
+- "is not empty" offers today for a date, and every value in the field's order otherwise.
+- "before" a date offers today, then the day before that date.
+- "on or before" a date offers today, then that date.
+- "after" a date offers today, then the day after that date.
+- "on or after" a date offers today, then that date.
+
+When no offered value satisfies every condition on the field, the field keeps its default. A field that a new task cannot set, such as its estimate or the date it was created, also keeps its default. You can change any value before you add the task.
 
 ```text
-Today is Wednesday, December 16.
+Today is Wednesday, December 16. A new task starts in Inbox, with no priority and no due date.
 
-view filter                             new task starts with
-no view chosen                       -> Inbox, no priority, no due date
-Inbox view                           -> Inbox
-status is Ready                      -> Ready
-status is any of (Started, Ready)    -> Started
-priority is High                     -> Inbox, High
-due is not empty                     -> due December 16
-due before Friday                    -> due December 16
-due is December 24                   -> due December 24
-due is empty                         -> no due date
-status is Ready, you choose Started  -> Started
+view filter                                   new task starts with
+no view chosen                             -> Inbox, no priority, no due date
+Inbox view                                 -> Inbox
+status is Ready                            -> Ready
+status is not Inbox                        -> Ready
+status is not Ready                        -> Inbox, the default
+status is any of (Started, Ready)          -> Started
+status is none of (Inbox, Ready)           -> Started
+status is none of (Inbox, Ready, Started)  -> Inbox; no value can satisfy it
+status is Done                             -> Inbox; a new task cannot be Done
+status is empty                            -> Inbox; a status is never empty
+status is not Inbox, status is Started     -> Started
+priority is High                           -> Inbox, High
+priority is not empty                      -> no priority, the default
+due is December 24                         -> due December 24
+due is empty                               -> no due date
+due is not empty                           -> due December 16
+due before Friday, December 18             -> due December 16
+due before Monday, December 14             -> due December 13
+due on or before Monday, December 14       -> due December 14
+due after Friday, December 18              -> due December 19
+due after Monday, December 14              -> due December 16
+due on or after Friday, December 18        -> due December 18
+due after December 18 and before December 19 -> no due date; no date can satisfy both
+estimate greater than 30 min               -> no change; a new task's estimate is set by its step
+status is Ready, you choose Started        -> Started
 ```
 
 A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Inbox), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).

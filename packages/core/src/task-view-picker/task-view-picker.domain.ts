@@ -7,6 +7,8 @@ import type {
   CreateTaskViewRequest,
   TaskViewCondition,
   TaskViewGroup,
+  TaskViewResolvedOperand,
+  TaskViewValue,
   RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
@@ -182,10 +184,16 @@ export interface NewTaskValuesInput {
   today: string;
 }
 
-export interface NewTaskOptionInput<Option extends string> {
+export interface NewTaskFieldInput {
   conditions: TaskViewCondition[];
-  fallback: Option;
-  options: readonly Option[];
+  fallback: TaskViewValue;
+  options: readonly string[] | null;
+  today: string;
+}
+
+export interface NewTaskCandidateInput {
+  operand: TaskViewResolvedOperand;
+  options: readonly string[] | null;
   today: string;
 }
 
