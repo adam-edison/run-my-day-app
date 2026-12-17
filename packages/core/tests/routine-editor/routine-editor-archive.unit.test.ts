@@ -126,6 +126,31 @@ describe('archiving and restoring in the routine editor machine', () => {
     expect(save.invocationCallOrder[0]).toBeLessThan(archive.invocationCallOrder[0]!);
   });
 
+  it('waits for a retried save to reach the server before it archives the routine', async () => {
+    const routine = toRoutine('Evening routine', []);
+    const saveRoutine = vi
+      .fn<RoutineEditorApiInterface['saveRoutine']>()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({ type: 'saved', routine: { ...routine, name: 'Evening wind down' } });
+    const { actor, routineApi } = await startReadyRoutineEditor({ routine, saveRoutine });
+    vi.useFakeTimers();
+
+    actor.send({ type: 'nameChanged', name: 'Evening wind down' });
+    actor.send({ type: 'archiveRequested' });
+    actor.send({ type: 'archiveConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+    const whileRetrying = vi.mocked(routineApi.archiveRoutine).mock.calls.length;
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).isArchived).toBe(true));
+
+    expect(whileRetrying).toBe(0);
+    expect(saveRoutine).toHaveBeenCalledTimes(2);
+    expect(saveRoutine.mock.invocationCallOrder[1]).toBeLessThan(
+      vi.mocked(routineApi.archiveRoutine).mock.invocationCallOrder[0]!
+    );
+  });
+
   it('ignores every edit to an archived routine and saves nothing', async () => {
     const shower = toTask('Shower', 600);
     const vitamins = toTask('Vitamins', 60);

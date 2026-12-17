@@ -1,4 +1,4 @@
-import { and, not, or } from 'xstate';
+import { and, not, or, stateIn } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { readNewTaskTitle } from './routine-editor-changes.helpers';
@@ -16,7 +16,12 @@ const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', to
 
 const archiveDialogStates = toArchiveDialogStates('routineEditor');
 
-const { isSaved, isUnsaved } = toAutosaveGuards('routineEditor');
+const { isSaved } = toAutosaveGuards('routineEditor');
+
+const isUnsavable = or([
+  stateIn('#routineEditor.open.autosave.invalid'),
+  stateIn('#routineEditor.open.autosave.refused'),
+]);
 
 const archiveAnswers = {
   archiveSaved: { target: 'closed', actions: 'recordArchiveSaved' },
@@ -44,7 +49,7 @@ const dialogRegion = {
     archiving: {
       initial: 'awaitingSave',
       states: {
-        awaitingSave: { always: { guard: or([isSaved, isUnsaved]), target: 'sending' } },
+        awaitingSave: { always: { guard: or([isSaved, isUnsavable]), target: 'sending' } },
         sending: { invoke: { src: 'archiveRoutine', input: readRoutineIdRequest } },
       },
       on: archiveAnswers,
