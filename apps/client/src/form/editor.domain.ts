@@ -24,4 +24,6 @@ export interface EditorConfirmationsProps {
   phase: EditorPhase;
   onConfirmDelete: () => void;
   onCancelDelete: () => void;
+  onLeave: () => void;
+  onCancelLeave: () => void;
 }

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 
 beforeEach(() => {
@@ -96,7 +97,7 @@ describe('leaving and deleting in the task editor machine', () => {
     expect(actor.getSnapshot().status).toBe('done');
   });
 
-  it('leaves at once with an invalid change and does not save it', async () => {
+  it('asks before leaving with an invalid change, and leaves without it when told to', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -143,6 +144,18 @@ describe('leaving and deleting in the task editor machine', () => {
       },
     });
     actor.send({ type: 'leaveRequested' });
+
+    expect(toTaskEditorStatus(actor.getSnapshot()).phase).toBe('confirmingLeave');
+
+    actor.send({ type: 'leaveCanceled' });
+
+    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
+      phase: 'ready',
+      saveStatus: 'invalid',
+    });
+
+    actor.send({ type: 'leaveRequested' });
+    actor.send({ type: 'changesDiscarded' });
 
     expect(actor.getSnapshot().status).toBe('done');
     expect(taskApi.saveTask).not.toHaveBeenCalled();

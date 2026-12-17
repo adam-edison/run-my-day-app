@@ -1,5 +1,5 @@
 export type EditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'confirmingDelete' | 'deleting' | 'done';
+  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
 
 export type AutosaveState = 'waiting' | 'saving' | 'resuming' | 'invalid' | 'retrying' | 'refused';
 

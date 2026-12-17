@@ -107,14 +107,19 @@ describe('routine editor autosave', () => {
     expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done');
   });
 
-  it('leaves at once with a name that cannot be saved and does not save it', async () => {
+  it('asks before leaving with a name that cannot be saved', async () => {
     const routine = toRoutine('Morning routine', []);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
 
     actor.send({ type: 'nameChanged', name: '' });
     actor.send({ type: 'leaveRequested' });
+    const phaseWhileAsking = toRoutineEditorState(actor.getSnapshot()).phase;
+    actor.send({ type: 'changesDiscarded' });
 
-    expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done');
+    expect([phaseWhileAsking, toRoutineEditorState(actor.getSnapshot()).phase]).toEqual([
+      'confirmingLeave',
+      'done',
+    ]);
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 

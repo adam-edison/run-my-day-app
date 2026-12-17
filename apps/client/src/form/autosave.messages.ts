@@ -8,6 +8,8 @@ export const SAVE_STATUS_TEXTS: Record<SaveStatus, string> = {
   refused: 'Not saved.',
 };
 
+export const FIELD_ERROR_LEAVE_REASON = 'A field has an error, so your changes are not saved.';
+
 const SAVED_ON_DEVICE = 'Saved on this device.';
 
 export const SAVED_ON_DEVICE_TEXT = `${SAVED_ON_DEVICE} Your changes will be sent when the app is back online.`;

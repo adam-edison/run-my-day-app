@@ -1,4 +1,4 @@
-import { and, or, stateIn } from 'xstate';
+import { and, not, or, stateIn } from 'xstate';
 
 import { longestRetryDelayMilliseconds } from '../task-editor/task-editor.domain';
 import type { RetryInput } from './editor.domain';
@@ -10,18 +10,34 @@ export function toRetryDelay({ context }: RetryInput): number {
 
 export function toAutosaveGuards(machineId: string) {
   const isSaved = stateIn(`#${machineId}.open.autosave.saved`);
-  const isUnsaved = or([
-    stateIn(`#${machineId}.open.autosave.invalid`),
+  const isInvalid = stateIn(`#${machineId}.open.autosave.invalid`);
+  const isUnsent = or([
     stateIn(`#${machineId}.open.autosave.retrying`),
     stateIn(`#${machineId}.open.autosave.refused`),
   ]);
   const leaveDialogStates = {
     closed: {
-      always: { guard: and(['isLeaving', isUnsaved]), target: `#${machineId}.done` },
-      on: { leaveRequested: { guard: isUnsaved, target: `#${machineId}.done` } },
+      always: [
+        {
+          guard: and(['isLeaving', isInvalid]),
+          target: 'confirmingLeave',
+          actions: 'clearLeaving',
+        },
+        { guard: and(['isLeaving', isUnsent]), target: `#${machineId}.done` },
+      ],
+      on: {
+        leaveRequested: [
+          { guard: isInvalid, target: 'confirmingLeave' },
+          { guard: isUnsent, target: `#${machineId}.done` },
+        ],
+      },
+    },
+    confirmingLeave: {
+      always: { guard: not(isInvalid), target: `#${machineId}.done` },
+      on: { leaveCanceled: 'closed', changesDiscarded: `#${machineId}.done` },
     },
   } as const;
-  return { isSaved, isUnsaved, leaveDialogStates };
+  return { isSaved, leaveDialogStates };
 }
 
 export function withDeleteStops<Region extends ReturnType<typeof toAutosaveRegion>>(

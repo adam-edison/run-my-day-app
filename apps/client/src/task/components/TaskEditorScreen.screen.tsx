@@ -128,6 +128,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         phase={phase}
         onConfirmDelete={editor.confirmDelete}
         onCancelDelete={editor.cancelDelete}
+        onLeave={editor.leaveWithoutChange}
+        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );

@@ -104,6 +104,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordRefreshedProgress: assign(toRefreshedProgressContents),
       markPendingChange: assign({ hasPendingChange: true }),
       markLeaving: assign({ isLeaving: true }),
+      clearLeaving: assign({ isLeaving: false }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
       recordRefusal: assign(toRefusalContents),
       recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),

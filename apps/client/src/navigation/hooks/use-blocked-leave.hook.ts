@@ -26,5 +26,12 @@ export function useBlockedLeave({ isLeaveBlocked, isDone, onDone, send }: Blocke
       blockedLeave.current = null;
       send({ type: 'leaveRequested' });
     },
+    cancelLeave(): void {
+      blockedLeave.current = null;
+      send({ type: 'leaveCanceled' });
+    },
+    leaveWithoutChange(): void {
+      send({ type: 'changesDiscarded' });
+    },
   };
 }

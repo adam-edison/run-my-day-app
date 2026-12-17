@@ -99,6 +99,8 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         phase={phase}
         onConfirmDelete={editor.confirmDelete}
         onCancelDelete={editor.cancelDelete}
+        onLeave={editor.leaveWithoutChange}
+        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );

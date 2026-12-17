@@ -128,6 +128,8 @@ export type RoutineEditorEvent =
   | { type: 'saveRefused'; rejection: RoutineEditorRejection }
   | { type: 'saveUnconfirmed' }
   | { type: 'leaveRequested' }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' }
   | { type: 'deleteRequested' }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
