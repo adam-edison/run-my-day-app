@@ -56,7 +56,7 @@ test.describe('session expiry', () => {
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
   });
 
-  test('returns to the task editor with the changed title and saves it', async ({
+  test('saves the editor change refused with 401 after a reload of the sign-in page and a new sign-in', async ({
     page,
     context,
   }) => {
@@ -75,7 +75,13 @@ test.describe('session expiry', () => {
     const editorAddress = new URL(page.url()).pathname;
 
     await context.clearCookies();
+    const refusedSave = page.waitForResponse('**/rpc/tasks/update');
     await editorTitle.fill('Call the bank today');
+
+    expect((await refusedSave).status()).toBe(401);
+    await expect(page).toHaveURL('/sign-in');
+
+    await page.reload();
 
     await expect(page).toHaveURL('/sign-in');
 

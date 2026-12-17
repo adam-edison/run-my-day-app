@@ -126,6 +126,7 @@ describe('repeat text in task list items', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Water plants',
       steps,
       due: { date: '2026-12-16', time: null },
