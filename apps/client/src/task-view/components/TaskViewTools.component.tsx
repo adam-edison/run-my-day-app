@@ -13,6 +13,8 @@ import type { TaskViewToolsProps } from '../task-view.domain';
 import { toFilterCountLabel, toSortCountLabel } from '../task-view.messages';
 import { FilterBuilder } from './FilterBuilder.component';
 import { PanelToggle } from './PanelToggle.component';
+import { DeleteConfirmation } from '../../form/components/DeleteConfirmation.component';
+import { RenameViewDialog } from './RenameViewDialog.component';
 import { SaveViewDialog } from './SaveViewDialog.component';
 import { SortList } from './SortList.component';
 
@@ -24,6 +26,8 @@ export function TaskViewTools({
   sortListProps,
   saveViewProps,
   viewAutosaveProps,
+  renameViewProps,
+  deleteViewProps,
 }: TaskViewToolsProps) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -75,6 +79,8 @@ export function TaskViewTools({
         </View>
       )}
       <SaveViewDialog save={saveViewProps} />
+      <RenameViewDialog rename={renameViewProps} />
+      <DeleteConfirmation title="Delete this view?" {...deleteViewProps} />
     </>
   );
 }
