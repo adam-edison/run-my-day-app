@@ -1,17 +1,20 @@
 import {
   type InboxReviewApiInterface,
+  type InboxReviewRejection,
+  isOpenTask,
   type ReviewTaskRequest,
   type ReviewTaskResult,
   reviewInboxTask,
 } from '@run-my-day/core/inbox-review';
 import type { Task } from '@run-my-day/core/task';
-import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+
+import type { TaskApiFake } from './task-api.fake';
 
 export class InboxReviewApiFake implements InboxReviewApiInterface {
   readonly requests: ReviewTaskRequest[] = [];
-  private readonly taskApi: TaskEditorApiInterface;
+  private readonly taskApi: TaskApiFake;
 
-  constructor(taskApi: TaskEditorApiInterface) {
+  constructor(taskApi: TaskApiFake) {
     this.taskApi = taskApi;
   }
 
@@ -23,8 +26,10 @@ export class InboxReviewApiFake implements InboxReviewApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    if (!(await this.isTargetFound(request, signal))) {
-      return { type: 'rejected', rejection: 'duplicateTargetGone' };
+    const targetRejection = await this.readTargetRejection(request, signal);
+
+    if (targetRejection !== 'none') {
+      return { type: 'rejected', rejection: targetRejection };
     }
 
     const outcome = reviewInboxTask(loaded.task, request.review);
@@ -33,16 +38,26 @@ export class InboxReviewApiFake implements InboxReviewApiInterface {
       return { type: 'reviewed', task: loaded.task };
     }
 
-    return { type: 'reviewed', task: toReviewedTask(loaded.task, outcome.change) };
+    const reviewed = toReviewedTask(loaded.task, outcome.change);
+    this.taskApi.storeTask(reviewed);
+    return { type: 'reviewed', task: reviewed };
   }
 
-  private async isTargetFound({ review }: ReviewTaskRequest, signal: AbortSignal) {
+  private async readTargetRejection(
+    { review }: ReviewTaskRequest,
+    signal: AbortSignal
+  ): Promise<InboxReviewRejection | 'none'> {
     if (review.action !== 'markDuplicate') {
-      return true;
+      return 'none';
     }
 
     const target = await this.taskApi.getTask({ id: review.duplicateOfTaskId }, signal);
-    return target.type === 'loaded';
+
+    if (target.type !== 'loaded') {
+      return 'duplicateTargetGone';
+    }
+
+    return isOpenTask(target.task) ? 'none' : 'duplicateTargetClosed';
   }
 }
 

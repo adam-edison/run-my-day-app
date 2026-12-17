@@ -31,6 +31,10 @@ export function toInboxTasks<InboxTask extends Task>(tasks: InboxTask[], now: st
   return tasks.filter(task => isInInbox(task, now));
 }
 
+export function isOpenTask({ status }: Pick<Task, 'status'>): boolean {
+  return status !== 'done' && status !== 'canceled';
+}
+
 export function toDuplicateChoices<ChoiceTask extends Task>(
   tasks: ChoiceTask[],
   reviewedId: string,
@@ -39,10 +43,7 @@ export function toDuplicateChoices<ChoiceTask extends Task>(
   const text = find.trim().toLocaleLowerCase();
   return tasks.filter(
     task =>
-      task.id !== reviewedId &&
-      task.status !== 'done' &&
-      task.status !== 'canceled' &&
-      task.title.toLocaleLowerCase().includes(text)
+      task.id !== reviewedId && isOpenTask(task) && task.title.toLocaleLowerCase().includes(text)
   );
 }
 

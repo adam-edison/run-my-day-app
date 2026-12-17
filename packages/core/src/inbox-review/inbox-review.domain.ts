@@ -30,7 +30,8 @@ export interface InboxReviewChange {
 export type InboxReviewOutcome =
   { type: 'reviewed'; change: InboxReviewChange } | { type: 'notInInbox' };
 
-export type InboxReviewRejection = 'notFound' | 'duplicateTargetGone' | 'unauthorized';
+export type InboxReviewRejection =
+  'notFound' | 'duplicateTargetGone' | 'duplicateTargetClosed' | 'unauthorized';
 
 export type ReviewTaskResult =
   { type: 'reviewed'; task: Task } | { type: 'rejected'; rejection: InboxReviewRejection };
@@ -42,6 +43,7 @@ export interface InboxReviewApiInterface {
 export interface InboxReviewEffects {
   taskReviewed(task: Task): void;
   taskGone(id: string): void;
+  tasksChanged(): void;
 }
 
 export type InboxReviewProblem = InboxReviewRejection | 'unconfirmed' | 'pastSnoozeTime';

@@ -4,6 +4,7 @@ import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
 import {
   DoneStepChangedError,
+  DuplicateTargetClosedError,
   DuplicateTargetNotFoundError,
   EndCountBelowCompletionsError,
   StepAlreadyDoneError,
@@ -68,7 +69,11 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('PRECONDITION_FAILED', { message: error.message });
   }
 
-  if (error instanceof DoneStepChangedError || error instanceof StepAlreadyDoneError) {
+  if (
+    error instanceof DoneStepChangedError ||
+    error instanceof StepAlreadyDoneError ||
+    error instanceof DuplicateTargetClosedError
+  ) {
     return new ORPCError('CONFLICT', { message: error.message });
   }
 

@@ -65,6 +65,8 @@ export function createTaskScreenMachine(
         entry: 'clearPendingRefresh',
         invoke: { src: 'loadTasks' },
         on: {
+          taskReviewed: { target: 'loading', reenter: true, actions: 'recordReviewedTask' },
+          taskGone: { target: 'loading', reenter: true, actions: 'removeGoneTask' },
           loaded: { target: 'ready', actions: 'recordLoadedTasks' },
           loadFailed: 'loadFailed',
         },

@@ -1,5 +1,5 @@
 import { toStatusChangedEvents } from '@run-my-day/core/activity-log';
-import { type ReviewTaskRequest, reviewInboxTask } from '@run-my-day/core/inbox-review';
+import { isOpenTask, type ReviewTaskRequest, reviewInboxTask } from '@run-my-day/core/inbox-review';
 import type { Task } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
@@ -10,7 +10,11 @@ import type {
   TaskReviewServiceInput,
   TaskReviewServiceInterface,
 } from './task.domain';
-import { DuplicateTargetNotFoundError, TaskNotFoundError } from './task.error';
+import {
+  DuplicateTargetClosedError,
+  DuplicateTargetNotFoundError,
+  TaskNotFoundError,
+} from './task.error';
 
 export class TaskReviewService implements TaskReviewServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -59,8 +63,16 @@ export class TaskReviewService implements TaskReviewServiceInterface {
   }
 
   private async lockDuplicateTarget(id: string): Promise<void> {
+    const target = await this.lockExistingTask(id);
+
+    if (!isOpenTask(target)) {
+      throw new DuplicateTargetClosedError();
+    }
+  }
+
+  private async lockExistingTask(id: string): Promise<Task> {
     try {
-      await this.taskRepository.lockTask({ id }, this.userId);
+      return await this.taskRepository.lockTask({ id }, this.userId);
     } catch (error) {
       throw error instanceof TaskNotFoundError ? new DuplicateTargetNotFoundError() : error;
     }

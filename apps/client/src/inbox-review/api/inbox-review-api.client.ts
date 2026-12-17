@@ -12,6 +12,7 @@ import type { InboxReviewApiClientInput } from '../inbox-review.domain';
 const REJECTION_BY_CODE: Partial<Record<string, InboxReviewRejection>> = {
   NOT_FOUND: 'notFound',
   PRECONDITION_FAILED: 'duplicateTargetGone',
+  CONFLICT: 'duplicateTargetClosed',
   UNAUTHORIZED: 'unauthorized',
 };
 

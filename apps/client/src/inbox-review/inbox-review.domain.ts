@@ -65,6 +65,7 @@ export interface InboxReviewInput {
   dayAndTimeHistory: DayAndTimeVersion[];
   onReviewed: (task: Task) => void;
   onGone: (id: string) => void;
+  onChanged: () => void;
 }
 
 export interface InboxChoiceProps {

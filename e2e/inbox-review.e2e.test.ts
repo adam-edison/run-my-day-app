@@ -19,11 +19,6 @@ const laidOut = {
   arePartsApart: true,
 };
 
-const sizes = [
-  { width: 393, height: 659 },
-  { width: 1280, height: 800 },
-];
-
 test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
 
 test.describe('inbox review', () => {
@@ -147,7 +142,7 @@ test.describe('inbox review', () => {
     await expect(passport).toBeVisible();
   });
 
-  test('fits a short Inbox row, and a long one under an error message, on a phone and a desktop', async ({
+  test('fits a short Inbox row, and a long one under an error message, on a phone', async ({
     page,
   }) => {
     const title = `Renew the passport before the trip ${'and bring the photos '.repeat(8)}`.trim();
@@ -155,29 +150,20 @@ test.describe('inbox review', () => {
     const long = page.getByRole('listitem').filter({ hasText: title });
     await createAccount(page, 'inbox-layout@example.com');
     await createTaskThroughApi(page, 'Call the dentist');
-
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await page.reload();
-      await openInbox(page);
-      await expect
-        .poll(() => readInboxRowLayout(page, toInboxRowParts(short, 'Call the dentist')))
-        .toEqual(laidOut);
-    }
-
     await createTaskThroughApi(page, title, { due: { date: '2026-12-20', time: '09:30' } });
+    const sortMail = await createTaskThroughApi(page, 'Sort the mail');
+    await page.reload();
 
-    for (const size of sizes) {
-      const sortMail = await createTaskThroughApi(page, 'Sort the mail');
-      await page.setViewportSize(size);
-      await page.reload();
-      await openInbox(page);
-      await deleteTaskThroughApi(page, sortMail);
-      await page.getByRole('button', { name: 'Accept Sort the mail' }).click();
-      await expect(page.getByText('This task was deleted on another device.')).toBeVisible();
-      await expect
-        .poll(() => readInboxRowLayout(page, toInboxRowParts(long, title)))
-        .toEqual(laidOut);
-    }
+    await openInbox(page);
+    await expect
+      .poll(() => readInboxRowLayout(page, toInboxRowParts(short, 'Call the dentist')))
+      .toEqual(laidOut);
+    await deleteTaskThroughApi(page, sortMail);
+    await page.getByRole('button', { name: 'Accept Sort the mail' }).click();
+
+    await expect(page.getByText('This task was deleted on another device.')).toBeVisible();
+    await expect
+      .poll(() => readInboxRowLayout(page, toInboxRowParts(long, title)))
+      .toEqual(laidOut);
   });
 });

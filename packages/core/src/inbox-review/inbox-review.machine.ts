@@ -35,6 +35,10 @@ export function createInboxReviewMachine(
         for (const goneId of goneIds) {
           effects.taskGone(goneId);
         }
+
+        if (event.rejection === 'duplicateTargetClosed') {
+          effects.tasksChanged();
+        }
       },
     },
   }).createMachine({

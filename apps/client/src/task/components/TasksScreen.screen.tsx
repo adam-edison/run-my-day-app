@@ -44,6 +44,7 @@ export function TasksScreen() {
     dayAndTimeHistory: state.dayAndTimeHistory,
     onReviewed: recordReviewedTask,
     onGone: removeTask,
+    onChanged: refreshTasks,
   });
   const { isInboxChosen, inboxTasks } = inbox;
   const { chosenName, viewListProps, shownCount } = toInboxPanel(picker, inbox);

@@ -63,6 +63,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return this.savedTasks.map(task => ({ ...task }));
   }
 
+  storeTask(task: Task): void {
+    const index = this.savedTasks.findIndex(savedTask => savedTask.id === task.id);
+    this.savedTasks.splice(index, 1, { ...task });
+  }
+
   async listTasks(signal: AbortSignal): Promise<Task[]> {
     this.listSignals.push(signal);
     return this.tasks;

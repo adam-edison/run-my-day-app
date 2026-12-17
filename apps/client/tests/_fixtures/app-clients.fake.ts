@@ -42,7 +42,7 @@ import type {
 } from '../../src/app-update/app-update.domain';
 
 interface AppClientFakes {
-  taskApi?: AppClients['taskApi'];
+  taskApi?: TaskApiFake;
   taskViewApi?: TaskViewApiInterface;
   inboxReviewApi?: InboxReviewApiInterface;
   routineApi?: AppClients['routineApi'];

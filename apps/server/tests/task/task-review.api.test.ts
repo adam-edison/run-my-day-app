@@ -128,4 +128,35 @@ describe('inbox review API', () => {
 
     expect(review.status).toBe(400);
   });
+
+  it('answers 409 and keeps the task in the Inbox when the existing task is Done or Canceled', async () => {
+    const client = openTaskApi('6a1d2c3b-4e5f-4a6b-8c7d-9e0f1a2b3c4d').set('X-CSRF-Token', 'orpc');
+    const done = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Call the dentist', status: 'ready' } });
+    const canceled = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Book the dentist', status: 'inbox' } });
+    await client.post('/rpc/tasks/complete').send({ json: { id: done.body.json.id } });
+    await client
+      .post('/rpc/tasks/review')
+      .send({ json: { id: canceled.body.json.id, review: { action: 'decline' } } });
+    const create = await client
+      .post('/rpc/tasks/create')
+      .send({ json: { title: 'Phone the dentist', status: 'inbox' } });
+    const id = create.body.json.id;
+
+    const ontoDone = await client.post('/rpc/tasks/review').send({
+      json: { id, review: { action: 'markDuplicate', duplicateOfTaskId: done.body.json.id } },
+    });
+    const ontoCanceled = await client.post('/rpc/tasks/review').send({
+      json: { id, review: { action: 'markDuplicate', duplicateOfTaskId: canceled.body.json.id } },
+    });
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect([ontoDone.status, ontoCanceled.status]).toEqual([409, 409]);
+    expect(ontoDone.body.json.message).toBe('The existing task is Done or Canceled.');
+    expect(get.body.json.status).toBe('inbox');
+    expect(get.body.json.duplicateOf).toBeUndefined();
+  });
 });

@@ -18,15 +18,17 @@ export function useInboxReview({
   dayAndTimeHistory,
   onReviewed,
   onGone,
+  onChanged,
 }: InboxReviewInput) {
   const { inboxReviewApi, clock, deviceTimeZone } = useAppClients();
   const [isInboxChosen, setIsInboxChosen] = useState(false);
-  const effects = useRef({ onReviewed, onGone });
-  effects.current = { onReviewed, onGone };
+  const effects = useRef({ onReviewed, onGone, onChanged });
+  effects.current = { onReviewed, onGone, onChanged };
   const [machine] = useState(() =>
     createInboxReviewMachine(inboxReviewApi, {
       taskReviewed: task => effects.current.onReviewed(task),
       taskGone: id => effects.current.onGone(id),
+      tasksChanged: () => effects.current.onChanged(),
     })
   );
   const [snapshot, send] = useMachine(machine);
