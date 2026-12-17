@@ -6,7 +6,7 @@ import {
 } from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
-import type { AddFormTexts } from '../form/form.domain';
+import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import { toTaskSaveError } from '../task/task.messages';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
@@ -23,11 +23,12 @@ const UNCONFIRMED_ROUTINE = 'The server did not confirm the routine.';
 
 export const ROUTINES_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_ROUTINE} Refresh to check whether it was added.`;
 
-export const ADD_ROUTINE_TEXTS: AddFormTexts = {
+export const ADD_ROUTINE_TEXTS: QuickAddTexts = {
   formLabel: 'Add a routine',
   fieldLabel: 'Routine name',
-  placeholder: 'Add a routine, press Enter',
+  placeholder: 'Type here to create a routine',
   savingMessage: 'Adding routine…',
+  addLabel: 'Add routine',
 };
 
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
