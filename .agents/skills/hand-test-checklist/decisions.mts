@@ -15,8 +15,12 @@ interface Decision {
 
 export function decisionSection(): string {
   const waiting = listDecisions().filter(isWaiting);
-  const rows = waiting.map(decision => `<li><a href="/decisions/${decision.id}"><b>${escapeHtml(decision.title)}</b></a></li>`);
-  const list = rows.length ? `<ol class="index">${rows.join('\n')}</ol>` : '<p>Nothing to decide.</p>';
+  const rows = waiting.map(decision => {
+    const link = `<a href="/decisions/${decision.id}">`;
+    return `<li>${link}<b>${escapeHtml(decision.title)}</b></a></li>`;
+  });
+  const nothing = '<p>Nothing to decide.</p>';
+  const list = rows.length ? `<ol class="index">${rows.join('\n')}</ol>` : nothing;
   return `<h1>Decisions waiting for you</h1>${list}`;
 }
 
@@ -28,7 +32,8 @@ export function handleDecision(request: IncomingMessage, response: ServerRespons
     saveAnswer(request, response, decision);
     return true;
   }
-  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(decisionPage(decision, style));
+  const html = decisionPage(decision, style);
+  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   return true;
 }
 
@@ -67,7 +72,8 @@ function saveAnswer(request: IncomingMessage, response: ServerResponse, decision
     const choice = form.get('choice') ?? '';
     const notes = (form.get('notes') ?? '').trim();
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const report = `# Answer: ${decision.title}\n\nChoice: ${choice || 'none'}\n${notes ? `\nNotes: ${notes}\n` : ''}`;
+    const notesLine = notes ? `\nNotes: ${notes}\n` : '';
+    const report = `# Answer: ${decision.title}\n\nChoice: ${choice || 'none'}\n${notesLine}`;
     writeFileSync(`${RESULTS_FOLDER}/decision-${decision.id}-${stamp}.md`, report);
     console.log(`RESULTS decision-${decision.id}`);
     response.writeHead(303, { Location: '/' }).end();
