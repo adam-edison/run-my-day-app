@@ -11,6 +11,7 @@ describe('a completed recurring task', () => {
       title: 'Water plants',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-06-01', time: '08:00' },
       repeat: {
         type: 'dueDates' as const,
@@ -80,6 +81,7 @@ describe('a completed recurring task', () => {
       title: 'Water plants',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-06-01', time: null },
       repeat: {
         type: 'completionDate' as const,
@@ -120,6 +122,7 @@ describe('a completed recurring task', () => {
       title: 'Vitamins',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: '08:00' },
       repeat: {
         type: 'dueDates' as const,
