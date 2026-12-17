@@ -46,6 +46,7 @@ type DueDialogEvent =
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'customChosen'; today: string }
   | { type: 'draftChanged'; draft: string }
+  | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
   | { type: 'clockOpened' }
   | { type: 'clockSet' }
