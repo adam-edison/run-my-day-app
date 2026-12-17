@@ -44,29 +44,11 @@ export class TaskViewApiFake implements TaskViewApiInterface {
   }
 
   async updateTaskView({ id, filter, sorts }: UpdateTaskViewRequest): Promise<TaskViewSaveResult> {
-    const index = this.taskViews.findIndex(view => view.id === id);
-    const stored = this.taskViews[index];
-
-    if (stored === undefined) {
-      return { type: 'missing' };
-    }
-
-    const view = { ...stored, filter, sorts };
-    this.taskViews[index] = view;
-    return { type: 'saved', view: structuredClone(view) };
+    return this.changeTaskView(id, { filter, sorts });
   }
 
   async renameTaskView({ id, name }: RenameTaskViewRequest): Promise<TaskViewSaveResult> {
-    const index = this.taskViews.findIndex(view => view.id === id);
-    const stored = this.taskViews[index];
-
-    if (stored === undefined) {
-      return { type: 'missing' };
-    }
-
-    const view = { ...stored, name: name.trim() };
-    this.taskViews[index] = view;
-    return { type: 'saved', view: structuredClone(view) };
+    return this.changeTaskView(id, { name: name.trim() });
   }
 
   async deleteTaskView({ id }: TaskViewIdRequest): Promise<TaskViewDeleteResult> {
@@ -76,5 +58,18 @@ export class TaskViewApiFake implements TaskViewApiInterface {
     }
 
     return { type: 'deleted' };
+  }
+
+  private changeTaskView(id: string, change: Partial<TaskView>): TaskViewSaveResult {
+    const index = this.taskViews.findIndex(view => view.id === id);
+    const stored = this.taskViews[index];
+
+    if (stored === undefined) {
+      return { type: 'missing' };
+    }
+
+    const view = { ...stored, ...change };
+    this.taskViews[index] = view;
+    return { type: 'saved', view: structuredClone(view) };
   }
 }

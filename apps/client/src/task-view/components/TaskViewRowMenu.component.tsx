@@ -14,6 +14,10 @@ export function TaskViewRowMenu({ name, onRename, onDelete }: TaskViewRowMenuPro
   const colors = useThemeColors();
   const menu = useMenuAnchor();
   const label = `More for ${name}`;
+  const actions = [
+    { label: 'Rename', onPress: onRename },
+    { label: 'Delete', onPress: onDelete },
+  ];
 
   return (
     <>
@@ -26,33 +30,29 @@ export function TaskViewRowMenu({ name, onRename, onDelete }: TaskViewRowMenuPro
         onPress={menu.open}
       >
         <Ellipsis
-          size={18}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
           aria-hidden
+          size={18}
+          strokeWidth={iconStrokeWidth}
+          color={colors.mutedForeground}
         />
       </Pressable>
       <Menu
         label={label}
-        isOpen={menu.isOpen}
-        anchor={menu.anchor}
         footer={null}
+        anchor={menu.anchor}
+        isOpen={menu.isOpen}
         onClose={menu.close}
       >
-        <MenuItem
-          label="Rename"
-          onPress={() => {
-            menu.close();
-            onRename();
-          }}
-        />
-        <MenuItem
-          label="Delete"
-          onPress={() => {
-            menu.close();
-            onDelete();
-          }}
-        />
+        {actions.map(action => (
+          <MenuItem
+            key={action.label}
+            label={action.label}
+            onPress={() => {
+              menu.close();
+              action.onPress();
+            }}
+          />
+        ))}
       </Menu>
     </>
   );
