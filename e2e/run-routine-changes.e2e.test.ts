@@ -208,8 +208,9 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect.poll(async () => (await readTask(page, stretch)).status).toBe('done');
   });
 
-  test('says a routine that does not exist could not be found, and tries a failed load again', async ({
+  test('says a routine that does not exist could not be found, and tries a failed first load on another device again', async ({
     page,
+    openOtherDevice,
   }) => {
     await createAccount(page, 'run-routine-missing@example.com');
     const shower = await addTask(page, { title: 'Shower' });
@@ -222,13 +223,14 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await expect(page).toHaveURL('/routines');
 
-    await failNextRequest(page, '**/rpc/routines/get');
-    await page.goto(`/routines/${routineId}/run`);
+    const otherDevice = await openOtherDevice();
+    await failNextRequest(otherDevice, '**/rpc/routines/list');
+    await otherDevice.goto(`/routines/${routineId}/run`);
 
-    await expect(page.getByText('The routine could not be loaded.')).toBeVisible();
+    await expect(otherDevice.getByText('The routine could not be loaded.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Try again' }).click();
+    await otherDevice.getByRole('button', { name: 'Try again' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Shower' })).toBeVisible();
+    await expect(otherDevice.getByRole('heading', { name: 'Shower' })).toBeVisible();
   });
 });

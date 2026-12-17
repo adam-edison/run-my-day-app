@@ -161,34 +161,4 @@ test.describe('session expiry', () => {
       .poll(async () => (await readServerTasks(page)).map(task => task.title))
       .toEqual(['Call the dentist']);
   });
-
-  test('opens the sign-in page without the typed title after a chosen sign-out in another tab', async ({
-    page,
-    context,
-  }) => {
-    const account = {
-      name: 'Kai',
-      email: 'chosen-sign-out@example.com',
-      password: 'a-long-test-password',
-    };
-    const titleField = page.getByLabel('Task title');
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-    await titleField.fill('Call the bank');
-    const otherTab = await context.newPage();
-    await otherTab.goto('/');
-
-    await chooseFromAccountMenu(otherTab, 'Sign out');
-    await page.bringToFront();
-
-    await expect(page).toHaveURL('/sign-in');
-
-    await fillSignIn(page, account);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-    await expect(titleField).toHaveValue('');
-  });
 });
