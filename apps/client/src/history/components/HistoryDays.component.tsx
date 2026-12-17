@@ -1,5 +1,6 @@
 import { historyKindLabels, toUnbrokenChangeText } from '@run-my-day/core/history-screen';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import { View } from 'react-native';
 
@@ -10,6 +11,7 @@ import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../th
 import type { HistoryDaysProps } from '../history.domain';
 
 const kindIcons = {
+  routine: RefreshCw,
   task: SquareCheck,
   step: CircleCheck,
 };

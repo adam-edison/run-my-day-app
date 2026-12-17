@@ -44,6 +44,28 @@ describe('which routine entries play', () => {
     expect(afterRentPaid).toEqual([]);
   });
 
+  it('passes over the archived Cleaning routine inside the Morning routine, and plays it again once it is restored', () => {
+    const wednesday = '2026-12-16T12:00:00.000Z';
+    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 60)]);
+    const archivedCleaning = { ...cleaning, isArchived: true };
+    const shower = toTask('Shower', 60);
+    const vitamins = toTask('Vitamins', 60);
+
+    const archivedRun = toRunSteps(
+      toRoutine('Morning routine', [shower, archivedCleaning, vitamins]),
+      newYorkHistory,
+      wednesday
+    );
+    const restoredRun = toRunSteps(
+      toRoutine('Morning routine', [shower, cleaning, vitamins]),
+      newYorkHistory,
+      wednesday
+    );
+
+    expect(archivedRun.map(step => step.taskTitle)).toEqual(['Shower', 'Vitamins']);
+    expect(restoredRun.map(step => step.taskTitle)).toEqual(['Shower', 'Wipe counter', 'Vitamins']);
+  });
+
   it('passes over the archived Shower in the Morning routine, and plays it again once it is restored', () => {
     const shower = toTask('Shower', 60);
     const packGymBag = toTask('Pack gym bag', 60);

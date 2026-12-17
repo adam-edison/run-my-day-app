@@ -132,6 +132,22 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
+const routineEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('routine') });
+
+const routineArchivedEventSchema = routineEventFieldsSchema.extend({
+  eventType: z.literal('archived'),
+  changes: z.strictObject({
+    isArchived: z.strictObject({ old: z.literal(false), new: z.literal(true) }),
+  }),
+});
+
+const routineRestoredEventSchema = routineEventFieldsSchema.extend({
+  eventType: z.literal('restored'),
+  changes: z.strictObject({
+    isArchived: z.strictObject({ old: z.literal(true), new: z.literal(false) }),
+  }),
+});
+
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
@@ -141,6 +157,8 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineArchivedEventSchema,
+  routineRestoredEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -154,6 +172,8 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineArchivedEventSchema.extend({ id: z.uuid() }),
+  routineRestoredEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;

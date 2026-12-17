@@ -99,8 +99,9 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       );
     },
     submitTaskTitle: () => send({ type: 'newTaskRequested', title: titleField.submitText() }),
-    requestDelete: () => send({ type: 'deleteRequested' }),
-    cancelDelete: () => send({ type: 'deleteCanceled' }),
-    confirmDelete: () => send({ type: 'deleteConfirmed' }),
+    requestArchive: () => send({ type: 'archiveRequested' }),
+    cancelArchive: () => send({ type: 'archiveCanceled' }),
+    confirmArchive: () => send({ type: 'archiveConfirmed' }),
+    restore: () => send({ type: 'restoreRequested' }),
   };
 }

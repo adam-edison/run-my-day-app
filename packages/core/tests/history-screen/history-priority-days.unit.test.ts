@@ -28,6 +28,7 @@ describe('priority changes on the History page', () => {
           },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,

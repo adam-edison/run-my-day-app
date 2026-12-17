@@ -50,9 +50,11 @@ export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInpu
     return [];
   }
 
-  const taskMatches = tasks.filter(task => isMatch(task.title, searched)).map(task => ({ task }));
+  const taskMatches = tasks
+    .filter(task => task.status !== 'archived' && isMatch(task.title, searched))
+    .map(task => ({ task }));
   const routineMatches = routines
-    .filter(routine => isMatch(routine.name, searched))
+    .filter(routine => !routine.isArchived && isMatch(routine.name, searched))
     .map(routine => ({ routine }));
   const matches: EntryContent[] = [...taskMatches, ...routineMatches];
   return matches.slice(0, matchingEntryLimit);

@@ -45,11 +45,6 @@ export class TaskController {
         const result = context.scope.cradle.taskProgressService.completeTask(input);
         return resolveApiResult(result, toTaskApiError);
       }),
-      delete: tasks.delete.handler(async ({ context, input }) => {
-        const result = context.scope.cradle.taskService.deleteTask(input);
-        await resolveApiResult(result, toTaskApiError);
-        return {};
-      }),
     };
   }
 }

@@ -4,8 +4,10 @@ import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.
 import { taskTitleSchema } from '../task/task.domain';
 import type {
   AttemptRoutineEditorRequest,
+  RoutineEditorApiInterface,
   RoutineEditorApis,
   RoutineEditorEvent,
+  UnconfirmedRoutineChange,
 } from './routine-editor.domain';
 
 export function createRoutineEditorRequests({
@@ -51,16 +53,16 @@ export function createRoutineEditorRequests({
         return { type: 'saveUnconfirmed' };
       }
     }),
-    deleteRoutine: fromAttempt<RoutineIdRequest>(async (request, signal) => {
-      try {
-        const result = await routineApi.deleteRoutine(request, signal);
-        return result.type === 'deleted'
-          ? { type: 'deleted' }
-          : { type: 'deleteRefused', rejection: result.rejection };
-      } catch {
-        return { type: 'deleteUnconfirmed' };
-      }
-    }),
+    archiveRoutine: fromAttempt<RoutineIdRequest>((request, signal) =>
+      attemptArchiveChange({ request, change: 'archive' }, signal, (...args) =>
+        routineApi.archiveRoutine(...args)
+      )
+    ),
+    restoreRoutine: fromAttempt<RoutineIdRequest>((request, signal) =>
+      attemptArchiveChange({ request, change: 'restore' }, signal, (...args) =>
+        routineApi.restoreRoutine(...args)
+      )
+    ),
     createTask: fromAttempt<string>(async (title, signal) => {
       try {
         const request = { title: taskTitleSchema.parse(title) };
@@ -73,6 +75,21 @@ export function createRoutineEditorRequests({
       }
     }),
   };
+}
+
+async function attemptArchiveChange(
+  { request, change }: { request: RoutineIdRequest; change: UnconfirmedRoutineChange },
+  signal: AbortSignal,
+  send: RoutineEditorApiInterface['archiveRoutine']
+): Promise<RoutineEditorEvent> {
+  try {
+    const result = await send(request, signal);
+    return result.type === 'saved'
+      ? { type: 'archiveSaved', routine: result.routine }
+      : { type: 'archiveRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'archiveUnconfirmed', change };
+  }
 }
 
 function fromAttempt<Input>(attempt: AttemptRoutineEditorRequest<Input>) {

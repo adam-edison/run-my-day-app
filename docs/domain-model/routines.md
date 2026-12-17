@@ -41,7 +41,7 @@ restore the task Shower
 Morning run: Shower, Pack gym bag, then Vitamins
 ```
 
-A routine can be archived and restored. An archived routine stays in every routine that contains it, and a run passes over it while it is archived. Its own entries stay as tasks and routines of their own.
+A routine can be archived and restored. An archive can be undone right away by restoring the routine. An archived routine stays in every routine that contains it, and a run passes over it while it is archived. Its own entries stay as tasks and routines of their own.
 
 ```text
 Cleaning routine: Wipe counter

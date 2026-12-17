@@ -4,17 +4,50 @@ import type { RoutineIdRequest } from '../routine/routine.domain';
 import { readNewTaskTitle } from './routine-editor-changes.helpers';
 import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
 import {
+  toArchiveDialogStates,
   toAutosaveRegion,
-  toDeleteDialogRegion,
   toLoadingStates,
-  withDeleteStops,
 } from '../editor/editor-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
 
-const savingRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
+const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
-const autosaveRegion = withDeleteStops(savingRegion);
+const archiveDialogStates = toArchiveDialogStates('routineEditor');
+
+const archiveAnswers = {
+  archiveSaved: { target: 'closed', actions: 'recordArchiveSaved' },
+  archiveRefused: { target: 'closed', actions: 'recordRefusal' },
+  archiveUnconfirmed: { target: 'closed', actions: 'recordArchiveUnconfirmed' },
+} as const;
+
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...archiveDialogStates,
+    closed: {
+      ...archiveDialogStates.closed,
+      on: {
+        ...archiveDialogStates.closed.on,
+        restoreRequested: { target: 'restoring', actions: 'clearErrors' },
+      },
+    },
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'archiving', actions: 'clearErrors' },
+      },
+    },
+    archiving: {
+      invoke: { src: 'archiveRoutine', input: readRoutineIdRequest },
+      on: archiveAnswers,
+    },
+    restoring: {
+      invoke: { src: 'restoreRoutine', input: readRoutineIdRequest },
+      on: archiveAnswers,
+    },
+  },
+} as const;
 
 const addedEntry = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedEntry'] as const;
 
@@ -34,7 +67,8 @@ export function createRoutineEditorMachine(
       nameError: null,
       entriesError: null,
       rejection: null,
-      isDeleteUnconfirmed: false,
+      isArchived: false,
+      unconfirmedChange: null,
       taskTitleError: null,
       taskAddProblem: null,
       selectedKeys: [],
@@ -133,7 +167,7 @@ export function createRoutineEditorMachine(
               },
             },
           },
-          dialog: toDeleteDialogRegion('routineEditor', 'deleteRoutine', readRoutineIdRequest),
+          dialog: dialogRegion,
         },
       },
       done: { type: 'final' },

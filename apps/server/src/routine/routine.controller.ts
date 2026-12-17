@@ -34,10 +34,13 @@ export class RoutineController {
         const result = context.scope.cradle.routineService.updateRoutine(input);
         return resolveApiResult(result, toRoutineApiError);
       }),
-      delete: routines.delete.handler(async ({ context, input }) => {
-        const result = context.scope.cradle.routineService.deleteRoutine(input);
-        await resolveApiResult(result, toRoutineApiError);
-        return {};
+      archive: routines.archive.handler(({ context, input }) => {
+        const result = context.scope.cradle.routineService.setArchived(input, true);
+        return resolveApiResult(result, toRoutineApiError);
+      }),
+      restore: routines.restore.handler(({ context, input }) => {
+        const result = context.scope.cradle.routineService.setArchived(input, false);
+        return resolveApiResult(result, toRoutineApiError);
       }),
     };
   }

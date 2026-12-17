@@ -150,7 +150,7 @@ status is any of (Inbox, Ready)   -> Prep slides, Call the dentist
 ID in ["Call the dentist"]        -> no tasks; no status condition names Inbox
 ```
 
-Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, and history stay. Choosing another status restores it. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status, the same way as Inbox tasks. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
+Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status, the same way as Inbox tasks. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
 
 The built-in Archived view shows only archived tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
 

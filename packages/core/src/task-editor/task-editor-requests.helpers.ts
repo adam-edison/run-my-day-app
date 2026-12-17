@@ -8,7 +8,6 @@ import type {
   UpdateTaskRequest,
 } from '../task/task.domain';
 import type {
-  DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
@@ -102,19 +101,6 @@ export async function attemptProgressRestore(
   }
 }
 
-export async function attemptTaskDelete(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.deleteTask(request, signal);
-    return toDeleteEvent(result);
-  } catch {
-    return { type: 'deleteUnconfirmed' };
-  }
-}
-
 async function attemptTaskLoad(
   { taskApi, dayAndTimeApi }: TaskEditorApis,
   request: TaskIdRequest,
@@ -166,12 +152,4 @@ function toStepDoneEvent(result: MarkStepDoneResult): TaskEditorEvent {
   }
 
   return { type: 'markRefused', rejection: result.rejection };
-}
-
-function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {
-  if (result.type === 'deleted') {
-    return { type: 'deleted' };
-  }
-
-  return { type: 'deleteRefused', rejection: result.rejection };
 }
