@@ -8,6 +8,7 @@ export interface DeleteConfirmationProps {
   problem?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
+  onDismiss?: () => void;
 }
 
 export interface EditorHeaderActionsProps {

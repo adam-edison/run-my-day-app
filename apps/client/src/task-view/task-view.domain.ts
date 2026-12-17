@@ -22,11 +22,13 @@ export interface TaskViewListProps {
   allTasksCount: number;
   choices: TaskViewChoice[];
   chosenViewId: string | null;
+  focusReturnViewId: string | null;
   find: string;
   onFind: (find: string) => void;
   onChoose: (id: string | null) => void;
   onRename: (id: string) => void;
   onDelete: (id: string) => void;
+  onFocusReturned: () => void;
   onRetry: () => void;
 }
 
@@ -39,14 +41,18 @@ export interface TaskViewRowProps {
   count: number;
   isChosen: boolean;
   onPress: () => void;
+  isFocusReturned?: boolean;
   onRename?: () => void;
   onDelete?: () => void;
+  onFocusReturned?: () => void;
 }
 
 export interface TaskViewRowMenuProps {
   name: string;
+  isFocusReturned: boolean;
   onRename: () => void;
   onDelete: () => void;
+  onFocusReturned: () => void;
 }
 
 export interface FilterBuilderProps {
@@ -167,6 +173,7 @@ export interface RenameViewProps {
   onClose: () => void;
   onNameChange: (name: string) => void;
   onSave: () => void;
+  onDismiss: () => void;
 }
 
 export interface RenameViewDialogProps {
@@ -179,6 +186,7 @@ export interface DeleteViewProps {
   problem: string | null;
   onConfirm: () => void;
   onCancel: () => void;
+  onDismiss: () => void;
 }
 
 export interface TaskViewToolsProps {

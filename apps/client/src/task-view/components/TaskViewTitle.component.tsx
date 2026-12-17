@@ -23,14 +23,16 @@ export function TaskViewTitle({
   const colors = useThemeColors();
   const titleRef = useRef<ViewElement>(null);
   const wasOpen = useRef(false);
+  const isFocusHandedOff = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const top = useAnchorTop(titleRef, isOpen);
 
   useEffect(() => {
-    if (wasOpen.current && !isOpen) {
+    if (wasOpen.current && !isOpen && !isFocusHandedOff.current) {
       titleRef.current?.focus();
     }
     wasOpen.current = isOpen;
+    isFocusHandedOff.current = false;
   }, [isOpen]);
 
   return (
@@ -68,10 +70,12 @@ export function TaskViewTitle({
             onChoose(id);
           }}
           onRename={id => {
+            isFocusHandedOff.current = true;
             setIsOpen(false);
             onRename(id);
           }}
           onDelete={id => {
+            isFocusHandedOff.current = true;
             setIsOpen(false);
             onDelete(id);
           }}

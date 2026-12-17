@@ -27,7 +27,7 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await page.reload();
@@ -36,7 +36,7 @@ test.describe('saving a task view on its own', () => {
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
 
     await page.route('**/rpc/taskViews/update', route =>
@@ -56,10 +56,10 @@ test.describe('saving a task view on its own', () => {
 
     await page.route('**/rpc/taskViews/update', route =>
       route.fulfill({
-        status: 404,
+        status: 400,
         contentType: 'application/json',
         body: JSON.stringify({
-          json: { defined: false, code: 'NOT_FOUND', status: 404, message: 'Not found' },
+          json: { defined: false, code: 'BAD_REQUEST', status: 400, message: 'Bad request' },
         }),
       })
     );
@@ -90,7 +90,7 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await context.clearCookies();
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await sorts.getByRole('button', { name: 'Add sort' }).click();
@@ -103,7 +103,7 @@ test.describe('saving a task view on its own', () => {
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
   });
 });

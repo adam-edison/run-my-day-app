@@ -54,10 +54,8 @@ export function useTaskViewPicker(
   useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
-  const { renameViewProps, deleteViewProps, renameView, deleteView } = useTaskViewManage(
-    snapshot,
-    send
-  );
+  const manage = useTaskViewManage(snapshot, send);
+  const { renameViewProps, deleteViewProps } = manage;
 
   const { context } = snapshot;
   const { taskViews, routineTaskIds, chosenViewId, search, find } = context;
@@ -79,11 +77,13 @@ export function useTaskViewPicker(
     allTasksCount: shownTasks.length,
     choices: toFoundChoices(choices, find),
     chosenViewId: chosenView?.id ?? null,
+    focusReturnViewId: manage.focusReturnViewId,
     find,
     onFind: text => send({ type: 'viewsFound', find: text }),
     onChoose: id => send({ type: 'viewChosen', id }),
-    onRename: renameView,
-    onDelete: deleteView,
+    onRename: manage.renameView,
+    onDelete: manage.deleteView,
+    onFocusReturned: manage.clearFocusReturn,
     onRetry: refresh,
   };
 

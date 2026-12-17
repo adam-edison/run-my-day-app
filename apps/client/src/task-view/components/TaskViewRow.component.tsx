@@ -9,9 +9,11 @@ export function TaskViewRow({
   name,
   count,
   isChosen,
+  isFocusReturned = false,
   onPress,
   onRename,
   onDelete,
+  onFocusReturned = () => undefined,
 }: TaskViewRowProps) {
   const styles = useStyles();
 
@@ -30,7 +32,13 @@ export function TaskViewRow({
         <Text style={styles.count}>{count}</Text>
       </Pressable>
       {onRename !== undefined && onDelete !== undefined && (
-        <TaskViewRowMenu name={name} onRename={onRename} onDelete={onDelete} />
+        <TaskViewRowMenu
+          name={name}
+          isFocusReturned={isFocusReturned}
+          onRename={onRename}
+          onDelete={onDelete}
+          onFocusReturned={onFocusReturned}
+        />
       )}
     </View>
   );

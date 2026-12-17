@@ -3,6 +3,8 @@ import type {
   TaskViewPickerSnapshot,
 } from '@run-my-day/core/task-view-picker';
 
+import { useRef, useState } from 'react';
+
 import type { DeleteViewProps, RenameViewProps } from '../task-view.domain';
 import { DELETE_FAILED_MESSAGE, RENAME_FAILED_MESSAGE } from '../task-view.messages';
 
@@ -11,6 +13,8 @@ export function useTaskViewManage(
   send: (event: TaskViewPickerEvent) => void
 ) {
   const { context } = snapshot;
+  const managedViewId = useRef<string | null>(null);
+  const [focusReturnViewId, setFocusReturnViewId] = useState<string | null>(null);
 
   const renameViewProps: RenameViewProps = {
     isOpen: context.renamingViewId !== null,
@@ -21,6 +25,7 @@ export function useTaskViewManage(
     onClose: () => send({ type: 'renameClosed' }),
     onNameChange: name => send({ type: 'renameNameChanged', name }),
     onSave: () => send({ type: 'renameRequested' }),
+    onDismiss: () => setFocusReturnViewId(managedViewId.current),
   };
 
   const deleteViewProps: DeleteViewProps = {
@@ -29,12 +34,21 @@ export function useTaskViewManage(
     problem: context.hasDeleteFailed ? DELETE_FAILED_MESSAGE : null,
     onConfirm: () => send({ type: 'deleteConfirmed' }),
     onCancel: () => send({ type: 'deleteClosed' }),
+    onDismiss: () => setFocusReturnViewId(managedViewId.current),
   };
 
   return {
     renameViewProps,
     deleteViewProps,
-    renameView: (id: string) => send({ type: 'renameOpened', id }),
-    deleteView: (id: string) => send({ type: 'deleteOpened', id }),
+    focusReturnViewId,
+    clearFocusReturn: () => setFocusReturnViewId(null),
+    renameView(id: string): void {
+      managedViewId.current = id;
+      send({ type: 'renameOpened', id });
+    },
+    deleteView(id: string): void {
+      managedViewId.current = id;
+      send({ type: 'deleteOpened', id });
+    },
   };
 }
