@@ -36,6 +36,7 @@ export const task = pgTable(
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
+    notes: text('notes').notNull().default(''),
     operationId: uuid('operation_id'),
   },
   table => [

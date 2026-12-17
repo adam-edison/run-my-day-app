@@ -202,22 +202,17 @@ export interface TimeZoneListLayout {
   fieldLineCount: number;
 }
 
-export interface DeleteDialogLayout {
-  isDialogInsideScreen: boolean;
-  arePartsInsideDialog: boolean;
-  arePartsApart: boolean;
-}
-
-export interface RoutineEditorErrorLayout {
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideScreenWidth: boolean;
-  arePartsApart: boolean;
-}
-
 export interface TaskRefusalLayout {
   isPageInsideScreenWidth: boolean;
   isAlertInsideScreen: boolean;
   isAlertApartFromStepsAndBar: boolean;
+}
+
+export interface NotesLayout {
+  isDueAboveNotes: boolean;
+  isNotesAboveSteps: boolean;
+  areNotesInsideForm: boolean;
+  isPageInsideScreenWidth: boolean;
 }
 
 export interface PartsLayout {

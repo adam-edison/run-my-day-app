@@ -20,11 +20,11 @@ test.describe('routines inside routines', () => {
   test('puts a cleaning routine inside a morning routine by keyboard and finds it after a reload', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await createAccount(page, 'routine-inside-keyboard@example.com');
@@ -80,7 +80,7 @@ test.describe('routines inside routines', () => {
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-other-tab@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     const sweep = await addTaskThroughApi(page, 'Sweep floor', 300);
@@ -121,8 +121,8 @@ test.describe('routines inside routines', () => {
   test('keeps an added routine on screen and saves it again after a server error', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const failedSaves: string[] = [];
     await createAccount(page, 'routine-inside-error@example.com');
     await addRoutineThroughApi(page, 'Cleaning routine', []);
@@ -155,8 +155,8 @@ test.describe('routines inside routines by touch', () => {
   test('adds a routine by touch twice, removes one, and moves the other with the keyboard', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-touch@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }]);
@@ -174,7 +174,7 @@ test.describe('routines inside routines by touch', () => {
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Select tasks' }).tap();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
     await page.getByRole('checkbox', { name: 'Select Cleaning routine' }).last().tap();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
     await page.getByRole('button', { name: 'Done' }).tap();
