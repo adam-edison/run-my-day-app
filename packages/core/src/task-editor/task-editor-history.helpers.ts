@@ -6,7 +6,7 @@ import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-edito
 
 export function isHistoryChange({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return event.origin === 'history';
+  return event.origin !== 'edit';
 }
 
 export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
@@ -55,7 +55,7 @@ export function toUndoChangeEvent({ context }: TaskEditorPieceInput) {
     return { type: 'progressRestoreRequested' as const, progress: entry.before };
   }
 
-  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft, 'undo');
 }
 
 export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
@@ -65,7 +65,7 @@ export function toRedoChangeEvent({ context }: TaskEditorPieceInput) {
     return { type: 'progressRedoRequested' as const, action: entry.action };
   }
 
-  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft);
+  return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft, 'redo');
 }
 
 export const historyRegion = {
@@ -137,13 +137,13 @@ function toOppositeEntry(entry: HistoryEntry | undefined, current: TaskDraft): H
   return entry?.kind === 'progress' ? entry : { kind: 'draft', draft: current };
 }
 
-function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft) {
+function toHistoryChangeEvent(restored: TaskDraft, previous: TaskDraft, origin: 'undo' | 'redo') {
   return {
     type: 'draftChanged' as const,
     draft: keepCurrentProgress(restored, previous),
     previous,
     timing: 'tapped' as const,
-    origin: 'history' as const,
+    origin,
   };
 }
 
