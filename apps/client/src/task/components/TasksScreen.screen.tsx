@@ -79,6 +79,8 @@ export function TasksScreen() {
         sortListProps={picker.sortListProps}
         saveViewProps={picker.saveViewProps}
         viewAutosaveProps={picker.viewAutosaveProps}
+        renameViewProps={picker.renameViewProps}
+        deleteViewProps={picker.deleteViewProps}
         onSearch={picker.searchTasks}
       />
       {!picker.isQueried && (

@@ -46,6 +46,7 @@ type DueDialogEvent =
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'customChosen'; today: string }
   | { type: 'draftChanged'; draft: string }
+  | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
   | { type: 'clockOpened' }
   | { type: 'clockSet' }
@@ -148,6 +149,8 @@ export interface DueCalendarSettings {
 }
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
+
+export const noDateNote = 'A repeating task needs a due date. Enter a date, or remove the repeat.';
 
 export const initialDueDialogContents: DueDialogContext = {
   openedDate: '',

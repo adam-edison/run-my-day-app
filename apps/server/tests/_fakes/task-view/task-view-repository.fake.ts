@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
   emptyTaskViewFilter,
+  type RenameTaskViewRequest,
   type TaskView,
   type TaskViewIdRequest,
   type UpdateTaskViewRequest,
@@ -41,6 +42,21 @@ export class TaskViewRepositoryFake implements TaskViewRepositoryInterface {
     const taskView = this.requireTaskView(id, userId);
     Object.assign(taskView, { filter, sorts });
     return structuredClone(taskView);
+  }
+
+  async renameTaskView({ id, name }: RenameTaskViewRequest, userId: string): Promise<TaskView> {
+    const taskView = this.requireTaskView(id, userId);
+    Object.assign(taskView, { name });
+    return structuredClone(taskView);
+  }
+
+  async deleteTaskView({ id }: TaskViewIdRequest, userId: string): Promise<void> {
+    this.requireTaskView(id, userId);
+    const taskViews = this.taskViewsByUser.get(userId) ?? [];
+    this.taskViewsByUser.set(
+      userId,
+      taskViews.filter(saved => saved.id !== id)
+    );
   }
 
   private requireTaskView(id: string, userId: string): TaskView {

@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createTaskViewRequestSchema,
+  renameTaskViewRequestSchema,
   taskViewIdRequestSchema,
   taskViewListSchema,
   taskViewSchema,
@@ -30,4 +31,12 @@ export const taskViewContract = {
     })
     .input(updateTaskViewRequestSchema)
     .output(taskViewSchema),
+  rename: oc
+    .route({ method: 'PATCH', path: '/task-views/{id}/name', summary: 'Rename a task view' })
+    .input(renameTaskViewRequestSchema)
+    .output(taskViewSchema),
+  delete: oc
+    .route({ method: 'DELETE', path: '/task-views/{id}', summary: 'Delete a task view' })
+    .input(taskViewIdRequestSchema)
+    .output(z.strictObject({})),
 };

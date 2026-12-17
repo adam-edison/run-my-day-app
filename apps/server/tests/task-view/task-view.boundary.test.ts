@@ -49,6 +49,37 @@ describe('task views with PostgreSQL', () => {
     expect(ownerGet.body).toEqual(create.body);
   });
 
+  it('renames and deletes a view in PostgreSQL through the REST routes', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.133');
+    const email = await client.post('/api/task-views').send({ name: 'Email' });
+    const errands = await client.post('/api/task-views').send({ name: 'Errands' });
+
+    const rename = await client
+      .patch('/api/task-views/' + email.body.id + '/name')
+      .send({ name: 'Replies' });
+    const remove = await client.delete('/api/task-views/' + errands.body.id);
+    const list = await client.get('/api/task-views');
+
+    expect([rename.status, remove.status]).toEqual([200, 200]);
+    expect(list.body).toEqual([{ ...email.body, name: 'Replies' }]);
+  });
+
+  it('refuses to rename or delete another user’s task view and leaves it unchanged', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const owner = await signUpAgent(app, '203.0.113.134');
+    const other = await signUpAgent(app, '203.0.113.135');
+    const create = await owner.post('/api/task-views').send({ name: 'Email' });
+    const path = '/api/task-views/' + create.body.id;
+
+    const rename = await other.patch(path + '/name').send({ name: 'Mine' });
+    const remove = await other.delete(path);
+    const ownerGet = await owner.get(path);
+
+    expect([rename.status, remove.status]).toEqual([404, 404]);
+    expect(ownerGet.body).toEqual(create.body);
+  });
+
   it('rejects a task view insert for another user', async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();

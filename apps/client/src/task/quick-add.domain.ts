@@ -9,7 +9,7 @@ import type {
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { UnconfirmedSave } from '../form/form.domain';
+import type { UnconfirmedSave } from '../form/save-status.domain';
 
 export interface QuickAddFormProps {
   draft: NewTaskDraft;
