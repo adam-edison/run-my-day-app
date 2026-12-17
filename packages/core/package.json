@@ -28,6 +28,7 @@
     "./task-comment": "./src/task-comment/task-comment.ts",
     "./task-comment-list": "./src/task-comment-list/task-comment-list.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
+    "./task-notes": "./src/task-notes/task-notes.ts",
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
@@ -37,6 +38,7 @@
   "dependencies": {
     "@orpc/contract": "^1.17.3",
     "@vvo/tzdb": "^6.212.0",
+    "markdown-it": "^15.1.0",
     "rrule-temporal": "^2.3.1",
     "temporal-polyfill": "^1.0.9",
     "xstate": "^5.33.5",

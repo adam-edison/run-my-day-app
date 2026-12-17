@@ -1,5 +1,5 @@
 {
-  "id": "74dcbf6d-3d26-40b8-9252-9351ade32614",
+  "id": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "prevId": "b82e8d38-73b2-47c4-a5b4-db0ba3b75525",
   "version": "7",
   "dialect": "postgresql",
@@ -69,12 +69,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "event_type": {
           "name": "event_type",
@@ -1004,176 +998,6 @@
       },
       "isRLSEnabled": true
     },
-    "public.task_comment": {
-      "name": "task_comment",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sequence": {
-          "name": "sequence",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "task_comment_sequence_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "operation_id": {
-          "name": "operation_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "task_comment_task_id_created_at_sequence_index": {
-          "name": "task_comment_task_id_created_at_sequence_index",
-          "columns": [
-            {
-              "expression": "task_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "sequence",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "task_comment_user_id_index": {
-          "name": "task_comment_user_id_index",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "task_comment_user_id_user_id_fk": {
-          "name": "task_comment_user_id_user_id_fk",
-          "tableFrom": "task_comment",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "task_comment_task_id_task_id_fk": {
-          "name": "task_comment_task_id_task_id_fk",
-          "tableFrom": "task_comment",
-          "tableTo": "task",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "task_comment_user_id_operation_id_unique": {
-          "name": "task_comment_user_id_operation_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "operation_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"task_comment\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"task_comment\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {
-        "task_comment_text_is_nonblank": {
-          "name": "task_comment_text_is_nonblank",
-          "value": "\"task_comment\".\"text\" <> ''"
-        }
-      },
-      "isRLSEnabled": true
-    },
     "public.task_view": {
       "name": "task_view",
       "schema": "",
@@ -1556,6 +1380,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "operation_id": {
           "name": "operation_id",

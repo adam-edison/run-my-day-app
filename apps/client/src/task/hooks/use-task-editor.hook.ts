@@ -39,7 +39,8 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
+    snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue } = snapshot.context;
   const timeZone = deviceTimeZone.readTimeZone();
@@ -55,7 +56,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
     send({ type: 'titleChanged', draft: kept })
   );
-  const errors = { titleError, stepsError, dueDateError, dueTimeError };
+  const errors = { titleError, notesError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,
     ...errors,
@@ -94,6 +95,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changePriority(priority: TaskPriority): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'priorityChanged', draft: { ...latest, priority } });
+    },
+    changeNotes(notes: string): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'notesChanged', draft: { ...latest, notes } });
     },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });
