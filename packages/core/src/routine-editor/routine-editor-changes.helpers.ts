@@ -1,8 +1,11 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
+import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
+import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import { isTitleInvalid, readTitleError } from '../task/task-save.helpers';
-import type { Task } from '../task/task.domain';
+import { type Task, taskTitleSchema } from '../task/task.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
@@ -90,9 +93,18 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
   return { taskTitleError: readTitleError(event.title), taskAddProblem: null };
 }
 
-export function readNewTaskTitle({ event }: RoutineEditorPieceInput): string {
+export function toNewTaskRequest(
+  effects: RoutineEditorEffects,
+  { context, event }: RoutineEditorPieceInput
+): CreateTaskInput {
   assertEvent(event, 'newTaskRequested');
-  return event.title;
+  const deviceTimeZone = effects.readDeviceTimeZone();
+  const history = toDayAndTimeHistory(context.dayAndTimeHistory, deviceTimeZone);
+  const now = effects.readNow();
+  const today = toUserDate(history, now);
+  const { repeat } = toPresetRepeat({ preset: 'daily', dueDate: today, repeat: null });
+  const due = { date: today, time: null };
+  return { title: taskTitleSchema.parse(event.title), due, repeat };
 }
 
 export function toToggledSelection({ context, event }: RoutineEditorPieceInput) {
