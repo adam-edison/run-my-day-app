@@ -16,7 +16,7 @@ import type {
   DueDialogFrame,
   DueDialogLayout,
   DueDialogScroll,
-} from './layout.domain';
+} from './due-layout.domain';
 import { shadedDays } from './shading';
 
 export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
