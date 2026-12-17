@@ -31,11 +31,21 @@ export class RoutineController {
         return resolveApiResult(result, toRoutineApiError);
       }),
       update: routines.update.handler(({ context, input }) => {
-        const result = context.scope.cradle.routineService.updateRoutine(input);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.updateRoutine(input),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
         return resolveApiResult(result, toRoutineApiError);
       }),
       delete: routines.delete.handler(async ({ context, input }) => {
-        const result = context.scope.cradle.routineService.deleteRoutine(input);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.deleteRoutine(input),
+          readApplied: () => Promise.resolve(),
+        });
         await resolveApiResult(result, toRoutineApiError);
         return {};
       }),

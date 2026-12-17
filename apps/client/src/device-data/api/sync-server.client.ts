@@ -33,8 +33,9 @@ export class SyncServerClient implements SyncServerInterface {
     this.clock = input.clock;
   }
 
-  async sendEntry({ change }: OutboxEntry, signal: AbortSignal): Promise<SendResult> {
-    const result = await sendChange(this.serverApis, change, signal);
+  async sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult> {
+    const { change } = entry;
+    const result = await sendChange(this.serverApis, entry, signal);
 
     if (!('rejection' in result) || REPEATED_REJECTIONS[change.type] === result.rejection) {
       return { type: 'sent' };
@@ -66,7 +67,7 @@ export class SyncServerClient implements SyncServerInterface {
 
 function sendChange(
   { taskApi, routineApi }: DeviceServerApis,
-  change: OutboxChange,
+  { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
   const senders: ChangeSenders = {
@@ -81,5 +82,6 @@ function sendChange(
     deleteRoutine: request => routineApi.deleteRoutine(request, signal),
   };
   const send = senders[change.type] as (request: OutboxChange['request']) => Promise<ServerResult>;
-  return send(change.request);
+  const isCreation = change.type === 'createTask' || change.type === 'createRoutine';
+  return send(isCreation ? change.request : { ...change.request, changeId: id });
 }

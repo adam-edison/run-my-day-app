@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { EstimatedStep } from '../task/task-edit.domain';
 import { createRequiredTextSchemas, type Task, taskSchema } from '../task/task.domain';
+import { changeIdShape } from '../change/change-id.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -32,7 +33,10 @@ export const routineEntryRequestSchema = z.union([
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
   name: routineNameSchema,
   entries: z.array(routineEntryRequestSchema),
+  ...changeIdShape,
 });
+
+export const routineChangeRequestSchema = routineIdRequestSchema.extend(changeIdShape);
 
 const taskEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
 
@@ -59,6 +63,8 @@ export const routineListSchema = z.array(routineSchema);
 export type CreateRoutineRequest = z.infer<typeof createRoutineRequestSchema>;
 
 export type RoutineIdRequest = z.infer<typeof routineIdRequestSchema>;
+
+export type RoutineChangeRequest = z.infer<typeof routineChangeRequestSchema>;
 
 export type RoutineEntryRequest = z.infer<typeof routineEntryRequestSchema>;
 

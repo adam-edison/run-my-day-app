@@ -5,6 +5,7 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   Task,
+  TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
   UpdateTaskRequest,
@@ -115,7 +116,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };
@@ -124,7 +125,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
+  async deleteTask(request: TaskChangeRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
     try {
       await this.serverConnection.rpc.tasks.delete(request, { signal });
       return { type: 'deleted' };

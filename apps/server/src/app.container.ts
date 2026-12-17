@@ -72,6 +72,10 @@ import type {
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addRequestServices } from './request-services.container';
+import type {
+  AppliedChangeRepositoryInterface,
+  AppliedChangeServiceInterface,
+} from './applied-change/applied-change.domain';
 
 interface AppServices {
   appContainer: AppContainer;
@@ -105,6 +109,8 @@ interface AppServices {
   databaseTransaction: DatabaseTransaction;
   healthController: HealthController;
   taskController: TaskController;
+  appliedChangeService: AppliedChangeServiceInterface;
+  appliedChangeRepository: AppliedChangeRepositoryInterface;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;

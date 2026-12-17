@@ -5,6 +5,7 @@ import {
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
   savedTaskSchema,
+  taskChangeRequestSchema,
   taskIdRequestSchema,
   taskListSchema,
   taskSchema,
@@ -55,10 +56,10 @@ export const taskContract = {
       path: '/tasks/{id}/complete',
       summary: 'Complete a task by hand, marking each open step done at its estimate',
     })
-    .input(taskIdRequestSchema)
+    .input(taskChangeRequestSchema)
     .output(taskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
-    .input(taskIdRequestSchema)
+    .input(taskChangeRequestSchema)
     .output(z.strictObject({})),
 };

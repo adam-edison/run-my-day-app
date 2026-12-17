@@ -11,6 +11,7 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
+import { changeIdShape } from '../change/change-id.domain';
 
 export function createRequiredTextSchemas(fieldWord: string) {
   const canonical = z
@@ -139,6 +140,7 @@ const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...changeIdShape,
 });
 
 export const updateTaskRequestSchema = withRepeatRules(updateTaskShape);
@@ -160,12 +162,16 @@ export const taskProgressSchema = z.strictObject(taskProgressShape);
 
 export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(taskProgressShape)
+  .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  ...changeIdShape,
 });
+
+export const taskChangeRequestSchema = taskIdRequestSchema.extend(changeIdShape);
 
 export const stepSchema = z.strictObject({
   id: z.uuid(),
@@ -198,6 +204,8 @@ export const savedTaskSchema = z.strictObject({
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
+
+export type TaskChangeRequest = z.infer<typeof taskChangeRequestSchema>;
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 

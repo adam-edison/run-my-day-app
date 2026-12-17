@@ -2,6 +2,8 @@ import { asClass } from 'awilix';
 
 import { ActivityLogRepository } from './activity-log/activity-log.repository';
 import { ActivityLogService } from './activity-log/activity-log.service';
+import { AppliedChangeRepository } from './applied-change/applied-change.repository';
+import { AppliedChangeService } from './applied-change/applied-change.service';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { RoutineRepository } from './routine/routine.repository';
@@ -18,6 +20,8 @@ import type { AppContainer } from './app.container';
 
 export function addRequestServices(container: AppContainer): void {
   container.register({
+    appliedChangeService: asClass(AppliedChangeService).scoped(),
+    appliedChangeRepository: asClass(AppliedChangeRepository).scoped(),
     taskService: asClass(TaskService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),

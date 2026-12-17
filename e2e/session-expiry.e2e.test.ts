@@ -1,12 +1,13 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { isSignInFormLaidOut } from './_fixtures/layout';
+import { readServerTasks } from './_fixtures/offline';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('session expiry', () => {
   test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
 
-  test('opens the sign-in page, refuses a wrong password, fits each screen size, and returns to the task list with the typed title', async ({
+  test('opens the sign-in page, refuses a wrong password, fits each screen size, and sends the task saved on the device after signing in', async ({
     page,
     context,
   }) => {
@@ -48,12 +49,11 @@ test.describe('session expiry', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/tasks');
-    await expect(titleField).toHaveValue('Call the bank');
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-
-    await titleField.press('Enter');
-
+    await expect(titleField).toHaveValue('');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await readServerTasks(page)).map(task => task.title))
+      .toEqual(['Call the bank']);
   });
 
   test('saves the editor change refused with 401 after a reload of the sign-in page and a new sign-in', async ({
@@ -131,7 +131,10 @@ test.describe('session expiry', () => {
     await expect(dayStartsAt).toHaveText('6:00');
   });
 
-  test('reopens Capture with the typed title', async ({ page, context }) => {
+  test('sends the task captured before the session expired after signing in', async ({
+    page,
+    context,
+  }) => {
     const account = {
       name: 'Sam',
       email: 'expired-capture@example.com',
@@ -153,7 +156,10 @@ test.describe('session expiry', () => {
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(dialog.getByLabel('Task title')).toHaveValue('Call the dentist');
+    await expect(page.getByRole('link', { name: 'Call the dentist', exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await readServerTasks(page)).map(task => task.title))
+      .toEqual(['Call the dentist']);
   });
 
   test('opens the sign-in page without the typed title after a chosen sign-out in another tab', async ({

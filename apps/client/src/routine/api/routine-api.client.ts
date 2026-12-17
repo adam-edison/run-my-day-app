@@ -2,6 +2,7 @@ import type {
   CreateRoutineRequest,
   CreateRoutineResult,
   Routine,
+  RoutineChangeRequest,
   RoutineIdRequest,
   RoutineRejection,
   UpdateRoutineRequest,
@@ -85,7 +86,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   }
 
   async deleteRoutine(
-    request: RoutineIdRequest,
+    request: RoutineChangeRequest,
     signal: AbortSignal
   ): Promise<DeleteRoutineResult> {
     try {

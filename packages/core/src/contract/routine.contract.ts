@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createRoutineRequestSchema,
+  routineChangeRequestSchema,
   routineIdRequestSchema,
   routineListSchema,
   routineSchema,
@@ -32,6 +33,6 @@ export const routineContract = {
     .output(routineSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/routines/{id}', summary: 'Delete a routine' })
-    .input(routineIdRequestSchema)
+    .input(routineChangeRequestSchema)
     .output(z.strictObject({})),
 };
