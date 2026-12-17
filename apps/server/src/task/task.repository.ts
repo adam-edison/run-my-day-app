@@ -5,7 +5,7 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { and, eq, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import type { DatabaseTransaction } from '../database/database.domain';
@@ -20,6 +20,7 @@ import type {
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step, stepColumns } from './step.schema';
+import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task, taskColumns } from './task.schema';
 
 const duplicateOfTask = alias(task, 'duplicate_of_task');
@@ -75,14 +76,24 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const clearedReview = toClearedReview(status);
+    const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, priority, notes, ...toDueColumns(due), repeat, ...clearedReview })
+      .set({
+        title,
+        status,
+        priority,
+        notes,
+        ...toDueColumns(due),
+        repeat,
+        lastCompletedAt: completedAt,
+        ...clearedReview,
+      })
       .where(matchesTask)
       .returning({ id: task.id });
 
@@ -168,7 +179,7 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    { createdAt, dueDate, dueTime, repeat, snoozedUntil, ...row }: TaskRow,
+    { createdAt, dueDate, dueTime, repeat, lastCompletedAt, snoozedUntil, ...row }: TaskRow,
     steps: Step[],
     duplicateOf: DuplicateOfRow
   ): Task {
@@ -182,29 +193,12 @@ export class TaskRepository implements TaskRepositoryInterface {
       steps,
       due,
       repeat: savedRepeat,
+      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
     };
     const snooze = snoozedUntil === null ? {} : { snoozedUntil: snoozedUntil.toISOString() };
     const duplicate = duplicateOf === null ? {} : { duplicateOf };
     return { ...saved, ...snooze, ...duplicate };
   }
-}
-
-function ownedTask(id: string, userId: string) {
-  const matchesId = eq(task.id, id);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesId, ownedByUser);
-}
-
-function ownedTasks(ids: string[], userId: string) {
-  const matchesIds = inArray(task.id, ids);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesIds, ownedByUser);
-}
-
-function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
-  const belongsToTask = eq(step.taskId, taskId);
-  const ownedByUser = eq(step.userId, userId);
-  return and(belongsToTask, ownedByUser);
 }
 
 function toClearedReview(status: TaskUpdate['status']) {
@@ -216,11 +210,4 @@ function toClearedReview(status: TaskUpdate['status']) {
 
 function toDueColumns(due: NewTask['due']) {
   return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
-}
-
-function ownedOperation(operationId: string | undefined, userId: string) {
-  const matchesOperation =
-    operationId === undefined ? sql`false` : eq(task.operationId, operationId);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesOperation, ownedByUser);
 }

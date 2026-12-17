@@ -44,6 +44,7 @@ export const task = pgTable(
     duplicateOfTaskId: uuid('duplicate_of_task_id').references((): AnyPgColumn => task.id, {
       onDelete: 'set null',
     }),
+    lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
@@ -92,4 +93,5 @@ export const taskColumns = {
   repeat: task.repeat,
   snoozedUntil: task.snoozedUntil,
   duplicateOfTaskId: task.duplicateOfTaskId,
+  lastCompletedAt: task.lastCompletedAt,
 };

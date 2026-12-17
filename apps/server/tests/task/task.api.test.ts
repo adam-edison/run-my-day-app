@@ -18,6 +18,7 @@ describe('task API', () => {
       title: 'Pay rent',
       status: 'ready',
       priority: 'none',
+      lastCompletedAt: null,
       notes: '',
       steps: [
         {

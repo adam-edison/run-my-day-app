@@ -43,7 +43,12 @@ export function TaskRow({
         </ThemedText>
         <View style={styles.secondLine}>
           {task.dueText !== null && (
-            <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />
+            <DueLine
+              dueText={task.dueText}
+              isOverdue={isOverdue}
+              repeatText={task.repeatText}
+              lastDoneText={task.lastDoneText}
+            />
           )}
           <PriorityMark priority={task.priority} />
         </View>

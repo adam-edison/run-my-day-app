@@ -15,6 +15,7 @@ export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
   dueText: string | null;
   repeatText: string | null;
+  lastDoneText: string | null;
 }
 
 export interface TaskListItemsInput {

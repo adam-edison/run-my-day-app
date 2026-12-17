@@ -45,6 +45,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface, TaskReviewRe
       steps: toSteps(steps),
       due,
       repeat,
+      lastCompletedAt: null,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
@@ -75,7 +76,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface, TaskReviewRe
   }
 
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const task = this.requireTask(id, userId);
@@ -86,6 +87,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface, TaskReviewRe
     task.steps = toSteps(steps);
     task.due = due;
     task.repeat = repeat;
+    task.lastCompletedAt = lastCompletedAt;
     if (status !== 'inbox') {
       delete task.snoozedUntil;
     }

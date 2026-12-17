@@ -53,6 +53,7 @@ describe('task repeat API', () => {
       ...update.body.json.task,
       status: 'ready',
       due: { date: '2026-06-08', time: '08:00' },
+      lastCompletedAt: '2026-06-04T16:00:00.000Z',
       steps: [
         {
           id: fillStep.id,

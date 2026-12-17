@@ -46,6 +46,7 @@ export interface TaskUpdate extends TaskIdRequest {
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  lastCompletedAt: string | null;
 }
 
 export interface TaskReviewUpdate extends TaskIdRequest, InboxReviewChange {}
@@ -66,6 +67,7 @@ export interface TaskRow {
   repeat: Repeat | null;
   snoozedUntil: Date | null;
   duplicateOfTaskId: string | null;
+  lastCompletedAt: Date | null;
 }
 
 export type DuplicateOfRow = Pick<Task, 'id' | 'title'> | null;
