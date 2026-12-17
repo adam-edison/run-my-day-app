@@ -125,7 +125,7 @@ describe('task view RPC adapter', () => {
     ]);
   });
 
-  it('reports a save the server refuses with NOT_FOUND as refused', async () => {
+  it('reports a save the server answers with NOT_FOUND as a missing view', async () => {
     const origin = await startHttpServer((_request, response) => {
       response.statusCode = 404;
       response.setHeader('Content-Type', 'application/json');
@@ -147,6 +147,6 @@ describe('task view RPC adapter', () => {
 
     await expect(
       taskViewApi.updateTaskView(request, new AbortController().signal)
-    ).resolves.toEqual({ type: 'refused' });
+    ).resolves.toEqual({ type: 'missing' });
   });
 });

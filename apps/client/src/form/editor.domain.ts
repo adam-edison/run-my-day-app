@@ -5,6 +5,7 @@ export interface DeleteConfirmationProps {
   title: string;
   isOpen: boolean;
   isDeleting: boolean;
+  problem?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }

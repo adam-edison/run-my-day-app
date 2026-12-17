@@ -1,4 +1,5 @@
 import { Button } from './Button.component';
+import { FormErrorMessage } from './FormErrorMessage.component';
 import { SubmitButton } from './SubmitButton.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import type { DeleteConfirmationProps } from '../editor.domain';
@@ -7,11 +8,13 @@ export function DeleteConfirmation({
   title,
   isOpen,
   isDeleting,
+  problem = null,
   onConfirm,
   onCancel,
 }: DeleteConfirmationProps) {
   return (
     <Dialog title={title} isOpen={isOpen} onClose={onCancel}>
+      <FormErrorMessage message={problem} />
       <SubmitButton
         title="Delete"
         variant="destructive"

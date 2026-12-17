@@ -16,6 +16,8 @@ export function TaskViewList({
   find,
   onFind,
   onChoose,
+  onRename,
+  onDelete,
   onRetry,
 }: TaskViewListProps) {
   const styles = useStyles();
@@ -52,6 +54,8 @@ export function TaskViewList({
                 count={choice.count}
                 isChosen={choice.id === chosenViewId}
                 onPress={() => onChoose(choice.id)}
+                onRename={() => onRename(choice.id)}
+                onDelete={() => onDelete(choice.id)}
               />
             ))}
         </View>

@@ -25,6 +25,8 @@ export interface TaskViewListProps {
   find: string;
   onFind: (find: string) => void;
   onChoose: (id: string | null) => void;
+  onRename: (id: string) => void;
+  onDelete: (id: string) => void;
   onRetry: () => void;
 }
 
@@ -37,6 +39,14 @@ export interface TaskViewRowProps {
   count: number;
   isChosen: boolean;
   onPress: () => void;
+  onRename?: () => void;
+  onDelete?: () => void;
+}
+
+export interface TaskViewRowMenuProps {
+  name: string;
+  onRename: () => void;
+  onDelete: () => void;
 }
 
 export interface FilterBuilderProps {
@@ -148,6 +158,29 @@ export interface SaveViewDialogProps {
   save: SaveViewProps;
 }
 
+export interface RenameViewProps {
+  isOpen: boolean;
+  isSaving: boolean;
+  name: string;
+  nameProblem: string | null;
+  problem: string | null;
+  onClose: () => void;
+  onNameChange: (name: string) => void;
+  onSave: () => void;
+}
+
+export interface RenameViewDialogProps {
+  rename: RenameViewProps;
+}
+
+export interface DeleteViewProps {
+  isOpen: boolean;
+  isDeleting: boolean;
+  problem: string | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
 export interface TaskViewToolsProps {
   search: string;
   onSearch: (text: string) => void;
@@ -156,4 +189,6 @@ export interface TaskViewToolsProps {
   sortListProps: SortListProps;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
+  renameViewProps: RenameViewProps;
+  deleteViewProps: DeleteViewProps;
 }

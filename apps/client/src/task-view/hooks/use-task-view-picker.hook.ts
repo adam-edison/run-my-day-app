@@ -27,6 +27,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
+import { useTaskViewManage } from './use-task-view-manage.hook';
 import {
   allTasksName,
   type FilterBuilderProps,
@@ -35,7 +36,11 @@ import {
   type TaskViewListProps,
   type ViewAutosaveProps,
 } from '../task-view.domain';
-import { SAVE_FAILED_MESSAGE, VIEW_SAVE_STATUS_TEXTS } from '../task-view.messages';
+import {
+  SAVE_FAILED_MESSAGE,
+  VIEW_DELETED_ELSEWHERE_MESSAGE,
+  VIEW_SAVE_STATUS_TEXTS,
+} from '../task-view.messages';
 
 export function useTaskViewPicker(
   allTasks: TaskListItem[],
@@ -49,6 +54,10 @@ export function useTaskViewPicker(
   useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
+  const { renameViewProps, deleteViewProps, renameView, deleteView } = useTaskViewManage(
+    snapshot,
+    send
+  );
 
   const { context } = snapshot;
   const { taskViews, routineTaskIds, chosenViewId, search, find } = context;
@@ -73,6 +82,8 @@ export function useTaskViewPicker(
     find,
     onFind: text => send({ type: 'viewsFound', find: text }),
     onChoose: id => send({ type: 'viewChosen', id }),
+    onRename: renameView,
+    onDelete: deleteView,
     onRetry: refresh,
   };
 
@@ -105,6 +116,8 @@ export function useTaskViewPicker(
     sortListProps,
     saveViewProps,
     viewAutosaveProps,
+    renameViewProps,
+    deleteViewProps,
     searchTasks(text: string): void {
       send({ type: 'searched', search: text });
     },
@@ -118,8 +131,9 @@ function toViewAutosaveProps(
   const status = toTaskViewSaveStatus(snapshot);
   const isResetShown = isViewChangedSinceOpened(snapshot.context);
   const isStatusShown = isResetShown || status !== 'saved';
+  const statusText = isStatusShown ? VIEW_SAVE_STATUS_TEXTS[status] : null;
   return {
-    statusText: isStatusShown ? VIEW_SAVE_STATUS_TEXTS[status] : null,
+    statusText: snapshot.context.isDeletedElsewhere ? VIEW_DELETED_ELSEWHERE_MESSAGE : statusText,
     isResetShown,
     onReset: () => send({ type: 'viewReset' }),
   };
