@@ -23,6 +23,7 @@ export function createInboxReviewMachine(
       clearProblem: assign({ problem: null }),
       recordRejection: assign(toRejectionContents),
       recordUnconfirmed: assign({ problem: 'unconfirmed' as const }),
+      recordPastSnooze: assign({ problem: 'pastSnoozeTime' as const }),
       reportReviewed: ({ event }) => {
         assertEvent(event, 'reviewSaved');
         effects.taskReviewed(event.task);
@@ -43,6 +44,7 @@ export function createInboxReviewMachine(
         on: {
           reviewRequested: { target: 'reviewing', actions: 'recordRequest' },
           problemDismissed: { actions: 'clearProblem' },
+          pastSnoozeChosen: { actions: 'recordPastSnooze' },
         },
       },
       reviewing: {

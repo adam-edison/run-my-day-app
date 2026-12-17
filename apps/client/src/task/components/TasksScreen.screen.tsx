@@ -1,12 +1,16 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { View } from 'react-native';
 
+import { InboxList } from '../../inbox-review/components/InboxList.component';
+import { useInboxReview } from '../../inbox-review/hooks/use-inbox-review.hook';
+import { inboxName, type InboxListView } from '../../inbox-review/inbox-review.domain';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
 import { TaskViewList } from '../../task-view/components/TaskViewList.component';
 import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
 import { TaskViewTools } from '../../task-view/components/TaskViewTools.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
+import type { TaskViewPanelProps } from '../../task-view/task-view.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -31,12 +35,21 @@ export function TasksScreen() {
     submitTask,
     refreshTasks,
     showDoneAndCanceled,
+    recordReviewedTask,
+    removeTask,
   } = useTaskScreen();
   const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
-  const { chosenName, viewListProps } = picker;
+  const inbox = useInboxReview({
+    allItems,
+    dayAndTimeHistory: state.dayAndTimeHistory,
+    onReviewed: recordReviewedTask,
+    onGone: removeTask,
+  });
+  const { isInboxChosen, inboxTasks } = inbox;
+  const { chosenName, viewListProps, shownCount } = toInboxPanel(picker, inbox);
   const taskListView = toTaskListView(state, picker.pickedTasks.length, picker.isNarrowed);
   const isLoaded = taskListView !== 'loading' && taskListView !== 'loadFailed';
-  useScreenCount(isLoaded ? picker.pickedTasks.length : null);
+  useScreenCount(isLoaded ? shownCount : null);
 
   const card = (
     <Card style={styles.card}>
@@ -72,19 +85,37 @@ export function TasksScreen() {
         closeLabel="Clear"
         onClose={newTask.discard}
       />
-      <TaskViewTools
-        search={picker.search}
-        conditionCount={picker.conditionCount}
-        filterBuilderProps={picker.filterBuilderProps}
-        sortListProps={picker.sortListProps}
-        saveViewProps={picker.saveViewProps}
-        viewAutosaveProps={picker.viewAutosaveProps}
-        onSearch={picker.searchTasks}
-      />
-      {!picker.isQueried && (
-        <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
+      {isInboxChosen ? (
+        <InboxList
+          view={toInboxListView(state, inboxTasks.length)}
+          tasks={inboxTasks}
+          allTasks={allItems}
+          reviewingId={inbox.reviewingId}
+          problem={inbox.problem}
+          isRefreshShown={inbox.isRefreshShown}
+          snoozeChoices={inbox.snoozeChoices}
+          calendarSettings={calendarSettings}
+          onReview={inbox.review}
+          onSnoozeAt={inbox.snoozeAt}
+          onRetry={refreshTasks}
+        />
+      ) : (
+        <>
+          <TaskViewTools
+            search={picker.search}
+            conditionCount={picker.conditionCount}
+            filterBuilderProps={picker.filterBuilderProps}
+            sortListProps={picker.sortListProps}
+            saveViewProps={picker.saveViewProps}
+            viewAutosaveProps={picker.viewAutosaveProps}
+            onSearch={picker.searchTasks}
+          />
+          {!picker.isQueried && (
+            <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
+          )}
+          <TaskList view={taskListView} tasks={picker.pickedTasks} onRetry={refreshTasks} />
+        </>
       )}
-      <TaskList view={taskListView} tasks={picker.pickedTasks} onRetry={refreshTasks} />
     </Card>
   );
 
@@ -98,6 +129,28 @@ export function TasksScreen() {
       {card}
     </View>
   );
+}
+
+function toInboxPanel(
+  picker: ReturnType<typeof useTaskViewPicker>,
+  inbox: ReturnType<typeof useInboxReview>
+) {
+  const { isInboxChosen, inboxTasks } = inbox;
+  const viewListProps: TaskViewPanelProps = {
+    ...picker.viewListProps,
+    inboxCount: inboxTasks.length,
+    isInboxChosen,
+    onChooseInbox: inbox.chooseInbox,
+    onChoose: (id: string | null) => {
+      inbox.leaveInbox();
+      picker.viewListProps.onChoose(id);
+    },
+  };
+  return {
+    viewListProps,
+    chosenName: isInboxChosen ? inboxName : picker.chosenName,
+    shownCount: isInboxChosen ? inboxTasks.length : picker.pickedTasks.length,
+  };
 }
 
 function toTaskListView(
@@ -117,7 +170,29 @@ function toTaskListView(
     return 'tasks';
   }
 
-  return isNarrowed ? 'noMatch' : 'allHidden';
+  if (isNarrowed) {
+    return 'noMatch';
+  }
+
+  return toHiddenView(tasks);
+}
+
+function toHiddenView(tasks: TaskScreenState['tasks']): TaskListView {
+  const inboxCount = tasks.filter(task => task.status === 'inbox').length;
+
+  if (inboxCount === 0) {
+    return 'allHidden';
+  }
+
+  return inboxCount === tasks.length ? 'allInInbox' : 'allInInboxOrFinished';
+}
+
+function toInboxListView({ phase }: TaskScreenState, inboxCount: number): InboxListView {
+  if (phase === 'loading' || phase === 'loadFailed') {
+    return phase;
+  }
+
+  return inboxCount === 0 ? 'empty' : 'tasks';
 }
 
 const useStyles = themedStyles(() => ({

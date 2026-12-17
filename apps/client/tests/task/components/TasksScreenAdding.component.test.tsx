@@ -59,6 +59,7 @@ describe('adding a task on the task screen', () => {
 
     const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, '  Pay rent  ', { submitEditing: true });
 
     const savedTitle = await screen.findByText('Pay rent');
@@ -101,6 +102,7 @@ describe('adding a task on the task screen', () => {
 
     const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, 'Pay rent', { submitEditing: true });
 
     const message = 'The server did not confirm the task. Refresh to check whether it was added.';
@@ -120,6 +122,7 @@ describe('adding a task on the task screen', () => {
     const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
 
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, 'Pay rent', { submitEditing: true });
     await user.press(await screen.findByRole('button', { name: 'Refresh tasks' }));
     await screen.findByRole('link', { name: 'Pay rent' });
@@ -137,6 +140,7 @@ describe('adding a task on the task screen', () => {
     const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
 
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, 'Call the bank', { submitEditing: true });
     await user.press(await screen.findByRole('button', { name: 'Refresh tasks' }));
     await screen.findByRole('link', { name: 'Call the bank' });
@@ -154,6 +158,7 @@ describe('adding a task on the task screen', () => {
     const title = screen.getByLabelText('Task title');
     const user = userEvent.setup();
 
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, 'Drink water', { submitEditing: true });
     await screen.findByRole('link', { name: 'Drink water' });
     await user.type(title, 'Drink water', { submitEditing: true });
@@ -195,6 +200,7 @@ describe('adding a task on the task screen', () => {
     expect(taskApi.listSignals).toHaveLength(1);
 
     taskApi.finishSave();
+    await user.press(await screen.findByRole('button', { name: 'Inbox' }));
 
     expect(await screen.findByRole('link', { name: 'Water plants' })).toBeOnTheScreen();
     expect(taskApi.listSignals).toHaveLength(2);
@@ -207,6 +213,7 @@ describe('adding a task on the task screen', () => {
     const user = userEvent.setup();
     const title = screen.getByLabelText('Task title');
 
+    await user.press(screen.getByRole('button', { name: 'Inbox' }));
     await user.type(title, 'Pay rent', { submitEditing: true, skipBlur: true });
 
     expect(await screen.findByText('Adding task…')).toBeOnTheScreen();

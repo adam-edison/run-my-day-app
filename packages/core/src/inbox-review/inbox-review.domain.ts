@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import { type Task, taskIdRequestSchema, type TaskStatus } from '../task/task.domain';
 
 export const inboxReviewSchema = z.discriminatedUnion('action', [
@@ -51,7 +51,7 @@ export interface InboxReviewEffects {
   taskGone(id: string): void;
 }
 
-export type InboxReviewProblem = InboxReviewRejection | 'unconfirmed';
+export type InboxReviewProblem = InboxReviewRejection | 'unconfirmed' | 'pastSnoozeTime';
 
 export interface InboxReviewContext {
   request: ReviewTaskRequest | null;
@@ -61,6 +61,7 @@ export interface InboxReviewContext {
 export type InboxReviewEvent =
   | { type: 'reviewRequested'; request: ReviewTaskRequest }
   | { type: 'problemDismissed' }
+  | { type: 'pastSnoozeChosen' }
   | { type: 'reviewSaved'; task: Task }
   | { type: 'reviewRejected'; rejection: InboxReviewRejection }
   | { type: 'reviewUnconfirmed' };
@@ -87,7 +88,8 @@ export interface SnoozeChoice {
 }
 
 export interface SnoozeMomentInput {
-  history: DayAndTimeHistory;
+  dayAndTimeHistory: DayAndTimeVersion[];
+  deviceTimeZone: string;
   now: string;
 }
 

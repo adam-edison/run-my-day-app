@@ -40,6 +40,8 @@ export function createTaskScreenMachine(
       recordDraftErrors: assign(toDraftErrorContents),
       recordRequest: assign(toRequestContents),
       recordSavedTask: assign(toSavedContents),
+      recordReviewedTask: assign(toReviewedContents),
+      removeGoneTask: assign(toGoneContents),
       recordUnconfirmedRequest: assign(({ context }) => ({ unconfirmedRequest: context.request })),
       recordSaveRefusal: assign(toSaveRefusalContents),
       deferRefresh: assign({ refreshPending: true }),
@@ -54,6 +56,10 @@ export function createTaskScreenMachine(
   }).createMachine({
     context: initialTaskScreenContents,
     initial: 'loading',
+    on: {
+      taskReviewed: { actions: 'recordReviewedTask' },
+      taskGone: { actions: 'removeGoneTask' },
+    },
     states: {
       loading: {
         entry: 'clearPendingRefresh',
@@ -121,6 +127,16 @@ function toSavedContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'saved');
   const tasks = mergeTask(context.tasks, event.task);
   return { tasks, ...noNewTaskErrors, unconfirmedRequest: null };
+}
+
+function toReviewedContents({ context, event }: TaskScreenPieceInput) {
+  assertEvent(event, 'taskReviewed');
+  return { tasks: mergeTask(context.tasks, event.task) };
+}
+
+function toGoneContents({ context, event }: TaskScreenPieceInput) {
+  assertEvent(event, 'taskGone');
+  return { tasks: context.tasks.filter(task => task.id !== event.id) };
 }
 
 function toSaveRefusalContents({ event }: TaskScreenPieceInput) {

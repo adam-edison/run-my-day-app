@@ -54,6 +54,7 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
     draft,
     savedStatus: task.status,
     savedProgress,
+    duplicateOf: task.duplicateOf ?? null,
     editEventId,
     retryCount: 0,
     rejection: null,
@@ -115,7 +116,9 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
     repeat,
   };
   const savedProgress = toTaskProgress(event.task);
-  return { draft, savedStatus: status, savedProgress, dayAndTimeHistory: event.dayAndTimeHistory };
+  const duplicateOf = event.task.duplicateOf ?? null;
+  const { dayAndTimeHistory } = event;
+  return { draft, savedStatus: status, savedProgress, duplicateOf, dayAndTimeHistory };
 }
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {

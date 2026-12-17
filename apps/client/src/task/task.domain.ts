@@ -1,4 +1,4 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, Task, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { ReactNode } from 'react';
@@ -16,7 +16,15 @@ export type TaskSummary = Pick<
   'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
 >;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
+export type TaskListView =
+  | 'loading'
+  | 'loadFailed'
+  | 'empty'
+  | 'allHidden'
+  | 'allInInbox'
+  | 'allInInboxOrFinished'
+  | 'noMatch'
+  | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
@@ -41,6 +49,7 @@ export interface TaskRowProps {
   task: TaskSummary;
   caption: string;
   leading?: ReactNode;
+  trailing?: ReactNode;
   isLinkDisabled?: boolean;
 }
 
@@ -59,6 +68,12 @@ export interface RepeatLabelProps {
   repeatText: string;
 }
 
+type DuplicateOf = NonNullable<Task['duplicateOf']>;
+
+export interface DuplicateLinkProps {
+  duplicateOf: DuplicateOf;
+}
+
 export interface TaskEditorFormProps
   extends
     StepListProps,
@@ -67,6 +82,7 @@ export interface TaskEditorFormProps
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
   isReadOnly: boolean;
+  duplicateOf: DuplicateOf | null;
   title: string;
   titleError: string | null;
   saveStatusText: string;

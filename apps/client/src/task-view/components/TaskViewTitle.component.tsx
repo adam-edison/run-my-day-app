@@ -12,7 +12,12 @@ import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { TaskViewTitleProps } from '../task-view.domain';
 import { TaskViewList } from './TaskViewList.component';
 
-export function TaskViewTitle({ chosenName, onChoose, ...listProps }: TaskViewTitleProps) {
+export function TaskViewTitle({
+  chosenName,
+  onChoose,
+  onChooseInbox,
+  ...listProps
+}: TaskViewTitleProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const titleRef = useRef<ViewElement>(null);
@@ -60,6 +65,10 @@ export function TaskViewTitle({ chosenName, onChoose, ...listProps }: TaskViewTi
           onChoose={id => {
             setIsOpen(false);
             onChoose(id);
+          }}
+          onChooseInbox={() => {
+            setIsOpen(false);
+            onChooseInbox();
           }}
         />
       </AnchoredDialog>

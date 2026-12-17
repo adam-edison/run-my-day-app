@@ -115,6 +115,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
         isReadOnly={access.isReadOnly}
+        duplicateOf={state.duplicateOf}
         onChangeTitle={editor.changeTitle}
         status={completion.status}
         isRepeating={state.repeat !== null}

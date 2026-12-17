@@ -1,3 +1,4 @@
+import Inbox from 'lucide-react-native/icons/inbox';
 import { ScrollView, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -5,7 +6,8 @@ import { SearchField } from '../../form/components/SearchField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
-import { allTasksName, type TaskViewListProps } from '../task-view.domain';
+import { inboxName } from '../../inbox-review/inbox-review.domain';
+import { allTasksName, type TaskViewPanelProps } from '../task-view.domain';
 import { TaskViewRow } from './TaskViewRow.component';
 
 export function TaskViewList({
@@ -17,7 +19,10 @@ export function TaskViewList({
   onFind,
   onChoose,
   onRetry,
-}: TaskViewListProps) {
+  inboxCount,
+  isInboxChosen,
+  onChooseInbox,
+}: TaskViewPanelProps) {
   const styles = useStyles();
 
   return (
@@ -28,8 +33,15 @@ export function TaskViewList({
           <TaskViewRow
             name={allTasksName}
             count={allTasksCount}
-            isChosen={chosenViewId === null}
+            isChosen={chosenViewId === null && !isInboxChosen}
             onPress={() => onChoose(null)}
+          />
+          <TaskViewRow
+            name={inboxName}
+            icon={Inbox}
+            count={inboxCount}
+            isChosen={isInboxChosen}
+            onPress={onChooseInbox}
           />
           <ThemedText style={styles.heading}>Views</ThemedText>
           {phase === 'loading' && <ThemedText variant="muted">Loading your views…</ThemedText>}
@@ -50,7 +62,7 @@ export function TaskViewList({
                 key={choice.id}
                 name={choice.name}
                 count={choice.count}
-                isChosen={choice.id === chosenViewId}
+                isChosen={choice.id === chosenViewId && !isInboxChosen}
                 onPress={() => onChoose(choice.id)}
               />
             ))}

@@ -17,6 +17,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     hasPendingChange: false,
     isLeaving: false,
     retryCount: 0,
+    duplicateOf: null,
     rejection: null,
     unconfirmedChange: null,
     completedDue: null,

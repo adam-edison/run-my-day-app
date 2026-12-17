@@ -40,7 +40,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const status = toTaskEditorStatus(snapshot);
   const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue } = snapshot.context;
+  const { completedDue, duplicateOf } = snapshot.context;
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
@@ -61,6 +61,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     rejection,
     unconfirmedChange,
     completedDue,
+    duplicateOf,
     selectedKeys,
   };
 

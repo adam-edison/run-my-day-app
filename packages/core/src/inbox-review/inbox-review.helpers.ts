@@ -1,6 +1,10 @@
 import { Temporal } from 'temporal-polyfill';
 
-import { toCalendarDate, toTimeZoneAt } from '../day-and-time/user-date.helpers';
+import {
+  toCalendarDate,
+  toDayAndTimeHistory,
+  toTimeZoneAt,
+} from '../day-and-time/user-date.helpers';
 import type { Task, TaskStatus } from '../task/task.domain';
 import {
   type ClearedReview,
@@ -59,7 +63,9 @@ export function toDuplicateChoices<ChoiceTask extends Task>(
   );
 }
 
-export function toSnoozeChoices({ history, now }: SnoozeMomentInput): SnoozeChoice[] {
+export function toSnoozeChoices(moment: SnoozeMomentInput): SnoozeChoice[] {
+  const { now } = moment;
+  const history = toMomentHistory(moment);
   const timeZone = toTimeZoneAt(history, now);
   const zonedNow = Temporal.Instant.from(now).toZonedDateTimeISO(timeZone);
   const today = toCalendarDate(history, now);
@@ -73,9 +79,10 @@ export function toSnoozeChoices({ history, now }: SnoozeMomentInput): SnoozeChoi
 
 export function toSnoozeUntil(
   { date, time }: { date: string; time: string | null },
-  { history, now }: SnoozeMomentInput
+  moment: SnoozeMomentInput
 ): string {
-  const timeZone = toTimeZoneAt(history, now);
+  const history = toMomentHistory(moment);
+  const timeZone = toTimeZoneAt(history, moment.now);
   const plainTime = Temporal.PlainTime.from(time ?? snoozeMorningTime);
   const plainDate = Temporal.PlainDate.from(date);
   const zoned = plainDate.toZonedDateTime({ timeZone, plainTime });
@@ -84,6 +91,10 @@ export function toSnoozeUntil(
 
 export function isSnoozeTimeAhead(until: string, now: string): boolean {
   return Temporal.Instant.compare(until, now) > 0;
+}
+
+function toMomentHistory({ dayAndTimeHistory, deviceTimeZone }: SnoozeMomentInput) {
+  return toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
 }
 
 function toReviewChange(review: InboxReview): InboxReviewChange {

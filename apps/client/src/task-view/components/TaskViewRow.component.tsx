@@ -1,11 +1,13 @@
 import { Pressable, Text } from 'react-native';
 
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { TaskViewRowProps } from '../task-view.domain';
 
-export function TaskViewRow({ name, count, isChosen, onPress }: TaskViewRowProps) {
+export function TaskViewRow({ name, icon: Icon, count, isChosen, onPress }: TaskViewRowProps) {
   const styles = useStyles();
+  const colors = useThemeColors();
 
   return (
     <Pressable
@@ -15,6 +17,9 @@ export function TaskViewRow({ name, count, isChosen, onPress }: TaskViewRowProps
       style={[styles.row, isChosen && styles.chosenRow]}
       onPress={onPress}
     >
+      {Icon !== undefined && (
+        <Icon size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
+      )}
       <Text numberOfLines={1} style={[styles.name, isChosen && styles.chosenName]}>
         {name}
       </Text>

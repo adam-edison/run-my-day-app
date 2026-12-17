@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { TaskViewCondition, TaskViewGroup, TaskViewSort } from '@run-my-day/core/task-view';
 import type {
@@ -9,6 +9,8 @@ import type {
 } from '@run-my-day/core/task-view-builder';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
+import type { IconProps } from '../form/form.domain';
+import type { InboxChoiceProps } from '../inbox-review/inbox-review.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export const allTasksName = 'All tasks';
@@ -28,12 +30,15 @@ export interface TaskViewListProps {
   onRetry: () => void;
 }
 
-export interface TaskViewTitleProps extends TaskViewListProps {
+export interface TaskViewPanelProps extends TaskViewListProps, InboxChoiceProps {}
+
+export interface TaskViewTitleProps extends TaskViewPanelProps {
   chosenName: string;
 }
 
 export interface TaskViewRowProps {
   name: string;
+  icon?: ComponentType<IconProps>;
   count: number;
   isChosen: boolean;
   onPress: () => void;
