@@ -11,6 +11,8 @@ import type {
 
 import type { ViewElement } from '../layout/layout.domain';
 
+import type { UnconfirmedSave } from './save-status.domain';
+
 export interface FormErrorMessageProps {
   message: string | null;
   nativeID?: string;
@@ -173,12 +175,6 @@ export interface IconProps {
   'aria-hidden'?: boolean;
 }
 
-export interface UnconfirmedSave {
-  message: string;
-  actionTitle: string;
-  onAction: () => void;
-}
-
 export interface WebKeyPress {
   key: string;
   isComposing?: boolean;
@@ -191,13 +187,6 @@ export interface AddFormTexts {
   fieldLabel: string;
   placeholder: string;
   savingMessage: string;
-}
-
-export interface SaveStatusProps {
-  isSaving: boolean;
-  savingMessage: string;
-  saveError: string | null;
-  unconfirmedSave: UnconfirmedSave | null;
 }
 
 export interface AddFormProps {
