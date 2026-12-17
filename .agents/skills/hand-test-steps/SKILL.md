@@ -33,6 +33,7 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 - Its "Steps:" list is numbered, with exactly one action per step, such as one press, one typed text, or one reload.
 - A step names what it presses whenever the pressed text doesn't say it, such as `Press the existing task "Make bed" in the suggestions under the field.`
 - A step names each field or control by the text the developer sees on it, its label or its grey hint text, and by where it sits on the page, such as `Click the "Add a task" field at the top of the Tasks page.` A step never uses a name the screen doesn't show, such as "the box's field" or "the add field".
+- Text the developer types that is longer than a few words, such as notes or a Markdown sample, goes in a fenced code block under its step, so the developer pastes it.
 - Its "Expected:" list follows, with one checkable fact per bullet. The test case has one expected result, checked after its last step.
 - An `[assumption]` goes in the Expected list as its own bullet.
 - A step that undoes a test setting, such as turning off network throttling or clearing a time zone override, goes in its own test case at the end of the file. It is never a note inside another case.
