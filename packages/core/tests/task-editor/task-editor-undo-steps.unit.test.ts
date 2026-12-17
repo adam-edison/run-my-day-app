@@ -17,6 +17,7 @@ describe('undoing step changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,

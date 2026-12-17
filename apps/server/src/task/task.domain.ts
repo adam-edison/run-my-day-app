@@ -45,6 +45,7 @@ export interface TaskUpdate extends TaskIdRequest {
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  lastCompletedAt: string | null;
 }
 
 export interface TaskRepositoryInterface {

@@ -12,6 +12,7 @@ describe('priority on task list rows', () => {
       priorities.map((priority, index) => ({
         id: `task-${index}`,
         createdAt: `2026-12-10T1${index}:00:00.000Z`,
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority,
         notes: '',
@@ -62,6 +63,7 @@ describe('priority on task list rows', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'urgent' as const,
         notes: '',
