@@ -1,6 +1,6 @@
 import { isAbove, isInsideScreen } from './_fixtures/boxes';
 import { addRoutineThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });

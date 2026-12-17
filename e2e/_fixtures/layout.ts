@@ -10,6 +10,7 @@ import {
   isEachInside,
   isInsideScreen,
   isPageInsideScreenWidth,
+  isTextWholeOnOneLine,
 } from './boxes';
 import type {
   CompletionToastLayout,
@@ -102,6 +103,7 @@ export async function readFilterRowLayout(
   const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
   const barBoxes = await Promise.all(barParts.map(part => part.boundingBox()));
   const onScreen = await Promise.all(buttons.map(button => isInsideScreen(page, button)));
+  const wholeLabels = await Promise.all(buttons.map(isTextWholeOnOneLine));
   const lineTops = boxes.map(box => Math.round(box?.y ?? Number.NaN));
   const lineStarts = boxes.filter(
     (_box, index) => lineTops.indexOf(lineTops[index] ?? 0) === index
@@ -117,6 +119,7 @@ export async function readFilterRowLayout(
   return {
     areButtonsOnScreen: onScreen.every(Boolean),
     areButtonsApart: hasNoOverlaps(boxes),
+    areLabelsWhole: wholeLabels.every(Boolean),
     areButtonsInReadingOrder: boxes
       .slice(1)
       .every(
