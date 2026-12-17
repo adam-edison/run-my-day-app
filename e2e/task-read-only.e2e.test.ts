@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
+import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -133,7 +134,7 @@ test.describe('a Done or Canceled task is read-only', () => {
 
     await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, longTitle);
-    await setTodayWithRepeat(page, 'Daily');
+    await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), 'Daily');
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await page.getByRole('button', { name: 'Add step' }).click();

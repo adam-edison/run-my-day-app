@@ -216,3 +216,11 @@ export interface CommentsLayout {
   isEachTextInsideItsRow: boolean;
   areEditButtonsSideBySide: boolean;
 }
+
+export interface PartsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  arePartsInsideFrame: boolean;
+  isEachPartOnOneLine: boolean;
+}
