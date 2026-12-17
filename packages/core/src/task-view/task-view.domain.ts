@@ -92,6 +92,10 @@ export const updateTaskViewRequestSchema = taskViewIdRequestSchema.extend({
   sorts: taskViewSortsSchema,
 });
 
+export const renameTaskViewRequestSchema = taskViewIdRequestSchema.extend({
+  name: taskViewNameSchema,
+});
+
 export const taskViewSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
@@ -133,6 +137,8 @@ export type CreateTaskViewRequest = z.infer<typeof createTaskViewRequestSchema>;
 export type TaskViewIdRequest = z.infer<typeof taskViewIdRequestSchema>;
 
 export type UpdateTaskViewRequest = z.infer<typeof updateTaskViewRequestSchema>;
+
+export type RenameTaskViewRequest = z.infer<typeof renameTaskViewRequestSchema>;
 
 export type TaskView = z.infer<typeof taskViewSchema>;
 

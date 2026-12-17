@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-import type { AddFormTexts, UnconfirmedSave } from './form.domain';
+import type { AddFormTexts } from './form.domain';
+import type { UnconfirmedSave } from './save-status.domain';
 
 export interface QuickAddTexts extends AddFormTexts {
   addLabel: string;

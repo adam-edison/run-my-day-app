@@ -40,7 +40,9 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
-    expect(done.value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
+    expect(done.value).toEqual({
+      ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle' },
+    });
     expect(done.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(done.context.taskViews).toEqual([saved]);
     expect(done.context.isSaveOpen).toBe(false);
@@ -76,7 +78,9 @@ describe('saving a task view', () => {
     expect(actor.getSnapshot().context.saveProblems).toEqual([
       { field: 'name', message: 'Enter a name.' },
     ]);
-    expect(actor.getSnapshot().value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
+    expect(actor.getSnapshot().value).toEqual({
+      ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle' },
+    });
     expect(createTaskView).not.toHaveBeenCalled();
   });
 
@@ -112,7 +116,9 @@ describe('saving a task view', () => {
     const done = actor.getSnapshot();
     vi.useRealTimers();
 
-    expect(failed.value).toEqual({ ready: { create: 'idle', autosave: 'waiting' } });
+    expect(failed.value).toEqual({
+      ready: { create: 'idle', autosave: 'waiting', rename: 'idle', delete: 'idle' },
+    });
     expect(failed.context.isSaveOpen).toBe(false);
     expect(failed.context.chosenViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
     expect(createTaskView).toHaveBeenCalledOnce();
@@ -124,7 +130,9 @@ describe('saving a task view', () => {
       },
       expect.any(AbortSignal)
     );
-    expect(done.value).toEqual({ ready: { create: 'idle', autosave: 'saved' } });
+    expect(done.value).toEqual({
+      ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle' },
+    });
     expect(done.context.taskViews).toEqual([saved]);
   });
 });
