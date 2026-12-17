@@ -18,6 +18,7 @@ describe('the clear button of the date field in the date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-16', time: '09:30' },
@@ -60,6 +61,7 @@ describe('the clear button of the date field in the date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: { date: '2026-12-14', time: null },
@@ -107,6 +109,7 @@ describe('the clear button of the date field in the date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
       due: null,
