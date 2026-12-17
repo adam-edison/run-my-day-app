@@ -125,4 +125,25 @@ describe('clearing the date in the due date dialog', () => {
     expect(error).toBeNull();
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
   });
+
+  it('sets no due date when the repeat was removed elsewhere while the date was emptied', () => {
+    const { actor, effects } = startDueDialog();
+    const repeat = {
+      type: 'dueDates' as const,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
+      ends: { type: 'never' as const },
+    };
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-16', time: '' },
+      repeat,
+      today: '2026-12-16',
+    });
+    actor.send({ type: 'draftChanged', draft: '' });
+    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-16', firstDayOfWeek: 'monday' });
+
+    expect(actor.getSnapshot().value).toBe('closed');
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+  });
 });

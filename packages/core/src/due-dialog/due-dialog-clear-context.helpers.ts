@@ -1,3 +1,5 @@
+import { assertEvent } from 'xstate';
+
 import type { DueDialogPieceInput } from './due-dialog.domain';
 import { toShownPreset } from './due-dialog.helpers';
 import { endlessDraft } from './due-dialog-ends.helpers';
@@ -17,9 +19,11 @@ export function toDateClearedContents() {
   };
 }
 
-export function isRepeatDateMissing({ context }: DueDialogPieceInput): boolean {
+export function isRepeatDateMissing({ context, event }: DueDialogPieceInput): boolean {
+  assertEvent(event, 'setPressed');
+  const { repeat } = event;
   const isDateEmpty = context.draft.trim() === '';
-  return isDateEmpty && context.repeat !== null && toShownPreset(context) !== 'none';
+  return isDateEmpty && repeat !== null && toShownPreset({ ...context, repeat }) !== 'none';
 }
 
 export function toRepeatDateErrorContents() {

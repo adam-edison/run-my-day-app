@@ -1,5 +1,5 @@
 import X from 'lucide-react-native/icons/x';
-import { type ComponentRef, useEffect, useRef } from 'react';
+import { type ComponentRef, type RefObject, useEffect, useRef } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -103,8 +103,10 @@ export function DueDialog({
                     label="Clear the date"
                     icon={X}
                     disabled={!canEdit}
-                    isSkippedByTab
-                    onPress={onClearDraft}
+                    onPress={() => {
+                      onClearDraft();
+                      focusUnlessPhone(dateRef, isPhone);
+                    }}
                   />
                 )
               }
@@ -120,6 +122,12 @@ export function DueDialog({
       </View>
     </Dialog>
   );
+}
+
+function focusUnlessPhone(ref: RefObject<ComponentRef<typeof TextInput> | null>, isPhone: boolean) {
+  if (!isPhone) {
+    ref.current?.focus();
+  }
 }
 
 function toErrorEdge(topError: string | null, endsError: string | null | undefined) {
