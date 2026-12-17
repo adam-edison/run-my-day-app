@@ -1,5 +1,5 @@
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -9,7 +9,7 @@ test.describe('open an included routine', () => {
     page,
   }) => {
     const name = page.getByLabel('Name', { exact: true }).filter({ visible: true });
-    const field = page.getByRole('combobox', { name: 'Task title' }).filter({ visible: true });
+    const field = page.getByRole('combobox', { name: 'Task or routine' }).filter({ visible: true });
     const row = page.getByRole('link', {
       name: 'Cleaning routine, Included routine · 2 steps · 10 min',
     });
@@ -53,7 +53,7 @@ test.describe('open an included routine', () => {
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto(`/routines/${morning}`);
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
 
     await page.getByText('Cleaning routine', { exact: true }).click();
 

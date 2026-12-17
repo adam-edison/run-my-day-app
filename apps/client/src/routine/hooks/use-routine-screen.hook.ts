@@ -6,11 +6,18 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import {
+  useAddressKey,
+  useKeepOnExpiry,
+  useKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useRoutineScreen() {
-  const nameField = useAddFieldText('');
+  const keptInputKey = useAddressKey('routine-name');
+  const nameField = useAddFieldText(useKeptInput<string>(keptInputKey) ?? '');
+  useKeepOnExpiry(keptInputKey, nameField.text === '' ? null : nameField.text);
   const { routineApi } = useAppClients();
   const [machine] = useState(() =>
     createRoutineScreenMachine(routineApi, { clearName: nameField.clearSubmittedText })
@@ -32,6 +39,10 @@ export function useRoutineScreen() {
     state,
     changeName(value: string): void {
       nameField.setText(value);
+      send({ type: 'nameChanged' });
+    },
+    clearName(): void {
+      nameField.setText('');
       send({ type: 'nameChanged' });
     },
     submitRoutine(): void {

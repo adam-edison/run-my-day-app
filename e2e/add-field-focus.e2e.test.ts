@@ -1,10 +1,9 @@
-import { fillNewAccount } from './_fixtures/account';
+import { createAccount, fillNewAccount } from './_fixtures/account';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
   addTasksAndOpenRoutine,
 } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -17,11 +16,11 @@ test.describe('add field focus', () => {
     test(`adds two tasks to a routine in a row with no click between them at ${size.width} by ${size.height}`, async ({
       page,
     }) => {
-      const field = page.getByRole('combobox', { name: 'Task title' });
-      const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+      const field = page.getByRole('combobox', { name: 'Task or routine' });
+      const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
       await page.setViewportSize(size);
       await addTasksAndOpenRoutine(page, `add-focus-${size.width}@example.com`, ['Shower']);
-      await expect(page.getByText('No tasks yet.')).toBeVisible();
+      await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
       await field.click();
       await page.keyboard.type('Stretch');
@@ -44,15 +43,15 @@ test.describe('add field focus', () => {
   test('adds an included routine with Enter, then a typed task, with no click between them', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'add-focus-included@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }]);
     await addRoutineThroughApi(page, 'Morning routine', []);
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
     await field.click();
     await page.keyboard.type('Cleaning');
@@ -73,8 +72,8 @@ test.describe('add field focus', () => {
   });
 
   test('adds two new tasks in a row and keeps the field focused', async ({ page }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
 
     await field.click();
@@ -104,7 +103,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
     await page.goto('/routines');
     await expect(page.getByText('No routines yet.')).toBeVisible();
 
@@ -136,7 +135,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
     await field.click();
     await page.keyboard.type('Pay rent');

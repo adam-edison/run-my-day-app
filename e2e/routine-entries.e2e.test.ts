@@ -16,15 +16,15 @@ test.describe('routine entries', () => {
   test('removes a task from the routine by touch at phone size and keeps it after a reload', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-touch@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks' }).tap();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
     await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
     await expect(page.getByText('1 selected')).toBeVisible();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
@@ -47,16 +47,16 @@ test.describe('routine entries', () => {
   test('removes a task from the routine by mouse at desktop size, ignores a row click while selecting, and keeps it after a reload', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await page.setViewportSize({ width: 1280, height: 800 });
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-mouse@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await expect(page.getByText('1 selected')).toBeVisible();
     const routineUrl = page.url();
@@ -83,7 +83,7 @@ test.describe('routine entries', () => {
   test('opens a task from the routine and goes back to the routine with its tasks unchanged', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-open-task@example.com', ['Shower', 'Vitamins']);
     const routineUrl = page.url();
 

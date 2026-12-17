@@ -1,6 +1,7 @@
+import { createAccount } from './_fixtures/account';
 import { loseNextResponse } from './_fixtures/lost-response';
 import { readServerTasks } from './_fixtures/offline';
-import { createAccount } from './_fixtures/service-worker';
+import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -27,5 +28,26 @@ test.describe('a new task whose server response is lost', () => {
     await expect
       .poll(async () => (await readServerTasks(page)).map(task => task.title))
       .toEqual(['Pay rent', 'Pay rent']);
+  });
+
+  test('keeps one added step after the response to its save is lost and the save is retried', async ({
+    page,
+  }) => {
+    const steps = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
+    await createAccount(page, 'lost-step-save@example.com');
+    await addAndOpenTask(page, 'Clean kitchen');
+
+    await loseNextResponse(page, '**/rpc/tasks/update');
+    const lostSave = page.waitForEvent('requestfailed', request =>
+      request.url().includes('/rpc/tasks/update')
+    );
+    await page.getByRole('button', { name: 'Add step' }).click();
+    await lostSave;
+    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 });
+
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toBeVisible();
+    await expect(steps).toHaveCount(2);
   });
 });

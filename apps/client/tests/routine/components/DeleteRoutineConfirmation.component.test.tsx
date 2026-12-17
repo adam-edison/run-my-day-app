@@ -44,7 +44,7 @@ describe('routine deletion in the routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Delete' }));
     await user.press(await screen.findByLabelText('Morning routine'));
 
-    const list = await screen.findByLabelText('Tasks in this routine');
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(within(list).queryByText('Cleaning routine')).toBeNull();
   });

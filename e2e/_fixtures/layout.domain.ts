@@ -79,6 +79,7 @@ export interface EditorRepeatParts {
 export interface FilterRowLayout {
   areButtonsOnScreen: boolean;
   areButtonsApart: boolean;
+  areLabelsWhole: boolean;
   areButtonsInReadingOrder: boolean;
   areLinesLeftAligned: boolean;
   isRowInsideItsWidth: boolean;
@@ -159,6 +160,12 @@ export interface PriorityMenuLayout {
   isPageInsideScreenWidth: boolean;
 }
 
+export interface MenuLayout {
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  isFocusedItemInsideMenu: boolean;
+}
+
 export interface TaskViewsLayout {
   arePartsOnScreen: boolean;
   isPageInsideScreenWidth: boolean;
@@ -187,6 +194,14 @@ export interface ReadOnlyEditorLayout {
   isBarAtBottom: boolean;
 }
 
+export interface TimeZoneListLayout {
+  isDialogInsideScreen: boolean;
+  areChoicesInsideDialog: boolean;
+  isPageInsideScreenWidth: boolean;
+  choiceLineCounts: number[];
+  fieldLineCount: number;
+}
+
 export interface DeleteDialogLayout {
   isDialogInsideScreen: boolean;
   arePartsInsideDialog: boolean;
@@ -197,4 +212,19 @@ export interface RoutineEditorErrorLayout {
   isPageInsideScreenWidth: boolean;
   arePartsInsideScreenWidth: boolean;
   arePartsApart: boolean;
+}
+
+export interface NotesLayout {
+  isDueAboveNotes: boolean;
+  isNotesAboveSteps: boolean;
+  areNotesInsideForm: boolean;
+  isPageInsideScreenWidth: boolean;
+}
+
+export interface PartsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  arePartsInsideFrame: boolean;
+  isEachPartOnOneLine: boolean;
 }

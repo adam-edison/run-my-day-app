@@ -23,6 +23,7 @@ describe('task saves on the device', () => {
       title: 'Pay rent',
       status: 'inbox',
       priority: 'none',
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -45,6 +46,7 @@ describe('task saves on the device', () => {
       title: 'Call the bank',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -63,6 +65,7 @@ describe('task saves on the device', () => {
       title: 'Call the bank about the card',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2099-01-15', time: null },
       repeat: null,
       editEventId: null,
@@ -91,6 +94,7 @@ describe('task saves on the device', () => {
       title: 'Call the bank',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -109,6 +113,7 @@ describe('task saves on the device', () => {
       title: '',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       editEventId: null,
@@ -134,6 +139,7 @@ describe('task saves on the device', () => {
       title: 'Call the bank',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -152,6 +158,7 @@ describe('task saves on the device', () => {
       title: 'Call the bank again',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       editEventId: null,

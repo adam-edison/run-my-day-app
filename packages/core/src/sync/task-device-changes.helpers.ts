@@ -33,7 +33,8 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
-  return { id: operationId, createdAt, title, status, priority, steps: [step], due, repeat };
+  const notes = '';
+  return { id: operationId, createdAt, title, status, priority, notes, steps: [step], due, repeat };
 }
 
 export function applyTaskSave(
@@ -48,7 +49,7 @@ export function applyTaskSave(
     return { type: 'rejected', rejection: stepRefusal };
   }
 
-  const result = toTaskUpdate(before, parsed.data);
+  const result = toTaskUpdate(before, parsed.data, before.repeat);
 
   if (result.type === 'refused') {
     return { type: 'rejected', rejection: result.refusal };

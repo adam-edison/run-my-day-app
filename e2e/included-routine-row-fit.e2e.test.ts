@@ -1,6 +1,6 @@
 import { countTextLines, isEachInside, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { addRoutineThroughApi, addTaskWithStepsThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -11,7 +11,7 @@ test.describe('included routine row fit', () => {
   }) => {
     const longName = 'Kitchen cleaning on gym days with a long meeting and the early train';
     const caption = 'Included routine · 99 steps · 23 h 59 min';
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const row = entries.getByRole('listitem', { name: longName });
     const stepSeconds = [...Array.from({ length: 98 }, () => 872), 884];
     await createAccount(page, 'included-routine-fit@example.com');

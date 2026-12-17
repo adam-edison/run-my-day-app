@@ -10,6 +10,7 @@ describe('steps marked done on the device', () => {
       title: 'Call the bank',
       status: 'started' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -44,6 +45,7 @@ describe('steps marked done on the device', () => {
       title: 'Call the bank',
       status: 'started' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [

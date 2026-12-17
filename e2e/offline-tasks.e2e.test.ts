@@ -1,5 +1,6 @@
 import { typeDueDate } from './_fixtures/due';
-import { createAccount, openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
+import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { readServerTasks } from './_fixtures/offline';
 import { expect, test } from './_fixtures/test-with-server';
 

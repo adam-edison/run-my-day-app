@@ -21,7 +21,7 @@ describe('routine editor', () => {
 
     expect(await screen.findByDisplayValue('Morning routine')).toBeOnTheScreen();
     expect(screen.getByText('2 tasks · 3 steps · 16 min')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks in this routine');
+    const list = screen.getByLabelText('Tasks and routines in this routine');
     const texts = within(list)
       .getAllByText(/./)
       .map(text => text.props.children);
@@ -42,7 +42,7 @@ describe('routine editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Delete' }));
 
     expect(await screen.findByText('1 task · 1 step · 10 min')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks in this routine');
+    const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).queryByText('Vitamins')).not.toBeOnTheScreen();
     expect(routineApi.savedRequests).toEqual([]);
   });
@@ -84,7 +84,7 @@ describe('routine editor', () => {
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
-    const list = await screen.findByLabelText('Tasks in this routine');
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
     const texts = within(list)
       .getAllByText(/./)
       .map(text => text.props.children);
@@ -100,13 +100,13 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task title'), 'gym');
+    await user.type(await screen.findByLabelText('Task or routine'), 'gym');
     const matches = screen.getByLabelText('Matching tasks and routines');
     expect(within(matches).getByText('2 steps · 5 min')).toBeOnTheScreen();
     await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'pack-bag']);
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('');
     expect(screen.queryByLabelText('Matching tasks and routines')).not.toBeOnTheScreen();
   });
 
@@ -115,11 +115,11 @@ describe('routine editor', () => {
     const { clients, routineApi, taskApi } = createRoutineClients([routine], []);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
-    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+    expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
 
-    await user.type(screen.getByLabelText('Task title'), 'Stretch', { submitEditing: true });
+    await user.type(screen.getByLabelText('Task or routine'), 'Stretch', { submitEditing: true });
 
-    const list = await screen.findByLabelText('Tasks in this routine');
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Stretch')).toBeOnTheScreen();
     const created = taskApi.tasks.map(task => task.title);
     expect(created).toEqual(['Stretch']);
@@ -133,7 +133,7 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task title'), ' ', { submitEditing: true });
+    await user.type(await screen.findByLabelText('Task or routine'), ' ', { submitEditing: true });
 
     expect(screen.getByText('Enter a title.')).toBeOnTheScreen();
     expect(taskApi.createSignals).toHaveLength(0);
@@ -149,14 +149,14 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Select tasks' }));
+    await user.press(await screen.findByRole('button', { name: 'Select tasks and routines' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Pack gym bag' }));
     expect(screen.getByText('1 selected')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'vitamins']);
-    expect(screen.getByRole('button', { name: 'Select tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeOnTheScreen();
   });
 
   it('does not save a blank name and returns to the routine list without it', async () => {

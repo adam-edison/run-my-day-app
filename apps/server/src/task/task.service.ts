@@ -95,7 +95,11 @@ export class TaskService implements TaskServiceInterface {
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const before = await this.taskRepository.lockTask({ id: request.id }, this.userId);
-    const result = toTaskUpdate(before, request);
+    const previousRepeat = await this.taskRecurrenceService.findRepeatBeforeRemoval(
+      before,
+      request
+    );
+    const result = toTaskUpdate(before, request, previousRepeat);
 
     if (result.type === 'refused') {
       throw toEditRefusalError(result.refusal);

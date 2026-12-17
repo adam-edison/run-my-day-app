@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
 import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
-import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
+import {
+  dueSchema,
+  stepStatusSchema,
+  taskNotesSchema,
+  taskStatusSchema,
+} from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 
 const taskTitleValueSchema = z.string().min(1);
@@ -51,6 +56,7 @@ const taskDeletedEventSchema = eventFieldsSchema.extend({
     steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
     status: z.strictObject({ old: taskStatusSchema, new: z.null() }),
     priority: z.strictObject({ old: taskPrioritySchema, new: z.null() }),
+    notes: z.strictObject({ old: taskNotesSchema, new: z.null() }),
     due: z.strictObject({ old: taskDueValueSchema, new: z.null() }),
     repeat: z.strictObject({ old: taskRepeatValueSchema, new: z.null() }),
   }),
@@ -62,6 +68,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
+      notes: z.strictObject({ old: taskNotesSchema, new: taskNotesSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })

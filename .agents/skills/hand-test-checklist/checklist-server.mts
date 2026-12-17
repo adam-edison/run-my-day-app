@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
+import { lineKinds, splitCases } from './fences.mts';
 
 const PORT = 3099;
 const STEPS_FOLDER = '/tmp';
@@ -77,15 +78,25 @@ function readCopies(): Record<string, string> {
 
 function readList(block: string, label: string): string[] {
   const items: string[] = [];
+  const lines = block.split('\n');
+  const kinds = lineKinds(lines);
   let inside = false;
-  for (const line of block.split('\n')) {
+  let indent = 0;
+  let code: string[] = [];
+  lines.forEach((line, index) => {
+    const kind = kinds[index];
+    if (kind === 'open') [indent, code] = [line.search(/\S/), []];
+    if (kind === 'code') code.push(line.slice(Math.min(indent, line.search(/\S|$/))));
+    const ownsCode = inside && items.length > 0;
+    if (kind === 'close' && ownsCode) items.push(`${items.pop()}\n${code.join('\n')}`);
+    if (kind !== 'text') return;
     if (/^[A-Z][a-z]+:/.test(line)) {
       inside = line.startsWith(`${label}:`);
-      continue;
+      return;
     }
     const item = line.match(/^\s*(?:\d+\.|-)\s+(.*)$/)?.[1]?.trim();
     if (inside && item) items.push(item);
-  }
+  });
   return items;
 }
 
@@ -95,7 +106,7 @@ function readLine(block: string, label: string): string {
 
 function readHandTest(ticket: string): HandTest {
   const text = readFileSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`, 'utf8');
-  const [head, ...blocks] = text.split(/^## /m);
+  const [head, ...blocks] = splitCases(text);
   const heading = head.match(/^# (.+)$/m)?.[1] ?? `Ticket ${ticket}`;
   const title = heading.replace(/^Hand test for (#\d+:\s*)?/, '');
   const cases = blocks.map(block => ({
@@ -152,6 +163,13 @@ function earlierPassNote(passedAt: string | undefined, hasEarlierPasses: boolean
   return hasEarlierPasses ? '<p class="new-case">New or changed since your last test.</p>' : '';
 }
 
+function stepItem(step: string): string {
+  const [text, ...code] = step.split('\n');
+  if (code.length === 0) return `<li>${formatText(text)}</li>`;
+  const block = `<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`;
+  return `<li>${formatText(text)}<div class="code-block">${block}<button class="copy" type="button">Copy</button></div></li>`;
+}
+
 function caseSection(testCase: TestCase, index: number, passes: Record<string, string>): string {
   const passedAt = passes[caseKey(testCase)];
   const note = earlierPassNote(passedAt, Object.keys(passes).length > 0);
@@ -159,7 +177,7 @@ function caseSection(testCase: TestCase, index: number, passes: Record<string, s
   const preconditions = testCase.preconditions
     ? `<h3>Preconditions</h3><p>${formatText(testCase.preconditions)}</p>`
     : '';
-  const steps = testCase.steps.map(step => `<li>${formatText(step)}</li>`).join('');
+  const steps = testCase.steps.map(stepItem).join('');
   const expected = testCase.expected.map(line => `<li>${formatText(line)}</li>`).join('');
   return `<section data-case="${index + 1}"${passedAttribute}>
 <h2>${index + 1}. ${formatText(testCase.title)}</h2>
@@ -325,6 +343,14 @@ function timeAgo(date: Date): string {
   return relative.format(-Math.round(hours / 24), 'day');
 }
 
+const NEW_TAB_TEXT =
+  'Use a new browser tab, so DevTools settings from another test, such as Offline ' +
+  'or a time zone override, do not apply here.';
+
+function toCopyAddress(text: string, address: string): string {
+  return text.replaceAll(/http:\/\/localhost:\d+/g, address);
+}
+
 function ticketPage(ticket: string): string {
   const handTest = readHandTest(ticket);
   const address = readCopies()[ticket];
@@ -340,7 +366,7 @@ function ticketPage(ticket: string): string {
 ${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
 <p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
-<div class="setup"><b>Before you start:</b> ${formatText(handTest.preconditions || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
+<div class="setup"><b>Before you start:</b> ${NEW_TAB_TEXT} ${formatText(toCopyAddress(handTest.preconditions, address) || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
 <footer><span id="status"></span><button id="submit" type="button">Submit results</button></footer>
 <script>${SCRIPT}</script></body></html>`;

@@ -18,7 +18,7 @@ export function EntrySelectionBar({
   onDone,
 }: EntrySelectionBarProps) {
   return (
-    <View role="toolbar" aria-label="Selected tasks" style={styles.bar}>
+    <View role="toolbar" aria-label="Selected tasks and routines" style={styles.bar}>
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
         {`${selectedCount} selected`}
       </ThemedText>

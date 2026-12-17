@@ -9,12 +9,16 @@ import {
 } from './task-progress.helpers';
 import type { Task, UpdateTaskRequest } from './task.domain';
 
-export function toTaskUpdate(before: Task, request: UpdateTaskRequest): TaskUpdateResult {
-  const { id, title, status, priority, steps, due, repeat } = request;
-  const savedPriority = priority ?? before.priority;
-  const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
+export function toTaskUpdate(
+  before: Task,
+  request: UpdateTaskRequest,
+  previousRepeat: Task['repeat']
+): TaskUpdateResult {
+  const { id, title, status, priority, notes, steps, due, repeat } = request;
+  const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
+  const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
   const stepEdits = keepLoopCounts(before.steps, steps);
-  const edit = { title, priority: savedPriority, steps: stepEdits, due, repeat: savedRepeat };
+  const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
   const [refusal] = findEditRefusals(before, edit);
 
   if (refusal !== undefined) {

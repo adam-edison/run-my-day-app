@@ -27,17 +27,15 @@ describe('default day and time settings', () => {
     );
   });
 
-  it('saves Africa/Abidjan when the device reports UTC', async () => {
+  it('saves UTC when the device reports Etc/UTC', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
-    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+    const deviceTimeZone = new DeviceTimeZoneFake('Etc/UTC');
     const session = new SessionFake('signed-in');
 
     await openProtectedApp(createAppClientsFake({ dayAndTimeApi, deviceTimeZone, session }));
 
     await waitFor(() =>
-      expect(dayAndTimeApi.savedRequests.map(request => request.timeZone)).toEqual([
-        'Africa/Abidjan',
-      ])
+      expect(dayAndTimeApi.savedRequests.map(request => request.timeZone)).toEqual(['UTC'])
     );
   });
 });

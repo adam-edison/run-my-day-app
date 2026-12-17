@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { RefusingDayAndTimeApiFake } from '../../_fakes/day-and-time/refusing-day-and-time-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
@@ -38,6 +39,83 @@ describe('day and time settings screen', () => {
     expect(
       screen.getByRole('radio', { name: 'Automatic: (GMT+2) Eastern European Time - Kyiv' })
     ).toBeChecked();
+  });
+
+  it('shows Automatic with Coordinated Universal Time chosen for a device set to UTC', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    expect(
+      screen.getByRole('radio', { name: 'Automatic: (GMT+0) Coordinated Universal Time' })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows the stored UTC chosen under a grey Automatic row that names Etc/GMT+11, and saves nothing when that row is pressed', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake([
+      {
+        effectiveFrom: '2026-12-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+    const deviceTimeZone = new DeviceTimeZoneFake('Etc/GMT+11');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    const greyRow = screen.getByRole('radio', {
+      name: "Automatic: this device's time zone, Etc/GMT+11, is not in the list",
+    });
+
+    expect(screen.getAllByRole('radio')[0]).toBe(greyRow);
+    expect(greyRow).toBeDisabled();
+    expect(greyRow).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })).toBeChecked();
+
+    await user.press(greyRow);
+
+    expect(greyRow).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Time zone, (GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([]);
+  });
+
+  it('shows a time zone message when the server refuses the chosen time zone', async () => {
+    const dayAndTimeApi = new RefusingDayAndTimeApiFake('invalidSettings');
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+    await user.press(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server does not accept this time zone. Choose another time zone.'
+    );
+    expect(screen.queryByText(/title/i)).not.toBeOnTheScreen();
   });
 
   it('shows the latest saved settings', async () => {
