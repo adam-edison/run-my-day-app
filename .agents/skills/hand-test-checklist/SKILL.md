@@ -55,6 +55,15 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - Each `CHECKS FAILED <pull request>` line means a pull request in the merge queue has a failing GitHub check. The server checks the queue every minute and reports each failing commit once, and the page marks it "Checks failing" instead of offering it for merge. Read the failure with `gh pr checks <pull request>` and `gh run view <run id> --log-failed`, and send it to the ticket's builder to fix at once.
 - When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
 
+## Ask the developer a decision
+
+Every question for the developer, including a build plan to confirm, goes on the checklist page, never only in chat.
+
+- Write `~/run-my-day-hand-tests/decisions/<ticket>-<short-name>.md`. Its first line is `# <the question>`. Then give the background, the current code with file and lines, and the proposed change, in short paragraphs. Write each option as a list item that starts `- **A. <option>**`, with its cost, and mark the recommended one.
+- The page lists each decision without a newer answer under "Decisions waiting for you", with a choice for each option letter and a notes field.
+- Each `RESULTS decision-<file name>` line means the developer answered in `~/run-my-day-hand-tests/results/decision-<file name>-<time>.md`. Read it at once and act on it.
+- In chat, say only that a decision is waiting on the page, with its title.
+
 ## After a fix
 
 Run sections 1, 2, and 4 again, and restart the copy with a fresh database. Rebuild before the walk, so it checks what the developer will see.
