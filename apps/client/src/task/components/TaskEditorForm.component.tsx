@@ -48,6 +48,7 @@ export function TaskEditorForm({
       <ThemedText variant="muted" aria-live="polite">
         {saveStatusText}
       </ThemedText>
+      <FormErrorMessage message={errorMessage} />
       <ReadOnlyFields isReadOnly={isReadOnly}>
         <FormField
           label="Title"
@@ -91,7 +92,6 @@ export function TaskEditorForm({
           toast={toast}
         />
       </ReadOnlyFields>
-      <FormErrorMessage message={errorMessage} />
     </View>
   );
 }
