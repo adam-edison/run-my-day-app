@@ -213,3 +213,11 @@ export interface TaskRefusalLayout {
   isAlertInsideScreen: boolean;
   isAlertApartFromStepsAndBar: boolean;
 }
+
+export interface PartsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  arePartsInsideFrame: boolean;
+  isEachPartOnOneLine: boolean;
+}

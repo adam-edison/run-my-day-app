@@ -17,9 +17,13 @@ export async function addReadyTask(page: Page, title: string): Promise<void> {
   await page.getByLabel('Task title').press('Enter');
 }
 
+export async function chooseStatus(page: Page, from: string, to: string): Promise<void> {
+  await page.getByRole('button', { name: `Status, ${from}` }).click();
+  await page.getByRole('menuitem', { name: to }).click();
+}
+
 export async function completeAllSteps(page: Page, status: string): Promise<void> {
-  await page.getByRole('button', { name: `Status, ${status}` }).click();
-  await page.getByRole('menuitem', { name: 'Done' }).click();
+  await chooseStatus(page, status, 'Done');
   await page.getByRole('button', { name: 'Complete all steps' }).click();
 }
 
@@ -78,4 +82,11 @@ export async function setStepLoops(
   await page.keyboard.type(String(to));
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
+}
+
+export function readStepTitles(page: Page): Promise<string[]> {
+  return page
+    .getByRole('list', { name: 'Steps' })
+    .getByRole('textbox')
+    .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
 }
