@@ -35,6 +35,7 @@ export const task = pgTable(
     dueDate: date('due_date', { mode: 'string' }),
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
+    removedRepeat: jsonb('removed_repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
     operationId: uuid('operation_id'),
   },

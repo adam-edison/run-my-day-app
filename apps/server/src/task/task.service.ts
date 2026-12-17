@@ -3,7 +3,6 @@ import {
   type NewActivityEvent,
   toEditEventAction,
   toOpenEditEvents,
-  toRepeatBeforeRemoval,
   toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
@@ -23,6 +22,8 @@ import {
   type Task,
   type TaskEdit,
   type TaskIdRequest,
+  toRemovedRepeatChange,
+  toRepeatBeforeEdit,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -102,11 +103,10 @@ export class TaskService implements TaskServiceInterface {
     const { id, title, status, priority, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const savedPriority = priority ?? before.priority;
-    const isRemovalUndone = request.undoRepeatRemoval === true && before.repeat === null;
-    const history = isRemovalUndone
-      ? await this.activityLogRepository.findItemEvents([id], this.userId)
+    const removedRepeats = request.undoRepeatRemoval
+      ? await this.taskRepository.findRemovedRepeats({ id }, this.userId)
       : [];
-    const previousRepeat = toRepeatBeforeRemoval(history, before.repeat);
+    const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
     const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
     const stepEdits = keepLoopCounts(before.steps, steps);
     const edit = { title, priority: savedPriority, steps: stepEdits, due, repeat: savedRepeat };
@@ -124,6 +124,7 @@ export class TaskService implements TaskServiceInterface {
       steps: savedSteps,
       due,
       repeat: savedRepeat,
+      ...toRemovedRepeatChange(before.repeat, savedRepeat),
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();

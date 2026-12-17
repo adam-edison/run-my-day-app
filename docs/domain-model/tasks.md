@@ -93,6 +93,7 @@ Dec 16  completed               -> due Dec 17, 3 times · 1 done, 2 left
 "Antibiotics", daily, ends after 3 times, with 1 done
 
         repeat removed, then removal undone -> 3 times · 1 done, 2 left
+        end changed to Endless, then to 3 times, then repeat removed, then removal undone -> 3 times · 0 done, 3 left
         repeat removed, then daily, ends after 3 times added -> 3 times · 0 done, 3 left
 
 "Vitamins", daily, ends after 3 times, due Dec 16

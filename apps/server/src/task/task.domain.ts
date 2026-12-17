@@ -44,6 +44,7 @@ export interface TaskUpdate extends TaskIdRequest {
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  removedRepeat?: Repeat | null;
 }
 
 export interface TaskRepositoryInterface {
@@ -52,6 +53,7 @@ export interface TaskRepositoryInterface {
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
   lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
+  findRemovedRepeats(request: TaskIdRequest, userId: string): Promise<Repeat[]>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
