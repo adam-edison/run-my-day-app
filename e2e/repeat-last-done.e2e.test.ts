@@ -2,11 +2,12 @@ import { fillNewAccount } from './_fixtures/account';
 import {
   addDays,
   dayFromToday,
+  toIsoDate,
   toShortDayLabel,
   toShortWeekdayName,
   toWeekdayName,
 } from './_fixtures/dates';
-import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
+import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { isAbove } from './_fixtures/boxes';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { readCrowdedTaskRowLayout } from './_fixtures/task-row-layout';
@@ -66,7 +67,7 @@ test.describe('the last done date of a repeating task', () => {
     });
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Water the plants');
-    await setTodayWithRepeat(page, `Weekly on ${toWeekdayName(today)}`);
+    await chooseDueDateWithRepeat(page, toIsoDate(today), `Weekly on ${toWeekdayName(today)}`);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await backToTasks.click();
