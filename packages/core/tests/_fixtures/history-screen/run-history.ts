@@ -98,6 +98,7 @@ export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
     title: 'Get ready',
     status: 'done',
     priority: 'none',
+    notes: '',
     due: null,
     repeat: null,
     steps: steps.map(({ id, title }) => ({
