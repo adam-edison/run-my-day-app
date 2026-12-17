@@ -25,7 +25,7 @@ const repeatedStepMessage =
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
-  unauthorized: 'Your session expired, so this change was not saved. Edit again to save it.',
+  unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
@@ -125,6 +125,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onCompleteTask={editor.completeTask}
         priority={state.priority}
         onChangePriority={editor.changePriority}
+        notes={state.notes}
+        notesError={state.notesError}
+        onChangeNotes={editor.changeNotes}
         due={state.due}
         completedDue={completion.completedDue}
         repeat={state.repeat}

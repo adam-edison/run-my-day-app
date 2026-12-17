@@ -73,6 +73,7 @@ test.describe('task delete event', () => {
         steps: { old: steps, new: null },
         status: { old: 'backlog', new: null },
         priority: { old: 'high', new: null },
+        notes: { old: '', new: null },
         due: { old: { date: '2026-12-18', time: '17:00' }, new: null },
         repeat: { old: repeat, new: null },
       },

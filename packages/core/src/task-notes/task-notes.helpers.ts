@@ -1,0 +1,183 @@
+import markdownIt, { type Token } from 'markdown-it';
+
+import type {
+  NoteBlock,
+  NoteContainer,
+  NoteInlineHandler,
+  NoteSpan,
+  NoteSpanStyle,
+  NoteTokenHandler,
+} from './task-notes.domain';
+
+const parser = markdownIt('commonmark');
+
+const sectionTagPattern =
+  /(<details(?:\s[^>]*)?>|<\/details\s*>|<summary(?:\s[^>]*)?>[\s\S]*?<\/summary\s*>)/i;
+
+const blockHandlers: Record<string, NoteTokenHandler> = {
+  inline: addTextBlock,
+  bullet_list_open: stack => stack.push({ kind: 'list', isOrdered: false, start: 1, items: [] }),
+  ordered_list_open: addOrderedList,
+  bullet_list_close: closeContainer,
+  ordered_list_close: closeContainer,
+  list_item_open: stack => stack.push({ kind: 'item', blocks: [] }),
+  list_item_close: closeWithSections,
+  blockquote_open: stack => stack.push({ kind: 'quote', blocks: [] }),
+  blockquote_close: closeWithSections,
+  fence: (stack, token) => addBlock(stack, { type: 'code', text: token.content.trimEnd() }),
+  code_block: (stack, token) => addBlock(stack, { type: 'code', text: token.content.trimEnd() }),
+  hr: stack => addBlock(stack, { type: 'rule' }),
+  html_block: addHtmlBlock,
+};
+
+const inlineHandlers: Record<string, NoteInlineHandler> = {
+  text: (style, token) => [toSpan(token.content, style)],
+  html_inline: (style, token) => [toSpan(token.content, style)],
+  image: (style, token) => [toSpan(token.content, style)],
+  softbreak: style => [toSpan(' ', style)],
+  hardbreak: style => [toSpan('\n', style)],
+  code_inline: (style, token) => [{ ...toSpan(token.content, style), isCode: true }],
+  strong_open: style => changeStyle(() => (style.boldDepth += 1)),
+  strong_close: style => changeStyle(() => (style.boldDepth -= 1)),
+  em_open: style => changeStyle(() => (style.italicDepth += 1)),
+  em_close: style => changeStyle(() => (style.italicDepth -= 1)),
+  link_open: openLink,
+  link_close: style => changeStyle(() => style.hrefs.pop()),
+};
+
+export function toNoteBlocks(notes: string): NoteBlock[] {
+  const root: NoteContainer = { kind: 'root', blocks: [] };
+  const stack: NoteContainer[] = [root];
+  const tokens = parser.parse(notes, {});
+
+  tokens.forEach((token, index) => blockHandlers[token.type]?.(stack, token, tokens[index - 1]));
+
+  while (stack.length > 1) {
+    closeContainer(stack);
+  }
+
+  return root.blocks;
+}
+
+function addTextBlock(stack: NoteContainer[], token: Token, previous?: Token): void {
+  const spans = toSpans(token.children ?? []);
+
+  if (previous?.type === 'heading_open') {
+    const levelText = previous.tag.slice(1);
+    const level = Number(levelText);
+    addBlock(stack, { type: 'heading', level, spans });
+  } else {
+    addBlock(stack, { type: 'paragraph', spans });
+  }
+}
+
+function addHtmlBlock(stack: NoteContainer[], token: Token): void {
+  const pieces = token.content.split(sectionTagPattern);
+
+  for (const piece of pieces) {
+    addHtmlPiece(stack, piece);
+  }
+}
+
+function addHtmlPiece(stack: NoteContainer[], piece: string): void {
+  const top = stack.at(-1);
+  const text = piece.trim();
+  const isOpening = /^<details[\s>]/i.test(piece);
+  const isClosing = /^<\/details/i.test(piece);
+  const isSummary = /^<summary[\s>]/i.test(piece);
+
+  if (isOpening) {
+    stack.push({ kind: 'section', summary: null, blocks: [] });
+  } else if (isClosing && top?.kind === 'section') {
+    closeContainer(stack);
+  } else if (isSummary && top?.kind === 'section' && top.summary === null) {
+    const summary = piece.replace(/^<summary[^>]*>|<\/summary\s*>$/gi, '');
+    top.summary = summary.trim();
+  } else if (text !== '') {
+    addPlainText(stack, text);
+  }
+}
+
+function addPlainText(stack: NoteContainer[], text: string): void {
+  const style = { boldDepth: 0, italicDepth: 0, hrefs: [] };
+  addBlock(stack, { type: 'paragraph', spans: [toSpan(text, style)] });
+}
+
+function closeWithSections(stack: NoteContainer[]): void {
+  while (stack.at(-1)?.kind === 'section') {
+    closeContainer(stack);
+  }
+
+  closeContainer(stack);
+}
+
+function closeContainer(stack: NoteContainer[]): void {
+  const container = stack.pop();
+  const parent = stack.at(-1);
+
+  if (container === undefined || parent === undefined) {
+    return;
+  }
+
+  if (container.kind === 'item' && parent.kind === 'list') {
+    parent.items.push(container.blocks);
+  } else {
+    const block = toBlock(container);
+    addBlock(stack, block);
+  }
+}
+
+function toBlock(container: NoteContainer): NoteBlock {
+  if (container.kind === 'list') {
+    const { isOrdered, start, items } = container;
+    return { type: 'list', isOrdered, start, items };
+  }
+
+  if (container.kind === 'section') {
+    return { type: 'section', summary: container.summary ?? 'Details', blocks: container.blocks };
+  }
+
+  return { type: 'quote', blocks: container.blocks };
+}
+
+function addBlock(stack: NoteContainer[], block: NoteBlock): void {
+  const container = stack.at(-1);
+
+  if (container !== undefined && container.kind !== 'list') {
+    container.blocks.push(block);
+  }
+}
+
+function addOrderedList(stack: NoteContainer[], token: Token): void {
+  const startText = token.attrGet('start') ?? 1;
+  const start = Number(startText);
+  stack.push({ kind: 'list', isOrdered: true, start, items: [] });
+}
+
+function openLink(style: NoteSpanStyle, token: Token): NoteSpan[] {
+  const href = token.attrGet('href') ?? '';
+  const hrefText = String(href);
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(hrefText);
+  style.hrefs.push(hasScheme ? hrefText : null);
+  return [];
+}
+
+function toSpans(tokens: Token[]): NoteSpan[] {
+  const style: NoteSpanStyle = { boldDepth: 0, italicDepth: 0, hrefs: [] };
+  return tokens.flatMap(token => inlineHandlers[token.type]?.(style, token) ?? []);
+}
+
+function changeStyle(change: () => unknown): NoteSpan[] {
+  change();
+  return [];
+}
+
+function toSpan(text: string, style: NoteSpanStyle): NoteSpan {
+  return {
+    text,
+    isBold: style.boldDepth > 0,
+    isItalic: style.italicDepth > 0,
+    isCode: false,
+    href: style.hrefs.at(-1) ?? null,
+  };
+}

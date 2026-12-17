@@ -38,6 +38,7 @@ export const task = pgTable(
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
+    notes: text('notes').notNull().default(''),
     operationId: uuid('operation_id'),
     snoozedUntil: timestamp('snoozed_until', { withTimezone: true }),
     duplicateOfTaskId: uuid('duplicate_of_task_id').references((): AnyPgColumn => task.id, {
@@ -84,6 +85,7 @@ export const taskColumns = {
   title: task.title,
   status: task.status,
   priority: task.priority,
+  notes: task.notes,
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,

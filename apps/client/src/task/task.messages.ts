@@ -20,7 +20,7 @@ export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
 
-export const ADD_TASK_TEXTS: AddFormTexts = {
+const ADD_TASK_TEXTS: AddFormTexts = {
   formLabel: 'Add a task',
   fieldLabel: 'Task title',
   placeholder: 'Add a task, press Enter',

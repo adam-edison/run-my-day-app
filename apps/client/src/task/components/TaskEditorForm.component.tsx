@@ -11,6 +11,7 @@ import { DuplicateLink } from './DuplicateLink.component';
 import { PriorityMenu } from './PriorityMenu.component';
 import { StatusMenu } from './StatusMenu.component';
 import { StepList } from './StepList.component';
+import { TaskNotes } from './TaskNotes.component';
 
 export function TaskEditorForm({
   title,
@@ -30,6 +31,9 @@ export function TaskEditorForm({
   onCompleteTask,
   priority,
   onChangePriority,
+  notes,
+  notesError,
+  onChangeNotes,
   due,
   completedDue,
   repeat,
@@ -82,6 +86,15 @@ export function TaskEditorForm({
           calendarSettings={calendarSettings}
           onChangeDue={onChangeDue}
         />
+      </ReadOnlyFields>
+      <TaskNotes
+        notes={notes}
+        notesError={notesError}
+        canEdit={canEdit}
+        isReadOnly={isReadOnly}
+        onChangeNotes={onChangeNotes}
+      />
+      <ReadOnlyFields isReadOnly={isReadOnly}>
         <StepList
           steps={steps}
           stepsError={stepsError}

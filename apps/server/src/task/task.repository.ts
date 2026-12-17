@@ -75,14 +75,14 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
     const clearedReview = toClearedReview(status);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, priority, ...toDueColumns(due), repeat, ...clearedReview })
+      .set({ title, status, priority, notes, ...toDueColumns(due), repeat, ...clearedReview })
       .where(matchesTask)
       .returning({ id: task.id });
 

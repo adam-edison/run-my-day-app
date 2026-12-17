@@ -100,6 +100,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       title,
       status,
       priority,
+      notes: '',
       createdAt,
       steps,
       due,
@@ -134,6 +135,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
+    task.notes = request.notes ?? task.notes;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
     task.status = toStatusAfterSteps(task.steps, requestedStatus);

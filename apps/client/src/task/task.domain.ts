@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
+import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 
 export interface TaskApiClientInput {
@@ -79,6 +80,7 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit'>,
     PriorityMenuProps,
+    Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
   isReadOnly: boolean;

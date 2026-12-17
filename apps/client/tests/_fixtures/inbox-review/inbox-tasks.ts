@@ -6,6 +6,7 @@ export function toListedTask(id: string, title: string, fields: Partial<Task> = 
     createdAt: '2026-12-10T10:00:00.000Z',
     status: 'inbox',
     priority: 'none',
+    notes: '',
     due: null,
     repeat: null,
     title,

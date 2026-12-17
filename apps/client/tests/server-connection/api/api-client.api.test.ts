@@ -15,6 +15,7 @@ describe('client RPC adapters', () => {
       repeat: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       title: 'Pay rent',
       steps: [
@@ -66,6 +67,7 @@ describe('client RPC adapters', () => {
               repeat: null,
               status: 'ready' as const,
               priority: 'none' as const,
+              notes: '',
               due: null,
               title: 'Pay rent',
               steps: [

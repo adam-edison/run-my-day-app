@@ -1,5 +1,5 @@
 {
-  "id": "5440f6a5-0c5f-4337-832c-bd8bc4c9f8bb",
+  "id": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "prevId": "b82e8d38-73b2-47c4-a5b4-db0ba3b75525",
   "version": "7",
   "dialect": "postgresql",
@@ -1381,41 +1381,21 @@
           "primaryKey": false,
           "notNull": true
         },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "operation_id": {
           "name": "operation_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "snoozed_until": {
-          "name": "snoozed_until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "duplicate_of_task_id": {
-          "name": "duplicate_of_task_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
         }
       },
       "indexes": {
-        "task_duplicate_of_task_id_index": {
-          "name": "task_duplicate_of_task_id_index",
-          "columns": [
-            {
-              "expression": "duplicate_of_task_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "task_user_id_created_at_sequence_index": {
           "name": "task_user_id_created_at_sequence_index",
           "columns": [
@@ -1456,19 +1436,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "task_duplicate_of_task_id_task_id_fk": {
-          "name": "task_duplicate_of_task_id_task_id_fk",
-          "tableFrom": "task",
-          "tableTo": "task",
-          "columnsFrom": [
-            "duplicate_of_task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -1515,18 +1482,6 @@
         "task_repeat_has_a_due_date": {
           "name": "task_repeat_has_a_due_date",
           "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null"
-        },
-        "task_snooze_is_for_an_inbox_task": {
-          "name": "task_snooze_is_for_an_inbox_task",
-          "value": "\"task\".\"snoozed_until\" is null or \"task\".\"status\" = 'inbox'"
-        },
-        "task_duplicate_is_canceled": {
-          "name": "task_duplicate_is_canceled",
-          "value": "\"task\".\"duplicate_of_task_id\" is null or \"task\".\"status\" = 'canceled'"
-        },
-        "task_is_not_a_duplicate_of_itself": {
-          "name": "task_is_not_a_duplicate_of_itself",
-          "value": "\"task\".\"duplicate_of_task_id\" is null or \"task\".\"duplicate_of_task_id\" <> \"task\".\"id\""
         }
       },
       "isRLSEnabled": true
