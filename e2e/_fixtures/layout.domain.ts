@@ -220,3 +220,11 @@ export interface RoutineEditorErrorLayout {
   arePartsInsideScreenWidth: boolean;
   arePartsApart: boolean;
 }
+
+export interface PartsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  arePartsInsideFrame: boolean;
+  isEachPartOnOneLine: boolean;
+}

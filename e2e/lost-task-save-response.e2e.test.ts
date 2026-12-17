@@ -1,6 +1,7 @@
-import { fillNewAccount } from './_fixtures/account';
+import { createAccount, fillNewAccount } from './_fixtures/account';
 import { hasNoOverlaps, isInsideScreen } from './_fixtures/boxes';
 import { loseNextResponse } from './_fixtures/lost-response';
+import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -61,6 +62,27 @@ test.describe('a task save whose response is lost', () => {
     await expect(page.getByRole('link', { name: 'Call the bank today', exact: true })).toHaveCount(
       1
     );
+  });
+
+  test('keeps one added step after the response to its save is lost and the save is retried', async ({
+    page,
+  }) => {
+    const steps = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
+    await createAccount(page, 'lost-step-save@example.com');
+    await addAndOpenTask(page, 'Clean kitchen');
+
+    await loseNextResponse(page, '**/rpc/tasks/update');
+    const lostSave = page.waitForEvent('requestfailed', request =>
+      request.url().includes('/rpc/tasks/update')
+    );
+    await page.getByRole('button', { name: 'Add step' }).click();
+    await lostSave;
+    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 });
+
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toBeVisible();
+    await expect(steps).toHaveCount(2);
   });
 
   for (const size of [
