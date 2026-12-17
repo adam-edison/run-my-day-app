@@ -2,6 +2,7 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
+import type { RunLogApiInterface } from '@run-my-day/core/routine-run';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 
 import type { AppClients } from '../../src/app.domain';
@@ -44,7 +45,7 @@ interface AppClientFakes {
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
-  historyApi?: HistoryApiInterface;
+  historyApi?: HistoryApiInterface & RunLogApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;

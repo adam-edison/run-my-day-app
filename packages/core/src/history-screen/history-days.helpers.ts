@@ -14,6 +14,7 @@ import { formatEstimate } from '../task/task-estimate.helpers';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
 import { taskPriorityLabels } from '../task/task-priority.domain';
 import { isShown } from './history-filter.helpers';
+import { toRunEndedText, toStepRunCounts, toStepRunText } from './history-run-text.helpers';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -34,7 +35,8 @@ export function toHistoryDays({
   const newestFirst = [...events].reverse();
   const titles = toEventTitles(newestFirst, tasks);
   const statusMoments = toStatusMoments(events);
-  const moment = { history, today, statusMoments };
+  const stepRunCounts = toStepRunCounts(events);
+  const moment = { history, today, statusMoments, stepRunCounts };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
@@ -102,11 +104,15 @@ function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void 
 }
 
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
+  if (event.itemType === 'routine') {
+    return event.changes.routineName;
+  }
+
   if (event.eventType === 'deleted') {
     return event.changes.title.old;
   }
 
-  if (event.eventType === 'statusChanged') {
+  if (event.eventType === 'statusChanged' || event.eventType === 'run') {
     return laterTitle;
   }
 
@@ -132,6 +138,18 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
 }
 
 function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
+  if (event.eventType === 'runStarted') {
+    return 'Run started';
+  }
+
+  if (event.eventType === 'runEnded') {
+    return toRunEndedText(moment.stepRunCounts.get(event.changes.runId) ?? 0);
+  }
+
+  if (event.eventType === 'run') {
+    return toStepRunText(event);
+  }
+
   if (event.eventType === 'statusChanged') {
     return toStatusChangeText(event);
   }

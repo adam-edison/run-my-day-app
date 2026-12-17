@@ -44,7 +44,7 @@ export class StepEditLogService implements StepEditLogServiceInterface {
       return;
     }
 
-    const eventId = this.editEventIdClient.toStepEventId(editEventId, change.stepId);
+    const eventId = this.editEventIdClient.toDerivedId(editEventId, change.stepId);
     const latestEvents = await this.activityLogRepository.findLatestEvents(
       change.stepId,
       this.userId

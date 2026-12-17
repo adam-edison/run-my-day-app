@@ -8,12 +8,13 @@ import type { ClockClientInterface } from '../../clock/clock.domain';
 const TICK_MILLISECONDS = 250;
 
 export function useRoutineRun(id: string) {
-  const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { routineApi, taskApi, dayAndTimeApi, historyApi, deviceTimeZone, clock, ids } =
+    useAppClients();
   const [machine] = useState(() =>
-    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi }, clock)
+    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi: historyApi }, clock)
   );
   const [snapshot, send] = useMachine(machine, {
-    input: { routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
+    input: { runId: ids.createId(), routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
   const now = useTicker(clock, state.phase === 'running');

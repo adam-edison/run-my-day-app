@@ -4,6 +4,11 @@ import { repeatSchema } from '../task/repeat.domain';
 import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
+import {
+  routineRunEndedEventSchema,
+  routineRunStartedEventSchema,
+  stepRunEventSchema,
+} from './run-event.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -134,6 +139,9 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineRunStartedEventSchema,
+  routineRunEndedEventSchema,
+  stepRunEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -147,6 +155,9 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineRunStartedEventSchema.extend({ id: z.uuid() }),
+  routineRunEndedEventSchema.extend({ id: z.uuid() }),
+  stepRunEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;

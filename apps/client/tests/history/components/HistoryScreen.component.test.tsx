@@ -75,9 +75,9 @@ describe('History screen', () => {
   });
 
   it('offers to try again when the history cannot load', async () => {
-    const historyApi = {
+    const historyApi = Object.assign(new HistoryApiFake(), {
       listActivityLog: () => Promise.reject(new Error('Offline')),
-    };
+    });
 
     await openTasks(createAppClientsFake({ historyApi }), '/history');
 

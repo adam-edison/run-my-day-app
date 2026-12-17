@@ -3,7 +3,11 @@ import { createActor } from 'xstate';
 
 import type { DayAndTimeHistory } from '../../../src/day-and-time/day-and-time.domain';
 import type { Routine } from '../../../src/routine/routine';
-import { createRoutineRunMachine, type RoutineRunApis } from '../../../src/routine-run/routine-run';
+import {
+  createRoutineRunMachine,
+  type RoutineRunApis,
+  type RunLogApiInterface,
+} from '../../../src/routine-run/routine-run';
 import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
 import {
   markStepDone,
@@ -38,16 +42,27 @@ export function completeAt(task: Task, now: string): Task {
   return restartRecurringTask({ ...task, steps, status }, { history: newYorkHistory, now });
 }
 
-export function startRun(tasks: Task[], markStepDoneRequest: MarkStepDone) {
+export function startRun(
+  tasks: Task[],
+  markStepDoneRequest: MarkStepDone,
+  runLogApi: RunLogApiInterface = toRunLogApi()
+) {
   const routine = toRoutine('Morning routine', tasks);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
-  return startRunOf(routine, getRoutine, markStepDoneRequest);
+  return startRunOf(routine, { getRoutine, markStepDone: markStepDoneRequest, runLogApi });
+}
+
+export function toRunLogApi() {
+  return {
+    recordRunStart: vi.fn<RunLogApiInterface['recordRunStart']>().mockResolvedValue(),
+    recordRunEnd: vi.fn<RunLogApiInterface['recordRunEnd']>().mockResolvedValue(),
+  };
 }
 
 export function startMissingRun() {
   const routine = toRoutine('Morning routine', []);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
-  return startRunOf(routine, getRoutine, vi.fn());
+  return startRunOf(routine, { getRoutine, markStepDone: vi.fn(), runLogApi: toRunLogApi() });
 }
 
 export function toSentTimes(markStepDoneRequest: MarkStepDone): number[] {
@@ -59,18 +74,25 @@ export function toMarkedDone(task: Task) {
   return vi.fn<MarkStepDone>().mockResolvedValue({ type: 'markedDone', task });
 }
 
-function startRunOf(
-  routine: Routine,
-  getRoutine: RoutineRunApis['routineApi']['getRoutine'],
-  markStepDoneRequest: MarkStepDone
-) {
+interface RunFakes {
+  getRoutine: RoutineRunApis['routineApi']['getRoutine'];
+  markStepDone: MarkStepDone;
+  runLogApi: RunLogApiInterface;
+}
+
+function startRunOf(routine: Routine, { getRoutine, markStepDone, runLogApi }: RunFakes) {
   const apis: RoutineRunApis = {
     routineApi: { getRoutine },
-    taskApi: { markStepDone: markStepDoneRequest },
+    taskApi: { markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
+    runLogApi,
   };
   const machine = createRoutineRunMachine(apis, { now: () => new Date() });
-  const input = { routineId: routine.id, deviceTimeZone: 'America/New_York' };
+  const input = {
+    runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+    routineId: routine.id,
+    deviceTimeZone: 'America/New_York',
+  };
   const actor = createActor(machine, { input });
   actor.start();
   return actor;

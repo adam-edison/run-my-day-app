@@ -11,6 +11,7 @@ import type {
 } from './routine-run.domain';
 import { createRoutineRunRequests } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
+import type { RunEndRecord, RunStartRecord, StepRunRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
@@ -31,7 +32,12 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         const moment = now.toISOString();
         const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
         const steps = toRunSteps(event.routine, history, moment);
-        return { routineName: event.routine.name, steps, currentStartedAt: now.getTime() };
+        return {
+          routineName: event.routine.name,
+          steps,
+          currentStartedAt: now.getTime(),
+          runStartedAt: moment,
+        };
       }),
       endStepAtTimeUp: assign(({ context }) => {
         const step = context.steps[context.currentIndex];
@@ -54,6 +60,8 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       steps: [],
       currentIndex: 0,
       currentStartedAt: 0,
+      runStartedAt: '',
+      stepRuns: [],
       saves: [],
       notes: [],
     }),
@@ -71,6 +79,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       notFound: {},
       active: {
         type: 'parallel',
+        invoke: { src: 'recordRunStart', input: ({ context }) => toRunStartRecord(context) },
         states: {
           run: {
             initial: 'advancing',
@@ -82,7 +91,12 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 after: { stepTimeLeft: { target: 'advancing', actions: 'endStepAtTimeUp' } },
                 on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
               },
-              complete: {},
+              complete: {
+                invoke: {
+                  src: 'recordRunEnd',
+                  input: ({ context }) => toRunEndRecord(context, clock),
+                },
+              },
             },
           },
           saving: {
@@ -125,11 +139,30 @@ function toEndedStepContents(context: RoutineRunContext, realSeconds: number, en
     request: { id: step.taskId, stepId: step.stepId, timeSpentSeconds: realSeconds },
     stepTitle: step.stepTitle,
   };
+  const stepRun: StepRunRecord = {
+    taskId: step.taskId,
+    stepId: step.stepId,
+    startedAt: new Date(context.currentStartedAt).toISOString(),
+    estimateSeconds: step.estimateSeconds,
+    realSeconds,
+  };
   return {
     currentIndex: context.currentIndex + 1,
     currentStartedAt: endedAt,
+    stepRuns: [...context.stepRuns, stepRun],
     saves: [...context.saves, save],
   };
+}
+
+function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
+  const { runId, routineId, routineName, runStartedAt } = context;
+  return { runId, routineId, routineName, startedAt: runStartedAt };
+}
+
+function toRunEndRecord(context: RoutineRunContext, clock: RoutineRunClock): RunEndRecord {
+  const { runId, routineId, routineName, stepRuns } = context;
+  const endedAt = clock.now().toISOString();
+  return { runId, routineId, routineName, endedAt, stepRuns };
 }
 
 function toSaveRefusalContents({ context, event }: RoutineRunPieceInput) {
