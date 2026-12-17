@@ -5,7 +5,6 @@ import {
   type TaskViewIdRequest,
   taskViewNameSchema,
 } from '../task-view/task-view.domain';
-import { toReplacedViews } from './task-view-autosave.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerContext,
@@ -66,6 +65,7 @@ export function toOpenedRename({ context, event }: TaskViewPickerPieceInput) {
     renameName: view?.name ?? '',
     renameProblem: null,
     hasRenameFailed: false,
+    isRenamedViewMissing: false,
   };
 }
 
@@ -75,7 +75,9 @@ export function toRenameName({ event }: TaskViewPickerPieceInput) {
 }
 
 export function isRenameReady({ context }: TaskViewPickerPieceInput): boolean {
-  return context.renamingViewId !== null && toRenameProblems(context.renameName).length === 0;
+  const { renamingViewId, isRenamedViewMissing, renameName } = context;
+  const isNameValid = toRenameProblems(renameName).length === 0;
+  return renamingViewId !== null && !isRenamedViewMissing && isNameValid;
 }
 
 export function toRenameProblem({ context }: TaskViewPickerPieceInput) {
@@ -85,13 +87,14 @@ export function toRenameProblem({ context }: TaskViewPickerPieceInput) {
 
 export function toRenamedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewRenamed');
-  const taskViews = toReplacedViews(context.taskViews, event.view);
+  const { id, name } = event.view;
+  const taskViews = context.taskViews.map(view => (view.id === id ? { ...view, name } : view));
   return { taskViews, renamingViewId: null, renameName: '' };
 }
 
 export function toRenameMissing({ context }: TaskViewPickerPieceInput) {
   const missing = toViewsWithoutMissing(context, context.renamingViewId);
-  return { ...missing, renamingViewId: null, renameName: '' };
+  return { ...missing, isRenamedViewMissing: true };
 }
 
 export function toAutosaveMissing({ context }: TaskViewPickerPieceInput) {

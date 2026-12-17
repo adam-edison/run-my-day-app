@@ -14,9 +14,11 @@ export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   const missing = isKept(taskViews, context.chosenViewId)
     ? {}
     : toViewsWithoutMissing(context, context.chosenViewId);
-  const renamingViewId = isKept(taskViews, context.renamingViewId) ? context.renamingViewId : null;
+  const { renamingViewId } = context;
+  const isRenamedViewMissing =
+    context.isRenamedViewMissing || (renamingViewId !== null && !isKept(taskViews, renamingViewId));
   const deletingViewId = isKept(taskViews, context.deletingViewId) ? context.deletingViewId : null;
-  return { ...missing, taskViews, routineTaskIds, renamingViewId, deletingViewId };
+  return { ...missing, taskViews, routineTaskIds, isRenamedViewMissing, deletingViewId };
 }
 
 export function createTaskViewLoadRequest(taskViewApi: TaskViewApiInterface) {

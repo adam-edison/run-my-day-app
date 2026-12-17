@@ -131,7 +131,7 @@ describe('a task view deleted on another device', () => {
     expect(isNewViewEdited(context)).toBe(false);
   });
 
-  it('closes the rename dialog and shows every task when renaming the open "Errands" finds it deleted', async () => {
+  it('keeps the rename dialog open with "Shopping" and shows every task when renaming the open "Errands" finds it deleted', async () => {
     const errands = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -151,7 +151,9 @@ describe('a task view deleted on another device', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     const { context } = actor.getSnapshot();
-    expect(context.renamingViewId).toBeNull();
+    expect(context.renamingViewId).toBe('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c');
+    expect(context.renameName).toBe('Shopping');
+    expect(context.isRenamedViewMissing).toBe(true);
     expect(context.taskViews).toEqual([]);
     expect(context.chosenViewId).toBeNull();
     expect(context.isDeletedElsewhere).toBe(true);

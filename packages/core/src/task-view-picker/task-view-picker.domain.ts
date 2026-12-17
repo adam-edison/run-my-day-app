@@ -47,6 +47,7 @@ export interface TaskViewPickerContext {
   renameName: string;
   renameProblem: string | null;
   hasRenameFailed: boolean;
+  isRenamedViewMissing: boolean;
   deletingViewId: string | null;
   hasDeleteFailed: boolean;
   isDeletedElsewhere: boolean;
@@ -176,6 +177,7 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   renameName: '',
   renameProblem: null,
   hasRenameFailed: false,
+  isRenamedViewMissing: false,
   deletingViewId: null,
   hasDeleteFailed: false,
   isDeletedElsewhere: false,

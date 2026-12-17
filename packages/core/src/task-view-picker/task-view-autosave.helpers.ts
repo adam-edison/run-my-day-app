@@ -20,15 +20,18 @@ const refreshWhenNotCreating = {
   target: '#taskViewPicker.loading',
 } as const;
 
+const draftChecks = [
+  { guard: 'isOnAllTasks', target: '#taskViewPicker.ready.autosave.saved' },
+  { guard: 'isDraftSaved', target: '#taskViewPicker.ready.autosave.saved', actions: 'clearDraft' },
+  { guard: 'isDraftUnfinished', target: '#taskViewPicker.ready.autosave.invalid' },
+] as const;
+
+const waitAgain = { target: 'waiting', reenter: true, actions: 'recordUnsavedView' } as const;
+
 export const taskViewAutosaveRegion = {
   initial: 'checking',
   on: {
-    draftChanged: [
-      { guard: 'isOnAllTasks', target: '.saved' },
-      { guard: 'isDraftSaved', target: '.saved', actions: 'clearDraft' },
-      { guard: 'isDraftUnfinished', target: '.invalid' },
-      { target: '.waiting', reenter: true, actions: 'recordUnsavedView' },
-    ],
+    draftChanged: [...draftChecks, { target: '.waiting', actions: 'recordUnsavedView' }],
   },
   states: {
     checking: {
@@ -44,6 +47,7 @@ export const taskViewAutosaveRegion = {
     waiting: {
       after: { taskViewSaveDelay: 'autosaving' },
       on: {
+        draftChanged: [...draftChecks, waitAgain],
         viewChosen: { target: 'autosaving', actions: 'recordChosenView' },
         deleteConfirmed: holdWhileDeleting,
       },

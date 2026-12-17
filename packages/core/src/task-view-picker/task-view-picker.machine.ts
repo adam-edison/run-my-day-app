@@ -119,7 +119,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       recordSaveFailure: assign({ hasSaveFailed: true }),
       recordAutosaveMissing: assign(toAutosaveMissing),
       openRename: assign(toOpenedRename),
-      closeRename: assign({ renamingViewId: null, renameName: '' }),
+      closeRename: assign({ renamingViewId: null, renameName: '', isRenamedViewMissing: false }),
       recordRenameName: assign(toRenameName),
       recordRenameProblem: assign(toRenameProblem),
       clearRenameProblem: assign({ renameProblem: null, hasRenameFailed: false }),
