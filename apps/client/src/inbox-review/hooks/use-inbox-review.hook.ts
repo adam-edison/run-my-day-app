@@ -58,6 +58,10 @@ export function useInboxReview({
       const snooze = { action: 'snooze' as const, snoozedUntil: until };
       send({ type: 'reviewRequested', request: { id, review: snooze } });
     },
+    refresh(): void {
+      send({ type: 'problemDismissed' });
+      effects.current.onChanged();
+    },
     chooseInbox(): void {
       setIsInboxChosen(true);
     },

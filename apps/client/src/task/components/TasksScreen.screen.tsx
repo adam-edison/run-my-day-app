@@ -98,7 +98,7 @@ export function TasksScreen() {
           calendarSettings={calendarSettings}
           onReview={inbox.review}
           onSnoozeAt={inbox.snoozeAt}
-          onRetry={refreshTasks}
+          onRetry={inbox.refresh}
         />
       ) : (
         <>

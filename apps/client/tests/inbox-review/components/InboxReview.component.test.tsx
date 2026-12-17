@@ -4,6 +4,7 @@ import { HeldInboxReviewApiFake } from '../../_fakes/task/held-inbox-review-api.
 import { HeldTaskListApiFake } from '../../_fakes/task/held-task-list-api.fake';
 import { InboxReviewApiFake } from '../../_fakes/task/inbox-review-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { UnconfirmedInboxReviewApiFake } from '../../_fakes/task/unconfirmed-inbox-review-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toListedTask } from '../../_fixtures/inbox-review/inbox-tasks';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
@@ -82,6 +83,23 @@ describe('inbox review', () => {
 
     expect(await screen.findByRole('link', { name: 'Buy stamps' })).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Call the dentist' })).toBeNull();
+  });
+
+  it('asks for a refresh when the server does not confirm a review, and clears the message after it', async () => {
+    const taskApi = new TaskApiFake([toListedTask('a', 'Call the dentist')]);
+    const inboxReviewApi = new UnconfirmedInboxReviewApiFake(taskApi);
+    await openTasks(createAppClientsFake({ taskApi, inboxReviewApi }));
+    const user = userEvent.setup();
+    const message = 'The server did not confirm the review. Refresh to check whether it was saved.';
+
+    await user.press(await screen.findByRole('button', { name: 'Inbox' }));
+    await user.press(await screen.findByRole('button', { name: 'Accept Call the dentist' }));
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Refresh tasks' }));
+
+    expect(await screen.findByRole('link', { name: 'Call the dentist' })).toBeOnTheScreen();
+    expect(screen.queryByText(message)).toBeNull();
+    expect(taskApi.listSignals).toHaveLength(2);
   });
 
   it('snoozes a task until 09:00 tomorrow', async () => {
