@@ -60,8 +60,6 @@ export type TaskScreenEvent =
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadFailed' }
-  | { type: 'taskReviewed'; task: Task }
-  | { type: 'taskGone'; id: string }
   | TaskSaveEvent;
 
 export interface TaskScreenMachineTypes {

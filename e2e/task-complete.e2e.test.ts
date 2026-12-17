@@ -1,6 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('completing a task by hand', () => {
   test('chooses Done in the status menu, confirms, and finds the task Done after reloading', async ({
@@ -15,12 +14,13 @@ test.describe('completing a task by hand', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Clean kitchen');
+    await page.getByLabel('Task title').fill('Clean kitchen');
+    await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     await page
       .getByRole('form', { name: 'Edit task' })
-      .getByRole('button', { name: 'Status, Ready' })
+      .getByRole('button', { name: 'Status, Inbox' })
       .click();
     await page.getByRole('menuitem', { name: 'Done' }).click();
     const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });

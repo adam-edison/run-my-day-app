@@ -3,7 +3,6 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
-import type { InboxReviewApiInterface } from '@run-my-day/core/inbox-review';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -32,7 +31,6 @@ import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
-import { InboxReviewApiFake } from '../_fakes/task/inbox-review-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
@@ -42,9 +40,8 @@ import type {
 } from '../../src/app-update/app-update.domain';
 
 interface AppClientFakes {
-  taskApi?: TaskApiFake;
+  taskApi?: AppClients['taskApi'];
   taskViewApi?: TaskViewApiInterface;
-  inboxReviewApi?: InboxReviewApiInterface;
   routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
@@ -63,10 +60,9 @@ interface AppClientFakes {
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
-  const inboxReviewApi = fakes.inboxReviewApi ?? new InboxReviewApiFake(dataClients.taskApi);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, inboxReviewApi, ...authenticationClients, ...appUpdateClients };
+  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
 }
 
 function createAppUpdateClientsFake({

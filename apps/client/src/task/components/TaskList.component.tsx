@@ -21,16 +21,6 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
     return <ThemedText aria-live="polite">Every task is Done or Canceled.</ThemedText>;
   }
 
-  if (view === 'allInInbox') {
-    return <ThemedText aria-live="polite">Every task is in the Inbox.</ThemedText>;
-  }
-
-  if (view === 'allInInboxOrFinished') {
-    return (
-      <ThemedText aria-live="polite">Every task is in the Inbox, Done, or Canceled.</ThemedText>
-    );
-  }
-
   if (view === 'noMatch') {
     return <ThemedText aria-live="polite">No tasks match.</ThemedText>;
   }

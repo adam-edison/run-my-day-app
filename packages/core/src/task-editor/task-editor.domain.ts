@@ -85,7 +85,6 @@ interface TaskEditorFieldErrors {
 }
 
 interface TaskEditorContents extends TaskEditorFieldErrors {
-  duplicateOf: NonNullable<Task['duplicateOf']> | null;
   rejection: TaskEditorRejection | null;
   unconfirmedChange: UnconfirmedTaskChange | null;
   completedDue: Due | null;

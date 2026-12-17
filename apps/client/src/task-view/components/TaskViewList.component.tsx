@@ -1,4 +1,3 @@
-import Inbox from 'lucide-react-native/icons/inbox';
 import { ScrollView, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -6,8 +5,7 @@ import { SearchField } from '../../form/components/SearchField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
-import { inboxName } from '../../inbox-review/inbox-review.domain';
-import { allTasksName, type TaskViewPanelProps } from '../task-view.domain';
+import { allTasksName, type TaskViewListProps } from '../task-view.domain';
 import { TaskViewRow } from './TaskViewRow.component';
 
 export function TaskViewList({
@@ -15,14 +13,15 @@ export function TaskViewList({
   allTasksCount,
   choices,
   chosenViewId,
+  focusReturnViewId,
   find,
   onFind,
   onChoose,
+  onRename,
+  onDelete,
+  onFocusReturned,
   onRetry,
-  inboxCount,
-  isInboxChosen,
-  onChooseInbox,
-}: TaskViewPanelProps) {
+}: TaskViewListProps) {
   const styles = useStyles();
 
   return (
@@ -33,15 +32,8 @@ export function TaskViewList({
           <TaskViewRow
             name={allTasksName}
             count={allTasksCount}
-            isChosen={chosenViewId === null && !isInboxChosen}
+            isChosen={chosenViewId === null}
             onPress={() => onChoose(null)}
-          />
-          <TaskViewRow
-            name={inboxName}
-            icon={Inbox}
-            count={inboxCount}
-            isChosen={isInboxChosen}
-            onPress={onChooseInbox}
           />
           <ThemedText style={styles.heading}>Views</ThemedText>
           {phase === 'loading' && <ThemedText variant="muted">Loading your views…</ThemedText>}
@@ -62,8 +54,12 @@ export function TaskViewList({
                 key={choice.id}
                 name={choice.name}
                 count={choice.count}
-                isChosen={choice.id === chosenViewId && !isInboxChosen}
+                isChosen={choice.id === chosenViewId}
+                isFocusReturned={choice.id === focusReturnViewId}
                 onPress={() => onChoose(choice.id)}
+                onRename={() => onRename(choice.id)}
+                onDelete={() => onDelete(choice.id)}
+                onFocusReturned={onFocusReturned}
               />
             ))}
         </View>

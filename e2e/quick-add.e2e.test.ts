@@ -1,7 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
-import { openAllTasks, openInbox } from './_fixtures/inbox-tasks';
 import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -94,9 +93,9 @@ test.describe('Quick add', () => {
     await page.keyboard.type('Water the plants');
     await page.keyboard.press('Enter');
     const plants = page.getByRole('link', { name: 'Water the plants', exact: true });
+    await expect(plants).toBeVisible();
     await expect(title).toHaveValue('');
     await expect(title).toBeFocused();
-    await expect(plants).toHaveCount(0);
 
     await row.click();
     await expect(page.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
@@ -104,11 +103,9 @@ test.describe('Quick add', () => {
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue(`${toIsoDate(dueDay)} 12:00`);
     await back.click();
 
-    await openInbox(page);
     await plants.click();
     await expect(page.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await back.click();
-    await openAllTasks(page);
 
     await title.fill('Pay rent');
     await form.getByRole('button', { name: 'Status, Inbox' }).click();

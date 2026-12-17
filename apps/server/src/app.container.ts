@@ -67,8 +67,6 @@ import type {
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
-  TaskReviewRepositoryInterface,
-  TaskReviewServiceInterface,
   TaskServiceInterface,
 } from './task/task.domain';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
@@ -110,11 +108,9 @@ interface AppServices {
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
-  taskReviewService: TaskReviewServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
-  taskReviewRepository: TaskReviewRepositoryInterface;
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;

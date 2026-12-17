@@ -11,8 +11,6 @@ import { EditEventIdClient } from './activity-log/edit-event-id.client';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
-import { TaskReviewRepository } from './task/task-review.repository';
-import { TaskReviewService } from './task/task-review.service';
 import { TaskService } from './task/task.service';
 import { TaskViewRepository } from './task-view/task-view.repository';
 import { TaskViewService } from './task-view/task-view.service';
@@ -23,11 +21,9 @@ export function addRequestServices(container: AppContainer): void {
     taskService: asClass(TaskService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
-    taskReviewService: asClass(TaskReviewService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
     editEventIdClient: asClass(EditEventIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),
-    taskReviewRepository: asClass(TaskReviewRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),
     taskViewService: asClass(TaskViewService).scoped(),

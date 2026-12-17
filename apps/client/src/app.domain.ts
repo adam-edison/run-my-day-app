@@ -2,7 +2,6 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
-import type { InboxReviewApiInterface } from '@run-my-day/core/inbox-review';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { SignInEffects } from '@run-my-day/core/authentication';
@@ -30,7 +29,6 @@ export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
-  inboxReviewApi: InboxReviewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;

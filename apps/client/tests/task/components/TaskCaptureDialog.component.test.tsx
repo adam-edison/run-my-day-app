@@ -47,23 +47,21 @@ describe('task capture dialog', () => {
     });
   });
 
-  it('shows the captured task in the Inbox after the user opens Tasks', async () => {
+  it('shows the captured task in the Tasks list after the user opens Tasks', async () => {
     await openTasks(createAppClientsFake(), '/history');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
     await user.type(screen.getByLabelText('Task title'), 'Pay rent', { submitEditing: true });
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
-    await user.press(await screen.findByRole('button', { name: 'Inbox' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
   });
 
-  it('shows a task captured on the Tasks page in the open Inbox at once', async () => {
+  it('shows a task captured on the Tasks page in the list at once', async () => {
     await openTasks(createAppClientsFake());
     const user = userEvent.setup();
     expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Inbox' }));
 
     await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
     const dialog = await screen.findByLabelText('Capture a task');
@@ -119,13 +117,12 @@ describe('task capture dialog', () => {
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
 
     await user.press(screen.getByRole('button', { name: 'Open Tasks' }));
-    await user.press(await screen.findByRole('button', { name: 'Inbox' }));
 
     expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
   });
 
-  it('shows an unconfirmed task in the Inbox when the user opens Tasks from the Tasks page', async () => {
+  it('shows an unconfirmed task in the list when the user opens Tasks from the Tasks page', async () => {
     const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
     await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup();
@@ -137,7 +134,6 @@ describe('task capture dialog', () => {
       submitEditing: true,
     });
     await user.press(await screen.findByRole('button', { name: 'Open Tasks' }));
-    await user.press(await screen.findByRole('button', { name: 'Inbox' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Capture a task')).toBeNull();

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { TaskViewCondition, TaskViewGroup, TaskViewSort } from '@run-my-day/core/task-view';
 import type {
@@ -9,8 +9,6 @@ import type {
 } from '@run-my-day/core/task-view-builder';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
-import type { IconProps } from '../form/form.domain';
-import type { InboxChoiceProps } from '../inbox-review/inbox-review.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export const allTasksName = 'All tasks';
@@ -24,24 +22,37 @@ export interface TaskViewListProps {
   allTasksCount: number;
   choices: TaskViewChoice[];
   chosenViewId: string | null;
+  focusReturnViewId: string | null;
   find: string;
   onFind: (find: string) => void;
   onChoose: (id: string | null) => void;
+  onRename: (id: string) => void;
+  onDelete: (id: string) => void;
+  onFocusReturned: () => void;
   onRetry: () => void;
 }
 
-export interface TaskViewPanelProps extends TaskViewListProps, InboxChoiceProps {}
-
-export interface TaskViewTitleProps extends TaskViewPanelProps {
+export interface TaskViewTitleProps extends TaskViewListProps {
   chosenName: string;
 }
 
 export interface TaskViewRowProps {
   name: string;
-  icon?: ComponentType<IconProps>;
   count: number;
   isChosen: boolean;
   onPress: () => void;
+  isFocusReturned?: boolean;
+  onRename?: () => void;
+  onDelete?: () => void;
+  onFocusReturned?: () => void;
+}
+
+export interface TaskViewRowMenuProps {
+  name: string;
+  isFocusReturned: boolean;
+  onRename: () => void;
+  onDelete: () => void;
+  onFocusReturned: () => void;
 }
 
 export interface FilterBuilderProps {
@@ -153,6 +164,31 @@ export interface SaveViewDialogProps {
   save: SaveViewProps;
 }
 
+export interface RenameViewProps {
+  isOpen: boolean;
+  isSaving: boolean;
+  name: string;
+  nameProblem: string | null;
+  problem: string | null;
+  onClose: () => void;
+  onNameChange: (name: string) => void;
+  onSave: () => void;
+  onDismiss: () => void;
+}
+
+export interface RenameViewDialogProps {
+  rename: RenameViewProps;
+}
+
+export interface DeleteViewProps {
+  isOpen: boolean;
+  isDeleting: boolean;
+  problem: string | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+  onDismiss: () => void;
+}
+
 export interface TaskViewToolsProps {
   search: string;
   onSearch: (text: string) => void;
@@ -161,4 +197,6 @@ export interface TaskViewToolsProps {
   sortListProps: SortListProps;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
+  renameViewProps: RenameViewProps;
+  deleteViewProps: DeleteViewProps;
 }

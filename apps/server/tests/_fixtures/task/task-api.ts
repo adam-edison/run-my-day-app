@@ -16,11 +16,9 @@ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T1
 
 export function openTaskApiWithClock(userId: string, clockClient: ClockClientFake) {
   const { appContainer } = createTestAppContainer();
-  const taskRepository = new TaskRepositoryFake();
   appContainer.register({
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
-    taskRepository: asValue(taskRepository),
-    taskReviewRepository: asValue(taskRepository),
+    taskRepository: asValue(new TaskRepositoryFake()),
     routineRepository: asValue(new RoutineRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),

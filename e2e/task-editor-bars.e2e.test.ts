@@ -1,7 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { bottomEdge, scrollToEndAndMeasureGap } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('task editor bars', () => {
   test('respond to a press at the edge of a button, away from its icon and label', async ({
@@ -13,7 +12,8 @@ test.describe('task editor bars', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Clean kitchen');
+    await page.getByLabel('Task title').fill('Clean kitchen');
+    await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
@@ -39,7 +39,8 @@ test.describe('task editor bars', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Clean kitchen');
+    await page.getByLabel('Task title').fill('Clean kitchen');
+    await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     const editorBar = page.getByRole('toolbar', { name: 'Task actions' });

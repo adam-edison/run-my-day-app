@@ -4,8 +4,6 @@ import { resolveApiResult } from '../api/api.domain';
 import type { TaskControllerInput } from './task.domain';
 import {
   DoneStepChangedError,
-  DuplicateTargetClosedError,
-  DuplicateTargetNotFoundError,
   EndCountBelowCompletionsError,
   StepAlreadyDoneError,
   StepNotFoundError,
@@ -47,10 +45,6 @@ export class TaskController {
         const result = context.scope.cradle.taskProgressService.completeTask(input);
         return resolveApiResult(result, toTaskApiError);
       }),
-      review: tasks.review.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskReviewService.reviewTask(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
       delete: tasks.delete.handler(async ({ context, input }) => {
         const result = context.scope.cradle.taskService.deleteTask(input);
         await resolveApiResult(result, toTaskApiError);
@@ -65,15 +59,7 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DuplicateTargetNotFoundError) {
-    return new ORPCError('PRECONDITION_FAILED', { message: error.message });
-  }
-
-  if (
-    error instanceof DoneStepChangedError ||
-    error instanceof StepAlreadyDoneError ||
-    error instanceof DuplicateTargetClosedError
-  ) {
+  if (error instanceof DoneStepChangedError || error instanceof StepAlreadyDoneError) {
     return new ORPCError('CONFLICT', { message: error.message });
   }
 

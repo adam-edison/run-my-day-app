@@ -1,3 +1,5 @@
+import { assertEvent } from 'xstate';
+
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import type { Task } from '../task/task.domain';
 import {
@@ -12,6 +14,7 @@ import type {
   TaskViewChoice,
   ShownTaskViewQuery,
   TaskViewPickerContext,
+  TaskViewPickerPieceInput,
 } from './task-view-picker.domain';
 
 export function toPickedTasks<PickedTask extends Task>(
@@ -29,6 +32,13 @@ export function toDraftQuery({
   const chosenView = taskViews.find(view => view.id === chosenViewId);
   const { filter, sorts } = draft ?? chosenView ?? { filter: emptyTaskViewFilter, sorts: [] };
   return { filter, sorts };
+}
+
+export function toChosenView({ context, event }: TaskViewPickerPieceInput) {
+  assertEvent(event, 'viewChosen');
+  const view = context.taskViews.find(item => item.id === event.id);
+  const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
+  return { chosenViewId: event.id, draft: null, openedQuery, isDeletedElsewhere: false };
 }
 
 export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {

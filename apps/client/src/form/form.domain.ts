@@ -1,7 +1,17 @@
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+import type {
+  Animated,
+  GestureResponderEvent,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
+
+import type { UnconfirmedSave } from './save-status.domain';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -144,6 +154,13 @@ export interface IconButtonProps {
   caption?: string;
   disabled?: boolean;
   isSkippedByTab?: boolean;
+  menuState?: 'open' | 'closed';
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface FieldClearButtonProps {
+  label: string;
+  disabled?: boolean;
   onPress: () => void;
 }
 
@@ -164,12 +181,6 @@ export interface IconProps {
   'aria-hidden'?: boolean;
 }
 
-export interface UnconfirmedSave {
-  message: string;
-  actionTitle: string;
-  onAction: () => void;
-}
-
 export interface WebKeyPress {
   key: string;
   isComposing?: boolean;
@@ -182,13 +193,6 @@ export interface AddFormTexts {
   fieldLabel: string;
   placeholder: string;
   savingMessage: string;
-}
-
-export interface SaveStatusProps {
-  isSaving: boolean;
-  savingMessage: string;
-  saveError: string | null;
-  unconfirmedSave: UnconfirmedSave | null;
 }
 
 export interface AddFormProps {

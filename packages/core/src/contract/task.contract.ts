@@ -11,7 +11,6 @@ import {
   updateTaskRequestSchema,
 } from '../task/task.domain';
 import { createTaskRequestSchema } from '../task/task-create.domain';
-import { reviewTaskRequestSchema } from '../inbox-review/inbox-review.domain';
 
 export const taskContract = {
   create: oc
@@ -57,14 +56,6 @@ export const taskContract = {
       summary: 'Complete a task by hand, marking each open step done at its estimate',
     })
     .input(taskIdRequestSchema)
-    .output(taskSchema),
-  review: oc
-    .route({
-      method: 'POST',
-      path: '/tasks/{id}/review',
-      summary: 'Accept, decline, mark as duplicate, or snooze an Inbox task',
-    })
-    .input(reviewTaskRequestSchema)
     .output(taskSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })

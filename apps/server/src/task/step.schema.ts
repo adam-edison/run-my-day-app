@@ -34,14 +34,3 @@ export const step = pgTable(
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();
-
-export const stepColumns = {
-  id: step.id,
-  taskId: step.taskId,
-  position: step.position,
-  title: step.title,
-  estimateSeconds: step.estimateSeconds,
-  loopCount: step.loopCount,
-  status: step.status,
-  timeSpentSeconds: step.timeSpentSeconds,
-};

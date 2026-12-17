@@ -1,6 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('History', () => {
   test('renames a task, opens History under Progress, and finds the rename and the add', async ({
@@ -11,7 +10,8 @@ test.describe('History', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Pay rent');
+    await page.getByLabel('Task title').fill('Pay rent');
+    await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Pay rent', exact: true }).click();
 
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');

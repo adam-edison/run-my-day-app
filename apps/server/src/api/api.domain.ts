@@ -13,7 +13,6 @@ import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
-  TaskReviewServiceInterface,
   TaskServiceInterface,
 } from '../task/task.domain';
 import type { TaskViewServiceInterface } from '../task-view/task-view.domain';
@@ -26,7 +25,6 @@ interface ApiServices {
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
-  taskReviewService: TaskReviewServiceInterface;
   routineService: RoutineServiceInterface;
   taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;

@@ -15,22 +15,34 @@ import { TaskViewList } from './TaskViewList.component';
 export function TaskViewTitle({
   chosenName,
   onChoose,
-  onChooseInbox,
+  onRename,
+  onDelete,
+  focusReturnViewId,
+  onFocusReturned,
   ...listProps
 }: TaskViewTitleProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const titleRef = useRef<ViewElement>(null);
   const wasOpen = useRef(false);
+  const isFocusHandedOff = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const top = useAnchorTop(titleRef, isOpen);
 
   useEffect(() => {
-    if (wasOpen.current && !isOpen) {
+    if (wasOpen.current && !isOpen && !isFocusHandedOff.current) {
       titleRef.current?.focus();
     }
     wasOpen.current = isOpen;
+    isFocusHandedOff.current = false;
   }, [isOpen]);
+
+  useEffect(() => {
+    if (focusReturnViewId !== null && !isOpen) {
+      titleRef.current?.focus();
+      onFocusReturned();
+    }
+  }, [focusReturnViewId, isOpen, onFocusReturned]);
 
   return (
     <>
@@ -62,13 +74,21 @@ export function TaskViewTitle({
       >
         <TaskViewList
           {...listProps}
+          focusReturnViewId={null}
+          onFocusReturned={onFocusReturned}
           onChoose={id => {
             setIsOpen(false);
             onChoose(id);
           }}
-          onChooseInbox={() => {
+          onRename={id => {
+            isFocusHandedOff.current = true;
             setIsOpen(false);
-            onChooseInbox();
+            onRename(id);
+          }}
+          onDelete={id => {
+            isFocusHandedOff.current = true;
+            setIsOpen(false);
+            onDelete(id);
           }}
         />
       </AnchoredDialog>

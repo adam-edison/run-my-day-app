@@ -14,22 +14,14 @@ import { TaskStatusIcon } from './TaskStatusIcon.component';
 const rowBorderWidth = 1;
 const overdueEdgeWidth = 4;
 
-export function TaskRow({
-  task,
-  caption,
-  leading,
-  trailing,
-  isLinkDisabled = false,
-}: TaskRowProps) {
+export function TaskRow({ task, caption, leading, isLinkDisabled = false }: TaskRowProps) {
   const styles = useStyles();
   const isOverdue = task.dueStatus === 'overdue';
   const frame = StyleSheet.flatten([styles.frame, isOverdue && styles.overdueFrame]);
   const hasLeading = leading !== undefined;
-  const isFramed = hasLeading || trailing !== undefined;
   const contentStyle = StyleSheet.flatten([
     styles.content,
-    isFramed ? styles.framedContent : frame,
-    hasLeading && styles.contentAfterLeading,
+    hasLeading ? styles.contentAfterLeading : frame,
     !hasLeading && isOverdue && styles.overdueContent,
   ]);
   const content = (
@@ -70,7 +62,7 @@ export function TaskRow({
     </RowLink>
   );
 
-  if (!isFramed) {
+  if (!hasLeading) {
     return link;
   }
 
@@ -78,7 +70,6 @@ export function TaskRow({
     <View style={StyleSheet.flatten([frame, styles.framedRow])}>
       {leading}
       {link}
-      {trailing}
     </View>
   );
 }
@@ -107,8 +98,7 @@ const useStyles = themedStyles(colors => ({
     paddingLeft: spacing.lg,
     paddingRight: spacing.lg,
   },
-  framedContent: { flex: 1, minWidth: 0 },
-  contentAfterLeading: { paddingLeft: 0 },
+  contentAfterLeading: { flex: 1, paddingLeft: 0 },
   overdueContent: { paddingLeft: spacing.lg - overdueEdgeWidth + rowBorderWidth },
   details: { flex: 1 },
   secondLine: {

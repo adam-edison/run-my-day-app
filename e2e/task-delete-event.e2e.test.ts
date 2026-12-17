@@ -1,7 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -25,7 +24,8 @@ test.describe('task delete event', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Renew passport');
+    await page.getByLabel('Task title').fill('Renew passport');
+    await page.getByLabel('Task title').press('Enter');
 
     await expect(passport).toBeVisible();
 

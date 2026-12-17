@@ -1,7 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readFilterRowLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -49,7 +48,8 @@ test.describe('History filters on one row', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByLabel('Task title')).toBeVisible();
 
-    await addReadyTask(page, 'Pay rent');
+    await page.getByLabel('Task title').fill('Pay rent');
+    await page.getByLabel('Task title').press('Enter');
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
 
     await page

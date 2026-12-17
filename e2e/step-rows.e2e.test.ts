@@ -1,7 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { rightEdge } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('step rows', () => {
   test('fit inside the screen after the window shrinks with the task editor open', async ({
@@ -13,7 +12,8 @@ test.describe('step rows', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addReadyTask(page, 'Clean kitchen');
+    await page.getByLabel('Task title').fill('Clean kitchen');
+    await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
     await page.getByRole('button', { name: 'Add step' }).click();
     await page.getByRole('button', { name: 'Add step' }).click();

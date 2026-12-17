@@ -44,7 +44,7 @@ test.describe('task views by keyboard alone', () => {
     await page.getByLabel('Find a view').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await expect(views.getByRole('button', { name: 'Bills' })).toBeFocused();
+    await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Bills' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Pay rent/]);

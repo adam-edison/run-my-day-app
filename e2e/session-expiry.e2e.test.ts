@@ -1,5 +1,4 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
-import { openInbox } from './_fixtures/inbox-tasks';
 import { isSignInFormLaidOut } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -54,9 +53,6 @@ test.describe('session expiry', () => {
 
     await titleField.press('Enter');
 
-    await expect(titleField).toHaveValue('');
-    await expect(page.getByText('Every task is in the Inbox.')).toBeVisible();
-    await openInbox(page);
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
   });
 

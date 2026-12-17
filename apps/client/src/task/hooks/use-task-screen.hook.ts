@@ -5,7 +5,6 @@ import {
   toShownTasks,
   toTaskListItems,
 } from '@run-my-day/core/task-screen';
-import type { Task } from '@run-my-day/core/task';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -59,12 +58,6 @@ export function useTaskScreen() {
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });
-    },
-    recordReviewedTask(task: Task): void {
-      send({ type: 'taskReviewed', task });
-    },
-    removeTask(id: string): void {
-      send({ type: 'taskGone', id });
     },
     showDoneAndCanceled(isOn: boolean): void {
       setDoneAndCanceledShown(isOn);

@@ -1,6 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
 
 test.describe('undo in the task editor', () => {
   test('pastes steps, undoes the paste, reloads, and finds the steps without the paste', async ({
@@ -13,7 +12,9 @@ test.describe('undo in the task editor', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await addReadyTask(page, 'Clean kitchen');
+    await page.getByLabel('Task title').fill('Clean kitchen');
+
+    await page.getByLabel('Task title').press('Enter');
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 

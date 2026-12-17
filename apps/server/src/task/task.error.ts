@@ -39,17 +39,3 @@ export class StepAlreadyDoneError extends Error {
     this.name = 'StepAlreadyDoneError';
   }
 }
-
-export class DuplicateTargetClosedError extends Error {
-  constructor() {
-    super('The existing task is Done or Canceled.');
-    this.name = 'DuplicateTargetClosedError';
-  }
-}
-
-export class DuplicateTargetNotFoundError extends Error {
-  constructor() {
-    super('The existing task was deleted.');
-    this.name = 'DuplicateTargetNotFoundError';
-  }
-}
