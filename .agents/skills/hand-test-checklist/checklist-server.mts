@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
+import { decisionSection, handleDecision } from './decisions.mts';
 import { lineKinds, splitCases } from './fences.mts';
 
 const PORT = 3099;
@@ -405,7 +406,7 @@ function indexPage(): string {
   const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
   const submittedList = submitted.length ? list(submitted) : '';
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
-<body><main>${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
+<body><main>${decisionSection()}${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
 }
 
 interface ResultEntry {
@@ -474,6 +475,7 @@ createServer((request, response) => {
     return;
   }
   if (handleScreenshot(request, response)) return;
+  if (handleDecision(request, response, STYLE)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
     const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();
