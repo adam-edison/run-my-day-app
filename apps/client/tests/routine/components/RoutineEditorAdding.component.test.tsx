@@ -13,7 +13,7 @@ describe('adding tasks in the routine editor', () => {
     const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
     await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
     const user = userEvent.setup();
-    const field = await screen.findByLabelText('Task title');
+    const field = await screen.findByLabelText('Task or routine');
 
     expect(field).toHaveProp('submitBehavior', 'submit');
 
@@ -28,7 +28,7 @@ describe('adding tasks in the routine editor', () => {
 
     await act(() => taskApi.finishSave());
 
-    const list = await screen.findByLabelText('Tasks in this routine');
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Stretch')).toBeOnTheScreen();
     expect(field).toHaveDisplayValue('Vit');
 
@@ -45,7 +45,7 @@ describe('adding tasks in the routine editor', () => {
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
       await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
       const user = userEvent.setup();
-      const field = await screen.findByLabelText('Task title');
+      const field = await screen.findByLabelText('Task or routine');
       const firstEnter = { nativeEvent: { key: 'Enter' }, preventDefault: jest.fn() };
       const secondEnter = { nativeEvent: { key: 'Enter' }, preventDefault: jest.fn() };
 
@@ -58,7 +58,7 @@ describe('adding tasks in the routine editor', () => {
       await act(() => fireEvent(field, 'keyPress', secondEnter));
       await act(() => taskApi.finishSave());
 
-      const list = await screen.findByLabelText('Tasks in this routine');
+      const list = await screen.findByLabelText('Tasks and routines in this routine');
       expect(within(list).getAllByText('Stretch')).toHaveLength(1);
       expect(secondEnter.preventDefault).toHaveBeenCalled();
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
@@ -71,7 +71,7 @@ describe('adding tasks in the routine editor', () => {
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
       await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
       const user = userEvent.setup();
-      const field = await screen.findByLabelText('Task title');
+      const field = await screen.findByLabelText('Task or routine');
       const composingEnter = {
         nativeEvent: { key: 'Enter', isComposing: true },
         preventDefault: jest.fn(),
