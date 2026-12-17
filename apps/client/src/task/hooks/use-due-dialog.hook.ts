@@ -134,6 +134,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     custom,
     setPresses,
     onChangeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
+    onClearDraft: () => send({ type: 'dateCleared' }),
     onSet: () => {
       send({ type: 'setPressed', repeat, today, firstDayOfWeek });
       setSetPresses(count => count + 1);
