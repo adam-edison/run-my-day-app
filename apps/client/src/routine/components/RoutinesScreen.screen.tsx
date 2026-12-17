@@ -1,6 +1,6 @@
 import type { RoutineScreenState } from '@run-my-day/core/routine-screen';
 
-import { AddForm } from '../../form/components/AddForm.component';
+import { QuickAddBox } from '../../form/components/QuickAddBox.component';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -14,7 +14,7 @@ import {
 import { RoutineList } from './RoutineList.component';
 
 export function RoutinesScreen() {
-  const { state, changeName, submitRoutine, refreshRoutines } = useRoutineScreen();
+  const { state, changeName, clearName, submitRoutine, refreshRoutines } = useRoutineScreen();
   const view = toRoutineListView(state);
   const isLoaded = view !== 'loading' && view !== 'loadFailed';
   useScreenCount(isLoaded ? state.routines.length : null);
@@ -24,7 +24,7 @@ export function RoutinesScreen() {
       <ThemedText role="heading" aria-level={2} variant="sectionTitle">
         Routines
       </ThemedText>
-      <AddForm
+      <QuickAddBox
         texts={ADD_ROUTINE_TEXTS}
         value={state.name}
         fieldError={state.nameError}
@@ -40,8 +40,10 @@ export function RoutinesScreen() {
               }
             : null
         }
+        closeLabel="Clear"
         onChangeValue={changeName}
-        onSubmit={submitRoutine}
+        onClose={clearName}
+        onAdd={submitRoutine}
       />
       <RoutineList view={view} routines={state.routines} onRetry={refreshRoutines} />
     </Card>
