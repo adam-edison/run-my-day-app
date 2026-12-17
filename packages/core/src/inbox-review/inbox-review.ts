@@ -4,6 +4,7 @@ export {
   isInInbox,
   isSnoozeTimeAhead,
   reviewInboxTask,
+  toClearedReview,
   toDuplicateChoices,
   toInboxTasks,
   toSnoozeChoices,

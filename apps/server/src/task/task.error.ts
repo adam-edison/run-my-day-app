@@ -39,3 +39,10 @@ export class StepAlreadyDoneError extends Error {
     this.name = 'StepAlreadyDoneError';
   }
 }
+
+export class DuplicateTargetNotFoundError extends Error {
+  constructor() {
+    super('The existing task was deleted.');
+    this.name = 'DuplicateTargetNotFoundError';
+  }
+}

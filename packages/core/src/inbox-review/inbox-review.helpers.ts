@@ -1,8 +1,9 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { toCalendarDate, toTimeZoneAt } from '../day-and-time/user-date.helpers';
-import type { Task } from '../task/task.domain';
+import type { Task, TaskStatus } from '../task/task.domain';
 import {
+  type ClearedReview,
   type InboxReview,
   type InboxReviewChange,
   type InboxReviewOutcome,
@@ -21,6 +22,13 @@ export function reviewInboxTask(
   }
 
   return { type: 'reviewed', change: toReviewChange(review) };
+}
+
+export function toClearedReview(status: TaskStatus): ClearedReview {
+  return {
+    snoozedUntil: status === 'inbox' ? undefined : null,
+    duplicateOfTaskId: status === 'canceled' ? undefined : null,
+  };
 }
 
 export function isInInbox(task: Pick<Task, 'status' | 'snoozedUntil'>, now: string): boolean {

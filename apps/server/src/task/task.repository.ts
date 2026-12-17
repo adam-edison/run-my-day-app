@@ -5,41 +5,25 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
+import { toClearedReview } from '@run-my-day/core/inbox-review';
 import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
+  DuplicateOfRow,
   NewTask,
   TaskRepositoryInput,
   TaskCreation,
   TaskRepositoryInterface,
+  TaskRow,
   TaskUpdate,
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
-import { step } from './step.schema';
-import { task } from './task.schema';
+import { step, stepColumns } from './step.schema';
+import { task, taskColumns } from './task.schema';
 
-const taskColumns = {
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  createdAt: task.createdAt,
-  dueDate: task.dueDate,
-  dueTime: task.dueTime,
-  repeat: task.repeat,
-};
-
-const stepColumns = {
-  id: step.id,
-  taskId: step.taskId,
-  position: step.position,
-  title: step.title,
-  estimateSeconds: step.estimateSeconds,
-  loopCount: step.loopCount,
-  status: step.status,
-  timeSpentSeconds: step.timeSpentSeconds,
-};
+const duplicateOfTask = alias(task, 'duplicate_of_task');
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
@@ -61,7 +45,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
 
     const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return { task: this.toTask(row, savedSteps), isNew: true };
+    return { task: this.toTask(row, savedSteps, null), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -96,11 +80,12 @@ export class TaskRepository implements TaskRepositoryInterface {
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
+    const clearedReview = toClearedReview(status);
     const [row] = await this.transaction
       .update(task)
-      .set({ title, status, priority, ...toDueColumns(due), repeat })
+      .set({ title, status, priority, ...toDueColumns(due), repeat, ...clearedReview })
       .where(matchesTask)
-      .returning(taskColumns);
+      .returning({ id: task.id });
 
     if (row === undefined) {
       throw new TaskNotFoundError();
@@ -108,8 +93,8 @@ export class TaskRepository implements TaskRepositoryInterface {
 
     const belongsToTask = ownedStepsOf(id, userId);
     await this.transaction.delete(step).where(belongsToTask);
-    const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedSteps);
+    await this.insertSteps(id, steps, userId);
+    return this.getTask({ id }, userId);
   }
 
   async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
@@ -151,16 +136,21 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   private async findTasksWithSteps(matchesTasks: SQL | undefined, userId: string): Promise<Task[]> {
     const stepOfTask = ownedStepsOf(task.id, userId);
+    const duplicateColumns = { id: duplicateOfTask.id, title: duplicateOfTask.title };
+    const matchesDuplicate = eq(duplicateOfTask.id, task.duplicateOfTaskId);
+    const duplicateOwnedByUser = eq(duplicateOfTask.userId, userId);
+    const duplicateOfUserTask = and(matchesDuplicate, duplicateOwnedByUser);
     const rows = await this.transaction
-      .select({ task: taskColumns, step: stepColumns })
+      .select({ task: taskColumns, step: stepColumns, duplicateOf: duplicateColumns })
       .from(task)
       .leftJoin(step, stepOfTask)
+      .leftJoin(duplicateOfTask, duplicateOfUserTask)
       .where(matchesTasks)
       .orderBy(task.createdAt, task.sequence, step.position);
-    const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
+    const found = new Map<string, { row: TaskRow; steps: Step[]; duplicateOf: DuplicateOfRow }>();
 
-    for (const { task: taskRow, step: stepRow } of rows) {
-      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
+    for (const { task: taskRow, step: stepRow, duplicateOf } of rows) {
+      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [], duplicateOf };
       found.set(taskRow.id, entry);
 
       if (stepRow !== null) {
@@ -170,7 +160,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
 
     const entries = [...found.values()];
-    return entries.map(({ row, steps }) => this.toTask(row, steps));
+    return entries.map(({ row, steps, duplicateOf }) => this.toTask(row, steps, duplicateOf));
   }
 
   private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
@@ -179,19 +169,23 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    {
-      createdAt,
-      dueDate,
-      dueTime,
-      repeat,
-      ...fields
-    }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
-    steps: Step[]
+    { createdAt, dueDate, dueTime, repeat, snoozedUntil, duplicateOfTaskId, ...fields }: TaskRow,
+    steps: Step[],
+    duplicateOf: DuplicateOfRow
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
+    const saved = {
+      ...fields,
+      createdAt: createdAt.toISOString(),
+      steps,
+      due,
+      repeat: savedRepeat,
+    };
+    const snooze = snoozedUntil === null ? {} : { snoozedUntil: snoozedUntil.toISOString() };
+    const duplicate = duplicateOfTaskId === null || duplicateOf === null ? {} : { duplicateOf };
+    return { ...saved, ...snooze, ...duplicate };
   }
 }
 

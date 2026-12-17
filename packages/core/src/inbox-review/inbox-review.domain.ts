@@ -29,6 +29,11 @@ export interface InboxReviewChange {
   duplicateOfTaskId: string | null;
 }
 
+export interface ClearedReview {
+  snoozedUntil: null | undefined;
+  duplicateOfTaskId: null | undefined;
+}
+
 export type InboxReviewOutcome =
   { type: 'reviewed'; change: InboxReviewChange } | { type: 'notInInbox' };
 

@@ -1,3 +1,4 @@
+import type { InboxReviewChange, ReviewTaskRequest } from '@run-my-day/core/inbox-review';
 import type {
   CreateTaskRequest,
   Due,
@@ -46,6 +47,27 @@ export interface TaskUpdate extends TaskIdRequest {
   repeat: Repeat | null;
 }
 
+export interface TaskReviewUpdate extends TaskIdRequest, InboxReviewChange {}
+
+export interface TaskReviewRepositoryInterface {
+  saveReview(update: TaskReviewUpdate, userId: string): Promise<void>;
+}
+
+export interface TaskRow {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  createdAt: Date;
+  dueDate: string | null;
+  dueTime: string | null;
+  repeat: Repeat | null;
+  snoozedUntil: Date | null;
+  duplicateOfTaskId: string | null;
+}
+
+export type DuplicateOfRow = Pick<Task, 'id' | 'title'> | null;
+
 export interface TaskRepositoryInterface {
   createTask(task: NewTask): Promise<TaskCreation>;
   findTasks(userId: string): Promise<Task[]>;
@@ -81,8 +103,20 @@ export interface TaskProgressServiceInterface {
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }
 
+export interface TaskReviewServiceInterface {
+  reviewTask(request: ReviewTaskRequest): Promise<Task>;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
+}
+
+export interface TaskReviewServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+  taskReviewRepository: TaskReviewRepositoryInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  clockClient: ClockClientInterface;
 }
 
 export interface TaskServiceInput {

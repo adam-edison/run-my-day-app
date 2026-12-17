@@ -6,11 +6,13 @@ import type {
   NewTask,
   TaskCreation,
   TaskRepositoryInterface,
+  TaskReviewRepositoryInterface,
+  TaskReviewUpdate,
   TaskUpdate,
 } from '../../../src/task/task.domain';
 import { TaskNotFoundError } from '../../../src/task/task.error';
 
-export class TaskRepositoryFake implements TaskRepositoryInterface {
+export class TaskRepositoryFake implements TaskRepositoryInterface, TaskReviewRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
   private readonly taskIdsByOperation = new Map<string, string>();
 
@@ -82,7 +84,31 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.steps = toSteps(steps);
     task.due = due;
     task.repeat = repeat;
+    if (status !== 'inbox') {
+      delete task.snoozedUntil;
+    }
+    if (status !== 'canceled') {
+      delete task.duplicateOf;
+    }
     return { ...task };
+  }
+
+  async saveReview(
+    { id, status, snoozedUntil, duplicateOfTaskId }: TaskReviewUpdate,
+    userId: string
+  ): Promise<void> {
+    const task = this.requireTask(id, userId);
+    const duplicateOf =
+      duplicateOfTaskId === null ? null : this.requireTask(duplicateOfTaskId, userId);
+    task.status = status;
+    delete task.snoozedUntil;
+    delete task.duplicateOf;
+    if (snoozedUntil !== null) {
+      task.snoozedUntil = snoozedUntil;
+    }
+    if (duplicateOf !== null) {
+      task.duplicateOf = { id: duplicateOf.id, title: duplicateOf.title };
+    }
   }
 
   async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
