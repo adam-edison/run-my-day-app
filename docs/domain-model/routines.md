@@ -81,7 +81,7 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
-A new task created while adding it to a routine repeats daily, due today. It plays at the routine's next run, and it comes back each day after you complete it. You can still change or remove its due date and repeat.
+A task you create as you add it to a routine repeats daily, due today. It plays at the routine's next run, and it comes back each day after you complete it. You can still change or remove its due date and repeat.
 
 ```text
 Dec 16  add the new task "Stretch" to Morning routine

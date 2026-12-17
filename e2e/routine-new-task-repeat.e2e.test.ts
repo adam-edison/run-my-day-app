@@ -6,6 +6,8 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
+const middayMilliseconds = 12 * 60 * 60 * 1000;
+
 const laidOut = {
   isRowOnScreen: true,
   isPageInsideScreenWidth: true,
@@ -28,6 +30,7 @@ test.describe('new task added from the routine editor', () => {
     const editorRepeat = page.getByRole('img', { name: 'Repeats daily', exact: true });
     const saved = page.getByText('All changes saved').locator('visible=true');
     const taskField = page.getByLabel('Task title');
+    await page.clock.setFixedTime(dayFromToday(0).getTime() + middayMilliseconds);
     await openRoutineWithTasks(page, 'routine-new-task-repeat@example.com', ['Stretch']);
 
     await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
@@ -89,6 +92,7 @@ test.describe('new task added from the routine editor', () => {
     const longTitle = `Stretch ${'the hamstrings and the calves slowly '.repeat(6)}`
       .slice(0, 200)
       .trim();
+    await page.clock.setFixedTime(dayFromToday(0).getTime() + middayMilliseconds);
     await openRoutineWithTasks(page, 'routine-new-task-repeat-fit@example.com', [
       'Stretch',
       longTitle,

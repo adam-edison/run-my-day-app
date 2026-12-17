@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
-import { toNextOccurrence } from '../../src/task/next-occurrence.helpers';
 import {
   startReadyRoutineEditor,
   toRoutine,
   toTask,
 } from '../_fixtures/routine-editor/ready-routine-editor';
+import { completeAt, toPlayingTitles } from '../_fixtures/routine-run/routine-run';
 
 describe('new task added from the routine editor', () => {
-  it('repeats Stretch daily from today, and moves it to Dec 17 after it is completed on Dec 16', async () => {
+  it('repeats Stretch daily from Dec 16, plays it on Dec 16, and plays it again on Dec 17 after it is completed', async () => {
     const routine = toRoutine('Morning routine', []);
     const createTask = vi
       .fn<TaskApiInterface['createTask']>()
@@ -24,20 +24,24 @@ describe('new task added from the routine editor', () => {
 
     await vi.waitFor(() => expect(createTask).toHaveBeenCalledOnce());
     const request = createTask.mock.calls[0]![0];
-    const next = toNextOccurrence({
-      repeat: request.repeat!,
-      dueDate: request.due!.date,
-      today: '2026-12-16',
-      firstDayOfWeek: 'monday',
-    });
-    expect([request.due, request.repeat, next]).toEqual([
+    const stretch = { ...toTask('Stretch', 300), due: request.due!, repeat: request.repeat! };
+    const onDecember16 = toPlayingTitles([stretch], '2026-12-16T15:00:00.000Z');
+    const completed = completeAt(stretch, '2026-12-16T15:30:00.000Z');
+    const laterOnDecember16 = toPlayingTitles([completed], '2026-12-16T16:00:00.000Z');
+    const onDecember17 = toPlayingTitles([completed], '2026-12-17T15:00:00.000Z');
+    expect([request.due, request.repeat]).toEqual([
       { date: '2026-12-16', time: null },
       {
         type: 'dueDates',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
-      expect.objectContaining({ type: 'moved', dueDate: '2026-12-17' }),
+    ]);
+    expect([onDecember16, completed.due, laterOnDecember16, onDecember17]).toEqual([
+      ['Stretch'],
+      { date: '2026-12-17', time: null },
+      [],
+      ['Stretch'],
     ]);
   });
 
