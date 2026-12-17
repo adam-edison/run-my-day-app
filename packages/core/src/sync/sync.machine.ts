@@ -28,6 +28,7 @@ export function createSyncMachine(apis: SyncApis) {
     },
     guards: {
       isOutboxEmpty: ({ event }) => 'output' in event && event.output === 'empty',
+      isSessionRejected: ({ event }) => 'output' in event && event.output === 'sessionRejected',
       hasQueuedChange: ({ context }) => context.hasQueuedChange,
     },
     delays: { retryDelay: toRetryDelay },
@@ -45,6 +46,7 @@ export function createSyncMachine(apis: SyncApis) {
         invoke: {
           src: 'sendFirstEntry',
           onDone: [
+            { guard: 'isSessionRejected', target: 'signedOut', actions: 'recordOnline' },
             { guard: 'isOutboxEmpty', target: 'refreshing', actions: 'recordOnline' },
             { target: 'sending', reenter: true, actions: 'recordOnline' },
           ],
@@ -64,6 +66,9 @@ export function createSyncMachine(apis: SyncApis) {
       waiting: {
         after: { retryDelay: { target: 'sending', actions: 'countRetry' } },
         on: { wentOnline: retry, refreshRequested: retry },
+      },
+      signedOut: {
+        on: { refreshRequested: retry },
       },
       idle: {
         on: { changeQueued: 'sending', wentOnline: 'sending', refreshRequested: 'sending' },

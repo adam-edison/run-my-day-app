@@ -147,4 +147,26 @@ describe('sync outbox', () => {
     await vi.waitFor(() => expect(outbox.entryIds).toEqual([]));
     expect(syncServer.sentIds).toEqual(['a2b2c3d4-0000-4000-8000-000000000001']);
   });
+
+  it('keeps the entry without going offline when the server rejects the session, and sends it after signing in again', async () => {
+    const outbox = new OutboxFake([
+      toTitleEntry('f2b2c3d4-0000-4000-8000-000000000001', 'Call the bank'),
+    ]);
+    let isSignedIn = false;
+    const syncServer = createSyncServer(async () =>
+      isSignedIn ? { type: 'sent' } : { type: 'sessionRejected' }
+    );
+
+    const actor = startSync(outbox, syncServer);
+    await vi.waitFor(() => expect(toSyncState(actor.getSnapshot()).phase).toBe('signedOut'));
+    const stateWhileSignedOut = toSyncState(actor.getSnapshot());
+    const keptIds = outbox.entryIds;
+    isSignedIn = true;
+    actor.send({ type: 'refreshRequested' });
+
+    await vi.waitFor(() => expect(toSyncState(actor.getSnapshot()).phase).toBe('idle'));
+    expect(stateWhileSignedOut).toEqual({ phase: 'signedOut', isOffline: false });
+    expect(keptIds).toEqual(['f2b2c3d4-0000-4000-8000-000000000001']);
+    expect(outbox.entryIds).toEqual([]);
+  });
 });

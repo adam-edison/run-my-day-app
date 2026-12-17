@@ -12,6 +12,10 @@ export async function sendFirstEntry(
 
   const result = await syncServer.sendEntry(entry, signal);
 
+  if (result.type === 'sessionRejected') {
+    return 'sessionRejected';
+  }
+
   if (result.type === 'refused') {
     await outbox.refuseEntry(entry, result.rejection);
     return 'refused';

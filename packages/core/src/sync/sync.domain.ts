@@ -31,9 +31,10 @@ export interface StoredOutboxEntry extends OutboxEntry {
   refusal: string | null;
 }
 
-export type SendResult = { type: 'sent' } | { type: 'refused'; rejection: string };
+export type SendResult =
+  { type: 'sent' } | { type: 'refused'; rejection: string } | { type: 'sessionRejected' };
 
-export type SendOutcome = 'sent' | 'refused' | 'empty';
+export type SendOutcome = 'sent' | 'refused' | 'sessionRejected' | 'empty';
 
 export interface OutboxInterface {
   readQueuedEntries(): Promise<OutboxEntry[]>;
@@ -73,7 +74,7 @@ export interface SyncPieceInput {
   event: SyncEvent;
 }
 
-export type SyncPhase = 'sending' | 'refreshing' | 'waiting' | 'idle';
+export type SyncPhase = 'sending' | 'refreshing' | 'waiting' | 'signedOut' | 'idle';
 
 export interface SyncState {
   phase: SyncPhase;

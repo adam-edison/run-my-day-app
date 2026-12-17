@@ -14,7 +14,7 @@ import type {
   SyncServerClientInput,
 } from '../device-data.domain';
 
-const RETRIED_REJECTIONS = new Set(['unauthorized', 'forbidden']);
+const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const REPEATED_REJECTIONS: Partial<Record<OutboxChange['type'], string>> = {
   markStepDone: 'alreadyDone',
@@ -41,8 +41,8 @@ export class SyncServerClient implements SyncServerInterface {
       return { type: 'sent' };
     }
 
-    if (RETRIED_REJECTIONS.has(result.rejection)) {
-      throw new Error(`The server did not accept the session: ${result.rejection}`);
+    if (SESSION_REJECTIONS.has(result.rejection)) {
+      return { type: 'sessionRejected' };
     }
 
     return { type: 'refused', rejection: result.rejection };
