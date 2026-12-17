@@ -160,6 +160,7 @@ describe('short repeat rules in the task list', () => {
       rows.map(({ title, repeat }, index) => ({
         id: `task-${index}`,
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
