@@ -6,6 +6,6 @@ export type StepUpdate = StepEdit & Pick<Step, 'status' | 'timeSpentSeconds'>;
 
 export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'>;
 
-export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
+export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repeat'> & {
   steps: StepEdit[];
 };

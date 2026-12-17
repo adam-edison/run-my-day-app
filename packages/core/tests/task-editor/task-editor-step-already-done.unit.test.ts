@@ -21,6 +21,7 @@ describe('a step already done elsewhere in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -85,6 +86,7 @@ describe('a step already done elsewhere in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [

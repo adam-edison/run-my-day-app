@@ -1,5 +1,5 @@
 {
-  "id": "0ecda43f-83d4-4c03-803f-f1a93580d634",
+  "id": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "prevId": "b82e8d38-73b2-47c4-a5b4-db0ba3b75525",
   "version": "7",
   "dialect": "postgresql",
@@ -1375,17 +1375,18 @@
           "primaryKey": false,
           "notNull": false
         },
-        "removed_repeat": {
-          "name": "removed_repeat",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
         "priority": {
           "name": "priority",
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "operation_id": {
           "name": "operation_id",

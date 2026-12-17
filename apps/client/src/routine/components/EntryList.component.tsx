@@ -43,13 +43,13 @@ export function EntryList({
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <ThemedText variant="label">Tasks</ThemedText>
+        <ThemedText variant="label">Tasks and routines</ThemedText>
         <ThemedText variant="muted">{toRoutineSummaryText(entries)}</ThemedText>
       </View>
       {entries.length === 0 ? (
-        <ThemedText variant="muted">No tasks yet.</ThemedText>
+        <ThemedText variant="muted">No tasks or routines yet.</ThemedText>
       ) : (
-        <View role="list" aria-label="Tasks in this routine">
+        <View role="list" aria-label="Tasks and routines in this routine">
           <Sortable.Grid
             columns={1}
             rowGap={spacing.sm}
