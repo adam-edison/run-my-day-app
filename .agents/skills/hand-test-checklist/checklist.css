@@ -48,3 +48,8 @@ ol.index li { background: #fffdf8; border: 1px solid #e6dccb; border-radius: 12p
 .code-block pre { margin: 0; padding: 10px 12px; padding-right: 72px; background: #f0e8da; border-radius: 8px; overflow-x: auto; white-space: pre; }
 .code-block pre code { padding: 0; background: none; }
 .code-block .copy { position: absolute; top: 6px; right: 6px; font: inherit; font-size: 14px; padding: 2px 12px; border-radius: 999px; border: 1px solid #cbbda5; background: #fff; cursor: pointer; }
+
+.choice {
+  display: block;
+  margin: 0.5rem 0;
+}
