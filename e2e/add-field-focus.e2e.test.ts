@@ -103,7 +103,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
     await page.goto('/routines');
     await expect(page.getByText('No routines yet.')).toBeVisible();
 
@@ -135,7 +135,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await field.click();
     await page.keyboard.type('Pay rent');

@@ -1,4 +1,5 @@
 import {
+  findAllRefusedEntryIds,
   findItemRefusals,
   findRemovedOnAcceptance,
   type OutboxEntry,
@@ -58,7 +59,10 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
         return;
       }
 
-      transaction.update(outboxEntry).set({ refusal: null }).run();
+      const entries = readStoredEntries(transaction);
+      const requeued = findAllRefusedEntryIds(entries);
+      const isRequeued = inArray(outboxEntry.id, requeued);
+      transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
       const update = { set: { version }, target: deviceAppVersion.id };
       transaction
         .insert(deviceAppVersion)

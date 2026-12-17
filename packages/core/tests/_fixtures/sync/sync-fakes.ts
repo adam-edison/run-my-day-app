@@ -2,6 +2,7 @@ import { onTestFinished, vi } from 'vitest';
 import { createActor } from 'xstate';
 
 import {
+  findAllRefusedEntryIds,
   findItemRefusals,
   findRefusedEntryIds,
   findRemovedOnAcceptance,
@@ -43,7 +44,10 @@ export class OutboxFake implements OutboxInterface {
   }
 
   startNewVersion(): void {
-    this.entries = this.entries.map(entry => ({ ...entry, refusal: null }));
+    const requeued = findAllRefusedEntryIds(this.entries);
+    this.entries = this.entries.map(stored =>
+      requeued.includes(stored.id) ? { ...stored, refusal: null } : stored
+    );
   }
 
   readRefusals(itemId: string): string[] {

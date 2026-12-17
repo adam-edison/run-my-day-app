@@ -2,7 +2,7 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
-  findRefusedItemIds,
+  findKeptVersionItemIds,
   toSendableEntries,
   withoutDeletedEntries,
   toKeptCopy,
@@ -113,7 +113,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
         return 'keptForQueuedChanges';
       }
 
-      const refusedItemIds = findRefusedItemIds(entries);
+      const refusedItemIds = findKeptVersionItemIds(entries);
       const taskRows = readTaskRows(transaction);
       const routineRows = readRoutineRows(transaction);
       const server = { tasks, routines: routines.map(toSavedRoutine) };

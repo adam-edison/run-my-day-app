@@ -2,7 +2,7 @@
 
 Each device saves a change at once and sends it to the server later, in the order the changes were made. A change that cannot reach the server waits and is sent again. The other changes wait behind it.
 
-A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task or routine shows the refusal until a change to it is accepted. The changes after a refused change keep being sent.
+A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task or routine shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
 A refused change is sent again each time the device starts a new app version, and each time you change that task or routine. When a newer save of a task or routine is accepted, it replaces that item's earlier refused saves. A refused step done, completion, undo, or delete stays refused until the server accepts it.
 

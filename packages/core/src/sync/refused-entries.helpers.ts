@@ -2,6 +2,13 @@ import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain
 
 const itemSaveTypes: OutboxChange['type'][] = ['updateTask', 'updateRoutine'];
 
+const keptVersionTypes: OutboxChange['type'][] = [
+  'createTask',
+  'createRoutine',
+  'updateTask',
+  'updateRoutine',
+];
+
 export function toItemId({ id, change }: OutboxEntry): string {
   return isCreation(change) ? id : change.request.id;
 }
@@ -23,6 +30,11 @@ export function findRemovedOnAcceptance(
   return [accepted.id, ...replaced.map(entry => entry.id)];
 }
 
+export function findAllRefusedEntryIds(entries: StoredOutboxEntry[]): string[] {
+  const refused = entries.filter(entry => entry.refusal !== null);
+  return refused.map(entry => entry.id);
+}
+
 export function findRefusedEntryIds(entries: StoredOutboxEntry[], itemId: string): string[] {
   const refused = entries.filter(entry => entry.refusal !== null && toItemId(entry) === itemId);
   return refused.map(entry => entry.id);
@@ -35,8 +47,10 @@ export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): 
   return isWaiting ? [] : refusals;
 }
 
-export function findRefusedItemIds(entries: StoredOutboxEntry[]): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null);
+export function findKeptVersionItemIds(entries: StoredOutboxEntry[]): string[] {
+  const refused = entries.filter(
+    entry => entry.refusal !== null && keptVersionTypes.includes(entry.change.type)
+  );
   const itemIds = refused.map(toItemId);
   return [...new Set(itemIds)];
 }

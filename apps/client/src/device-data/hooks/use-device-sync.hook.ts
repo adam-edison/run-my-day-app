@@ -19,8 +19,9 @@ export function useDeviceSync(isShown: boolean): SyncState {
   useEffect(() => {
     if (isShown && userId !== null) {
       void deviceData.openFor(userId);
+      actor.send({ type: 'refreshRequested' });
     }
-  }, [isShown, userId, deviceData]);
+  }, [isShown, userId, deviceData, actor]);
 
   useEffect(() => {
     if (!connectionEvents.isOnline()) {

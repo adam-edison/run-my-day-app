@@ -50,11 +50,21 @@ export class SyncServerClient implements SyncServerInterface {
 
   async refresh(signal: AbortSignal): Promise<void> {
     const { taskApi, routineApi, dayAndTimeApi } = this.serverApis;
-    const [tasks, routines, history] = await Promise.all([
+    let isChangeSent = false;
+    const stopWatching = this.deviceData.subscribe(event => {
+      isChangeSent ||= event === 'changeSent';
+    });
+    const lists = Promise.all([
       taskApi.listTasks(signal),
       routineApi.listRoutines(signal),
       dayAndTimeApi.listDayAndTimeHistory(signal),
     ]);
+    const [tasks, routines, history] = await lists.finally(stopWatching);
+
+    if (isChangeSent) {
+      return;
+    }
+
     const { store } = await this.deviceData.whenOpen();
     const loadedAt = this.clock.now().toISOString();
     const replacement = store.replaceWithServerCopy({ tasks, routines, history, loadedAt });

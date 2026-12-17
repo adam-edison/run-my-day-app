@@ -14,9 +14,10 @@ export {
 } from './task-device-changes.helpers';
 export { applyRoutineSave, withoutDeletedEntries } from './routine-device-changes.helpers';
 export {
+  findAllRefusedEntryIds,
   findItemRefusals,
   findRefusedEntryIds,
-  findRefusedItemIds,
+  findKeptVersionItemIds,
   findRemovedOnAcceptance,
   toItemId,
   toSendableEntries,

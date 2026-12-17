@@ -1,4 +1,4 @@
-import type { TabLockInterface, TabLockListener } from '../device-data.domain';
+import type { TabLockInterface, TabLockListener, TabLockState } from '../device-data.domain';
 
 const LOCK_NAME = 'run-my-day-device-data';
 const TAKE_OVER_MESSAGE = 'takeOver';
@@ -6,29 +6,30 @@ const TAKE_OVER_MESSAGE = 'takeOver';
 export class TabLockClient implements TabLockInterface {
   private listener: TabLockListener | null = null;
   private channel: BroadcastChannel | null = null;
-  private release: (() => void) | null = null;
+  private state: TabLockState = 'checking';
+  private isHeld = false;
   private isWaiting = false;
 
   start(listener: TabLockListener): () => void {
-    const channel = new BroadcastChannel(LOCK_NAME);
-    channel.addEventListener('message', () => this.handOver());
     this.listener = listener;
-    this.channel = channel;
-    void navigator.locks.request(LOCK_NAME, { ifAvailable: true }, lock => this.hold(lock));
+    listener(this.state);
+
+    if (this.channel === null) {
+      const channel = new BroadcastChannel(LOCK_NAME);
+      channel.addEventListener('message', () => this.handOver());
+      this.channel = channel;
+      void navigator.locks.request(LOCK_NAME, { ifAvailable: true }, lock => this.hold(lock));
+    }
 
     return () => {
       this.listener = null;
-      this.channel = null;
-      channel.close();
-      this.release?.();
-      this.release = null;
     };
   }
 
   takeOver(): void {
     this.channel?.postMessage(TAKE_OVER_MESSAGE);
 
-    if (this.isWaiting || this.release !== null) {
+    if (this.isWaiting || this.isHeld) {
       return;
     }
 
@@ -38,25 +39,28 @@ export class TabLockClient implements TabLockInterface {
 
   private hold(lock: Lock | null): Promise<void> {
     this.isWaiting = false;
-    const { listener } = this;
 
-    if (listener === null || lock === null) {
-      listener?.('heldElsewhere');
+    if (lock === null) {
+      this.show('heldElsewhere');
       return Promise.resolve();
     }
 
-    listener('held');
-    return new Promise(resolve => {
-      this.release = resolve;
-    });
+    this.isHeld = true;
+    this.show('held');
+    return new Promise(() => undefined);
   }
 
   private handOver(): void {
-    if (this.release === null) {
+    if (!this.isHeld) {
       return;
     }
 
-    this.listener?.('heldElsewhere');
+    this.show('heldElsewhere');
     window.location.reload();
+  }
+
+  private show(state: TabLockState): void {
+    this.state = state;
+    this.listener?.(state);
   }
 }
