@@ -173,6 +173,12 @@ export interface PriorityMenuLayout {
   isPageInsideScreenWidth: boolean;
 }
 
+export interface MenuLayout {
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  isFocusedItemInsideMenu: boolean;
+}
+
 export interface TaskViewsLayout {
   arePartsOnScreen: boolean;
   isPageInsideScreenWidth: boolean;
