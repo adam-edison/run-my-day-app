@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+
+import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
+import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { toDeviceTask, toSaveEntry } from '../../_fixtures/device-data/device-entries';
+
+const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+
+describe('device outbox on SQLite', () => {
+  it('keeps a refused save out of the queue, and removes it when a newer save of the task is accepted', async () => {
+    const database = await openDeviceDatabase();
+    const outbox = new DeviceOutboxClient(database);
+    const store = new DeviceStoreClient(database);
+    const refused = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000001', taskId, 'Vitamins');
+    const renamed = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000002', taskId, 'Vitamins daily');
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: refused, itemId: taskId });
+
+    outbox.refuseEntry(refused, 'endCountBelowCompletions');
+    const queuedAfterRefusal = outbox.readQueuedEntries().map(entry => entry.id);
+    const refusals = outbox.readRefusals(taskId);
+    store.saveTask(toDeviceTask(taskId, 'Vitamins daily'), { entry: renamed, itemId: taskId });
+    outbox.refuseEntry(refused, 'endCountBelowCompletions');
+    outbox.removeEntry(renamed);
+
+    expect(queuedAfterRefusal).toEqual([]);
+    expect(refusals).toEqual(['endCountBelowCompletions']);
+    expect(outbox.readRefusedEntries()).toEqual([]);
+    expect(outbox.readQueuedEntries()).toEqual([]);
+  });
+
+  it('sends refused entries again only when the app version changes', async () => {
+    const database = await openDeviceDatabase();
+    const outbox = new DeviceOutboxClient(database);
+    const store = new DeviceStoreClient(database);
+    const refused = toSaveEntry('b1b2c3d4-0000-4000-8000-000000000001', taskId, 'Vitamins');
+    outbox.startVersion('build-1');
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: refused, itemId: taskId });
+    outbox.refuseEntry(refused, 'endCountBelowCompletions');
+
+    outbox.startVersion('build-1');
+    const queuedOnSameVersion = outbox.readQueuedEntries();
+    outbox.startVersion('build-2');
+
+    expect(queuedOnSameVersion).toEqual([]);
+    expect(outbox.readQueuedEntries()).toEqual([refused]);
+  });
+});
