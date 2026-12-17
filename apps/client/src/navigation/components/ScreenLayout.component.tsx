@@ -32,7 +32,12 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
-        onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
+        onScroll={({ nativeEvent }) =>
+          reportScroll({
+            offset: nativeEvent.contentOffset.y,
+            visibleHeight: nativeEvent.layoutMeasurement.height,
+          })
+        }
       >
         <View style={[styles.column, isWide && styles.wideColumn]}>
           <ScreenHeader title={title} count={count} actions={headerActions} />
