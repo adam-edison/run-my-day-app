@@ -11,6 +11,7 @@ describe('a Done task moves back to another status', () => {
       title: 'Clean kitchen',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [
         {
           id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
@@ -49,6 +50,7 @@ describe('a Done task moves back to another status', () => {
     const withFloor = {
       title: 'Clean kitchen',
       priority: 'none' as const,
+      notes: '',
       steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600, loopCount: 1 }],
       due: null,
       repeat: null,

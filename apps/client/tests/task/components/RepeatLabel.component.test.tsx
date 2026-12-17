@@ -13,6 +13,7 @@ describe('repeats in the task list', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the bank',
         steps: [
           {

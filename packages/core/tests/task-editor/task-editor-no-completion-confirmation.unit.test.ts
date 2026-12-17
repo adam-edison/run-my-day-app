@@ -35,6 +35,7 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -75,6 +76,7 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       priority: 'none' as const,
+      notes: '',
       repeat: null,
       title: 'Call the bank',
       status: 'ready' as const,
@@ -111,6 +113,7 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
