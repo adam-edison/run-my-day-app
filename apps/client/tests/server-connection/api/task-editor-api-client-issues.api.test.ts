@@ -38,7 +38,13 @@ describe('client RPC adapters for task editor 400 issues', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const steps = [{ id: stepId, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }];
     const save = { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null };
-    const progress = { id, status: 'done' as const, due: null, repeat: null };
+    const progress = {
+      id,
+      status: 'done' as const,
+      due: null,
+      repeat: null,
+      lastCompletedAt: null,
+    };
     const restoredSteps = [{ id: stepId, status: 'done' as const, timeSpentSeconds: 300 }];
 
     const results = [
