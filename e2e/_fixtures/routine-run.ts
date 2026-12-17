@@ -114,10 +114,6 @@ export async function deleteTask(page: Page, task: CreatedTask): Promise<void> {
   });
 }
 
-export async function failNextRequest(page: Page, url: string): Promise<void> {
-  await page.route(url, route => route.abort('internetdisconnected'), { times: 1 });
-}
-
 function toEntryRequest(content: CreatedTask | IncludedRoutine) {
   return 'routineId' in content ? { routineId: content.routineId } : { taskId: content.id };
 }
