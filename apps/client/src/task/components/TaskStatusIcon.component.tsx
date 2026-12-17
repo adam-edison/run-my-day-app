@@ -1,4 +1,5 @@
 import type { TaskStatus } from '@run-my-day/core/task';
+import Archive from 'lucide-react-native/icons/archive';
 import Circle from 'lucide-react-native/icons/circle';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleDashed from 'lucide-react-native/icons/circle-dashed';
@@ -19,6 +20,7 @@ const statusIcons: Record<TaskStatus, ComponentType<IconProps>> = {
   started: Contrast,
   done: CircleCheck,
   canceled: CircleX,
+  archived: Archive,
 };
 
 const statusColors: Record<TaskStatus, keyof ThemeColors> = {
@@ -28,6 +30,7 @@ const statusColors: Record<TaskStatus, keyof ThemeColors> = {
   started: 'primary',
   done: 'accentForeground',
   canceled: 'mutedForeground',
+  archived: 'mutedForeground',
 };
 
 export function TaskStatusIcon({ status, size = 16 }: TaskStatusIconProps) {
