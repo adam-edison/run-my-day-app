@@ -2,6 +2,14 @@ import type { Locator, Page } from '@playwright/test';
 
 import type { Box } from './layout.domain';
 
+export async function readBox(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox();
+  if (box === null) {
+    throw new Error(`${locator.toString()} is not shown on the page`);
+  }
+  return box;
+}
+
 export function hasLevelCenters(boxes: (Box | null)[]): boolean {
   const centers = boxes.map(box => (box === null ? Number.NaN : box.y + box.height / 2));
   return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
