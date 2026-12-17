@@ -22,6 +22,7 @@ import {
   type Task,
   type TaskEdit,
   type TaskIdRequest,
+  toLastCompletedAt,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -114,6 +115,7 @@ export class TaskService implements TaskServiceInterface {
     const requestedStatus = status ?? before.status;
     const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
     const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
+    const occurredAt = this.readTime();
     const update = {
       id,
       title,
@@ -122,9 +124,9 @@ export class TaskService implements TaskServiceInterface {
       steps: savedSteps,
       due,
       repeat: savedRepeat,
+      lastCompletedAt: toLastCompletedAt(before, savedStatus, occurredAt),
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
-    const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
     const [taskEditEventId = null] = editEventIds;

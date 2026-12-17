@@ -15,6 +15,7 @@ import {
   type Task,
   type TaskIdRequest,
   type TaskStatus,
+  toLastCompletedAt,
   toStatusAfterSteps,
 } from '@run-my-day/core/task';
 
@@ -66,7 +67,8 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, steps, status);
   }
 
-  async restoreProgress({ id, status, steps, due, repeat }: RestoreProgressRequest): Promise<Task> {
+  async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
+    const { id, status, steps, due, repeat, lastCompletedAt } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
 
     if (isTerminalStatus(before.status) && status === before.status) {
@@ -75,7 +77,17 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
     const { title, priority, notes } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
-    const update = { id, title, status, priority, notes, steps: restoredSteps, due, repeat };
+    const update = {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      steps: restoredSteps,
+      due,
+      repeat,
+      lastCompletedAt,
+    };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
     const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
@@ -110,9 +122,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
-    const update = { id, title, status, priority, notes, steps, due, repeat };
-    const after = await this.taskRepository.updateTask(update, this.userId);
     const occurredAt = this.readTime();
+    const lastCompletedAt = toLastCompletedAt(before, status, occurredAt);
+    const update = { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt };
+    const after = await this.taskRepository.updateTask(update, this.userId);
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     return this.taskRecurrenceService.restartIfRecurring(after, occurredAt);

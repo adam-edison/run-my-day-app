@@ -15,6 +15,7 @@ import {
   pgTable,
   text,
   time,
+  timestamp,
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -38,6 +39,7 @@ export const task = pgTable(
     priority: text('priority').$type<TaskPriority>().notNull(),
     notes: text('notes').notNull().default(''),
     operationId: uuid('operation_id'),
+    lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
