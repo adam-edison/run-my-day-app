@@ -77,7 +77,7 @@ export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused'
 
 export type SaveTiming = 'typed' | 'tapped';
 
-type DraftChangeOrigin = 'edit' | 'history';
+type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
@@ -127,6 +127,7 @@ export interface TaskEditorContext extends TaskEditorContents {
   savedStatus: TaskStatus;
   editEventId: string;
   hasPendingChange: boolean;
+  undoRepeatRemoval: boolean;
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];
