@@ -1,7 +1,9 @@
+import { useContext } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { ChosenMenuItemContext } from '../chosen-menu-item.context';
 import type { MenuItemProps } from '../layout.domain';
 
 export function MenuItem({
@@ -14,9 +16,11 @@ export function MenuItem({
   onPress,
 }: MenuItemProps) {
   const styles = useStyles();
+  const chosenItemRef = useContext(ChosenMenuItemContext);
 
   return (
     <Pressable
+      ref={isChosen ? chosenItemRef : undefined}
       role="menuitem"
       aria-label={spokenLabel ?? label}
       aria-busy={isBusy}
