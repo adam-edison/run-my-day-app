@@ -106,4 +106,42 @@ test.describe('new task added from the routine editor', () => {
       }
     }
   });
+
+  test.describe('with the time zone fixed on another device', () => {
+    test.use({ timezoneId: 'Etc/GMT+11' });
+
+    test('makes the new task due today in the fixed time zone, not in the device time zone', async ({
+      page,
+    }) => {
+      const kiritimatiToday = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Pacific/Kiritimati',
+      });
+      const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+      const taskField = page.getByLabel('Task title');
+      await openRoutineWithTasks(page, 'routine-new-task-time-zone@example.com', ['Shower']);
+      const settings = {
+        dayStartsAt: '00:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'Pacific/Kiritimati',
+        firstDayOfWeek: 'monday',
+      };
+      await page.request.put('/api/settings/day-and-time', {
+        headers: { 'X-CSRF-Token': 'orpc' },
+        data: settings,
+        failOnStatusCode: true,
+      });
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      const shower = entries.getByRole('listitem', { name: 'Shower', exact: true });
+      await expect(shower.getByRole('img', { name: /, overdue$/ })).toBeVisible();
+
+      await taskField.fill('Stretch');
+      await taskField.press('Enter');
+      const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
+      await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
+      await stretch.getByRole('link').click();
+
+      await expect(page.getByLabel('Due', { exact: true })).toHaveValue(kiritimatiToday);
+      await expect(page.getByRole('img', { name: 'Repeats daily', exact: true })).toBeVisible();
+    });
+  });
 });
