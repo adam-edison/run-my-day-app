@@ -45,6 +45,8 @@ A task created on the Tasks page with a view chosen takes a value that satisfies
 - "after" a date offers today, then the day after that date.
 - "on or after" a date offers today, then that date.
 
+The title is always what you type, so a title condition changes nothing. "Repeat is checked" gives a daily repeat, and a new task with no due date becomes due today. When no due date can satisfy the due conditions, the task gets no repeat. "Repeat is not checked" keeps no repeat.
+
 When no offered value satisfies every condition on the field, the field keeps its default. A field that a new task cannot set, such as its estimate or the date it was created, also keeps its default. You can change any value before you add the task.
 
 ```text
@@ -75,6 +77,11 @@ due after Monday, December 14              -> due December 16
 due on or after Friday, December 18        -> due December 18
 due after December 18 and before December 19 -> no due date; no date can satisfy both
 estimate greater than 30 min               -> no change; a new task's estimate is set by its step
+title contains "milk"                      -> no change; the title is what you type
+repeat is checked                          -> repeats daily, due December 16
+repeat is checked, due is December 24      -> repeats daily, due December 24
+repeat is checked, due is empty            -> no repeat, no due date; a repeat needs a due date
+repeat is not checked                      -> no repeat, the default
 status is Ready, you choose Started        -> Started
 ```
 

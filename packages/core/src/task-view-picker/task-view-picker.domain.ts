@@ -1,14 +1,9 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { NewTaskDraft } from '../task/new-task.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
-  TaskViewCondition,
-  TaskViewGroup,
-  TaskViewResolvedOperand,
-  TaskViewValue,
   RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
@@ -173,29 +168,6 @@ export const inboxTaskView: BuiltInTaskView = {
 };
 
 export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView];
-
-export type NewTaskValues = Pick<NewTaskDraft, 'status' | 'priority' | 'due'>;
-
-export type NewTaskValueField = keyof NewTaskValues;
-
-export interface NewTaskValuesInput {
-  filter: TaskViewGroup;
-  defaults: NewTaskValues;
-  today: string;
-}
-
-export interface NewTaskFieldInput {
-  conditions: TaskViewCondition[];
-  fallback: TaskViewValue;
-  options: readonly string[] | null;
-  today: string;
-}
-
-export interface NewTaskCandidateInput {
-  operand: TaskViewResolvedOperand;
-  options: readonly string[] | null;
-  today: string;
-}
 
 export interface TaskViewChoice {
   id: string;

@@ -8,6 +8,7 @@ const defaults = {
   status: 'inbox' as const,
   priority: 'none' as const,
   due: { date: '', time: '' },
+  repeat: null,
 };
 
 const today = '2026-12-16';

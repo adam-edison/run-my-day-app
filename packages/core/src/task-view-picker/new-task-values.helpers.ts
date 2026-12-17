@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { type NewTaskDraft, newTaskStatusSchema } from '../task/new-task.domain';
+import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 import { taskViewOperators } from '../task-view/task-view-operators.helpers';
 import { resolveTaskViewOperand } from '../task-view/task-view-tasks.helpers';
@@ -14,16 +15,18 @@ import type {
 import type {
   NewTaskCandidateInput,
   NewTaskFieldInput,
+  NewTaskRepeatInput,
   NewTaskValueField,
   NewTaskValues,
   NewTaskValuesInput,
-} from './task-view-picker.domain';
+} from './new-task-values.domain';
 
 const candidatesByOperator: Record<
   TaskViewOperator,
   (input: NewTaskCandidateInput) => TaskViewValue[]
 > = {
-  is: ({ operand }) => (typeof operand === 'string' ? [operand] : []),
+  is: ({ operand }) =>
+    typeof operand === 'string' || typeof operand === 'boolean' ? [operand] : [],
   isNot: ({ operand, options }) => (options ?? []).filter(option => option !== operand),
   isAnyOf: ({ operand }) => (Array.isArray(operand) ? operand : []),
   isNoneOf: ({ operand, options }) =>
@@ -59,19 +62,31 @@ export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput)
     today,
   });
   const dueDate = defaults.due.date === '' ? null : defaults.due.date;
+  const dueConditions = toPropertyConditions(conditions, 'due');
   const dueValue = toFieldValue({
-    conditions: toPropertyConditions(conditions, 'due'),
+    conditions: dueConditions,
     fallback: dueDate,
+    options: null,
+    today,
+  });
+  const isRepeated = toFieldValue({
+    conditions: toPropertyConditions(conditions, 'repeat'),
+    fallback: defaults.repeat !== null,
     options: null,
     today,
   });
   const status = newTaskStatusSchema.options.find(option => option === statusValue);
   const priority = taskPrioritySchema.options.find(option => option === priorityValue);
   const isDueKept = dueValue === dueDate || typeof dueValue !== 'string';
+  const due = isDueKept ? defaults.due : { date: dueValue, time: '' };
+  const isRepeatKept = isRepeated === (defaults.repeat !== null);
+  const repeatValues = isRepeatKept
+    ? { due, repeat: defaults.repeat }
+    : toRepeatValues({ isRepeated, due, dueConditions, today });
   return {
     status: status ?? defaults.status,
     priority: priority ?? defaults.priority,
-    due: isDueKept ? defaults.due : { date: dueValue, time: '' },
+    ...repeatValues,
   };
 }
 
@@ -89,7 +104,19 @@ export function withNewTaskValues(
     status: chosenFields.includes('status') ? draft.status : values.status,
     priority: chosenFields.includes('priority') ? draft.priority : values.priority,
     due: chosenFields.includes('due') ? draft.due : values.due,
+    repeat: chosenFields.includes('due') ? draft.repeat : values.repeat,
   };
+}
+
+function toRepeatValues({ isRepeated, due, dueConditions, today }: NewTaskRepeatInput) {
+  if (isRepeated !== true) {
+    return { due, repeat: null };
+  }
+
+  const isTodayAllowed = isEveryMatch(today, dueConditions, today);
+  const dueDate = due.date === '' && isTodayAllowed ? today : due.date;
+  const { repeat } = toPresetRepeat({ preset: 'daily', dueDate, repeat: null });
+  return { due: { ...due, date: dueDate }, repeat };
 }
 
 function toFieldValue({ conditions, fallback, options, today }: NewTaskFieldInput): TaskViewValue {
@@ -104,7 +131,7 @@ function toFieldValue({ conditions, fallback, options, today }: NewTaskFieldInpu
 
 function isAllowed(value: TaskViewValue, options: readonly string[] | null): boolean {
   if (options === null) {
-    return value === null || typeof value === 'string';
+    return typeof value !== 'number';
   }
 
   return typeof value === 'string' && options.includes(value);
