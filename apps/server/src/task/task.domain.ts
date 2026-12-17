@@ -67,6 +67,7 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']>;
 }
 
 export interface TaskRecurrenceServiceInput {

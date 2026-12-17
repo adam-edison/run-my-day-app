@@ -138,6 +138,7 @@ const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
+  undoRepeatRemoval: z.literal(true).optional(),
 });
 
 export const updateTaskRequestSchema = withRepeatRules(updateTaskShape);

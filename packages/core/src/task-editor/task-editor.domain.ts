@@ -9,7 +9,6 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   SavedTask,
-  StepStatus,
   Task,
   TaskIdRequest,
   TaskRejection,
@@ -20,14 +19,7 @@ import type {
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { StepLimitRefusal } from '../task/step-limits.domain';
-
-export interface StepDraft {
-  key: string;
-  title: string;
-  estimateSeconds: number;
-  loopCount: number;
-  status: StepStatus;
-}
+import type { StepDraft } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
@@ -78,7 +70,7 @@ export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused'
 
 export type SaveTiming = 'typed' | 'tapped';
 
-type DraftChangeOrigin = 'edit' | 'history';
+type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
@@ -129,6 +121,7 @@ export interface TaskEditorContext extends TaskEditorContents {
   savedStatus: TaskStatus;
   editEventId: string;
   hasPendingChange: boolean;
+  undoRepeatRemoval: boolean;
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];

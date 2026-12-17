@@ -37,11 +37,22 @@ export function isTypedChange({ event }: TaskEditorPieceInput): boolean {
   return event.timing === 'typed';
 }
 
-export function toDraftContents({ event }: TaskEditorPieceInput) {
+export function toDraftContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'draftChanged');
   const changes = parseTaskChanges(event.draft);
   const errors = toTaskChangeErrors(changes.error?.issues ?? []);
-  return { draft: event.draft, ...errors, rejection: null, unconfirmedChange: null, retryCount: 0 };
+  const { draft, previous, origin } = event;
+  const undoRepeatRemoval =
+    draft.repeat !== null &&
+    (previous.repeat === null ? origin === 'undo' : context.undoRepeatRemoval);
+  return {
+    draft,
+    ...errors,
+    undoRepeatRemoval,
+    rejection: null,
+    unconfirmedChange: null,
+    retryCount: 0,
+  };
 }
 
 export function toSavedContents({ context, event }: TaskEditorPieceInput) {
@@ -54,6 +65,7 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
     draft,
     savedStatus: task.status,
     savedProgress,
+    undoRepeatRemoval: task.repeat === null && context.undoRepeatRemoval,
     editEventId,
     retryCount: 0,
     rejection: null,
@@ -64,7 +76,14 @@ export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequ
   const { status, ...changes } = toTaskChanges(context.draft);
   const isUnchosen = status === context.savedStatus || status === 'done';
   const statusChange = isUnchosen ? {} : { status };
-  return { id: context.taskId, ...changes, ...statusChange, editEventId: context.editEventId };
+  const undo = context.undoRepeatRemoval ? { undoRepeatRemoval: true as const } : {};
+  return {
+    id: context.taskId,
+    ...changes,
+    ...statusChange,
+    ...undo,
+    editEventId: context.editEventId,
+  };
 }
 
 export function toClearedContents() {

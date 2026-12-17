@@ -101,7 +101,11 @@ export class TaskService implements TaskServiceInterface {
     const { id, title, status, priority, notes, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
-    const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
+    const previousRepeat = await this.taskRecurrenceService.findRepeatBeforeRemoval(
+      before,
+      request
+    );
+    const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
     const stepEdits = keepLoopCounts(before.steps, steps);
     const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
