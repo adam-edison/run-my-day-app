@@ -31,6 +31,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
 - Wait for `COPY READY http://localhost:<port>` in the log, after `COPY SIGN-UP http://localhost:<port> 200`.
+- When the copy needs a secret, such as the Google settings, the developer starts it, because Claude cannot run Doppler. The first test cases then give each setup task the developer does, with every command to run in a code block, ending with the `doppler run --` command that starts the copy. Put the checklist on the page without waiting for `COPY READY`.
 - Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
 - Put the copy's address in the preconditions, then run the format check again.
 
