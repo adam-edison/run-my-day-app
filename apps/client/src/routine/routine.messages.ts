@@ -6,6 +6,7 @@ import {
 } from '@run-my-day/core/routine';
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
+import type { AddFormTexts } from '../form/form.domain';
 import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import { toTaskSaveError } from '../task/task.messages';
 
@@ -29,6 +30,13 @@ export const ADD_ROUTINE_TEXTS: QuickAddTexts = {
   placeholder: 'Type here to create a routine',
   savingMessage: 'Adding routine…',
   addLabel: 'Add routine',
+};
+
+export const ADD_ENTRY_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task or routine',
+  fieldLabel: 'Task or routine',
+  placeholder: 'Add a task or routine, press Enter',
+  savingMessage: 'Adding task…',
 };
 
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
