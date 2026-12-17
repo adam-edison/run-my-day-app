@@ -38,6 +38,11 @@ describe('the task editor after an expired session', () => {
     await openSignedInScreens(clients, '/tasks/bank');
     await user.type(await screen.findByDisplayValue('Call the bank'), ' today');
     expect(await screen.findByText('Not saved.', {}, { timeout: 3000 })).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Your session expired, so this change is not saved yet. Sign in again to save it.'
+      )
+    ).toBeOnTheScreen();
 
     await act(async () => session.publish('signed-out'));
     await user.type(await screen.findByLabelText('Email'), credentials.email);
