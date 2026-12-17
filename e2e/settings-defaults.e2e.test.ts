@@ -28,14 +28,17 @@ test.describe('default day and time settings', () => {
 
     await timeZone.click();
     await page.getByRole('textbox', { name: 'Search time zones' }).fill('coordinated');
+    const utcSave = page.waitForResponse('**/rpc/dayAndTime/save');
     await page.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' }).click();
+    await utcSave;
+    await page.reload();
     await expect(timeZone).toHaveText('(GMT+0) Coordinated Universal Time');
-    await expect(page.getByText('Saving…')).toHaveCount(0);
 
     await timeZone.click();
+    const automaticSave = page.waitForResponse('**/rpc/dayAndTime/save');
     await page.getByRole('radio', { name: automatic }).click();
     await expect(timeZone).toHaveText(automatic);
-    await expect(page.getByText('Saving…')).toHaveCount(0);
+    await automaticSave;
     await page.reload();
     await expect(timeZone).toHaveText(automatic);
 

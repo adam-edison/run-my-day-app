@@ -1,11 +1,17 @@
 import { createAccount } from './_fixtures/account';
+import { readBox } from './_fixtures/boxes';
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const laidOut = { isOnScreen: true, arePartsInside: true, arePartsApart: true };
+const laidOut = {
+  isOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsInside: true,
+  arePartsApart: true,
+};
 
 test.describe('the dialog for deleting a task', () => {
   test('shows Delete as a red outline button the size of Cancel, stays open on a press outside it, and closes on Cancel', async ({
@@ -27,9 +33,10 @@ test.describe('the dialog for deleting a task', () => {
       'color',
       'rgb(168, 50, 31)'
     );
-    const removeBox = await remove.boundingBox();
-    const cancelBox = await cancel.boundingBox();
-    expect(removeBox?.height).toBe(cancelBox?.height);
+    const removeBox = await readBox(remove);
+    const cancelBox = await readBox(cancel);
+    expect(removeBox.height).toBe(cancelBox.height);
+    expect(removeBox.width).toBe(cancelBox.width);
     const cancelRadius = await cancel.evaluate(element => getComputedStyle(element).borderRadius);
     await expect(remove).toHaveCSS('border-radius', cancelRadius);
 

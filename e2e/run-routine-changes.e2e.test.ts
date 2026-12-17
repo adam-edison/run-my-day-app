@@ -5,11 +5,11 @@ import {
   readTask,
   toTimesSpent,
   deleteTask,
-  failNextRequest,
   markFirstStepDone,
   startRoutine,
 } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
+import { failNextRequest } from './_fixtures/failed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });

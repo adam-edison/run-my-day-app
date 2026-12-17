@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { failNextRequest } from './_fixtures/routine-run';
+import { failNextRequest } from './_fixtures/failed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });

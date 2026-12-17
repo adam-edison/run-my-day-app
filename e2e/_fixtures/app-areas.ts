@@ -1,43 +1,8 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 
-import {
-  countTextLines,
-  hasNoOverlaps,
-  hasLevelCenters,
-  isBoxLeftOf,
-  isBoxWithin,
-  isInsideScreen,
-  isPageInsideScreenWidth,
-} from './boxes';
-import type { PartsLayout, PhoneHeaderPlacement } from './app-areas.domain';
+import { hasLevelCenters, isBoxAbove, isBoxLeftOf } from './boxes';
+import type { PhoneHeaderPlacement } from './app-areas.domain';
 import type { Box } from './layout.domain';
-
-export async function readPartsLayout(
-  page: Page,
-  parts: Locator[],
-  frame?: Locator
-): Promise<PartsLayout> {
-  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
-  const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
-  const lineCounts = await Promise.all(parts.map(countTextLines));
-  const frameBox = frame === undefined ? null : await frame.boundingBox();
-
-  return {
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    arePartsOnScreen: onScreen.every(Boolean),
-    arePartsApart: hasNoOverlaps(boxes),
-    arePartsInsideFrame: frame === undefined || boxes.every(box => isBoxWithin(box, frameBox)),
-    isEachPartOnOneLine: lineCounts.every(count => count <= 1),
-  };
-}
-
-export const laidOut: PartsLayout = {
-  isPageInsideScreenWidth: true,
-  arePartsOnScreen: true,
-  arePartsApart: true,
-  arePartsInsideFrame: true,
-  isEachPartOnOneLine: true,
-};
 
 export async function readPhoneHeaderPlacement(
   heading: Locator,
@@ -51,6 +16,7 @@ export async function readPhoneHeaderPlacement(
   return {
     isHeadingLeftOfAccountOnOneRow:
       isBoxLeftOf(headingBox, accountBox) && hasLevelCenters([headingBox, accountBox]),
+    areTabsBelowHeaderRow: isBoxAbove(headingBox, tabsBox) && isBoxAbove(accountBox, tabsBox),
     areTabsAsWideAsHeaderRow:
       toLeft(tabsBox) === toLeft(headingBox) && toRight(tabsBox) === toRight(accountBox),
   };

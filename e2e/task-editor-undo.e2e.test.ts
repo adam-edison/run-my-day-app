@@ -1,6 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { addAndOpenTask } from './_fixtures/tasks';
-import { readStepTitles } from './_fixtures/task-editor-undo';
+import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });

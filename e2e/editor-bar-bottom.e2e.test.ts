@@ -1,4 +1,5 @@
 import { createAccount } from './_fixtures/account';
+import { readBox } from './_fixtures/boxes';
 import { bottomEdge } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -42,11 +43,9 @@ test.describe('task editor bar at the bottom of the screen', () => {
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     await expect.poll(() => bottomEdge(editorBar)).toBe(600);
-    const barBox = await editorBar.boundingBox();
-    const formBox = await page.getByRole('form', { name: 'Edit task' }).boundingBox();
-    expect(Math.round((barBox?.x ?? 0) + (barBox?.width ?? 0) / 2)).toBe(
-      Math.round((formBox?.x ?? 0) + (formBox?.width ?? 0) / 2)
-    );
+    const barBox = await readBox(editorBar);
+    const formBox = await readBox(page.getByRole('form', { name: 'Edit task' }));
+    expect(Math.round(barBox.x + barBox.width / 2)).toBe(Math.round(formBox.x + formBox.width / 2));
 
     await page.setViewportSize({ width: 1280, height: 800 });
 

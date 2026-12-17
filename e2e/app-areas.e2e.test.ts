@@ -1,5 +1,6 @@
 import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
-import { laidOut, readPartsLayout, readPhoneHeaderPlacement } from './_fixtures/app-areas';
+import { readPhoneHeaderPlacement } from './_fixtures/app-areas';
+import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -65,6 +66,7 @@ test.describe('app areas', () => {
       .poll(() => readPhoneHeaderPlacement(heading, account, planPages))
       .toEqual({
         isHeadingLeftOfAccountOnOneRow: true,
+        areTabsBelowHeaderRow: true,
         areTabsAsWideAsHeaderRow: true,
       });
     await expect

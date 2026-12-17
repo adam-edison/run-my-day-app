@@ -1,12 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
 import { createAccount } from './account';
+import { addAndOpenTask } from './tasks';
 
 export async function openTaskWithSteps(page: Page, email: string, steps: string[]): Promise<void> {
   await createAccount(page, email);
-  await page.getByLabel('Task title').fill('Clean kitchen');
-  await page.getByLabel('Task title').press('Enter');
-  await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
+  await addAndOpenTask(page, 'Clean kitchen');
   for (const [index, step] of steps.entries()) {
     if (index > 0) {
       await page.getByRole('button', { name: 'Add step' }).click();

@@ -1,4 +1,4 @@
-import { fillNewAccount } from './_fixtures/account';
+import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readHistoryLayout } from './_fixtures/layout';
@@ -11,20 +11,12 @@ test.describe('History entries', () => {
   test('shows one Task row with the rename and due date of one visit, one Added row for a step renamed in the same visit, nothing for a step added and deleted, and Steps reordered for a move', async ({
     page,
   }) => {
-    const account = {
-      name: 'Ada',
-      email: 'history-entries@example.com',
-      password: 'a-long-test-password',
-    };
     const saved = page.getByText('All changes saved');
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
     const today = page.getByRole('list', { name: /^Today · / });
     const entries = today.getByRole('listitem');
 
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await createAccount(page, 'history-entries@example.com');
     await addAndOpenTask(page, 'Pay rent');
     await expect(title).toHaveValue('Pay rent');
 
@@ -82,11 +74,6 @@ test.describe('History entries', () => {
   test('lists the date range choices, shows All time on the button after choosing it, and fits a History day at desktop and phone size', async ({
     page,
   }) => {
-    const account = {
-      name: 'Ada',
-      email: 'history-range@example.com',
-      password: 'a-long-test-password',
-    };
     const search = page.getByLabel('Search history');
     const entries = page.getByRole('listitem');
     const rangeDialog = page.getByRole('dialog', { name: 'Date range' });
@@ -103,10 +90,7 @@ test.describe('History entries', () => {
     };
     const longTitle = 'Call the insurance company about the cracked windshield claim';
 
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await createAccount(page, 'history-range@example.com');
     await addAndOpenTask(page, 'Pay rent');
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill(longTitle);
     await expect(page.getByText('All changes saved')).toBeVisible();

@@ -1,13 +1,17 @@
 import { createAccount } from './_fixtures/account';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
-import { addAndOpenTask, readTaskThroughApi } from './_fixtures/tasks';
-import { chooseDoneInStatusMenu } from './_fixtures/task-statuses';
+import { addAndOpenTask, chooseStatus, readTaskThroughApi } from './_fixtures/tasks';
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const laidOut = { isOnScreen: true, arePartsInside: true, arePartsApart: true };
+const laidOut = {
+  isOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsInside: true,
+  arePartsApart: true,
+};
 
 test.describe('task statuses and steps marked done', () => {
   test('lists the statuses in order, and shows Backlog on the task row after choosing it in the editor', async ({
@@ -73,19 +77,19 @@ test.describe('task statuses and steps marked done', () => {
     await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
-    await chooseDoneInStatusMenu(page);
+    await chooseStatus(page, 'Ready', 'Done');
     await question.getByRole('button', { name: 'Cancel' }).click();
     await expect(question).toBeHidden();
-    await chooseDoneInStatusMenu(page);
+    await chooseStatus(page, 'Ready', 'Done');
     await question.getByRole('button', { name: 'Close' }).click();
     await expect(question).toBeHidden();
-    await chooseDoneInStatusMenu(page);
+    await chooseStatus(page, 'Ready', 'Done');
     await page.mouse.click(5, 5);
     await expect(question).toBeHidden();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(markSecond).not.toBeChecked();
 
-    await chooseDoneInStatusMenu(page);
+    await chooseStatus(page, 'Ready', 'Done');
     await question.getByRole('button', { name: 'Complete all steps' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();

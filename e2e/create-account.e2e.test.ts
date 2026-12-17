@@ -1,4 +1,5 @@
 import { chooseFromAccountMenu, createAccount, fillNewAccount } from './_fixtures/account';
+import { readBox } from './_fixtures/boxes';
 import { readCreateAccountLayout } from './_fixtures/create-account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -10,9 +11,10 @@ test.describe('create an account', () => {
   }) => {
     const form = page.getByRole('form', { name: 'Create an account' });
     const passwordField = form.getByLabel('Password', { exact: true });
+    const emptyMeter = form.getByText('Strength:', { exact: true });
 
     await page.goto('/create-account');
-    const emptyField = await passwordField.boundingBox();
+    const emptyMeterBox = await readBox(emptyMeter);
 
     await passwordField.fill('a'.repeat(16));
 
@@ -22,8 +24,8 @@ test.describe('create an account', () => {
 
     await passwordField.fill('');
 
-    await expect(form.getByText('Strength:', { exact: true })).toBeVisible();
-    expect((await passwordField.boundingBox())?.y).toBe(emptyField?.y);
+    await expect(emptyMeter).toBeVisible();
+    expect(await readBox(emptyMeter)).toEqual(emptyMeterBox);
   });
 
   test('refuses an email that already has an account, keeps every field, and fits the form at desktop and phone size', async ({

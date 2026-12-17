@@ -7,9 +7,8 @@ import {
   repeatByBox,
   unitBox,
 } from './_fixtures/custom-repeat';
-import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import { dueDateDialog } from './_fixtures/due';
-import { setDueDateWithRepeat, toHistoryDayText } from './_fixtures/repeat-due-dates';
+import { dayFromToday, toHistoryDayText, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
+import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -26,7 +25,8 @@ test.describe('due dates of a repeating task', () => {
 
     await createAccount(page, 'repeat-owed-dates@example.com');
     await addAndOpenTask(page, 'Take vitamins');
-    await setDueDateWithRepeat(page, toIsoDate(threeDaysAgo), 'Daily');
+    await chooseDueDateWithRepeat(page, toIsoDate(threeDaysAgo), 'Daily');
+    await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
@@ -59,7 +59,8 @@ test.describe('due dates of a repeating task', () => {
 
     await createAccount(page, 'repeat-month-end@example.com');
     await addAndOpenTask(page, 'Pay rent');
-    await setDueDateWithRepeat(page, '2027-03-31', 'Monthly on the 31st');
+    await chooseDueDateWithRepeat(page, '2027-03-31', 'Monthly on the 31st');
+    await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();

@@ -8,7 +8,8 @@ export async function readPopupLayout(page: Page, container: Locator): Promise<P
   const boxes = await Promise.all((await parts.all()).map(part => part.boundingBox()));
 
   return {
-    isOnScreen: (await isInsideScreen(page, container)) && (await isPageInsideScreenWidth(page)),
+    isOnScreen: await isInsideScreen(page, container),
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     arePartsInside:
       (await isEachInside(parts, container)) &&
       (await isEachInside(container.getByText(/./), container)),

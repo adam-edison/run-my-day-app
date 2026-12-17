@@ -6,7 +6,12 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const laidOut = { isOnScreen: true, arePartsInside: true, arePartsApart: true };
+const laidOut = {
+  isOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsInside: true,
+  arePartsApart: true,
+};
 const fieldErrorReason = 'A field has an error, so your changes are not saved.';
 const notSaved = 'Not saved. Fix the errors below to save.';
 
