@@ -16,7 +16,7 @@ export interface ActivityLogRepositoryInterface {
   deleteEvent(id: string, userId: string): Promise<void>;
 }
 
-export interface EditEventIdClientInterface {
+export interface DerivedIdClientInterface {
   toDerivedId(namespaceId: string, name: string): string;
 }
 
@@ -34,7 +34,7 @@ export interface StepEditLogServiceInterface {
 export interface StepEditLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
-  editEventIdClient: EditEventIdClientInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogServiceInterface {
@@ -50,7 +50,7 @@ export interface ActivityLogRepositoryInput {
 export interface ActivityLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
-  editEventIdClient: EditEventIdClientInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogControllerInput {

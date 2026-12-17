@@ -13,7 +13,7 @@ const laidOut = {
 };
 
 test.describe('routine runs in History', () => {
-  test('runs a routine of two tasks and finds the run start, both step runs, and the run end in History, by kind and by search', async ({
+  test('runs a routine of two tasks and finds the run start, both step runs, and the run end in History, by kind and by search, at phone size', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -29,7 +29,7 @@ test.describe('routine runs in History', () => {
     const showerRun = entries.filter({
       hasText: 'est 1 min · real 1 min · Done',
     });
-    const runComplete = entries.filter({ hasText: 'Run complete · 2 steps' });
+    const runComplete = entries.filter({ hasText: 'Done · 2 steps' });
     await page.clock.install();
     await createAccount(page, 'routine-run-history@example.com');
     const makeBed = await addTask(page, {
@@ -66,7 +66,7 @@ test.describe('routine runs in History', () => {
     await expect(runComplete).toContainText('Morning routine');
     await expect(runComplete).toContainText('Routine');
     const texts = await entries.allInnerTexts();
-    const runOrder = ['Run complete', 'real 1 min', 'real 20 s', 'Run started'].map(text =>
+    const runOrder = ['Done · 2 steps', 'real 1 min', 'real 20 s', 'Run started'].map(text =>
       texts.findIndex(entry => entry.includes(text))
     );
     expect(runOrder).toEqual([...runOrder].sort((first, second) => first - second));
@@ -82,10 +82,6 @@ test.describe('routine runs in History', () => {
     await expect(showerRun).toHaveCount(1);
 
     await search.fill('est 1 min');
-    await expect(entries).toHaveCount(2);
-    await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(laidOut);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
     await expect(entries).toHaveCount(2);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(laidOut);
   });

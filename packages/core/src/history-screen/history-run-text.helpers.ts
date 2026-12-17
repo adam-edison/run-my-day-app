@@ -18,7 +18,7 @@ export function toStepRunCounts(events: ActivityEvent[]): Map<string, number> {
 
 export function toRunEndedText(stepCount: number): string {
   const steps = stepCount === 1 ? '1 step' : `${stepCount} steps`;
-  return `Run complete · ${steps}`;
+  return `Done · ${steps}`;
 }
 
 export function toStepRunText({ changes }: StepRunEvent): string {

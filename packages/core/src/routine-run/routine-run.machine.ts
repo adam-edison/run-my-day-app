@@ -1,4 +1,4 @@
-import { assertEvent, assign, setup } from 'xstate';
+import { assertEvent, assign, setup, stateIn } from 'xstate';
 
 import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import type {
@@ -79,7 +79,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       notFound: {},
       active: {
         type: 'parallel',
-        invoke: { src: 'recordRunStart', input: ({ context }) => toRunStartRecord(context) },
         states: {
           run: {
             initial: 'advancing',
@@ -91,11 +90,24 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 after: { stepTimeLeft: { target: 'advancing', actions: 'endStepAtTimeUp' } },
                 on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
               },
-              complete: {
+              complete: {},
+            },
+          },
+          logging: {
+            initial: 'recordingStart',
+            states: {
+              recordingStart: {
                 invoke: {
-                  src: 'recordRunEnd',
-                  input: ({ context }) => toRunEndRecord(context, clock),
+                  src: 'recordRunStart',
+                  input: ({ context }) => toRunStartRecord(context),
+                  onDone: 'waitingForEnd',
                 },
+              },
+              waitingForEnd: {
+                always: { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingEnd' },
+              },
+              recordingEnd: {
+                invoke: { src: 'recordRunEnd', input: ({ context }) => toRunEndRecord(context) },
               },
             },
           },
@@ -159,9 +171,9 @@ function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
   return { runId, routineId, routineName, startedAt: runStartedAt };
 }
 
-function toRunEndRecord(context: RoutineRunContext, clock: RoutineRunClock): RunEndRecord {
+function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
   const { runId, routineId, routineName, stepRuns } = context;
-  const endedAt = clock.now().toISOString();
+  const endedAt = new Date(context.currentStartedAt).toISOString();
   return { runId, routineId, routineName, endedAt, stepRuns };
 }
 

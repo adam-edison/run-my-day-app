@@ -7,7 +7,7 @@ import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
 import { TaskRepository } from './task/task.repository';
-import { EditEventIdClient } from './activity-log/edit-event-id.client';
+import { DerivedIdClient } from './activity-log/derived-id.client';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
@@ -22,7 +22,7 @@ export function addRequestServices(container: AppContainer): void {
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
-    editEventIdClient: asClass(EditEventIdClient).singleton(),
+    derivedIdClient: asClass(DerivedIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),

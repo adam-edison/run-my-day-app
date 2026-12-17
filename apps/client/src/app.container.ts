@@ -19,6 +19,7 @@ import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
+import { RunLogApiClient } from './routine-run/api/run-log-api.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
@@ -54,6 +55,7 @@ export function createAppClients(): AppClients {
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
     historyApi: new HistoryApiClient({ serverConnection }),
+    runLogApi: new RunLogApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     deviceTimeZone: new DeviceTimeZoneClient(),

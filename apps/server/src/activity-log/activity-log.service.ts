@@ -10,18 +10,18 @@ import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInput,
   ActivityLogServiceInterface,
-  EditEventIdClientInterface,
+  DerivedIdClientInterface,
 } from './activity-log.domain';
 
 export class ActivityLogService implements ActivityLogServiceInterface {
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
-  private readonly editEventIdClient: EditEventIdClientInterface;
+  private readonly derivedIdClient: DerivedIdClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, activityLogRepository, editEventIdClient }: ActivityLogServiceInput) {
+  constructor({ signedInUser, activityLogRepository, derivedIdClient }: ActivityLogServiceInput) {
     this.userId = signedInUser.id;
     this.activityLogRepository = activityLogRepository;
-    this.editEventIdClient = editEventIdClient;
+    this.derivedIdClient = derivedIdClient;
   }
 
   findEvents(): Promise<ActivityEvent[]> {
@@ -42,7 +42,7 @@ export class ActivityLogService implements ActivityLogServiceInterface {
   }
 
   private async addRunEvent(runId: string, event: NewActivityEvent, name: string): Promise<void> {
-    const id = this.editEventIdClient.toDerivedId(runId, `${this.userId} ${name}`);
+    const id = this.derivedIdClient.toDerivedId(runId, `${this.userId} ${name}`);
     await this.activityLogRepository.addEventWithId(event, id, this.userId);
   }
 }

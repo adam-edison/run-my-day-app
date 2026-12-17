@@ -3,9 +3,9 @@ import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run'
 import { createAppDatabaseClient } from '../database/test-database';
 import { ActivityLogRepository } from '../../../src/activity-log/activity-log.repository';
 import { ActivityLogService } from '../../../src/activity-log/activity-log.service';
-import { EditEventIdClient } from '../../../src/activity-log/edit-event-id.client';
+import { DerivedIdClient } from '../../../src/activity-log/derived-id.client';
 
-export async function recordRunTwice(
+export async function recordRunWithEndSentTwice(
   userId: string,
   runStart: RunStartRecord,
   runEnd: RunEndRecord
@@ -18,7 +18,7 @@ export async function recordRunTwice(
       const service = new ActivityLogService({
         signedInUser: { id: userId },
         activityLogRepository,
-        editEventIdClient: new EditEventIdClient(),
+        derivedIdClient: new DerivedIdClient(),
       });
       await service.recordRunStart(runStart);
       await service.recordRunEnd(runEnd);

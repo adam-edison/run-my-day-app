@@ -1,24 +1,25 @@
 import { z } from 'zod';
 
+import { routineNameSchema } from '../routine/routine.domain';
+import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemId: z.uuid(),
 });
 
-const routineNameValueSchema = z.string().min(1);
-
 const routineEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('routine') });
 
 export const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runStarted'),
-  changes: z.strictObject({ runId: z.uuid(), routineName: routineNameValueSchema }),
+  changes: z.strictObject({ runId: z.uuid(), routineName: routineNameSchema }),
 });
 
 export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
   changes: z.strictObject({
     runId: z.uuid(),
-    routineName: routineNameValueSchema,
+    routineName: routineNameSchema,
     outcome: z.literal('complete'),
   }),
 });
@@ -29,10 +30,10 @@ export const stepRunEventSchema = runEventFieldsSchema.extend({
   changes: z.strictObject({
     runId: z.uuid(),
     routineId: z.uuid(),
-    routineName: routineNameValueSchema,
+    routineName: routineNameSchema,
     taskId: z.uuid(),
-    estimateSeconds: z.int().positive(),
-    realSeconds: z.int().positive(),
+    estimateSeconds: stepEstimateSecondsSchema,
+    realSeconds: timeSpentSecondsSchema.unwrap(),
     outcome: z.literal('done'),
   }),
 });

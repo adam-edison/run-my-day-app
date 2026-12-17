@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 
-import type { EditEventIdClientInterface } from './activity-log.domain';
+import type { DerivedIdClientInterface } from './activity-log.domain';
 
 const UUID_VERSION_5 = 0x50;
 const UUID_VARIANT_RFC_4122 = 0x80;
 
-export class EditEventIdClient implements EditEventIdClientInterface {
+export class DerivedIdClient implements DerivedIdClientInterface {
   toDerivedId(namespaceId: string, name: string): string {
     const namespaceHex = namespaceId.replaceAll('-', '');
     const namespace = Buffer.from(namespaceHex, 'hex');

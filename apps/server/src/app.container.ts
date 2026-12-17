@@ -11,7 +11,7 @@ import { ActivityLogController } from './activity-log/activity-log.controller';
 import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInterface,
-  EditEventIdClientInterface,
+  DerivedIdClientInterface,
   StepEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
 import { ApiMiddleware } from './api/api.middleware';
@@ -109,7 +109,7 @@ interface AppServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
-  editEventIdClient: EditEventIdClientInterface;
+  derivedIdClient: DerivedIdClientInterface;
   taskRepository: TaskRepositoryInterface;
   routineController: RoutineController;
   routineService: RoutineServiceInterface;

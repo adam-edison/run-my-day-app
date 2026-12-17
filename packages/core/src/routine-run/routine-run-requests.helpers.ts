@@ -24,19 +24,17 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
       void answer.then(sendBack);
     }),
     recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
-      attemptRecord(signal => apis.runLogApi.recordRunStart(input, signal))
+      attemptRecord(() => apis.runLogApi.recordRunStart(input))
     ),
     recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
-      attemptRecord(signal => apis.runLogApi.recordRunEnd(input, signal))
+      attemptRecord(() => apis.runLogApi.recordRunEnd(input))
     ),
   };
 }
 
-async function attemptRecord(record: (signal: AbortSignal) => Promise<void>): Promise<void> {
-  const { signal } = new AbortController();
-
+async function attemptRecord(record: () => Promise<void>): Promise<void> {
   try {
-    await record(signal);
+    await record();
   } catch {
     return;
   }

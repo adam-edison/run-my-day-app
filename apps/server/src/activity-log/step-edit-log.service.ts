@@ -8,7 +8,7 @@ import {
 
 import type {
   ActivityLogRepositoryInterface,
-  EditEventIdClientInterface,
+  DerivedIdClientInterface,
   StepEditLogServiceInput,
   StepEditLogServiceInterface,
   StepEditRecord,
@@ -16,13 +16,13 @@ import type {
 
 export class StepEditLogService implements StepEditLogServiceInterface {
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
-  private readonly editEventIdClient: EditEventIdClientInterface;
+  private readonly derivedIdClient: DerivedIdClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, activityLogRepository, editEventIdClient }: StepEditLogServiceInput) {
+  constructor({ signedInUser, activityLogRepository, derivedIdClient }: StepEditLogServiceInput) {
     this.userId = signedInUser.id;
     this.activityLogRepository = activityLogRepository;
-    this.editEventIdClient = editEventIdClient;
+    this.derivedIdClient = derivedIdClient;
   }
 
   async recordStepEdits({ before, after, editEventId, occurredAt }: StepEditRecord): Promise<void> {
@@ -44,7 +44,7 @@ export class StepEditLogService implements StepEditLogServiceInterface {
       return;
     }
 
-    const eventId = this.editEventIdClient.toDerivedId(editEventId, change.stepId);
+    const eventId = this.derivedIdClient.toDerivedId(editEventId, change.stepId);
     const latestEvents = await this.activityLogRepository.findLatestEvents(
       change.stepId,
       this.userId

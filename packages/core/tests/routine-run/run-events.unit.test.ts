@@ -20,7 +20,7 @@ describe('routine run events', () => {
     });
   });
 
-  it('builds a step run for Stretch, est 10 min, real 12 min, Done, and a complete end, from the finished run', () => {
+  it('builds a step run for each finished step, est 10 min, real 12 min, Done, and a complete end, from the finished run', () => {
     const events = toRunEndedEvents({
       runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
       routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',

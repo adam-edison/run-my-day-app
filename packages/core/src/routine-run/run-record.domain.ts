@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
-const routineNameSchema = z.string().min(1);
+import { routineNameSchema } from '../routine/routine.domain';
+import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 
 const stepRunRecordSchema = z.strictObject({
   taskId: z.uuid(),
   stepId: z.uuid(),
   startedAt: z.iso.datetime(),
-  estimateSeconds: z.int().positive(),
-  realSeconds: z.int().positive(),
+  estimateSeconds: stepEstimateSecondsSchema,
+  realSeconds: timeSpentSecondsSchema.unwrap(),
 });
 
 export const runStartRecordSchema = z.strictObject({
@@ -32,6 +33,6 @@ export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 export type RunEndRecord = z.infer<typeof runEndRecordSchema>;
 
 export interface RunLogApiInterface {
-  recordRunStart(record: RunStartRecord, signal: AbortSignal): Promise<void>;
-  recordRunEnd(record: RunEndRecord, signal: AbortSignal): Promise<void>;
+  recordRunStart(record: RunStartRecord): Promise<void>;
+  recordRunEnd(record: RunEndRecord): Promise<void>;
 }

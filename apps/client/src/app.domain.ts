@@ -31,7 +31,8 @@ export interface AppClients {
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
-  historyApi: HistoryApiInterface & RunLogApiInterface;
+  historyApi: HistoryApiInterface;
+  runLogApi: RunLogApiInterface;
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

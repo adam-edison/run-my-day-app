@@ -6,6 +6,7 @@ import {
   startMissingRun,
   startRun,
   toMarkedDone,
+  toHeldAnswer,
   toRunLogApi,
   toSentTimes,
 } from '../_fixtures/routine-run/routine-run';
@@ -179,6 +180,23 @@ describe('a routine run', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('complete');
+    expect(runLogApi.recordRunEnd).toHaveBeenCalledTimes(1);
+    actor.stop();
+  });
+
+  it('sends the run end of a routine with nothing to play only after the run start answers', async () => {
+    const vitamins = { ...toTask('Vitamins', 60), status: 'backlog' as const };
+    const runLogApi = toRunLogApi();
+    const startAnswer = toHeldAnswer();
+    runLogApi.recordRunStart.mockReturnValue(startAnswer.promise);
+    const actor = startRun([vitamins], toMarkedDone(vitamins), runLogApi);
+    await vi.advanceTimersByTimeAsync(0);
+    const endCallsBeforeAnswer = runLogApi.recordRunEnd.mock.calls.length;
+
+    startAnswer.answer();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(endCallsBeforeAnswer).toBe(0);
     expect(runLogApi.recordRunEnd).toHaveBeenCalledTimes(1);
     actor.stop();
   });

@@ -29,6 +29,7 @@ import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake'
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
+import { RunLogApiFake } from '../_fakes/routine-run/run-log-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
@@ -45,7 +46,8 @@ interface AppClientFakes {
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
-  historyApi?: HistoryApiInterface & RunLogApiInterface;
+  historyApi?: HistoryApiInterface;
+  runLogApi?: RunLogApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
@@ -63,7 +65,8 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+  const runLogApi = fakes.runLogApi ?? new RunLogApiFake();
+  return { ...dataClients, runLogApi, ...authenticationClients, ...appUpdateClients };
 }
 
 function createAppUpdateClientsFake({

@@ -38,3 +38,75 @@ export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInpu
     ])
   );
 }
+
+const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
+
+interface StepRunSetup {
+  stepId: string;
+  routineName: string;
+  startedAt: string;
+  estimateSeconds: number;
+  realSeconds: number;
+}
+
+export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEvent {
+  const { stepId, routineName, startedAt, estimateSeconds, realSeconds } = setup;
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: startedAt,
+    itemType: 'step',
+    itemId: stepId,
+    eventType: 'run',
+    changes: {
+      runId,
+      routineId,
+      routineName,
+      taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+      estimateSeconds,
+      realSeconds,
+      outcome: 'done',
+    },
+  };
+}
+
+export function toRunStartedEvent(runId: string, routineName: string, at: string): ActivityEvent {
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: at,
+    itemType: 'routine',
+    itemId: routineId,
+    eventType: 'runStarted',
+    changes: { runId, routineName },
+  };
+}
+
+export function toRunEndedEvent(runId: string, routineName: string, at: string): ActivityEvent {
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: at,
+    itemType: 'routine',
+    itemId: routineId,
+    eventType: 'runEnded',
+    changes: { runId, routineName, outcome: 'complete' },
+  };
+}
+
+export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
+  return {
+    id: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+    createdAt: '2026-03-01T10:00:00.000Z',
+    title: 'Get ready',
+    status: 'done',
+    priority: 'none',
+    due: null,
+    repeat: null,
+    steps: steps.map(({ id, title }) => ({
+      id,
+      title,
+      estimateSeconds: 600,
+      loopCount: 1,
+      status: 'done',
+      timeSpentSeconds: 600,
+    })),
+  };
+}

@@ -52,6 +52,14 @@ export function startRun(
   return startRunOf(routine, { getRoutine, markStepDone: markStepDoneRequest, runLogApi });
 }
 
+export function toHeldAnswer() {
+  const held = { answer: () => {} };
+  const promise = new Promise<void>(resolve => {
+    held.answer = resolve;
+  });
+  return { promise, answer: () => held.answer() };
+}
+
 export function toRunLogApi() {
   return {
     recordRunStart: vi.fn<RunLogApiInterface['recordRunStart']>().mockResolvedValue(),
