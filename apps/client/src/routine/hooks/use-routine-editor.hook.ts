@@ -30,7 +30,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const [machine] = useState(() =>
     createRoutineEditorMachine(
       { routineApi, taskApi, dayAndTimeApi },
-      { createKey: () => ids.createId(), clearTaskTitle: titleField.clearSubmittedText },
+      {
+        createKey: () => ids.createId(),
+        clearTaskTitle: titleField.clearSubmittedText,
+        readNow: () => clock.now().toISOString(),
+        readDeviceTimeZone: () => deviceTimeZone.readTimeZone(),
+      },
       { id }
     )
   );

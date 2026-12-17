@@ -81,6 +81,15 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
+A task you create as you add it to a routine repeats daily, due today. It plays at the routine's next run, and it comes back each day after you complete it. You can still change or remove its due date and repeat.
+
+```text
+Dec 16  add the new task "Stretch" to Morning routine
+        Stretch: due Dec 16, repeats daily
+Dec 16  Stretch plays; you complete it -> next due Dec 17
+Dec 17  Stretch plays again
+```
+
 A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
