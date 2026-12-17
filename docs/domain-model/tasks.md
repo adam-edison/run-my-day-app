@@ -4,6 +4,24 @@
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task except Inbox tasks. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+
+A view can be deleted on another device while it is open here. Its unsaved filter and sort changes are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
+
+```text
+Views: "Errands", "Reading". "Errands" is open.
+
+rename "Reading" to " Books "      -> "Books"; "Errands" stays open
+rename "Books" to "Errands"        -> two views named "Errands"
+rename "Books" to "   "            -> refused, it stays "Books"
+delete the open "Errands"          -> every task shows; its unsaved changes are dropped
+
+On the phone, "Errands" is open with the unsaved filter Title contains "milk".
+The laptop deletes "Errands".
+-> the phone shows every task with Title contains "milk" applied, unsaved
+-> saving it as "Milk run" makes a new view with that filter
+```
+
 A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Backlog), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
 
 ## Task
@@ -103,7 +121,7 @@ Dec 16  completed, then undone, then completed again  -> 3 times · 1 done, 2 le
 
 Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
 
-A repeat needs a due date. Clearing the due date of a recurring task also removes its repeat.
+A repeat needs a due date. A recurring task's due date is removed only together with its repeat, on purpose.
 
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
