@@ -75,13 +75,14 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       throw new TaskLockedError();
     }
 
-    const { title, priority } = before;
+    const { title, priority, notes } = before;
     const restoredSteps = applyStepProgress(before.steps, steps);
     const update = {
       id,
       title,
       status,
       priority,
+      notes,
       steps: restoredSteps,
       due,
       repeat,
@@ -120,10 +121,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
-    const { id, title, priority, due, repeat } = before;
+    const { id, title, priority, notes, due, repeat } = before;
     const occurredAt = this.readTime();
     const lastCompletedAt = toLastCompletedAt(before, status, occurredAt);
-    const update = { id, title, status, priority, steps, due, repeat, lastCompletedAt };
+    const update = { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);

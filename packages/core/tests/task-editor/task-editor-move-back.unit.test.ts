@@ -21,6 +21,7 @@ describe('moving a Done task back in the task editor machine', () => {
       title: 'Shower',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [

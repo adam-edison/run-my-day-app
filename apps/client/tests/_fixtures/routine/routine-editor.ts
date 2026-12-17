@@ -21,6 +21,7 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     title,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps,
     due: null,
     repeat: null,

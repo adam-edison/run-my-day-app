@@ -190,6 +190,13 @@ export interface RoutineEditorErrorLayout {
   arePartsApart: boolean;
 }
 
+export interface NotesLayout {
+  isDueAboveNotes: boolean;
+  isNotesAboveSteps: boolean;
+  areNotesInsideForm: boolean;
+  isPageInsideScreenWidth: boolean;
+}
+
 export interface PartsLayout {
   isPageInsideScreenWidth: boolean;
   arePartsOnScreen: boolean;

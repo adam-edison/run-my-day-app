@@ -21,6 +21,7 @@ describe('a recurring task marked done in the task editor', () => {
       lastCompletedAt: null,
       status: 'started' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -67,6 +68,7 @@ describe('a recurring task marked done in the task editor', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,

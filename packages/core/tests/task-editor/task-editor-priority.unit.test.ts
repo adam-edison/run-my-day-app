@@ -20,6 +20,7 @@ describe('priority in the task editor machine', () => {
       title: 'Call the bank',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -41,6 +42,7 @@ describe('priority in the task editor machine', () => {
         title: 'Call the bank',
         status: 'ready' as const,
         priority: 'urgent' as const,
+        notes: '',
         steps: [
           {
             key: stepId,

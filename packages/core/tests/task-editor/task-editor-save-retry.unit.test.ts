@@ -21,6 +21,7 @@ describe('retried saves in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -54,6 +55,7 @@ describe('retried saves in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,

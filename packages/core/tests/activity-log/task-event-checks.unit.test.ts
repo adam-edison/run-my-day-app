@@ -11,6 +11,7 @@ describe('task event checks in the activity log', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Pay rent',

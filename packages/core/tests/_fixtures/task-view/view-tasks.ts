@@ -30,6 +30,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     lastCompletedAt: null,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps: [step],
     due: null,
     repeat: null,

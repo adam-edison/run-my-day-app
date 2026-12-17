@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('routine editor flows', () => {
   test('retries a save the server failed and keeps the change after a reload', async ({ page }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const failedSaves: string[] = [];
     await openRoutineWithTasks(page, 'routine-save-error@example.com', ['Shower', 'Vitamins']);
     await page.route('**/rpc/routines/update', async route => {
@@ -17,7 +17,7 @@ test.describe('routine editor flows', () => {
       await route.fallback();
     });
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 
@@ -30,10 +30,10 @@ test.describe('routine editor flows', () => {
   test('selects entries with Space and Enter from the keyboard and removes them', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-select-keys@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks' }).press('Enter');
+    await page.getByRole('button', { name: 'Select tasks and routines' }).press('Enter');
     await page.getByRole('checkbox', { name: 'Select Shower' }).press('Space');
 
     await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeChecked();

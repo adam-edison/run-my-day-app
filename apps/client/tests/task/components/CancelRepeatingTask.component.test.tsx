@@ -21,6 +21,7 @@ describe('canceling a repeating task from the status menu', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -84,6 +85,7 @@ describe('canceling a repeating task from the status menu', () => {
       lastCompletedAt: null,
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null },
       repeat,
       title: 'Stretch',
@@ -122,6 +124,7 @@ describe('canceling a repeating task from the status menu', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Read',

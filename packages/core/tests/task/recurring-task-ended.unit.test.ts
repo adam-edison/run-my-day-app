@@ -21,6 +21,7 @@ describe('a recurring task at the end of its repeat', () => {
       title: 'Take antibiotics',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-16', time: null },
       repeat: {
         type: 'dueDates' as const,

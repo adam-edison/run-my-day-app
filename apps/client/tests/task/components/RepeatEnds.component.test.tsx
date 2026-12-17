@@ -21,6 +21,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: null,
       title: 'Take antibiotics',
@@ -75,6 +76,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -123,6 +125,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,

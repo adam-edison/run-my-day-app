@@ -21,6 +21,7 @@ describe('Repeat ends refusals in the due date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -63,6 +64,7 @@ describe('Repeat ends refusals in the due date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,

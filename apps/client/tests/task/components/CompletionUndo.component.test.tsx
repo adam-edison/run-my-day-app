@@ -21,6 +21,7 @@ describe('undoing a completion in the task editor', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Buy stamps',

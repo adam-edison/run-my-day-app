@@ -168,6 +168,7 @@ describe('adding a task on the task screen', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Pay rent',

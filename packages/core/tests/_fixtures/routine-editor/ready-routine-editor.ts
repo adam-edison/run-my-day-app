@@ -25,6 +25,7 @@ export function toTask(title: string, estimateSeconds: number): Task {
     title,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps: [step],
     due: null,
     repeat: null,

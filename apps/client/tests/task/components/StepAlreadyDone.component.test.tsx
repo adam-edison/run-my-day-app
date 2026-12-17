@@ -21,6 +21,7 @@ describe('marking a step that is already done', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Clean kitchen',

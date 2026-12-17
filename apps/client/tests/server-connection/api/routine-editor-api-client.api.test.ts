@@ -16,6 +16,7 @@ describe('client RPC adapters for the routine editor', () => {
       repeat: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       title: 'Shower',
       steps: [

@@ -36,6 +36,7 @@ describe('completions that show no completion confirmation in the task editor ma
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -77,6 +78,7 @@ describe('completions that show no completion confirmation in the task editor ma
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: null,
       title: 'Call the bank',
       status: 'ready' as const,
@@ -114,6 +116,7 @@ describe('completions that show no completion confirmation in the task editor ma
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },

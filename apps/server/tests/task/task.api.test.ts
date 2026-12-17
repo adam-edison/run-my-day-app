@@ -19,6 +19,7 @@ describe('task API', () => {
       status: 'ready',
       priority: 'none',
       lastCompletedAt: null,
+      notes: '',
       steps: [
         {
           id: expect.any(String),

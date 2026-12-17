@@ -21,6 +21,7 @@ describe('task status choice', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Paint the bedroom',

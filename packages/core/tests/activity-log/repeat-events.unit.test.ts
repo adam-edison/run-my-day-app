@@ -11,6 +11,7 @@ describe('repeat events in the activity log', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: null,
       title: 'Take out recycling',

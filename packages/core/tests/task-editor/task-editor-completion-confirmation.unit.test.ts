@@ -19,6 +19,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -67,6 +68,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -105,6 +107,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -162,6 +165,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },

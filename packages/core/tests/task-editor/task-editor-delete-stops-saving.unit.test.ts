@@ -21,6 +21,7 @@ describe('deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -51,6 +52,7 @@ describe('deleting in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -74,6 +76,7 @@ describe('deleting in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [

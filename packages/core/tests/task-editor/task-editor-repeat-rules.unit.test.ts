@@ -25,6 +25,7 @@ describe('a repeat in the task editor machine', () => {
       title: 'Take out recycling',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat,
       steps: [
@@ -68,6 +69,7 @@ describe('a repeat in the task editor machine', () => {
       title: 'Take out recycling',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: '19:00' },
       repeat,
       steps: [
@@ -120,6 +122,7 @@ describe('a repeat in the task editor machine', () => {
       title: 'Stretch',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null },
       repeat,
       steps: [
@@ -162,6 +165,7 @@ describe('a repeat in the task editor machine', () => {
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null },
       repeat,
       steps: [

@@ -22,9 +22,9 @@ test.describe('routine inside routine refusals', () => {
   test('lists routines that lead back, refuses one on its row, and refuses the loop another tab makes', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const refusal = page.getByText('A routine cannot contain itself', { exact: true });
     await createAccount(page, 'routine-inside-loop@example.com');
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
@@ -63,12 +63,12 @@ test.describe('routine inside routine refusals', () => {
 
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
   });
 
   test('saves routines 3 deep and refuses a fourth level until it is removed', async ({ page }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const refusal = page.getByText('Routines can nest at most 3 deep', { exact: true });
     await createAccount(page, 'routine-inside-deep@example.com');
     await addRoutineThroughApi(page, 'Level 3', []);
@@ -89,7 +89,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(entries.getByRole('listitem')).toHaveText([/Level 3/]);
     await expect(page.getByText('All changes saved')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Level 3' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 
@@ -100,8 +100,8 @@ test.describe('routine inside routine refusals', () => {
   test('refuses a change that makes a routine holding this one longer than 24 hours', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-long@example.com');
     const longWork = await addTaskThroughApi(page, 'Long work', 23 * 3600);
     const tidy = await addTaskThroughApi(page, 'Tidy desk', 1800);
@@ -118,7 +118,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(entries.getByRole('listitem')).toHaveText([/Tidy desk/, /Read/]);
     await expect(page.getByText('All changes saved')).toBeHidden();
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Read' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 
@@ -129,12 +129,12 @@ test.describe('routine inside routine refusals', () => {
   test('fits long routine names, five routine matches, and a refusal at desktop and phone sizes', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const longPart = 'on gym days with a long meeting and the early train to the city';
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('form', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await createAccount(page, 'routine-inside-fit@example.com');

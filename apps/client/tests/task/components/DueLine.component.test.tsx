@@ -15,6 +15,7 @@ describe('due dates in the task list', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Submit form',
         steps: [
           {
@@ -35,6 +36,7 @@ describe('due dates in the task list', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Pay rent',
         steps: [
           {
@@ -55,6 +57,7 @@ describe('due dates in the task list', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the dentist',
         steps: [
           {
@@ -100,6 +103,7 @@ describe('due dates in the task list', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Pay rent',
         steps: [
           {

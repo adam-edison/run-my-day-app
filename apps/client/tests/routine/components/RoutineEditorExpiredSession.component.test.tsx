@@ -19,7 +19,7 @@ describe('the routine editor after an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
-    await user.type(screen.getByLabelText('Task title'), 'Vitamins');
+    await user.type(screen.getByLabelText('Task or routine'), 'Vitamins');
     expect(routineApi.savedRequests).toEqual([]);
 
     await act(async () => session.publish('signed-out'));
@@ -29,7 +29,7 @@ describe('the routine editor after an expired session', () => {
     await act(async () => session.publish('signed-in'));
 
     expect(await screen.findByDisplayValue('Morning stretch')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Vitamins');
+    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('Vitamins');
     expect(screen).toHavePathname('/routines/morning');
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(routineApi.savedRequests.at(-1)?.name).toBe('Morning stretch');
@@ -44,7 +44,7 @@ describe('the routine editor after an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
-    await user.type(screen.getByLabelText('Task title'), 'Vitamins');
+    await user.type(screen.getByLabelText('Task or routine'), 'Vitamins');
 
     clients.rememberedSignIn.remove();
     await act(async () => session.publish('signed-out'));
@@ -58,6 +58,6 @@ describe('the routine editor after an expired session', () => {
     await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
     await user.press(await screen.findByLabelText('Morning'));
     expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('');
   });
 });

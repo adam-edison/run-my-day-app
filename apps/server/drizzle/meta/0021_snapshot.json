@@ -1,5 +1,5 @@
 {
-  "id": "79ecce58-7e1f-4a31-8291-f86ac951f229",
+  "id": "34ad2fba-9cec-43a8-ae8d-eb1372094fa1",
   "prevId": "b82e8d38-73b2-47c4-a5b4-db0ba3b75525",
   "version": "7",
   "dialect": "postgresql",
@@ -1381,15 +1381,16 @@
           "primaryKey": false,
           "notNull": true
         },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "operation_id": {
           "name": "operation_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_completed_at": {
-          "name": "last_completed_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         }

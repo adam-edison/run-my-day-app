@@ -11,6 +11,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       title: 'Pay rent',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -27,6 +28,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
     const renamed = {
       title: 'Pay March rent',
       priority: 'none' as const,
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -51,6 +53,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       title: 'Call the bank',
       status: 'canceled' as const,
       priority: 'high' as const,
+      notes: '',
       steps: [
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -67,6 +70,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
     const unchanged = {
       title: 'Call the bank',
       priority: 'high' as const,
+      notes: '',
       steps: [
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',

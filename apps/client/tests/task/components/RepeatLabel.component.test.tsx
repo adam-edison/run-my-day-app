@@ -14,6 +14,7 @@ describe('repeats in the task list', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the bank',
         steps: [
           {

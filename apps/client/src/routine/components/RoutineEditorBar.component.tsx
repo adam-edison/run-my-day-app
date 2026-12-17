@@ -8,7 +8,7 @@ export function RoutineEditorBar({ canEdit, onSelect }: RoutineEditorBarProps) {
   return (
     <View role="toolbar" aria-label="Routine actions" style={styles.bar}>
       <LabeledIconButton
-        label="Select tasks"
+        label="Select tasks and routines"
         shortLabel="Select"
         icon={ListChecks}
         disabled={!canEdit}

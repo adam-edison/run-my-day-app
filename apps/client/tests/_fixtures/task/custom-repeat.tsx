@@ -12,6 +12,7 @@ export async function openCustomRepeatPage(dueDate: string) {
     lastCompletedAt: null,
     status: 'ready' as const,
     priority: 'none' as const,
+    notes: '',
     due: { date: dueDate, time: null },
     repeat: null,
     title: 'Water plants',

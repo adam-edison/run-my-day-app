@@ -16,6 +16,7 @@ describe('task delete events in the activity log', () => {
       lastCompletedAt: null,
       status: 'backlog' as const,
       priority: 'high' as const,
+      notes: '',
       due: { date: '2026-12-18', time: '17:00' },
       repeat,
       title: 'Pay rent',
@@ -53,6 +54,7 @@ describe('task delete events in the activity log', () => {
         },
         status: { old: 'backlog', new: null },
         priority: { old: 'high', new: null },
+        notes: { old: '', new: null },
         due: { old: { date: '2026-12-18', time: '17:00' }, new: null },
         repeat: {
           old: {
@@ -74,6 +76,7 @@ describe('task delete events in the activity log', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Pay rent',
@@ -94,6 +97,7 @@ describe('task delete events in the activity log', () => {
     expect(event.changes).toMatchObject({
       status: { old: 'ready', new: null },
       priority: { old: 'none', new: null },
+      notes: { old: '', new: null },
       due: { old: null, new: null },
       repeat: { old: null, new: null },
     });

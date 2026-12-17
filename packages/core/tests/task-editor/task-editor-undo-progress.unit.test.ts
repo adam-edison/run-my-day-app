@@ -20,6 +20,7 @@ describe('undoing progress in the task editor machine', () => {
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [

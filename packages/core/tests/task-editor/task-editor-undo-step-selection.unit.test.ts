@@ -20,6 +20,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -57,6 +58,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: [dishes, pasted],
         due,
         repeat: null,
@@ -85,6 +87,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -130,6 +133,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: [floor],
         due,
         repeat: null,

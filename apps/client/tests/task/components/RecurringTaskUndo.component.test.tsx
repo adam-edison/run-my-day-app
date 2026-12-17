@@ -26,6 +26,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat,
       title: 'Take out recycling',

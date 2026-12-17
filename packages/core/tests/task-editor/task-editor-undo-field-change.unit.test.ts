@@ -20,6 +20,7 @@ describe('undo steps across fields in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -60,6 +61,7 @@ describe('undo steps across fields in the task editor machine', () => {
         title: 'Pay the rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -71,6 +73,7 @@ describe('undo steps across fields in the task editor machine', () => {
         title: 'Pay the rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: renamed,
         due,
         repeat: null,

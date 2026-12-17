@@ -21,6 +21,7 @@ describe('how leaving ends in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -56,6 +57,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -80,6 +82,7 @@ describe('how leaving ends in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -111,6 +114,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -134,6 +138,7 @@ describe('how leaving ends in the task editor machine', () => {
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -168,6 +173,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '', time: '' },
         repeat: null,

@@ -8,6 +8,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
       title: '',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [],
       due: { date: '', time: '' },
       repeat: null,

@@ -39,6 +39,7 @@ describe('repeat changes on the History page', () => {
           title: 'Take out recycling',
           status: 'ready' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -117,6 +118,7 @@ describe('repeat changes on the History page', () => {
           title: 'Vitamins',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

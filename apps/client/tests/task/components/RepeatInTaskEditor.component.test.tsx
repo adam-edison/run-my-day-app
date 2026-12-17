@@ -14,6 +14,7 @@ describe('the repeat in the task editor', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Water plants',
         steps: [
           {
@@ -48,6 +49,7 @@ describe('the repeat in the task editor', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Renew passport',
         steps: [
           {
@@ -78,6 +80,7 @@ describe('the repeat in the task editor', () => {
         lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Take out recycling',
         steps: [
           {

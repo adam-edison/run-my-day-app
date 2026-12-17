@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('task last completed migration', () => {
   it('gives each task the time of its latest Done event in History, and a task never done no time', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0021_task_last_completed_at');
+    await migrateBefore(settings, '0022_task_last_completed_at');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

@@ -10,6 +10,7 @@ describe('task list items', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Pay rent',
       steps: [
         {
@@ -44,6 +45,7 @@ describe('task list items', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Pay rent',
       steps: [
         {
@@ -76,6 +78,7 @@ describe('task list items', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Pay rent',
       steps: [
         {
@@ -116,6 +119,7 @@ describe('task list items', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Pay rent',
       steps: [
         {
