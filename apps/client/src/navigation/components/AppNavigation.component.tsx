@@ -4,6 +4,7 @@ import { TaskCaptureDialog } from '../../task/components/TaskCaptureDialog.compo
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { CaptureContext } from '../capture.context';
+import { CapturedCountContext } from '../captured-count.context';
 import { useBottomBarVisibility } from '../hooks/use-bottom-bar-visibility.hook';
 import { useCapture } from '../hooks/use-capture.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
@@ -26,11 +27,13 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
       <View style={[styles.frame, !isPhone && styles.row]}>
         {isSidebarShown && <Sidebar currentArea={currentArea} />}
         <View style={styles.content}>
-          <PageScrollContext value={reportScroll}>{children}</PageScrollContext>
+          <CapturedCountContext value={capture.capturedCount}>
+            <PageScrollContext value={reportScroll}>{children}</PageScrollContext>
+          </CapturedCountContext>
         </View>
         {isBottomBarShown && <BottomBar currentArea={currentArea} />}
       </View>
-      {capture.isOpen && <TaskCaptureDialog onClose={capture.close} />}
+      {capture.isOpen && <TaskCaptureDialog onClose={capture.close} onCaptured={capture.finish} />}
     </CaptureContext>
   );
 }

@@ -3,9 +3,11 @@ import type { SaveStatus } from '../task-editor/task-editor.domain';
 import type { RoutineEditorSnapshot } from './routine-editor-actor.domain';
 import type { RoutineEditorPhase, RoutineEditorState } from './routine-editor.domain';
 
+const dialogPhases = ['confirmingLeave', 'confirmingDelete', 'deleting'] as const;
+
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
   const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
-  const { nameError, entriesError, rejection } = snapshot.context;
+  const { nameError, entriesError, rejection, isDeleteUnconfirmed } = snapshot.context;
   const { taskTitleError, taskAddProblem, selectedKeys } = snapshot.context;
   const phase = toPhase(snapshot);
   const saveStatus = toSaveStatus(snapshot);
@@ -24,6 +26,7 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     nameError,
     entriesError,
     rejection,
+    isDeleteUnconfirmed,
     taskTitleError,
     taskAddProblem,
     selectedKeys,
@@ -35,8 +38,8 @@ function toPhase(snapshot: RoutineEditorSnapshot): RoutineEditorPhase {
     return snapshot.value;
   }
 
-  const isConfirming = snapshot.matches({ open: { dialog: 'confirmingLeave' } });
-  return isConfirming ? 'confirmingLeave' : 'ready';
+  const dialogPhase = dialogPhases.find(phase => snapshot.matches({ open: { dialog: phase } }));
+  return dialogPhase ?? 'ready';
 }
 
 function toSaveStatus(snapshot: RoutineEditorSnapshot): SaveStatus {

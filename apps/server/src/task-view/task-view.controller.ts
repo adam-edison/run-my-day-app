@@ -28,6 +28,15 @@ export class TaskViewController {
         const result = context.scope.cradle.taskViewService.updateTaskView(input);
         return resolveApiResult(result, toTaskViewApiError);
       }),
+      rename: taskViews.rename.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskViewService.renameTaskView(input);
+        return resolveApiResult(result, toTaskViewApiError);
+      }),
+      delete: taskViews.delete.handler(async ({ context, input }) => {
+        const result = context.scope.cradle.taskViewService.deleteTaskView(input);
+        await resolveApiResult(result, toTaskViewApiError);
+        return {};
+      }),
     };
   }
 }

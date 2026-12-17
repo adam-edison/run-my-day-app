@@ -45,12 +45,18 @@ describe('task delete event API', () => {
         title: { old: 'Renew passport', new: null },
         steps: {
           old: [
-            { id: create.body.json.steps[0].id, title: 'Renew passport', estimateSeconds: 300 },
+            {
+              id: create.body.json.steps[0].id,
+              title: 'Renew passport',
+              estimateSeconds: 300,
+              loopCount: 1,
+            },
           ],
           new: null,
         },
         status: { old: 'backlog', new: null },
         priority: { old: 'high', new: null },
+        notes: { old: '', new: null },
         due: { old: { date: '2026-12-18', time: '17:00' }, new: null },
         repeat: {
           old: {

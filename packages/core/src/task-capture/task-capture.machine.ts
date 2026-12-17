@@ -1,43 +1,53 @@
-import { assertEvent, assign, setup } from 'xstate';
+import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import type { CreateTaskRequest, TaskCreateApiInterface } from '../task/task.domain';
+import type { DayAndTimeHistoryApiInterface } from '../day-and-time/day-and-time.domain';
+import type { CreateTaskRequest, TaskCreateApiInterface } from '../task/task-create.domain';
 import {
   createTaskSaveRequest,
-  isTitleInvalid,
-  readTitleError,
+  isNewTaskInvalid,
+  noNewTaskErrors,
+  readNewTaskErrors,
   toCreateTaskRequest,
 } from '../task/task-save.helpers';
 import {
   initialTaskCaptureContents,
   type TaskCaptureEffects,
+  type TaskCaptureEvent,
   type TaskCaptureMachineTypes,
   type TaskCapturePieceInput,
 } from './task-capture.domain';
 
 export function createTaskCaptureMachine(
   taskApi: TaskCreateApiInterface,
+  dayAndTimeApi: DayAndTimeHistoryApiInterface,
   effects: TaskCaptureEffects
 ) {
   return setup({
     types: {} as TaskCaptureMachineTypes,
-    actors: { createTask: createTaskSaveRequest(taskApi) },
-    guards: { titleInvalid: isSubmittedTitleInvalid },
+    actors: {
+      createTask: createTaskSaveRequest(taskApi),
+      loadDayAndTime: createDayAndTimeLoadRequest(dayAndTimeApi),
+    },
+    guards: { draftInvalid: isSubmittedDraftInvalid },
     actions: {
-      clearErrors: assign({ titleError: null, saveRejection: null }),
-      recordTitleError: assign(toTitleErrorContents),
+      clearErrors: assign({ ...noNewTaskErrors, saveRejection: null }),
+      recordDraftErrors: assign(toDraftErrorContents),
       recordRequest: assign(toRequestContents),
       recordSaveRefusal: assign(toSaveRefusalContents),
+      recordDayAndTime: assign(toDayAndTimeContents),
       closeCapture: () => effects.closeCapture(),
     },
   }).createMachine({
     context: initialTaskCaptureContents,
     initial: 'ready',
+    invoke: { src: 'loadDayAndTime' },
+    on: { dayAndTimeLoaded: { actions: 'recordDayAndTime' } },
     states: {
       ready: {
         on: {
-          titleChanged: { actions: 'clearErrors' },
+          draftChanged: { actions: 'clearErrors' },
           submitted: [
-            { guard: 'titleInvalid', actions: 'recordTitleError' },
+            { guard: 'draftInvalid', actions: 'recordDraftErrors' },
             { target: 'saving', actions: 'recordRequest' },
           ],
         },
@@ -45,30 +55,31 @@ export function createTaskCaptureMachine(
       saving: {
         invoke: { src: 'createTask', input: readRequest },
         on: {
-          saved: 'saved',
+          saved: { target: 'saved', actions: 'closeCapture' },
           saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
           saveUnconfirmed: 'saveUnconfirmed',
         },
       },
-      saved: { type: 'final', entry: 'closeCapture' },
+      saved: { type: 'final' },
       saveUnconfirmed: {},
     },
   });
 }
 
-function isSubmittedTitleInvalid({ event }: TaskCapturePieceInput): boolean {
+function isSubmittedDraftInvalid({ event }: TaskCapturePieceInput): boolean {
   assertEvent(event, 'submitted');
-  return isTitleInvalid(event.title);
+  return isNewTaskInvalid(event.draft);
 }
 
-function toTitleErrorContents({ event }: TaskCapturePieceInput) {
+function toDraftErrorContents({ event }: TaskCapturePieceInput) {
   assertEvent(event, 'submitted');
-  return { titleError: readTitleError(event.title) };
+  return readNewTaskErrors(event.draft);
 }
 
 function toRequestContents({ event }: TaskCapturePieceInput) {
   assertEvent(event, 'submitted');
-  return { request: toCreateTaskRequest(event.title), saveRejection: null };
+  const request = toCreateTaskRequest(event.draft);
+  return { request, saveRejection: null };
 }
 
 function toSaveRefusalContents({ event }: TaskCapturePieceInput) {
@@ -76,6 +87,23 @@ function toSaveRefusalContents({ event }: TaskCapturePieceInput) {
   return { saveRejection: event.rejection };
 }
 
+function toDayAndTimeContents({ event }: TaskCapturePieceInput) {
+  assertEvent(event, 'dayAndTimeLoaded');
+  return { dayAndTimeHistory: event.dayAndTimeHistory };
+}
+
 function readRequest({ context }: TaskCapturePieceInput): CreateTaskRequest {
   return context.request;
+}
+
+function createDayAndTimeLoadRequest(dayAndTimeApi: DayAndTimeHistoryApiInterface) {
+  return fromCallback<TaskCaptureEvent>(({ sendBack }) => {
+    const controller = new AbortController();
+    const answer = dayAndTimeApi.listDayAndTimeHistory(controller.signal);
+    void answer
+      .then(dayAndTimeHistory => sendBack({ type: 'dayAndTimeLoaded', dayAndTimeHistory }))
+      .catch(() => undefined);
+
+    return () => controller.abort();
+  });
 }

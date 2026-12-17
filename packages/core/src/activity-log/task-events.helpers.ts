@@ -11,6 +11,10 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
     changes: {
       title: { old: null, new: task.title },
       steps: { old: null, new: toStepDefinitions(task.steps) },
+      ...(task.status === 'ready' ? {} : { status: { old: null, new: task.status } }),
+      ...(task.priority === 'none' ? {} : { priority: { old: null, new: task.priority } }),
+      ...(task.due === null ? {} : { due: { old: null, new: task.due } }),
+      ...(task.repeat === null ? {} : { repeat: { old: null, new: task.repeat } }),
     },
   };
 }
@@ -26,6 +30,7 @@ export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityE
       steps: { old: toStepDefinitions(task.steps), new: null },
       status: { old: task.status, new: null },
       priority: { old: task.priority, new: null },
+      notes: { old: task.notes, new: null },
       due: { old: task.due, new: null },
       repeat: { old: task.repeat, new: null },
     },
@@ -42,6 +47,7 @@ export function toTaskEditedEvents(
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('due', before.due, after.due),
     ...toFieldChange('repeat', before.repeat, after.repeat),
@@ -67,6 +73,7 @@ export function mergeTaskEditedChanges(
 ): TaskEditedChanges {
   const [title] = mergeFieldChange(earlier.title, later.title);
   const [priority] = mergeFieldChange(earlier.priority, later.priority);
+  const [notes] = mergeFieldChange(earlier.notes, later.notes);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
   const [due] = mergeFieldChange(earlier.due, later.due);
@@ -75,6 +82,7 @@ export function mergeTaskEditedChanges(
   return {
     ...(title === undefined ? {} : { title }),
     ...(priority === undefined ? {} : { priority }),
+    ...(notes === undefined ? {} : { notes }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
     ...(due === undefined ? {} : { due }),
@@ -135,7 +143,12 @@ function toFieldChange<Field extends string, Value>(field: Field, old: Value, va
 }
 
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+  return steps.map(({ id, title, estimateSeconds, loopCount }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+  }));
 }
 
 function mergeFieldChange<Value>(

@@ -7,6 +7,7 @@ import {
 import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
+import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import { toTaskSaveError } from '../task/task.messages';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
@@ -23,17 +24,25 @@ const UNCONFIRMED_ROUTINE = 'The server did not confirm the routine.';
 
 export const ROUTINES_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_ROUTINE} Refresh to check whether it was added.`;
 
-export const ADD_ROUTINE_TEXTS: AddFormTexts = {
+export const ADD_ROUTINE_TEXTS: QuickAddTexts = {
   formLabel: 'Add a routine',
   fieldLabel: 'Routine name',
-  placeholder: 'Add a routine, press Enter',
+  placeholder: 'Type here to create a routine',
   savingMessage: 'Adding routine…',
+  addLabel: 'Add routine',
+};
+
+export const ADD_ENTRY_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task or routine',
+  fieldLabel: 'Task or routine',
+  placeholder: 'Add a task or routine, press Enter',
+  savingMessage: 'Adding task…',
 };
 
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
-  unauthorized: 'Your session has expired. Sign out and sign in again to edit this routine.',
-  forbidden: 'You do not have permission to edit this routine.',
+  unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
+  forbidden: 'You do not have permission to change this routine.',
   notFound: 'This routine could not be found.',
   entryMissing: 'A task or routine in this routine was deleted. Open the routine again.',
   containsItself: routineContainsItselfMessage,
@@ -41,8 +50,19 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   tooDeep: routineDepthLimitMessage,
 };
 
-export function toRoutineEditorError(rejection: RoutineEditorRejection | null): string | null {
-  return rejection === null ? null : ROUTINE_EDITOR_ERRORS[rejection];
+const UNCONFIRMED_DELETION = 'The server did not confirm the deletion.';
+
+const DELETE_UNCONFIRMED = `${UNCONFIRMED_DELETION} See whether your routine list still has it.`;
+
+export function toRoutineEditorError(
+  rejection: RoutineEditorRejection | null,
+  isDeleteUnconfirmed: boolean
+): string | null {
+  if (rejection !== null) {
+    return ROUTINE_EDITOR_ERRORS[rejection];
+  }
+
+  return isDeleteUnconfirmed ? DELETE_UNCONFIRMED : null;
 }
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';

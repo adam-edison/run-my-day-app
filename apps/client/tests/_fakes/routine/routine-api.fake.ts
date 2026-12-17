@@ -7,6 +7,7 @@ import {
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
+  DeleteRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   SaveRoutineResult,
@@ -22,6 +23,7 @@ const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
+  readonly deletedRequests: RoutineIdRequest[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
   private nextId = 1;
@@ -93,5 +95,23 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       candidate.id === routine.id ? routine : candidate
     );
     return { type: 'saved', routine: structuredClone(routine) };
+  }
+
+  async deleteRoutine(request: RoutineIdRequest): Promise<DeleteRoutineResult> {
+    this.deletedRequests.push(request);
+
+    if (!this.routines.some(candidate => candidate.id === request.id)) {
+      return notFound;
+    }
+
+    this.routines = this.routines
+      .filter(candidate => candidate.id !== request.id)
+      .map(candidate => ({
+        ...candidate,
+        entries: candidate.entries.filter(
+          entry => !('routine' in entry) || entry.routine.id !== request.id
+        ),
+      }));
+    return { type: 'deleted' };
   }
 }

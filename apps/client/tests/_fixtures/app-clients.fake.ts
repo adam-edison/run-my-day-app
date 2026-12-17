@@ -3,6 +3,7 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
+import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -34,6 +35,7 @@ import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
+import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
@@ -43,6 +45,7 @@ import type {
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
+  taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
@@ -85,6 +88,7 @@ function createAppUpdateClientsFake({
 
 function createDataClientsFake({
   taskApi = new TaskApiFake(),
+  taskViewApi = new TaskViewApiFake(),
   routineApi = new RoutineApiFake(),
   healthApi = new HealthApiFake(),
   historyApi = new HistoryApiFake(),
@@ -96,6 +100,7 @@ function createDataClientsFake({
   const copiedSteps = new CopiedStepsClient();
   return {
     taskApi,
+    taskViewApi,
     routineApi,
     copiedSteps,
     healthApi,

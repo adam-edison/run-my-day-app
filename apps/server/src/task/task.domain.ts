@@ -23,24 +23,33 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { api } from '../api/api.domain';
 
-export interface NewTask extends CreateTaskRequest {
+export interface NewTask extends Pick<
+  CreateTaskRequest,
+  'title' | 'priority' | 'due' | 'repeat' | 'operationId'
+> {
   status: TaskStatus;
-  priority: TaskPriority;
   steps: StepUpdate[];
   userId: string;
+}
+
+export interface TaskCreation {
+  task: Task;
+  isNew: boolean;
 }
 
 export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  lastCompletedAt: string | null;
 }
 
 export interface TaskRepositoryInterface {
-  createTask(task: NewTask): Promise<Task>;
+  createTask(task: NewTask): Promise<TaskCreation>;
   findTasks(userId: string): Promise<Task[]>;
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
@@ -59,6 +68,7 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']>;
 }
 
 export interface TaskRecurrenceServiceInput {

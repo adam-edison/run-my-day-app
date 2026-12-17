@@ -1,6 +1,8 @@
 import { moveKeyedDraft } from '../../src/editor/keyed-draft.helpers';
 import { describe, expect, it } from 'vitest';
 
+import type { Step } from '../../src/task/task.domain';
+import type { StepDraft } from '../../src/task-editor/step-draft.domain';
 import {
   addStepDraft,
   changeStepEstimateDraft,
@@ -14,65 +16,78 @@ import {
 describe('step drafts in the task editor', () => {
   it('keys each loaded step by its ID', () => {
     const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
-    const steps = [
-      { id, title: 'Dishes', estimateSeconds: 600, status: 'done' as const, timeSpentSeconds: 540 },
+    const steps: Step[] = [
+      {
+        id,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        status: 'done',
+        timeSpentSeconds: 540,
+      },
     ];
 
     expect(toStepDrafts(steps)).toEqual([
-      { key: id, title: 'Dishes', estimateSeconds: 600, status: 'done' },
+      { key: id, title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'done' },
     ]);
   });
 
   it('adds a step titled with its number and a 5-minute estimate at the end', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     expect(addStepDraft(steps, 'new-1')).toEqual([
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'new-1', title: 'Step 2', estimateSeconds: 300, status: 'ready' as const },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'new-1', title: 'Step 2', estimateSeconds: 300, loopCount: 1, status: 'ready' },
     ]);
   });
 
   it('renames only the chosen step', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     expect(renameStepDraft(steps, 'floor', 'Mop floor')).toEqual([
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Mop floor', estimateSeconds: 600, status: 'ready' as const },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Mop floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ]);
   });
 
   it('changes only the estimate of the chosen step', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     expect(changeStepEstimateDraft(steps, 'floor', 90)).toEqual([
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 90, status: 'ready' as const },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 90, loopCount: 1, status: 'ready' },
     ]);
   });
 
   it('joins pasted lines of a step title with spaces', () => {
-    const steps = [
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
     ];
 
     expect(renameStepDraft(steps, 'counters', 'Step C\nStep D')).toEqual([
-      { key: 'counters', title: 'Step C Step D', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: 'counters',
+        title: 'Step C Step D',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready',
+      },
     ]);
   });
 
   it('moves Floor to the top of Clean kitchen', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     const moved = moveKeyedDraft(steps, 'floor', 0);
@@ -81,9 +96,9 @@ describe('step drafts in the task editor', () => {
   });
 
   it('keeps the order when a step moves past the end of the list', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     const moved = moveKeyedDraft(steps, 'floor', 2);
@@ -92,34 +107,34 @@ describe('step drafts in the task editor', () => {
   });
 
   it('deletes Dishes and Floor from Clean kitchen', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
 
     expect(deleteStepDrafts(steps, ['dishes', 'floor'])).toEqual({
       type: 'deleted',
       steps: [
-        { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+        { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
       ],
     });
   });
 
   it("refuses to delete every one of a task's steps", () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
     ];
 
     expect(deleteStepDrafts(steps, ['dishes', 'counters'])).toEqual({ type: 'refused' });
   });
 
   it('lists the selected steps in list order, whatever order they were selected in', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     const copied = toSelectedStepDrafts(steps, ['floor', 'dishes']);
@@ -128,14 +143,14 @@ describe('step drafts in the task editor', () => {
   });
 
   it('pastes copied steps after the chosen step, in their copied order, as new steps', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
-    const copied = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'done' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const copied: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'done' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
 
     const pasted = pasteStepDrafts(steps, {
@@ -145,21 +160,21 @@ describe('step drafts in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' },
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' },
-      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600, status: 'ready' },
-      { key: 'pasted-1', title: 'Floor', estimateSeconds: 900, status: 'ready' },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'counters', title: 'Counters', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      { key: 'pasted-0', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'pasted-1', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ]);
   });
 
   it('pastes copied steps before the chosen step', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
-    const copied = [
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const copied: StepDraft[] = [
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
 
     const pasted = pasteStepDrafts(steps, {
@@ -172,12 +187,12 @@ describe('step drafts in the task editor', () => {
   });
 
   it('pastes copied steps at the end of the list', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
-    const copied = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+    const copied: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
 
     const pasted = pasteStepDrafts(steps, {
@@ -190,11 +205,11 @@ describe('step drafts in the task editor', () => {
   });
 
   it('leaves the steps unchanged when the chosen step is no longer in the list', () => {
-    const steps = [
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+    const steps: StepDraft[] = [
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ];
-    const copied = [
-      { key: 'floor', title: 'Floor', estimateSeconds: 900, status: 'ready' as const },
+    const copied: StepDraft[] = [
+      { key: 'floor', title: 'Floor', estimateSeconds: 900, loopCount: 1, status: 'ready' },
     ];
 
     const pasted = pasteStepDrafts(steps, {
@@ -204,7 +219,7 @@ describe('step drafts in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, status: 'ready' as const },
+      { key: 'dishes', title: 'Dishes', estimateSeconds: 600, loopCount: 1, status: 'ready' },
     ]);
   });
 });

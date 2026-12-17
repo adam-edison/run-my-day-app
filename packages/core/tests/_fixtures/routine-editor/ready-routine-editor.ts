@@ -14,15 +14,18 @@ export function toTask(title: string, estimateSeconds: number): Task {
     id: crypto.randomUUID(),
     title: 'Do it',
     estimateSeconds,
+    loopCount: 1,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
   return {
     id: crypto.randomUUID(),
     createdAt: '2026-12-15T06:00:00.000Z',
+    lastCompletedAt: null,
     title,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps: [step],
     due: null,
     repeat: null,
@@ -50,17 +53,22 @@ export async function startReadyRoutineEditor({
     .fn<RoutineEditorApiInterface['saveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine }),
   createTask = vi.fn<TaskApiInterface['createTask']>(),
+  deleteRoutine = vi
+    .fn<RoutineEditorApiInterface['deleteRoutine']>()
+    .mockResolvedValue({ type: 'deleted' }),
 }: {
   routine: Routine;
   tasks?: Task[];
   routines?: Routine[];
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
+  deleteRoutine?: RoutineEditorApiInterface['deleteRoutine'];
 }) {
   const routineApi = {
     listRoutines: vi.fn().mockResolvedValue(routines),
     getRoutine: vi.fn().mockResolvedValue({ type: 'loaded', routine }),
     saveRoutine,
+    deleteRoutine,
   };
   const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };

@@ -12,6 +12,7 @@ describe('short repeat rules in the task list', () => {
         id: 's1',
         title: 'First step',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -159,8 +160,10 @@ describe('short repeat rules in the task list', () => {
       rows.map(({ title, repeat }, index) => ({
         id: `task-${index}`,
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title,
         steps,
         due: { date: '2026-12-21', time: null },

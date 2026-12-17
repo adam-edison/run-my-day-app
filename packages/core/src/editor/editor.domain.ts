@@ -1,3 +1,6 @@
+export type EditorPhase =
+  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
+
 export type AutosaveState = 'waiting' | 'saving' | 'resuming' | 'invalid' | 'retrying' | 'refused';
 
 export interface KeyedDraft {

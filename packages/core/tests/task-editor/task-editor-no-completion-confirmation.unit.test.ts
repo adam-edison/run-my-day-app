@@ -19,6 +19,7 @@ describe('completions that show no completion confirmation in the task editor ma
       id: firstStepId,
       title: 'Fill the can',
       estimateSeconds: 120,
+      loopCount: 1,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -26,13 +27,16 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '8a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
       title: 'Water each pot',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -65,13 +69,16 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
       title: 'Call the bank',
       estimateSeconds: 300,
+      loopCount: 1,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: null,
       title: 'Call the bank',
       status: 'ready' as const,
@@ -100,13 +107,16 @@ describe('completions that show no completion confirmation in the task editor ma
       id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
       title: 'Fill the can',
       estimateSeconds: 120,
+      loopCount: 1,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },

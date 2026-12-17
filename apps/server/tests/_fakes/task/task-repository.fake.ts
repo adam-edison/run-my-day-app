@@ -2,27 +2,57 @@ import { randomUUID } from 'node:crypto';
 
 import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 
-import type { NewTask, TaskRepositoryInterface, TaskUpdate } from '../../../src/task/task.domain';
+import type {
+  NewTask,
+  TaskCreation,
+  TaskRepositoryInterface,
+  TaskUpdate,
+} from '../../../src/task/task.domain';
 import { TaskNotFoundError } from '../../../src/task/task.error';
 
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
+  private readonly taskIdsByOperation = new Map<string, string>();
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({
+    title,
+    status,
+    priority,
+    steps,
+    due,
+    repeat,
+    userId,
+    operationId,
+  }: NewTask): Promise<TaskCreation> {
+    const operationKey = `${userId} ${operationId}`;
+    const firstTaskId = this.taskIdsByOperation.get(operationKey);
+    const firstTask = this.tasksByUser.get(userId)?.find(task => task.id === firstTaskId);
+
+    if (operationId !== undefined && firstTask !== undefined) {
+      return { task: { ...firstTask }, isNew: false };
+    }
+
     const createdAt = new Date().toISOString();
     const task = {
       id: randomUUID(),
       title,
       status,
       priority,
+      notes: '',
       createdAt,
       steps: toSteps(steps),
-      due: null,
-      repeat: null,
+      due,
+      repeat,
+      lastCompletedAt: null,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
-    return { ...task };
+
+    if (operationId !== undefined) {
+      this.taskIdsByOperation.set(operationKey, task.id);
+    }
+
+    return { task: { ...task }, isNew: true };
   }
 
   async findTasks(userId: string): Promise<Task[]> {
@@ -44,16 +74,18 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
   }
 
   async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
+    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const task = this.requireTask(id, userId);
     task.title = title;
     task.status = status;
     task.priority = priority;
+    task.notes = notes;
     task.steps = toSteps(steps);
     task.due = due;
     task.repeat = repeat;
+    task.lastCompletedAt = lastCompletedAt;
     return { ...task };
   }
 

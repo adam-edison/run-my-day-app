@@ -8,9 +8,11 @@ describe('a task that does not restart', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Buy stamps',
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-06-01', time: null },
       repeat: null,
       steps: [
@@ -18,6 +20,7 @@ describe('a task that does not restart', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
           status: 'done' as const,
           timeSpentSeconds: 2100,
         },
@@ -40,9 +43,11 @@ describe('a task that does not restart', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-05-20T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Water plants',
       status: 'started' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-06-01', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -54,6 +59,7 @@ describe('a task that does not restart', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Water plants',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

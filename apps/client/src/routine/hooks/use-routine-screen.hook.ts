@@ -6,13 +6,21 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import {
+  useAddressKey,
+  useKeepOnExpiry,
+  useKeptInput,
+} from '../../authentication/hooks/use-kept-input.hook';
+import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useRoutineScreen() {
-  const [name, setName] = useState('');
+  const keptInputKey = useAddressKey('routine-name');
+  const nameField = useAddFieldText(useKeptInput<string>(keptInputKey) ?? '');
+  useKeepOnExpiry(keptInputKey, nameField.text === '' ? null : nameField.text);
   const { routineApi } = useAppClients();
   const [machine] = useState(() =>
-    createRoutineScreenMachine(routineApi, { clearName: () => setName('') })
+    createRoutineScreenMachine(routineApi, { clearName: nameField.clearSubmittedText })
   );
   const [snapshot, send, actor] = useMachine(machine);
   const refresh = useCallback(() => actor.send({ type: 'refreshed' }), [actor]);
@@ -22,7 +30,7 @@ export function useRoutineScreen() {
   const state: RoutineScreenState = {
     phase: snapshot.value,
     routines,
-    name,
+    name: nameField.text,
     nameError,
     saveRejection,
   };
@@ -30,13 +38,15 @@ export function useRoutineScreen() {
   return {
     state,
     changeName(value: string): void {
-      if (actor.getSnapshot().value === 'ready') {
-        setName(value);
-        send({ type: 'nameChanged' });
-      }
+      nameField.setText(value);
+      send({ type: 'nameChanged' });
+    },
+    clearName(): void {
+      nameField.setText('');
+      send({ type: 'nameChanged' });
     },
     submitRoutine(): void {
-      send({ type: 'submitted', name });
+      send({ type: 'submitted', name: nameField.submitText() });
     },
     refreshRoutines: refresh,
   };

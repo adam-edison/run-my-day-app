@@ -30,9 +30,11 @@ describe('History days with status changes', () => {
       {
         id: taskId,
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         title: 'Errands',
         status: 'done' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         steps: [
@@ -40,6 +42,7 @@ describe('History days with status changes', () => {
             id: stepId,
             title: 'Buy stamps',
             estimateSeconds: 1200,
+            loopCount: 1,
             status: 'done' as const,
             timeSpentSeconds: 2100,
           },
