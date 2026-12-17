@@ -37,6 +37,10 @@ export async function readTaskThroughApi(page: Page, id: string): Promise<TaskPr
   return response.json();
 }
 
+export async function completeTaskThroughApi(page: Page, id: string): Promise<void> {
+  await page.request.post(`/api/tasks/${id}/complete`, { headers: csrf, failOnStatusCode: true });
+}
+
 export async function markStepDoneThroughApi(
   page: Page,
   { id, stepId, timeSpentSeconds }: { id: string; stepId: string; timeSpentSeconds: number }

@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
 
 import { isAbove, isInsideScreen, isPageInsideScreenWidth } from './boxes';
-import type { RefusalPlacement } from './refusal-placement.domain';
+import type { EditorRefusalLayout } from './refusal-layout.domain';
 
-export async function readRefusalPlacement(page: Page): Promise<RefusalPlacement> {
+export async function readEditorRefusalLayout(page: Page): Promise<EditorRefusalLayout> {
   const editor = page.getByRole('form', { name: 'Edit task' });
   const saveLine = editor.getByText('Not saved.', { exact: true });
   const reason = editor.getByRole('alert');

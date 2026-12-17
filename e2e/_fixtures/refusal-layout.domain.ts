@@ -1,4 +1,4 @@
-export interface RefusalPlacement {
+export interface EditorRefusalLayout {
   isPageInsideScreenWidth: boolean;
   isReasonInsideScreen: boolean;
   isReasonBetweenSaveLineAndTitle: boolean;
