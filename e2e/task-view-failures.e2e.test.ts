@@ -30,7 +30,7 @@ test.describe('task views when something goes wrong', () => {
     await expect(page.getByText('Could not load your views.')).toBeVisible();
     await page.unroute('**/rpc/taskViews/list');
     await page.getByRole('button', { name: 'Try again' }).click();
-    await expect(views.getByRole('button', { name: 'Bills' })).toBeVisible();
+    await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await filters.getByRole('button', { name: 'Add filter' }).click();
@@ -50,7 +50,7 @@ test.describe('task views when something goes wrong', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
 
-    await views.getByRole('button', { name: 'Bills' }).click();
+    await views.getByRole('button', { name: 'Bills', exact: true }).click();
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await expect(page.getByText('Not saved. Choose a value for each filter.')).toBeVisible();
     await page.reload();

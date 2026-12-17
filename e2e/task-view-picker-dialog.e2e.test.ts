@@ -17,7 +17,7 @@ test.describe('task view picker dialog on a phone', () => {
     const viewTitle = page.getByRole('button', { name: /^View, / });
     const dialog = page.getByRole('dialog', { name: 'Choose a view' });
     const views = dialog.getByLabel('Views', { exact: true });
-    const viewRows = views.getByRole('button');
+    const viewRows = views.getByRole('button').filter({ hasText: /\S/ });
     const findBox = dialog.getByLabel('Find a view');
     const laidOut = {
       arePartsOnScreen: true,
