@@ -22,7 +22,7 @@ export function toShortcutContents({ event }: DueDialogPieceInput) {
 
 export function toPresetContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'presetChosen');
-  return { preset: event.preset, endsError: null };
+  return { preset: event.preset, custom: null, endsError: null };
 }
 
 export function toDraftContents({ context, event }: DueDialogPieceInput) {

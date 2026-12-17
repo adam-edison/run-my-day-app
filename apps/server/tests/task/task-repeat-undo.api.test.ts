@@ -50,6 +50,7 @@ describe('undoing changes to a recurring task through the API', () => {
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
+        lastCompletedAt: null,
       },
     });
 

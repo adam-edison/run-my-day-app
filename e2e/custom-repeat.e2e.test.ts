@@ -39,7 +39,7 @@ test.describe('custom repeat page', () => {
     await expect(dialog.getByRole('button', { name: 'Repeat by, By due dates' })).toBeVisible();
     await expect(
       dialog.getByText('Due dates keep the rhythm. Completion date keeps the gap.')
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(everyField(page)).toHaveValue('1');
     await expect(skipWeekends).toHaveAttribute('aria-checked', 'false');
     await expect(dialog.getByRole('button', { name: 'Set date' })).toHaveCount(0);
