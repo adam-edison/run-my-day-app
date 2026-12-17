@@ -102,3 +102,9 @@ export type MenuFieldProps = PropsWithChildren<{
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
 }>;
+
+export type PopoverProps = PropsWithChildren<{
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  onClose: () => void;
+}>;

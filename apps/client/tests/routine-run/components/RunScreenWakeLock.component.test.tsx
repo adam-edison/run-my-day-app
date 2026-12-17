@@ -1,6 +1,7 @@
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 
 import { ScreenWakeLockFake } from '../../_fakes/screen-wake-lock/screen-wake-lock.fake';
+import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { openShowerRun } from '../../_fixtures/routine-run/run-screen';
 
 describe('screen wake lock on the run screen', () => {
@@ -73,7 +74,7 @@ describe('screen wake lock on the run screen', () => {
     expect(screenWakeLock.events).toEqual(['taken 1', 'released 1']);
   });
 
-  it('shows Keep screen awake off with a red info button that explains a refusal', async () => {
+  it('shows Keep screen awake off with an info button that opens an explanation of a refusal and closes it on a close request', async () => {
     const screenWakeLock = new ScreenWakeLockFake(true);
     const user = userEvent.setup();
     const message = 'The app could not keep the screen on, so it may turn off during this run.';
@@ -82,16 +83,17 @@ describe('screen wake lock on the run screen', () => {
     const info = await screen.findByRole('button', { name: 'Why the screen may turn off' });
     const isShownBeforePress = screen.queryByText(message) !== null;
     await user.press(info);
-    const isShownAfterFirstPress = screen.queryByText(message) !== null;
-    await user.press(info);
+    const isShownAfterPress = screen.queryByText(message) !== null;
+    const popover = getOnlyHostElement(node => typeof node.props.onRequestClose === 'function');
+    await fireEvent(popover, 'requestClose');
 
     expect(screen.getByRole('button', { name: 'Keep screen awake' })).toHaveProp(
       'aria-pressed',
       false
     );
-    expect({ isShownBeforePress, isShownAfterFirstPress }).toEqual({
+    expect({ isShownBeforePress, isShownAfterPress }).toEqual({
       isShownBeforePress: false,
-      isShownAfterFirstPress: true,
+      isShownAfterPress: true,
     });
     expect(screen.queryByText(message)).not.toBeOnTheScreen();
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
