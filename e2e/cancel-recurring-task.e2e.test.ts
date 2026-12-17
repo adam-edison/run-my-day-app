@@ -1,5 +1,6 @@
 import { createAccount } from './_fixtures/account';
-import { chooseCanceled, readCancelDialogLayout } from './_fixtures/cancel-recurring-task';
+import { chooseCanceled } from './_fixtures/cancel-recurring-task';
+import { readPopupLayout } from './_fixtures/popup-layout';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
@@ -20,7 +21,7 @@ test.describe('canceling a recurring task', () => {
     });
     const saved = page.getByText('All changes saved');
     const row = page.getByRole('listitem').filter({ hasText: title });
-    const laidOut = { isDialogInsideScreen: true, arePartsInsideDialog: true, arePartsApart: true };
+    const laidOut = { isOnScreen: true, arePartsInside: true, arePartsApart: true };
 
     await createAccount(page, 'cancel-recurring-task@example.com');
     await addAndOpenTask(page, title);
@@ -37,7 +38,7 @@ test.describe('canceling a recurring task', () => {
       { width: 393, height: 659 },
     ]) {
       await page.setViewportSize(viewport);
-      await expect.poll(() => readCancelDialogLayout(page)).toEqual(laidOut);
+      await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await dialog.getByRole('button', { name: 'Keep task' }).click();
