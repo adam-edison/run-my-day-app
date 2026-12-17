@@ -86,6 +86,39 @@ describe('routines screen', () => {
     expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
   });
 
+  it('keeps Add routine disabled until the name has text, then adds the routine with it', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+
+    expect(screen.getByPlaceholderText('Type here to create a routine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
+
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, 'Morning routine');
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeEnabled();
+    await user.press(screen.getByRole('button', { name: 'Add routine' }));
+
+    expect(await screen.findByText('Morning routine')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
+  });
+
+  it('empties the name and removes the name error when the user presses Clear', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+    const field = screen.getByLabelText('Routine name');
+
+    await user.type(field, ' ', { submitEditing: true });
+    expect(await screen.findByText('Enter a name.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(field).toHaveDisplayValue('');
+    expect(screen.queryByText('Enter a name.')).toBeNull();
+    expect(screen.getByText('No routines yet.')).toBeOnTheScreen();
+  });
+
   it('shows "Enter a name." for a name of only spaces and adds nothing', async () => {
     const user = userEvent.setup();
     await openTasks(createAppClientsFake(), '/routines');
