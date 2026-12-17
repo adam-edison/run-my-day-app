@@ -1,6 +1,4 @@
-import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
-import { toNewTaskValues } from '@run-my-day/core/task-view-picker';
 import { View } from 'react-native';
 
 import { Card } from '../../layout/components/Card.component';
@@ -35,15 +33,7 @@ export function TasksScreen() {
     showDoneAndCanceled,
   } = useTaskScreen();
   const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
-  const { chosenName, viewListProps, newTaskFilter } = picker;
-  const newTaskValues =
-    newTaskFilter === null
-      ? null
-      : toNewTaskValues({
-          filter: newTaskFilter,
-          defaults: emptyNewTaskDraft,
-          today: calendarSettings.today,
-        });
+  const { chosenName, viewListProps, newTaskValues } = picker;
   const taskListView = toTaskListView(state, picker.pickedTasks.length, picker.isNarrowed);
   const isLoaded = taskListView !== 'loading' && taskListView !== 'loadFailed';
   useScreenCount(isLoaded ? picker.pickedTasks.length : null);

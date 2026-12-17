@@ -38,7 +38,6 @@ export function useTaskScreen() {
     phase: snapshot.value,
     tasks,
     dayAndTimeHistory,
-    draft: newTask.draft,
     titleError,
     dueError,
     saveRejection,

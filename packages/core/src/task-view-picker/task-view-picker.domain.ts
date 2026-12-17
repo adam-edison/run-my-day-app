@@ -174,6 +174,8 @@ export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView];
 
 export type NewTaskValues = Pick<NewTaskDraft, 'status' | 'priority' | 'due'>;
 
+export type NewTaskValueField = keyof NewTaskValues;
+
 export interface NewTaskValuesInput {
   filter: TaskViewGroup;
   defaults: NewTaskValues;

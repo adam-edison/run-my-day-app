@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { toNewTaskValues } from '../../src/task-view-picker/new-task-values.helpers';
+import {
+  toNewTaskValues,
+  withNewTaskValues,
+} from '../../src/task-view-picker/new-task-values.helpers';
 import { inboxTaskView } from '../../src/task-view-picker/task-view-picker.domain';
 import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
 import { toAllFilter } from '../_fixtures/task-view/view-filters';
@@ -14,7 +17,7 @@ const defaults = {
 const today = '2026-12-16';
 
 describe('the values a new task takes from the view filter', () => {
-  it('keeps Inbox, no priority, and no due date for a filter with no conditions', () => {
+  it('keeps Inbox, no priority, and no due date for a view whose filter has no conditions', () => {
     const values = toNewTaskValues({ filter: toAllFilter(), defaults, today });
 
     expect(values).toEqual({ status: 'inbox', priority: 'none', due: { date: '', time: '' } });
@@ -107,6 +110,44 @@ describe('the values a new task takes from the view filter', () => {
       status: 'ready',
       priority: 'none',
       due: { date: '2026-12-18', time: '' },
+    });
+  });
+
+  it('takes Ready, which matches both "status is not Inbox" and "status is Ready"', () => {
+    const filter = toAllFilter(
+      { property: 'status', operator: 'isNot', value: 'inbox' },
+      { property: 'status', operator: 'is', value: 'ready' }
+    );
+
+    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('ready');
+  });
+
+  it('keeps Started chosen before adding in a "status is Ready" view', () => {
+    const filter = toAllFilter({ property: 'status', operator: 'is', value: 'ready' });
+    const values = toNewTaskValues({ filter, defaults, today });
+    const draft = { ...defaults, title: 'Call bank', status: 'started' as const, repeat: null };
+
+    const added = withNewTaskValues(draft, ['status'], values);
+
+    expect(added.status).toBe('started');
+  });
+
+  it('takes the view values for every field not chosen before adding', () => {
+    const filter = toAllFilter(
+      { property: 'status', operator: 'is', value: 'ready' },
+      { property: 'due', operator: 'isNotEmpty' }
+    );
+    const values = toNewTaskValues({ filter, defaults, today });
+    const draft = { ...defaults, title: 'Pay rent', priority: 'high' as const, repeat: null };
+
+    const added = withNewTaskValues(draft, ['priority'], values);
+
+    expect(added).toEqual({
+      title: 'Pay rent',
+      status: 'ready',
+      priority: 'high',
+      due: { date: '2026-12-16', time: '' },
+      repeat: null,
     });
   });
 });

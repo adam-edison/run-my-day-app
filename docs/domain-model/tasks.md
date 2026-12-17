@@ -32,7 +32,7 @@ Inbox view      -> Call the dentist
 no conditions   -> Prep slides, Call the dentist
 ```
 
-A task created on the Tasks page with a view selected takes a value that matches each filter condition of the view. A field keeps its default when the default already matches. Otherwise, it takes the one value the condition names, today for a date condition such as "is not empty" or "before Friday", or the first value of "is any of". When no value can match, the field keeps its default. You can change any value before you add the task.
+A task created on the Tasks page with a view chosen takes a value that matches each filter condition of the view. A field keeps its default when the default already matches. Otherwise, it takes the one value the condition names, today for a date condition such as "is not empty" or "before Friday", or the first value of "is any of". When no value can match, the field keeps its default. You can change any value before you add the task.
 
 ```text
 Today is Wednesday, December 16.
@@ -168,7 +168,7 @@ Done and Canceled are terminal statuses. A task with a terminal status cannot be
   you set its due date to Friday  -> saved
 ```
 
-The Inbox status marks a new task. Every new task starts in Inbox, except a task created inside a routine and a task created on the Tasks page with a view selected. A task created inside a routine is Ready, repeats daily, and is due today. A task created on the Tasks page with a view selected follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run.
+The Inbox status marks a new task. Every new task starts in Inbox, except a task added to a routine in the routine editor and a task created on the Tasks page with a view chosen. A task added to a routine in the routine editor is Ready, repeats daily, and is due today. A task created on the Tasks page with a view chosen follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run.
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you open the Inbox view, find "Call the dentist", and set its status to Ready.
 

@@ -1,4 +1,4 @@
-import { newTaskStatusSchema } from '../task/new-task.domain';
+import { type NewTaskDraft, newTaskStatusSchema } from '../task/new-task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 import { taskViewOperators } from '../task-view/task-view-operators.helpers';
 import { resolveTaskViewOperand } from '../task-view/task-view-tasks.helpers';
@@ -10,6 +10,7 @@ import type {
 } from '../task-view/task-view.domain';
 import type {
   NewTaskOptionInput,
+  NewTaskValueField,
   NewTaskValues,
   NewTaskValuesInput,
 } from './task-view-picker.domain';
@@ -34,32 +35,60 @@ export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput)
   return { status, priority, due };
 }
 
+export function withNewTaskValues(
+  draft: NewTaskDraft,
+  chosenFields: NewTaskValueField[],
+  values: NewTaskValues | null
+): NewTaskDraft {
+  if (values === null) {
+    return draft;
+  }
+
+  return {
+    ...draft,
+    status: chosenFields.includes('status') ? draft.status : values.status,
+    priority: chosenFields.includes('priority') ? draft.priority : values.priority,
+    due: chosenFields.includes('due') ? draft.due : values.due,
+  };
+}
+
 function toOptionValue<Option extends string>({
   conditions,
   fallback,
   options,
   today,
 }: NewTaskOptionInput<Option>): Option {
-  const missed = conditions.find(condition => !isMatch(fallback, condition, today));
-  if (missed === undefined) {
-    return fallback;
-  }
-
-  const named = missed.operator === 'is' ? [missed.value] : [];
-  const listed = missed.operator === 'isAnyOf' && Array.isArray(missed.value) ? missed.value : [];
-  const value = [...named, ...listed].find(item => options.some(option => option === item));
+  const candidates = [fallback, ...conditions.flatMap(toNamedValues)];
+  const value = candidates.find(
+    item => options.some(option => option === item) && isEveryMatch(item, conditions, today)
+  );
   return options.find(option => option === value) ?? fallback;
 }
 
 function toDueDate(conditions: TaskViewCondition[], fallback: string, today: string): string {
   const fallbackValue = fallback === '' ? null : fallback;
-  const missed = conditions.find(condition => !isMatch(fallbackValue, condition, today));
-  if (missed === undefined) {
+  if (isEveryMatch(fallbackValue, conditions, today)) {
     return fallback;
   }
 
-  const operand = resolveTaskViewOperand(missed.value, today);
-  return missed.operator === 'is' && typeof operand === 'string' ? operand : today;
+  const named = conditions.flatMap(condition => {
+    const operand = resolveTaskViewOperand(condition.value, today);
+    return condition.operator === 'is' && typeof operand === 'string' ? [operand] : [];
+  });
+  const candidates = [...named, today];
+  return candidates.find(date => isEveryMatch(date, conditions, today)) ?? candidates[0] ?? today;
+}
+
+function toNamedValues({ operator, value }: TaskViewCondition): string[] {
+  if (operator === 'is' && typeof value === 'string') {
+    return [value];
+  }
+
+  return operator === 'isAnyOf' && Array.isArray(value) ? value : [];
+}
+
+function isEveryMatch(value: TaskViewValue, conditions: TaskViewCondition[], today: string) {
+  return conditions.every(condition => isMatch(value, condition, today));
 }
 
 function isMatch(value: TaskViewValue, condition: TaskViewCondition, today: string): boolean {
