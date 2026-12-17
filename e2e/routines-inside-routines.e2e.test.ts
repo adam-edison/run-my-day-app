@@ -76,9 +76,9 @@ test.describe('routines inside routines', () => {
     );
   });
 
-  test('follows an inner routine changed and a task deleted in another tab', async ({
+  test('follows an inner routine changed and a task deleted on another device', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-other-tab@example.com');
@@ -91,9 +91,9 @@ test.describe('routines inside routines', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
-    const otherTab = await context.newPage();
+    const otherDevice = await openOtherDevice();
 
-    await saveRoutineThroughApi(otherTab, {
+    await saveRoutineThroughApi(otherDevice, {
       id: cleaning,
       name: 'Cleaning routine',
       entries: [...cleaningEntries, { taskId: mop }],
@@ -103,11 +103,11 @@ test.describe('routines inside routines', () => {
 
     await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
 
-    await otherTab.goto('/tasks');
-    await otherTab.getByRole('link', { name: 'Sweep floor', exact: true }).click();
-    await otherTab.getByRole('button', { name: 'Delete task' }).click();
-    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
-    await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
+    await otherDevice.goto('/tasks');
+    await otherDevice.getByRole('link', { name: 'Sweep floor', exact: true }).click();
+    await otherDevice.getByRole('button', { name: 'Delete task' }).click();
+    const deleted = otherDevice.waitForResponse('**/rpc/tasks/delete');
+    await otherDevice.getByRole('button', { name: 'Delete', exact: true }).click();
     await deleted;
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

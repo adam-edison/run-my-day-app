@@ -26,6 +26,7 @@ import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain
 import type {
   ConnectionEventsInterface,
   DeviceDataInterface,
+  TabLockInterface,
 } from './device-data/device-data.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
@@ -41,6 +42,7 @@ export interface AppClients {
   deviceTimeZone: DeviceTimeZoneInterface;
   deviceData: DeviceDataInterface;
   connectionEvents: ConnectionEventsInterface;
+  tabLock: TabLockInterface;
   syncApis: SyncApis;
   clock: ClockClientInterface;
   ids: IdClientInterface;

@@ -10,6 +10,7 @@ import { KeptInputClient } from '../../src/authentication/api/kept-input.client'
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import { ConnectionEventsClient } from '../../src/device-data/api/connection-events.client';
+import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
 import type {
   PasswordStrengthInterface,
   RememberedSignInInterface,
@@ -90,6 +91,7 @@ function createDataClientsFake({
   return {
     deviceData: new DeviceDataFake(),
     connectionEvents: new ConnectionEventsClient(),
+    tabLock: new TabLockClient(),
     syncApis: createSyncApisFake(),
     taskApi,
     taskViewApi,

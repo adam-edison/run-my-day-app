@@ -27,24 +27,24 @@ test.describe('routine after task changes', () => {
     await expect(page.getByText('1 task · 1 step · 5 min')).toBeVisible();
   });
 
-  test('drops a task deleted in another browser tab when the routine tab shows again', async ({
+  test('drops a task deleted on another device when the routine page shows again', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-delete-other-tab@example.com', [
       'Shower',
       'Vitamins',
     ]);
-    const otherTab = await context.newPage();
+    const otherDevice = await openOtherDevice();
 
-    await otherTab.goto('/tasks');
-    await otherTab.getByRole('link', { name: 'Vitamins', exact: true }).click();
-    await otherTab.getByRole('button', { name: 'Delete task' }).click();
-    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
-    await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
+    await otherDevice.goto('/tasks');
+    await otherDevice.getByRole('link', { name: 'Vitamins', exact: true }).click();
+    await otherDevice.getByRole('button', { name: 'Delete task' }).click();
+    const deleted = otherDevice.waitForResponse('**/rpc/tasks/delete');
+    await otherDevice.getByRole('button', { name: 'Delete', exact: true }).click();
     await deleted;
-    await expect(otherTab.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
+    await expect(otherDevice.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
@@ -52,20 +52,20 @@ test.describe('routine after task changes', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('drops a task deleted in another tab and saves again when a routine change is refused for it', async ({
+  test('drops a task deleted on another device and saves again when a routine change is refused for it', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const nameField = page.getByLabel('Name', { exact: true });
     await openRoutineWithTasks(page, 'routine-delete-refused@example.com', ['Shower', 'Vitamins']);
-    const otherTab = await context.newPage();
-    await otherTab.goto('/tasks');
-    await otherTab.getByRole('link', { name: 'Vitamins', exact: true }).click();
-    await otherTab.getByRole('button', { name: 'Delete task' }).click();
-    await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
-    await expect(otherTab.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
-    await otherTab.close();
+    const otherDevice = await openOtherDevice();
+    await otherDevice.goto('/tasks');
+    await otherDevice.getByRole('link', { name: 'Vitamins', exact: true }).click();
+    await otherDevice.getByRole('button', { name: 'Delete task' }).click();
+    await otherDevice.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(otherDevice.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
+    await otherDevice.close();
 
     await nameField.fill('Early routine');
 
@@ -95,18 +95,18 @@ test.describe('routine after task changes', () => {
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
   });
 
-  test('shows a task renamed in another browser tab when the routine tab shows again', async ({
+  test('shows a task renamed on another device when the routine page shows again', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-task-renamed@example.com', ['Shower', 'Vitamins']);
-    const otherTab = await context.newPage();
+    const otherDevice = await openOtherDevice();
 
-    await otherTab.goto('/tasks');
-    await otherTab.getByRole('link', { name: 'Shower', exact: true }).click();
-    await otherTab.getByLabel('Title', { exact: true }).fill('Cold shower');
-    await expect(otherTab.getByText('All changes saved').locator('visible=true')).toBeVisible();
+    await otherDevice.goto('/tasks');
+    await otherDevice.getByRole('link', { name: 'Shower', exact: true }).click();
+    await otherDevice.getByLabel('Title', { exact: true }).fill('Cold shower');
+    await expect(otherDevice.getByText('All changes saved').locator('visible=true')).toBeVisible();
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 

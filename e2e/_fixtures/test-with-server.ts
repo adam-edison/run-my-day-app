@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 
-import { expect, test as base } from '@playwright/test';
+import { type BrowserContext, expect, test as base } from '@playwright/test';
 
 import { migrateTestDatabase } from '../../apps/server/tests/_fixtures/database/prepare-test-database';
 import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
@@ -10,13 +10,13 @@ import {
   findFreeServerAddress,
   startServerChild,
 } from '../../apps/server/tests/_fixtures/server-child';
-import type { ServerFixtures, WebBuildFixtures } from './server.domain';
+import type { OtherDeviceFixtures, ServerFixtures, WebBuildFixtures } from './server.domain';
 import { provideWebDirectory } from './web-build';
 
 const POSTGRES_START_TIMEOUT_MILLISECONDS = 120_000;
 const SERVER_START_TIMEOUT_MILLISECONDS = 15_000;
 
-export const test = base.extend<WebBuildFixtures, ServerFixtures>({
+export const test = base.extend<WebBuildFixtures & OtherDeviceFixtures, ServerFixtures>({
   isWebBuildCopied: [false, { option: true }],
 
   webDirectory: async ({ isWebBuildCopied }, use) => provideWebDirectory(isWebBuildCopied, use),
@@ -24,6 +24,19 @@ export const test = base.extend<WebBuildFixtures, ServerFixtures>({
   context: async ({ context }, use) => {
     await use(context);
     await context.unrouteAll({ behavior: 'ignoreErrors' });
+  },
+
+  openOtherDevice: async ({ browser, context, baseURL, viewport }, use) => {
+    const otherContexts: BrowserContext[] = [];
+
+    await use(async () => {
+      const storageState = await context.storageState();
+      const otherContext = await browser.newContext({ baseURL, viewport, storageState });
+      otherContexts.push(otherContext);
+      return otherContext.newPage();
+    });
+
+    await Promise.all(otherContexts.map(otherContext => otherContext.close()));
   },
 
   testPostgres: [

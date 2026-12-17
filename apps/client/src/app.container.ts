@@ -23,6 +23,7 @@ import { DeviceTaskClient } from './device-data/api/device-task.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
+import { TabLockClient } from './device-data/api/tab-lock.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
@@ -80,6 +81,7 @@ export function createAppClients(): AppClients {
     deviceTimeZone: new DeviceTimeZoneClient(),
     deviceData,
     connectionEvents: new ConnectionEventsClient(),
+    tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     clock,
     ids,
