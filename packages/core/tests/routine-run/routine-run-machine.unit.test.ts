@@ -73,7 +73,7 @@ describe('a routine run', () => {
   });
 
   it('completes at once when no entry plays', async () => {
-    const vitamins = { ...toTask('Vitamins', 60), status: 'backlog' as const };
+    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
     const markStepDone = toMarkedDone(vitamins);
     const actor = startRun([vitamins], markStepDone);
     await vi.advanceTimersByTimeAsync(0);

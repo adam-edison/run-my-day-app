@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+
+import { toNewTaskValues } from '../../src/task-view-picker/new-task-values.helpers';
+import { inboxTaskView } from '../../src/task-view-picker/task-view-picker.domain';
+import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
+import { toAllFilter } from '../_fixtures/task-view/view-filters';
+
+const defaults = {
+  status: 'inbox' as const,
+  priority: 'none' as const,
+  due: { date: '', time: '' },
+};
+
+const today = '2026-12-16';
+
+describe('the values a new task takes from the view filter', () => {
+  it('keeps Inbox, no priority, and no due date for a filter with no conditions', () => {
+    const values = toNewTaskValues({ filter: toAllFilter(), defaults, today });
+
+    expect(values).toEqual({ status: 'inbox', priority: 'none', due: { date: '', time: '' } });
+  });
+
+  it('keeps Inbox for the Inbox view', () => {
+    const values = toNewTaskValues({ filter: inboxTaskView.filter, defaults, today });
+
+    expect(values.status).toBe('inbox');
+  });
+
+  it('takes Ready for "status is Ready"', () => {
+    const filter = toAllFilter({ property: 'status', operator: 'is', value: 'ready' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('ready');
+  });
+
+  it('takes Started, the first value, for "status is any of (Started, Ready)"', () => {
+    const filter = toAllFilter({
+      property: 'status',
+      operator: 'isAnyOf',
+      value: ['started', 'ready'],
+    });
+
+    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('started');
+  });
+
+  it('keeps Inbox and takes High for "priority is High"', () => {
+    const filter = toAllFilter({ property: 'priority', operator: 'is', value: 'high' });
+
+    expect(toNewTaskValues({ filter, defaults, today })).toEqual({
+      status: 'inbox',
+      priority: 'high',
+      due: { date: '', time: '' },
+    });
+  });
+
+  it('takes today, December 16, for "due is not empty"', () => {
+    const filter = toAllFilter({ property: 'due', operator: 'isNotEmpty' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+      date: '2026-12-16',
+      time: '',
+    });
+  });
+
+  it('takes today, December 16, for "due before Friday"', () => {
+    const filter = toAllFilter({ property: 'due', operator: 'isBefore', value: '2026-12-18' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+      date: '2026-12-16',
+      time: '',
+    });
+  });
+
+  it('takes December 24 for "due is December 24"', () => {
+    const filter = toAllFilter({ property: 'due', operator: 'is', value: '2026-12-24' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+      date: '2026-12-24',
+      time: '',
+    });
+  });
+
+  it('keeps no due date for "due is empty"', () => {
+    const filter = toAllFilter({ property: 'due', operator: 'isEmpty' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({ date: '', time: '' });
+  });
+
+  it('keeps Inbox for "status is Done", because a new task cannot be Done', () => {
+    const filter = toAllFilter({ property: 'status', operator: 'is', value: 'done' });
+
+    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('inbox');
+  });
+
+  it('takes Ready and a due date 2 days from today from conditions inside a nested group', () => {
+    const filter: TaskViewGroup = {
+      type: 'group',
+      match: 'all',
+      conditions: [
+        toAllFilter(
+          { property: 'status', operator: 'is', value: 'ready' },
+          { property: 'due', operator: 'is', value: { daysFromToday: 2 } }
+        ),
+      ],
+    };
+
+    expect(toNewTaskValues({ filter, defaults, today })).toEqual({
+      status: 'ready',
+      priority: 'none',
+      due: { date: '2026-12-18', time: '' },
+    });
+  });
+});

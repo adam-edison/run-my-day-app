@@ -81,7 +81,7 @@ Wed  Water plants plays
 Dec 1  Pay rent plays, and keeps playing until you complete it
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins

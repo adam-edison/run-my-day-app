@@ -1,0 +1,2 @@
+ALTER TABLE "task" DROP CONSTRAINT "task_status_is_known";--> statement-breakpoint
+ALTER TABLE "task" ADD CONSTRAINT "task_status_is_known" CHECK ("task"."status" in ('inbox', 'ready', 'started', 'done', 'canceled'));

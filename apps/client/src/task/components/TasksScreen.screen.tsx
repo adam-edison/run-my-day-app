@@ -1,4 +1,6 @@
+import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
+import { toNewTaskValues } from '@run-my-day/core/task-view-picker';
 import { View } from 'react-native';
 
 import { Card } from '../../layout/components/Card.component';
@@ -33,7 +35,15 @@ export function TasksScreen() {
     showDoneAndCanceled,
   } = useTaskScreen();
   const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
-  const { chosenName, viewListProps } = picker;
+  const { chosenName, viewListProps, newTaskFilter } = picker;
+  const newTaskValues =
+    newTaskFilter === null
+      ? null
+      : toNewTaskValues({
+          filter: newTaskFilter,
+          defaults: emptyNewTaskDraft,
+          today: calendarSettings.today,
+        });
   const taskListView = toTaskListView(state, picker.pickedTasks.length, picker.isNarrowed);
   const isLoaded = taskListView !== 'loading' && taskListView !== 'loadFailed';
   useScreenCount(isLoaded ? picker.pickedTasks.length : null);
@@ -48,7 +58,7 @@ export function TasksScreen() {
         </ThemedText>
       )}
       <QuickAddForm
-        draft={state.draft}
+        draft={newTask.toDraft(newTaskValues)}
         titleError={state.titleError}
         dueError={state.dueError}
         saveError={toTaskSaveError(state.saveRejection)}
@@ -68,7 +78,7 @@ export function TasksScreen() {
         onChangeStatus={newTask.changeStatus}
         onChangePriority={newTask.changePriority}
         onChangeDue={newTask.changeDue}
-        onAddTask={submitTask}
+        onAddTask={() => submitTask(newTaskValues)}
         closeLabel="Clear"
         onClose={newTask.discard}
       />

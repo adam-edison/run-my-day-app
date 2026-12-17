@@ -1,9 +1,12 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { NewTaskDraft } from '../task/new-task.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
+  TaskViewCondition,
+  TaskViewGroup,
   RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
@@ -152,6 +155,36 @@ export interface PickedTasksInput<PickedTask extends Task> {
 export interface ShownTaskViewQuery {
   isQueried: boolean;
   query: TaskViewQuery;
+}
+
+export type BuiltInTaskView = Pick<TaskView, 'id' | 'name' | 'filter' | 'sorts'>;
+
+export const inboxTaskView: BuiltInTaskView = {
+  id: 'inbox',
+  name: 'Inbox',
+  filter: {
+    type: 'group',
+    match: 'all',
+    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'inbox' }],
+  },
+  sorts: [],
+};
+
+export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView];
+
+export type NewTaskValues = Pick<NewTaskDraft, 'status' | 'priority' | 'due'>;
+
+export interface NewTaskValuesInput {
+  filter: TaskViewGroup;
+  defaults: NewTaskValues;
+  today: string;
+}
+
+export interface NewTaskOptionInput<Option extends string> {
+  conditions: TaskViewCondition[];
+  fallback: Option;
+  options: readonly Option[];
+  today: string;
 }
 
 export interface TaskViewChoice {

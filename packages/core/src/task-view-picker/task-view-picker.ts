@@ -1,7 +1,9 @@
 export * from './task-view-picker.domain';
 export { createTaskViewPickerMachine } from './task-view-picker.machine';
+export { toNewTaskValues } from './new-task-values.helpers';
 export {
   toDraftQuery,
+  toKnownViews,
   toFoundChoices,
   toPickedTasks,
   toShownQuery,
