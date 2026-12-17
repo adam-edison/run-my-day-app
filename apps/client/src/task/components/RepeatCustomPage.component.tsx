@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { spacing } from '../../theme/theme.domain';
-import { type CustomRepeatPageProps, repeatTypeChoices, repeatTypeHint } from '../repeat.domain';
+import { type CustomRepeatPageProps, repeatTypeChoices } from '../repeat.domain';
 import { RepeatIntervalFields } from './RepeatIntervalFields.component';
 import { RepeatSpecificDates } from './RepeatSpecificDates.component';
 
@@ -14,7 +14,6 @@ export function RepeatCustomPage(props: CustomRepeatPageProps) {
     <View style={styles.page}>
       <ChoiceField
         label="Repeat by"
-        description={repeatTypeHint}
         choices={repeatTypeChoices}
         selectedValue={draft.type}
         emptyLabel="By due dates"
