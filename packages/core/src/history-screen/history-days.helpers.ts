@@ -134,7 +134,8 @@ function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): Hi
   const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment);
   const time = `${clock.hour}:${minute}`;
-  return { id: event.id, time, title, kind: event.itemType, change };
+  const routineName = event.eventType === 'run' ? event.changes.routineName : null;
+  return { id: event.id, time, title, kind: event.itemType, routineName, change };
 }
 
 function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {

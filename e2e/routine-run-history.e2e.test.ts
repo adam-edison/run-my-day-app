@@ -24,10 +24,10 @@ test.describe('routine runs in History', () => {
     const historyParts = { search, filters: filters.getByRole('button'), entries };
     const runStarted = entries.filter({ hasText: 'Run started' });
     const makeBedRun = entries.filter({
-      hasText: 'Morning routine · est 1 min · real 20 s · Done',
+      hasText: 'est 1 min · real 20 s · Done',
     });
     const showerRun = entries.filter({
-      hasText: 'Morning routine · est 1 min · real 1 min · Done',
+      hasText: 'est 1 min · real 1 min · Done',
     });
     const runComplete = entries.filter({ hasText: 'Run complete · 2 steps' });
     await page.clock.install();
@@ -60,7 +60,9 @@ test.describe('routine runs in History', () => {
     await expect(runStarted).toContainText('Routine');
     await expect(makeBedRun).toContainText('Make bed');
     await expect(makeBedRun).toContainText('Step');
+    await expect(makeBedRun).toContainText('Morning routine');
     await expect(showerRun).toContainText('Shower');
+    await expect(showerRun).toContainText('Morning routine');
     await expect(runComplete).toContainText('Morning routine');
     await expect(runComplete).toContainText('Routine');
     const texts = await entries.allInnerTexts();

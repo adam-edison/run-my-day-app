@@ -15,7 +15,8 @@ export function isShown(
   { filter, today }: { filter: HistoryFilter; today: string }
 ): boolean {
   const search = filter.search.trim().toLowerCase();
-  const shownTexts = [entry.title, entry.change, historyKindLabels[entry.kind]];
+  const kindLabel = historyKindLabels[entry.kind];
+  const shownTexts = [entry.title, entry.routineName ?? '', entry.change, kindLabel];
   const matchesSearch = shownTexts.some(text => text.toLowerCase().includes(search));
   const matchesKind = filter.kind === 'all' || filter.kind === entry.kind;
   return matchesSearch && matchesKind && isInRange(date, filter.range, today);

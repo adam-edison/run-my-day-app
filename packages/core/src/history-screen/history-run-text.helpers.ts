@@ -25,5 +25,5 @@ export function toStepRunText({ changes }: StepRunEvent): string {
   const estimate = formatEstimate(changes.estimateSeconds);
   const real = formatEstimate(changes.realSeconds);
   const outcome = stepStatusLabels[changes.outcome];
-  return `${changes.routineName} · est ${estimate} · real ${real} · ${outcome}`;
+  return `est ${estimate} · real ${real} · ${outcome}`;
 }

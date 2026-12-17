@@ -29,6 +29,12 @@ export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInpu
     filter: { search, kind, range: 'allTime' },
   });
   return days.flatMap(day =>
-    day.entries.map(({ time, title, kind: rowKind, change }) => [time, title, rowKind, change])
+    day.entries.map(({ time, title, kind: rowKind, routineName, change }) => [
+      time,
+      title,
+      rowKind,
+      routineName,
+      change,
+    ])
   );
 }

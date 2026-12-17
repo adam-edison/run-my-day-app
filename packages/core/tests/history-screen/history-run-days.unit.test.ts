@@ -90,26 +90,32 @@ const tasks = [
 ];
 
 describe('History days with a routine run', () => {
-  it('shows the run end with its step count, each step run at its start time, and the run start, newest first', () => {
+  it('shows the run end with its step count, each step run at its start time with its routine, and the run start, newest first', () => {
     expect(toRunHistoryRows({ events, tasks, kind: 'all', search: '' })).toEqual([
-      ['7:24', 'Morning routine', 'routine', 'Run complete · 2 steps'],
-      ['7:12', 'Shower', 'step', 'Morning routine · est 10 min · real 45 s · Done'],
-      ['7:00', 'Stretch', 'step', 'Morning routine · est 10 min · real 12 min · Done'],
-      ['7:00', 'Morning routine', 'routine', 'Run started'],
+      ['7:24', 'Morning routine', 'routine', null, 'Run complete · 2 steps'],
+      ['7:12', 'Shower', 'step', 'Morning routine', 'est 10 min · real 45 s · Done'],
+      ['7:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
+      ['7:00', 'Morning routine', 'routine', null, 'Run started'],
     ]);
   });
 
   it('shows only the run start and end under the routines filter', () => {
     expect(
       toRunHistoryRows({ events, tasks, kind: 'routine', search: '' }).map(
-        ([, , , change]) => change
+        ([, , , , change]) => change
       )
     ).toEqual(['Run complete · 2 steps', 'Run started']);
   });
 
   it('finds the Stretch step run by searching its title under the steps filter', () => {
     expect(toRunHistoryRows({ events, tasks, kind: 'step', search: 'stretch' })).toEqual([
-      ['7:00', 'Stretch', 'step', 'Morning routine · est 10 min · real 12 min · Done'],
+      ['7:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
     ]);
+  });
+
+  it('finds both step runs by searching their routine name under the steps filter', () => {
+    expect(
+      toRunHistoryRows({ events, tasks, kind: 'step', search: 'morning' }).map(([, title]) => title)
+    ).toEqual(['Shower', 'Stretch']);
   });
 });

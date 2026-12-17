@@ -54,6 +54,7 @@ export interface HistoryEntry {
   time: string;
   title: string;
   kind: HistoryItemKind;
+  routineName: string | null;
   change: string;
 }
 
