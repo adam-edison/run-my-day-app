@@ -1,11 +1,10 @@
-import { fillNewAccount } from './_fixtures/account';
+import { createAccount, fillNewAccount } from './_fixtures/account';
 import { holdNextRequest } from './_fixtures/held-request';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
   addTasksAndOpenRoutine,
 } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
