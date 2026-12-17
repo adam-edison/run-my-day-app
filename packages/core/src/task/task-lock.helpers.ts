@@ -9,10 +9,6 @@ export function isLockedStatus(status: TaskStatus): boolean {
   return isTerminalStatus(status) || status === 'archived';
 }
 
-export function isMovingBack(from: TaskStatus, to: TaskStatus): boolean {
-  return from === 'done' && to !== 'done';
-}
-
 export function isLockedTaskEdited(saved: Task, edit: TaskEdit): boolean {
   return isLockedStatus(saved.status) && toEditedFields(saved) !== toEditedFields(edit);
 }

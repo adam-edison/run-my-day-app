@@ -8,7 +8,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('a Done or Canceled task is read-only', () => {
-  test('greys out a Canceled task until it is Ready, then a Done task until Undo, and still archives it', async ({
+  test('greys out a Canceled task until it is Ready, then a Done task until Undo, and archives it with an Undo back to Done', async ({
     page,
   }) => {
     const account = {
@@ -102,6 +102,19 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect(title).not.toBeEditable();
     await expect(priority).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Archive task' })).toBeDisabled();
+    await expect(saved).toBeVisible();
+
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page
+      .getByRole('dialog', { name: 'Archive this task?' })
+      .getByRole('button', { name: 'Archive' })
+      .click();
+    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeEnabled();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByLabel('Task title')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Call the bank today', exact: true })).toHaveCount(

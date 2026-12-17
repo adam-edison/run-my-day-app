@@ -58,6 +58,64 @@ describe('archiving in the task editor machine', () => {
     expect(saveTask.mock.calls.map(([request]) => request.status)).toEqual(['archived', 'ready']);
   });
 
+  it('archives Done "Pay rent" with its done step, and Undo brings back the Done task', async () => {
+    const task = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: '2026-12-10T11:00:00.000Z',
+      title: 'Pay rent',
+      status: 'done' as const,
+      priority: 'none' as const,
+      notes: '',
+      due: null,
+      repeat: null,
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Pay',
+          estimateSeconds: 300,
+          loopCount: 1,
+          status: 'done' as const,
+          timeSpentSeconds: 240,
+        },
+      ],
+    };
+    const saveTask = vi
+      .fn<TaskEditorApiInterface['saveTask']>()
+      .mockImplementation(async request => ({
+        type: 'saved',
+        savedTask: { task: { ...task, status: request.status ?? task.status }, editEventId: null },
+      }));
+    const restoreProgress = vi
+      .fn<TaskEditorApiInterface['restoreProgress']>()
+      .mockResolvedValue({ type: 'restored', task });
+    const { actor } = await startReadyEditor({ task, saveTask, restoreProgress });
+
+    actor.send({ type: 'archiveRequested' });
+    actor.send({ type: 'archiveConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+    const archived = toTaskEditorStatus(actor.getSnapshot());
+    const archivedSteps = actor.getSnapshot().context.draft.steps.map(step => step.status);
+    actor.send({ type: 'undoRequested' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect([archived.canUndo, archivedSteps]).toEqual([true, ['done']]);
+    expect(actor.getSnapshot().context.draft.status).toBe('done');
+    expect(saveTask.mock.calls.map(([request]) => request.status)).toEqual(['archived']);
+    expect(restoreProgress.mock.calls.map(([request]) => request)).toEqual([
+      {
+        id: task.id,
+        status: 'done',
+        steps: [
+          { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', status: 'done', timeSpentSeconds: 240 },
+        ],
+        due: null,
+        repeat: null,
+        lastCompletedAt: '2026-12-10T11:00:00.000Z',
+      },
+    ]);
+  });
+
   it('keeps "Pay rent" Ready and saves nothing when the archive is canceled', async () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
