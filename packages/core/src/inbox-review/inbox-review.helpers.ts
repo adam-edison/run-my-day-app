@@ -5,9 +5,8 @@ import {
   toDayAndTimeHistory,
   toTimeZoneAt,
 } from '../day-and-time/user-date.helpers';
-import type { Task, TaskStatus } from '../task/task.domain';
+import type { Task } from '../task/task.domain';
 import {
-  type ClearedReview,
   type InboxReview,
   type InboxReviewChange,
   type InboxReviewOutcome,
@@ -26,22 +25,6 @@ export function reviewInboxTask(
   }
 
   return { type: 'reviewed', change: toReviewChange(review) };
-}
-
-export function toClearedReview(status: TaskStatus): ClearedReview {
-  return {
-    snoozedUntil: status === 'inbox' ? undefined : null,
-    duplicateOfTaskId: status === 'canceled' ? undefined : null,
-  };
-}
-
-export function isInInbox(task: Pick<Task, 'status' | 'snoozedUntil'>, now: string): boolean {
-  if (task.status !== 'inbox') {
-    return false;
-  }
-
-  const { snoozedUntil } = task;
-  return snoozedUntil === undefined || Temporal.Instant.compare(snoozedUntil, now) <= 0;
 }
 
 export function toInboxTasks<InboxTask extends Task>(tasks: InboxTask[], now: string): InboxTask[] {
@@ -131,4 +114,13 @@ function toMorning(today: string, days: number, timeZone: string): Temporal.Zone
 function toChoice(name: SnoozeChoice['name'], zoned: Temporal.ZonedDateTime): SnoozeChoice {
   const time = zoned.toPlainTime().toString({ smallestUnit: 'minute' });
   return { name, until: zoned.toInstant().toString(), date: zoned.toPlainDate().toString(), time };
+}
+
+function isInInbox(task: Pick<Task, 'status' | 'snoozedUntil'>, now: string): boolean {
+  if (task.status !== 'inbox') {
+    return false;
+  }
+
+  const { snoozedUntil } = task;
+  return snoozedUntil === undefined || Temporal.Instant.compare(snoozedUntil, now) <= 0;
 }

@@ -10,13 +10,11 @@ export const inboxReviewSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('snooze'), snoozedUntil: z.iso.datetime() }),
 ]);
 
-export const sameTaskDuplicateMessage = 'A task cannot be a duplicate of itself.';
-
 export const reviewTaskRequestSchema = taskIdRequestSchema
   .extend({ review: inboxReviewSchema })
   .refine(
     ({ id, review }) => review.action !== 'markDuplicate' || review.duplicateOfTaskId !== id,
-    { error: sameTaskDuplicateMessage, path: ['review', 'duplicateOfTaskId'] }
+    { error: 'A task cannot be a duplicate of itself.', path: ['review', 'duplicateOfTaskId'] }
   );
 
 export type InboxReview = z.infer<typeof inboxReviewSchema>;
@@ -27,11 +25,6 @@ export interface InboxReviewChange {
   status: TaskStatus;
   snoozedUntil: string | null;
   duplicateOfTaskId: string | null;
-}
-
-export interface ClearedReview {
-  snoozedUntil: null | undefined;
-  duplicateOfTaskId: null | undefined;
 }
 
 export type InboxReviewOutcome =

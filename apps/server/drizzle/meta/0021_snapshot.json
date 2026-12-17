@@ -1401,6 +1401,21 @@
         }
       },
       "indexes": {
+        "task_duplicate_of_task_id_index": {
+          "name": "task_duplicate_of_task_id_index",
+          "columns": [
+            {
+              "expression": "duplicate_of_task_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "task_user_id_created_at_sequence_index": {
           "name": "task_user_id_created_at_sequence_index",
           "columns": [

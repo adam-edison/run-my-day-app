@@ -28,15 +28,11 @@ export class TaskReviewService implements TaskReviewServiceInterface {
   }
 
   async reviewTask({ id, review }: ReviewTaskRequest): Promise<Task> {
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const before = await this.lockReviewedTasks({ id, review });
     const outcome = reviewInboxTask(before, review);
 
     if (outcome.type === 'notInInbox') {
       return before;
-    }
-
-    if (review.action === 'markDuplicate') {
-      await this.lockDuplicateTarget(review.duplicateOfTaskId);
     }
 
     await this.taskReviewRepository.saveReview({ id, ...outcome.change }, this.userId);
@@ -45,6 +41,21 @@ export class TaskReviewService implements TaskReviewServiceInterface {
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
+  }
+
+  private async lockReviewedTasks({ id, review }: ReviewTaskRequest): Promise<Task> {
+    if (review.action !== 'markDuplicate') {
+      return this.taskRepository.lockTask({ id }, this.userId);
+    }
+
+    if (id < review.duplicateOfTaskId) {
+      const reviewed = await this.taskRepository.lockTask({ id }, this.userId);
+      await this.lockDuplicateTarget(review.duplicateOfTaskId);
+      return reviewed;
+    }
+
+    await this.lockDuplicateTarget(review.duplicateOfTaskId);
+    return this.taskRepository.lockTask({ id }, this.userId);
   }
 
   private async lockDuplicateTarget(id: string): Promise<void> {

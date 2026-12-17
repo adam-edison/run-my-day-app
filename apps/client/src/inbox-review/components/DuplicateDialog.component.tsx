@@ -29,7 +29,7 @@ export function DuplicateDialog({
       }}
     >
       <View style={styles.body}>
-        <ThemedText variant="muted">Choose the existing task that this task repeats.</ThemedText>
+        <ThemedText variant="muted">Choose the task that this task duplicates.</ThemedText>
         <SearchField label="Find a task" value={find} onChangeText={setFind} />
         <View role="list" aria-label="Existing tasks" style={styles.choices}>
           {choices.length === 0 && (

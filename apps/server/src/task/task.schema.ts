@@ -68,6 +68,7 @@ export const task = pgTable(
       'task_is_not_a_duplicate_of_itself',
       sql`${table.duplicateOfTaskId} is null or ${table.duplicateOfTaskId} <> ${table.id}`
     ),
+    index('task_duplicate_of_task_id_index').on(table.duplicateOfTaskId),
     index('task_user_id_created_at_sequence_index').on(
       table.userId,
       table.createdAt,

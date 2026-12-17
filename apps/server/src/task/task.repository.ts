@@ -5,7 +5,6 @@ import {
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { toClearedReview } from '@run-my-day/core/inbox-review';
 import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
@@ -169,13 +168,14 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toTask(
-    { createdAt, dueDate, dueTime, repeat, snoozedUntil, duplicateOfTaskId, ...fields }: TaskRow,
+    { createdAt, dueDate, dueTime, repeat, snoozedUntil, ...row }: TaskRow,
     steps: Step[],
     duplicateOf: DuplicateOfRow
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
+    const { duplicateOfTaskId: _linkedId, ...fields } = row;
     const saved = {
       ...fields,
       createdAt: createdAt.toISOString(),
@@ -184,7 +184,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       repeat: savedRepeat,
     };
     const snooze = snoozedUntil === null ? {} : { snoozedUntil: snoozedUntil.toISOString() };
-    const duplicate = duplicateOfTaskId === null || duplicateOf === null ? {} : { duplicateOf };
+    const duplicate = duplicateOf === null ? {} : { duplicateOf };
     return { ...saved, ...snooze, ...duplicate };
   }
 }
@@ -205,6 +205,13 @@ function ownedStepsOf(taskId: string | typeof task.id, userId: string) {
   const belongsToTask = eq(step.taskId, taskId);
   const ownedByUser = eq(step.userId, userId);
   return and(belongsToTask, ownedByUser);
+}
+
+function toClearedReview(status: TaskUpdate['status']) {
+  return {
+    snoozedUntil: status === 'inbox' ? undefined : null,
+    duplicateOfTaskId: status === 'canceled' ? undefined : null,
+  };
 }
 
 function toDueColumns(due: NewTask['due']) {

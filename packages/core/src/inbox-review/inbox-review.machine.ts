@@ -6,6 +6,7 @@ import {
   type InboxReviewEvent,
   type InboxReviewMachineTypes,
   type InboxReviewPieceInput,
+  type InboxReviewRejection,
   initialInboxReviewContext,
   type ReviewTaskRequest,
   type ReviewTaskResult,
@@ -30,9 +31,9 @@ export function createInboxReviewMachine(
       },
       reportGone: ({ context, event }) => {
         assertEvent(event, 'reviewRejected');
-
-        if (event.rejection === 'notFound' && context.request !== null) {
-          effects.taskGone(context.request.id);
+        const goneIds = toGoneTaskIds(context.request, event.rejection);
+        for (const goneId of goneIds) {
+          effects.taskGone(goneId);
         }
       },
     },
@@ -57,6 +58,23 @@ export function createInboxReviewMachine(
       },
     },
   });
+}
+
+function toGoneTaskIds(
+  request: ReviewTaskRequest | null,
+  rejection: InboxReviewRejection
+): string[] {
+  if (request === null) {
+    return [];
+  }
+
+  if (rejection === 'notFound') {
+    return [request.id];
+  }
+
+  const { review } = request;
+  const isTargetGone = rejection === 'duplicateTargetGone' && review.action === 'markDuplicate';
+  return isTargetGone ? [review.duplicateOfTaskId] : [];
 }
 
 function toRequestContents({ event }: InboxReviewPieceInput) {

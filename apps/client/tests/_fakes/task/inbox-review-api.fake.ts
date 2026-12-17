@@ -23,6 +23,10 @@ export class InboxReviewApiFake implements InboxReviewApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
+    if (!(await this.isTargetFound(request, signal))) {
+      return { type: 'rejected', rejection: 'duplicateTargetGone' };
+    }
+
     const outcome = reviewInboxTask(loaded.task, request.review);
 
     if (outcome.type === 'notInInbox') {
@@ -30,6 +34,15 @@ export class InboxReviewApiFake implements InboxReviewApiInterface {
     }
 
     return { type: 'reviewed', task: toReviewedTask(loaded.task, outcome.change) };
+  }
+
+  private async isTargetFound({ review }: ReviewTaskRequest, signal: AbortSignal) {
+    if (review.action !== 'markDuplicate') {
+      return true;
+    }
+
+    const target = await this.taskApi.getTask({ id: review.duplicateOfTaskId }, signal);
+    return target.type === 'loaded';
   }
 }
 
