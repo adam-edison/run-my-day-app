@@ -1,6 +1,6 @@
 import { assertEvent } from 'xstate';
 
-import { type DueDialogPieceInput, noDateMessage } from './due-dialog.domain';
+import { type DueDialogPieceInput, noDateNote } from './due-dialog.domain';
 import { toShownPreset } from './due-dialog.helpers';
 import { endlessDraft } from './due-dialog-ends.helpers';
 
@@ -25,7 +25,7 @@ export function isRepeatDateMissing({ context, event }: DueDialogPieceInput): bo
 }
 
 export function toRepeatDateErrorContents() {
-  return { error: noDateMessage };
+  return { error: noDateNote };
 }
 
 export function toRepeatDateErrorForgotten({ context, event }: DueDialogPieceInput) {

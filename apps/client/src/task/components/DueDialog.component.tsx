@@ -1,10 +1,9 @@
-import X from 'lucide-react-native/icons/x';
 import { type ComponentRef, useEffect, useRef } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
-import { IconButton } from '../../form/components/IconButton.component';
+import { FieldClearButton } from '../../form/components/FieldClearButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -99,9 +98,8 @@ export function DueDialog({
               {...enterProps}
               trailing={
                 draft === '' ? undefined : (
-                  <IconButton
+                  <FieldClearButton
                     label="Clear the date"
-                    icon={X}
                     disabled={!canEdit}
                     onPress={() => {
                       onClearDraft();

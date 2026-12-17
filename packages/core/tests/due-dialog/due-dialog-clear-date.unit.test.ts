@@ -96,7 +96,7 @@ describe('clearing the date in the due date dialog', () => {
 
     expect(snapshot.matches('open')).toBe(true);
     expect(snapshot.context.error).toBe(
-      'Enter a due date, or press the X to remove the date and its repeat.'
+      'A repeating task needs a due date. Enter a date, or remove the repeat.'
     );
     expect(snapshot.context.repeat).toEqual(repeat);
     expect(effects.setDue).not.toHaveBeenCalled();

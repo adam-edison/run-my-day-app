@@ -32,7 +32,7 @@ test.describe('clear button of the date field in the date dialog', () => {
     const dueField = page.getByLabel('Due', { exact: true });
     const repeatLine = page.getByRole('img', { name: /^Repeats / });
     const message = dialog.getByText(
-      'Enter a due date, or press the X to remove the date and its repeat.'
+      'A repeating task needs a due date. Enter a date, or remove the repeat.'
     );
     const saved = page.getByText('All changes saved');
 

@@ -147,6 +147,12 @@ export interface IconButtonProps {
   onPress: () => void;
 }
 
+export interface FieldClearButtonProps {
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
 export interface LabeledIconButtonProps {
   label: string;
   shortLabel: string;

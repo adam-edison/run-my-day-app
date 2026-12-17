@@ -91,7 +91,7 @@ describe('the clear button of the date field in the date dialog', () => {
 
     expect(
       within(dialog).getByText(
-        'Enter a due date, or press the X to remove the date and its repeat.'
+        'A repeating task needs a due date. Enter a date, or remove the repeat.'
       )
     ).toBeOnTheScreen();
     expect(screen.getByLabelText('Choose the due date')).toBeOnTheScreen();
