@@ -77,6 +77,14 @@ export interface SubmitButtonProps {
 export interface Choice {
   value: string;
   label: string;
+  isDisabled?: boolean;
+}
+
+export interface ChoiceOptionProps {
+  choice: Choice;
+  isSelected: boolean;
+  isOneLine?: boolean;
+  onChoose: (value: string) => void;
 }
 
 export interface ChoiceFieldProps {
@@ -92,6 +100,7 @@ export interface ChoiceFieldProps {
   search?: ChoiceSearch;
   clear?: ChoiceClear;
   isStacked?: boolean;
+  isOneLine?: boolean;
   shownValue?: string;
   isChosenAfterClose?: boolean;
   onChoose: (value: string) => void;
