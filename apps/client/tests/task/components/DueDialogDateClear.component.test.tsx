@@ -27,6 +27,7 @@ describe('the clear button of the date field in the date dialog', () => {
         ends: { type: 'onDate' as const, date: '2026-12-31' },
       },
       title: 'Water the plants',
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -68,6 +69,7 @@ describe('the clear button of the date field in the date dialog', () => {
         ends: { type: 'never' as const },
       },
       title: 'Take out recycling',
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -110,6 +112,7 @@ describe('the clear button of the date field in the date dialog', () => {
       due: null,
       repeat: null,
       title: 'Call the bank',
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
