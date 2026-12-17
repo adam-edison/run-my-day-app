@@ -3,6 +3,7 @@ import { json } from 'node:stream/consumers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
+import { RoutineApiClient } from '../../../src/routine/api/routine-api.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { TaskViewApiClient } from '../../../src/task-view/api/task-view-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
@@ -23,13 +24,13 @@ describe('task view rename and delete RPC adapter', () => {
       const isRename = request.url === '/rpc/taskViews/rename';
       response.end(JSON.stringify({ json: isRename ? renamed : {} }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const { signal } = new AbortController();
     const rename = { id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c', name: 'Books' };
     const remove = { id: '1c7b6d2f-3e4a-4f6b-9c8d-0e1f2a3b4c5d' };
@@ -52,13 +53,13 @@ describe('task view rename and delete RPC adapter', () => {
       const error = { defined: false, code: 'NOT_FOUND', status: 404, message: 'Not found' };
       response.end(JSON.stringify({ json: error }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const { signal } = new AbortController();
     const id = '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
 
@@ -75,13 +76,13 @@ describe('task view rename and delete RPC adapter', () => {
       const error = { defined: false, code: 'FORBIDDEN', status: 403, message: 'Forbidden' };
       response.end(JSON.stringify({ json: error }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const id = '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
 
     await expect(taskViewApi.deleteTaskView({ id }, new AbortController().signal)).resolves.toEqual(
