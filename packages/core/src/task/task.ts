@@ -29,6 +29,7 @@ export {
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
+  toLastCompletedAt,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';

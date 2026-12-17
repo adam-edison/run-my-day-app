@@ -46,13 +46,23 @@ export function toTaskProgress({
   steps,
   due,
   repeat,
-}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat'>): TaskProgress {
+  lastCompletedAt,
+}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat' | 'lastCompletedAt'>): TaskProgress {
   const stepProgress = steps.map(({ id, status: stepStatus, timeSpentSeconds }) => ({
     id,
     status: stepStatus,
     timeSpentSeconds,
   }));
-  return { status, steps: stepProgress, due, repeat };
+  return { status, steps: stepProgress, due, repeat, lastCompletedAt };
+}
+
+export function toLastCompletedAt(
+  before: Pick<Task, 'status' | 'lastCompletedAt'>,
+  status: TaskStatus,
+  now: string
+) {
+  const isCompleted = status === 'done' && before.status !== 'done';
+  return isCompleted ? now : before.lastCompletedAt;
 }
 
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
