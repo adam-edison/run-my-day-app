@@ -17,7 +17,7 @@ test.describe('task view picker', () => {
     };
     const longName = 'Everything due this week for the house, the garden, and the garage';
     const views = page.getByLabel('Views', { exact: true });
-    const viewRows = views.getByRole('button');
+    const viewRows = views.getByRole('button').filter({ hasText: /\S/ });
     const taskList = page.getByLabel('Tasks', { exact: true });
     const taskLinks = taskList.getByRole('link');
     const search = page.getByLabel('Search tasks');
@@ -55,7 +55,7 @@ test.describe('task view picker', () => {
       )
       .toEqual(laidOut);
 
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/]);
 
@@ -65,7 +65,7 @@ test.describe('task view picker', () => {
     await search.fill('rent');
     await expect(page.getByText('No tasks match.')).toBeVisible();
 
-    await views.getByRole('button', { name: 'All tasks' }).click();
+    await views.getByRole('button', { name: 'All tasks', exact: true }).click();
     await expect(taskLinks).toHaveText([/^Pay rent/]);
     await search.fill('');
     await expect(taskLinks).toHaveCount(3);
@@ -77,7 +77,7 @@ test.describe('task view picker', () => {
     await expect
       .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
       .toEqual(laidOut);
-    await views.getByRole('button', { name: longName }).click();
+    await views.getByRole('button', { name: longName, exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(viewTitle).toHaveAccessibleName(`View, ${longName}`);
 
@@ -87,7 +87,7 @@ test.describe('task view picker', () => {
     }
     await page.reload();
     await viewTitle.click();
-    await views.getByRole('button', { name: longName }).click();
+    await views.getByRole('button', { name: longName, exact: true }).click();
     await expect(viewTitle).toHaveAccessibleName(`View, ${longName}`);
 
     for (const viewport of [{ width: 393, height: 659 }]) {
@@ -110,7 +110,7 @@ test.describe('task view picker', () => {
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
-      await views.getByRole('button', { name: 'Errand 28' }).scrollIntoViewIfNeeded();
+      await views.getByRole('button', { name: 'Errand 28', exact: true }).scrollIntoViewIfNeeded();
       await expect
         .poll(() =>
           readTaskViewsLayout(page, {
@@ -120,7 +120,7 @@ test.describe('task view picker', () => {
           })
         )
         .toEqual(laidOut);
-      await views.getByRole('button', { name: 'Errand 28' }).click();
+      await views.getByRole('button', { name: 'Errand 28', exact: true }).click();
       await expect(dialog).toBeHidden();
       await expect(viewTitle).toHaveAccessibleName('View, Errand 28');
 
@@ -130,7 +130,7 @@ test.describe('task view picker', () => {
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
-      await views.getByRole('button', { name: longName }).click();
+      await views.getByRole('button', { name: longName, exact: true }).click();
       await expect(dialog).toBeHidden();
     }
   });

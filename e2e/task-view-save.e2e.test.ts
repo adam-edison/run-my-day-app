@@ -90,7 +90,10 @@ test.describe('saving task views', () => {
 
     await page.reload();
     await page.getByRole('button', { name: 'View, All tasks' }).click();
-    await page.getByLabel('Views', { exact: true }).getByRole('button', { name: longName }).click();
+    await page
+      .getByLabel('Views', { exact: true })
+      .getByRole('button', { name: longName, exact: true })
+      .click();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to boss/]);
     await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
 
@@ -111,7 +114,10 @@ test.describe('saving task views', () => {
 
     await page.reload();
     await page.getByRole('button', { name: 'View, All tasks' }).click();
-    await page.getByLabel('Views', { exact: true }).getByRole('button', { name: longName }).click();
+    await page
+      .getByLabel('Views', { exact: true })
+      .getByRole('button', { name: longName, exact: true })
+      .click();
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/]);
     await expect(resetButton).toBeHidden();
   });

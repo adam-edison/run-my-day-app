@@ -178,9 +178,7 @@ test.describe('custom repeat page', () => {
     await expect(page.getByRole('img', { name: 'Repeats on 2 specific dates' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await dialog.getByLabel('Date', { exact: true }).fill('');
-    await chooseCustom(page, 'On 2 specific dates');
-    await backToDateDialog(page).click();
+    await dialog.getByRole('button', { name: 'Clear the date' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();

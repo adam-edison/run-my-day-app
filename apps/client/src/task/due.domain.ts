@@ -69,6 +69,7 @@ export interface DueDialogProps {
   setPresses: number;
   isRepeatFocused?: boolean;
   onChangeDraft: (draft: string) => void;
+  onClearDraft: () => void;
   onSet: () => void;
   onDismiss: () => void;
 }

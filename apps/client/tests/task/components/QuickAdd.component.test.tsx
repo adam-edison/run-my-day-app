@@ -170,7 +170,7 @@ describe('quick add', () => {
 
     await user.press(screen.getByRole('button', { name: /^Date, / }));
     const clearDate = within(screen.getByLabelText('Choose the due date'));
-    await user.clear(clearDate.getByLabelText('Date'));
+    await user.press(clearDate.getByRole('button', { name: 'Clear the date' }));
     await user.press(clearDate.getByRole('button', { name: 'Set date' }));
 
     expect(

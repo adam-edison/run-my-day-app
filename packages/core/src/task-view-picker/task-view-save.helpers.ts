@@ -37,7 +37,14 @@ export function toCreatedView({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewCreated');
   const draft = toDraftQuery(context);
   const taskViews = [...context.taskViews, event.view];
-  return { taskViews, chosenViewId: event.view.id, draft, openedQuery: draft, saveName: '' };
+  return {
+    taskViews,
+    chosenViewId: event.view.id,
+    draft,
+    openedQuery: draft,
+    saveName: '',
+    isDeletedElsewhere: false,
+  };
 }
 
 export function toSavedNewView({ context, event }: TaskViewPickerPieceInput) {
