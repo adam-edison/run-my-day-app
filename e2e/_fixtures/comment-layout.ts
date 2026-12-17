@@ -7,16 +7,13 @@ export async function readCommentsLayout(page: Page): Promise<CommentsLayout> {
   const editor = page.getByRole('form', { name: 'Edit task' });
   const section = page.getByRole('group', { name: 'Comments' });
   const rows = await section.getByRole('listitem').all();
-  const shownParts = section
-    .getByLabel('New comment')
-    .or(section.getByRole('button', { name: 'Add comment' }))
-    .or(section.getByRole('alert'));
-  const parts = [...(await shownParts.all()), ...rows];
+  const addForm = section.getByRole('form', { name: 'Add a comment' });
+  const parts = [addForm, ...rows];
   const editorBox = await editor.boundingBox();
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
   const rowLayouts = await Promise.all(rows.map(readRowLayout));
   const editButtons = [
-    section.getByRole('button', { name: 'Save comment' }),
+    section.getByRole('button', { name: 'Save', exact: true }),
     section.getByRole('button', { name: 'Cancel' }),
   ];
   const editButtonBoxes = await Promise.all(
