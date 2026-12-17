@@ -1,5 +1,7 @@
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
 
+import type { AddFormTexts } from '../form/form.domain';
+import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import type { PriorityMark } from './priority.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -17,6 +19,19 @@ const UNCONFIRMED_TASK = 'The server did not confirm the task.';
 export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to check whether it was added.`;
 
 export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
+
+const ADD_TASK_TEXTS: AddFormTexts = {
+  formLabel: 'Add a task',
+  fieldLabel: 'Task title',
+  placeholder: 'Add a task, press Enter',
+  savingMessage: 'Adding task…',
+};
+
+export const QUICK_ADD_TASK_TEXTS: QuickAddTexts = {
+  ...ADD_TASK_TEXTS,
+  placeholder: 'Type here to create a task',
+  addLabel: 'Add task',
+};
 
 export const PRIORITY_MARKS: Record<TaskPriority, PriorityMark> = {
   urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },

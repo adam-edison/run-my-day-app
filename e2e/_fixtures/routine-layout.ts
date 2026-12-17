@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { hasNoOverlaps, isPlaceholderWhole } from './boxes';
-import type { RoutineHeaderLayout, RoutineHeaderParts } from './layout.domain';
+import type { RoutineHeaderLayout, RoutineHeaderParts } from './routine-layout.domain';
 
 export async function readRoutineHeaderLayout(
   page: Page,

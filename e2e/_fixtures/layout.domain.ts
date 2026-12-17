@@ -142,18 +142,6 @@ export interface RoutineListParts {
   rows: Locator;
 }
 
-export interface RoutineHeaderLayout {
-  arePartsInsideScreenWidth: boolean;
-  arePartsApart: boolean;
-  isHintWhole: boolean;
-}
-
-export interface RoutineHeaderParts {
-  heading: Locator;
-  summary: Locator;
-  field: Locator;
-}
-
 export interface CompletionToastLayout {
   isToastOnScreen: boolean;
   isPageInsideScreenWidth: boolean;
@@ -170,6 +158,12 @@ export interface PriorityMenuLayout {
   isEachItemOnOneLine: boolean;
   isEachFlagBeforeItsText: boolean;
   isPageInsideScreenWidth: boolean;
+}
+
+export interface MenuLayout {
+  isMenuOnScreen: boolean;
+  areItemsInsideMenu: boolean;
+  isFocusedItemInsideMenu: boolean;
 }
 
 export interface TaskViewsLayout {
