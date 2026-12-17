@@ -120,7 +120,7 @@ Dec 16  completed, then undone, then completed again  -> 3 times · 1 done, 2 le
 
 Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
 
-A repeat needs a due date. Clearing the due date of a recurring task also removes its repeat.
+A repeat needs a due date. A recurring task's due date is removed only together with its repeat, on purpose.
 
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
