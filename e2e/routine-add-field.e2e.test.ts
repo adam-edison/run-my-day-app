@@ -7,17 +7,17 @@ test.describe('routine add field', () => {
   test('leaves Select mode when the add field is clicked, then creates a typed task with Enter', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await openRoutineWithTasks(page, 'routine-add-select-click@example.com', ['Shower']);
 
-    await page.getByRole('button', { name: 'Select tasks' }).click();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await field.click();
 
     await expect(page.getByText('1 selected')).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Select tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Select tasks and routines' })).toBeVisible();
 
     await field.pressSequentially('Stretch');
     await field.press('Enter');
@@ -29,11 +29,11 @@ test.describe('routine add field', () => {
   test('moves a highlight through the matches with the arrow keys, adds the highlighted task with Enter, and closes the list with Escape', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const showNotes = matches.getByRole('option', { name: 'Add Show notes' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'routine-add-keys@example.com', ['Shower', 'Show notes']);
 
     await field.fill('Show');
@@ -83,11 +83,11 @@ test.describe('routine add field', () => {
   test('clears the highlight with Up from the first match or Down from the last, so Enter creates a new task', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const showNotes = matches.getByRole('option', { name: 'Add Show notes' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'routine-add-clear@example.com', ['Shower', 'Show notes']);
 
     await field.fill('Show');
@@ -122,10 +122,10 @@ test.describe('routine add field', () => {
   test('colors a match on mouse hover like the highlight and adds it with a click', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await page.setViewportSize({ width: 1280, height: 800 });
     await addTasksAndOpenRoutine(page, 'routine-add-hover@example.com', ['Shower', 'Show notes']);
 
@@ -144,16 +144,16 @@ test.describe('routine add field', () => {
 
 test.describe('routine add field by touch', () => {
   test('leaves Select mode when the add field is tapped, then adds a match', async ({ page }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-add-select-tap@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks' }).tap();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
     await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
     await field.tap();
 
     await expect(page.getByText('1 selected')).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Select tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Select tasks and routines' })).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeHidden();
 
     await field.fill('Vit');
@@ -166,9 +166,9 @@ test.describe('routine add field by touch', () => {
   test.use({ hasTouch: true });
 
   test('adds a match with a tap', async ({ page }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const showNotes = page.getByRole('option', { name: 'Add Show notes' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'routine-add-tap@example.com', ['Shower', 'Show notes']);
 
     await field.fill('Show');
