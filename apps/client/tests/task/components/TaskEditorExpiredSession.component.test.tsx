@@ -23,6 +23,7 @@ describe('the task editor after an expired session', () => {
         due: null,
         repeat: null,
         title: 'Call the bank',
+        notes: '',
         steps: [
           {
             id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
