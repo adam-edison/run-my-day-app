@@ -89,4 +89,4 @@ After a merge that changes more than skill files, the server rebuilds the dev en
 - It skips the rebuild while the main checkout has uncommitted changes or has a branch other than main checked out, and logs `AUTO DEV-ENVIRONMENT SKIPPED` once. Keep work in worktrees, so the main checkout stays clean and on main.
 - On `AUTO DEV-ENVIRONMENT FETCH FAILED`, check the network and GitHub. The server tries again every minute.
 - It cannot restart a port 3100 server that another process started, and reports that the port is in use. Ask the developer to stop that server.
-- On its first run, the server records the current main commit as built, and rebuilds only after main moves.
+- When the checklist server starts, it runs the same rebuild once, so port 3100 runs main from the start. Stop any port 3100 server you started before the developer starts the checklist server. When another port 3100 server is still listening, the server logs `AUTO DEV-ENVIRONMENT FAILED` once and leaves that server running.

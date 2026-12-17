@@ -19,9 +19,12 @@ export async function updateDevEnvironment(routine: Routine): Promise<void> {
   }
   const main = await git(routine, ['rev-parse', 'origin/main']);
   const built = readJson<DevEnvironment | undefined>(file, undefined)?.commit;
-  if (built === main) return;
-  if (built && (await changesMoreThanSkills(routine, built, main))) {
+  const isStarted = routine.hasStartedDevServer;
+  if (isStarted && built === main) return;
+  const needsBuild = !isStarted || (built && (await changesMoreThanSkills(routine, built, main)));
+  if (needsBuild) {
     if (!(await isCheckoutClean(routine, main))) return;
+    routine.hasStartedDevServer = true;
     await rebuild(routine, main);
   }
   writeJson(file, { commit: main });
@@ -59,7 +62,8 @@ async function rebuild(routine: Routine, main: string): Promise<void> {
     await git(routine, ['switch', '--detach', 'origin/main']);
     for (const script of BUILD_SCRIPTS) await tools.run('npm', script, places.mainCheckout);
     const problem = await tools.restartDevServer();
-    tools.log(problem ? `AUTO DEV-ENVIRONMENT FAILED: ${problem}` : 'AUTO DEV-ENVIRONMENT READY');
+    const line = problem ? `AUTO DEV-ENVIRONMENT FAILED: ${problem}` : 'AUTO DEV-ENVIRONMENT READY';
+    reportOnce(routine, `${main}-${line}`, line);
   } catch (error) {
     tools.log(`AUTO DEV-ENVIRONMENT FAILED: ${firstLine(error)}`);
   }

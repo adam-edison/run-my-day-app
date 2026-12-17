@@ -25,6 +25,7 @@ export interface Routine {
   places: Places;
   tools: Tools;
   reported: Set<string>;
+  hasStartedDevServer: boolean;
 }
 
 export interface Copy {

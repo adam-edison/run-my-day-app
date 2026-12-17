@@ -83,7 +83,7 @@ describe('the dev environment on port 3100', () => {
     ]);
   });
 
-  it('records main as built on its first run without rebuilding', async () => {
+  it('records main as built without rebuilding when no build was recorded yet', async () => {
     const places = makePlaces();
     const routine = makeRoutine(places);
 
@@ -138,6 +138,45 @@ describe('the dev environment on port 3100', () => {
     expect(callsOf(routine).filter(call => call.startsWith('git worktree list'))).toHaveLength(4);
     expect(linesOf(routine)).toEqual([
       'AUTO DEV-ENVIRONMENT FETCH FAILED: fatal: unable to access github.com',
+    ]);
+  });
+
+  it('builds from main and starts port 3100 when the checklist server starts', async () => {
+    const places = makePlaces();
+    writeJson(places.devEnvironmentFile, { commit: 'main-commit' });
+    const routine = makeRoutine(places, { isServerStart: true });
+
+    await runRoutineSteps(routine);
+    await runRoutineSteps(routine);
+
+    const main = places.mainCheckout;
+    const rebuild = callsOf(routine).filter(call => /^(git switch|npm|restart)/.test(call));
+    expect(rebuild).toEqual([
+      `git switch --detach origin/main in ${main}`,
+      `npm ci in ${main}`,
+      `npm run build:web in ${main}`,
+      `npm run db:migrate in ${main}`,
+      'restart dev server',
+    ]);
+    expect(linesOf(routine)).toEqual([
+      'AUTO DEV-ENVIRONMENT main-com',
+      'AUTO DEV-ENVIRONMENT READY',
+    ]);
+  });
+
+  it('reports once and leaves a port 3100 server it did not start', async () => {
+    const places = makePlaces();
+    writeJson(places.devEnvironmentFile, { commit: 'main-commit' });
+    const devServerProblem = 'port 3100 is in use by a server the checklist server did not start';
+    const routine = makeRoutine(places, { isServerStart: true, devServerProblem });
+
+    await runRoutineSteps(routine);
+    await runRoutineSteps(routine);
+
+    expect(callsOf(routine).filter(call => call === 'restart dev server')).toHaveLength(1);
+    expect(linesOf(routine)).toEqual([
+      'AUTO DEV-ENVIRONMENT main-com',
+      `AUTO DEV-ENVIRONMENT FAILED: ${devServerProblem}`,
     ]);
   });
 });

@@ -386,7 +386,12 @@ createServer((request, response) => {
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
 
-const routine = { places: PLACES, tools: realTools(PLACES), reported: new Set<string>() };
+const routine = {
+  places: PLACES,
+  tools: realTools(PLACES),
+  reported: new Set<string>(),
+  hasStartedDevServer: false,
+};
 let isRunning = false;
 
 async function runEachMinute() {

@@ -13,6 +13,7 @@ export interface FakeOptions {
   answers?: Record<string, string | Error>;
   copyStarts?: boolean;
   devServerProblem?: string;
+  isServerStart?: boolean;
 }
 
 const DEFAULT_ANSWERS: Record<string, string> = {
@@ -44,7 +45,8 @@ export function makePlaces(): Places {
 }
 
 export function makeRoutine(places: Places, options: FakeOptions = {}): Routine {
-  return { places, tools: fakeTools(options), reported: new Set() };
+  const hasStartedDevServer = !options.isServerStart;
+  return { places, tools: fakeTools(options), reported: new Set(), hasStartedDevServer };
 }
 
 export function callsOf(routine: Routine): string[] {
