@@ -15,6 +15,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     savedStatus: 'ready',
     editEventId,
     hasPendingChange: false,
+    undoRepeatRemoval: false,
     isLeaving: false,
     retryCount: 0,
     rejection: null,
