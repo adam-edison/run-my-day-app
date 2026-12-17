@@ -35,6 +35,7 @@ export function createTaskEditorMachine(
           titleChanged: change,
           statusChanged: change,
           priorityChanged: change,
+          notesChanged: change,
           dueChanged: change,
         },
         states: {

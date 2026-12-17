@@ -13,6 +13,7 @@ describe('task list due status on a device time zone outside the list', () => {
       steps: [],
       due: { date: '2026-12-17', time: null },
       repeat: null,
+      notes: '',
     };
 
     const items = toTaskListItems({
@@ -35,6 +36,7 @@ describe('task list due status on a device time zone outside the list', () => {
       steps: [],
       due: { date: '2026-12-17', time: null },
       repeat: null,
+      notes: '',
     };
 
     const items = toTaskListItems({
@@ -57,6 +59,7 @@ describe('task list due status on a device time zone outside the list', () => {
       steps: [],
       due: { date: '2026-12-18', time: '09:00' },
       repeat: null,
+      notes: '',
     };
 
     const items = toTaskListItems({

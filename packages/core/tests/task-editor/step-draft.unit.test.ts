@@ -2,7 +2,7 @@ import { moveKeyedDraft } from '../../src/editor/keyed-draft.helpers';
 import { describe, expect, it } from 'vitest';
 
 import type { Step } from '../../src/task/task.domain';
-import type { StepDraft } from '../../src/task-editor/task-editor.domain';
+import type { StepDraft } from '../../src/task-editor/step-draft.domain';
 import {
   addStepDraft,
   changeStepEstimateDraft,

@@ -1,0 +1,34 @@
+import type { NoteBlock, NoteSpan } from '@run-my-day/core/task-notes';
+import type { ReactNode } from 'react';
+import type { TextProps } from 'react-native';
+
+export interface TaskNotesProps {
+  notes: string;
+  notesError: string | null;
+  canEdit: boolean;
+  isReadOnly: boolean;
+  onChangeNotes: (notes: string) => void;
+}
+
+export interface FormattedNotesProps {
+  notes: string;
+  canEdit: boolean;
+  onEdit: () => void;
+}
+
+export interface NoteBlocksProps {
+  blocks: NoteBlock[];
+}
+
+export interface NoteBlockViewProps {
+  block: NoteBlock;
+}
+
+export interface NoteSectionProps {
+  summary: string;
+  children: ReactNode;
+}
+
+export interface NoteTextProps extends TextProps {
+  spans: NoteSpan[];
+}

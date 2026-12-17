@@ -22,6 +22,7 @@ describe('task view RPC adapter', () => {
       repeat: null,
       status: 'ready',
       priority: 'none',
+      notes: '',
       due: null,
       title: 'Pay rent',
       steps: [
