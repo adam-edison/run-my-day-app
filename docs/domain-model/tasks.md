@@ -4,13 +4,33 @@
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task except Inbox tasks. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+
+A view can be deleted on another device while it is open here. Its unsaved filter and sort changes are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
+
+```text
+Views: "Errands", "Reading". "Errands" is open.
+
+rename "Reading" to " Books "      -> "Books"; "Errands" stays open
+rename "Books" to "Errands"        -> two views named "Errands"
+rename "Books" to "   "            -> refused, it stays "Books"
+delete the open "Errands"          -> every task shows; its unsaved changes are dropped
+
+On the phone, "Errands" is open with the unsaved filter Title contains "milk".
+The laptop deletes "Errands".
+-> the phone shows every task with Title contains "milk" applied, unsaved
+-> saving it as "Milk run" makes a new view with that filter
+```
+
+A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Backlog), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
+
 ## Task
 
 A task title must contain text. The app trims leading and trailing whitespace using the ECMAScript whitespace and line terminator set. The database requires titles to be stored in that trimmed form.
 
 A task has an ordered list of steps, with at least one step. A new task gets one step with the same title as the task. A task's estimate is the sum of its steps' estimates.
 
-A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel. When your account has no stored settings, the app stores the defaults with your device's time zone. A device that reports UTC, or another name for it such as GMT, stores Africa/Abidjan, which keeps UTC time all year. A device time zone that is not in the time zone list stores nothing.
+A task can have a due date, with an optional due time. A due time is a clock time: "due Friday 02:00" means 02:00 on calendar Friday. A due date without a time lasts until your day ends: with the day starting at 4:00, "due Friday" ends at 4:00 on Saturday. A "day starts at" setting, 4:00 by default, sets which date counts as today for every day rule, such as due today and repeats. Every day rule uses the time zone stored in your settings. The time zone setting is Automatic by default. With Automatic, the time zone follows the device you are using. You can choose a fixed time zone instead. A fixed time zone does not change when you travel. When your account has no stored settings, the app stores the defaults with your device's time zone. You can choose UTC from the time zone list. A device that reports UTC, or another name for it such as GMT, stores UTC. A device time zone that is not in the time zone list stores nothing. Until a time zone is stored, a device whose time zone is a fixed offset, such as Etc/GMT+11, uses that offset for every day rule. Any other such device uses UTC.
 
 ```text
 Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thursday.
@@ -77,7 +97,7 @@ An edit that leaves no due date after the current one is allowed, and the curren
 
 A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end date before the due date is refused. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
 
-An end after a number of times keeps the number as you set it, and counts the completions of the task's repeat. Only a completion counts. A date the task moves past without a completion, and a skip, use up nothing. The repeat ends when the completions reach the number. The task shows the number with its progress, such as "3 times · 1 done, 2 left". Changing the number keeps the completions: after 1 completion, changing 3 to 10 shows "10 times · 1 done, 9 left". The number must be more than the completions so far, and the smallest number is 1. Changing the repeat's pattern keeps the completions: after 1 completion of 10, changing daily to weekly shows "10 times · 1 done, 9 left". Only removing the repeat starts over with no completions. Changing the end to Endless also drops the completions, so choosing a number of times again starts at 0 done. Undoing a completion takes it back, so completing, undoing, and completing again counts 1 completion, dated at the second.
+An end after a number of times keeps the number as you set it, and counts the completions of the task's repeat. Only a completion counts. A date the task moves past without a completion, and a skip, use up nothing. The repeat ends when the completions reach the number. The task shows the number with its progress, such as "3 times · 1 done, 2 left". Changing the number keeps the completions: after 1 completion, changing 3 to 10 shows "10 times · 1 done, 9 left". The number must be more than the completions so far, and the smallest number is 1. Changing the repeat's pattern keeps the completions: after 1 completion of 10, changing daily to weekly shows "10 times · 1 done, 9 left". Removing the repeat and adding a new one starts over with no completions. Undoing the removal brings the repeat back with its completions. Changing the end to Endless also drops the completions, so choosing a number of times again starts at 0 done. Undoing a completion takes it back, so completing, undoing, and completing again counts 1 completion, dated at the second.
 
 ```text
 "Antibiotics", daily, ends after 3 times, due Dec 16
@@ -87,6 +107,10 @@ Dec 16  completed               -> due Dec 17, 3 times · 1 done, 2 left
         number changed to 1     -> refused: 1 completion is already done
         changed to weekly       -> 10 times · 1 done, 9 left
         end changed to Endless, then to 10 times -> 10 times · 0 done, 10 left
+
+"Antibiotics", daily, ends after 3 times, with 1 done
+
+        repeat removed, then removal undone -> 3 times · 1 done, 2 left
         repeat removed, then daily, ends after 3 times added -> 3 times · 0 done, 3 left
 
 "Vitamins", daily, ends after 3 times, due Dec 16
@@ -96,13 +120,13 @@ Dec 16  completed, then undone, then completed again  -> 3 times · 1 done, 2 le
 
 Canceling a recurring task keeps its repeat. The task stays Canceled, does not come back while it is Canceled, and its due date does not move. Changing the status back to one that is not Done or Canceled keeps the repeat working.
 
-A repeat needs a due date. Clearing the due date of a recurring task also removes its repeat.
+A repeat needs a due date. A recurring task's due date is removed only together with its repeat, on purpose.
 
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A task has one status. There are six fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, and steps stay as they are until its status changes to one that is not terminal. A Done task changes back only by undoing its completion. Deleting a task with a terminal status stays possible, because deleting is not an edit.
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, and steps stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Deleting a task with a terminal status stays possible, because deleting is not an edit.
 
 ```text
 "Pay rent", Done
@@ -116,7 +140,7 @@ Done and Canceled are terminal statuses. A task with a terminal status cannot be
   you set its due date to Friday  -> saved
 ```
 
-The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick capture, by an import, or by an AI tool gets the Inbox status. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
+The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick add, by quick capture, by an import, or by an AI tool gets the Inbox status. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
 
 ```text
 "Prep slides" is Ready. "Call the dentist" is Inbox.
@@ -137,7 +161,7 @@ A task in the inbox is reviewed with one of these actions:
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Ready.
 
-A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority.
+A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority, unless you choose one when you quick add it.
 
 A task has at most one category and any number of tags. Categories have an order you set. Tags have an order you set. Tags can nest up to three levels deep. A filter on a parent tag also matches tasks tagged with any tag nested under it.
 

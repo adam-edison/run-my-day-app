@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
+import type { RoutineSave } from './routines.domain';
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -9,12 +10,12 @@ export async function openRoutineWithTasks(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByLabel('Task title');
-  const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+  const taskField = page.getByRole('combobox', { name: 'Task or routine' });
+  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(taskField).toBeVisible();
+  await expect(page.getByLabel('Task title')).toBeVisible();
   await page.goto('/routines');
   await page.getByLabel('Routine name').fill('Morning routine');
   await page.getByLabel('Routine name').press('Enter');
@@ -28,7 +29,10 @@ export async function openRoutineWithTasks(
   await expect(page.getByText('All changes saved')).toBeVisible();
   await expect
     .poll(() =>
-      isAbove(entries.getByRole('listitem').last(), page.getByRole('form', { name: 'Add a task' }))
+      isAbove(
+        entries.getByRole('listitem').last(),
+        page.getByRole('form', { name: 'Add a task or routine' })
+      )
     )
     .toBe(true);
 }
@@ -53,4 +57,53 @@ export async function addTasksAndOpenRoutine(
   await page.getByLabel('Routine name').press('Enter');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
+}
+
+const csrf = { 'X-CSRF-Token': 'orpc' };
+
+export function addTaskThroughApi(
+  page: Page,
+  title: string,
+  estimateSeconds: number
+): Promise<string> {
+  return addTaskWithStepsThroughApi(page, title, [estimateSeconds]);
+}
+
+export async function addTaskWithStepsThroughApi(
+  page: Page,
+  title: string,
+  stepSeconds: number[]
+): Promise<string> {
+  const created = await page.request.post('/api/tasks', { headers: csrf, data: { title } });
+  const { id } = await created.json();
+  const steps = stepSeconds.map((estimateSeconds, index) => ({
+    title: `${title} ${index + 1}`,
+    estimateSeconds,
+  }));
+  const data = { title, steps, due: null, repeat: null, editEventId: null };
+  await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
+  return id;
+}
+
+export async function addRoutineThroughApi(
+  page: Page,
+  name: string,
+  entries: object[]
+): Promise<string> {
+  const created = await page.request.post('/api/routines', { headers: csrf, data: { name } });
+  const { id } = await created.json();
+  await saveRoutineThroughApi(page, { id, name, entries });
+  return id;
+}
+
+export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
+  const { id, ...data } = routine;
+  return page.request.patch('/api/routines/' + id, { headers: csrf, data });
+}
+
+export async function removeEntry(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+  await page.getByRole('checkbox', { name: `Select ${name}` }).click();
+  await page.getByRole('button', { name: 'Remove from routine' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
 }

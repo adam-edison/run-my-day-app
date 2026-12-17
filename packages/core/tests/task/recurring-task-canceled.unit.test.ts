@@ -12,9 +12,11 @@ describe('a canceled recurring task', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -26,6 +28,7 @@ describe('a canceled recurring task', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -46,9 +49,11 @@ describe('a canceled recurring task', () => {
     expect(restarted).toEqual({
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Stretch',
       status: 'canceled',
       priority: 'none',
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates',
@@ -60,6 +65,7 @@ describe('a canceled recurring task', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -71,9 +77,11 @@ describe('a canceled recurring task', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -85,6 +93,7 @@ describe('a canceled recurring task', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

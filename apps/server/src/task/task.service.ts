@@ -11,15 +11,18 @@ import {
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
+  defaultStepLoopCount,
   isDoneStepChanged,
   isEndCountBelowCompletions,
   keepCompletions,
   isLockedTaskEdited,
+  keepLoopCounts,
   keepStepProgress,
   type SavedTask,
   type Task,
   type TaskEdit,
   type TaskIdRequest,
+  toLastCompletedAt,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -61,22 +64,26 @@ export class TaskService implements TaskServiceInterface {
     this.clockClient = clockClient;
   }
 
-  async createTask({ title }: CreateTaskRequest): Promise<Task> {
+  async createTask(request: CreateTaskRequest): Promise<Task> {
     const steps = [
       {
-        title,
+        title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
+        loopCount: defaultStepLoopCount,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
-    const task = await this.taskRepository.createTask({
-      title,
-      status: 'ready',
-      priority: 'none',
+    const { task, isNew } = await this.taskRepository.createTask({
+      ...request,
       steps,
       userId: this.userId,
     });
+
+    if (!isNew) {
+      return task;
+    }
+
     const occurredAt = this.readTime();
     const event = toTaskAddedEvent(task, occurredAt);
     await this.activityLogRepository.addEvents([event], this.userId);
@@ -92,27 +99,34 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const { id, title, status, priority, steps, due, repeat } = request;
+    const { id, title, status, priority, notes, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const savedPriority = priority ?? before.priority;
-    const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
-    const edit = { title, priority: savedPriority, steps, due, repeat: savedRepeat };
+    const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
+    const previousRepeat = await this.taskRecurrenceService.findRepeatBeforeRemoval(
+      before,
+      request
+    );
+    const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
+    const stepEdits = keepLoopCounts(before.steps, steps);
+    const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
     refuseEdit(before, edit);
 
-    const savedSteps = keepStepProgress(before.steps, steps);
-    const savedStatus = toStatusAfterSteps(savedSteps, status ?? before.status);
+    const requestedStatus = status ?? before.status;
+    const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
+    const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
+    const occurredAt = this.readTime();
     const update = {
       id,
       title,
       status: savedStatus,
-      priority: savedPriority,
+      ...keptFields,
       steps: savedSteps,
       due,
       repeat: savedRepeat,
+      lastCompletedAt: toLastCompletedAt(before, savedStatus, occurredAt),
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
-    const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
     const [taskEditEventId = null] = editEventIds;
@@ -130,7 +144,7 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
-    const task = await this.taskRepository.getTask(request, this.userId);
+    const task = await this.taskRepository.lockTask(request, this.userId);
     await this.taskRepository.deleteTask(request, this.userId);
     const occurredAt = this.readTime();
     const event = toTaskDeletedEvent(task, occurredAt);

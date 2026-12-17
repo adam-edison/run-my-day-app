@@ -16,9 +16,11 @@ describe('priority in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Call the bank',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -26,6 +28,7 @@ describe('priority in the task editor machine', () => {
           id: stepId,
           title: 'Call the bank',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -39,8 +42,15 @@ describe('priority in the task editor machine', () => {
         title: 'Call the bank',
         status: 'ready' as const,
         priority: 'urgent' as const,
+        notes: '',
         steps: [
-          { key: stepId, title: 'Call the bank', estimateSeconds: 300, status: 'ready' as const },
+          {
+            key: stepId,
+            title: 'Call the bank',
+            estimateSeconds: 300,
+            loopCount: 1,
+            status: 'ready' as const,
+          },
         ],
         due: { date: '', time: '' },
         repeat: null,

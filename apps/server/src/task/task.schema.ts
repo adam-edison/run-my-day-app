@@ -6,7 +6,19 @@ import {
   taskStatusSchema,
 } from '@run-my-day/core/task';
 import { sql } from 'drizzle-orm';
-import { bigint, check, date, index, jsonb, pgTable, text, time } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  check,
+  date,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  time,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import {
   createKnownValueCheck,
@@ -25,6 +37,9 @@ export const task = pgTable(
     dueTime: time('due_time', { precision: 0 }),
     repeat: jsonb('repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
+    notes: text('notes').notNull().default(''),
+    operationId: uuid('operation_id'),
+    lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
@@ -43,6 +58,7 @@ export const task = pgTable(
       table.createdAt,
       table.sequence
     ),
+    unique('task_user_id_operation_id_unique').on(table.userId, table.operationId),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

@@ -34,15 +34,18 @@ describe('repeat changes on the History page', () => {
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Take out recycling',
           status: 'ready' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
               title: 'Take out recycling',
               estimateSeconds: 300,
+              loopCount: 1,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },
@@ -110,15 +113,18 @@ describe('repeat changes on the History page', () => {
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Vitamins',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
               title: 'Vitamins',
               estimateSeconds: 300,
+              loopCount: 1,
               status: 'done' as const,
               timeSpentSeconds: 300,
             },

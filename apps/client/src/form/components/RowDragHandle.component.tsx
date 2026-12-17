@@ -6,7 +6,7 @@ import Sortable from 'react-native-sortables';
 import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { RowDragHandleProps } from '../form.domain';
+import type { RowDragHandleProps } from '../row-controls.domain';
 import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
 
 export function RowDragHandle({ name, height, isDraggable, onMove }: RowDragHandleProps) {

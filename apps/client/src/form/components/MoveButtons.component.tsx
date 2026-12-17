@@ -3,7 +3,7 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
-import type { MoveButtonsProps } from '../form.domain';
+import type { MoveButtonsProps } from '../row-controls.domain';
 import { IconButton } from './IconButton.component';
 
 export function MoveButtons({ name, index, count, canMove, onMove }: MoveButtonsProps) {

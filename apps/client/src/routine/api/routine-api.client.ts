@@ -7,6 +7,7 @@ import type {
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
+  DeleteRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   RoutineEditorRejection,
@@ -33,7 +34,9 @@ const LOAD_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
 const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = {
   ...LOAD_REJECTION_BY_CODE,
   BAD_REQUEST: 'invalidName',
-  CONFLICT: 'taskMissing',
+  CONFLICT: 'entryMissing',
+  CONTAINS_ITSELF: 'containsItself',
+  TOO_DEEP: 'tooDeep',
   UNPROCESSABLE_CONTENT: 'tooLong',
 };
 
@@ -78,6 +81,18 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       return { type: 'saved', routine };
     } catch (error) {
       return toRejection(error, SAVE_REJECTION_BY_CODE);
+    }
+  }
+
+  async deleteRoutine(
+    request: RoutineIdRequest,
+    signal: AbortSignal
+  ): Promise<DeleteRoutineResult> {
+    try {
+      await this.serverConnection.rpc.routines.delete(request, { signal });
+      return { type: 'deleted' };
+    } catch (error) {
+      return toRejection(error, LOAD_REJECTION_BY_CODE);
     }
   }
 }

@@ -148,13 +148,14 @@ function toTaskEditParts(
   event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
   moment: HistoryMoment
 ): string[] {
-  const { title, priority, steps, stepOrder, due, repeat } = event.changes;
+  const { title, priority, notes, steps, stepOrder, due, repeat } = event.changes;
   const momentKey = toMomentKey(event);
   const isStatusMoment = moment.statusMoments.has(momentKey);
   return [
     title === undefined ? '' : `Renamed from ${title.old}`,
     priority === undefined ? '' : `Priority changed to ${taskPriorityLabels[priority.new]}`,
     due === undefined ? '' : toDueChangeText(due.new, moment.today),
+    notes === undefined ? '' : 'Notes changed',
     repeat === undefined ? '' : toRepeatChangeText(repeat.new, isStatusMoment),
     steps === undefined ? '' : 'Steps changed',
     stepOrder === undefined ? '' : 'Steps reordered',
@@ -177,12 +178,13 @@ function toRepeatChangeText(repeat: Repeat | null, isStatusMoment: boolean): str
 function toStepEditParts(
   event: Extract<ActivityEvent, { itemType: 'step'; eventType: 'edited' }>
 ): string[] {
-  const { title, estimateSeconds } = event.changes;
+  const { title, estimateSeconds, loopCount } = event.changes;
   const estimate =
     estimateSeconds === undefined
       ? ''
       : `Length ${formatEstimate(estimateSeconds.old)} → ${formatEstimate(estimateSeconds.new)}`;
-  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate];
+  const loops = loopCount === undefined ? '' : `Loops ${loopCount.old} → ${loopCount.new}`;
+  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate, loops];
 }
 
 function toStatusChangeText(event: Extract<ActivityEvent, { eventType: 'statusChanged' }>): string {

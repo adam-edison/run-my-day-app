@@ -7,9 +7,11 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -17,6 +19,7 @@ describe('step modes in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -26,6 +29,7 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [],
       due: { date: '', time: '' },
       repeat: null,
@@ -54,9 +58,11 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -64,6 +70,7 @@ describe('step modes in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -72,7 +79,13 @@ describe('step modes in the task editor machine', () => {
     const copySteps = vi.fn();
     const { actor } = await startReadyEditor({ task, copySteps });
     const copied = [
-      { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: 'counters',
+        title: 'Counters',
+        estimateSeconds: 300,
+        loopCount: 1,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({ type: 'selectStarted' });
@@ -87,9 +100,11 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -97,6 +112,7 @@ describe('step modes in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -123,9 +139,11 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -133,6 +151,7 @@ describe('step modes in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -142,8 +161,15 @@ describe('step modes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [
-        { key: 'counters', title: 'Counters', estimateSeconds: 300, status: 'ready' as const },
+        {
+          key: 'counters',
+          title: 'Counters',
+          estimateSeconds: 300,
+          loopCount: 1,
+          status: 'ready' as const,
+        },
       ],
       due: { date: '', time: '' },
       repeat: null,
@@ -164,9 +190,11 @@ describe('step modes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -174,6 +202,7 @@ describe('step modes in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

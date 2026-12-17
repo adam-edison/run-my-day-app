@@ -12,7 +12,7 @@ import {
 } from './routine-editor-autosave.helpers';
 import {
   isNewTaskTitleInvalid,
-  toAddedTaskChange,
+  toAddedEntryChange,
   toAllSelected,
   toCreatedTaskContents,
   toInvalidTaskTitleContents,
@@ -30,7 +30,15 @@ import type {
   RoutineEditorApis,
   RoutineEditorEffects,
   RoutineEditorMachineTypes,
+  RoutineEditorRejection,
 } from './routine-editor.domain';
+
+const staleEntryRejections: RoutineEditorRejection[] = [
+  'entryMissing',
+  'containsItself',
+  'tooDeep',
+  'tooLong',
+];
 
 export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEditorEffects) {
   return setup({
@@ -52,12 +60,12 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       raiseMove: raise(toMoveChange),
       raiseRestored: raise(toRestoredChange),
       raiseRemoval: raise(toRemovalChange),
-      raiseAddedTask: raise(input => toAddedTaskChange(effects, input)),
+      raiseAddedEntry: raise(input => toAddedEntryChange(effects, input)),
       clearTaskTitle: () => effects.clearTaskTitle(),
       recordCreatedTask: assign(toCreatedTaskContents),
       recordRefreshedTasks: assign(toRefreshedContents),
-      refreshOnMissingTask: enqueueActions(({ context, enqueue }) => {
-        if (context.rejection === 'taskMissing') {
+      refreshOnStaleEntries: enqueueActions(({ context, enqueue }) => {
+        if (context.rejection !== null && staleEntryRejections.includes(context.rejection)) {
           enqueue.raise({ type: 'refreshed' });
         }
       }),
@@ -69,7 +77,8 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
       markTaskPending: assign({ isTaskPending: true }),
       clearTaskAddProblem: assign({ taskTitleError: null, taskAddProblem: null }),
-      clearErrors: assign({ rejection: null }),
+      clearErrors: assign({ rejection: null, isDeleteUnconfirmed: false }),
+      recordDeleteUnconfirmed: assign({ isDeleteUnconfirmed: true }),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
       markLeaving: assign({ isLeaving: true }),

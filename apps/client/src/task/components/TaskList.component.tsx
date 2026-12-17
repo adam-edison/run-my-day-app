@@ -21,5 +21,9 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
     return <ThemedText aria-live="polite">Every task is Done or Canceled.</ThemedText>;
   }
 
+  if (view === 'noMatch') {
+    return <ThemedText aria-live="polite">No tasks match.</ThemedText>;
+  }
+
   return <TaskItems tasks={tasks} />;
 }

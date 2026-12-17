@@ -1,6 +1,5 @@
-import { fillSignIn } from './_fixtures/account';
+import { createAccount, fillSignIn } from './_fixtures/account';
 import {
-  createAccount,
   JOIN_SERVICE_WORKER_UPDATE,
   openAppWithServiceWorker,
   READ_WAITING_WORKER,

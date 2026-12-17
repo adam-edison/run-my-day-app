@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toHistoryDays } from '../../src/history-screen/history-screen';
 
 describe('History days with step edits', () => {
-  it('shows a step rename and an added step as step rows, and a reorder as a task row', () => {
+  it('shows a step rename, length, and loop count, and an added step as step rows, and a reorder as a task row', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const floorId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
@@ -17,6 +17,7 @@ describe('History days with step edits', () => {
         changes: {
           title: { old: null, new: 'Mop floor' },
           estimateSeconds: { old: null, new: 300 },
+          loopCount: { old: null, new: 1 },
         },
       },
       {
@@ -28,6 +29,7 @@ describe('History days with step edits', () => {
         changes: {
           title: { old: 'Dishes', new: 'Wash dishes' },
           estimateSeconds: { old: 600, new: 900 },
+          loopCount: { old: 1, new: 3 },
         },
       },
       {
@@ -43,9 +45,11 @@ describe('History days with step edits', () => {
       {
         id: taskId,
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         steps: [
@@ -53,6 +57,7 @@ describe('History days with step edits', () => {
             id: floorId,
             title: 'Mop floor',
             estimateSeconds: 300,
+            loopCount: 1,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -60,6 +65,7 @@ describe('History days with step edits', () => {
             id: dishesId,
             title: 'Wash dishes',
             estimateSeconds: 900,
+            loopCount: 3,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -86,7 +92,7 @@ describe('History days with step edits', () => {
 
     expect(days[0]?.entries.map(({ title, kind, change }) => [title, kind, change])).toEqual([
       ['Clean kitchen', 'task', 'Steps reordered'],
-      ['Wash dishes', 'step', 'Renamed from Dishes · Length 10 min → 15 min'],
+      ['Wash dishes', 'step', 'Renamed from Dishes · Length 10 min → 15 min · Loops 1 → 3'],
       ['Mop floor', 'step', 'Added'],
     ]);
   });

@@ -23,10 +23,12 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
   const reportScroll = useContext(PageScrollContext);
   const hasFooter = footer !== null;
   const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
+  const scrollPadding: object = { scrollPaddingBottom: footerHeight + spacing.md };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScrollView
+        style={scrollPadding}
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}

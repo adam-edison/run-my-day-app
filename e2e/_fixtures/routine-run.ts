@@ -1,7 +1,13 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
-import type { CreatedTask, RunScreenLayout, SavedTask, TaskSetup } from './routine-run.domain';
+import type {
+  CreatedTask,
+  IncludedRoutine,
+  RunScreenLayout,
+  SavedTask,
+  TaskSetup,
+} from './routine-run.domain';
 
 const CSRF_HEADERS = { 'x-csrf-token': 'orpc' };
 
@@ -32,7 +38,11 @@ export async function addTask(page: Page, setup: TaskSetup): Promise<CreatedTask
   return saved.task;
 }
 
-export async function addRoutine(page: Page, name: string, tasks: CreatedTask[]): Promise<string> {
+export async function addRoutine(
+  page: Page,
+  name: string,
+  contents: (CreatedTask | IncludedRoutine)[]
+): Promise<string> {
   const created = await page.request.post('/api/routines', {
     data: { name },
     headers: CSRF_HEADERS,
@@ -40,7 +50,7 @@ export async function addRoutine(page: Page, name: string, tasks: CreatedTask[])
   });
   const routine: { id: string } = await created.json();
   await page.request.patch(`/api/routines/${routine.id}`, {
-    data: { name, entries: tasks.map(task => ({ taskId: task.id })) },
+    data: { name, entries: contents.map(toEntryRequest) },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });
@@ -104,6 +114,6 @@ export async function deleteTask(page: Page, task: CreatedTask): Promise<void> {
   });
 }
 
-export async function failNextRequest(page: Page, url: string): Promise<void> {
-  await page.route(url, route => route.abort('internetdisconnected'), { times: 1 });
+function toEntryRequest(content: CreatedTask | IncludedRoutine) {
+  return 'routineId' in content ? { routineId: content.routineId } : { taskId: content.id };
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { deleteLastDigit } from '../../src/task-editor/digit-entry.helpers';
 import {
   appendDurationDigit,
-  deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,
   toDurationParts,
@@ -31,7 +31,7 @@ describe('duration entry by digits', () => {
   });
 
   it('removes the last typed digit on backspace', () => {
-    expect(deleteDurationDigit('123')).toBe('12');
+    expect(deleteLastDigit('123')).toBe('12');
   });
 
   it('reads 1, 3, 0, 0, 0 as 1 hour 30 minutes', () => {

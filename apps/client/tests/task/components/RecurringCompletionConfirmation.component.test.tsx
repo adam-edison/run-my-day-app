@@ -24,7 +24,9 @@ describe('the completion confirmation of a recurring task in the task editor', (
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       status: 'ready' as const,
       due: { date: '2026-12-14', time: null },
       repeat,
@@ -34,6 +36,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -73,7 +76,9 @@ describe('the completion confirmation of a recurring task in the task editor', (
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       status: 'ready' as const,
       due: { date: '2026-12-13', time: '09:30' },
       repeat: {
@@ -87,6 +92,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Water plants',
           estimateSeconds: 300,
+          loopCount: 1,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

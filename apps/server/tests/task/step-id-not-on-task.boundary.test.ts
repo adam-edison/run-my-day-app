@@ -20,9 +20,9 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
       due: null,
       repeat: null,
       steps: [
-        { id: kitchenStepId, title: 'Dishes', estimateSeconds: 600 },
-        { id: laundryStepId, title: 'Counters', estimateSeconds: 300 },
-        { id: gardenStepId, title: 'Floor', estimateSeconds: 900 },
+        { id: kitchenStepId, title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+        { id: laundryStepId, title: 'Counters', estimateSeconds: 300, loopCount: 1 },
+        { id: gardenStepId, title: 'Floor', estimateSeconds: 900, loopCount: 1 },
       ],
       editEventId: null,
     });
@@ -37,6 +37,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         id: kitchenStepId,
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -44,6 +45,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -51,6 +53,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Floor',
         estimateSeconds: 900,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -68,17 +71,17 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
     const path = '/api/tasks/' + create.body.id;
     const dishesId = create.body.steps[0].id;
     const floorId = '7f9b1d3e-5a7c-4e9f-b1c2-d3e4f5a6b7c8';
-    const dishes = { id: dishesId, title: 'Dishes', estimateSeconds: 600 };
+    const dishes = { id: dishesId, title: 'Dishes', estimateSeconds: 600, loopCount: 1 };
     const unchanged = { title: 'Clean kitchen', due: null, repeat: null, editEventId: null };
     await client.patch(path).send({
       ...unchanged,
-      steps: [dishes, { id: floorId, title: 'Floor', estimateSeconds: 600 }],
+      steps: [dishes, { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1 }],
     });
     await client.patch(path).send({ ...unchanged, steps: [dishes] });
 
     const staleSave = await client.patch(path).send({
       ...unchanged,
-      steps: [dishes, { id: floorId, title: 'Mop floor', estimateSeconds: 900 }],
+      steps: [dishes, { id: floorId, title: 'Mop floor', estimateSeconds: 900, loopCount: 1 }],
     });
     const saved = await client.get(path);
 
@@ -89,6 +92,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         id: floorId,
         title: 'Mop floor',
         estimateSeconds: 900,
+        loopCount: 1,
         status: 'ready',
         timeSpentSeconds: null,
       },

@@ -6,9 +6,10 @@ import type {
 } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
+import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
-import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
+import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
+import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -16,17 +17,15 @@ import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { CompletionToast } from './CompletionToast.component';
-import { DeleteTaskConfirmation } from './DeleteTaskConfirmation.component';
 
 import { TaskEditorForm } from './TaskEditorForm.component';
-import { TaskEditorHeaderActions } from './TaskEditorHeaderActions.component';
 
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
 const rejectionMessages: Record<TaskEditorRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
-  unauthorized: 'Your session expired, so this change was not saved. Edit again to save it.',
+  unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
   doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
@@ -36,6 +35,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   taskLocked:
     'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
     'Your changes are not saved.',
+  alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
@@ -53,8 +53,10 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection, unconfirmedChange } = state;
   const header = (
-    <TaskEditorHeaderActions
+    <EditorHeaderActions
       phase={phase}
+      backLabel="Back"
+      deleteLabel="Delete task"
       onLeave={editor.requestLeave}
       onClose={onDone}
       onDelete={editor.requestDelete}
@@ -85,7 +87,6 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const access = toEditAccess(state);
-  const { isDeleting, isDeleteOpen, isLeaveOpen } = access;
   const errorMessage = toErrorMessage(rejection, unconfirmedChange);
   const undoControls = {
     canUndo: state.canUndo,
@@ -123,6 +124,9 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onCompleteTask={editor.completeTask}
         priority={state.priority}
         onChangePriority={editor.changePriority}
+        notes={state.notes}
+        notesError={state.notesError}
+        onChangeNotes={editor.changeNotes}
         due={state.due}
         completedDue={completion.completedDue}
         repeat={state.repeat}
@@ -138,36 +142,27 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         undoControls={undoControls}
         toast={toast}
       />
-      <DeleteTaskConfirmation
-        isOpen={isDeleteOpen}
-        isDeleting={isDeleting}
-        onConfirm={editor.confirmDelete}
-        onCancel={editor.cancelDelete}
-      />
-      <LeaveConfirmation
-        isOpen={isLeaveOpen}
-        reason={UNSAVED_REASONS[saveStatus]}
+      <EditorConfirmations
+        deleteTitle="Delete this task?"
+        phase={phase}
+        saveStatus={saveStatus}
+        onConfirmDelete={editor.confirmDelete}
+        onCancelDelete={editor.cancelDelete}
         onLeave={editor.leaveWithoutChange}
-        onCancel={editor.cancelLeave}
+        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );
 }
 
 function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEditorState) {
-  const isDeleting = phase === 'deleting';
-  const isDeleteOpen = phase === 'confirmingDelete' || isDeleting;
-  const isLeaveOpen = phase === 'confirmingLeave';
-  const canChangeStatus = !isDeleteOpen && !isLeaveOpen;
+  const canChangeStatus = phase === 'ready';
   const isReadOnly = isTerminalStatus(status);
   const canEdit = canChangeStatus && !isReadOnly;
   const isSettled = saveStatus === 'saved' && !isSavingProgress;
   const canComplete = canChangeStatus && isSettled;
   const canMarkStepDone = canEdit && isSettled;
   return {
-    isDeleting,
-    isDeleteOpen,
-    isLeaveOpen,
     canChangeStatus,
     isReadOnly,
     canEdit,

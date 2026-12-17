@@ -23,13 +23,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(this.routinesByUser.get(userId) ?? []);
   }
 
-  async getRoutine({ id }: RoutineIdRequest, userId: string): Promise<SavedRoutine> {
-    return structuredClone(this.requireRoutine(id, userId));
-  }
-
-  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
-    this.requireRoutine(id, userId);
-  }
+  async lockRoutines(): Promise<void> {}
 
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
@@ -37,8 +31,20 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   ): Promise<SavedRoutine> {
     const routine = this.requireRoutine(id, userId);
     routine.name = name;
-    routine.entries = entries.map(({ taskId }) => ({ id: randomUUID(), taskId }));
+    routine.entries = entries.map(entry => ({ id: randomUUID(), ...entry }));
     return structuredClone(routine);
+  }
+
+  async deleteRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+    this.requireRoutine(id, userId);
+    const routines = this.routinesByUser.get(userId) ?? [];
+    const kept = routines.filter(routine => routine.id !== id);
+    kept.forEach(routine => {
+      routine.entries = routine.entries.filter(
+        entry => !('routineId' in entry && entry.routineId === id)
+      );
+    });
+    this.routinesByUser.set(userId, kept);
   }
 
   private requireRoutine(id: string, userId: string): SavedRoutine {

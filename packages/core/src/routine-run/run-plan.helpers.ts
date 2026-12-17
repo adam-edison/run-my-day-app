@@ -11,8 +11,9 @@ const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
 export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: string): RunStep[] {
   const tasksAfterRun = new Map<string, Task>();
-  return routine.entries.flatMap(entry => {
-    const task = tasksAfterRun.get(entry.task.id) ?? entry.task;
+  const entryTasks = toEntryTasks(routine);
+  return entryTasks.flatMap(entryTask => {
+    const task = tasksAfterRun.get(entryTask.id) ?? entryTask;
 
     if (!isTaskPlaying(task, history, now)) {
       return [];
@@ -22,6 +23,12 @@ export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: st
     tasksAfterRun.set(task.id, completed);
     return toOpenRunSteps(task);
   });
+}
+
+function toEntryTasks(routine: Routine): Task[] {
+  return routine.entries.flatMap(entry =>
+    'task' in entry ? [entry.task] : toEntryTasks(entry.routine)
+  );
 }
 
 function toOpenRunSteps(task: Task): RunStep[] {

@@ -7,7 +7,7 @@ test.describe('routine after task changes', () => {
   test('drops a task deleted from the task editor opened from the routine, and keeps it gone after a reload', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-delete-task@example.com', ['Shower', 'Vitamins']);
     const routineUrl = page.url();
 
@@ -31,7 +31,7 @@ test.describe('routine after task changes', () => {
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-delete-other-tab@example.com', [
       'Shower',
       'Vitamins',
@@ -41,7 +41,9 @@ test.describe('routine after task changes', () => {
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Vitamins', exact: true }).click();
     await otherTab.getByRole('button', { name: 'Delete task' }).click();
+    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
     await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
+    await deleted;
     await expect(otherTab.getByRole('link', { name: 'Vitamins', exact: true })).toBeHidden();
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -54,7 +56,7 @@ test.describe('routine after task changes', () => {
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const nameField = page.getByLabel('Name', { exact: true });
     await openRoutineWithTasks(page, 'routine-delete-refused@example.com', ['Shower', 'Vitamins']);
     const otherTab = await context.newPage();
@@ -77,7 +79,7 @@ test.describe('routine after task changes', () => {
   test('shows a task marked Done in the task editor as Done when the routine shows again', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const vitamins = entries.getByRole('listitem').filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-task-done@example.com', ['Shower', 'Vitamins']);
 
@@ -97,7 +99,7 @@ test.describe('routine after task changes', () => {
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-task-renamed@example.com', ['Shower', 'Vitamins']);
     const otherTab = await context.newPage();
 
