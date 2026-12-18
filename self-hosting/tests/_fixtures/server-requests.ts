@@ -53,6 +53,7 @@ export async function signUpWithImage(install: SelfHostedInstall, email: string)
     headers,
     body: form,
   });
+  assert.equal(upload.status, 200, await upload.clone().text());
   const { id } = (await upload.json()) as { id: string };
   return id;
 }
@@ -84,7 +85,7 @@ async function isTestImageServed(
 async function signInHeaders(install: SelfHostedInstall, email: string) {
   const signIn = await sendSignIn(install, email);
   const cookie = signIn.headers.getSetCookie().map(toCookiePair).join('; ');
-  return { Cookie: cookie, Origin: install.baseUrl, Connection: 'close' };
+  return { Cookie: cookie, Origin: install.baseUrl, Connection: 'close', 'X-CSRF-Token': 'orpc' };
 }
 
 function toCookiePair(setCookie: string): string {
