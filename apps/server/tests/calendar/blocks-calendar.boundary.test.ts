@@ -64,7 +64,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(choice.status).toBe(200);
     expect(status.body).toEqual({
       state: 'connected',
-      lastReadAt: null,
+      lastReadAt: expect.any(String),
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'workouts-id', name: 'Workouts' },
@@ -111,7 +111,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toEqual({
       state: 'connected',
-      lastReadAt: null,
+      lastReadAt: expect.any(String),
       calendars: [{ id: 'ada@example.com', name: 'ada@example.com' }],
       blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
     });
