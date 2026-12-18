@@ -2,11 +2,13 @@ import { isRoutineTooLong } from './routine-estimate.helpers';
 import {
   type EstimatedEntry,
   type EstimatedRoutine,
+  type EstimatedTask,
   maxRoutineDepth,
   routineContainsItselfMessage,
   routineDepthLimitMessage,
   type RoutineSaveProblem,
   routineTooLongMessage,
+  type TaskHoldingRoutine,
 } from './routine.domain';
 
 const nameList = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -42,6 +44,16 @@ export function findTooLongContainers(
   return tooLong.map(routine => routine.name);
 }
 
+export function findRoutinesTooLongWithTask(
+  routines: TaskHoldingRoutine[],
+  task: EstimatedTask
+): string[] {
+  const holding = routines.filter(routine => hasTask(routine, task.id));
+  const changed = holding.map(routine => withTask(routine, task));
+  const tooLong = changed.filter(routine => isRoutineTooLong(routine.entries));
+  return tooLong.map(routine => routine.name);
+}
+
 export function toContainerTooLongMessage(names: string[]): string {
   return `${nameList.format(names)} would be longer than 24 hours.`;
 }
@@ -51,6 +63,23 @@ function hasRoutine(routine: EstimatedRoutine, routineId: string): boolean {
     entry =>
       'routine' in entry && (entry.routine.id === routineId || hasRoutine(entry.routine, routineId))
   );
+}
+
+function hasTask(routine: TaskHoldingRoutine, taskId: string): boolean {
+  return routine.entries.some(entry =>
+    'task' in entry ? entry.task.id === taskId : hasTask(entry.routine, taskId)
+  );
+}
+
+function withTask(routine: TaskHoldingRoutine, task: EstimatedTask): TaskHoldingRoutine {
+  const entries = routine.entries.map(entry => {
+    if ('routine' in entry) {
+      return { routine: withTask(entry.routine, task) };
+    }
+
+    return entry.task.id === task.id ? { ...entry, task } : entry;
+  });
+  return { ...routine, entries };
 }
 
 function isTooDeep(draft: EstimatedRoutine, routines: EstimatedRoutine[]): boolean {

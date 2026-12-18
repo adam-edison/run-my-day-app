@@ -1,0 +1,1 @@
+ALTER TABLE "task" ADD COLUMN "removed_repeat" jsonb;

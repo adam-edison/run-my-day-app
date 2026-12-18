@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
+import type { Repeat, Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 
 import type {
   NewTask,
@@ -13,6 +13,7 @@ import { TaskNotFoundError } from '../../../src/task/task.error';
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
   private readonly taskIdsByOperation = new Map<string, string>();
+  private readonly removedRepeatsByTask = new Map<string, Repeat | null>();
 
   async createTask({
     title,
@@ -73,11 +74,32 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return this.getTask(request, userId);
   }
 
+  async findRemovedRepeats({ id }: TaskIdRequest, userId: string): Promise<Repeat[]> {
+    this.requireTask(id, userId);
+    const removedRepeat = this.removedRepeatsByTask.get(id);
+    return removedRepeat ? [removedRepeat] : [];
+  }
+
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
+    {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      steps,
+      due,
+      repeat,
+      removedRepeat,
+      lastCompletedAt,
+    }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const task = this.requireTask(id, userId);
+    if (removedRepeat !== undefined) {
+      this.removedRepeatsByTask.set(id, removedRepeat);
+    }
+
     task.title = title;
     task.status = status;
     task.priority = priority;
