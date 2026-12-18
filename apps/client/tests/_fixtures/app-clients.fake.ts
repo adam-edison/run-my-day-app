@@ -3,6 +3,7 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -34,6 +35,7 @@ import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
+import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
@@ -45,6 +47,7 @@ interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
+  taskCommentApi?: TaskCommentApiInterface;
   healthApi?: HealthApiInterface;
   connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
@@ -76,30 +79,31 @@ function createAppUpdateClientsFake({
   return { contractVersionCheck, appUpdate };
 }
 
-function createDataClientsFake({
+function createDataClientsFake(fakes: AppClientFakes) {
+  const itemClients = createItemClientsFake(fakes);
+  const settingClients = createSettingClientsFake(fakes);
+  const copiedSteps = new CopiedStepsClient();
+  return { ...itemClients, ...settingClients, copiedSteps };
+}
+
+function createItemClientsFake({
   taskApi = new TaskApiFake(),
   taskViewApi = new TaskViewApiFake(),
   routineApi = new RoutineApiFake(),
-  healthApi = new HealthApiFake(),
+  taskCommentApi = new TaskCommentApiFake(),
   historyApi = new HistoryApiFake(),
+}: AppClientFakes) {
+  return { taskApi, taskViewApi, routineApi, taskCommentApi, historyApi };
+}
+
+function createSettingClientsFake({
+  healthApi = new HealthApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   ids = new IdClientFake(),
 }: AppClientFakes) {
-  const copiedSteps = new CopiedStepsClient();
-  return {
-    taskApi,
-    taskViewApi,
-    routineApi,
-    copiedSteps,
-    healthApi,
-    historyApi,
-    dayAndTimeApi,
-    deviceTimeZone,
-    clock,
-    ids,
-  };
+  return { healthApi, dayAndTimeApi, deviceTimeZone, clock, ids };
 }
 
 function createAuthenticationClientsFake({
