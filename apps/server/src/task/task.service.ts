@@ -1,8 +1,5 @@
 import {
-  type EditEventAction,
-  type NewActivityEvent,
-  toEditEventAction,
-  toOpenEditEvents,
+  toCommentDeletedEvents,
   toStatusChangedEvents,
   toTaskAddedEvent,
   toTaskDeletedEvent,
@@ -28,8 +25,10 @@ import {
 import type {
   ActivityLogRepositoryInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 import type {
   TaskEditRefusalServiceInterface,
   TaskRecurrenceServiceInterface,
@@ -42,7 +41,9 @@ export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly stepEditLogService: StepEditLogServiceInterface;
+  private readonly taskEditLogService: TaskEditLogServiceInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
+  private readonly taskCommentRepository: TaskCommentRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
   private readonly userId: string;
@@ -52,7 +53,9 @@ export class TaskService implements TaskServiceInterface {
     taskRepository,
     activityLogRepository,
     stepEditLogService,
+    taskEditLogService,
     taskRecurrenceService,
+    taskCommentRepository,
     clockClient,
     taskEditRefusalService,
   }: TaskServiceInput) {
@@ -60,7 +63,9 @@ export class TaskService implements TaskServiceInterface {
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
     this.stepEditLogService = stepEditLogService;
+    this.taskEditLogService = taskEditLogService;
     this.taskRecurrenceService = taskRecurrenceService;
+    this.taskCommentRepository = taskCommentRepository;
     this.clockClient = clockClient;
     this.taskEditRefusalService = taskEditRefusalService;
   }
@@ -130,7 +135,8 @@ export class TaskService implements TaskServiceInterface {
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
     const edits = toTaskEditedEvents(before, task, occurredAt);
-    const editEventIds = await this.recordEdits(request, edits, occurredAt);
+    const editRecord = { taskId: id, editEventId: request.editEventId, edits, occurredAt };
+    const editEventIds = await this.taskEditLogService.recordTaskEdits(editRecord);
     const [taskEditEventId = null] = editEventIds;
     const visitId = request.editEventId ?? taskEditEventId;
     const stepEdit = { before, after: task, editEventId: visitId, occurredAt };
@@ -146,61 +152,13 @@ export class TaskService implements TaskServiceInterface {
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
     const task = await this.taskRepository.lockTask(request, this.userId);
+    const commentsRequest = { taskId: task.id };
+    const comments = await this.taskCommentRepository.findComments(commentsRequest, this.userId);
     await this.taskRepository.deleteTask(request, this.userId);
     const occurredAt = this.readTime();
+    const commentEvents = toCommentDeletedEvents(comments, task.id, occurredAt);
     const event = toTaskDeletedEvent(task, occurredAt);
-    await this.activityLogRepository.addEvents([event], this.userId);
-  }
-
-  private async recordEdits(
-    { id, editEventId }: UpdateTaskRequest,
-    edits: NewActivityEvent[],
-    now: string
-  ): Promise<string[]> {
-    const latestEvents =
-      editEventId === null
-        ? []
-        : await this.activityLogRepository.findLatestEvents(id, this.userId);
-    const openEvents = toOpenEditEvents({ latestEvents, editEventId, now });
-    const action = toEditEventAction(openEvents, edits);
-    return this.applyEditAction(action, editEventId);
-  }
-
-  private async applyEditAction(
-    action: EditEventAction,
-    editEventId: string | null
-  ): Promise<string[]> {
-    if (action.type === 'add') {
-      return this.addEditEvent(action.event, editEventId);
-    }
-
-    if (action.type === 'replace') {
-      await this.activityLogRepository.replaceEvent(action.event, this.userId);
-      return [action.event.id];
-    }
-
-    if (action.type === 'delete') {
-      await this.activityLogRepository.deleteEvent(action.id, this.userId);
-      return [];
-    }
-
-    return action.type === 'keep' ? [action.id] : [];
-  }
-
-  private async addEditEvent(
-    event: NewActivityEvent,
-    editEventId: string | null
-  ): Promise<string[]> {
-    const added =
-      editEventId === null
-        ? []
-        : await this.activityLogRepository.addEventWithId(event, editEventId, this.userId);
-
-    if (added.length > 0) {
-      return added;
-    }
-
-    return this.activityLogRepository.addEvents([event], this.userId);
+    await this.activityLogRepository.addEvents([...commentEvents, event], this.userId);
   }
 
   private readTime(): string {

@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { decisionSection, handleDecision } from './decisions.mts';
+import { handleReply, repliesSection } from './replies.mts';
 import { handleDesign } from './designs.mts';
 import {
   PLACES,
@@ -303,7 +304,7 @@ function indexPage(): string {
   const submittedList = submitted.length ? list(submitted) : '';
   const sections = routineSections(PLACES, pullRequests);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
-<body><main>${decisionSection()}${mergeSection(pullRequests)}${sections.notes}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}${sections.notSetUp}${sections.leftovers}</main></body></html>`;
+<body><main>${decisionSection()}${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}${repliesSection()}${sections.notes}${sections.notSetUp}${sections.leftovers}</main></body></html>`;
 }
 
 interface ResultEntry {
@@ -372,6 +373,7 @@ createServer((request, response) => {
     return;
   }
   if (handleScreenshot(request, response)) return;
+  if (handleReply(request, response)) return;
   if (handleDecision(request, response, STYLE)) return;
   if (handleDesign(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
