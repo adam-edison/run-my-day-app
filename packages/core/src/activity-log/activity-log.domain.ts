@@ -10,6 +10,16 @@ import {
 } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
 import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
+import {
+  commentAddedEventSchema,
+  commentDeletedEventSchema,
+  commentEditedEventSchema,
+} from './comment-event-schemas.domain';
+import {
+  routineRunEndedEventSchema,
+  routineRunStartedEventSchema,
+  stepRunEventSchema,
+} from './run-event.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -137,12 +147,6 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
-const commentText = z.string().min(1);
-const noCommentText = z.null();
-const commentAddedEventSchema = toCommentEventSchema('added', noCommentText, commentText);
-const commentEditedEventSchema = toCommentEventSchema('edited', commentText, commentText);
-const commentDeletedEventSchema = toCommentEventSchema('deleted', commentText, noCommentText);
-
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
@@ -152,6 +156,9 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineRunStartedEventSchema,
+  routineRunEndedEventSchema,
+  stepRunEventSchema,
   routineArchivedEventSchema,
   routineRestoredEventSchema,
   commentAddedEventSchema,
@@ -170,6 +177,9 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineRunStartedEventSchema.extend({ id: z.uuid() }),
+  routineRunEndedEventSchema.extend({ id: z.uuid() }),
+  stepRunEventSchema.extend({ id: z.uuid() }),
   routineArchivedEventSchema.extend({ id: z.uuid() }),
   routineRestoredEventSchema.extend({ id: z.uuid() }),
   commentAddedEventSchema.extend({ id: z.uuid() }),
@@ -208,18 +218,4 @@ export interface OpenEditEventInput {
   latestEvents: ActivityEvent[];
   editEventId: string | null;
   now: string;
-}
-
-function toCommentEventSchema<
-  EventType extends string,
-  Old extends z.ZodType,
-  New extends z.ZodType,
->(eventType: EventType, old: Old, next: New) {
-  const textChange = z.strictObject({ old, new: next });
-  return eventFieldsSchema.extend({
-    itemType: z.literal('comment'),
-    taskId: z.uuid(),
-    eventType: z.literal(eventType),
-    changes: z.strictObject({ text: textChange }),
-  });
 }

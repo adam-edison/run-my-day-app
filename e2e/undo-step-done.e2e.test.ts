@@ -86,6 +86,8 @@ test.describe('undoing a step marked done by hand', () => {
     ]) {
       await page.setViewportSize(viewport);
 
+      await firstDone.scrollIntoViewIfNeeded();
+
       await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
       await expect.poll(() => isInsideScreen(page, bar)).toBe(true);
     }

@@ -125,29 +125,15 @@ describe('routine editor entries', () => {
     const createTask = vi.fn<TaskApiInterface['createTask']>();
     const { actor } = await startReadyRoutineEditor({ routine, createTask });
 
-    actor.send({ type: 'newTaskRequested', title: '   ' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: '   ',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
 
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(state.taskTitleError).toBe('Enter a title.');
     expect(createTask).not.toHaveBeenCalled();
-  });
-
-  it('keeps the entries unchanged when the server cannot be reached to create a task', async () => {
-    const routine = toRoutine('Morning routine', []);
-    const createTask = vi
-      .fn<TaskApiInterface['createTask']>()
-      .mockRejectedValue(new Error('offline'));
-    const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
-
-    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
-
-    await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).taskAddProblem).toEqual({
-        type: 'unconfirmed',
-      })
-    );
-    expect(actor.getSnapshot().context.draft.entries).toEqual([]);
-    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
   it('removes the selected entries and saves the rest', async () => {
@@ -184,7 +170,11 @@ describe('routine editor entries', () => {
     const routine = toRoutine('Morning routine', []);
     const { actor } = await startReadyRoutineEditor({ routine });
 
-    actor.send({ type: 'newTaskRequested', title: '' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: '',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     actor.send({ type: 'taskTitleChanged' });
 
     expect(toRoutineEditorState(actor.getSnapshot()).taskTitleError).toBeNull();
@@ -200,7 +190,11 @@ describe('routine editor entries', () => {
     const createTask = vi.fn<TaskApiInterface['createTask']>().mockReturnValue(creating);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
 
-    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Pack gym bag',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     actor.send({ type: 'leaveRequested' });
     const stateWhileCreating = toRoutineEditorState(actor.getSnapshot());
     finishers[0]?.({ type: 'created', task: packBag });

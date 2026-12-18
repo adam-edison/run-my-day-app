@@ -1,4 +1,4 @@
-import { fromCallback } from 'xstate';
+import { fromCallback, fromPromise } from 'xstate';
 
 import type { TaskEditorRejection } from '../task-editor/task-editor.domain';
 import type {
@@ -7,6 +7,7 @@ import type {
   SaveNoteReason,
   StepSave,
 } from './routine-run.domain';
+import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
@@ -22,7 +23,21 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
       const answer = attemptStepSave(apis.taskApi, input, signal);
       void answer.then(sendBack);
     }),
+    recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
+      attemptRecord(() => apis.runLogApi.recordRunStart(input))
+    ),
+    recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
+      attemptRecord(() => apis.runLogApi.recordRunEnd(input))
+    ),
   };
+}
+
+async function attemptRecord(record: () => Promise<void>): Promise<void> {
+  try {
+    await record();
+  } catch {
+    return;
+  }
 }
 
 async function attemptRoutineLoad(

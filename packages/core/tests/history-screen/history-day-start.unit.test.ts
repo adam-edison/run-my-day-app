@@ -65,6 +65,7 @@ describe('History days and the day start', () => {
             time: '2:00',
             title: 'Pay rent',
             kind: 'task',
+            routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay rent',

@@ -164,7 +164,11 @@ describe('archiving and restoring in the routine editor machine', () => {
     actor.send({ type: 'nameChanged', name: 'Evening routine' });
     actor.send({ type: 'taskChosen', task: vitamins });
     actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
-    actor.send({ type: 'newTaskRequested', title: 'Floss' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Floss',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     actor.send({ type: 'selectStarted' });
     await new Promise(resolve => setTimeout(resolve, 50));
 

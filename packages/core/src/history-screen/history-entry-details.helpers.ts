@@ -23,6 +23,8 @@ import {
   type HistoryTaskEvent,
   type HistoryValue,
 } from './history-screen.domain';
+import { toList, toText, toTextOr, toYesNo } from './history-value.helpers';
+import { toRunFields } from './history-run-text.helpers';
 
 export const historyEventTypeTexts = {
   added: 'Added',
@@ -31,6 +33,9 @@ export const historyEventTypeTexts = {
   archived: 'Archived',
   restored: 'Restored',
   statusChanged: 'Status changed',
+  runStarted: 'Run started',
+  runEnded: 'Run ended',
+  run: 'Run',
 } as const;
 
 export function toEntryDetails(
@@ -51,6 +56,14 @@ function toCommentTaskTitle(event: HistoryCommentEvent, moment: HistoryDetailsMo
 }
 
 function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryField[] {
+  if (
+    event.eventType === 'runStarted' ||
+    event.eventType === 'runEnded' ||
+    event.eventType === 'run'
+  ) {
+    return toRunFields(event);
+  }
+
   const toField = toFieldMaker(event);
 
   if (event.itemType === 'task') {
@@ -155,25 +168,6 @@ function toStepOrderFormat(titles: Map<string, string>) {
     const known = items.filter(item => item !== '');
     return toList(known);
   };
-}
-
-function toText(text: string): HistoryValue {
-  return { type: 'text', text };
-}
-
-function toList(items: string[]): HistoryValue {
-  return { type: 'list', items };
-}
-
-function toTextOr(emptyText: string) {
-  return function toTextValue(text: string | null): HistoryValue {
-    const shown = text === null || text === '' ? emptyText : text;
-    return toText(shown);
-  };
-}
-
-function toYesNo(value: boolean | null): HistoryValue {
-  return toText(value === true ? 'Yes' : 'No');
 }
 
 function toTaskStatus(status: TaskStatus | null): HistoryValue {
