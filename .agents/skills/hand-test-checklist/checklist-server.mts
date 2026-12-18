@@ -9,6 +9,7 @@ import {
   PLACES,
   caseKey,
   casesToTest,
+  isWaitingForDeveloper,
   escapeHtml,
   latestResult,
   listTickets,
@@ -215,13 +216,28 @@ function countResults(report: string, caseCount: number) {
 }
 
 function isWaiting(ticket: string): boolean {
-  return casesToTest(PLACES, ticket) > 0;
+  return isWaitingForDeveloper({
+    casesToTest: casesToTest(PLACES, ticket),
+    stepsChangedAt: stepsChangedAt(ticket),
+    submittedAt: submittedAt(ticket),
+  });
 }
 
 function lastSubmission(ticket: string, caseCount: number): string {
   const latest = latestResult(PLACES, ticket);
   if (!latest) return 'Not submitted yet';
   const submittedAt = new Date(statSync(latest).mtimeMs);
+  const report = readFileSync(latest, 'utf8');
+  const { passed, failed, unchecked } = countResults(report, caseCount);
+  const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
+  return `Last submitted ${readableTime(submittedAt)}: ${counts}`;
+}
+
+function lastRevision(ticket: string): string {
+  return `Steps revised ${readableTime(new Date(stepsChangedAt(ticket)))}`;
+}
+
+function readableTime(date: Date): string {
   const dateFormat: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     month: 'short',
@@ -229,11 +245,7 @@ function lastSubmission(ticket: string, caseCount: number): string {
     hour: 'numeric',
     minute: '2-digit',
   };
-  const readable = submittedAt.toLocaleString('en-US', dateFormat);
-  const report = readFileSync(latest, 'utf8');
-  const { passed, failed, unchecked } = countResults(report, caseCount);
-  const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
-  return `Last submitted ${readable} (${timeAgo(submittedAt)}): ${counts}`;
+  return `${date.toLocaleString('en-US', dateFormat)} (${timeAgo(date)})`;
 }
 
 function timeAgo(date: Date): string {
@@ -263,6 +275,7 @@ function ticketPage(ticket: string): string {
 <p><a href="/">All hand tests</a></p>
 ${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
+<p class="revised">${lastRevision(ticket)}</p>
 <p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
 <div class="setup"><b>Before you start:</b> ${NEW_TAB_TEXT} ${formatText(toCopyAddress(handTest.preconditions, address) || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
@@ -281,11 +294,13 @@ function indexRow(ticket: string, address: string, pullRequests: PullRequest[]):
       ? `${caseCount} ${plural(caseCount)}`
       : `${toTest} of ${caseCount} ${plural(caseCount)} to test`;
   const details = `<div>${toTestText} · ${address}</div>`;
+  const revised = `<div class="revised">${lastRevision(ticket)}</div>`;
   const submitted = `<div class="submitted">${lastSubmission(ticket, caseCount)}</div>`;
-  return `<li>${link}${details}${pullRequestLinks(ticket, pullRequests)}${submitted}</li>`;
+  const pullRequestRow = pullRequestLinks(ticket, pullRequests);
+  return `<li>${link}${details}${pullRequestRow}${revised}${submitted}</li>`;
 }
 
-function indexPage(): string {
+async function indexPage(): Promise<string> {
   const copies = readCopies(PLACES);
   const pullRequests = readOpenPullRequests();
   const tickets = listTickets(PLACES);
@@ -302,7 +317,7 @@ function indexPage(): string {
   const list = (tickets: string[]) => `<ol class="index">${rows(tickets)}</ol>`;
   const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
   const submittedList = submitted.length ? list(submitted) : '';
-  const sections = routineSections(PLACES, pullRequests);
+  const sections = await routineSections(routine, pullRequests);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
 <body><main>${decisionSection()}${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}${repliesSection()}${sections.notes}${sections.notSetUp}${sections.leftovers}</main></body></html>`;
 }
@@ -353,7 +368,7 @@ function handleScreenshot(request: IncomingMessage, response: ServerResponse): b
   return true;
 }
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   const path = request.url ?? '/';
   const resultMatch = path.match(/^\/results\/(\d+)$/);
   if (request.method === 'POST' && resultMatch) {
@@ -378,7 +393,7 @@ createServer((request, response) => {
   if (handleDesign(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
-    const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();
+    const html = ticketMatch ? ticketPage(ticketMatch[1]) : await indexPage();
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   } catch (error) {
     response.writeHead(404).end(String(error));

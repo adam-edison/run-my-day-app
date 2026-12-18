@@ -10,6 +10,7 @@ export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
+  setTitle: (title: string | null) => void;
 }
 
 export type ViewElement = ComponentRef<typeof View>;
@@ -29,6 +30,7 @@ export type DialogProps = PropsWithChildren<{
   scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
   onDismiss?: () => void;
+  onEscape?: () => void;
   onClose: () => void;
 }>;
 
@@ -78,6 +80,15 @@ export interface MenuTriggerBox {
 }
 
 export interface MenuAnchor {
+  top: number;
+  bottom: number;
+  roomBelow: number;
+  roomAbove: number;
+  left?: number;
+  right?: number;
+}
+
+export interface MenuPosition {
   top?: number;
   bottom?: number;
   left?: number;
@@ -93,6 +104,8 @@ export type MenuProps = PropsWithChildren<{
   onClose: () => void;
 }>;
 
+export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onClose'>;
+
 export type MenuFieldProps = PropsWithChildren<{
   label: string;
   valueLabel: string;
@@ -101,4 +114,10 @@ export type MenuFieldProps = PropsWithChildren<{
   isSlidingIn?: boolean;
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
+}>;
+
+export type PopoverProps = PropsWithChildren<{
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  onClose: () => void;
 }>;

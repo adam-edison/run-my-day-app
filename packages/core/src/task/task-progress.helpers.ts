@@ -1,8 +1,7 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
-import { defaultStepLoopCount } from './step-limits.domain';
+import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
 import type { StepEdit, StepUpdate } from './task-edit.domain';
-import { isMovingBack } from './task-lock.helpers';
 import type {
   CompletionMoment,
   NextDueTask,
@@ -65,6 +64,17 @@ export function toLastCompletedAt(
   return isCompleted ? now : before.lastCompletedAt;
 }
 
+export function isMovingBack(
+  from: { status: TaskStatus; steps: Pick<Step, 'status'>[] },
+  to: TaskStatus
+): boolean {
+  if (to === 'done' || to === 'archived') {
+    return false;
+  }
+
+  return from.status === 'done' || isDoneBeforeArchive(from);
+}
+
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
   const isEveryStepEnded = steps.every(isStepEnded);
 
@@ -77,7 +87,7 @@ export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
 }
 
 export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
-  return toTaskOutcome(steps) === 'complete' ? 'done' : status;
+  return status !== 'archived' && toTaskOutcome(steps) === 'complete' ? 'done' : status;
 }
 
 export function restartRecurringTask(task: Task, moment: CompletionMoment): Task {
@@ -99,11 +109,12 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepLoopCounts(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
+export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
     const saved = savedSteps.find(step => step.id === stepRequest.id);
     const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
-    return { ...stepRequest, loopCount };
+    const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
+    return { ...stepRequest, loopCount, waitForDone };
   });
 }
 
@@ -112,7 +123,7 @@ export function keepStepProgress(
   stepEdits: StepEdit[],
   status: TaskStatus
 ): StepUpdate[] {
-  const isMovedBack = isMovingBack(saved.status, status);
+  const isMovedBack = isMovingBack(saved, status);
   return stepEdits.map(stepEdit => {
     const savedStep = isMovedBack ? undefined : saved.steps.find(step => step.id === stepEdit.id);
     const stepStatus = savedStep?.status ?? 'ready';
@@ -128,7 +139,8 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
     const isSame =
       requested?.title === doneStep.title &&
       requested.estimateSeconds === doneStep.estimateSeconds &&
-      requested.loopCount === doneStep.loopCount;
+      requested.loopCount === doneStep.loopCount &&
+      requested.waitForDone === doneStep.waitForDone;
     return !isSame;
   });
 }
@@ -154,4 +166,8 @@ function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueT
 
   const moved = { ...task, due: { ...due, date: next.dueDate }, repeat: next.repeat };
   return { type: 'moved', task: moved };
+}
+
+function isDoneBeforeArchive(task: { status: TaskStatus; steps: Pick<Step, 'status'>[] }): boolean {
+  return task.status === 'archived' && toTaskOutcome(task.steps) === 'complete';
 }

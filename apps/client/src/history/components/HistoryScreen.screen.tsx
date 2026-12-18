@@ -6,6 +6,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useHistoryScreen } from '../hooks/use-history-screen.hook';
 import { HistoryDays } from './HistoryDays.component';
+import { HistoryEntryDialog } from './HistoryEntryDialog.component';
 import { HistoryFilters } from './HistoryFilters.component';
 
 export function HistoryScreen() {
@@ -33,7 +34,12 @@ export function HistoryScreen() {
       {phase === 'ready' && hasEvents && days.length === 0 && (
         <ThemedText aria-live="polite">Nothing matches the search and filters.</ThemedText>
       )}
-      {phase === 'ready' && <HistoryDays days={days} />}
+      {phase === 'ready' && <HistoryDays days={days} onOpenEntry={history.openEntry} />}
+      <HistoryEntryDialog
+        entry={history.openedEntry}
+        isOpen={history.isEntryOpen}
+        onClose={history.closeEntry}
+      />
     </Card>
   );
 }

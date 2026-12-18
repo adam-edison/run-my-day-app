@@ -17,8 +17,9 @@ export function readBackupTables(install: SelfHostedInstall, backupName: string)
     'restore',
     'sh',
     '-ec',
-    `dump=$(mktemp); trap 'rm -f "$dump"' EXIT; ` +
-      'age -d -i - -o "$dump" "/backups/$1"; pg_restore -l "$dump"',
+    `folder=$(mktemp -d); trap 'rm -rf "$folder"' EXIT; ` +
+      'age -d -i - -o "$folder/backup.tar" "/backups/$1"; ' +
+      'tar -xf "$folder/backup.tar" -C "$folder"; pg_restore -l "$folder/database.dump"',
     'list-backup',
     backupName,
   ];
@@ -96,7 +97,7 @@ export function findMaintenanceContainerId(install: SelfHostedInstall): string {
 
 export function listBackupNames({ backupFolder }: SelfHostedInstall): string[] {
   const fileNames = readdirSync(backupFolder);
-  const backupNames = fileNames.filter(fileName => fileName.endsWith('.dump.age'));
+  const backupNames = fileNames.filter(fileName => fileName.endsWith('.tar.age'));
   return backupNames.sort();
 }
 

@@ -40,7 +40,7 @@ describe('a new task draft', () => {
   it('turns a chosen status, priority, and typed date and time into a create request', () => {
     const draft = {
       title: ' Confirm catering ',
-      status: 'backlog' as const,
+      status: 'started' as const,
       priority: 'low' as const,
       due: { date: '2026-12-18', time: '12:00' },
       repeat: null,
@@ -48,7 +48,7 @@ describe('a new task draft', () => {
 
     expect(toCreateTaskRequest(draft)).toEqual({
       title: 'Confirm catering',
-      status: 'backlog',
+      status: 'started',
       priority: 'low',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: null,

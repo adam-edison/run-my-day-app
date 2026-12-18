@@ -8,13 +8,15 @@ import {
   type TaskViewQuery,
 } from '../task-view/task-view.domain';
 import { toFinishedFilter } from '../task-view-builder/finished-filter.helpers';
-import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
-import type {
-  PickedTasksInput,
-  TaskViewChoice,
-  ShownTaskViewQuery,
-  TaskViewPickerContext,
-  TaskViewPickerPieceInput,
+import { toTaskViewTasks, toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
+import {
+  type BuiltInTaskView,
+  builtInTaskViews,
+  type PickedTasksInput,
+  type TaskViewChoice,
+  type ShownTaskViewQuery,
+  type TaskViewPickerContext,
+  type TaskViewPickerPieceInput,
 } from './task-view-picker.domain';
 
 export function toPickedTasks<PickedTask extends Task>(
@@ -24,21 +26,31 @@ export function toPickedTasks<PickedTask extends Task>(
   return toSearchedTasks(viewTasks, input.search);
 }
 
-export function toDraftQuery({
-  draft,
-  taskViews,
-  chosenViewId,
-}: TaskViewPickerContext): TaskViewQuery {
-  const chosenView = taskViews.find(view => view.id === chosenViewId);
-  const { filter, sorts } = draft ?? chosenView ?? { filter: emptyTaskViewFilter, sorts: [] };
+export function toDraftQuery(context: TaskViewPickerContext): TaskViewQuery {
+  const { filter, sorts } = context.draft ?? toBaseQuery(context);
   return { filter, sorts };
+}
+
+export function toKnownViews(taskViews: TaskView[]): BuiltInTaskView[] {
+  return [...builtInTaskViews, ...taskViews];
+}
+
+export function isKnownView(taskViews: TaskView[], id: string | null): boolean {
+  return toKnownViews(taskViews).some(view => view.id === id);
 }
 
 export function toChosenView({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewChosen');
-  const view = context.taskViews.find(item => item.id === event.id);
+  const view = toKnownViews(context.taskViews).find(item => item.id === event.id);
   const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
   return { chosenViewId: event.id, draft: null, openedQuery, isDeletedElsewhere: false };
+}
+
+export function toBaseQuery({ taskViews, chosenViewId }: TaskViewPickerContext): TaskViewQuery {
+  const view = toKnownViews(taskViews).find(item => item.id === chosenViewId);
+  return view === undefined
+    ? { filter: emptyTaskViewFilter, sorts: [] }
+    : { filter: view.filter, sorts: view.sorts };
 }
 
 export function isChosenViewSaved({ taskViews, chosenViewId }: TaskViewPickerContext): boolean {
@@ -52,13 +64,13 @@ export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolea
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
   const { filter, sorts } = toDraftQuery(context);
   const finishedFilter = toFinishedFilter(filter);
-  const isChosen = context.taskViews.some(view => view.id === context.chosenViewId);
+  const isChosen = isKnownView(context.taskViews, context.chosenViewId);
   const isEmpty = finishedFilter.conditions.length === 0 && sorts.length === 0;
   return { isQueried: isChosen || !isEmpty, query: { filter: finishedFilter, sorts } };
 }
 
 export function toTaskViewChoices<PickedTask extends Task>(
-  views: TaskView[],
+  views: BuiltInTaskView[],
   input: PickedTasksInput<PickedTask>
 ): TaskViewChoice[] {
   return views.map(view => {
@@ -81,7 +93,7 @@ function toViewTasks<PickedTask extends Task>({
   now,
 }: PickedTasksInput<PickedTask>): PickedTask[] {
   if (view === null) {
-    return tasks;
+    return toUnarchivedTasks(tasks);
   }
 
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);

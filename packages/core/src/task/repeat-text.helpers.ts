@@ -96,11 +96,6 @@ export function toShortRepeatText(repeat: Repeat): string {
   return toShortRuleText(repeat.rule);
 }
 
-export function toEndCountText({ count, completedCount }: EndCount): string {
-  const times = `${count} ${count === 1 ? 'time' : 'times'}`;
-  return `${times} · ${completedCount} done, ${count - completedCount} left`;
-}
-
 export function toRuleLabel(rule: CalendarRule): string {
   const text = toRuleText(rule);
   return toSentence(text);
@@ -125,6 +120,11 @@ export function toMonthlyText(on: MonthlyOn): string {
 
 export function toSentence(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function toEndCountText({ count, completedCount }: EndCount): string {
+  const times = `${count} ${count === 1 ? 'time' : 'times'}`;
+  return `${times} · ${completedCount} done, ${count - completedCount} left`;
 }
 
 function toShortRuleText(rule: CalendarRule): string {

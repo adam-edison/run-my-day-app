@@ -14,9 +14,10 @@ import { TaskEditLogService } from './activity-log/task-edit-log.service';
 import { TaskEditRefusalService } from './task/task-edit-refusal.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
+import { OpenTaskLockService } from './task/open-task-lock.service';
 import { TaskService } from './task/task.service';
-import { TaskCommentRepository } from './task-comment/task-comment.repository';
-import { TaskCommentService } from './task-comment/task-comment.service';
+import { TaskImageRepository } from './task-image/task-image.repository';
+import { TaskImageService } from './task-image/task-image.service';
 import { TaskViewRepository } from './task-view/task-view.repository';
 import { TaskViewService } from './task-view/task-view.service';
 import type { AppContainer } from './app.container';
@@ -24,6 +25,7 @@ import type { AppContainer } from './app.container';
 export function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
+    openTaskLockService: asClass(OpenTaskLockService).scoped(),
     taskEditRefusalService: asClass(TaskEditRefusalService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
@@ -32,8 +34,8 @@ export function addRequestServices(container: AppContainer): void {
     itemEditLogService: asClass(ItemEditLogService).scoped(),
     editEventIdClient: asClass(EditEventIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),
-    taskCommentService: asClass(TaskCommentService).scoped(),
-    taskCommentRepository: asClass(TaskCommentRepository).scoped(),
+    taskImageService: asClass(TaskImageService).scoped(),
+    taskImageRepository: asClass(TaskImageRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),
     taskViewService: asClass(TaskViewService).scoped(),

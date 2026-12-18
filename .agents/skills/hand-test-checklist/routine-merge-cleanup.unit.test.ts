@@ -61,6 +61,8 @@ describe('cleaning up after a merge', () => {
       'gh pr list --state merged': pullRequestList([{ number: 529, branch: '384-repeat' }]),
       'git worktree list': worktreeList([{ path: '/w/384', branch: '384-repeat' }]),
       'git branch -d': new Error("error: the branch '384-repeat' is not fully merged"),
+      'git merge-tree --write-tree origin/main 384-repeat': 'different-tree',
+      'git rev-parse origin/main^{tree}': 'main-tree',
     };
     const routine = makeRoutine(places, { answers });
 
@@ -68,10 +70,56 @@ describe('cleaning up after a merge', () => {
 
     const forced = callsOf(routine).filter(call => / (--force|-D) /.test(call));
     expect(forced).toEqual([]);
-    const leftovers = routineSections(places, []).leftovers;
+    const leftovers = (await routineSections(routine, [])).leftovers;
     expect(leftovers).toContain('<h1>Left after merges</h1>');
     expect(leftovers).toContain('Branch 384-repeat');
     expect(leftovers).toContain('is not fully merged');
+  });
+
+  it('force-deletes a branch that merges into main with no file changes', async () => {
+    const places = makePlaces();
+    writeJson(places.mergeQueueFile, [
+      { number: 529, reason: '#384 passed all 6 hand test cases.' },
+    ]);
+    const answers = {
+      'gh pr list --state merged': pullRequestList([{ number: 529, branch: '384-repeat' }]),
+      'git worktree list': worktreeList([{ path: '/w/384', branch: '384-repeat' }]),
+      'git branch -d': new Error("error: the branch '384-repeat' is not fully merged"),
+      'git merge-tree --write-tree origin/main 384-repeat': 'same-tree',
+      'git rev-parse origin/main^{tree}': 'same-tree',
+    };
+    const routine = makeRoutine(places, { answers });
+
+    await runRoutineSteps(routine);
+
+    expect(callsOf(routine)).toEqual(
+      expect.arrayContaining([`git branch -D 384-repeat in ${places.mainCheckout}`])
+    );
+    expect((await routineSections(routine, [])).leftovers).toBe('');
+    expect(linesOf(routine)).toEqual(['AUTO CLEANUP 529']);
+  });
+
+  it('drops leftovers whose branch or worktree no longer exists when building the leftovers section', async () => {
+    const places = makePlaces();
+    writeJson(places.leftoversFile, [
+      { kind: 'branch', name: 'gone-branch', reason: 'not fully merged' },
+      { kind: 'worktree', name: '/w/gone', reason: 'locked' },
+      { kind: 'branch', name: 'kept-branch', reason: 'not fully merged' },
+    ]);
+    const answers = {
+      'git show-ref --verify --quiet refs/heads/gone-branch': new Error('missing'),
+      'git show-ref --verify --quiet refs/heads/kept-branch': '',
+    };
+    const routine = makeRoutine(places, { answers });
+
+    const leftovers = (await routineSections(routine, [])).leftovers;
+
+    expect(leftovers).toContain('Branch kept-branch');
+    expect(leftovers).not.toContain('gone-branch');
+    expect(leftovers).not.toContain('/w/gone');
+    expect(JSON.parse(readFileSync(places.leftoversFile, 'utf8'))).toEqual([
+      { kind: 'branch', name: 'kept-branch', reason: 'not fully merged' },
+    ]);
   });
 
   it('does not stop a process that is no longer the copy', async () => {

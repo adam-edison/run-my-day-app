@@ -1,17 +1,11 @@
-import { useSyncExternalStore } from 'react';
-import { Appearance } from 'react-native';
+import { type ColorSchemeName, toColorSchemeName } from '@run-my-day/core/theme';
+import { useContext } from 'react';
 
-import type { ColorSchemeName } from '../theme.domain';
+import { ThemeChoiceContext } from '../theme-choice.context';
+import { useDeviceColorScheme } from './use-device-color-scheme.hook';
 
 export function useColorSchemeName(): ColorSchemeName {
-  return useSyncExternalStore(subscribeToColorScheme, readColorSchemeName, readColorSchemeName);
-}
-
-function subscribeToColorScheme(onChange: () => void): () => void {
-  const subscription = Appearance.addChangeListener(onChange);
-  return () => subscription.remove();
-}
-
-function readColorSchemeName(): ColorSchemeName {
-  return Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+  const choice = useContext(ThemeChoiceContext)?.choice ?? 'system';
+  const deviceColorScheme = useDeviceColorScheme();
+  return toColorSchemeName(choice, deviceColorScheme);
 }

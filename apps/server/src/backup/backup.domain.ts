@@ -1,5 +1,5 @@
 const BACKUP_NAME_PATTERN =
-  /^run-my-day-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2}\.\d{3})Z-[a-f0-9-]{36}\.dump\.age$/;
+  /^run-my-day-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2}\.\d{3})Z-[a-f0-9-]{36}\.(?:dump|tar)\.age$/;
 const HOURLY_LIMIT = 24;
 const DAILY_LIMIT = 7;
 const WEEKLY_LIMIT = 4;
@@ -39,6 +39,28 @@ export interface BackupFolderClientInterface {
   moveFile(fromPath: string, toPath: string): Promise<void>;
   deleteFileIfPresent(path: string): Promise<void>;
   joinPath(folder: string, name: string): string;
+  writeFile(path: string, bytes: Uint8Array): Promise<void>;
+  readFile(path: string): Promise<Uint8Array>;
+  listFiles(folder: string): Promise<string[]>;
+}
+
+export const DUMP_FILE_NAME = 'database.dump';
+export const IMAGES_FOLDER_NAME = 'images';
+
+export interface ArchiveCreation {
+  folder: string;
+  names: string[];
+  archivePath: string;
+}
+
+export interface ArchiveExtraction {
+  archivePath: string;
+  folder: string;
+}
+
+export interface ArchiveClientInterface {
+  createArchive(creation: ArchiveCreation): void;
+  extractArchive(extraction: ArchiveExtraction): void;
 }
 
 export interface AgeClientInterface {
@@ -81,7 +103,11 @@ interface Period {
 
 export function toBackupName(createdAt: Date, id: string): string {
   const fileSafeTime = createdAt.toISOString().replaceAll(':', '-');
-  return `run-my-day-${fileSafeTime}-${id}.dump.age`;
+  return `run-my-day-${fileSafeTime}-${id}.tar.age`;
+}
+
+export function isArchiveBackupName(name: string): boolean {
+  return name.endsWith('.tar.age');
 }
 
 export function isBackupName(name: string): boolean {

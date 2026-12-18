@@ -25,7 +25,6 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
-import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -61,7 +60,6 @@ export interface TaskRepositoryInterface {
   lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
   findRemovedRepeats(request: TaskIdRequest, userId: string): Promise<Repeat[]>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
-  deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
 
 export interface TaskServiceInterface {
@@ -69,7 +67,6 @@ export interface TaskServiceInterface {
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
-  deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
 export interface TaskRecurrenceServiceInterface {
@@ -100,9 +97,17 @@ export interface TaskServiceInput {
   stepEditLogService: StepEditLogServiceInterface;
   taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
-  taskCommentRepository: TaskCommentRepositoryInterface;
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
+}
+
+export interface OpenTaskLockServiceInterface {
+  lockOpenTask(taskId: string): Promise<void>;
+}
+
+export interface OpenTaskLockServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
 }
 
 export interface TaskEditRefusalServiceInterface {

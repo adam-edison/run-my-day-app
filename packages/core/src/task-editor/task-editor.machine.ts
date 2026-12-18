@@ -1,9 +1,8 @@
 import { readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
 import {
+  toArchiveDialogStates,
   toAutosaveRegion,
-  toDeleteDialogRegion,
   toLoadingStates,
-  withDeleteStops,
 } from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { historyRegion } from './task-editor-history.helpers';
@@ -14,9 +13,20 @@ import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-
 
 const change = { actions: 'raiseChange' } as const;
 
-const savingRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
 
-const autosaveRegion = withDeleteStops(savingRegion);
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...toArchiveDialogStates('taskEditor'),
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'closed', actions: 'raiseArchive' },
+      },
+    },
+  },
+} as const;
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,
@@ -75,7 +85,7 @@ export function createTaskEditorMachine(
           progress: progressRegion,
           completion: completionRegion,
           history: historyRegion,
-          dialog: toDeleteDialogRegion('taskEditor', 'deleteTask', readTaskIdRequest),
+          dialog: dialogRegion,
         },
       },
       done: { type: 'final' },

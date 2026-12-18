@@ -4,20 +4,23 @@ import { expect, test as base } from '@playwright/test';
 
 import { migrateTestDatabase } from '../../apps/server/tests/_fixtures/database/prepare-test-database';
 import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
+import { startTestImageStorage } from '../../apps/server/tests/_fixtures/image-storage/test-image-storage';
 import {
   checkServerHealth,
   createServerEnv,
   findFreeServerAddress,
   startServerChild,
 } from '../../apps/server/tests/_fixtures/server-child';
-import type { ServerFixtures, WebBuildFixtures } from './server.domain';
+import type { ServerFixtures, ServerOptions, WebBuildFixtures } from './server.domain';
 import { provideWebDirectory } from './web-build';
 
 const POSTGRES_START_TIMEOUT_MILLISECONDS = 120_000;
 const SERVER_START_TIMEOUT_MILLISECONDS = 15_000;
 
-export const test = base.extend<WebBuildFixtures, ServerFixtures>({
+export const test = base.extend<WebBuildFixtures & ServerOptions, ServerFixtures>({
   isWebBuildCopied: [false, { option: true }],
+  serverEnv: [{}, { option: true }],
+  serverScript: ['src/main.script.ts', { option: true }],
 
   webDirectory: async ({ isWebBuildCopied }, use) => provideWebDirectory(isWebBuildCopied, use),
 
@@ -39,12 +42,31 @@ export const test = base.extend<WebBuildFixtures, ServerFixtures>({
     { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
   ],
 
-  baseURL: async ({ testPostgres, webDirectory }, use) => {
+  testImageStorage: [
+    async ({ browser: _browser }, use) => {
+      const testImageStorage = await startTestImageStorage();
+      try {
+        await use(testImageStorage);
+      } finally {
+        await testImageStorage.stop();
+      }
+    },
+    { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
+  ],
+
+  baseURL: async (
+    { testPostgres, testImageStorage, webDirectory, serverEnv, serverScript },
+    use
+  ) => {
     const serverAddress = await findFreeServerAddress();
     const { baseUrl } = serverAddress;
-    const serverEnv = createServerEnv(testPostgres.settings, serverAddress);
-    const env = { ...serverEnv, WEB_DIRECTORY: webDirectory };
-    const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
+    const testServerEnv = createServerEnv(
+      testPostgres.settings,
+      testImageStorage.settings,
+      serverAddress
+    );
+    const env = { ...testServerEnv, ...serverEnv, WEB_DIRECTORY: webDirectory };
+    const child = startServerChild(env, ['ignore', 'ignore', 'inherit'], serverScript);
     const closed = once(child, 'close');
 
     try {

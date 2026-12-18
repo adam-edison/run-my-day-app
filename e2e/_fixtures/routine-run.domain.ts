@@ -1,6 +1,7 @@
 interface StepSetup {
   title: string;
   estimateSeconds: number;
+  waitForDone?: boolean;
 }
 
 export interface TaskSetup {
@@ -19,6 +20,13 @@ interface CreatedStep {
 export interface CreatedTask {
   id: string;
   steps: CreatedStep[];
+}
+
+export interface ArchivableTask {
+  title: string;
+  steps: { id: string; title: string; estimateSeconds: number }[];
+  due: unknown;
+  repeat: unknown;
 }
 
 export interface IncludedRoutine {
@@ -41,5 +49,5 @@ export interface RunStepSheetLayout {
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null }[];
+  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

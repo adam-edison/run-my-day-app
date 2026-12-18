@@ -5,10 +5,12 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { monoFontFamily } from '../../theme/font-family.config';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
+import { useNoteSourceRef } from '../hooks/use-note-source-ref.hook';
 import type { NoteTextProps } from '../notes.domain';
 
 export function NoteText({ spans, ...textProps }: NoteTextProps) {
   const styles = useStyles();
+  const toSourceRef = useNoteSourceRef();
 
   return (
     <ThemedText {...textProps}>
@@ -21,7 +23,7 @@ export function NoteText({ spans, ...textProps }: NoteTextProps) {
 
         if (span.href === null) {
           return (
-            <Text key={index} style={spanStyle}>
+            <Text key={index} ref={toSourceRef(span)} style={spanStyle}>
               {span.text}
             </Text>
           );

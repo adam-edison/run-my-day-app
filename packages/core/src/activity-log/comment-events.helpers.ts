@@ -1,4 +1,3 @@
-import type { TaskComment } from '../task-comment/task-comment.domain';
 import type { ActivityEvent, EditEventAction } from './activity-log.domain';
 import type { CommentChange, CommentChangeEvent, CommentState } from './comment-events.domain';
 import { toMergedEditAction } from './edit-merging.helpers';
@@ -12,18 +11,6 @@ export function toCommentEditAction(
   const visitStart = open === undefined ? change.before : toVisitStart(open);
   const [event] = toCommentChangeEvents({ ...change, before: visitStart }, occurredAt);
   return toMergedEditAction(open, event);
-}
-
-export function toCommentDeletedEvents(
-  comments: TaskComment[],
-  taskId: string,
-  occurredAt: string
-): CommentChangeEvent[] {
-  return comments.flatMap(comment => {
-    const before = { type: 'present' as const, text: comment.text };
-    const change = { commentId: comment.id, taskId, before, after: { type: 'missing' as const } };
-    return toCommentChangeEvents(change, occurredAt);
-  });
 }
 
 function toCommentChangeEvents(

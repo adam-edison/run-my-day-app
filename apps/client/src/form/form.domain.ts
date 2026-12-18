@@ -155,6 +155,8 @@ export interface IconButtonProps {
   disabled?: boolean;
   isSkippedByTab?: boolean;
   menuState?: 'open' | 'closed';
+  isPressed?: boolean;
+  tone?: 'muted' | 'destructive';
   onPress: (event: GestureResponderEvent) => void;
 }
 
@@ -204,7 +206,9 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  leading?: ReactNode;
   fieldProps?: TextInputProps;
+  fieldRef?: Ref<ComponentRef<typeof TextInput>>;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
 }

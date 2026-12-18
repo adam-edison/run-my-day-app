@@ -1,5 +1,5 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
-import { isTerminalStatus } from '@run-my-day/core/task';
+import { isLockedStatus } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
@@ -13,6 +13,7 @@ import { EditorConfirmations } from '../../form/components/EditorConfirmations.c
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -36,7 +37,7 @@ const rejectionMessages: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, 
     'This task was completed elsewhere, so the number of times is now too low. ' +
     'Choose a higher number to save.',
   taskLocked:
-    'This task was made Done or Canceled elsewhere, so it cannot be edited. ' +
+    'This task was made Done, Canceled, or Archived elsewhere, so it cannot be edited. ' +
     'Your changes are not saved.',
   alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
@@ -49,21 +50,23 @@ const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
   complete: 'The server did not confirm that the task is done. Open the task again to check.',
   restore: 'The server did not confirm the undo. Open the task again to check.',
-  delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection } = state;
+  useScreenTitle(state.title);
   const header = (
     <EditorHeaderActions
       phase={phase}
       backLabel="Back"
-      deleteLabel="Delete task"
+      archiveLabel="Archive task"
+      isArchived={false}
+      canArchive={state.status !== 'archived'}
       onLeave={editor.requestLeave}
       onClose={onDone}
-      onDelete={editor.requestDelete}
+      onArchive={editor.requestArchive}
     />
   );
 
@@ -113,6 +116,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     <Card role="form" aria-label="Edit task">
       {header}
       <TaskEditorForm
+        taskId={id}
         title={state.title}
         titleError={state.titleError}
         saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}
@@ -155,11 +159,11 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         canEdit={access.canEdit}
       />
       <EditorConfirmations
-        deleteTitle="Delete this task?"
+        archiveTitle="Archive this task?"
         phase={phase}
         saveStatus={saveStatus}
-        onConfirmDelete={editor.confirmDelete}
-        onCancelDelete={editor.cancelDelete}
+        onConfirmArchive={editor.confirmArchive}
+        onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}
         onCancelLeave={editor.cancelLeave}
       />
@@ -169,7 +173,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
 
 function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEditorState) {
   const canChangeStatus = phase === 'ready';
-  const isReadOnly = isTerminalStatus(status);
+  const isReadOnly = isLockedStatus(status);
   const canEdit = canChangeStatus && !isReadOnly;
   const isSettled = saveStatus === 'saved' && !isSavingProgress;
   const canComplete = canChangeStatus && isSettled;

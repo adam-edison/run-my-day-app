@@ -1,51 +1,39 @@
 import { toNoteBlocks } from '@run-my-day/core/task-notes';
-import Pencil from 'lucide-react-native/icons/pencil';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { IconButton } from '../../form/components/IconButton.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
+import { useNotesCaret } from '../hooks/use-notes-caret.hook';
+import { NotesSourceContext } from '../notes-source.context';
 import type { FormattedNotesProps } from '../notes.domain';
 import { NoteBlocks } from './NoteBlocks.component';
 
 export function FormattedNotes({ notes, canEdit, onEdit }: FormattedNotesProps) {
   const styles = useStyles();
   const blocks = useMemo(() => toNoteBlocks(notes), [notes]);
+  const { sources, findCaret } = useNotesCaret(notes);
 
   return (
-    <View style={styles.field}>
-      <View style={styles.header}>
-        <ThemedText variant="label">Notes</ThemedText>
-        {canEdit && (
-          <View style={styles.editButton}>
-            <IconButton label="Edit notes" icon={Pencil} onPress={onEdit} />
-          </View>
-        )}
-      </View>
-      <Pressable
-        role="region"
-        aria-label="Notes"
-        tabIndex={-1}
-        disabled={!canEdit}
-        style={styles.notes}
-        onPress={onEdit}
-      >
+    <Pressable
+      role="region"
+      aria-label="Notes"
+      tabIndex={canEdit ? 0 : -1}
+      disabled={!canEdit}
+      style={styles.notes}
+      onPress={event => {
+        const caret = findCaret(event);
+        onEdit(caret);
+      }}
+    >
+      <NotesSourceContext value={sources}>
         <NoteBlocks blocks={blocks} />
-      </Pressable>
-    </View>
+      </NotesSourceContext>
+    </Pressable>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  field: { gap: spacing.sm },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  editButton: { marginVertical: -spacing.sm },
   notes: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,

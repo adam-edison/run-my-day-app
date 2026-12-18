@@ -118,14 +118,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     redo(): void {
       send({ type: 'redoRequested' });
     },
-    requestDelete(): void {
-      send({ type: 'deleteRequested' });
+    requestArchive(): void {
+      send({ type: 'archiveRequested' });
     },
-    cancelDelete(): void {
-      send({ type: 'deleteCanceled' });
+    cancelArchive(): void {
+      send({ type: 'archiveCanceled' });
     },
-    confirmDelete(): void {
-      send({ type: 'deleteConfirmed' });
+    confirmArchive(): void {
+      send({ type: 'archiveConfirmed' });
     },
   };
 }

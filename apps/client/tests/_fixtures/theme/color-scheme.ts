@@ -1,6 +1,5 @@
+import type { ColorSchemeName } from '@run-my-day/core/theme';
 import { Appearance } from 'react-native';
-
-import type { ColorSchemeName } from '../../../src/theme/theme.domain';
 
 export async function withColorScheme(
   colorScheme: ColorSchemeName,
