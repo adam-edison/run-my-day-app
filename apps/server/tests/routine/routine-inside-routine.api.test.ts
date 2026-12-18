@@ -82,17 +82,14 @@ describe('routines inside routines through the API', () => {
     expect(get.body.json.entries).toHaveLength(1);
   });
 
-  it('refuses a routine that contains itself through two other routines', async () => {
+  it('refuses a routine that contains itself through another routine', async () => {
     const client = openRoutineApi(userId);
     const cleaning = await addRoutine(client, 'Cleaning routine');
     const morning = await addRoutine(client, 'Morning routine');
-    const weekday = await addRoutine(client, 'Weekday routine');
     const morningEntries = [{ routineId: cleaning }];
-    const weekdayEntries = [{ routineId: morning }];
     await saveRoutine(client, { id: morning, name: 'Morning routine', entries: morningEntries });
-    await saveRoutine(client, { id: weekday, name: 'Weekday routine', entries: weekdayEntries });
 
-    const entries = [{ routineId: weekday }];
+    const entries = [{ routineId: morning }];
     const refused = await saveRoutine(client, { id: cleaning, name: 'Cleaning routine', entries });
 
     expect(refused.status).toBe(422);
@@ -151,26 +148,55 @@ describe('routines inside routines through the API', () => {
     expect(refused.body.json).toMatchObject({ code: 'CONFLICT' });
   });
 
-  it('saves routines 3 deep and refuses a fourth level', async () => {
+  it('refuses a routine inside an included routine', async () => {
     const client = openRoutineApi(userId);
-    const counters = await addRoutine(client, 'Counters routine');
     const kitchen = await addRoutine(client, 'Kitchen routine');
     const cleaning = await addRoutine(client, 'Cleaning routine');
     const morning = await addRoutine(client, 'Morning routine');
-    const cleaningEntries = [{ routineId: kitchen }];
-    await saveRoutine(client, { id: cleaning, name: 'Cleaning routine', entries: cleaningEntries });
-
-    const entries = [{ routineId: cleaning }];
-    const saved = await saveRoutine(client, { id: morning, name: 'Morning routine', entries });
-    const kitchenEntries = [{ routineId: counters }];
-    const refused = await saveRoutine(client, {
-      id: kitchen,
-      name: 'Kitchen routine',
-      entries: kitchenEntries,
+    const morningEntries = [{ routineId: cleaning }];
+    const saved = await saveRoutine(client, {
+      id: morning,
+      name: 'Morning routine',
+      entries: morningEntries,
     });
 
+    const cleaningEntries = [{ routineId: kitchen }];
+    const refused = await saveRoutine(client, {
+      id: cleaning,
+      name: 'Cleaning routine',
+      entries: cleaningEntries,
+    });
+    const get = await client.post('/rpc/routines/get').send({ json: { id: cleaning } });
+
     expect([saved.status, refused.status]).toEqual([200, 422]);
-    expect(refused.body.json.code).toBe('TOO_DEEP');
-    expect(refused.body.json.message).toBe('Routines can nest at most 3 deep');
+    expect(refused.body.json).toMatchObject({
+      code: 'TOO_DEEP',
+      message: 'An included routine cannot include another routine',
+    });
+    expect(get.body.json.entries).toEqual([]);
+  });
+
+  it('refuses a routine that includes a routine holding another routine', async () => {
+    const client = openRoutineApi(userId);
+    const cleaning = await addRoutine(client, 'Cleaning routine');
+    const morning = await addRoutine(client, 'Morning routine');
+    const day = await addRoutine(client, 'Day routine');
+    const morningEntries = [{ routineId: cleaning }];
+    await saveRoutine(client, { id: morning, name: 'Morning routine', entries: morningEntries });
+
+    const dayEntries = [{ routineId: morning }];
+    const refused = await saveRoutine(client, {
+      id: day,
+      name: 'Day routine',
+      entries: dayEntries,
+    });
+    const get = await client.post('/rpc/routines/get').send({ json: { id: day } });
+
+    expect(refused.status).toBe(422);
+    expect(refused.body.json).toMatchObject({
+      code: 'TOO_DEEP',
+      message: 'An included routine cannot include another routine',
+    });
+    expect(get.body.json.entries).toEqual([]);
   });
 });
