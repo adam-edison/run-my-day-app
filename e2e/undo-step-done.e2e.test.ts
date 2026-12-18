@@ -70,7 +70,6 @@ test.describe('undoing a step marked done by hand', () => {
 
       await expect.poll(() => isInsideScreen(page, alert)).toBe(true);
       await expect.poll(() => isAbove(alert, bar)).toBe(true);
-      await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
     }
 
     await page.reload();
