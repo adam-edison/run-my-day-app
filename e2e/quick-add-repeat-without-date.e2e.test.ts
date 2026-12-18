@@ -140,7 +140,7 @@ test.describe('choosing a repeat before a date', () => {
     await expect(form.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
   });
 
-  test('makes a task due today in the task editor when a repeat is chosen with no due date', async ({
+  test('makes a task due today in the task editor when a repeat is chosen with no due date, and one Undo takes both back', async ({
     page,
   }) => {
     const today = dayFromToday(0);
@@ -163,5 +163,9 @@ test.describe('choosing a repeat before a date', () => {
 
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue(toIsoDate(today));
     await expect(page.getByRole('img', { name: /^Repeats monthly on the / })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
+    await expect(page.getByRole('img', { name: /^Repeats monthly on the / })).toHaveCount(0);
   });
 });
