@@ -23,40 +23,41 @@ test.describe('breadcrumbs on nested screens', () => {
     await expect(page.getByRole('heading', { name: 'House reset', exact: true })).toBeVisible();
     expect(await readCrumbNames(page)).toEqual(['Routines']);
 
-    await openIncluded(page, 'Cleaning routine');
     await openIncluded(page, 'Kitchen routine');
+    await openWipeFromKitchen(page);
 
-    expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset', 'Cleaning routine']);
+    expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset', 'Kitchen routine']);
     await expect(trail.getByRole('button')).toHaveCount(0);
 
-    await trail.getByRole('link', { name: 'Cleaning routine' }).click();
+    await trail.getByRole('link', { name: 'Kitchen routine' }).click();
 
-    await expect(
-      page.getByRole('heading', { name: 'Cleaning routine', exact: true })
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kitchen routine', exact: true })).toBeVisible();
     expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
     await expect(page.getByRole('heading', { name: 'House reset', exact: true })).toBeVisible();
 
-    await openIncluded(page, 'Cleaning routine');
+    await openIncluded(page, 'Kitchen routine');
     await trail.getByRole('link', { name: 'Routines' }).click();
 
     await expect(page).toHaveURL(/\/routines$/);
     await expect(page.getByLabel('Routine name')).toBeVisible();
   });
 
-  test('folds the middle of a long trail into a menu that opens a folded routine', async ({
+  test('folds the middle of a long trail from a link into a menu that opens a folded routine', async ({
     page,
   }) => {
     const trail = page.getByRole('navigation', { name: 'Breadcrumbs' });
     const fold = trail.getByRole('button', { name: 'Show 2 more routines' });
     const menu = page.getByRole('menu', { name: 'More routines in the path' });
-    await addNestedRoutines(page, 'breadcrumbs-fold@example.com');
-    await openKitchenFromRoutines(page);
-
-    await openWipeFromKitchen(page);
+    const ids = await addNestedRoutines(page, 'breadcrumbs-fold@example.com');
+    const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', [
+      { routineId: ids.kitchen },
+    ]);
+    await page.goto(`/tasks/${ids.wipe}?trail=${ids.house},${cleaning},${ids.kitchen}`);
+    await expect(page.getByRole('heading', { name: 'Wipe counters', exact: true })).toBeVisible();
+    await expect(trail.getByRole('link', { name: 'Kitchen routine' })).toBeVisible();
 
     expect(await readCrumbNames(page)).toEqual(['Routines', 'Kitchen routine']);
 
@@ -77,10 +78,6 @@ test.describe('breadcrumbs on nested screens', () => {
       page.getByRole('heading', { name: 'Cleaning routine', exact: true })
     ).toBeVisible();
     expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
-
-    await page.getByRole('button', { name: 'Back to routines' }).click();
-
-    await expect(page.getByRole('heading', { name: 'House reset', exact: true })).toBeVisible();
   });
 
   test('keeps the trail after a reload, and a crumb still opens its routine', async ({ page }) => {
@@ -88,22 +85,18 @@ test.describe('breadcrumbs on nested screens', () => {
     const ids = await addNestedRoutines(page, 'breadcrumbs-reload@example.com');
     await openKitchenFromRoutines(page);
 
-    await expect(page).toHaveURL(
-      new RegExp(`/routines/${ids.kitchen}\\?trail=${ids.house}(,|%2C)${ids.cleaning}$`)
-    );
+    await expect(page).toHaveURL(new RegExp(`/routines/${ids.kitchen}\\?trail=${ids.house}$`));
 
     await page.reload();
 
     await expect(page.getByRole('heading', { name: 'Kitchen routine', exact: true })).toBeVisible();
-    await expect(trail.getByRole('link', { name: 'Cleaning routine' })).toBeVisible();
-    expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset', 'Cleaning routine']);
-
-    await trail.getByRole('link', { name: 'Cleaning routine' }).click();
-
-    await expect(
-      page.getByRole('heading', { name: 'Cleaning routine', exact: true })
-    ).toBeVisible();
+    await expect(trail.getByRole('link', { name: 'House reset' })).toBeVisible();
     expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
+
+    await trail.getByRole('link', { name: 'House reset' }).click();
+
+    await expect(page.getByRole('heading', { name: 'House reset', exact: true })).toBeVisible();
+    expect(await readCrumbNames(page)).toEqual(['Routines']);
   });
 
   test('starts a task trail at Tasks from the task list, and a crumb asks before leaving unsaved changes', async ({
@@ -136,11 +129,11 @@ test.describe('breadcrumbs on nested screens', () => {
   }) => {
     const trail = page.getByRole('navigation', { name: 'Breadcrumbs' });
     const ids = await addNestedRoutines(page, 'breadcrumbs-keyboard@example.com');
-    await page.goto(`/routines/${ids.kitchen}?trail=gone-routine,${ids.cleaning}`);
+    await page.goto(`/routines/${ids.kitchen}?trail=gone-routine,${ids.house}`);
 
     await expect(page.getByRole('heading', { name: 'Kitchen routine', exact: true })).toBeVisible();
-    await expect(trail.getByRole('link', { name: 'Cleaning routine' })).toBeVisible();
-    expect(await readCrumbNames(page)).toEqual(['Routines', 'Cleaning routine']);
+    await expect(trail.getByRole('link', { name: 'House reset' })).toBeVisible();
+    expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
 
     await trail.getByRole('link', { name: 'Routines' }).focus();
     await page.keyboard.press('Enter');
@@ -165,12 +158,10 @@ test.describe('breadcrumbs after an expired session', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: 'Kitchen routine', exact: true })).toBeVisible();
-    await expect(page).toHaveURL(
-      new RegExp(`/routines/${ids.kitchen}\\?trail=${ids.house}(,|%2C)${ids.cleaning}$`)
-    );
+    await expect(page).toHaveURL(new RegExp(`/routines/${ids.kitchen}\\?trail=${ids.house}$`));
     await expect(
       page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', {
-        name: 'Cleaning routine',
+        name: 'House reset',
       })
     ).toBeVisible();
   });
