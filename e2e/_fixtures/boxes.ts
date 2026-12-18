@@ -97,22 +97,6 @@ export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
   return isUncut && (await countTextLines(part)) === 1;
 }
 
-export async function countPhraseLines(part: Locator, phrase: string): Promise<number> {
-  return part.evaluate((element, wanted) => {
-    const node = element.firstChild;
-    const text = (node?.textContent ?? '').replaceAll('\u00A0', ' ');
-    const start = text.indexOf(wanted);
-    if (node === null || start < 0) {
-      return 0;
-    }
-    const range = document.createRange();
-    range.setStart(node, start);
-    range.setEnd(node, start + wanted.length);
-    const tops = [...range.getClientRects()].map(rect => Math.round(rect.top));
-    return new Set(tops).size;
-  }, phrase);
-}
-
 export async function isStacked(locators: Locator[]): Promise<boolean> {
   const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
   return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));

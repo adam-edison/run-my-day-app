@@ -5,6 +5,7 @@ import {
   pressTabUntilFocused,
   repeatIcon,
 } from './_fixtures/repeat-count';
+import { readHistoryFieldTexts } from './_fixtures/history';
 import { completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -64,9 +65,12 @@ test.describe('repeat end count flows', () => {
     await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
 
     await openHistory(page);
-    const vitamins = page.getByRole('listitem').filter({ hasText: 'Vitamins' });
-    await expect(vitamins.filter({ hasText: 'Status changed to Done' })).toHaveCount(2);
-    await expect(vitamins.filter({ hasText: '3 times · 2 done, 1 left' })).toHaveCount(1);
+    const statusRow = { title: 'Vitamins', change: 'Status changed, Task' };
+    const editRow = { title: 'Vitamins', change: 'Edited' };
+    const statuses = await readHistoryFieldTexts(page, statusRow, 'Status');
+    const repeats = await readHistoryFieldTexts(page, editRow, 'Repeat');
+    expect(statuses.filter(text => text.endsWith('AfterDone'))).toHaveLength(2);
+    expect(repeats.filter(text => text.endsWith('3 times · 2 done, 1 left'))).toHaveLength(1);
   });
 
   test('refuses a number not above the completions made in another tab with its own message, and shows those completions after the other tab saves', async ({
