@@ -1,6 +1,5 @@
 import rootPackage from '../package.json' with { type: 'json' };
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
-import { readBottomBarChanges, startCountingBottomBarChanges } from './_fixtures/bottom-bar';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('app navigation', () => {
@@ -77,7 +76,7 @@ test.describe('app navigation', () => {
     await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
   });
 
-  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and keeps it hidden at the bottom', async ({
+  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and shows it at the bottom', async ({
     page,
   }) => {
     const account = {
@@ -126,44 +125,6 @@ test.describe('app navigation', () => {
 
     await page.mouse.wheel(0, 5000);
 
-    await expect(areas).toHaveCount(0);
-  });
-
-  test('hides the bottom bar once when a page a little taller than the phone screen is scrolled to its end in steps', async ({
-    page,
-  }) => {
-    const account = {
-      name: 'Ada',
-      email: 'bottom-bar-end@example.com',
-      password: 'a-long-test-password',
-    };
-    const filters = page.getByLabel('Filters', { exact: true });
-    const areas = page.getByRole('tablist', { name: 'Areas' });
-    await page.setViewportSize({ width: 393, height: 659 });
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    const titleField = page.getByLabel('Task title');
-    for (const title of ['Water plants', 'Pay rent']) {
-      await titleField.fill(title);
-      await titleField.press('Enter');
-      await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
-    }
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
-    await filters.getByRole('button', { name: 'Add filter' }).click();
-    await filters.getByLabel('Value').fill('reply');
-    await expect(page.getByText('No tasks match.')).toBeVisible();
     await expect(areas).toBeVisible();
-    await startCountingBottomBarChanges(page);
-
-    await page.mouse.move(200, 300);
-    await page.mouse.wheel(0, 150);
-    for (let step = 0; step < 6; step += 1) {
-      await page.mouse.wheel(0, 10);
-    }
-
-    await expect(areas).toHaveCount(0);
-    expect(await readBottomBarChanges(page)).toBe(1);
   });
 });

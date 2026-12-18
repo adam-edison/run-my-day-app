@@ -1,5 +1,5 @@
 import { type ReactNode, useContext, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, type NativeScrollEvent, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
@@ -23,10 +23,11 @@ export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: S
   const [footerHeight, setFooterHeight] = useState(0);
   const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount, setTitle }), []);
   const reportScroll = useContext(PageScrollContext);
-  const barSpace = useContext(BottomBarSpaceContext);
+  const bottomBarSpace = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
-  const bottomSpace = (hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl) + barSpace;
-  const scrollPadding: object = { scrollPaddingBottom: footerHeight + barSpace + spacing.md };
+  const coveredHeight = (hasFooter ? footerHeight : 0) + bottomBarSpace;
+  const bottomSpace = spacing.xxxl + coveredHeight;
+  const scrollPadding: object = { scrollPaddingBottom: coveredHeight + spacing.md };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -35,7 +36,7 @@ export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: S
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
-        onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
+        onScroll={event => reportScroll(...toScrollPosition(event.nativeEvent))}
       >
         <View style={[styles.column, isWide && styles.wideColumn]}>
           <ScreenHeader
@@ -66,6 +67,14 @@ export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: S
       )}
     </KeyboardAvoidingView>
   );
+}
+
+function toScrollPosition({
+  contentOffset,
+  contentSize,
+  layoutMeasurement,
+}: NativeScrollEvent): [number, number] {
+  return [contentOffset.y, contentSize.height - layoutMeasurement.height - contentOffset.y];
 }
 
 const useStyles = themedStyles(colors => ({

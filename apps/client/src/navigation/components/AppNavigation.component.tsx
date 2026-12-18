@@ -19,9 +19,8 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
   const { area: currentArea, page: currentPage } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
   const isSidebarShown = isShown && !isPhone;
-  const isBarPage = isShown && isPhone && currentPage !== null;
-  const { isBottomBarShown, barSpace, reportScroll, measureBar } =
-    useBottomBarVisibility(isBarPage);
+  const { isBottomBarShown, bottomBarSpace, reportScroll, reportBottomBarHeight } =
+    useBottomBarVisibility(isShown && isPhone && currentPage !== null);
   const capture = useCapture(isShown, isPhone, isExpired);
 
   return (
@@ -30,15 +29,13 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
         {isSidebarShown && <Sidebar currentArea={currentArea} />}
         <View style={styles.content}>
           <CapturedCountContext value={capture.capturedCount}>
-            <PageScrollContext value={reportScroll}>
-              <BottomBarSpaceContext value={barSpace}>{children}</BottomBarSpaceContext>
-            </PageScrollContext>
+            <BottomBarSpaceContext value={bottomBarSpace}>
+              <PageScrollContext value={reportScroll}>{children}</PageScrollContext>
+            </BottomBarSpaceContext>
           </CapturedCountContext>
         </View>
         {isBottomBarShown && (
-          <View style={styles.bottomBar} onLayout={measureBar}>
-            <BottomBar currentArea={currentArea} />
-          </View>
+          <BottomBar currentArea={currentArea} onHeightChange={reportBottomBarHeight} />
         )}
       </View>
       {capture.isOpen && <TaskCaptureDialog onClose={capture.close} onCaptured={capture.finish} />}
@@ -50,11 +47,4 @@ const useStyles = themedStyles(colors => ({
   frame: { flex: 1, backgroundColor: colors.background },
   row: { flexDirection: 'row' },
   content: { flex: 1 },
-  bottomBar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.background,
-  },
 }));
