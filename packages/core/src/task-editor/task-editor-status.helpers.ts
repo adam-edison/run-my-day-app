@@ -10,7 +10,7 @@ import type {
 
 const dialogPhases = ['confirmingLeave', 'confirmingArchive'] as const;
 
-const stepModes: StepMode[] = ['editing', 'dragging', 'selecting'];
+const stepModes: StepMode[] = ['editing', 'dragging', 'selecting', 'inserting'];
 
 const completionPhases: CompletionPhase[] = ['moving', 'moved'];
 

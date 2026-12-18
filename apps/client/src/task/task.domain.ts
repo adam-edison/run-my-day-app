@@ -108,6 +108,7 @@ export interface TaskEditorFormProps
 interface StepActions {
   copiedStepCount: number;
   addStep: () => void;
+  insertStep: (index: number) => void;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
@@ -117,6 +118,8 @@ interface StepActions {
   endDrag: (key: string, toIndex: number) => void;
   startSelecting: () => void;
   stopSelecting: () => void;
+  startInserting: () => void;
+  stopInserting: () => void;
   toggleStep: (key: string) => void;
   selectAll: () => void;
   selectNone: () => void;
@@ -158,6 +161,7 @@ export interface TaskEditorBarProps {
   undoControls: UndoControls;
   canEdit: boolean;
   onAddStep: () => void;
+  onInsert: () => void;
   onSelect: () => void;
 }
 
@@ -187,6 +191,7 @@ export interface StepRowProps {
   stepCount: number;
   canEdit: boolean;
   canMarkDone: boolean;
+  isSortable?: boolean;
 }
 
 export interface TaskStatusIconProps {
@@ -213,6 +218,10 @@ export interface CancelRepeatingTaskConfirmationProps {
 export interface CompleteTaskConfirmationProps {
   isOpen: boolean;
   onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export interface StepInsertBarProps {
   onCancel: () => void;
 }
 
