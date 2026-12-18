@@ -108,11 +108,12 @@ export interface CalendarListEntry {
 }
 
 export interface CalendarListServiceInterface {
-  listCalendars(encryptedRefreshToken: string): Promise<GoogleCalendar[]>;
+  findConnectedStatus(connection: StoredCalendarConnection): Promise<CalendarStatus>;
 }
 
 export interface CalendarListServiceInput {
   signedInUser: SignedInUser;
+  loggerClient: LoggerClientInterface;
   calendarCryptoClient: CalendarCryptoClientInterface;
   googleOAuthClient: GoogleOAuthClientInterface;
   googleCalendarListClient: GoogleCalendarListClientInterface;

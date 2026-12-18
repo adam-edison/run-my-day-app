@@ -23,10 +23,13 @@ interface IssuedCode {
   scopes: string[];
 }
 
+export type RefusedClientError = 'invalid_client' | 'unauthorized_client' | 'deleted_client';
+
 export class GoogleServiceFake {
   consentAnswer: ConsentAnswer = 'allow';
   failsTokenExchange = false;
   failsRevoke = false;
+  refusedClientError: RefusedClientError | null = null;
   readonly calendarList = new GoogleCalendarListFake();
   readonly authorizationRequests: URLSearchParams[] = [];
   readonly issuedRefreshTokens: string[] = [];
@@ -135,9 +138,12 @@ export class GoogleServiceFake {
     const isValid =
       issuedCode !== undefined &&
       issuedCode.codeChallenge === challenge &&
-      issuedCode.redirectUri === form.get('redirect_uri') &&
-      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
-      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+      issuedCode.redirectUri === form.get('redirect_uri');
+
+    if (this.isRefusedClient(form)) {
+      this.sendRefusedClient(response);
+      return;
+    }
 
     if (this.failsTokenExchange) {
       sendJson(response, 500, { error: 'internal_failure' });
@@ -161,14 +167,29 @@ export class GoogleServiceFake {
     });
   }
 
+  private isRefusedClient(form: URLSearchParams): boolean {
+    const isKnownClient =
+      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
+      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+    return this.refusedClientError !== null || !isKnownClient;
+  }
+
+  private sendRefusedClient(response: ServerResponse): void {
+    const error = this.refusedClientError ?? 'invalid_client';
+    sendJson(response, 401, { error, error_description: 'Unauthorized' });
+  }
+
   private answerRefresh(form: URLSearchParams, response: ServerResponse): void {
+    if (this.isRefusedClient(form)) {
+      this.sendRefusedClient(response);
+      return;
+    }
+
     const refreshToken = form.get('refresh_token') ?? '';
     const isValid =
       this.issuedRefreshTokens.includes(refreshToken) &&
       !this.rejectedRefreshTokens.has(refreshToken) &&
-      !this.revokedTokens.includes(refreshToken) &&
-      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
-      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+      !this.revokedTokens.includes(refreshToken);
 
     if (!isValid) {
       sendJson(response, 400, { error: 'invalid_grant' });

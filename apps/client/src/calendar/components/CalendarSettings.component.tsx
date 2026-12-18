@@ -20,6 +20,9 @@ const messages: Record<CalendarMessage, string> = {
     'The connection took too long or was started from another account. ' +
     'Connect Google Calendar again.',
   failed: 'Google did not finish the connection. Try again.',
+  clientRefused:
+    "Google Calendar was not connected, because Google does not accept this server's Google " +
+    'client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.',
   connectFailed: 'Google Calendar could not be connected. Try again.',
   disconnectFailed: 'Google Calendar could not be disconnected. Try again.',
   chooseFailed: 'Your blocks calendar was not saved. Try again.',
@@ -164,6 +167,13 @@ function toMessages(status: CalendarStatus, message: CalendarMessage | null) {
 function toStatusText(status: CalendarStatus): string {
   if (status.state === 'connected' || status.state === 'calendarsUnavailable') {
     return 'Google Calendar is connected.';
+  }
+
+  if (status.state === 'clientRefused') {
+    return (
+      "Google does not accept this server's Google client ID or secret. " +
+      'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
+    );
   }
 
   if (status.state === 'reconnectNeeded') {
