@@ -21,6 +21,7 @@ describe('repeat events in the activity log', () => {
           title: 'Take out recycling',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

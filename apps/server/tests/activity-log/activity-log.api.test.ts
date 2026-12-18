@@ -50,6 +50,7 @@ describe('activity log API', () => {
                 title: 'Pay rent',
                 estimateSeconds: 300,
                 loopCount: 1,
+                waitForDone: false,
               },
             ],
           },

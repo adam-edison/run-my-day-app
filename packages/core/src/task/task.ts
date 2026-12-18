@@ -25,7 +25,7 @@ export {
   completeAllSteps,
   isDoneStepChanged,
   isStepDone,
-  keepLoopCounts,
+  keepStepSettings,
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
