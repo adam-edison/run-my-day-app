@@ -204,6 +204,7 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  leading?: ReactNode;
   fieldProps?: TextInputProps;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;

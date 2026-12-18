@@ -2,8 +2,9 @@ import { createAccount, fillNewAccount } from './_fixtures/account';
 import { holdNextRequest } from './_fixtures/held-request';
 import {
   addRoutineThroughApi,
-  addTaskThroughApi,
   addTasksAndOpenRoutine,
+  addTaskThroughApi,
+  openAddPicker,
 } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -23,7 +24,7 @@ test.describe('add field focus', () => {
       await addTasksAndOpenRoutine(page, `add-focus-${size.width}@example.com`, ['Shower']);
       await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-      await field.click();
+      await openAddPicker(page);
       await page.keyboard.type('Stretch');
       await page.keyboard.press('Enter');
 
@@ -54,7 +55,7 @@ test.describe('add field focus', () => {
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-    await field.click();
+    await openAddPicker(page);
     await page.keyboard.type('Cleaning');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
@@ -80,7 +81,7 @@ test.describe('add field focus', () => {
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
     const releaseCreate = await holdNextRequest(page, '**/rpc/tasks/create');
 
-    await field.click();
+    await openAddPicker(page);
     await page.keyboard.type('Shower');
     await page.keyboard.press('Enter');
 

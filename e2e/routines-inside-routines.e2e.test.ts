@@ -2,6 +2,7 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
+  openAddPicker,
   saveRoutineThroughApi,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
@@ -24,7 +25,7 @@ test.describe('routines inside routines', () => {
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await createAccount(page, 'routine-inside-keyboard@example.com');
@@ -36,9 +37,11 @@ test.describe('routines inside routines', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
 
+    await openAddPicker(page);
     await field.fill('routine');
 
     await expect(matches.getByRole('option')).toHaveText([
+      'Create task “routine”',
       /Cleaning routine.*Routine · 2 steps · 10 min/,
       /Morning routine.*Routine · 1 step · 5 min/,
     ]);
@@ -50,6 +53,7 @@ test.describe('routines inside routines', () => {
       /Shower/,
       /Cleaning routine.*Included routine · 2 steps · 10 min/,
     ]);
+    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -63,8 +67,11 @@ test.describe('routines inside routines', () => {
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await page.getByRole('link', { name: 'Cleaning routine' }).click();
+    await openAddPicker(page);
     await field.fill('Mop floor');
     await field.press('Enter');
+    await expect(field).toHaveValue('');
+    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
@@ -138,11 +145,13 @@ test.describe('routines inside routines', () => {
       await route.fallback();
     });
 
+    await openAddPicker(page);
     await field.fill('Clean');
     await page.getByRole('option', { name: 'Add Cleaning routine' }).click();
 
     await expect.poll(() => failedSaves.length).toBe(1);
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
+    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
@@ -165,11 +174,13 @@ test.describe('routines inside routines by touch', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).tap();
 
+    await page.getByRole('button', { name: 'Add a task or routine' }).tap();
     for (const round of [1, 2]) {
       await field.fill('Clean');
       await page.getByRole('option', { name: 'Add Cleaning routine' }).tap();
       await expect(entries.getByRole('listitem')).toHaveCount(round + 1);
     }
+    await page.getByRole('button', { name: 'Close' }).tap();
 
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();

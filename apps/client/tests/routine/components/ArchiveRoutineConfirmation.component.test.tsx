@@ -55,14 +55,14 @@ describe('archiving a routine in the routine editor', () => {
     expect(screen.getByRole('button', { name: 'Restore routine' })).toBeEnabled();
     expect(screen.getByLabelText('Name')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeDisabled();
-    expect(screen.queryByLabelText('Task or routine')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a task or routine' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Restore routine' }));
     await screen.findByRole('button', { name: 'Archive routine' });
 
     expect(screen.getByLabelText('Name')).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeEnabled();
-    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeEnabled();
   });
 
   it('keeps the archived routine in the routine that holds it', async () => {

@@ -36,12 +36,23 @@ export const ADD_ROUTINE_TEXTS: QuickAddTexts = {
   addLabel: 'Add routine',
 };
 
+export const ADD_ENTRY_OPENER_TEXT = 'Add a task or routine, press Enter';
+
 export const ADD_ENTRY_TEXTS: AddFormTexts = {
   formLabel: 'Add a task or routine',
   fieldLabel: 'Task or routine',
-  placeholder: 'Add a task or routine, press Enter',
+  placeholder: 'Search tasks and routines',
   savingMessage: 'Adding task…',
 };
+
+export function toAddPickerTitle(routineName: string): string {
+  const name = routineName.trim();
+  return name === '' ? 'Add to this routine' : `Add to ${name}`;
+}
+
+export function toCreateTaskText(title: string): string {
+  return `Create task “${title}”`;
+}
 
 const ARCHIVED_ELSEWHERE = 'This routine was archived elsewhere, so it cannot be edited.';
 

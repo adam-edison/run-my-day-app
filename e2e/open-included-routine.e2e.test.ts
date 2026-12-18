@@ -1,4 +1,4 @@
-import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
+import { addRoutineThroughApi, addTaskThroughApi, openAddPicker } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -28,8 +28,11 @@ test.describe('open an included routine', () => {
     await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}$`));
     await expect(name).toHaveValue('Cleaning routine');
     await expect(page.getByText('Wipe counter', { exact: true })).toBeVisible();
+    await openAddPicker(page);
     await field.fill('Sweep floor');
     await field.press('Enter');
+    await expect(field).toHaveValue('');
+    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to routines' }).click();

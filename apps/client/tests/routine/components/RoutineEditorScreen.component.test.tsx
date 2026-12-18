@@ -1,8 +1,9 @@
-import { act, fireEvent, screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
+  openAddPicker,
   toRoutine,
   toSavedEntryIds,
   toTask,
@@ -111,14 +112,15 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task or routine'), 'gym');
+    await user.type(await openAddPicker(user), 'gym');
     const matches = screen.getByLabelText('Matching tasks and routines');
     expect(within(matches).getByText('2 steps · 5 min')).toBeOnTheScreen();
     await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'pack-bag']);
     expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('');
-    expect(screen.queryByLabelText('Matching tasks and routines')).not.toBeOnTheScreen();
+    expect(screen.queryByRole('option', { name: /^Create task/ })).not.toBeOnTheScreen();
+    expect(screen.getByRole('option', { name: 'Add Pack gym bag' })).toBeOnTheScreen();
   });
 
   it('creates a new task from the typed title when Enter is pressed and adds it', async () => {
@@ -128,7 +130,7 @@ describe('routine editor', () => {
     const user = userEvent.setup();
     expect(await screen.findByText('No tasks or routines yet.')).toBeOnTheScreen();
 
-    await user.type(screen.getByLabelText('Task or routine'), 'Stretch', { submitEditing: true });
+    await user.type(await openAddPicker(user), 'Stretch', { submitEditing: true });
 
     const list = await screen.findByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Stretch')).toBeOnTheScreen();
@@ -138,13 +140,39 @@ describe('routine editor', () => {
     expect(screen.getByText('1 task · 1 step · 5 min')).toBeOnTheScreen();
   });
 
+  it('highlights the Create task row first, so Enter creates a new task even when one has the typed title', async () => {
+    const stretch = toTask('stretch', 'Stretch', [5]);
+    const routine = toRoutine('morning', 'Morning routine', []);
+    const { clients, routineApi, taskApi } = createRoutineClients([routine], [stretch]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.type(await openAddPicker(user), 'Stretch');
+    const options = within(screen.getByLabelText('Matching tasks and routines')).getAllByRole(
+      'option'
+    );
+
+    expect(options.map(option => option.props.accessibilityLabel)).toEqual([
+      'Create task “Stretch”',
+      'Add Stretch',
+    ]);
+    expect(options.map(option => option.props.accessibilityState?.selected)).toEqual([true, false]);
+
+    await user.type(screen.getByLabelText('Task or routine'), '', { submitEditing: true });
+
+    await waitFor(() =>
+      expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch', 'Stretch'])
+    );
+    expect(toSavedEntryIds(routineApi)).toEqual([taskApi.tasks[1]?.id]);
+  });
+
   it('asks for a title when Enter is pressed in an empty task field', async () => {
     const routine = toRoutine('morning', 'Morning routine', []);
     const { clients, taskApi } = createRoutineClients([routine], []);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task or routine'), ' ', { submitEditing: true });
+    await user.type(await openAddPicker(user), ' ', { submitEditing: true });
 
     expect(screen.getByText('Enter a title.')).toBeOnTheScreen();
     expect(taskApi.createSignals).toHaveLength(0);

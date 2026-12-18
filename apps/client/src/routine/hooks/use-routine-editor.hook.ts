@@ -27,6 +27,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const taskTitleKey = useAddressKey('routine-task-title');
   const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
   const taskTitle = titleField.text;
+  const [isPickerOpen, setPickerOpen] = useState(false);
   const [machine] = useState(() =>
     createRoutineEditorMachine(
       { routineApi, taskApi, dayAndTimeApi },
@@ -89,6 +90,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     taskTitle,
     matches,
     entryActions,
+    isPickerOpen,
+    openPicker(): void {
+      send({ type: 'selectEnded' });
+      setPickerOpen(true);
+    },
+    closePicker: () => setPickerOpen(false),
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
     changeTaskTitle(title: string): void {

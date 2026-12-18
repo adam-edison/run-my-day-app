@@ -1,45 +1,58 @@
 import { useState } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
-import type { MatchHighlightInput } from '../routine.domain';
+import type { AddOption, MatchHighlightInput } from '../routine.domain';
 
 const STEPS: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
-export function useMatchHighlight({ matches, onChooseEntry, onSubmitTitle }: MatchHighlightInput) {
-  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
-  const [isClosed, setClosed] = useState(false);
-  const shownMatches = isClosed ? [] : matches;
-  const highlightedMatch = highlightedIndex === null ? undefined : shownMatches[highlightedIndex];
+export function useMatchHighlight({
+  title,
+  matches,
+  onChooseEntry,
+  onSubmitTitle,
+}: MatchHighlightInput) {
+  const [movedIndex, setMovedIndex] = useState<number | null | undefined>(undefined);
+  const createTitle = title.trim();
+  const options: AddOption[] = createTitle === '' ? matches : [{ create: createTitle }, ...matches];
+  const startIndex = createTitle === '' ? null : 0;
+  const highlightedIndex = movedIndex === undefined ? startIndex : movedIndex;
+  const highlightedOption = highlightedIndex === null ? undefined : options[highlightedIndex];
+
+  const callbacks = { onChooseEntry, onSubmitTitle };
 
   return {
-    shownMatches,
-    highlightedMatch,
-    reset(): void {
-      setHighlightedIndex(null);
-      setClosed(false);
-    },
+    options,
+    highlightedOption,
+    reset: () => setMovedIndex(undefined),
     onKeyPress(event: TextInputKeyPressEvent): void {
-      const { key } = event.nativeEvent;
-      const step = STEPS[key];
+      const step = STEPS[event.nativeEvent.key];
 
-      if (key === 'Escape') {
-        setHighlightedIndex(null);
-        setClosed(true);
-      } else if (step !== undefined && shownMatches.length > 0) {
+      if (step !== undefined && options.length > 0) {
         event.preventDefault();
-        const nextIndex = toNextIndex(highlightedIndex, step, shownMatches.length);
-        setHighlightedIndex(nextIndex);
+        const nextIndex = toNextIndex(highlightedIndex, step, options.length);
+        setMovedIndex(nextIndex);
       }
     },
     submit(): void {
-      if (highlightedMatch === undefined) {
-        onSubmitTitle();
-      } else {
-        onChooseEntry(highlightedMatch);
-      }
-      setHighlightedIndex(null);
+      chooseOption(highlightedOption, callbacks);
+      setMovedIndex(undefined);
+    },
+    choose(option: AddOption): void {
+      chooseOption(option, callbacks);
+      setMovedIndex(undefined);
     },
   };
+}
+
+function chooseOption(
+  option: AddOption | undefined,
+  { onChooseEntry, onSubmitTitle }: Pick<MatchHighlightInput, 'onChooseEntry' | 'onSubmitTitle'>
+): void {
+  if (option === undefined || 'create' in option) {
+    onSubmitTitle();
+  } else {
+    onChooseEntry(option);
+  }
 }
 
 function toNextIndex(current: number | null, step: number, count: number): number | null {

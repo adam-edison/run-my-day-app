@@ -78,21 +78,49 @@ export interface IncludedRoutineRowProps {
   isLinkDisabled: boolean;
 }
 
+export type AddOption = { create: string } | EntryContent;
+
 export interface MatchHighlightInput {
+  title: string;
   matches: EntryContent[];
   onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
 }
 
-export interface AddEntryFormProps {
+export interface AddEntryPickerProps {
+  routineName: string;
   title: string;
   titleError: string | null;
   saveError: string | null;
+  editorError: string | null;
   matches: EntryContent[];
   canAdd: boolean;
   isAdding: boolean;
   onChangeTitle: (title: string) => void;
   onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
-  onFocusField: () => void;
+  onClose: () => void;
+}
+
+export interface AddEntryFormProps extends Omit<AddEntryPickerProps, 'onClose'> {
+  isPickerOpen: boolean;
+  onOpenPicker: () => void;
+  onClosePicker: () => void;
+}
+
+export interface AddOptionGroupProps {
+  label: string | null;
+  options: AddOption[];
+  highlightedOption: AddOption | undefined;
+  isHoverShown: boolean;
+  isDisabled: boolean;
+  onChoose: (option: AddOption) => void;
+}
+
+export interface AddOptionRowProps {
+  option: AddOption;
+  isHighlighted: boolean;
+  isHoverShown: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
 }

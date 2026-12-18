@@ -17,6 +17,7 @@ export function AddForm({
   isSaving,
   unconfirmedSave,
   autoFocus = false,
+  leading,
   fieldProps,
   onChangeValue,
   onSubmit,
@@ -36,12 +37,14 @@ export function AddForm({
         isLabelShown={false}
         placeholder={texts.placeholder}
         leading={
-          <Plus
-            size={18}
-            color={colors.mutedForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
+          leading ?? (
+            <Plus
+              size={18}
+              color={colors.mutedForeground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          )
         }
         value={value}
         errorMessage={fieldError}

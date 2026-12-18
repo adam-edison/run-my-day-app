@@ -5,6 +5,16 @@ export async function withWebPlatform(check: () => Promise<void>): Promise<void>
   await checkAndRestorePlatform(check, platform.restore);
 }
 
+export async function withWebDocument(check: () => Promise<void>): Promise<void> {
+  const webDocument = {
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    getElementById: () => null,
+  };
+  Object.assign(globalThis, { document: webDocument });
+  await withWebPlatform(check);
+}
+
 async function checkAndRestorePlatform(
   check: () => Promise<void>,
   restore: () => void

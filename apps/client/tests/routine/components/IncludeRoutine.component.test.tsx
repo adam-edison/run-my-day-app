@@ -3,6 +3,7 @@ import { screen, userEvent, waitFor, within } from '@testing-library/react-nativ
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
+  openAddPicker,
   toRoutine,
   toSavedEntryIds,
   toTask,
@@ -22,7 +23,7 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task or routine'), 'routine');
+    await user.type(await openAddPicker(user), 'routine');
     const matches = screen.getByLabelText('Matching tasks and routines');
     const option = within(matches).getByRole('option', { name: 'Add Cleaning routine' });
 
@@ -50,11 +51,14 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task or routine'), 'shower');
+    await user.type(await openAddPicker(user), 'shower');
     const taskMatches = screen.getByLabelText('Matching tasks and routines');
     const taskOptions = within(taskMatches).getAllByRole('option');
 
-    expect(taskOptions.map(option => option.props.accessibilityLabel)).toEqual(['Add Shower']);
+    expect(taskOptions.map(option => option.props.accessibilityLabel)).toEqual([
+      'Create task “shower”',
+      'Add Shower',
+    ]);
 
     await user.clear(screen.getByLabelText('Task or routine'));
     await user.type(screen.getByLabelText('Task or routine'), 'cleaning');
@@ -75,7 +79,7 @@ describe('routines inside routines in the routine editor', () => {
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
 
-    await user.type(await screen.findByLabelText('Task or routine'), 'Morning');
+    await user.type(await openAddPicker(user), 'Morning');
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
     const list = screen.getByLabelText('Tasks and routines in this routine');
@@ -109,7 +113,7 @@ describe('routines inside routines in the routine editor', () => {
     const { clients, routineApi } = createRoutineClients([cleaning, weekday, morning], []);
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText('Task or routine'), 'Weekday');
+    await user.type(await openAddPicker(user), 'Weekday');
     const elsewhere = {
       id: 'weekday',
       name: 'Weekday routine',
@@ -136,9 +140,8 @@ describe('routines inside routines in the routine editor', () => {
     expect(within(list).getByText('Shower')).toBeOnTheScreen();
     expect(within(list).getByText('Cleaning routine')).toBeOnTheScreen();
     expect(screen.getByText('Tasks and routines')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Add a task or routine')).toBeOnTheScreen();
-    const field = screen.getByLabelText('Task or routine');
-    expect(field).toHaveProp('placeholder', 'Add a task or routine, press Enter');
+    const opener = screen.getByRole('button', { name: 'Add a task or routine' });
+    expect(within(opener).getByText('Add a task or routine, press Enter')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
     expect(screen.getByLabelText('Selected tasks and routines')).toBeOnTheScreen();
   });

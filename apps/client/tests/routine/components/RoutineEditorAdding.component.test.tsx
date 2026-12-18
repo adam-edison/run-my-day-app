@@ -3,9 +3,9 @@ import { act, fireEvent, screen, userEvent, within } from '@testing-library/reac
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { toRoutine } from '../../_fixtures/routine/routine-editor';
+import { openAddPicker, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
-import { withWebPlatform } from '../../_fixtures/web-platform';
+import { withWebDocument } from '../../_fixtures/web-platform';
 
 describe('adding tasks in the routine editor', () => {
   it('adds two tasks in a row with Enter, keeps the field open during the save, and keeps what was typed during it', async () => {
@@ -13,7 +13,7 @@ describe('adding tasks in the routine editor', () => {
     const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
     await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
     const user = userEvent.setup();
-    const field = await screen.findByLabelText('Task or routine');
+    const field = await openAddPicker(user);
 
     expect(field).toHaveProp('submitBehavior', 'submit');
 
@@ -40,12 +40,12 @@ describe('adding tasks in the routine editor', () => {
   });
 
   it('ignores Enter during a save on the web, and stops the browser from leaving the field', async () => {
-    await withWebPlatform(async () => {
+    await withWebDocument(async () => {
       const taskApi = new PendingTaskSaveApiFake();
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
       await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
       const user = userEvent.setup();
-      const field = await screen.findByLabelText('Task or routine');
+      const field = await openAddPicker(user);
       const firstEnter = { nativeEvent: { key: 'Enter' }, preventDefault: jest.fn() };
       const secondEnter = { nativeEvent: { key: 'Enter' }, preventDefault: jest.fn() };
 
@@ -66,12 +66,12 @@ describe('adding tasks in the routine editor', () => {
   });
 
   it('adds nothing on the web when Enter confirms an input method conversion or comes with Shift', async () => {
-    await withWebPlatform(async () => {
+    await withWebDocument(async () => {
       const taskApi = new PendingTaskSaveApiFake();
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
       await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
       const user = userEvent.setup();
-      const field = await screen.findByLabelText('Task or routine');
+      const field = await openAddPicker(user);
       const composingEnter = {
         nativeEvent: { key: 'Enter', isComposing: true },
         preventDefault: jest.fn(),

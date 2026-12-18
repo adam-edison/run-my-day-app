@@ -22,17 +22,19 @@ export async function openRoutineWithTasks(
   await page.getByLabel('Routine name').press('Enter');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
+  await openAddPicker(page);
   for (const title of titles) {
     await taskField.fill(title);
     await taskField.press('Enter');
-    await expect(entries.getByText(title, { exact: true })).toBeVisible();
+    await expect(entries.getByText(title, { exact: true })).toBeAttached();
   }
+  await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByText('All changes saved')).toBeVisible();
   await expect
     .poll(() =>
       isAbove(
         entries.getByRole('listitem').last(),
-        page.getByRole('form', { name: 'Add a task or routine' })
+        page.getByRole('button', { name: 'Add a task or routine' })
       )
     )
     .toBe(true);
@@ -123,4 +125,9 @@ export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
     ],
     estimate: row.getByText('1 step · 5 min'),
   };
+}
+
+export async function openAddPicker(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Add a task or routine' }).click();
+  await expect(page.getByRole('combobox', { name: 'Task or routine' })).toBeFocused();
 }

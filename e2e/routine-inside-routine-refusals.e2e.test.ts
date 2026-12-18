@@ -3,6 +3,7 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
+  openAddPicker,
   removeEntry,
   saveRoutineThroughApi,
 } from './_fixtures/routines';
@@ -33,14 +34,16 @@ test.describe('routine inside routine refusals', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Cleaning routine' }).click();
 
+    await openAddPicker(page);
     await field.fill('routine');
 
-    await expect(matches.getByRole('option')).toHaveCount(3);
+    await expect(matches.getByRole('option')).toHaveCount(4);
     await matches.getByRole('option', { name: 'Add Morning routine' }).click();
 
     await expect(refusal).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Morning routine/]);
     await expect(page.getByText('All changes saved')).toBeHidden();
+    await page.getByRole('button', { name: 'Close' }).click();
 
     await removeEntry(page, 'Morning routine');
 
@@ -53,11 +56,13 @@ test.describe('routine inside routine refusals', () => {
       entries: [{ routineId: morning }],
     });
     expect(saved.status()).toBe(200);
+    await openAddPicker(page);
     await field.fill('Weekday');
     await matches.getByRole('option', { name: 'Add Weekday routine' }).click();
 
     await expect(refusal).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Weekday routine/]);
+    await page.getByRole('button', { name: 'Close' }).click();
 
     await removeEntry(page, 'Weekday routine');
 
@@ -82,12 +87,14 @@ test.describe('routine inside routine refusals', () => {
     expect(saved.status()).toBe(200);
     await page.goto('/routines/' + level2);
 
+    await openAddPicker(page);
     await field.fill('Level 3');
     await page.getByRole('option', { name: 'Add Level 3' }).click();
 
     await expect(refusal).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Level 3/]);
     await expect(page.getByText('All changes saved')).toBeHidden();
+    await page.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Level 3' }).click();
@@ -111,12 +118,14 @@ test.describe('routine inside routine refusals', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Short routine' }).click();
 
+    await openAddPicker(page);
     await field.fill('Read');
     await page.getByRole('option', { name: 'Add Read' }).click();
 
     await expect(page.getByText('Long routine would be longer than 24 hours.')).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Tidy desk/, /Read/]);
     await expect(page.getByText('All changes saved')).toBeHidden();
+    await page.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await page.getByRole('checkbox', { name: 'Select Read' }).click();
@@ -134,7 +143,7 @@ test.describe('routine inside routine refusals', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const longPart = 'on gym days with a long meeting and the early train to the city';
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await createAccount(page, 'routine-inside-fit@example.com');
@@ -150,11 +159,12 @@ test.describe('routine inside routine refusals', () => {
     ]);
     await page.goto('/routines/' + inner);
 
+    await openAddPicker(page);
     await field.fill('Read');
     await page.getByRole('option', { name: 'Add Read' }).click();
     await expect(page.getByText(/would be longer than 24 hours/)).toBeVisible();
     await field.fill('Extra');
-    await expect(matches.getByRole('option')).toHaveCount(5);
+    await expect(matches.getByRole('option')).toHaveCount(6);
 
     for (const viewport of [
       { width: 1280, height: 800 },
