@@ -15,6 +15,21 @@ describe('matching tasks and routines for the add field', () => {
     expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym']);
   });
 
+  it('leaves out the archived task "Old gym plan" and the archived routine "Gym routine"', () => {
+    const tasks = [
+      toTask('Pack gym bag', 300),
+      { ...toTask('Old gym plan', 300), status: 'archived' as const },
+    ];
+    const routines = [
+      { ...toRoutine('Gym routine', []), isArchived: true },
+      toRoutine('Gym warm-up', []),
+    ];
+
+    const matches = toMatchingEntries({ tasks, routines, text: 'gym' });
+
+    expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym warm-up']);
+  });
+
   it('lists nothing while the field is blank', () => {
     const tasks = [toTask('Shower', 600)];
 

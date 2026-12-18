@@ -7,7 +7,7 @@ import {
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
-  DeleteRoutineResult,
+  ArchiveRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   SaveRoutineResult,
@@ -23,7 +23,7 @@ const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
-  readonly deletedRequests: RoutineIdRequest[] = [];
+  readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
   private nextId = 1;
@@ -42,6 +42,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       id: `routine-${this.nextId}`,
       createdAt: '2026-12-18T06:00:00.000Z',
       name,
+      isArchived: false,
       entries: [],
     };
     this.nextId += 1;
@@ -97,21 +98,27 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     return { type: 'saved', routine: structuredClone(routine) };
   }
 
-  async deleteRoutine(request: RoutineIdRequest): Promise<DeleteRoutineResult> {
-    this.deletedRequests.push(request);
+  archiveRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, true);
+  }
 
-    if (!this.routines.some(candidate => candidate.id === request.id)) {
+  restoreRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, false);
+  }
+
+  protected async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean
+  ): Promise<ArchiveRoutineResult> {
+    this.archiveRequests.push({ id, isArchived });
+    const stored = this.routines.find(candidate => candidate.id === id);
+
+    if (stored === undefined) {
       return notFound;
     }
 
-    this.routines = this.routines
-      .filter(candidate => candidate.id !== request.id)
-      .map(candidate => ({
-        ...candidate,
-        entries: candidate.entries.filter(
-          entry => !('routine' in entry) || entry.routine.id !== request.id
-        ),
-      }));
-    return { type: 'deleted' };
+    const routine = { ...stored, isArchived };
+    this.routines = this.routines.map(candidate => (candidate.id === id ? routine : candidate));
+    return { type: 'saved', routine: structuredClone(routine) };
   }
 }

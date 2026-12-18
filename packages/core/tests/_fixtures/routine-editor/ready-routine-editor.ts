@@ -38,7 +38,8 @@ export function toRoutine(name: string, contents: (Task | Routine)[]): Routine {
       ? { id: crypto.randomUUID(), task: content }
       : { id: crypto.randomUUID(), routine: content }
   );
-  return { id: crypto.randomUUID(), createdAt: '2026-12-15T06:00:00.000Z', name, entries };
+  const createdAt = '2026-12-15T06:00:00.000Z';
+  return { id: crypto.randomUUID(), createdAt, name, isArchived: false, entries };
 }
 
 export function toEntryNames(entries: ({ task: Task } | { routine: Routine })[]): string[] {
@@ -53,9 +54,12 @@ export async function startReadyRoutineEditor({
     .fn<RoutineEditorApiInterface['saveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine }),
   createTask = vi.fn<TaskApiInterface['createTask']>(),
-  deleteRoutine = vi
-    .fn<RoutineEditorApiInterface['deleteRoutine']>()
-    .mockResolvedValue({ type: 'deleted' }),
+  archiveRoutine = vi
+    .fn<RoutineEditorApiInterface['archiveRoutine']>()
+    .mockResolvedValue({ type: 'saved', routine: { ...routine, isArchived: true } }),
+  restoreRoutine = vi
+    .fn<RoutineEditorApiInterface['restoreRoutine']>()
+    .mockResolvedValue({ type: 'saved', routine: { ...routine, isArchived: false } }),
   now = '2026-12-16T15:00:00.000Z',
 }: {
   routine: Routine;
@@ -63,14 +67,16 @@ export async function startReadyRoutineEditor({
   routines?: Routine[];
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
-  deleteRoutine?: RoutineEditorApiInterface['deleteRoutine'];
+  archiveRoutine?: RoutineEditorApiInterface['archiveRoutine'];
+  restoreRoutine?: RoutineEditorApiInterface['restoreRoutine'];
   now?: string;
 }) {
   const routineApi = {
     listRoutines: vi.fn().mockResolvedValue(routines),
     getRoutine: vi.fn().mockResolvedValue({ type: 'loaded', routine }),
     saveRoutine,
-    deleteRoutine,
+    archiveRoutine,
+    restoreRoutine,
   };
   const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };

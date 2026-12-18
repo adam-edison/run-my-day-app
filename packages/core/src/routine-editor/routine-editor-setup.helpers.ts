@@ -8,6 +8,8 @@ import {
   isTypedChange,
   toDraftContents,
   toLoadedContents,
+  toArchiveSavedContents,
+  toArchiveUnconfirmedContents,
   toRefusalContents,
 } from './routine-editor-autosave.helpers';
 import {
@@ -54,6 +56,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
       isTaskPending: ({ context }) => context.isTaskPending,
+      isArchived: ({ context }) => context.isArchived,
     },
     actions: {
       raiseNameChange: raise(toNameChange),
@@ -77,8 +80,9 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
       markTaskPending: assign({ isTaskPending: true }),
       clearTaskAddProblem: assign({ taskTitleError: null, taskAddProblem: null }),
-      clearErrors: assign({ rejection: null, isDeleteUnconfirmed: false }),
-      recordDeleteUnconfirmed: assign({ isDeleteUnconfirmed: true }),
+      clearErrors: assign({ rejection: null, unconfirmedChange: null }),
+      recordArchiveSaved: assign(toArchiveSavedContents),
+      recordArchiveUnconfirmed: assign(toArchiveUnconfirmedContents),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
       markLeaving: assign({ isLeaving: true }),

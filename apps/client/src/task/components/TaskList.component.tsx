@@ -18,7 +18,7 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
   }
 
   if (view === 'allHidden') {
-    return <ThemedText aria-live="polite">Every task is Done or Canceled.</ThemedText>;
+    return <ThemedText aria-live="polite">Every task is Done, Canceled, or Archived.</ThemedText>;
   }
 
   if (view === 'noMatch') {

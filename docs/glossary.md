@@ -52,6 +52,12 @@ An appointments calendar is a connected calendar with events that are appointmen
 
 Example: The calendar with the Dentist event is an appointments calendar.
 
+### Archived
+
+Archived is the status of a task that is put away without being deleted. An archived routine is put away the same way. Nothing about either is lost, and either can be restored.
+
+Example: You archive "Old report". It leaves All tasks, shows in the Archived view, and comes back when you set it to Ready.
+
 ### Automatic
 
 Automatic is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
@@ -572,7 +578,7 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 ### Status
 
-A status is a task's state: Inbox, Backlog, Ready, Started, Done, or Canceled.
+A status is a task's state: Inbox, Backlog, Ready, Started, Done, Canceled, or Archived.
 
 Example: You set "Fix sink" to Started when you start on it.
 

@@ -5,7 +5,6 @@ import {
   toOpenEditEvents,
   toStatusChangedEvents,
   toTaskAddedEvent,
-  toTaskDeletedEvent,
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
@@ -141,14 +140,6 @@ export class TaskService implements TaskServiceInterface {
       ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
       : task;
     return { task: restarted, editEventId };
-  }
-
-  async deleteTask(request: TaskIdRequest): Promise<void> {
-    const task = await this.taskRepository.lockTask(request, this.userId);
-    await this.taskRepository.deleteTask(request, this.userId);
-    const occurredAt = this.readTime();
-    const event = toTaskDeletedEvent(task, occurredAt);
-    await this.activityLogRepository.addEvents([event], this.userId);
   }
 
   private async recordEdits(

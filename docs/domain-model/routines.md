@@ -28,24 +28,30 @@ add Journal task, Step "Write" 1 h 0 min 1 s:
   to Reading routine   -> refused, Evening routine would be longer than 24 hours
 ```
 
-Deleting a task removes its entries from every routine. The other entries keep their order.
+Nothing about a task or a routine is ever deleted. Archiving a task keeps its entries in every routine, and a run passes over them while it is archived. Restoring the task makes its entries play again, in the same places.
 
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins
 Evening routine: Shower, Read
-delete the task Shower
-Morning routine: Pack gym bag, Vitamins
-Evening routine: Read
+archive the task Shower
+Morning routine: Shower, Pack gym bag, Vitamins
+Morning run: Pack gym bag, then Vitamins
+Evening run: Read
+restore the task Shower
+Morning run: Shower, Pack gym bag, then Vitamins
 ```
 
-Deleting a routine removes it from every routine that contains it, the same way. Its own entries stay as tasks and routines of their own.
+A routine can be archived and restored. An archive can be undone right away by restoring the routine. An archived routine cannot be edited until it is restored, the same as an archived task. An archived routine stays in every routine that contains it, and a run passes over it while it is archived. Its own entries stay as tasks and routines of their own.
 
 ```text
 Cleaning routine: Wipe counter
 Morning routine: Shower, Cleaning routine, Vitamins
-delete the routine Cleaning routine
-Morning routine: Shower, Vitamins
+archive the routine Cleaning routine
+Morning routine: Shower, Cleaning routine, Vitamins
+Morning run: Shower, then Vitamins
 Wipe counter is still a task
+restore the routine Cleaning routine
+Morning run: Shower, Wipe counter, then Vitamins
 ```
 
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
@@ -90,7 +96,7 @@ Dec 16  Stretch plays; you complete it -> next due Dec 17
 Dec 17  Stretch plays again
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, Canceled, or Archived, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins

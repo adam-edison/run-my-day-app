@@ -55,7 +55,6 @@ export interface TaskRepositoryInterface {
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
   lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
-  deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
 
 export interface TaskServiceInterface {
@@ -63,7 +62,6 @@ export interface TaskServiceInterface {
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
-  deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
 export interface TaskRecurrenceServiceInterface {

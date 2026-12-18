@@ -178,7 +178,7 @@ export interface TimeZoneListLayout {
   fieldLineCount: number;
 }
 
-export interface DeleteDialogLayout {
+export interface ArchiveDialogLayout {
   isDialogInsideScreen: boolean;
   arePartsInsideDialog: boolean;
   arePartsApart: boolean;

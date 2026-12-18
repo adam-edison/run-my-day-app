@@ -1,3 +1,4 @@
+import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
   type EstimatedRoutine,
@@ -9,6 +10,8 @@ import {
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
+import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type { ClockClientInterface } from '../clock/clock.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type {
   RoutineRepositoryInterface,
@@ -18,6 +21,7 @@ import type {
   SavedRoutine,
 } from './routine.domain';
 import {
+  RoutineArchivedError,
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
@@ -28,12 +32,16 @@ import {
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, routineRepository, taskRepository }: RoutineServiceInput) {
-    this.userId = signedInUser.id;
-    this.routineRepository = routineRepository;
-    this.taskRepository = taskRepository;
+  constructor(input: RoutineServiceInput) {
+    this.userId = input.signedInUser.id;
+    this.routineRepository = input.routineRepository;
+    this.taskRepository = input.taskRepository;
+    this.activityLogRepository = input.activityLogRepository;
+    this.clockClient = input.clockClient;
   }
 
   async createRoutine({ name }: CreateRoutineRequest): Promise<Routine> {
@@ -55,7 +63,11 @@ export class RoutineService implements RoutineServiceInterface {
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
     await this.routineRepository.lockRoutines(this.userId);
     const saved = await this.findSavedEntries(request.entries);
-    requireRoutine(request.id, saved);
+    const routine = requireRoutine(request.id, saved);
+
+    if (routine.isArchived) {
+      throw new RoutineArchivedError();
+    }
 
     if (!request.entries.every(entry => hasSavedEntry(entry, saved))) {
       throw new RoutineEntryMissingError();
@@ -67,8 +79,20 @@ export class RoutineService implements RoutineServiceInterface {
     return toRoutine(updated, saved);
   }
 
-  deleteRoutine(request: RoutineIdRequest): Promise<void> {
-    return this.routineRepository.deleteRoutine(request, this.userId);
+  async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine> {
+    const { isChanged } = await this.routineRepository.setArchived(
+      request,
+      isArchived,
+      this.userId
+    );
+
+    if (isChanged) {
+      const occurredAt = this.clockClient.now().toISOString();
+      const event = toRoutineArchiveEvent(request.id, isArchived, occurredAt);
+      await this.activityLogRepository.addEvents([event], this.userId);
+    }
+
+    return this.getRoutine(request);
   }
 
   private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {

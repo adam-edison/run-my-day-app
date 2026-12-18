@@ -1,5 +1,5 @@
 export type {
-  DeleteRoutineResult,
+  ArchiveRoutineResult,
   EntryContent,
   EntryDraft,
   EntryMode,
@@ -11,6 +11,7 @@ export type {
   RoutineEditorState,
   SaveRoutineResult,
   TaskAddProblem,
+  UnconfirmedRoutineChange,
 } from './routine-editor.domain';
 export type { RoutineEditorActor } from './routine-editor-actor.domain';
 export { createRoutineEditorMachine } from './routine-editor.machine';

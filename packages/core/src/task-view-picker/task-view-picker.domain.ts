@@ -154,6 +154,21 @@ export interface ShownTaskViewQuery {
   query: TaskViewQuery;
 }
 
+export type BuiltInTaskView = Pick<TaskView, 'id' | 'name' | 'filter' | 'sorts'>;
+
+export const archivedTaskView: BuiltInTaskView = {
+  id: 'archived',
+  name: 'Archived',
+  filter: {
+    type: 'group',
+    match: 'all',
+    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'archived' }],
+  },
+  sorts: [],
+};
+
+export const builtInTaskViews: BuiltInTaskView[] = [archivedTaskView];
+
 export interface TaskViewChoice {
   id: string;
   name: string;

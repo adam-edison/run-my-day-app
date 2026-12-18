@@ -124,15 +124,6 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, savedSteps);
   }
 
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    const matchesTask = ownedTask(id, userId);
-    const [row] = await this.transaction.delete(task).where(matchesTask).returning({ id: task.id });
-
-    if (row === undefined) {
-      throw new TaskNotFoundError();
-    }
-  }
-
   private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
     const matchesOperation = ownedOperation(operationId, userId);
     const [found] = await this.findTasksWithSteps(matchesOperation, userId);

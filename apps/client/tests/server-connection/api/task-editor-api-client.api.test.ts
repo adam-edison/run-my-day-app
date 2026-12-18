@@ -50,7 +50,6 @@ describe('client RPC adapters for the task editor', () => {
         '/rpc/tasks/markStepDone': { ...task, status: 'done', steps: [doneStep] },
         '/rpc/tasks/restoreProgress': task,
         '/rpc/tasks/complete': { ...task, status: 'done', steps: [doneStep] },
-        '/rpc/tasks/delete': {},
       };
       const body = results[request.url as keyof typeof results];
       response.setHeader('Content-Type', 'application/json');
@@ -101,7 +100,6 @@ describe('client RPC adapters for the task editor', () => {
       type: 'completed',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
-    await expect(taskApi.deleteTask({ id }, signal)).resolves.toEqual({ type: 'deleted' });
     expect(receive.mock.calls).toEqual([
       ['/rpc/tasks/get', 'orpc', { json: { id } }],
       [
@@ -120,7 +118,6 @@ describe('client RPC adapters for the task editor', () => {
         },
       ],
       ['/rpc/tasks/complete', 'orpc', { json: { id } }],
-      ['/rpc/tasks/delete', 'orpc', { json: { id } }],
     ]);
   });
 

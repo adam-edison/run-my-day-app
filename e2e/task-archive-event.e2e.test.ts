@@ -4,13 +4,13 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
-test.describe('task delete event', () => {
-  test('deletes a task with a status, priority, due date, and repeat, and finds each old value in its delete event', async ({
+test.describe('task archive event', () => {
+  test('archives a task with a status, priority, due date, and repeat, keeps each value, and records the archive as a status change', async ({
     page,
   }) => {
     const account = {
       name: 'Ada',
-      email: 'task-delete-event@example.com',
+      email: 'task-archive-event@example.com',
       password: 'a-long-test-password',
     };
     const csrf = { 'X-CSRF-Token': 'orpc' };
@@ -54,10 +54,14 @@ test.describe('task delete event', () => {
 
     await page.reload();
     await passport.click();
-    await page.getByRole('button', { name: 'Delete task' }).click();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
 
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
+    await expect(passport).toHaveCount(0);
 
     const log = await page.request.get('/api/activity-log', { headers: csrf });
     const events = await log.json();
@@ -67,16 +71,17 @@ test.describe('task delete event', () => {
       occurredAt: expect.any(String),
       itemType: 'task',
       itemId: task.id,
-      eventType: 'deleted',
-      changes: {
-        title: { old: 'Renew passport', new: null },
-        steps: { old: steps, new: null },
-        status: { old: 'backlog', new: null },
-        priority: { old: 'high', new: null },
-        notes: { old: '', new: null },
-        due: { old: { date: '2026-12-18', time: '17:00' }, new: null },
-        repeat: { old: repeat, new: null },
-      },
+      eventType: 'statusChanged',
+      changes: { status: { old: 'backlog', new: 'archived' } },
+    });
+
+    const saved = await page.request.get('/api/tasks/' + task.id, { headers: csrf });
+    expect(await saved.json()).toMatchObject({
+      title: 'Renew passport',
+      status: 'archived',
+      priority: 'high',
+      due: { date: '2026-12-18', time: '17:00' },
+      repeat,
     });
 
     await page
@@ -84,8 +89,8 @@ test.describe('task delete event', () => {
       .getByRole('tab', { name: 'Progress' })
       .click();
 
-    const deleted = page.getByRole('listitem').filter({ hasText: 'Deleted' });
+    const archived = page.getByRole('listitem').filter({ hasText: 'Status changed to Archived' });
 
-    await expect(deleted).toContainText('Renew passport');
+    await expect(archived).toContainText('Renew passport');
   });
 });

@@ -11,6 +11,7 @@ import { toDayText } from '../task/due-text.helpers';
 import { toEndCountText, toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
+import type { Routine } from '../routine/routine.domain';
 import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
 import { taskPriorityLabels } from '../task/task-priority.domain';
 import { isShown } from './history-filter.helpers';
@@ -21,9 +22,17 @@ import type {
   HistoryMoment,
 } from './history-screen.domain';
 
+const eventTypeTexts = {
+  added: 'Added',
+  deleted: 'Deleted',
+  archived: 'Archived',
+  restored: 'Restored',
+} as const;
+
 export function toHistoryDays({
   events,
   tasks,
+  routines,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
@@ -32,7 +41,7 @@ export function toHistoryDays({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
-  const titles = toEventTitles(newestFirst, tasks);
+  const titles = toEventTitles(newestFirst, tasks, routines);
   const statusMoments = toStatusMoments(events);
   const moment = { history, today, statusMoments };
   const days: HistoryDay[] = [];
@@ -67,10 +76,15 @@ function toMomentKey(event: ActivityEvent): string {
   return `${event.itemId} ${event.occurredAt}`;
 }
 
-function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {
+function toEventTitles(
+  newestFirst: ActivityEvent[],
+  tasks: Task[],
+  routines: Routine[]
+): Map<string, string> {
   const taskEntries = tasks.map(task => [task.id, task.title] as const);
   const stepEntries = tasks.flatMap(task => task.steps.map(step => [step.id, step.title] as const));
-  const currentTitles = new Map([...taskEntries, ...stepEntries]);
+  const routineEntries = routines.map(routine => [routine.id, routine.name] as const);
+  const currentTitles = new Map([...taskEntries, ...stepEntries, ...routineEntries]);
   const titles = new Map<string, string>();
 
   for (const event of newestFirst) {
@@ -106,7 +120,7 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
     return event.changes.title.old;
   }
 
-  if (event.eventType === 'statusChanged') {
+  if (event.eventType !== 'added' && event.eventType !== 'edited') {
     return laterTitle;
   }
 
@@ -137,7 +151,7 @@ function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
   }
 
   if (event.eventType !== 'edited') {
-    return event.eventType === 'added' ? 'Added' : 'Deleted';
+    return eventTypeTexts[event.eventType];
   }
 
   const parts = event.itemType === 'task' ? toTaskEditParts(event, moment) : toStepEditParts(event);
