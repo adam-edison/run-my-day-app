@@ -4,7 +4,6 @@ export {
   insertImageMarkdown,
   isImagePath,
   toImageMarkdown,
-  toImagePath,
   toImageType,
 } from './task-image.helpers';
 export type {

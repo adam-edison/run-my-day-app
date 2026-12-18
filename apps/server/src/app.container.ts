@@ -53,7 +53,6 @@ import type {
   TaskCommentRepositoryInterface,
   TaskCommentServiceInterface,
 } from './task-comment/task-comment.domain';
-import { ImageUploadLimitMiddleware } from './task-image/image-upload-limit.middleware';
 import { TaskImageController } from './task-image/task-image.controller';
 import type {
   ImageIdClientInterface,
@@ -101,7 +100,6 @@ interface AppServices {
   authenticationMiddleware: AuthenticationMiddleware;
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
-  imageUploadLimitMiddleware: ImageUploadLimitMiddleware;
   apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
@@ -191,7 +189,6 @@ function addMiddlewares(container: AppContainer): void {
     authenticationMiddleware: asClass(AuthenticationMiddleware).singleton(),
     requestLoggingMiddleware: asClass(RequestLoggingMiddleware).singleton(),
     rateLimitMiddleware: asClass(RateLimitMiddleware).singleton(),
-    imageUploadLimitMiddleware: asClass(ImageUploadLimitMiddleware).singleton(),
     apiMiddleware: asClass(ApiMiddleware).singleton(),
     unknownRouteMiddleware: asClass(UnknownRouteMiddleware).singleton(),
     webHostingMiddleware: asClass(WebHostingMiddleware).singleton(),

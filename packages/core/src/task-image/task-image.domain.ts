@@ -35,8 +35,6 @@ export type UploadTaskImageRequest = z.infer<typeof uploadTaskImageRequestSchema
 
 export type TaskImage = z.infer<typeof taskImageSchema>;
 
-export type TaskImageIdRequest = z.infer<typeof taskImageIdRequestSchema>;
-
 export type TaskImageFile = z.infer<typeof taskImageFileSchema>;
 
 export interface ImageSignature {

@@ -21,10 +21,6 @@ export function toImageType(bytes: Uint8Array): ImageType {
   return signature.type;
 }
 
-export function toImagePath(id: string): string {
-  return `${IMAGE_PATH_PREFIX}${id}`;
-}
-
 export function isImagePath(path: string): boolean {
   return imagePathPattern.test(path);
 }
@@ -41,6 +37,10 @@ export function insertImageMarkdown(text: string, markdown: string, cursor: numb
   const opening = toBlankLine(before, /\n*$/);
   const closing = toBlankLine(after, /^\n*/);
   return `${before}${opening}${markdown}${closing}${after}`;
+}
+
+function toImagePath(id: string): string {
+  return `${IMAGE_PATH_PREFIX}${id}`;
 }
 
 function hasSignatureAtStart(bytes: Uint8Array, signature: ImageSignature): boolean {

@@ -21,5 +21,12 @@ export async function openTaskWithImages(userId: string) {
   const create = await client
     .post('/rpc/tasks/create')
     .send({ json: { title: 'Fix the bike light' } });
-  return { client, taskId: create.body.json.id, imageStorageClient, taskImageRepository };
+  const [step] = create.body.json.steps;
+  return {
+    client,
+    taskId: create.body.json.id,
+    stepId: step.id,
+    imageStorageClient,
+    taskImageRepository,
+  };
 }

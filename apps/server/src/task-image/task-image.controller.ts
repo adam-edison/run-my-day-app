@@ -41,7 +41,7 @@ function toTaskImageApiError(error: unknown): unknown {
   }
 
   if (error instanceof TaskImageTypeError) {
-    return new ORPCError('BAD_REQUEST', { message: error.message });
+    return new ORPCError('UNSUPPORTED_MEDIA_TYPE', { status: 415, message: error.message });
   }
 
   const isNotFound = error instanceof TaskNotFoundError || error instanceof TaskImageNotFoundError;

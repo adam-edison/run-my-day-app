@@ -64,7 +64,7 @@ Maintenance records the backup time in PostgreSQL. The server reads that time ev
 
 From your installation folder, run `sh self-hosting/restore.sh`. Select a backup and enter its private key. Type `restore` when you are ready to replace the current database and images.
 
-The script stops the server and maintenance before starting the restore container. If the restore transaction fails, your current data stays in place and the server stays stopped. You can fix the cause and retry.
+The script stops the server and maintenance before starting the restore container. If the restore transaction fails, your current data stays in place and the server stays stopped. The images are restored after the database. If copying the images fails, the restored database stays in place, and the current images stay alongside any backup images already copied. You can fix the cause and retry.
 
 After a successful restore, the script restarts Run My Day. If the restart fails, the restored data stays in place. Read the logs and start the containers again after fixing the cause.
 

@@ -1,4 +1,4 @@
-import { hasImageSignature, toImageType } from '@run-my-day/core/task-image';
+import { toImageType } from '@run-my-day/core/task-image';
 
 import type { RestoreConfig } from '../app-config.domain';
 import type { ImageStorageClientInterface } from '../image-storage/image-storage.domain';
@@ -81,18 +81,18 @@ export class RestoreService {
 
   private async replaceImages(privateFolder: string): Promise<void> {
     const imagesFolder = this.backupFolderClient.joinPath(privateFolder, IMAGES_FOLDER_NAME);
-    const currentImages = await this.imageStorageClient.listImageKeys();
-    const currentKeys = currentImages.map(({ key }) => key);
-    await this.imageStorageClient.deleteImages(currentKeys);
-    const keys = await this.backupFolderClient.listFiles(imagesFolder);
+    const backupKeys = await this.backupFolderClient.listFiles(imagesFolder);
 
-    for (const key of keys) {
+    for (const key of backupKeys) {
       const imagePath = this.backupFolderClient.joinPath(imagesFolder, key);
       const bytes = await this.backupFolderClient.readFile(imagePath);
-      if (hasImageSignature(bytes)) {
-        const contentType = toImageType(bytes);
-        await this.imageStorageClient.putImage({ key, bytes, contentType });
-      }
+      const contentType = toImageType(bytes);
+      await this.imageStorageClient.putImage({ key, bytes, contentType });
     }
+
+    const currentImages = await this.imageStorageClient.listImageKeys();
+    const keptKeys = new Set(backupKeys);
+    const extraKeys = currentImages.map(({ key }) => key).filter(key => !keptKeys.has(key));
+    await this.imageStorageClient.deleteImages(extraKeys);
   }
 }

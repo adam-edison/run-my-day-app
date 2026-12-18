@@ -10,7 +10,7 @@ import { toRejection } from '../../server-connection/server-connection.error';
 import type { TaskImageApiClientInput } from '../task-image.domain';
 
 const REJECTION_BY_CODE: Partial<Record<string, ImageUploadRejection>> = {
-  BAD_REQUEST: 'wrongType',
+  UNSUPPORTED_MEDIA_TYPE: 'wrongType',
   PAYLOAD_TOO_LARGE: 'tooLarge',
   LOCKED: 'taskLocked',
   NOT_FOUND: 'notFound',

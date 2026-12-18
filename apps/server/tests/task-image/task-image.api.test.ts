@@ -41,7 +41,7 @@ describe('task image API', () => {
       .post(`/api/tasks/${taskId}/images`)
       .attach('image', Buffer.from('GIF89a'), { filename: 'photo.jpg', contentType: 'image/jpeg' });
 
-    expect(upload.status).toBe(400);
+    expect(upload.status).toBe(415);
     expect(upload.body.message).toBe('Choose a JPEG or PNG image.');
     expect(imageStorageClient.images.size).toBe(0);
   });
@@ -86,5 +86,24 @@ describe('task image API', () => {
       .attach('image', JPEG_BYTES, { filename: 'bike-light.jpg', contentType: 'image/jpeg' });
 
     expect(upload.status).toBe(404);
+  });
+
+  it('keeps serving an image after its line is removed from the notes', async () => {
+    const { client, taskId, stepId } = await openTaskWithImages(userId);
+    const upload = await client
+      .post(`/api/tasks/${taskId}/images`)
+      .attach('image', JPEG_BYTES, { filename: 'bike-light.jpg', contentType: 'image/jpeg' });
+    const save = await client.patch(`/api/tasks/${taskId}`).send({
+      title: 'Fix the bike light',
+      notes: 'Old light',
+      steps: [{ id: stepId, title: 'Fix the bike light', estimateSeconds: 300 }],
+      due: null,
+      repeat: null,
+    });
+
+    const read = await client.get(`/api/images/${upload.body.id}`);
+
+    expect(save.status).toBe(200);
+    expect(read.status).toBe(200);
   });
 });
