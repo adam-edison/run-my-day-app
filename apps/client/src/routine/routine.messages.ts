@@ -112,7 +112,7 @@ export function toCreatedTaskError(problem: CreatedTaskProblem | null): string |
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
 
-const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press Enter to try again.`;
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Open the field above and press Enter to try again.`;
 
 export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   if (problem === null) {
