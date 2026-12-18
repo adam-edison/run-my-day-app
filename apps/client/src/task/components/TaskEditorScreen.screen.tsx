@@ -1,3 +1,4 @@
+import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import { isTerminalStatus } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
@@ -23,7 +24,9 @@ import { TaskEditorForm } from './TaskEditorForm.component';
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-const rejectionMessages: Record<TaskEditorRejection, string> = {
+const shortenTaskMessage = 'Shorten the task to save again.';
+
+const rejectionMessages: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
   invalidTitle: 'The server rejected this title. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
@@ -39,6 +42,7 @@ const rejectionMessages: Record<TaskEditorRejection, string> = {
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
+  taskTooLong: `A task can be at most 24 hours. ${shortenTaskMessage}`,
 };
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
@@ -51,7 +55,7 @@ const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
-  const { phase, saveStatus, rejection, unconfirmedChange } = state;
+  const { phase, saveStatus, rejection } = state;
   const header = (
     <EditorHeaderActions
       phase={phase}
@@ -76,7 +80,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     return (
       <View style={styles.form}>
         {header}
-        <FormErrorMessage message={toLoadErrorMessage(rejection)} />
+        <FormErrorMessage message={toLoadErrorMessage(state)} />
         {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
     );
@@ -87,7 +91,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const access = toEditAccess(state);
-  const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+  const errorMessage = toErrorMessage(state);
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,
@@ -179,23 +183,27 @@ function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEdito
   };
 }
 
-function toLoadErrorMessage(rejection: TaskEditorRejection | null): string {
-  if (rejection === null) {
-    return 'Your task could not be loaded.';
-  }
-
-  return rejectionMessages[rejection];
+function toLoadErrorMessage(state: TaskEditorState): string {
+  return toRejectionMessage(state) ?? 'Your task could not be loaded.';
 }
 
-function toErrorMessage(
-  rejection: TaskEditorRejection | null,
-  unconfirmedChange: UnconfirmedTaskChange | null
-): string | null {
-  if (rejection !== null) {
-    return rejectionMessages[rejection];
+function toErrorMessage(state: TaskEditorState): string | null {
+  const { unconfirmedChange } = state;
+  const unconfirmedMessage =
+    unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return toRejectionMessage(state) ?? unconfirmedMessage;
+}
+
+function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
+  if (rejection === 'routineTooLong') {
+    const routineMessage =
+      tooLongRoutineNames.length === 0
+        ? routineTooLongMessage
+        : toContainerTooLongMessage(tooLongRoutineNames);
+    return `${routineMessage} ${shortenTaskMessage}`;
   }
 
-  return unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return rejection === null ? null : rejectionMessages[rejection];
 }
 
 const styles = StyleSheet.create({

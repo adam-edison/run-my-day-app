@@ -1,6 +1,6 @@
 {
   "id": "12d29d60-347f-47c4-b501-6d44cc90fa30",
-  "prevId": "de2f8b22-5853-47f0-b493-2735a66de7f1",
+  "prevId": "f6c5aa51-2b83-4003-90b8-6cc2ed0cc649",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1547,6 +1547,12 @@
         },
         "repeat": {
           "name": "repeat",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "removed_repeat": {
+          "name": "removed_repeat",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false

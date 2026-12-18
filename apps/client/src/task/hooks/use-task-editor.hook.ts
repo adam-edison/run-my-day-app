@@ -42,7 +42,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
     snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue } = snapshot.context;
+  const { completedDue, tooLongRoutineNames } = snapshot.context;
   const timeZone = deviceTimeZone.readTimeZone();
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
@@ -62,6 +62,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     ...errors,
     ...status,
     rejection,
+    tooLongRoutineNames,
     unconfirmedChange,
     completedDue,
     selectedKeys,

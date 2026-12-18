@@ -71,6 +71,7 @@ import type {
   TaskViewServiceInterface,
 } from './task-view/task-view.domain';
 import type {
+  TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
@@ -113,6 +114,7 @@ interface AppServices {
   healthController: HealthController;
   taskController: TaskController;
   taskService: TaskServiceInterface;
+  taskEditRefusalService: TaskEditRefusalServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;

@@ -7,6 +7,7 @@ import type {
   SavedTask,
   StepUpdate,
   Task,
+  TaskEdit,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
@@ -22,6 +23,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
+import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
 import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 
@@ -47,6 +49,7 @@ export interface TaskUpdate extends TaskIdRequest {
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  removedRepeat?: Repeat | null;
   lastCompletedAt: string | null;
 }
 
@@ -56,6 +59,7 @@ export interface TaskRepositoryInterface {
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
   lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
+  findRemovedRepeats(request: TaskIdRequest, userId: string): Promise<Repeat[]>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
   deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
@@ -70,7 +74,6 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
-  findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']>;
 }
 
 export interface TaskRecurrenceServiceInput {
@@ -99,6 +102,15 @@ export interface TaskServiceInput {
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   taskCommentRepository: TaskCommentRepositoryInterface;
   clockClient: ClockClientInterface;
+  taskEditRefusalService: TaskEditRefusalServiceInterface;
+}
+
+export interface TaskEditRefusalServiceInterface {
+  refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
+}
+
+export interface TaskEditRefusalServiceInput {
+  routineService: RoutineServiceInterface;
 }
 
 export interface TaskControllerInput {
