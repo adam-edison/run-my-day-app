@@ -31,9 +31,9 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
       }),
       recordOpenEntry: assign(({ event }) => {
         assertEvent(event, 'entryOpened');
-        return { openEntryId: event.id };
+        return { openEntryId: event.id, isEntryOpen: true };
       }),
-      clearOpenEntry: assign({ openEntryId: null }),
+      closeEntry: assign({ isEntryOpen: false }),
     },
   }).createMachine({
     context: initialHistoryScreenContext,
@@ -43,7 +43,7 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
       kindChosen: { actions: 'recordKind' },
       rangeChosen: { actions: 'recordRange' },
       entryOpened: { actions: 'recordOpenEntry' },
-      entryClosed: { actions: 'clearOpenEntry' },
+      entryClosed: { actions: 'closeEntry' },
     },
     states: {
       loading: {

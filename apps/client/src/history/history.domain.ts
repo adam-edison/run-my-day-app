@@ -39,6 +39,7 @@ export interface HistoryFieldValueProps {
 
 export interface HistoryEntryDialogProps {
   entry: HistoryEntry | null;
+  isOpen: boolean;
   onClose: () => void;
 }
 

@@ -8,14 +8,14 @@ import type { HistoryEntryDialogProps } from '../history.domain';
 import { HistoryFieldValue } from './HistoryFieldValue.component';
 import { HistoryKindIcon } from './HistoryKindIcon.component';
 
-export function HistoryEntryDialog({ entry, onClose }: HistoryEntryDialogProps) {
+export function HistoryEntryDialog({ entry, isOpen, onClose }: HistoryEntryDialogProps) {
   const styles = useStyles();
   const title = entry?.details.title ?? '';
 
   return (
     <Dialog
       title={title}
-      isOpen={entry !== null}
+      isOpen={isOpen}
       isDismissible
       header={
         entry !== null && (

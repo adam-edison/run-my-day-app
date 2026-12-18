@@ -136,6 +136,7 @@ export interface HistoryScreenContext {
   dayAndTimeHistory: DayAndTimeVersion[];
   filter: HistoryFilter;
   openEntryId: string | null;
+  isEntryOpen: boolean;
 }
 
 export type HistoryScreenEvent =
@@ -166,4 +167,5 @@ export const initialHistoryScreenContext: HistoryScreenContext = {
   dayAndTimeHistory: [],
   filter: { search: '', kind: 'all', range: 'last7Days' },
   openEntryId: null,
+  isEntryOpen: false,
 };

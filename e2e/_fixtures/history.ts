@@ -10,7 +10,11 @@ export function historyRow(page: Page, { title, change }: HistoryRowName): Locat
 
 export async function openHistoryEntry(page: Page, row: HistoryRowName): Promise<Locator> {
   await historyRow(page, row).first().click();
-  return page.getByRole('dialog');
+  return historyDialog(page);
+}
+
+export function historyDialog(page: Page): Locator {
+  return page.locator('[role="dialog"][aria-label]');
 }
 
 export function historyField(dialog: Locator, label: string): Locator {
@@ -23,7 +27,7 @@ export async function readHistoryFieldTexts(
   label: string
 ): Promise<string[]> {
   const texts: string[] = [];
-  const dialog = page.getByRole('dialog');
+  const dialog = historyDialog(page);
   const rows = historyRow(page, row);
   await expect(rows.first()).toBeVisible();
   for (const button of await rows.all()) {

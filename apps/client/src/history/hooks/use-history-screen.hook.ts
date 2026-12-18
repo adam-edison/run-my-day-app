@@ -19,7 +19,8 @@ export function useHistoryScreen() {
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
-  const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId } = snapshot.context;
+  const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId, isEntryOpen } =
+    snapshot.context;
   const days = toHistoryDays({
     events,
     tasks,
@@ -37,6 +38,7 @@ export function useHistoryScreen() {
     phase: snapshot.value,
     days,
     openedEntry,
+    isEntryOpen: isEntryOpen && openedEntry !== null,
     filter,
     hasEvents: events.length > 0,
     retry: refresh,

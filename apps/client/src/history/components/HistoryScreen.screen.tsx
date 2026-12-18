@@ -35,7 +35,11 @@ export function HistoryScreen() {
         <ThemedText aria-live="polite">Nothing matches the search and filters.</ThemedText>
       )}
       {phase === 'ready' && <HistoryDays days={days} onOpenEntry={history.openEntry} />}
-      <HistoryEntryDialog entry={history.openedEntry} onClose={history.closeEntry} />
+      <HistoryEntryDialog
+        entry={history.openedEntry}
+        isOpen={history.isEntryOpen}
+        onClose={history.closeEntry}
+      />
     </Card>
   );
 }
