@@ -20,6 +20,7 @@ import type { ConnectionEventsInterface } from '../../src/connection/connection.
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
+import type { ScreenWakeLockInterface } from '../../src/screen-wake-lock/screen-wake-lock.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
 import { PasswordStrengthFake } from '../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
@@ -32,6 +33,7 @@ import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fak
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
+import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
@@ -54,6 +56,7 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
+  screenWakeLock?: ScreenWakeLockInterface;
   ids?: IdClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
@@ -66,10 +69,17 @@ interface AppClientFakes {
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
+  const deviceClients = createDeviceClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
   const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients, connectionEvents };
+  return {
+    ...dataClients,
+    ...deviceClients,
+    ...authenticationClients,
+    ...appUpdateClients,
+    connectionEvents,
+  };
 }
 
 function createAppUpdateClientsFake({
@@ -99,11 +109,17 @@ function createItemClientsFake({
 function createSettingClientsFake({
   healthApi = new HealthApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
+}: AppClientFakes) {
+  return { healthApi, dayAndTimeApi };
+}
+
+function createDeviceClientsFake({
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+  screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
 }: AppClientFakes) {
-  return { healthApi, dayAndTimeApi, deviceTimeZone, clock, ids };
+  return { deviceTimeZone, clock, screenWakeLock, ids };
 }
 
 function createAuthenticationClientsFake({
