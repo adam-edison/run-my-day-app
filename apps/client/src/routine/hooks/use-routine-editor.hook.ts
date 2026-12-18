@@ -90,7 +90,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     taskTitle,
     matches,
     entryActions,
-    isPickerOpen,
+    isPickerOpen: isPickerOpen && !state.isArchived,
     openPicker(): void {
       send({ type: 'selectEnded' });
       setPickerOpen(true);

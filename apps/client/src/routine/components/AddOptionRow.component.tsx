@@ -1,5 +1,3 @@
-import { toRoutineStepSummaryText } from '@run-my-day/core/routine';
-import { toTaskSummaryText } from '@run-my-day/core/task';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -15,8 +13,8 @@ import {
   rowMinHeight,
   spacing,
 } from '../../theme/theme.domain';
-import type { AddOption, AddOptionRowProps } from '../routine.domain';
-import { toCreateTaskText } from '../routine.messages';
+import type { AddOptionRowProps } from '../routine.domain';
+import { toAddOptionText } from '../routine.messages';
 import { RoutineIcon } from './RoutineIcon.component';
 
 const ICON_CIRCLE_SIZE = 32;
@@ -72,25 +70,6 @@ export function AddOptionRow({
       </View>
     </Pressable>
   );
-}
-
-export function toAddOptionId(option: AddOption): string {
-  return toAddOptionText(option).id;
-}
-
-function toAddOptionText(option: AddOption) {
-  if ('create' in option) {
-    return { id: 'create-task', name: toCreateTaskText(option.create), caption: null };
-  }
-
-  if ('task' in option) {
-    const { id, title, steps } = option.task;
-    return { id: `matching-task-${id}`, name: title, caption: toTaskSummaryText(steps) };
-  }
-
-  const { id, name, entries } = option.routine;
-  const caption = `Routine · ${toRoutineStepSummaryText(entries)}`;
-  return { id: `matching-routine-${id}`, name, caption };
 }
 
 const useStyles = themedStyles(colors => ({

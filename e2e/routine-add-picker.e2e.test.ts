@@ -36,10 +36,7 @@ test.describe('routine add picker', () => {
     const morning = await addRoutineThroughApi(page, 'Morning routine', []);
     await page.goto(`/routines/${morning}`);
 
-    await page.screenshot({ path: '/tmp/shots-446/editor.png' });
     await openAddPicker(page);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: '/tmp/shots-446/picker-empty.png' });
 
     await expect(picker).toBeVisible();
     await expect(field).toHaveValue('');
@@ -82,7 +79,6 @@ test.describe('routine add picker', () => {
       'true'
     );
 
-    await page.screenshot({ path: '/tmp/shots-446/picker-typed.png' });
     await field.press('ArrowDown');
     await field.press('ArrowDown');
 
@@ -147,7 +143,6 @@ test.describe('routine add picker', () => {
     await picker.getByRole('option', { name: 'Add Morning routine' }).click();
 
     await expect(picker.getByRole('alert')).toHaveText('A routine cannot contain itself');
-    await page.screenshot({ path: '/tmp/shots-446/picker-refused.png' });
     await expect(page.getByRole('alert')).toHaveCount(1);
     await expect(page.getByText('Not saved. Fix the errors below to save.')).toBeAttached();
   });
@@ -197,6 +192,5 @@ test.describe('routine add picker', () => {
     const createRow = options.getByRole('option', { name: `Create task “${longTitle}”` });
     await expect.poll(() => isInsideScreen(page, createRow)).toBe(true);
     await expect.poll(() => isAbove(field, createRow)).toBe(true);
-    await page.screenshot({ path: '/tmp/shots-446/picker-long.png' });
   });
 });

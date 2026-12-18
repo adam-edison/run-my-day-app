@@ -9,7 +9,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { AddEntryFormProps } from '../routine.domain';
-import { ADD_ENTRY_OPENER_TEXT, ADD_ENTRY_TEXTS } from '../routine.messages';
+import { ADD_ENTRY_OPENER_TEXT, toAddOpenerLabel } from '../routine.messages';
 import { AddEntryPicker } from './AddEntryPicker.component';
 
 export function AddEntryForm({
@@ -38,7 +38,7 @@ export function AddEntryForm({
       <Pressable
         ref={openerRef}
         role="button"
-        aria-label={ADD_ENTRY_TEXTS.formLabel}
+        aria-label={toAddOpenerLabel(title)}
         disabled={!canAdd}
         style={styles.opener}
         onPress={onOpenPicker}

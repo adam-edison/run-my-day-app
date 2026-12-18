@@ -55,10 +55,10 @@ export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefine
 }
 
 export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
-  await user.press(await screen.findByRole('button', { name: 'Add a task or routine' }));
+  await user.press(await screen.findByRole('button', { name: /^Add a task or routine/ }));
   return screen.getByLabelText('Task or routine');
 }
 
 export function getAddOpener() {
-  return screen.getByRole('button', { name: 'Add a task or routine' });
+  return screen.getByRole('button', { name: /^Add a task or routine/ });
 }

@@ -1,3 +1,4 @@
+import { act, cleanup } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
 export async function withWebPlatform(check: () => Promise<void>): Promise<void> {
@@ -12,7 +13,15 @@ export async function withWebDocument(check: () => Promise<void>): Promise<void>
     getElementById: () => null,
   };
   Object.assign(globalThis, { document: webDocument });
-  await withWebPlatform(check);
+  await checkAndRestorePlatform(
+    () => withWebPlatform(() => checkAndUnmount(check)),
+    () => Reflect.deleteProperty(globalThis, 'document')
+  );
+}
+
+async function checkAndUnmount(check: () => Promise<void>): Promise<void> {
+  await check();
+  await act(async () => cleanup());
 }
 
 async function checkAndRestorePlatform(

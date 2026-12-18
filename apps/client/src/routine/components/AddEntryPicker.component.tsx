@@ -11,9 +11,8 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
 import type { AddEntryPickerProps, AddOption } from '../routine.domain';
-import { ADD_ENTRY_TEXTS, toAddPickerTitle } from '../routine.messages';
+import { ADD_ENTRY_TEXTS, toAddOptionId, toAddPickerTitle } from '../routine.messages';
 import { AddOptionGroup } from './AddOptionGroup.component';
-import { toAddOptionId } from './AddOptionRow.component';
 
 const LIST_ID = 'matching-entries';
 const listboxRole: object = { role: 'listbox' };

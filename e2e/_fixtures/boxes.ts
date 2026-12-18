@@ -33,6 +33,13 @@ export function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
   return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }
 
+export async function isPointOn(locator: Locator, x: number, y: number): Promise<boolean> {
+  const box = await locator.boundingBox();
+  return (
+    box !== null && x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
+  );
+}
+
 export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> {
   const upperBox = await upper.boundingBox();
   const lowerBox = await lower.boundingBox();

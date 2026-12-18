@@ -166,6 +166,18 @@ describe('routine editor', () => {
     expect(toSavedEntryIds(routineApi)).toEqual([taskApi.tasks[1]?.id]);
   });
 
+  it('titles the picker "Add to this routine" while the routine name is blank', async () => {
+    const routine = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([routine], []);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.clear(await screen.findByDisplayValue('Morning routine'));
+    await openAddPicker(user);
+
+    expect(screen.getByText('Add to this routine')).toBeOnTheScreen();
+  });
+
   it('asks for a title when Enter is pressed in an empty task field', async () => {
     const routine = toRoutine('morning', 'Morning routine', []);
     const { clients, taskApi } = createRoutineClients([routine], []);

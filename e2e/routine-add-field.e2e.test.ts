@@ -1,3 +1,4 @@
+import { isPointOn } from './_fixtures/boxes';
 import { addTasksAndOpenRoutine, openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -122,7 +123,7 @@ test.describe('routine add field', () => {
     await expect(field).toBeFocused();
   });
 
-  test('colors a match on mouse hover like the highlight and adds it with a click', async ({
+  test('colors no row under a resting pointer, colors a match on mouse hover like the highlight, and adds it with a click', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
@@ -130,7 +131,15 @@ test.describe('routine add field', () => {
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'routine-add-hover@example.com', ['Shower', 'Show notes']);
-    await openAddPicker(page);
+    await page.mouse.move(40, 165);
+    await page.getByRole('button', { name: 'Add a task or routine' }).focus();
+    await page.keyboard.press('Enter');
+
+    await expect(matches.getByRole('option')).toHaveCount(3);
+    await expect.poll(() => isPointOn(matches.getByRole('option').first(), 40, 165)).toBe(true);
+    for (const option of await matches.getByRole('option').all()) {
+      await expect(option).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    }
 
     await field.fill('Show');
     await shower.hover();

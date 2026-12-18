@@ -4,7 +4,8 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, spacing } from '../../theme/theme.domain';
 import type { AddOptionGroupProps } from '../routine.domain';
-import { AddOptionRow, toAddOptionId } from './AddOptionRow.component';
+import { toAddOptionId } from '../routine.messages';
+import { AddOptionRow } from './AddOptionRow.component';
 
 export function AddOptionGroup({
   label,
