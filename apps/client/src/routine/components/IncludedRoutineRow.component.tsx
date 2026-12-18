@@ -29,7 +29,8 @@ export function IncludedRoutineRow({ routine, leading, isLinkDisabled }: Include
     <View style={styles.row}>
       {leading}
       <RowLink
-        href={{ pathname: '/routines/[id]', params: { id: routine.id } }}
+        pathname="/routines/[id]"
+        id={routine.id}
         label={`${routine.name}, ${caption}`}
         isDisabled={isLinkDisabled}
         style={styles.content}
