@@ -19,15 +19,18 @@ export function toStepDrafts(steps: Step[]): StepDraft[] {
 }
 
 export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
-  const title = `Step ${steps.length + 1}`;
+  return insertStepDraft(steps, key, steps.length);
+}
+
+export function insertStepDraft(steps: StepDraft[], key: string, index: number): StepDraft[] {
   const step = {
     key,
-    title,
+    title: `Step ${index + 1}`,
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
     status: 'ready' as const,
   };
-  return [...steps, step];
+  return [...steps.slice(0, index), step, ...steps.slice(index)];
 }
 
 export function renameStepDraft(steps: StepDraft[], key: string, title: string): StepDraft[] {

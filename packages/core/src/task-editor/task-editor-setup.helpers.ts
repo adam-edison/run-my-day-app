@@ -51,10 +51,12 @@ import { toAllSelected, toToggledSelection } from './task-editor-selection.helpe
 import { isRecurringCompletion, toCompletionContents } from './task-editor-completion.helpers';
 import {
   completionMoveDelayMilliseconds,
-  type TaskEditorApis,
-  type TaskEditorEffects,
-  type TaskEditorMachineTypes,
   typedChangeSaveDelayMilliseconds,
+} from './task-editor-delays.domain';
+import type {
+  TaskEditorApis,
+  TaskEditorEffects,
+  TaskEditorMachineTypes,
 } from './task-editor.domain';
 
 const isProgressSettled = and([isSaved, stateIn('#taskEditor.open.progress.idle')]);

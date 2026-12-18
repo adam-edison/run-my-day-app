@@ -75,7 +75,7 @@ export type SaveTiming = 'typed' | 'tapped';
 
 type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
-export type StepMode = 'editing' | 'dragging' | 'selecting';
+export type StepMode = 'editing' | 'dragging' | 'selecting' | 'inserting';
 
 export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
 
@@ -155,6 +155,9 @@ export type TaskEditorEvent =
   | { type: 'dragEnded' }
   | { type: 'selectStarted' }
   | { type: 'selectEnded' }
+  | { type: 'insertStarted' }
+  | { type: 'insertEnded' }
+  | { type: 'stepInserted'; draft: TaskDraft }
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
@@ -225,9 +228,3 @@ export const noFieldErrors: TaskEditorFieldErrors = {
   dueDateError: null,
   dueTimeError: null,
 };
-
-export const typedChangeSaveDelayMilliseconds = 1000;
-
-export const completionMoveDelayMilliseconds = 1000;
-
-export const longestRetryDelayMilliseconds = 30_000;

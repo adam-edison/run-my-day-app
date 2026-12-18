@@ -37,6 +37,7 @@ export {
 } from './duration-entry.helpers';
 export {
   addStepDraft,
+  insertStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   toSelectedStepDrafts,

@@ -201,6 +201,10 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
+export interface StepInsertBarProps {
+  onCancel: () => void;
+}
+
 export interface TaskCaptureDialogProps {
   onClose: () => void;
   onCaptured: () => void;

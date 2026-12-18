@@ -1,6 +1,6 @@
 import { and, or, stateIn } from 'xstate';
 
-import { longestRetryDelayMilliseconds } from '../task-editor/task-editor.domain';
+import { longestRetryDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import type { RetryInput } from './editor.domain';
 
 export function toRetryDelay({ context }: RetryInput): number {

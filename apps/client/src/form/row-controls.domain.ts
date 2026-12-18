@@ -26,3 +26,8 @@ export interface SelectAllToggleProps {
   onSelectAll: () => void;
   onSelectNone: () => void;
 }
+
+export interface InsertLineProps {
+  label: string;
+  onPress: () => void;
+}
