@@ -1,6 +1,5 @@
 import { Switch, View } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -20,7 +19,7 @@ export function StepSettingsDialog({
   const colors = useThemeColors();
 
   return (
-    <Dialog title={name} isOpen onClose={onClose}>
+    <Dialog title={name} isOpen isDismissible onClose={onClose}>
       <View style={styles.row}>
         <ThemedText variant="label" style={styles.label}>
           {WAIT_FOR_DONE}
@@ -33,7 +32,6 @@ export function StepSettingsDialog({
           onValueChange={onChangeWaitForDone}
         />
       </View>
-      <Button title="Close" onPress={onClose} />
     </Dialog>
   );
 }
