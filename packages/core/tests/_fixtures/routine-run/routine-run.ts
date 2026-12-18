@@ -59,7 +59,7 @@ export function toMarkedDone(task: Task) {
   return vi.fn<MarkStepDone>().mockResolvedValue({ type: 'markedDone', task });
 }
 
-function startRunOf(
+export function startRunOf(
   routine: Routine,
   getRoutine: RoutineRunApis['routineApi']['getRoutine'],
   markStepDoneRequest: MarkStepDone
