@@ -7,57 +7,58 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;padding:24px;background:#FBF7EF;color:#2A2116;font-family:'Outfit',ui-sans-serif,system-ui,sans-serif}
-h1{margin:0 0 6px;font-size:24px;font-weight:600}
+h1{margin:0 0 12px;font-size:24px;font-weight:600}
 h2{margin:28px 0 12px;font-size:18px;font-weight:600}
+.trees{display:flex;flex-wrap:wrap;gap:20px}
+.tree{padding:16px 18px;border-radius:16px;background:#FFFDF8;border:1px solid #EADFC9}
+.tree h3{margin:0 0 8px;font-size:15px;font-weight:600}
+pre{margin:0;font:13.5px/1.5 ui-monospace,monospace;color:#2A2116}
 .grid{display:flex;flex-wrap:wrap;gap:20px}
 a{display:flex;flex-direction:column;gap:8px;color:#2A2116;text-decoration:none;font-size:14px}
 img{width:262px;height:439px;border-radius:16px;border:1px solid #EADFC9}
-pre{margin:0;font:14px/1.5 ui-monospace,monospace;color:#6B5C47}
 </style>
 </head>
 <body>
 <h1>Nested routines and step groups</h1>
-<pre>Morning routine                      routine
-  Workout          x 2 loops          routine
-    Circuit        x 3 loops          routine
-      Tabata                          task
-        Set        x 2 loops          step group
-          Round    x 8 loops          step group
-            Work       20 s           step
-            Rest       10 s           step
-          Set break    60 s           step
-      Stretch                         task
-        Stretch        2 min          step
+<div class="trees">
+<div class="tree"><h3>Before</h3><pre>Morning routine                       routine
+  Workout          x 2 loops           routine
+    Circuit        x 3 loops           routine
+      Tabata                           task
+        Set        x 2 loops           step group
+          Round    x 8 loops           step group
+            Work       20 s            step
+            Rest       10 s            step
+          Set break    60 s            step
+      Stretch                          task
+        Stretch        2 min           step
 
-Moment: Work, Round loop 3 of 8, Set loop 2 of 2, Circuit loop 2 of 3, Workout loop 1 of 2</pre>
-<h2>Run screen and task editor</h2>
+Total 1 h 12 min, 210 steps
+Moment: Work, Round 3 of 8, Set 2 of 2,
+        Circuit 2 of 3, Workout 1 of 2, step 57</pre></div>
+<div class="tree"><h3>After</h3><pre>Morning routine                       routine
+  Circuit          x 6 loops           routine
+    Tabata         x 2 loops           task
+      Round        x 8 loops           step group
+        Work           20 s            step
+        Rest           10 s            step
+      Set break        60 s            step
+    Stretch                            task
+      Stretch          2 min           step
+
+Total 1 h 12 min, 210 steps
+Moment: Work, Round 3 of 8, Tabata 2 of 2,
+        Circuit 2 of 6, step 57</pre></div>
+</div>
+<h2>Running</h2>
 <div class="grid">
-<a href="run-screen-option-b-android-light.html"><img src="run-screen-option-b-android-light.webp" alt="Run screen, option B"><span>Run screen · option B</span></a>
+<a href="run-screen-android-light.html"><img src="run-screen-android-light.webp" alt="Run screen"><span>Run screen</span></a>
+<a href="step-sheet-play-order-android-light.html"><img src="step-sheet-play-order-android-light.webp" alt="Step sheet in play order"><span>Step sheet · play order</span></a>
+</div>
+<h2>Editing</h2>
+<div class="grid">
+<a href="routine-editor-drill-down-android-light.html"><img src="routine-editor-drill-down-android-light.webp" alt="Routine editor with drill-down structure"><span>Routine editor · drill-down structure</span></a>
 <a href="task-editor-android-light.html"><img src="task-editor-android-light.webp" alt="Task editor"><span>Task editor · Tabata</span></a>
-</div>
-<h2>Option A · drill-down</h2>
-<div class="grid">
-<a href="step-sheet-option-a-drill-down-android-light.html"><img src="step-sheet-option-a-drill-down-android-light.webp" alt="Step sheet, option A"><span>Step sheet · option A</span></a>
-<a href="routine-editor-option-a-and-b-drill-down-android-light.html"><img src="routine-editor-option-a-and-b-drill-down-android-light.webp" alt="Routine editor, options A and B"><span>Routine editor · options A and B</span></a>
-</div>
-<h2>Option B · parent stack</h2>
-<div class="grid">
-<a href="step-sheet-option-b-parent-stack-android-light.html"><img src="step-sheet-option-b-parent-stack-android-light.webp" alt="Step sheet, option B"><span>Step sheet · option B</span></a>
-<a href="routine-editor-option-a-and-b-drill-down-android-light.html"><img src="routine-editor-option-a-and-b-drill-down-android-light.webp" alt="Routine editor, options A and B"><span>Routine editor · options A and B</span></a>
-</div>
-<h2>Option C · nested cards</h2>
-<div class="grid">
-<a href="step-sheet-option-c-nested-cards-android-light.html"><img src="step-sheet-option-c-nested-cards-android-light.webp" alt="Step sheet, option C"><span>Step sheet · option C</span></a>
-<a href="routine-editor-option-c-nested-cards-android-light.html"><img src="routine-editor-option-c-nested-cards-android-light.webp" alt="Routine editor, option C"><span>Routine editor · option C</span></a>
-</div>
-<h2>Option D · level headers</h2>
-<div class="grid">
-<a href="step-sheet-option-d-level-headers-android-light.html"><img src="step-sheet-option-d-level-headers-android-light.webp" alt="Step sheet, option D"><span>Step sheet · option D</span></a>
-<a href="routine-editor-option-d-level-headers-android-light.html"><img src="routine-editor-option-d-level-headers-android-light.webp" alt="Routine editor, option D"><span>Routine editor · option D</span></a>
-</div>
-<h2>Option E · run order</h2>
-<div class="grid">
-<a href="step-sheet-option-e-run-order-android-light.html"><img src="step-sheet-option-e-run-order-android-light.webp" alt="Step sheet, option E"><span>Step sheet · option E</span></a>
 </div>
 </body>
 </html>
