@@ -124,24 +124,40 @@ export async function isEachInside(items: Locator, outer: Locator): Promise<bool
   return boxes.length > 0 && boxes.every(box => isBoxWithin(box, outerBox));
 }
 
+export async function isEachInsideWidth(items: Locator, outer: Locator): Promise<boolean> {
+  return isEachBox(
+    items,
+    outer,
+    (box, outerBox) => box.x >= outerBox.x && box.x + box.width <= outerBox.x + outerBox.width
+  );
+}
+
 export async function isEachAsWideAs(items: Locator, outer: Locator): Promise<boolean> {
-  const outerBox = await outer.boundingBox();
-  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
-  return (
-    outerBox !== null &&
-    boxes.length > 0 &&
-    boxes.every(
-      box =>
-        box !== null &&
-        Math.abs(box.x - outerBox.x) <= 1 &&
-        Math.abs(box.width - outerBox.width) <= 1
-    )
+  return isEachBox(
+    items,
+    outer,
+    (box, outerBox) =>
+      Math.abs(box.x - outerBox.x) <= 1 && Math.abs(box.width - outerBox.width) <= 1
   );
 }
 
 export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   const results = await Promise.all((await items.all()).map(isRoundInItsCell));
   return results.length > 0 && results.every(Boolean);
+}
+
+async function isEachBox(
+  items: Locator,
+  outer: Locator,
+  isFitting: (box: Box, outerBox: Box) => boolean
+): Promise<boolean> {
+  const outerBox = await outer.boundingBox();
+  const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
+  return (
+    outerBox !== null &&
+    boxes.length > 0 &&
+    boxes.every(box => box !== null && isFitting(box, outerBox))
+  );
 }
 
 async function isRoundInItsCell(item: Locator): Promise<boolean> {
