@@ -19,7 +19,7 @@ export function useHistoryScreen() {
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
-  const { events, tasks, routines, dayAndTimeHistory, filter } = snapshot.context;
+  const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId } = snapshot.context;
   const days = toHistoryDays({
     events,
     tasks,
@@ -30,9 +30,13 @@ export function useHistoryScreen() {
     filter,
   });
 
+  const entries = days.flatMap(day => day.entries);
+  const openedEntry = entries.find(entry => entry.id === openEntryId) ?? null;
+
   return {
     phase: snapshot.value,
     days,
+    openedEntry,
     filter,
     hasEvents: events.length > 0,
     retry: refresh,
@@ -44,6 +48,12 @@ export function useHistoryScreen() {
     },
     chooseRange(range: HistoryRange): void {
       send({ type: 'rangeChosen', range });
+    },
+    openEntry(id: string): void {
+      send({ type: 'entryOpened', id });
+    },
+    closeEntry(): void {
+      send({ type: 'entryClosed' });
     },
   };
 }

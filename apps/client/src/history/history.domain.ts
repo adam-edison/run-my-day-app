@@ -1,11 +1,24 @@
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import MessageSquare from 'lucide-react-native/icons/message-square';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import SquareCheck from 'lucide-react-native/icons/square-check';
 import type {
   HistoryDay,
+  HistoryEntry,
   HistoryFilter,
   HistoryKindFilter,
   HistoryRange,
+  HistoryValue,
 } from '@run-my-day/core/history-screen';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+
+export const historyKindIcons = {
+  routine: RefreshCw,
+  task: SquareCheck,
+  step: CircleCheck,
+  comment: MessageSquare,
+};
 
 export interface HistoryApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -13,6 +26,20 @@ export interface HistoryApiClientInput {
 
 export interface HistoryDaysProps {
   days: HistoryDay[];
+  onOpenEntry: (id: string) => void;
+}
+
+export interface HistoryKindIconProps {
+  kind: HistoryEntry['kind'];
+}
+
+export interface HistoryFieldValueProps {
+  value: HistoryValue;
+}
+
+export interface HistoryEntryDialogProps {
+  entry: HistoryEntry | null;
+  onClose: () => void;
 }
 
 export interface HistoryFiltersProps {

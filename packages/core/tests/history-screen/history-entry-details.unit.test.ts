@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+
+import { toHistoryDays } from '../../src/history-screen/history-screen';
+
+describe('History entry details', () => {
+  it('opens a task added with a priority, a due date, and a repeat to each value and its steps', () => {
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-18T08:15:00.000Z',
+          itemType: 'task',
+          itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+          eventType: 'added',
+          changes: {
+            title: { old: null, new: 'Clean kitchen' },
+            steps: {
+              old: null,
+              new: [
+                {
+                  id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+                  title: 'Wash dishes',
+                  estimateSeconds: 600,
+                  loopCount: 1,
+                },
+                {
+                  id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
+                  title: 'Mop floor',
+                  estimateSeconds: 300,
+                  loopCount: 2,
+                },
+              ],
+            },
+            priority: { old: null, new: 'high' },
+            due: { old: null, new: { date: '2026-12-18', time: '09:30' } },
+            repeat: {
+              old: null,
+              new: {
+                type: 'dueDates',
+                rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
+                ends: { type: 'never' },
+              },
+            },
+          },
+        },
+      ],
+      routines: [],
+      tasks: [],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-18T12:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries[0]?.details).toEqual({
+      title: 'Clean kitchen',
+      heading: 'Task · Added · Today · Fri 18 Dec · 8:15',
+      fields: [
+        { label: 'Priority', type: 'value', value: { type: 'text', text: 'P2 High' } },
+        { label: 'Due', type: 'value', value: { type: 'text', text: '18 Dec 09:30' } },
+        {
+          label: 'Repeat',
+          type: 'value',
+          value: { type: 'text', text: 'Repeats weekly on Friday' },
+        },
+        {
+          label: 'Steps',
+          type: 'value',
+          value: { type: 'list', items: ['Wash dishes · 10 min', 'Mop floor · 5 min × 2'] },
+        },
+      ],
+    });
+  });
+
+  it('opens a deleted step to its length and loops at that moment', () => {
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-18T10:00:00.000Z',
+          itemType: 'step',
+          itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          eventType: 'deleted',
+          changes: {
+            title: { old: 'Dry dishes', new: null },
+            estimateSeconds: { old: 120, new: null },
+            loopCount: { old: 3, new: null },
+          },
+        },
+      ],
+      routines: [],
+      tasks: [],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-18T12:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries[0]?.details).toEqual({
+      title: 'Dry dishes',
+      heading: 'Step · Deleted · Today · Fri 18 Dec · 10:00',
+      fields: [
+        { label: 'Length', type: 'value', value: { type: 'text', text: '2 min' } },
+        { label: 'Loops', type: 'value', value: { type: 'text', text: '3' } },
+      ],
+    });
+  });
+
+  it('opens a comment edit under its task title, with the old and new comment', () => {
+    const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-18T10:00:00.000Z',
+          itemType: 'comment',
+          taskId,
+          itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          eventType: 'edited',
+          changes: { text: { old: 'Ask about fees', new: 'Ask about the fees' } },
+        },
+      ],
+      routines: [],
+      tasks: [
+        {
+          id: taskId,
+          createdAt: '2026-12-10T10:00:00.000Z',
+          lastCompletedAt: null,
+          title: 'Call the bank',
+          status: 'ready',
+          priority: 'none',
+          notes: '',
+          due: null,
+          repeat: null,
+          steps: [
+            {
+              id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
+              title: 'Call',
+              estimateSeconds: 300,
+              loopCount: 1,
+              status: 'ready',
+              timeSpentSeconds: null,
+            },
+          ],
+        },
+      ],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-18T12:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries[0]?.details).toEqual({
+      title: 'Call the bank',
+      heading: 'Comment · Edited · Today · Fri 18 Dec · 10:00',
+      fields: [
+        {
+          label: 'Comment',
+          type: 'change',
+          before: { type: 'text', text: 'Ask about fees' },
+          after: { type: 'text', text: 'Ask about the fees' },
+        },
+      ],
+    });
+  });
+});

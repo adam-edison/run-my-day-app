@@ -29,6 +29,11 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
         assertEvent(event, 'rangeChosen');
         return { filter: { ...context.filter, range: event.range } };
       }),
+      recordOpenEntry: assign(({ event }) => {
+        assertEvent(event, 'entryOpened');
+        return { openEntryId: event.id };
+      }),
+      clearOpenEntry: assign({ openEntryId: null }),
     },
   }).createMachine({
     context: initialHistoryScreenContext,
@@ -37,6 +42,8 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
       searched: { actions: 'recordSearch' },
       kindChosen: { actions: 'recordKind' },
       rangeChosen: { actions: 'recordRange' },
+      entryOpened: { actions: 'recordOpenEntry' },
+      entryClosed: { actions: 'clearOpenEntry' },
     },
     states: {
       loading: {
