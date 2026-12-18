@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run My Day · Playlists · Android · #39 the Rename dialog · light</title>
+<title>Run My Day · Playlists · Android · #39 editing the playlist name · light</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0}
@@ -22,7 +22,10 @@ button{font-family:'Outfit', ui-sans-serif, system-ui, sans-serif}
 <nav aria-label="Breadcrumbs" style="display: flex; align-items: center; gap: 6px; padding: 6px 20px 0">
 <a href="#" style="display: inline-flex; align-items: center; gap: 2px; color: #875100; font-size: 14px; font-weight: 600; text-decoration: none">Playlists<span style="display: inline-flex; color: #6B5C47"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
 </nav>
-<h1 style="margin: 8px 0 0; padding: 0 16px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Workout</h1>
+<div role="group" aria-label="Edit playlist name" style="display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0 16px">
+<label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Playlist name</span><span style="flex: 1; display: flex; align-items: center; height: 52px; padding: 0 18px; border: 2px solid #E2A33B; border-radius: 999px; background: #FFFDF8; box-sizing: border-box; font-size: 16px">Workout</span></label>
+<div style="display: flex; gap: 8px"><button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 999px; background: #E2A33B; color: #2A2116; font-size: 16px; font-weight: 600; cursor: pointer">Save</button><button type="button" style="flex: 1; height: 52px; border: 1px solid #EADFC9; border-radius: 999px; background: #FFFDF8; color: #2A2116; font-size: 16px; font-weight: 500; cursor: pointer">Cancel</button></div>
+</div>
 <p style="margin: 4px 0 0; padding: 0 16px; font-size: 14px; color: #6B5C47; font-variant-numeric: tabular-nums">3 tracks · 12 min</p>
 <section aria-label="Edit playlist" style="display: flex; flex-direction: column; gap: 12px; margin: 16px 16px 0; padding: 20px 20px 24px; border: 1px solid #EADFC9; border-radius: 28px; background: #FFFDF8; box-shadow: 0 30px 80px -40px rgba(42, 33, 22, 0.28)">
 <span aria-live="polite" style="font-size: 15px; color: #6B5C47">All changes saved</span>
@@ -35,12 +38,6 @@ button{font-family:'Outfit', ui-sans-serif, system-ui, sans-serif}
 </section>
 <div role="toolbar" style="position: absolute; left: 16px; right: 16px; bottom: 0; padding: 8px 0 6px; border: 1px solid #EADFC9; border-bottom: 0; border-radius: 20px 20px 0 0; background: #FFFDF8; box-shadow: 0 30px 80px -40px rgba(42, 33, 22, 0.28)">
 <div style="display: flex"><button type="button" aria-label="Select" style="flex: 1; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 48px; border: 0; background: transparent; color: #2A2116; font-size: 11px; font-weight: 500; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>Select</button></div>
-</div>
-<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 2; background: rgba(42, 33, 22, 0.28)"></div>
-<div role="dialog" aria-modal="true" aria-label="Rename playlist" style="position: absolute; z-index: 3; left: 20px; right: 20px; top: 170px; display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid #EADFC9; border-radius: 28px; background: #FFFDF8; box-shadow: 0 30px 80px -40px rgba(42, 33, 22, 0.28)">
-<header style="display: flex; align-items: center; gap: 8px"><h2 style="flex: 1; margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Rename playlist</h2><button type="button" aria-label="Close" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: #6B5C47; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
-<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 600">Name</span><span style="display: flex; align-items: center; height: 52px; padding: 0 18px; border: 2px solid #E2A33B; border-radius: 999px; background: #FFFDF8; box-sizing: border-box; font-size: 16px">Workout</span></label>
-<button type="button" style="height: 48px; border: 0; border-radius: 999px; background: #E2A33B; color: #2A2116; font-size: 16px; font-weight: 600; cursor: pointer">Rename</button>
 </div>
 </div>
 </body>
