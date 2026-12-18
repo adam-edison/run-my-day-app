@@ -14,7 +14,8 @@ export function useBottomBarVisibility(hasBottomBar: boolean) {
   }, [pathname, send]);
 
   const reportScroll = useCallback(
-    (offset: number) => send({ type: 'pageScrolled', offset }),
+    (offset: number, distanceToEnd: number) =>
+      send({ type: 'pageScrolled', offset, distanceToEnd }),
     [send]
   );
 

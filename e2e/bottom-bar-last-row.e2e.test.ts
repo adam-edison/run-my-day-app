@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { expectLastRowClearOfBottomBar } from './_fixtures/bottom-bar';
+import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { bottomEdge } from './_fixtures/layout';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
@@ -7,27 +7,26 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 const longTitle = 'Call the insurance company about the renewal letter and roadside cover';
+const tenTitles = Array.from({ length: 10 }, (_, index) => `Task ${index + 1}`);
+const tenRoutines = Array.from({ length: 10 }, (_, index) => `Routine ${index + 1}`);
 
 test.describe('last row clear of the bottom bar', () => {
-  test('scrolls the last task above the bottom bar on Tasks, keeps the bar hidden at the end, and shows the bar again after leaving a task', async ({
+  test('shows the bottom bar under the last of ten tasks at the end of Tasks, opens quick capture from it, and shows the bar again after leaving a task', async ({
     page,
   }) => {
     await createAccount(page, 'last-task-row@example.com');
-    const titleField = page.getByLabel('Task title');
-    for (const title of ['Shower', 'Vitamins', 'Stretch']) {
-      await titleField.fill(title);
-      await titleField.press('Enter');
-      await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    for (const title of tenTitles) {
+      await addTaskThroughApi(page, title, 300);
     }
-    await titleField.blur();
-    const stretch = page.getByRole('link', { name: 'Stretch', exact: true });
+    await page.reload();
+    const lastRow = page.getByRole('link', { name: 'Task 10', exact: true });
+    await expect(lastRow).toBeVisible();
 
-    await expectLastRowClearOfBottomBar(page, stretch);
+    await expectBarUsableUnderLastRow(page, lastRow);
 
-    await stretch.click();
+    await lastRow.click();
     await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Areas' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
 
@@ -49,7 +48,7 @@ test.describe('last row clear of the bottom bar', () => {
     expect(await bottomEdge(shower)).toBeLessThanOrEqual(barTop);
   });
 
-  test('scrolls the last of twelve tasks, with a title that wraps, above the bottom bar', async ({
+  test('shows the bottom bar under the last of twelve tasks, with a title that wraps, at the end of Tasks', async ({
     page,
   }) => {
     await createAccount(page, 'long-task-list@example.com');
@@ -61,30 +60,34 @@ test.describe('last row clear of the bottom bar', () => {
     const lastRow = page.getByRole('link', { name: longTitle, exact: true });
     await expect(lastRow).toBeVisible();
 
-    await expectLastRowClearOfBottomBar(page, lastRow);
+    await expectBarUsableUnderLastRow(page, lastRow);
   });
 
-  test('scrolls the last routine above the bottom bar on Routines', async ({ page }) => {
+  test('shows the bottom bar under the last of ten routines at the end of Routines', async ({
+    page,
+  }) => {
     await createAccount(page, 'last-routine-row@example.com');
-    for (const name of ['Morning', 'Workout', 'Cleaning', 'Reading', 'Evening', 'Bedtime']) {
+    for (const name of tenRoutines) {
       await addRoutineThroughApi(page, name, []);
     }
     await page.goto('/routines');
-    const bedtime = page.getByRole('link', { name: 'Bedtime', exact: true });
-    await expect(bedtime).toBeVisible();
+    const lastRow = page.getByRole('link', { name: 'Routine 10', exact: true });
+    await expect(lastRow).toBeVisible();
 
-    await expectLastRowClearOfBottomBar(page, bedtime);
+    await expectBarUsableUnderLastRow(page, lastRow);
   });
 
-  test('scrolls the last entry above the bottom bar on History', async ({ page }) => {
+  test('shows the bottom bar under the last entry for ten tasks at the end of History', async ({
+    page,
+  }) => {
     await createAccount(page, 'last-history-row@example.com');
-    for (const title of ['Shower', 'Vitamins', 'Stretch', 'Read', 'Walk', 'Cook']) {
+    for (const title of tenTitles) {
       await addTaskThroughApi(page, title, 300);
     }
     await page.goto('/history');
     const entries = page.getByRole('listitem');
     await expect(entries.first()).toBeVisible();
 
-    await expectLastRowClearOfBottomBar(page, entries.last());
+    await expectBarUsableUnderLastRow(page, entries.last());
   });
 });
