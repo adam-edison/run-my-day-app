@@ -3,6 +3,7 @@
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
 - Steps: each add and delete, each edit of a step's title, estimate, or loop count, each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, each add and delete, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
@@ -28,6 +29,23 @@ A step is an item of its own. Adding, deleting, renaming, or changing the estima
 11:03  you leave the task
     -> step "Mop floor": one added event at 11:01
     -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
+```
+
+A step group is an item of its own, the same as a step. Adding, deleting, renaming, or changing the loop count of a group is an event on that group, not on its task. When steps move into or out of a group, the task records its new step order, with the group each step is in. A group's events in one editing session merge the same way as a step's. Ungrouping deletes the group and records the task's new step order. Deleting a group with its steps deletes the group and each of its steps.
+
+```text
+09:00  in "Tabata", you group "Work" and "Rest"
+09:01  you rename the group "Round"
+09:02  you set "Round" to 8 loops
+09:03  you move "Set break" into "Round"
+09:04  you leave the task
+    -> group "Round": one added event at 09:02, named "Round", with 8 loops
+    -> task "Tabata": one edit event at 09:03, step order
+       Work, Rest, Set break -> Round (Work, Rest, Set break)
+
+10:00  you ungroup "Round"
+    -> group "Round": one deleted event
+    -> task "Tabata": step order Round (Work, Rest, Set break) -> Work, Rest, Set break
 ```
 
 An undo removes the events it reverses, so the log keeps only what still stands. Undoing the completion of a recurring task removes its status changes and its due date move together. A redo records the change again as a new event.
