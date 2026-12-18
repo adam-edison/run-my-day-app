@@ -9,7 +9,7 @@ export async function addNestedRoutines(page: Page, email: string): Promise<Nest
   const wipe = await addTaskThroughApi(page, 'Wipe counters', 300);
   const kitchen = await addRoutineThroughApi(page, 'Kitchen routine', [{ taskId: wipe }]);
   const house = await addRoutineThroughApi(page, 'House reset', [{ routineId: kitchen }]);
-  return { house, kitchen, wipe };
+  return { house, kitchen };
 }
 
 export async function openIncluded(page: Page, name: string): Promise<void> {

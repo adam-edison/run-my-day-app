@@ -113,12 +113,6 @@ export interface Crumb {
   href: Href;
 }
 
-export interface ShownCrumbs {
-  start: Crumb[];
-  folded: Crumb[];
-  end: Crumb[];
-}
-
 export interface BreadcrumbsProps {
   root: CrumbRoot;
   trail: string[];
