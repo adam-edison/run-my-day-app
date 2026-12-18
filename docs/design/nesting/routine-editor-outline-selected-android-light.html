@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run My Day · Routine editor, outline, a line selected · Android · light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="nesting.css">
+<style>
+.kind.k-step{border:1px solid #EADFC9;padding:0 7px;color:#6B5C47}
+.ol{list-style:none;margin:0;padding:6px 8px;display:flex;flex-direction:column;gap:2px}
+.ol li{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 10px 0 calc(8px + var(--d) * 16px);border-radius:12px;font-size:14.5px}
+.ol li .tile{width:24px!important;height:24px!important}
+.ol li .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.ol li .nm span.n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol li.top .nm span.n{font-weight:600}
+.ol li .meta{display:flex;align-items:center;gap:8px;flex:none}
+.ol li.sel{background:rgba(226,163,59,.18);box-shadow:inset 0 0 0 1.5px #E2A33B}
+.ol li.sel .nm span.n{font-weight:700;color:#875100}
+.ol li.cur{background:rgba(226,163,59,.18)}
+.ol li.cur .nm span.n,.ol li.cur .time{font-weight:700;color:#875100}
+.ol li.done .nm span.n{color:#6B5C47}
+.posx{font-size:12.5px;font-weight:600;color:#2A2116;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.ocard{margin:12px 12px 0;border-radius:20px;background:#FFFDF8;border:1px solid rgba(234,223,201,.75)}
+.tools{margin-top:auto;display:flex;align-items:stretch;justify-content:space-around;gap:2px;margin:auto 12px 14px;padding:6px;border-radius:24px;background:#FFFDF8;border:1px solid rgba(234,223,201,.75);box-shadow:0 30px 80px -40px rgba(42,33,22,.28)}
+.tools button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;border-radius:16px;background:transparent;font-size:12.5px;color:#2A2116;cursor:pointer}
+.tools button b{font-weight:600;font-variant-numeric:tabular-nums}
+.tools button.danger{color:#9B3B22}
+
+.ol li.edit{flex-wrap:wrap;row-gap:6px;padding-top:6px;padding-bottom:8px;background:rgba(226,163,59,.18);box-shadow:inset 0 0 0 1.5px #E2A33B}
+.ol li.edit .field{flex:1;min-width:0;display:flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;background:#FFFDF8;border:1px solid #E2A33B;font-weight:700;color:#875100}
+.ol li.edit .field i{display:inline-block;width:1.5px;height:18px;background:#875100;margin-left:1px}
+.ol li.edit .controls2{flex-basis:100%;display:flex;align-items:center;gap:8px;padding-left:31px}
+.stepper{display:inline-flex;align-items:center;height:36px;border:1px solid #9C8C70;border-radius:999px;overflow:hidden}
+.stepper button{width:38px;height:100%;border:0;background:transparent;font-size:18px;color:#2A2116}
+.stepper span{display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#2A2116}
+.pillbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid #9C8C70;border-radius:999px;background:transparent;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.ol li.add{min-height:40px;color:#875100}
+.ol li.add button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px dashed #C9B894;border-radius:999px;background:transparent;color:#875100;font-size:14px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="hdr">
+<button type="button" class="icon-btn" aria-label="Back to routines"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+<h1>Morning routine</h1>
+<button type="button" class="icon-btn" aria-label="Routine settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/></svg></button>
+<button type="button" class="icon-btn" aria-label="More"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+</div>
+<div class="ocard"><ol class="ol" role="tree" aria-label="Morning routine outline"><li class="top" style="--d:0"><span class="tile k-routine" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span class="nm"><span class="n">Morning routine</span><span class="kind k-routine">Routine</span></span><span class="meta"><span class="time">1 h 12 min</span></span></li><li class="" style="--d:1"><span class="tile k-routine" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span><span class="nm"><span class="n">Circuit</span><span class="kind k-routine">Routine</span></span><span class="meta"><span class="loopmark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 8 8H4"/><path d="m8 22-4-4 4-4"/></svg>× 6</span><span class="time">1 h 12 min</span></span></li><li class="sel" style="--d:2" aria-selected="true"><span class="tile k-task" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nm"><span class="n">Tabata</span><span class="kind k-task">Task</span></span><span class="meta"><span class="loopmark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 8 8H4"/><path d="m8 22-4-4 4-4"/></svg>× 2</span><span class="time">10 min</span></span></li><li class="" style="--d:3"><span class="tile k-group" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span><span class="nm"><span class="n">Round</span><span class="kind k-group">Step group</span></span><span class="meta"><span class="loopmark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 8 8H4"/><path d="m8 22-4-4 4-4"/></svg>× 8</span><span class="time">4 min</span></span></li><li class="" style="--d:4"><span class="tile k-step" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><span class="nm"><span class="n">Work</span><span class="kind k-step">Step</span></span><span class="meta"><span class="time">20 s</span></span></li><li class="" style="--d:4"><span class="tile k-step" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><span class="nm"><span class="n">Rest</span><span class="kind k-step">Step</span></span><span class="meta"><span class="time">10 s</span></span></li><li class="" style="--d:3"><span class="tile k-step" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><span class="nm"><span class="n">Set break</span><span class="kind k-step">Step</span></span><span class="meta"><span class="time">1 min</span></span></li><li class="" style="--d:2"><span class="tile k-task" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span><span class="nm"><span class="n">Stretch</span><span class="kind k-task">Task</span></span><span class="meta"><span class="time">2 min</span></span></li><li class="" style="--d:3"><span class="tile k-step" style="width:24px;height:24px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><span class="nm"><span class="n">Stretch</span><span class="kind k-step">Step</span></span><span class="meta"><span class="time">2 min</span></span></li></ol></div>
+<div class="tools" role="toolbar" aria-label="Tabata">
+<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Add</button>
+<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 8 8H4"/><path d="m8 22-4-4 4-4"/></svg><b>× 2</b></button>
+<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>Up</button>
+<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>Down</button>
+<button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</button>
+</div>
+</div>
+</body>
+</html>
