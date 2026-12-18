@@ -14,7 +14,9 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('breadcrumbs on nested screens', () => {
-  test('shows the path to a nested routine, and goes back to a pressed crumb', async ({ page }) => {
+  test('shows the path to a task in a nested routine, and goes back to a pressed crumb', async ({
+    page,
+  }) => {
     const trail = page.getByRole('navigation', { name: 'Breadcrumbs' });
     await addNestedRoutines(page, 'breadcrumbs-path@example.com');
     await page.goto('/routines');
