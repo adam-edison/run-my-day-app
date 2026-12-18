@@ -10,6 +10,7 @@ describe('repeat text in task list items', () => {
         title: 'First step',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

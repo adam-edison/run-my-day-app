@@ -44,6 +44,7 @@ describe('priority changes on the History page', () => {
               title: 'Call the bank',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

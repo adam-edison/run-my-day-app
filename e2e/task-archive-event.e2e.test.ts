@@ -32,11 +32,12 @@ test.describe('task archive event', () => {
 
     const tasks = await page.request.get('/api/tasks', { headers: csrf });
     const task: SavedTask = (await tasks.json())[0];
-    const steps = task.steps.map(({ id, title, estimateSeconds, loopCount }) => ({
+    const steps = task.steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
       id,
       title,
       estimateSeconds,
       loopCount,
+      waitForDone,
     }));
     const update = await page.request.patch('/api/tasks/' + task.id, {
       headers: csrf,

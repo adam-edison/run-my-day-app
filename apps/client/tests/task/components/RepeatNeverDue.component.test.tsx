@@ -39,6 +39,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

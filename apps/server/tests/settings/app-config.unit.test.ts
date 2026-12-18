@@ -40,6 +40,7 @@ describe('app config', () => {
           trustedOrigins: [],
           signUpsPerHour: 10,
         },
+        googleCalendar: expect.objectContaining({ credentials: null }),
         webDirectory: undefined,
       });
     });

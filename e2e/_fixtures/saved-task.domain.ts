@@ -1,6 +1,12 @@
 export interface SavedTask {
   id: string;
-  steps: { id: string; title: string; estimateSeconds: number; loopCount: number }[];
+  steps: {
+    id: string;
+    title: string;
+    estimateSeconds: number;
+    loopCount: number;
+    waitForDone: boolean;
+  }[];
 }
 
 export interface TaskProgress {

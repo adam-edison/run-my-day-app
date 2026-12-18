@@ -18,6 +18,7 @@ describe('History days with step edits', () => {
           title: { old: null, new: 'Mop floor' },
           estimateSeconds: { old: null, new: 300 },
           loopCount: { old: null, new: 1 },
+          waitForDone: { old: null, new: false },
         },
       },
       {
@@ -58,6 +59,7 @@ describe('History days with step edits', () => {
             title: 'Mop floor',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -66,6 +68,7 @@ describe('History days with step edits', () => {
             title: 'Wash dishes',
             estimateSeconds: 900,
             loopCount: 3,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -139,6 +142,7 @@ describe('History days with step edits', () => {
         fields: [
           { label: 'Length', type: 'value', value: { type: 'text', text: '5 min' } },
           { label: 'Loops', type: 'value', value: { type: 'text', text: '1' } },
+          { label: 'Wait for done', type: 'value', value: { type: 'text', text: 'Off' } },
         ],
       },
     ]);

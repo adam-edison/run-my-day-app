@@ -35,6 +35,7 @@ describe('a repeat count of 1 in the due date dialog', () => {
           title: 'Take antibiotics',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

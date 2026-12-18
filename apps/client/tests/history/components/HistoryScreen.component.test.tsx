@@ -15,6 +15,7 @@ describe('History screen', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const historyApi = new HistoryApiFake([

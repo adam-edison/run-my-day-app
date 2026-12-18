@@ -22,12 +22,14 @@ describe('History entry details', () => {
                   title: 'Wash dishes',
                   estimateSeconds: 600,
                   loopCount: 1,
+                  waitForDone: false,
                 },
                 {
                   id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
                   title: 'Mop floor',
                   estimateSeconds: 300,
                   loopCount: 2,
+                  waitForDone: false,
                 },
               ],
             },
@@ -85,6 +87,7 @@ describe('History entry details', () => {
             title: { old: 'Dry dishes', new: null },
             estimateSeconds: { old: 120, new: null },
             loopCount: { old: 3, new: null },
+            waitForDone: { old: false, new: null },
           },
         },
       ],
@@ -102,8 +105,39 @@ describe('History entry details', () => {
       fields: [
         { label: 'Length', type: 'value', value: { type: 'text', text: '2 min' } },
         { label: 'Loops', type: 'value', value: { type: 'text', text: '3' } },
+        { label: 'Wait for done', type: 'value', value: { type: 'text', text: 'Off' } },
       ],
     });
+  });
+
+  it('opens an edited step to its changed wait for done setting', () => {
+    const days = toHistoryDays({
+      events: [
+        {
+          id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+          occurredAt: '2026-12-18T10:00:00.000Z',
+          itemType: 'step',
+          itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          eventType: 'edited',
+          changes: { waitForDone: { old: false, new: true } },
+        },
+      ],
+      routines: [],
+      tasks: [],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'UTC',
+      now: '2026-12-18T12:00:00.000Z',
+      filter: { search: '', kind: 'all', range: 'allTime' },
+    });
+
+    expect(days[0]?.entries[0]?.details.fields).toEqual([
+      {
+        label: 'Wait for done',
+        type: 'change',
+        before: { type: 'text', text: 'Off' },
+        after: { type: 'text', text: 'On' },
+      },
+    ]);
   });
 
   it('opens a comment edit under its task title, with the old and new comment', () => {
@@ -138,6 +172,7 @@ describe('History entry details', () => {
               title: 'Call',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready',
               timeSpentSeconds: null,
             },

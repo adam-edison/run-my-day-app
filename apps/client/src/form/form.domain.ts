@@ -155,6 +155,8 @@ export interface IconButtonProps {
   disabled?: boolean;
   isSkippedByTab?: boolean;
   menuState?: 'open' | 'closed';
+  isPressed?: boolean;
+  tone?: 'muted' | 'destructive';
   onPress: (event: GestureResponderEvent) => void;
 }
 

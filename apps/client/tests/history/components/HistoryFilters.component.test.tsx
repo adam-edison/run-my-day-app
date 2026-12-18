@@ -22,6 +22,7 @@ describe('History search and filters', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const historyApi = new HistoryApiFake([
@@ -89,6 +90,7 @@ describe('History search and filters', () => {
         title: 'Water plants',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const historyApi = new HistoryApiFake([

@@ -108,13 +108,14 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     ].flat();
   }
 
-  const { estimateSeconds, loopCount } = event.changes;
+  const { estimateSeconds, loopCount, waitForDone } = event.changes;
   const title = event.eventType === 'edited' ? event.changes.title : undefined;
   const toTitle = toTextOr('');
   return [
     toField('Title', title, toTitle),
     toField('Length', estimateSeconds, toLength),
     toField('Loops', loopCount, toLoops),
+    toField('Wait for done', waitForDone, on => toText(on ? 'On' : 'Off')),
   ].flat();
 }
 

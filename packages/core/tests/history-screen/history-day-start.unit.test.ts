@@ -30,6 +30,7 @@ describe('History days and the day start', () => {
               title: 'Pay',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },
