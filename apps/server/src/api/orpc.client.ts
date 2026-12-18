@@ -2,9 +2,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { OpenAPIHandler } from '@orpc/openapi/node';
 import { onError, ORPCError } from '@orpc/server';
-import { RPCHandler, type RPCHandlerOptions } from '@orpc/server/node';
+import { BodyLimitPlugin, RPCHandler, type RPCHandlerOptions } from '@orpc/server/node';
 import { SimpleCsrfProtectionHandlerPlugin } from '@orpc/server/plugins';
 import { RPC_PATH } from '@run-my-day/core/contract';
+import { IMAGE_UPLOAD_MAX_REQUEST_BYTES } from '@run-my-day/core/task-image';
 
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import type { ApiContext, REST_PATH } from './api.domain';
@@ -49,7 +50,7 @@ export class OrpcClient {
 
     return {
       interceptors: [onError(this.reportServerError.bind(this))],
-      plugins: [csrfPlugin],
+      plugins: [csrfPlugin, new BodyLimitPlugin({ maxBodySize: IMAGE_UPLOAD_MAX_REQUEST_BYTES })],
     };
   }
 

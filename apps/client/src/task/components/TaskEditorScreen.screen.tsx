@@ -116,6 +116,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     <Card role="form" aria-label="Edit task">
       {header}
       <TaskEditorForm
+        taskId={id}
         title={state.title}
         titleError={state.titleError}
         saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}

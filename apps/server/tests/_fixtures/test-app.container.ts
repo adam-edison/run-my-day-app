@@ -35,7 +35,10 @@ export function createTestApp(config: AppConfig = TEST_CONFIG): Express {
 }
 
 export function createDatabaseAppContainer(changedConfig: Partial<AppConfig> = {}): AppContainer {
-  const databaseConfig = toDatabaseTestConfig(inject('databaseSettings'));
+  const databaseConfig = toDatabaseTestConfig(
+    inject('databaseSettings'),
+    inject('imageStorageSettings')
+  );
   const appContainer = createAppContainer({ ...databaseConfig, ...changedConfig });
   appContainer.register({ loggerClient: asClass(LoggerClientFake).singleton() });
 

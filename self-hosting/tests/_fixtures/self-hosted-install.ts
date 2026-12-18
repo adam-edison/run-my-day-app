@@ -17,7 +17,13 @@ import type {
 } from './self-hosted-install.domain';
 
 const REPOSITORY_FOLDER = resolve(import.meta.dirname, '../../..');
-const COPIED_PATHS = ['compose.yaml', '.env.example', 'docker/database', 'self-hosting'];
+const COPIED_PATHS = [
+  'compose.yaml',
+  '.env.example',
+  'docker/database',
+  'docker/garage',
+  'self-hosting',
+];
 const SETTINGS_FILE_NAME = '.env';
 const OWNER_ONLY_FILE_MODE = 0o600;
 const RANDOM_VALUE_BYTES = 32;
@@ -46,6 +52,9 @@ export async function createSelfHostedInstall(): Promise<SelfHostedInstall> {
     DATABASE_APP_PASSWORD: createPassword(),
     DATABASE_AUTH_PASSWORD: createPassword(),
     BETTER_AUTH_SECRET: randomBytes(RANDOM_VALUE_BYTES).toString('base64'),
+    GARAGE_RPC_SECRET: randomBytes(RANDOM_VALUE_BYTES).toString('hex'),
+    IMAGE_STORAGE_ACCESS_KEY_ID: `GK${randomBytes(12).toString('hex')}`,
+    IMAGE_STORAGE_SECRET_ACCESS_KEY: randomBytes(RANDOM_VALUE_BYTES).toString('hex'),
   };
   writeSettingsFile({ folder, settings });
   const env = {
@@ -68,6 +77,13 @@ export function changeVersion({ folder }: SelfHostedInstall, version: string): v
 
 export function changeBackupPublicKey({ folder }: SelfHostedInstall, value: string): void {
   changeSetting({ folder, name: 'BACKUP_PUBLIC_KEY', value });
+}
+
+export function removeImageStorage(install: SelfHostedInstall): void {
+  stopContainers(install);
+  const volumeName = `${install.env.COMPOSE_PROJECT_NAME}_images`;
+  const result = runCommand({ command: 'docker', commandArgs: ['volume', 'rm', volumeName] });
+  assert.equal(result.exitCode, 0, result.output);
 }
 
 export function removeSelfHostedInstall(install: SelfHostedInstall | undefined): void {

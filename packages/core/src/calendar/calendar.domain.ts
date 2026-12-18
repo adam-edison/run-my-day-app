@@ -12,6 +12,7 @@ export const calendarConnectionResults = [
   'permissionMissing',
   'expired',
   'failed',
+  'clientRefused',
 ] as const;
 
 export const CALENDAR_RESULT_PARAMETER = 'calendar';
@@ -32,6 +33,7 @@ export const calendarStatusSchema = z.discriminatedUnion('state', [
   }),
   z.strictObject({ state: z.literal('calendarsUnavailable') }),
   z.strictObject({ state: z.literal('reconnectNeeded') }),
+  z.strictObject({ state: z.literal('clientRefused') }),
 ]);
 
 export const chooseBlocksCalendarSchema = z.strictObject({ calendarId: z.string().min(1) });

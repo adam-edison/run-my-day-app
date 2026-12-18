@@ -3,6 +3,7 @@ import type { TaskComment } from '@run-my-day/core/task-comment';
 import type { TaskCommentListState } from '@run-my-day/core/task-comment-list';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { ImageUploadControls } from '../task-image/task-image.domain';
 
 export interface TaskCommentApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -36,6 +37,8 @@ export interface TaskCommentAddFormProps {
   canAdd: boolean;
   isSaving: boolean;
   isUnconfirmed: boolean;
+  canAddImage: boolean;
+  imageUpload: ImageUploadControls;
   onChangeText: (text: string) => void;
   onAdd: () => void;
 }
