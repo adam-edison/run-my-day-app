@@ -8,9 +8,12 @@ import { screenshotSection, withSection } from './body-section.mts';
 const BRANCH = 'pr-screenshots';
 const ROOT = process.cwd();
 
-const [pullRequest, folderText] = process.argv.slice(2);
-if (!/^\d+$/.test(pullRequest ?? '') || !folderText) {
-  throw new Error('Usage: tsx publish.mts <pull request number> <folder of png files>');
+const [pullRequest = '', folderText = ''] = process.argv.slice(2);
+if (!/^\d+$/.test(pullRequest) || !folderText) {
+  throw new Error(
+    'Usage: node_modules/.bin/tsx .agents/skills/pr-screenshots/publish.mts ' +
+      '<pull request number> <folder of png files>'
+  );
 }
 
 const folder = resolve(folderText);
@@ -55,7 +58,8 @@ function startCommit(): string {
 }
 
 function commitScreenshots(): string {
-  const worktree = join(mkdtempSync(join(tmpdir(), `${BRANCH}-`)), 'worktree');
+  const parent = mkdtempSync(join(tmpdir(), `${BRANCH}-`));
+  const worktree = join(parent, 'worktree');
   git(ROOT, ['worktree', 'add', '--quiet', '--detach', worktree, startCommit()]);
   try {
     const target = join(worktree, pullRequest);
@@ -69,21 +73,36 @@ function commitScreenshots(): string {
     pushScreenshots(worktree);
     return git(worktree, ['rev-parse', 'HEAD']);
   } finally {
+    removeWorktree(parent, worktree);
+  }
+}
+
+function removeWorktree(parent: string, worktree: string): void {
+  try {
     git(ROOT, ['worktree', 'remove', worktree]);
+    rmSync(parent, { recursive: true, force: true });
+  } catch {
+    console.log(`SCREENSHOTS WORKTREE LEFT ${worktree}: remove it with git worktree remove`);
   }
 }
 
 function pushScreenshots(worktree: string): void {
   try {
     git(worktree, ['push', '--quiet', 'origin', `HEAD:refs/heads/${BRANCH}`]);
-  } catch {
-    throw new Error(`Pushing ${BRANCH} failed, likely because another run pushed first. Run again.`);
+  } catch (error) {
+    const reason = (error as { stderr?: string }).stderr?.trim() ?? String(error);
+    throw new Error(`Pushing ${BRANCH} failed. When another run pushed first, run again.\n${reason}`);
   }
 }
 
 function updateBody(): void {
   const body = gh(['pr', 'view', pullRequest, '--json', 'body', '--jq', '.body']);
-  const bodyFile = join(mkdtempSync(join(tmpdir(), 'pr-body-')), 'body.md');
+  const parent = mkdtempSync(join(tmpdir(), 'pr-body-'));
+  const bodyFile = join(parent, 'body.md');
   writeFileSync(bodyFile, withSection(body, screenshotSection(screenshots)));
-  gh(['pr', 'edit', pullRequest, '--body-file', bodyFile]);
+  try {
+    gh(['pr', 'edit', pullRequest, '--body-file', bodyFile]);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
 }
