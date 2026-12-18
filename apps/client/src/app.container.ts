@@ -24,6 +24,7 @@ import { RoutineApiClient } from './routine/api/routine-api.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
+import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -55,6 +56,7 @@ export function createAppClients(): AppClients {
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
+    taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),

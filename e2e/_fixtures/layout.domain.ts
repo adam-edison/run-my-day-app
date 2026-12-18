@@ -193,6 +193,15 @@ export interface TaskRefusalLayout {
   isAlertApartFromStepsAndBar: boolean;
 }
 
+export interface CommentsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideEditor: boolean;
+  arePartsApart: boolean;
+  areActionsOnDateLine: boolean;
+  isEachTextInsideItsRow: boolean;
+  areEditButtonsSideBySide: boolean;
+}
+
 export interface NotesLayout {
   isDueAboveNotes: boolean;
   isNotesAboveSteps: boolean;
