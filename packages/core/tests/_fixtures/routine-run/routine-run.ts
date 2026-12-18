@@ -1,7 +1,10 @@
 import { vi } from 'vitest';
 import { createActor } from 'xstate';
 
-import type { DayAndTimeHistory } from '../../../src/day-and-time/day-and-time.domain';
+import type {
+  DayAndTimeHistory,
+  DayAndTimeVersion,
+} from '../../../src/day-and-time/day-and-time.domain';
 import type { Routine } from '../../../src/routine/routine';
 import { createRoutineRunMachine, type RoutineRunApis } from '../../../src/routine-run/routine-run';
 import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
@@ -41,13 +44,21 @@ export function completeAt(task: Task, now: string): Task {
 export function startRun(tasks: Task[], markStepDoneRequest: MarkStepDone) {
   const routine = toRoutine('Morning routine', tasks);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
-  return startRunOf(routine, getRoutine, markStepDoneRequest);
+  return startRunOf(routine, toApis(getRoutine, markStepDoneRequest));
+}
+
+export function startRunWithSettings(tasks: Task[], versions: DayAndTimeVersion[]) {
+  const routine = toRoutine('Morning routine', tasks);
+  const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
+  const apis = toApis(getRoutine, vi.fn());
+  const listDayAndTimeHistory = vi.fn().mockResolvedValue(versions);
+  return startRunOf(routine, { ...apis, dayAndTimeApi: { listDayAndTimeHistory } });
 }
 
 export function startMissingRun() {
   const routine = toRoutine('Morning routine', []);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
-  return startRunOf(routine, getRoutine, vi.fn());
+  return startRunOf(routine, toApis(getRoutine, vi.fn()));
 }
 
 export function toSentTimes(markStepDoneRequest: MarkStepDone): number[] {
@@ -59,16 +70,18 @@ export function toMarkedDone(task: Task) {
   return vi.fn<MarkStepDone>().mockResolvedValue({ type: 'markedDone', task });
 }
 
-function startRunOf(
-  routine: Routine,
+function toApis(
   getRoutine: RoutineRunApis['routineApi']['getRoutine'],
   markStepDoneRequest: MarkStepDone
-) {
-  const apis: RoutineRunApis = {
+): RoutineRunApis {
+  return {
     routineApi: { getRoutine },
     taskApi: { markStepDone: markStepDoneRequest },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
   };
+}
+
+function startRunOf(routine: Routine, apis: RoutineRunApis) {
   const machine = createRoutineRunMachine(apis, { now: () => new Date() });
   const input = { routineId: routine.id, deviceTimeZone: 'America/New_York' };
   const actor = createActor(machine, { input });
