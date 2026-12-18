@@ -66,6 +66,7 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
       <Countdown
         leftMilliseconds={currentEndsAt - now}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
+        isOvertime={state.isOvertime}
       />
       <Button title="Done" variant="primary" onPress={onDone} />
     </Card>

@@ -5,6 +5,7 @@ export interface StepDraft {
   title: string;
   estimateSeconds: number;
   loopCount: number;
+  waitForDone: boolean;
   status: StepStatus;
 }
 

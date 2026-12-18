@@ -31,6 +31,7 @@ describe('undoing a completion in the task editor', () => {
           title: 'Buy stamps',
           estimateSeconds: 1200,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

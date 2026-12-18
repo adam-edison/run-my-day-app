@@ -7,8 +7,9 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
+  defaultStepWaitForDone,
   keepCompletions,
-  keepLoopCounts,
+  keepStepSettings,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -70,6 +71,7 @@ export class TaskService implements TaskServiceInterface {
         title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
+        waitForDone: defaultStepWaitForDone,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -107,7 +109,7 @@ export class TaskService implements TaskServiceInterface {
       : [];
     const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
     const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
-    const stepEdits = keepLoopCounts(before.steps, steps);
+    const stepEdits = keepStepSettings(before.steps, steps);
     const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
     await this.taskEditRefusalService.refuseEdit(before, edit);

@@ -13,7 +13,14 @@ describe('step loops in the task editor', () => {
     const added = addStepDraft([], 'plank');
 
     expect(added).toEqual([
-      { key: 'plank', title: 'Step 1', estimateSeconds: 300, loopCount: 1, status: 'ready' },
+      {
+        key: 'plank',
+        title: 'Step 1',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready',
+      },
     ]);
   });
 
@@ -24,9 +31,17 @@ describe('step loops in the task editor', () => {
         title: '10 push-ups',
         estimateSeconds: 120,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
-      { key: 'rest', title: 'Rest', estimateSeconds: 30, loopCount: 1, status: 'ready' as const },
+      {
+        key: 'rest',
+        title: 'Rest',
+        estimateSeconds: 30,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
 
     expect(changeStepLoopCountDraft(steps, 'push-ups', 3)).toEqual([
@@ -35,18 +50,40 @@ describe('step loops in the task editor', () => {
         title: '10 push-ups',
         estimateSeconds: 120,
         loopCount: 3,
+        waitForDone: false,
         status: 'ready',
       },
-      { key: 'rest', title: 'Rest', estimateSeconds: 30, loopCount: 1, status: 'ready' },
+      {
+        key: 'rest',
+        title: 'Rest',
+        estimateSeconds: 30,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready',
+      },
     ]);
   });
 
   it('keeps the loop counts of pasted steps', () => {
     const steps = [
-      { key: 'rest', title: 'Rest', estimateSeconds: 30, loopCount: 1, status: 'ready' as const },
+      {
+        key: 'rest',
+        title: 'Rest',
+        estimateSeconds: 30,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
     const copied = [
-      { key: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 12, status: 'done' as const },
+      {
+        key: 'plank',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 12,
+        waitForDone: false,
+        status: 'done' as const,
+      },
     ];
 
     const pasted = pasteStepDrafts(steps, {
@@ -56,18 +93,39 @@ describe('step loops in the task editor', () => {
     });
 
     expect(pasted).toEqual([
-      { key: 'rest', title: 'Rest', estimateSeconds: 30, loopCount: 1, status: 'ready' },
-      { key: 'pasted-0', title: 'Plank', estimateSeconds: 60, loopCount: 12, status: 'ready' },
+      {
+        key: 'rest',
+        title: 'Rest',
+        estimateSeconds: 30,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready',
+      },
+      {
+        key: 'pasted-0',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 12,
+        waitForDone: false,
+        status: 'ready',
+      },
     ]);
   });
 
   it('sends the loop count of each step in a save', () => {
     const steps = [
-      { key: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3, status: 'ready' as const },
+      {
+        key: 'plank',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
 
     expect(toStepRequests(steps)).toEqual([
-      { id: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3 },
+      { id: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3, waitForDone: false },
     ]);
   });
 });
