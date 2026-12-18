@@ -5,12 +5,14 @@ import {
   type BottomBarPieceInput,
   bottomBarScrollDistance,
   initialBottomBarContents,
+  pageEndDistance,
 } from './bottom-bar.domain';
 
 export function createBottomBarMachine() {
   return setup({
     types: {} as BottomBarMachineTypes,
     guards: {
+      isAtPageEnd: isAtPageEnd,
       isScrolledDown: isScrolledDown,
       isScrolledUp: isScrolledUp,
     },
@@ -28,6 +30,7 @@ export function createBottomBarMachine() {
       shown: {
         on: {
           pageScrolled: [
+            { guard: 'isAtPageEnd', actions: 'recordOffset' },
             { guard: 'isScrolledDown', target: 'hidden', actions: 'recordOffset' },
             { guard: 'isScrolledUp', actions: 'recordOffset' },
           ],
@@ -36,6 +39,7 @@ export function createBottomBarMachine() {
       hidden: {
         on: {
           pageScrolled: [
+            { guard: 'isAtPageEnd', target: 'shown', actions: 'recordOffset' },
             { guard: 'isScrolledUp', target: 'shown', actions: 'recordOffset' },
             { guard: 'isScrolledDown', actions: 'recordOffset' },
           ],
@@ -43,6 +47,11 @@ export function createBottomBarMachine() {
       },
     },
   });
+}
+
+function isAtPageEnd({ event }: BottomBarPieceInput): boolean {
+  assertEvent(event, 'pageScrolled');
+  return event.distanceToEnd <= pageEndDistance;
 }
 
 function isScrolledDown({ context, event }: BottomBarPieceInput): boolean {
