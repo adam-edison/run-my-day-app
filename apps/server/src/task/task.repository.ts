@@ -90,7 +90,8 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   async lockTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    await this.transaction.select({ id: task.id }).from(task).where(matchesTask).for('update');
+    const select = this.transaction.select({ id: task.id }).from(task).where(matchesTask);
+    await select.for('no key update');
     return this.getTask({ id }, userId);
   }
 

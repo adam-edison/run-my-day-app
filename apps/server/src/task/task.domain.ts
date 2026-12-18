@@ -7,6 +7,7 @@ import type {
   SavedTask,
   StepUpdate,
   Task,
+  TaskEdit,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
@@ -21,6 +22,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
+import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
 
 export interface NewTask extends Pick<
@@ -95,6 +97,15 @@ export interface TaskServiceInput {
   stepEditLogService: StepEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;
+  taskEditRefusalService: TaskEditRefusalServiceInterface;
+}
+
+export interface TaskEditRefusalServiceInterface {
+  refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
+}
+
+export interface TaskEditRefusalServiceInput {
+  routineService: RoutineServiceInterface;
 }
 
 export interface TaskControllerInput {

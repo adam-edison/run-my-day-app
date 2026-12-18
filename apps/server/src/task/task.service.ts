@@ -12,15 +12,11 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
-  isDoneStepChanged,
-  isEndCountBelowCompletions,
   keepCompletions,
-  isLockedTaskEdited,
   keepLoopCounts,
   keepStepProgress,
   type SavedTask,
   type Task,
-  type TaskEdit,
   type TaskIdRequest,
   toLastCompletedAt,
   toStatusAfterSteps,
@@ -33,12 +29,12 @@ import type {
 } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
+  TaskEditRefusalServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneStepChangedError, EndCountBelowCompletionsError, TaskLockedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -46,6 +42,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
+  private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
   private readonly userId: string;
 
   constructor({
@@ -55,6 +52,7 @@ export class TaskService implements TaskServiceInterface {
     stepEditLogService,
     taskRecurrenceService,
     clockClient,
+    taskEditRefusalService,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
@@ -62,6 +60,7 @@ export class TaskService implements TaskServiceInterface {
     this.stepEditLogService = stepEditLogService;
     this.taskRecurrenceService = taskRecurrenceService;
     this.clockClient = clockClient;
+    this.taskEditRefusalService = taskEditRefusalService;
   }
 
   async createTask(request: CreateTaskRequest): Promise<Task> {
@@ -110,7 +109,7 @@ export class TaskService implements TaskServiceInterface {
     const stepEdits = keepLoopCounts(before.steps, steps);
     const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
-    refuseEdit(before, edit);
+    await this.taskEditRefusalService.refuseEdit(before, edit);
 
     const requestedStatus = status ?? before.status;
     const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
@@ -204,19 +203,5 @@ export class TaskService implements TaskServiceInterface {
 
   private readTime(): string {
     return this.clockClient.now().toISOString();
-  }
-}
-
-function refuseEdit(before: Task, edit: TaskEdit): void {
-  if (isLockedTaskEdited(before, edit)) {
-    throw new TaskLockedError();
-  }
-
-  if (isDoneStepChanged(before.steps, edit.steps)) {
-    throw new DoneStepChangedError();
-  }
-
-  if (isEndCountBelowCompletions(edit.repeat)) {
-    throw new EndCountBelowCompletionsError();
   }
 }
