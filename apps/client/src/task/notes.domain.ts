@@ -13,7 +13,17 @@ export interface TaskNotesProps {
 export interface FormattedNotesProps {
   notes: string;
   canEdit: boolean;
-  onEdit: () => void;
+  onEdit: (caret: number) => void;
+}
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+export interface CaretPoint {
+  node: Node;
+  offset: number;
 }
 
 export interface NoteBlocksProps {

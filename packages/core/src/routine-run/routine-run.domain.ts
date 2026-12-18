@@ -47,6 +47,7 @@ interface RoutineRunInput {
 
 export interface RoutineRunContext extends RoutineRunInput {
   routineName: string;
+  timeZone: string;
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
@@ -82,6 +83,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  timeZone: string;
   notes: SaveNote[];
 }
 

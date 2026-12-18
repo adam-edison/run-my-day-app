@@ -1,4 +1,4 @@
-import { router, usePathname } from 'expo-router';
+import { router, useGlobalSearchParams, usePathname, useSegments } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { useAppClients } from '../../app.context';
@@ -9,13 +9,14 @@ const SIGN_IN_ADDRESSES = new Set(['/sign-in', '/create-account']);
 export function useReturnAddress(isSignedIn: boolean, isExpired: boolean): void {
   const { keptInput } = useAppClients();
   const pathname = usePathname();
+  const search = useSearchText();
   const lastAddress = useRef<string | null>(null);
 
   useEffect(() => {
     if (isSignedIn && !SIGN_IN_ADDRESSES.has(pathname)) {
-      lastAddress.current = pathname;
+      lastAddress.current = pathname + search;
     }
-  }, [isSignedIn, pathname]);
+  }, [isSignedIn, pathname, search]);
 
   useEffect(() => {
     if (isExpired && lastAddress.current !== null) {
@@ -31,4 +32,14 @@ export function useReturnAddress(isSignedIn: boolean, isExpired: boolean): void 
       router.replace(returnAddress);
     }
   }, [isSignedIn, keptInput]);
+}
+
+function useSearchText(): string {
+  const segments: string[] = useSegments();
+  const params = useGlobalSearchParams();
+  const entries = Object.entries(params).flatMap(([key, value]): [string, string][] =>
+    segments.includes(`[${key}]`) || typeof value !== 'string' ? [] : [[key, value]]
+  );
+  const text = new URLSearchParams(entries).toString();
+  return text === '' ? '' : `?${text}`;
 }

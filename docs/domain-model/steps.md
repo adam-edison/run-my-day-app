@@ -42,6 +42,14 @@ Pack gym bag, estimate 5 min, wait for done
            countdown 0    you confirm done -> overtime +2:15, real time 7:15
 ```
 
+While a run plays, it shows when it will end: now, plus the current step's time left, plus the estimates of the steps after it. A step in overtime has no time left. A step that ends early moves the end time earlier. Overtime and a pause move it later, because the clock runs while the current step's time left stays the same. An extension moves it later by its length. Skipping the current step takes its time left out, and skipping a later step takes its estimate out.
+
+```text
+07:30  run starts: Make bed 5 min, Shower 10 min, Dress 5 min -> ends 07:50
+07:33  you confirm Make bed done, 2 min early                  -> ends 07:48
+07:43  Shower's time runs out, Dress starts                    -> ends 07:48
+```
+
 Run My Day announces nothing when a step's countdown reaches zero. When a step without "wait for done" reaches zero, it ends and the next step starts. The only sound then is the next step's start announcement, if that step has it on. When a step with "wait for done" reaches zero, it enters overtime with no sound. The only sound in overtime is the nag, if the step has nagging on.
 
 Nagging is a repeated announcement that plays while a step needs your input. Nagging is a setting on the step, off by default. Turning it on requires an interval of at least 30 seconds, 30 seconds by default. A step needs your input in two cases:
@@ -519,18 +527,21 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 ## Groups
 
-A task or a session can put consecutive steps into a group. A group contains only steps and other groups. Groups nest at most 3 levels deep, counting the outer group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
+A task or a session can put consecutive steps into a group. Groups go two levels deep: a group contains steps, or groups that contain only steps. A group inside a group cannot contain another group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
 
 ```text
-Tabata task
+Push-up workout task
   Group "Set"              x 3 loops
-    Group "Round"          x 8 loops
-      Step "Work"  20 s
-      Step "Rest"  10 s
-    Step "Set break"  60 s
+    Group "Rep"            x 10 loops
+      Step "Down"  2 s
+      Step "Up"    2 s
+    Step "Rest"  60 s
 
-runs: 8 x (Work, Rest), Set break, three times
-estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
+runs: 10 x (Down, Up), then Rest, three times; Rest also runs after the third set
+estimate: ((2 s + 2 s) x 10 + 60 s) x 3 = 5 min
+the task completes once, when the third Rest ends
+
+put a group inside Group "Rep"   -> refused, Group "Rep" is already inside Group "Set"
 ```
 
 ## Loops

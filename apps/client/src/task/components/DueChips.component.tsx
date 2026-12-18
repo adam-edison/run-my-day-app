@@ -7,7 +7,6 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import { useDueDialog } from '../hooks/use-due-dialog.hook';
 import type { DueChipsProps } from '../quick-add.domain';
-import { REPEAT_NEEDS_DATE_REASON } from '../task.messages';
 import { DueDialog } from './DueDialog.component';
 import { QuickAddChip } from './QuickAddChip.component';
 
@@ -50,8 +49,7 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
         leading={<RepeatIcon {...iconProps} />}
         text={repeat === null ? 'Repeat' : toRepeatChipText(repeat)}
         isChosen={repeat !== null}
-        canChoose={canChoose && parsedDue !== null}
-        disabledReason={parsedDue === null ? REPEAT_NEEDS_DATE_REASON : undefined}
+        canChoose={canChoose}
         onPress={() => {
           setRepeatFocused(true);
           dialog.open();
