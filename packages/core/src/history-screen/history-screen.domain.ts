@@ -7,6 +7,31 @@ import type {
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
+export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
+
+export type HistoryStepEvent = Exclude<
+  Extract<ActivityEvent, { itemType: 'step' }>,
+  { eventType: 'run' }
+>;
+
+export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }>;
+
+export interface HistoryStepValue {
+  title: string;
+  estimateSeconds: number;
+  loopCount: number;
+}
+
+type HistoryChange<Value> = { old: Value | null; new: Value | null } | undefined;
+
+type HistoryFormat<Value> = (value: Value | null) => HistoryValue;
+
+export type HistoryFieldMaker = <Value>(
+  label: string,
+  change: HistoryChange<Value>,
+  format: HistoryFormat<Value>
+) => HistoryField[];
+
 export interface HistoryApiInterface {
   listActivityLog(signal: AbortSignal): Promise<ActivityEvent[]>;
 }
@@ -52,6 +77,18 @@ export const historyKindLabels: Record<HistoryItemKind, string> = {
   comment: 'Comment',
 };
 
+export type HistoryValue = { type: 'text'; text: string } | { type: 'list'; items: string[] };
+
+export type HistoryField =
+  | { label: string; type: 'value'; value: HistoryValue }
+  | { label: string; type: 'change'; before: HistoryValue; after: HistoryValue };
+
+export interface HistoryEntryDetails {
+  title: string;
+  heading: string;
+  fields: HistoryField[];
+}
+
 export interface HistoryEntry {
   id: string;
   time: string;
@@ -59,6 +96,20 @@ export interface HistoryEntry {
   kind: HistoryItemKind;
   routineName: string | null;
   change: string;
+  details: HistoryEntryDetails;
+}
+
+export interface EventTitles {
+  titles: Map<string, string>;
+  relatedTitles: Map<string, Map<string, string>>;
+}
+
+export interface HistoryDetailsMoment {
+  today: string;
+  dayLabel: string;
+  time: string;
+  title: string;
+  relatedTitles: Map<string, string>;
 }
 
 export interface HistoryDay {
@@ -80,7 +131,6 @@ export interface HistoryDaysInput {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
-  statusMoments: Set<string>;
   stepRunCounts: Map<string, number>;
 }
 
@@ -90,6 +140,8 @@ export interface HistoryScreenContext {
   routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
   filter: HistoryFilter;
+  openEntryId: string | null;
+  isEntryOpen: boolean;
 }
 
 export type HistoryScreenEvent =
@@ -97,6 +149,8 @@ export type HistoryScreenEvent =
   | { type: 'searched'; search: string }
   | { type: 'kindChosen'; kind: HistoryKindFilter }
   | { type: 'rangeChosen'; range: HistoryRange }
+  | { type: 'entryOpened'; id: string }
+  | { type: 'entryClosed' }
   | {
       type: 'loaded';
       events: ActivityEvent[];
@@ -117,4 +171,6 @@ export const initialHistoryScreenContext: HistoryScreenContext = {
   routines: [],
   dayAndTimeHistory: [],
   filter: { search: '', kind: 'all', range: 'last7Days' },
+  openEntryId: null,
+  isEntryOpen: false,
 };

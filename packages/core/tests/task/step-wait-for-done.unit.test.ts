@@ -178,9 +178,36 @@ describe('wait for done on a step', () => {
       filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.map(({ title, change }) => [title, change])).toEqual([
-      ['Put on shoes', 'Wait for done off'],
-      ['Pack gym bag', 'Wait for done on'],
+    const rows = days[0]?.entries.map(({ title, change, details }) => [
+      title,
+      change,
+      details.fields,
+    ]);
+    expect(rows).toEqual([
+      [
+        'Put on shoes',
+        'Edited',
+        [
+          {
+            label: 'Wait for done',
+            type: 'change',
+            before: { type: 'text', text: 'On' },
+            after: { type: 'text', text: 'Off' },
+          },
+        ],
+      ],
+      [
+        'Pack gym bag',
+        'Edited',
+        [
+          {
+            label: 'Wait for done',
+            type: 'change',
+            before: { type: 'text', text: 'Off' },
+            after: { type: 'text', text: 'On' },
+          },
+        ],
+      ],
     ]);
   });
 });

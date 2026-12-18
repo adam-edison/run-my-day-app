@@ -1,6 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
+import { historyField } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
 import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -8,7 +9,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('History entries', () => {
-  test('shows one Task row with the rename and due date of one visit, one Added row for a step renamed in the same visit, nothing for a step added and deleted, and Steps reordered for a move', async ({
+  test('shows one Task row with the rename and due date of one visit, one Added row for a step renamed in the same visit, nothing for a step added and deleted, and an Edited row for a move that opens to the step order', async ({
     page,
   }) => {
     const saved = page.getByText('All changes saved');
@@ -55,20 +56,33 @@ test.describe('History entries', () => {
 
     await expect(entries).toHaveCount(4);
     await expect(entries.nth(0)).toContainText('Pay December rent');
-    await expect(entries.nth(0)).toContainText('Steps reordered');
+    await expect(entries.nth(0)).toContainText('Edited');
     await expect(entries.nth(1)).toContainText('Sweep floor');
     await expect(entries.nth(1)).toContainText('Added');
     await expect(entries.nth(1).getByText('Step', { exact: true })).toBeVisible();
     await expect(entries.nth(2)).toContainText('Pay December rent');
-    await expect(
-      entries.nth(2).getByText(/^Renamed\sfrom\sPay\srent\s·\sDue\s\d{1,2}\s[A-Z][a-z]{2}$/)
-    ).toBeVisible();
+    await expect(entries.nth(2)).toContainText('Edited');
     await expect(entries.nth(3)).toContainText('Added');
     await expect(today.getByText('Mop')).toHaveCount(0);
     for (const entry of await entries.all()) {
       await expect(entry.getByText(/^\d{1,2}:\d{2}$/)).toBeVisible();
     }
     await expect(entries.nth(0).getByText('Task', { exact: true })).toBeVisible();
+
+    await entries.nth(0).getByRole('button').click();
+    const reorder = page.getByRole('dialog', { name: 'Pay December rent' });
+    await expect(historyField(reorder, 'Step order')).toContainText(
+      /Before1\. .*After1\. Sweep floor/
+    );
+    await reorder.getByRole('button', { name: 'Close' }).click();
+    await entries.nth(2).getByRole('button').click();
+    const rename = page.getByRole('dialog', { name: 'Pay December rent' });
+    await expect(historyField(rename, 'Title')).toHaveText(
+      'TitleBeforePay rentAfterPay December rent'
+    );
+    await expect(historyField(rename, 'Due')).toContainText(
+      /BeforeNo due dateAfter\d{1,2} [A-Z][a-z]{2}/
+    );
   });
 
   test('lists the date range choices, shows All time on the button after choosing it, and fits a History day at phone size', async ({

@@ -9,11 +9,7 @@ import {
   toUserDate,
 } from '../day-and-time/user-date.helpers';
 import { toDayText } from '../task/due-text.helpers';
-import { toEndCountText, toRepeatText } from '../task/repeat-text.helpers';
-import type { Repeat } from '../task/repeat.domain';
-import { formatEstimate } from '../task/task-estimate.helpers';
-import { type Due, stepStatusLabels, taskStatusLabels } from '../task/task.domain';
-import { taskPriorityLabels } from '../task/task-priority.domain';
+import { historyEventTypeTexts, toEntryDetails } from './history-entry-details.helpers';
 import { isShown } from './history-filter.helpers';
 import { toEventTitles } from './history-titles.helpers';
 import { toRunEndedText, toStepRunCounts, toStepRunText } from './history-run-text.helpers';
@@ -23,13 +19,6 @@ import type {
   HistoryEntry,
   HistoryMoment,
 } from './history-screen.domain';
-
-const eventTypeTexts = {
-  added: 'Added',
-  deleted: 'Deleted',
-  archived: 'Archived',
-  restored: 'Restored',
-} as const;
 
 export function toHistoryDays({
   events,
@@ -43,142 +32,65 @@ export function toHistoryDays({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
-  const titles = toEventTitles(newestFirst, tasks, routines);
-  const statusMoments = toStatusMoments(events);
+  const { titles, relatedTitles } = toEventTitles(newestFirst, tasks, routines);
   const stepRunCounts = toStepRunCounts(events);
-  const moment = { history, today, statusMoments, stepRunCounts };
+  const moment = { history, today, stepRunCounts };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
     const title = titles.get(event.id) ?? '';
-    const entry = toEntry(event, title, moment);
+    const related = relatedTitles.get(event.id) ?? new Map<string, string>();
     const date = toUserDate(history, event.occurredAt);
+    const shownTexts = {
+      title,
+      routineName: event.eventType === 'run' ? event.changes.routineName : null,
+      kind: event.itemType,
+      change: toChangeText(event, stepRunCounts),
+    };
     const lastDay = days.at(-1);
 
-    if (!isShown(entry, date, { filter, today })) {
+    if (!isShown(shownTexts, date, { filter, today })) {
       continue;
     }
+
+    const dayLabel = toDayLabel(date, today);
+    const entry = toEntry(event, { title, related, dayLabel }, moment);
 
     if (lastDay?.date === date) {
       lastDay.entries.push(entry);
     } else {
-      days.push({ date, label: toDayLabel(date, today), entries: [entry] });
+      days.push({ date, label: dayLabel, entries: [entry] });
     }
   }
 
   return days;
 }
 
-function toStatusMoments(events: ActivityEvent[]): Set<string> {
-  const statusEvents = events.filter(event => event.eventType === 'statusChanged');
-  const keys = statusEvents.map(toMomentKey);
-  return new Set(keys);
-}
-
-function toMomentKey(event: ActivityEvent): string {
-  return `${event.itemId} ${event.occurredAt}`;
-}
-
-function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): HistoryEntry {
+function toEntry(
+  event: ActivityEvent,
+  { title, related, dayLabel }: { title: string; related: Map<string, string>; dayLabel: string },
+  moment: HistoryMoment
+): HistoryEntry {
   const instant = Temporal.Instant.from(event.occurredAt);
   const timeZone = toTimeZoneAt(moment.history, event.occurredAt);
-  const change = toChangeText(event, moment);
   const time = toClockText(instant, timeZone);
+  const change = toChangeText(event, moment.stepRunCounts);
+  const detailsMoment = { today: moment.today, dayLabel, time, title, relatedTitles: related };
+  const details = toEntryDetails(event, detailsMoment);
   const routineName = event.eventType === 'run' ? event.changes.routineName : null;
-  return { id: event.id, time, title, kind: event.itemType, routineName, change };
+  return { id: event.id, time, title, kind: event.itemType, routineName, change, details };
 }
 
-function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
-  if (event.eventType === 'runStarted') {
-    return 'Run started';
-  }
-
+function toChangeText(event: ActivityEvent, stepRunCounts: Map<string, number>): string {
   if (event.eventType === 'runEnded') {
-    return toRunEndedText(moment.stepRunCounts.get(event.changes.runId) ?? 0);
+    return toRunEndedText(stepRunCounts.get(event.changes.runId) ?? 0);
   }
 
   if (event.eventType === 'run') {
     return toStepRunText(event);
   }
 
-  if (event.eventType === 'statusChanged') {
-    return toStatusChangeText(event);
-  }
-
-  if (event.eventType !== 'edited') {
-    return eventTypeTexts[event.eventType];
-  }
-
-  if (event.itemType === 'comment') {
-    return `Edited · was “${event.changes.text.old}”`;
-  }
-
-  const parts = event.itemType === 'task' ? toTaskEditParts(event, moment) : toStepEditParts(event);
-  return parts.filter(part => part !== '').join(' · ');
-}
-
-function toTaskEditParts(
-  event: Extract<ActivityEvent, { itemType: 'task'; eventType: 'edited' }>,
-  moment: HistoryMoment
-): string[] {
-  const { title, priority, notes, steps, stepOrder, due, repeat } = event.changes;
-  const momentKey = toMomentKey(event);
-  const isStatusMoment = moment.statusMoments.has(momentKey);
-  return [
-    title === undefined ? '' : `Renamed from ${title.old}`,
-    priority === undefined ? '' : `Priority changed to ${taskPriorityLabels[priority.new]}`,
-    due === undefined ? '' : toDueChangeText(due.new, moment.today),
-    notes === undefined ? '' : 'Notes changed',
-    repeat === undefined ? '' : toRepeatChangeText(repeat.new, isStatusMoment),
-    steps === undefined ? '' : 'Steps changed',
-    stepOrder === undefined ? '' : 'Steps reordered',
-  ];
-}
-
-function toRepeatChangeText(repeat: Repeat | null, isStatusMoment: boolean): string {
-  if (repeat === null) {
-    return isStatusMoment ? 'Repeat ended' : 'Repeat removed';
-  }
-
-  if (isStatusMoment && repeat.type !== 'specificDates' && repeat.ends.type === 'afterCount') {
-    return toEndCountText(repeat.ends);
-  }
-
-  const text = toRepeatText(repeat);
-  return `Repeats ${text}`;
-}
-
-function toStepEditParts(
-  event: Extract<ActivityEvent, { itemType: 'step'; eventType: 'edited' }>
-): string[] {
-  const { title, estimateSeconds, loopCount, waitForDone } = event.changes;
-  const estimate =
-    estimateSeconds === undefined
-      ? ''
-      : `Length ${formatEstimate(estimateSeconds.old)} → ${formatEstimate(estimateSeconds.new)}`;
-  const loops = loopCount === undefined ? '' : `Loops ${loopCount.old} → ${loopCount.new}`;
-  const waiting =
-    waitForDone === undefined ? '' : `Wait for done ${waitForDone.new ? 'on' : 'off'}`;
-  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate, loops, waiting];
-}
-
-function toStatusChangeText(event: Extract<ActivityEvent, { eventType: 'statusChanged' }>): string {
-  if (event.itemType === 'task') {
-    return `Status changed to ${taskStatusLabels[event.changes.status.new]}`;
-  }
-
-  const label = stepStatusLabels[event.changes.status.new];
-  const timeSpent = event.changes.timeSpentSeconds?.new ?? null;
-  return timeSpent === null ? label : `${label} · ${formatEstimate(timeSpent)}`;
-}
-
-function toDueChangeText(due: Due | null, today: string): string {
-  if (due === null) {
-    return 'Due date removed';
-  }
-
-  const time = due.time === null ? '' : ` ${due.time}`;
-  return `Due ${toDayText(due.date, today)}${time}`;
+  return historyEventTypeTexts[event.eventType];
 }
 
 function toDayLabel(date: string, today: string): string {

@@ -43,6 +43,18 @@ describe('routine archives and restores in History', () => {
         kind: 'routine',
         routineName: null,
         change: 'Restored',
+        details: {
+          title: 'Cleaning routine',
+          heading: 'Routine · Restored · Today · Wed 16 Dec · 15:05',
+          fields: [
+            {
+              label: 'Archived',
+              type: 'change',
+              before: { type: 'text', text: 'Yes' },
+              after: { type: 'text', text: 'No' },
+            },
+          ],
+        },
       },
       {
         id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
@@ -51,6 +63,18 @@ describe('routine archives and restores in History', () => {
         kind: 'routine',
         routineName: null,
         change: 'Archived',
+        details: {
+          title: 'Cleaning routine',
+          heading: 'Routine · Archived · Today · Wed 16 Dec · 15:00',
+          fields: [
+            {
+              label: 'Archived',
+              type: 'change',
+              before: { type: 'text', text: 'No' },
+              after: { type: 'text', text: 'Yes' },
+            },
+          ],
+        },
       },
     ]);
   });

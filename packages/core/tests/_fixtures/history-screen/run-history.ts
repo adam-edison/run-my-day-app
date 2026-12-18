@@ -19,16 +19,14 @@ interface RunHistoryInput {
   search: string;
 }
 
+export function toRunHistoryDetails({ events, tasks, kind, search }: RunHistoryInput) {
+  return toRunHistoryDays({ events, tasks, kind, search }).flatMap(day =>
+    day.entries.map(({ details }) => [details.heading, details.fields])
+  );
+}
+
 export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInput) {
-  const days = toHistoryDays({
-    events,
-    tasks,
-    routines: [],
-    dayAndTimeHistory,
-    deviceTimeZone: 'UTC',
-    now: '2026-03-03T12:00:00.000Z',
-    filter: { search, kind, range: 'allTime' },
-  });
+  const days = toRunHistoryDays({ events, tasks, kind, search });
   return days.flatMap(day =>
     day.entries.map(({ time, title, kind: rowKind, routineName, change }) => [
       time,
@@ -113,4 +111,16 @@ export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
       timeSpentSeconds: 600,
     })),
   };
+}
+
+function toRunHistoryDays({ events, tasks, kind, search }: RunHistoryInput) {
+  return toHistoryDays({
+    events,
+    tasks,
+    routines: [],
+    dayAndTimeHistory,
+    deviceTimeZone: 'UTC',
+    now: '2026-03-03T12:00:00.000Z',
+    filter: { search, kind, range: 'allTime' },
+  });
 }

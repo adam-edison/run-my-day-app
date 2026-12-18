@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readDigitDialogLayout, readStepRowsLayout } from './_fixtures/step-layout';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -197,8 +198,7 @@ test.describe('step loops', () => {
     await expect(saved).toBeVisible();
     await openHistory(page);
 
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Push-ups' }).filter({ hasText: 'Loops 1 → 12' })
-    ).toHaveCount(1);
+    const entry = await openHistoryEntry(page, { title: 'Push-ups', change: 'Edited' });
+    await expect(historyField(entry, 'Loops')).toHaveText('LoopsBefore1After12');
   });
 });

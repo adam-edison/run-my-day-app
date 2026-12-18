@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
 
 describe('notes changes on the History page', () => {
-  it('shows a notes edit as Notes changed, without the notes text', () => {
+  it('shows a notes edit as Edited, and opens it to the whole old and new notes', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
     const days = toHistoryDays({
@@ -49,7 +49,15 @@ describe('notes changes on the History page', () => {
     });
 
     expect(days[0]?.entries.map(({ title, change }) => ({ title, change }))).toEqual([
-      { title: 'Fix sink', change: 'Notes changed' },
+      { title: 'Fix sink', change: 'Edited' },
+    ]);
+    expect(days[0]?.entries[0]?.details.fields).toEqual([
+      {
+        label: 'Notes',
+        type: 'change',
+        before: { type: 'text', text: 'No notes' },
+        after: { type: 'text', text: '## Parts\n\n- Washer' },
+      },
     ]);
   });
 });

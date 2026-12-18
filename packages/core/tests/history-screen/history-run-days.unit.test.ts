@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   toRunEndedEvent,
+  toRunHistoryDetails,
   toRunHistoryRows,
   toRunStartedEvent,
   toStepRunEvent,
@@ -138,6 +139,48 @@ describe('History days with a routine run', () => {
 
     expect(rows).toEqual([
       ['9:00', 'Brush teeth', 'step', 'Evening', 'est 2 min · real 1 min 30 s · Done'],
+    ]);
+  });
+
+  it('shows the run details of the run start, the step run, and the run end', () => {
+    const runId = '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f';
+    const stepId = '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a';
+    const events = [
+      toRunStartedEvent(runId, 'Evening', '2026-03-03T08:00:00.000Z'),
+      toStepRunEvent(runId, {
+        stepId,
+        routineName: 'Evening',
+        startedAt: '2026-03-03T08:00:00.000Z',
+        estimateSeconds: 120,
+        realSeconds: 90,
+      }),
+      toRunEndedEvent(runId, 'Evening', '2026-03-03T08:02:00.000Z'),
+    ];
+    const tasks = [toTaskWithSteps([{ id: stepId, title: 'Brush teeth' }])];
+
+    const details = toRunHistoryDetails({ events, tasks, kind: 'all', search: '' });
+
+    expect(details).toEqual([
+      [
+        'Routine · Run ended · Today · Tue 3 Mar · 8:02',
+        [
+          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
+          { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Complete' } },
+        ],
+      ],
+      [
+        'Step · Run · Today · Tue 3 Mar · 8:00',
+        [
+          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
+          { label: 'Estimate', type: 'value', value: { type: 'text', text: '2 min' } },
+          { label: 'Real time', type: 'value', value: { type: 'text', text: '1 min 30 s' } },
+          { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Done' } },
+        ],
+      ],
+      [
+        'Routine · Run started · Today · Tue 3 Mar · 8:00',
+        [{ label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } }],
+      ],
     ]);
   });
 });
