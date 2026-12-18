@@ -9,6 +9,7 @@ import {
   PLACES,
   caseKey,
   casesToTest,
+  isWaitingForDeveloper,
   escapeHtml,
   latestResult,
   listTickets,
@@ -215,7 +216,11 @@ function countResults(report: string, caseCount: number) {
 }
 
 function isWaiting(ticket: string): boolean {
-  return casesToTest(PLACES, ticket) > 0;
+  return isWaitingForDeveloper({
+    casesToTest: casesToTest(PLACES, ticket),
+    stepsChangedAt: stepsChangedAt(ticket),
+    submittedAt: submittedAt(ticket),
+  });
 }
 
 function lastSubmission(ticket: string, caseCount: number): string {
