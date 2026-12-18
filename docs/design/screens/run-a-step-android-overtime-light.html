@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run My Day · Step started by hand, in overtime · Android · light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}html,body{overflow:hidden}
+.phone{position:relative;width:393px;height:659px;display:flex;flex-direction:column;background:#FBF7EF;color:#2A2116;font-family:'Outfit',ui-sans-serif,system-ui,sans-serif;font-size:14px;overflow:hidden}
+button{font-family:inherit;color:inherit}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;cursor:pointer}
+.top{display:flex;align-items:center;gap:4px;padding:8px 14px 0 4px;min-height:52px}
+.path{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:0;list-style:none;font-size:14px;color:#6B5C47;white-space:nowrap}
+.path li{display:inline-flex;align-items:center;gap:4px}
+.timer{position:relative;border-radius:28px;background:#F5EEDF;overflow:hidden;display:flex;align-items:center;justify-content:center;border:2px solid #E2A33B}
+.timer span{position:relative;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#875100}
+.controls{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:999px;font-weight:500;font-size:15px;cursor:pointer;background:transparent;border:1px solid #9C8C70}
+.btn.primary{background:#E2A33B;border:0;font-weight:600;font-size:17px}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="top"><button type="button" class="icon-btn" aria-label="Back to task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button></div>
+<main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:8px 20px 28px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<ol class="path" aria-label="Task">
+<li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Post office</li>
+</ol>
+<h1 style="margin:0;font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-align:center">Buy stamps</h1>
+</div>
+<div class="timer" role="timer" aria-label="15 minutes over time" style="width:224px;height:160px"><span style="font-size:60px">+15:00</span></div>
+<div class="controls">
+<button type="button" class="btn primary" style="height:52px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Done</button>
+<button type="button" class="btn" style="height:44px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12"/><path d="M15 6v12"/></svg>Pause</button>
+</div>
+</main>
+</div>
+</body>
+</html>
