@@ -105,15 +105,14 @@ describe('routines inside routines in the routine editor', () => {
   it('shows the loop refusal when the server refuses a routine that another tab made lead back', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const weekday = toRoutine('weekday', 'Weekday routine', []);
-    const morning = toRoutine('morning', 'Morning routine', [cleaning]);
-    const { clients, routineApi } = createRoutineClients([cleaning, weekday, morning], []);
+    const { clients, routineApi } = createRoutineClients([cleaning, weekday], []);
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Task or routine'), 'Weekday');
     const elsewhere = {
       id: 'weekday',
       name: 'Weekday routine',
-      entries: [{ routineId: 'morning' }],
+      entries: [{ routineId: 'cleaning' }],
     };
     await routineApi.saveRoutine(elsewhere, new AbortController().signal);
 
