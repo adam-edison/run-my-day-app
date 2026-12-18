@@ -67,6 +67,10 @@ export interface AreaLinksProps {
   currentArea: NavigationArea | null;
 }
 
+export interface BottomBarProps extends AreaLinksProps {
+  onHeightChange: (height: number) => void;
+}
+
 export interface AreaLinkProps {
   area: NavigationArea;
   isCurrent: boolean;
