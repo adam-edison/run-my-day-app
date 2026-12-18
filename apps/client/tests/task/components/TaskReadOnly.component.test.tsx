@@ -18,8 +18,10 @@ describe('a Done or Canceled task in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Pay rent',
@@ -66,8 +68,10 @@ describe('a Done or Canceled task in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'canceled' as const,
       priority: 'high' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Call the bank',
@@ -117,8 +121,10 @@ describe('a Done or Canceled task in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'done' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Shower',

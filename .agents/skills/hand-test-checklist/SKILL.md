@@ -30,7 +30,8 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Build the branch with `npm install` and `npm run build:web` in its worktree.
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
-- Wait for `COPY READY http://localhost:<port> sign-up 200` in the log.
+- Wait for `COPY READY http://localhost:<port>` in the log, after `COPY SIGN-UP http://localhost:<port> 200`.
+- Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
 - Put the copy's address in the preconditions, then run the format check again.
 
 ## 4. Put the checklist on the page
@@ -39,7 +40,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - When the checklist server does not answer at http://localhost:3099, start `node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts`, with its output appended to `/tmp/test-copy/checklist-server.log`.
 - Copy the steps file to `~/run-my-day-hand-tests/`.
 - Run `gh pr ready <number>` for each pull request of the branch.
-- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
+- Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|COPY|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
 
 ## 5. Act on each result
 
@@ -53,6 +54,15 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - Each `CONFLICTS <pull request>` line means an open pull request that is not a draft conflicts with main. The server checks every minute and reports each conflicting commit once, and the merge list marks it "Merge conflicts with main". Send it to the ticket's builder to merge main, resolve, renumber any clashing migration, run the full check, and push at once.
 - Each `CHECKS FAILED <pull request>` line means a pull request in the merge queue has a failing GitHub check. The server checks the queue every minute and reports each failing commit once, and the page marks it "Checks failing" instead of offering it for merge. Read the failure with `gh pr checks <pull request>` and `gh run view <run id> --log-failed`, and send it to the ticket's builder to fix at once.
 - When every case passes and no note asks for a change, add each of the ticket's pull requests to `/tmp/test-copy/merge-queue.json`, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`. Add a pull request with nothing to test on screen the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links, and drops each one once it merges.
+
+## Ask the developer a decision
+
+Every question for the developer, including a build plan to confirm, goes on the checklist page, never only in chat.
+
+- Write `~/run-my-day-hand-tests/decisions/<ticket>-<short-name>.md`. Its first line is `# <the question>`. Then give the background, the current code with file and lines, and the proposed change, in short paragraphs. Write each option as a list item that starts `- **A. <option>**`, with its cost, and mark the recommended one.
+- The page lists each decision without a newer answer under "Decisions waiting for you", with a choice for each option letter and a notes field.
+- Each `RESULTS decision-<file name>` line means the developer answered in `~/run-my-day-hand-tests/results/decision-<file name>-<time>.md`. Read it at once and act on it.
+- In chat, say only that a decision is waiting on the page, with its title.
 
 ## After a fix
 

@@ -5,7 +5,7 @@ import {
   readVisibleName,
 } from './_fixtures/routine-delete';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -23,7 +23,7 @@ test.describe('delete a routine', () => {
     page,
   }) => {
     const dialog = page.getByRole('dialog', { name: 'Delete this routine?' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).filter({
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' }).filter({
       visible: true,
     });
     await createAccount(page, 'delete-routine@example.com');
@@ -92,7 +92,7 @@ test.describe('delete a routine', () => {
   });
 
   test('returns to the outer routine without the deleted included routine', async ({ page }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).filter({
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' }).filter({
       visible: true,
     });
     await createAccount(page, 'delete-included-routine@example.com');

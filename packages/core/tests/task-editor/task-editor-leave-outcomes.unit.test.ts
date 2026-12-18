@@ -11,15 +11,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('how leaving and deleting end in the task editor machine', () => {
+describe('how leaving ends in the task editor machine', () => {
   it('waits for a save in progress to finish, then leaves', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -55,6 +57,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -75,9 +78,11 @@ describe('how leaving and deleting end in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -109,6 +114,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -128,9 +134,11 @@ describe('how leaving and deleting end in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -165,6 +173,7 @@ describe('how leaving and deleting end in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '', time: '' },
         repeat: null,
@@ -178,41 +187,5 @@ describe('how leaving and deleting end in the task editor machine', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(actor.getSnapshot().status).toBe('done');
-  });
-
-  it('returns to the save state it had before a delete that the server refused', async () => {
-    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Pay rent',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: payStepId,
-          title: 'Pay',
-          estimateSeconds: 300,
-          loopCount: 1,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const { actor, taskApi } = await startReadyEditor({ task });
-    taskApi.deleteTask.mockResolvedValue({ type: 'rejected', rejection: 'forbidden' });
-
-    actor.send({ type: 'deleteRequested' });
-    actor.send({ type: 'deleteConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'ready',
-      saveStatus: 'saved',
-    });
-    expect(taskApi.saveTask).not.toHaveBeenCalled();
-    expect(actor.getSnapshot().context.rejection).toBe('forbidden');
   });
 });

@@ -1,6 +1,8 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
+import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
+import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import {
   isTitleInvalid,
   mergeTask,
@@ -106,9 +108,19 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
   return { taskTitleError: readTitleError(event.title), taskAddProblem: null };
 }
 
-export function toNewTaskRequest({ context, event }: RoutineEditorPieceInput): CreateTaskInput {
+export function toNewTaskRequest(
+  effects: RoutineEditorEffects,
+  { context, event }: RoutineEditorPieceInput
+): CreateTaskInput {
   assertEvent(event, 'newTaskRequested');
-  const request = { title: taskTitleSchema.parse(event.title), operationId: event.operationId };
+  const deviceTimeZone = effects.readDeviceTimeZone();
+  const history = toDayAndTimeHistory(context.dayAndTimeHistory, deviceTimeZone);
+  const now = effects.readNow();
+  const today = toUserDate(history, now);
+  const { repeat } = toPresetRepeat({ preset: 'daily', dueDate: today, repeat: null });
+  const due = { date: today, time: null };
+  const title = taskTitleSchema.parse(event.title);
+  const request = { title, due, repeat, operationId: event.operationId };
   return toRetryRequest(context.unconfirmedTaskRequest, request);
 }
 

@@ -41,9 +41,11 @@ export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  lastCompletedAt: string | null;
 }
 
 export interface TaskRepositoryInterface {
@@ -66,6 +68,7 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']>;
 }
 
 export interface TaskRecurrenceServiceInput {

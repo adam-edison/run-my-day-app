@@ -16,6 +16,7 @@ import {
   type Step,
   type Task,
   type TaskIdRequest,
+  toLastCompletedAt,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -95,10 +96,12 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       title,
       status,
       priority,
+      notes: '',
       createdAt,
       steps,
       due,
       repeat,
+      lastCompletedAt: null,
     };
     this.savedTasks.push(task);
 
@@ -129,9 +132,12 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = request.title;
     task.priority = request.priority ?? task.priority;
+    task.notes = request.notes ?? task.notes;
     task.due = request.due;
     task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
-    task.status = toStatusAfterSteps(task.steps, requestedStatus);
+    const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
+    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    task.status = savedStatus;
     task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
@@ -167,6 +173,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.status = request.status;
     task.due = request.due;
     task.repeat = request.repeat;
+    task.lastCompletedAt = request.lastCompletedAt;
     return { type: 'restored', task: { ...task } };
   }
 
@@ -193,7 +200,9 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   private saveProgress(task: Task, steps: Step[]): void {
     task.steps = steps;
-    task.status = toStatusAfterSteps(steps, task.status);
+    const savedStatus = toStatusAfterSteps(steps, task.status);
+    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    task.status = savedStatus;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
   }
 }

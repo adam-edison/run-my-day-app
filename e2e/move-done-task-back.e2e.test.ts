@@ -1,5 +1,5 @@
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 

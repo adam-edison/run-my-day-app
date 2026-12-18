@@ -31,7 +31,7 @@ test.describe('task view after tasks change', () => {
       conditions: [{ type: 'condition', property: 'title', operator: 'contains', value: 'reply' }],
     });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies' }).click();
+    await views.getByRole('button', { name: 'Replies', exact: true }).click();
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/, /^Reply to Ann/]);
 
     await page.getByRole('link', { name: 'Reply to boss', exact: true }).click();
@@ -41,7 +41,9 @@ test.describe('task view after tasks change', () => {
 
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to Ann/]);
-    await expect(views.getByRole('button', { name: 'Replies' })).toHaveText('Replies2');
+    await expect(views.getByRole('button', { name: 'Replies', exact: true })).toHaveText(
+      'Replies2'
+    );
 
     await page.getByRole('link', { name: 'Reply to Sam', exact: true }).click();
     await page.getByRole('button', { name: 'Delete task' }).click();

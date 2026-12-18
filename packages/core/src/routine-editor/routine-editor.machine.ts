@@ -89,7 +89,7 @@ export function createRoutineEditorMachine(
                 },
               },
               creating: {
-                invoke: { src: 'createTask', input: toNewTaskRequest },
+                invoke: { src: 'createTask', input: input => toNewTaskRequest(effects, input) },
                 on: {
                   taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedEntry] },
                   taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },

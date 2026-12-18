@@ -1,6 +1,6 @@
 import { isAbove, isInsideScreen } from './_fixtures/boxes';
 import { addRoutineThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
@@ -9,7 +9,7 @@ test.describe('routine matches above the bar', () => {
   test('scrolls each highlighted match into view above the bar with the arrow keys, and adds the fifth with Enter', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const options = page
       .getByRole('listbox', { name: 'Matching tasks and routines' })
       .getByRole('option');
@@ -32,13 +32,13 @@ test.describe('routine matches above the bar', () => {
     await field.press('Enter');
 
     await expect(
-      page.getByRole('list', { name: 'Tasks in this routine' }).getByText('Extra 5')
+      page.getByRole('list', { name: 'Tasks and routines in this routine' }).getByText('Extra 5')
     ).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
   test('scrolls the fifth match above the bar and adds it with a tap', async ({ page }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const options = page
       .getByRole('listbox', { name: 'Matching tasks and routines' })
       .getByRole('option');
@@ -59,7 +59,7 @@ test.describe('routine matches above the bar', () => {
     await options.last().tap();
 
     await expect(
-      page.getByRole('list', { name: 'Tasks in this routine' }).getByText('Extra 5')
+      page.getByRole('list', { name: 'Tasks and routines in this routine' }).getByText('Extra 5')
     ).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });

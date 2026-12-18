@@ -19,9 +19,11 @@ describe('task view RPC adapter', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       repeat: null,
       status: 'ready',
       priority: 'none',
+      notes: '',
       due: null,
       title: 'Pay rent',
       steps: [
@@ -125,7 +127,7 @@ describe('task view RPC adapter', () => {
     ]);
   });
 
-  it('reports a save the server refuses with NOT_FOUND as refused', async () => {
+  it('reports a save the server answers with NOT_FOUND as a missing view', async () => {
     const origin = await startHttpServer((_request, response) => {
       response.statusCode = 404;
       response.setHeader('Content-Type', 'application/json');
@@ -147,6 +149,6 @@ describe('task view RPC adapter', () => {
 
     await expect(
       taskViewApi.updateTaskView(request, new AbortController().signal)
-    ).resolves.toEqual({ type: 'refused' });
+    ).resolves.toEqual({ type: 'missing' });
   });
 });

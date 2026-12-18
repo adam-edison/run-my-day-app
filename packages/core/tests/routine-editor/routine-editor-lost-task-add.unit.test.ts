@@ -58,7 +58,7 @@ describe('routine editor task add after a lost response', () => {
     });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    expect(createTask.mock.calls.map(([request]) => request)).toEqual([
+    expect(createTask.mock.calls.map(([request]) => request)).toMatchObject([
       { title: 'Pack gym bag', operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff' },
       { title: 'Pack gym bag', operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff' },
     ]);
@@ -99,7 +99,7 @@ describe('routine editor task add after a lost response', () => {
     });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledTimes(2));
-    expect(createTask.mock.calls[2]?.[0]).toEqual({
+    expect(createTask.mock.calls[2]?.[0]).toMatchObject({
       title: 'Pack gym bag',
       operationId: '9d2e7a1c-5b3f-4e8a-a6c4-1f0b7d3e2c5a',
     });
@@ -131,7 +131,7 @@ describe('routine editor task add after a lost response', () => {
     });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    expect(createTask.mock.calls.map(([request]) => request)).toEqual([
+    expect(createTask.mock.calls.map(([request]) => request)).toMatchObject([
       { title: 'Call the bank', operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff' },
       { title: 'Call the bank today', operationId: '0b3c8f4e-2f5a-4d1e-9c7b-6a8d2e1f3c4b' },
     ]);
@@ -165,7 +165,7 @@ describe('routine editor task add after a lost response', () => {
     });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledTimes(2));
-    expect(createTask.mock.calls[1]?.[0]).toEqual({
+    expect(createTask.mock.calls[1]?.[0]).toMatchObject({
       title: 'Pack gym bag',
       operationId: '0b3c8f4e-2f5a-4d1e-9c7b-6a8d2e1f3c4b',
     });

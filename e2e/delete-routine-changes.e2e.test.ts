@@ -4,7 +4,7 @@ import {
   readVisibleName,
 } from './_fixtures/routine-delete';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -92,7 +92,7 @@ test.describe('delete a routine after changes from elsewhere', () => {
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).filter({
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' }).filter({
       visible: true,
     });
     await createAccount(page, 'delete-routine-other-tab@example.com');

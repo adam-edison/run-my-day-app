@@ -22,6 +22,7 @@ import {
   type Task,
   type TaskEdit,
   type TaskIdRequest,
+  toLastCompletedAt,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -98,29 +99,34 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const { id, title, status, priority, steps, due, repeat } = request;
+    const { id, title, status, priority, notes, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
-    const savedPriority = priority ?? before.priority;
-    const savedRepeat = due === null ? null : keepCompletions(before.repeat, repeat);
+    const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
+    const previousRepeat = await this.taskRecurrenceService.findRepeatBeforeRemoval(
+      before,
+      request
+    );
+    const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
     const stepEdits = keepLoopCounts(before.steps, steps);
-    const edit = { title, priority: savedPriority, steps: stepEdits, due, repeat: savedRepeat };
+    const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
     refuseEdit(before, edit);
 
     const requestedStatus = status ?? before.status;
     const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
     const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
+    const occurredAt = this.readTime();
     const update = {
       id,
       title,
       status: savedStatus,
-      priority: savedPriority,
+      ...keptFields,
       steps: savedSteps,
       due,
       repeat: savedRepeat,
+      lastCompletedAt: toLastCompletedAt(before, savedStatus, occurredAt),
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
-    const occurredAt = this.readTime();
     const edits = toTaskEditedEvents(before, task, occurredAt);
     const editEventIds = await this.recordEdits(request, edits, occurredAt);
     const [taskEditEventId = null] = editEventIds;

@@ -17,9 +17,13 @@ export async function addReadyTask(page: Page, title: string): Promise<void> {
   await page.getByLabel('Task title').press('Enter');
 }
 
+export async function chooseStatus(page: Page, from: string, to: string): Promise<void> {
+  await page.getByRole('button', { name: `Status, ${from}` }).click();
+  await page.getByRole('menuitem', { name: to }).click();
+}
+
 export async function completeAllSteps(page: Page, status: string): Promise<void> {
-  await page.getByRole('button', { name: `Status, ${status}` }).click();
-  await page.getByRole('menuitem', { name: 'Done' }).click();
+  await chooseStatus(page, status, 'Done');
   await page.getByRole('button', { name: 'Complete all steps' }).click();
 }
 
@@ -53,6 +57,10 @@ export async function readTaskThroughApi(page: Page, id: string): Promise<TaskPr
   return response.json();
 }
 
+export async function completeTaskThroughApi(page: Page, id: string): Promise<void> {
+  await page.request.post(`/api/tasks/${id}/complete`, { headers: csrf, failOnStatusCode: true });
+}
+
 export async function markStepDoneThroughApi(
   page: Page,
   { id, stepId, timeSpentSeconds }: { id: string; stepId: string; timeSpentSeconds: number }
@@ -62,4 +70,11 @@ export async function markStepDoneThroughApi(
     data: { timeSpentSeconds },
     failOnStatusCode: true,
   });
+}
+
+export function readStepTitles(page: Page): Promise<string[]> {
+  return page
+    .getByRole('list', { name: 'Steps' })
+    .getByRole('textbox')
+    .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
 }

@@ -18,8 +18,10 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-19', time: null },
       repeat: null,
       title: 'Submit form',
@@ -63,8 +65,10 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-19', time: '17:00' },
       repeat: null,
       title: 'Submit form',
@@ -103,8 +107,10 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-19', time: '17:00' },
       repeat: null,
       title: 'Submit form',
@@ -141,8 +147,10 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-19', time: '17:15' },
       repeat: null,
       title: 'Submit form',

@@ -14,9 +14,11 @@ test.describe('a routine editor task add whose response is lost', () => {
   test('keeps one task when the same title is added again after the server saved it but its response was lost', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const message = page.getByText(UNCONFIRMED_MESSAGE);
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).getByRole('listitem');
+    const entries = page
+      .getByRole('list', { name: 'Tasks and routines in this routine' })
+      .getByRole('listitem');
     await openEmptyRoutine(page, 'lost-routine-add-same@example.com');
     const operationIds = recordOperationIds(page, '/rpc/tasks/create');
 
@@ -46,9 +48,11 @@ test.describe('a routine editor task add whose response is lost', () => {
   test('adds a new task when the title changes after the server saved the first title but its response was lost', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const message = page.getByText(UNCONFIRMED_MESSAGE);
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).getByRole('listitem');
+    const entries = page
+      .getByRole('list', { name: 'Tasks and routines in this routine' })
+      .getByRole('listitem');
     await openEmptyRoutine(page, 'lost-routine-add-changed@example.com');
 
     await loseNextResponse(page, CREATE_URL);
@@ -71,9 +75,11 @@ test.describe('a routine editor task add whose response is lost', () => {
   test('adds a second task with the same title after the retry of a lost response was confirmed', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const message = page.getByText(UNCONFIRMED_MESSAGE);
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' }).getByRole('listitem');
+    const entries = page
+      .getByRole('list', { name: 'Tasks and routines in this routine' })
+      .getByRole('listitem');
     await openEmptyRoutine(page, 'lost-routine-add-confirmed@example.com');
 
     await loseNextResponse(page, CREATE_URL);
@@ -102,7 +108,7 @@ test.describe('a routine editor task add whose response is lost', () => {
       test(`fits the message under the field holding a ${title.length}-character title at ${size.width} by ${size.height}`, async ({
         page,
       }) => {
-        const field = page.getByRole('combobox', { name: 'Task title' });
+        const field = page.getByRole('combobox', { name: 'Task or routine' });
         const message = page.getByText(UNCONFIRMED_MESSAGE);
         await page.setViewportSize(size);
         await openEmptyRoutine(page, `lost-routine-add-${size.width}-${title.length}@example.com`);

@@ -20,8 +20,10 @@ describe('the due date dialog at phone width', () => {
       const task = {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: { date: '2026-12-19', time: '17:00' },
         repeat: null,
         title: 'Submit form',
@@ -68,8 +70,10 @@ describe('the due date dialog at phone width', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Submit form',

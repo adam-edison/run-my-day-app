@@ -21,6 +21,7 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+   - Find the design file in `docs/design/screens` for every screen the ticket adds or changes, and follow it exactly. When a screen has no design file, the plan names it as a question.
    - Build the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450.
 5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
@@ -35,11 +36,12 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Report the questions the steps raise, and wait for the answers before building.
+   - Show the developer the plan: the steps files, each screen with its design file or "no design", each domain rule it follows, and each behavior that the domain model and the design do not state, as a question.
+   - Wait for the developer's own confirmation of the plan before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
    - When the ticket needs work from an unmerged ticket, wait for that pull request to merge, or build the missing work on this branch and close both tickets with this pull request.
-7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
+7. Build everything that the confirmed plan lists, and nothing it does not list. When a gap appears during the build, stop and report it to the developer. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
    - A branch holds only its feature. When a question or finding needs work outside the feature, file it as its own ticket. When the feature depends on a missing piece, build that piece on this branch.
 8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
@@ -49,7 +51,7 @@ Build one ticket at a time.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
-   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Skip cases of the app open in more than one tab of the same browser until Alpha 2. An edit from another device still counts. Add each multi-tab case you find as a scope line in #482, with the ticket number. Give each case its expected result, try it, and take screenshots at 1280 by 800 for a desktop and 393 by 659 for an iPhone 16 in Safari. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
+   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Skip cases of the app open in more than one tab of the same browser, because the app allows one active tab. An edit from another device still counts. Give each case its expected result, try it, and take screenshots at 393 by 659 for an iPhone 16 in Safari. Until Alpha 2, skip desktop sizes, as DR-0105 states. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
 10. Follow the review skill.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.

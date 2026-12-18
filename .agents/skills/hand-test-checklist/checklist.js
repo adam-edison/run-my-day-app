@@ -156,6 +156,14 @@ sections.forEach(section => {
 });
 save();
 
+document.querySelectorAll('.copy').forEach(button => {
+  button.onclick = async () => {
+    await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+    button.textContent = 'Copied';
+    setTimeout(() => (button.textContent = 'Copy'), 1500);
+  };
+});
+
 document.getElementById('submit').onclick = async () => {
   const results = sections.map(section => ({
     step: section.dataset.case,

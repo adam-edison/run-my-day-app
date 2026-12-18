@@ -1,5 +1,5 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import type { SaveStatusProps } from '../form.domain';
+import type { SaveStatusProps } from '../save-status.domain';
 import { Button } from './Button.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 

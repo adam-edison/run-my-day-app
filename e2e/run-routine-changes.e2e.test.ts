@@ -5,11 +5,11 @@ import {
   readTask,
   toTimesSpent,
   deleteTask,
-  failNextRequest,
   markFirstStepDone,
   startRoutine,
 } from './_fixtures/routine-run';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
+import { failNextRequest } from './_fixtures/failed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -57,29 +57,47 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page.getByText('No task in this routine plays now.')).toBeVisible();
   });
 
-  test('plays the tasks of a routine inside the routine in their place', async ({ page }) => {
+  test('plays the tasks of a routine inside the routine in their place, and lists the next three steps under Up next', async ({
+    page,
+  }) => {
     const current = page.getByRole('region', { name: 'Current step' });
+    const upNext = page.getByRole('region', { name: 'Up next' });
+    const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'run-routine-inside@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
     const dishes = await addTask(page, { title: 'Dishes' });
+    const counter = await addTask(page, { title: 'Wipe counter' });
     const shower = await addTask(page, { title: 'Shower' });
-    const kitchenId = await addRoutine(page, 'Kitchen routine', [dishes]);
+    const kitchenId = await addRoutine(page, 'Kitchen routine', [dishes, counter]);
     await addRoutine(page, 'Morning routine', [makeBed, { routineId: kitchenId }, shower]);
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expect(current.getByText('Step 1 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
+    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText(
+      'Up next: Dishes, Wipe counter, Shower'
+    );
 
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await done.click();
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expect(current.getByText('Step 2 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Dishes' })).toBeVisible();
+    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText(
+      'Up next: Wipe counter, Shower'
+    );
 
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await done.click();
 
-    await expect(current.getByText('Step 3 of 3')).toBeVisible();
+    await expect(current.getByText('Step 3 of 4')).toBeVisible();
+    await expect(current.getByRole('heading', { name: 'Wipe counter' })).toBeVisible();
+    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText('Up next: Shower');
+
+    await done.click();
+
+    await expect(current.getByText('Step 4 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
+    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText('Last step');
   });
 
   test('moves a task that the run marked Done back to Ready, and resets both of its steps to Ready with no time spent', async ({
