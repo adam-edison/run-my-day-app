@@ -239,11 +239,18 @@ Laundry, partway through
 
 A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
-You can start a step by hand, outside a run. It runs on demand, as a block with the step's estimate as its length. When you confirm it done, its real time is recorded, the same as in any run.
+You can start a step by hand, outside a run. It runs on demand, as a block with the step's estimate as its length. It keeps running past the end of its estimate until you confirm it done. You can pause and resume it, the same as a run, and paused time does not count toward its real time. When you confirm it done, its real time is recorded, the same as in any run. Run My Day does not ask for the time spent, because the step was timed.
 
 ```text
 14:00  you start the step "Buy stamps", estimate 20 min
 14:35  you confirm done -> the step is Done with 35 min real time
+```
+
+```text
+14:00  you start the step "Buy stamps", estimate 20 min
+14:10  you pause
+14:16  you resume
+14:41  you confirm done -> the step is Done with 35 min real time
 ```
 
 "Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. It runs on demand, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
