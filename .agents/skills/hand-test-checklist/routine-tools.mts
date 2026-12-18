@@ -56,7 +56,7 @@ async function stopCopy(pid: number): Promise<void> {
   throw new Error(`The copy process ${pid} did not stop within a minute.`);
 }
 
-async function startCopy({ worktree, port, logFile }: CopyStart): Promise<boolean> {
+export async function startCopy({ worktree, port, logFile }: CopyStart): Promise<boolean> {
   const output = openSync(logFile, 'w');
   const tsx = `${worktree}/node_modules/.bin/tsx`;
   const stdio: StdioOptions = ['ignore', output, output];

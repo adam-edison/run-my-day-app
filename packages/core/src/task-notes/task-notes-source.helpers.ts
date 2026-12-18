@@ -47,6 +47,19 @@ export function locate(locator: NoteLocator, text: StyledText, needle = text.tex
   return { ...text, sourceOffset: index, isSourceExact };
 }
 
+export function locateImage(locator: NoteLocator, path: string): NoteSource {
+  const index = locator.notes.indexOf('![', locator.cursor);
+  const pathIndex = locator.notes.indexOf(path, index);
+  const isSourceExact = index !== -1 && pathIndex !== -1 && pathIndex < locator.end;
+
+  if (!isSourceExact) {
+    return { sourceOffset: locator.start, isSourceExact };
+  }
+
+  locator.cursor = pathIndex + path.length;
+  return { sourceOffset: index, isSourceExact };
+}
+
 function findTextStart(parse: NoteParse, { line, end, text }: TextSearch): number {
   const lineStart = parse.lineStarts[line] ?? parse.notes.length;
   const firstText = text.split('\n')[0] ?? '';

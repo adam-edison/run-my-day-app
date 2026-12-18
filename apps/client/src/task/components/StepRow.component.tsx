@@ -30,6 +30,7 @@ export function StepRow({
   onMoveStep,
   isSelected,
   onToggleSelected,
+  isSortable = true,
 }: StepRowProps) {
   const ignoreEnter = useEnterIgnored();
   const styles = useStyles();
@@ -50,6 +51,7 @@ export function StepRow({
           isSelected={isSelected}
           onToggleSelected={onToggleSelected}
           onOpenTimeSpent={onOpenTimeSpent}
+          isSortable={isSortable}
         />
         <Text aria-hidden style={styles.number}>
           {position}

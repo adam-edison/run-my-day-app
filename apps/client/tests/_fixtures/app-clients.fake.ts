@@ -3,8 +3,10 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
+import type { RunLogApiInterface } from '@run-my-day/core/routine-run';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
+import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -36,12 +38,16 @@ import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake
 import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
+import { RunLogApiFake } from '../_fakes/routine-run/run-log-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
+import { ImagePickerFake } from '../_fakes/task-image/image-picker.fake';
+import { TaskImageApiFake } from '../_fakes/task-image/task-image-api.fake';
+import type { ImagePickerInterface } from '../../src/task-image/task-image.domain';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
 import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
@@ -56,9 +62,12 @@ interface AppClientFakes {
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   taskCommentApi?: TaskCommentApiInterface;
+  taskImageApi?: TaskImageApiInterface;
+  imagePicker?: ImagePickerInterface;
   healthApi?: HealthApiInterface;
   connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
+  runLogApi?: RunLogApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   calendarApi?: CalendarApiInterface;
   authorizationPage?: AuthorizationPageInterface;
@@ -81,11 +90,13 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const deviceClients = createDeviceClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
+  const runLogApi = fakes.runLogApi ?? new RunLogApiFake();
   const calendarClients = createCalendarClientsFake(fakes);
   const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
   return {
     ...dataClients,
     ...deviceClients,
+    runLogApi,
     ...authenticationClients,
     ...appUpdateClients,
     ...calendarClients,
@@ -110,8 +121,16 @@ function createAppUpdateClientsFake({
 function createDataClientsFake(fakes: AppClientFakes) {
   const itemClients = createItemClientsFake(fakes);
   const settingClients = createSettingClientsFake(fakes);
+  const imageClients = createImageClientsFake(fakes);
   const copiedSteps = new CopiedStepsClient();
-  return { ...itemClients, ...settingClients, copiedSteps };
+  return { ...itemClients, ...settingClients, ...imageClients, copiedSteps };
+}
+
+function createImageClientsFake({
+  taskImageApi = new TaskImageApiFake(),
+  imagePicker = new ImagePickerFake(),
+}: AppClientFakes) {
+  return { taskImageApi, imagePicker };
 }
 
 function createItemClientsFake({

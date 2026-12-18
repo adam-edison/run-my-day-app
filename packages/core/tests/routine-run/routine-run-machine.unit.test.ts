@@ -6,6 +6,8 @@ import {
   startMissingRun,
   startRun,
   toMarkedDone,
+  toHeldAnswer,
+  toRunLogApi,
   toSentTimes,
 } from '../_fixtures/routine-run/routine-run';
 
@@ -116,6 +118,86 @@ describe('a routine run', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('notFound');
+    actor.stop();
+  });
+
+  it('sends the run start once the routine loads, and the end with each step run once the last step ends', async () => {
+    const makeBed = toTask('Make bed', 60);
+    const shower = toTask('Shower', 60);
+    const runLogApi = toRunLogApi();
+    const actor = startRun([makeBed, shower], toMarkedDone(makeBed), runLogApi);
+    await vi.advanceTimersByTimeAsync(0);
+    const startCalls = runLogApi.recordRunStart.mock.calls.map(([record]) => record);
+
+    await vi.advanceTimersByTimeAsync(20 * SECOND);
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    const endCalls = runLogApi.recordRunEnd.mock.calls.map(([record]) => record);
+
+    expect(startCalls).toEqual([
+      {
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineId: expect.any(String),
+        routineName: 'Morning routine',
+        startedAt: '2026-12-16T12:00:00.000Z',
+      },
+    ]);
+    expect(endCalls).toEqual([
+      {
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineId: startCalls[0]?.routineId,
+        routineName: 'Morning routine',
+        endedAt: '2026-12-16T12:01:20.000Z',
+        stepRuns: [
+          {
+            taskId: makeBed.id,
+            stepId: makeBed.steps[0]?.id,
+            startedAt: '2026-12-16T12:00:00.000Z',
+            estimateSeconds: 60,
+            realSeconds: 20,
+          },
+          {
+            taskId: shower.id,
+            stepId: shower.steps[0]?.id,
+            startedAt: '2026-12-16T12:00:20.000Z',
+            estimateSeconds: 60,
+            realSeconds: 60,
+          },
+        ],
+      },
+    ]);
+    actor.stop();
+  });
+
+  it('finishes the run and sends its end when the run start cannot be recorded', async () => {
+    const makeBed = toTask('Make bed', 60);
+    const runLogApi = toRunLogApi();
+    runLogApi.recordRunStart.mockRejectedValue(new Error('offline'));
+    const actor = startRun([makeBed], toMarkedDone(makeBed), runLogApi);
+    await vi.advanceTimersByTimeAsync(0);
+
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('complete');
+    expect(runLogApi.recordRunEnd).toHaveBeenCalledTimes(1);
+    actor.stop();
+  });
+
+  it('sends the run end of a routine with nothing to play only after the run start answers', async () => {
+    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
+    const runLogApi = toRunLogApi();
+    const startAnswer = toHeldAnswer();
+    runLogApi.recordRunStart.mockReturnValue(startAnswer.promise);
+    const actor = startRun([vitamins], toMarkedDone(vitamins), runLogApi);
+    await vi.advanceTimersByTimeAsync(0);
+    const endCallsBeforeAnswer = runLogApi.recordRunEnd.mock.calls.length;
+
+    startAnswer.answer();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(endCallsBeforeAnswer).toBe(0);
+    expect(runLogApi.recordRunEnd).toHaveBeenCalledTimes(1);
     actor.stop();
   });
 });

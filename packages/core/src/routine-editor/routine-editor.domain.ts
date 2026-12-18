@@ -15,6 +15,7 @@ import type {
   TaskEditorApiInterface,
 } from '../task-editor/task-editor.domain';
 import type { Task, TaskRejection } from '../task/task.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import type { CreatedTaskInput, CreatedTaskProblem } from './created-task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
@@ -108,6 +109,7 @@ export interface RoutineEditorContext {
   unconfirmedChange: UnconfirmedRoutineChange | null;
   taskTitleError: string | null;
   taskAddProblem: TaskAddProblem | null;
+  unconfirmedTaskRequest: CreateTaskInput | null;
   selectedKeys: string[];
   undoEntries: RoutineHistoryEntry[];
   redoEntries: RoutineHistoryEntry[];
@@ -154,10 +156,10 @@ export type RoutineEditorEvent =
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'routineChosen'; routine: Routine }
-  | { type: 'newTaskRequested'; title: string }
+  | { type: 'newTaskRequested'; title: string; operationId: string }
   | { type: 'taskCreated'; task: Task }
   | { type: 'taskCreateRefused'; rejection: TaskRejection }
-  | { type: 'taskCreateUnconfirmed' }
+  | { type: 'taskCreateUnconfirmed'; request: CreateTaskInput }
   | { type: 'selectStarted' }
   | { type: 'entryToggled'; key: string }
   | { type: 'allSelected' }

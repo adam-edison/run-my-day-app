@@ -162,6 +162,48 @@ export type CoercedEnvSchema = {
   BACKUP_PUBLIC_KEY?: string;
   
   /**
+   * **IMAGE_STORAGE_PORT**  
+   * Port of the Garage container that keeps task images in dev, such as 5620 for worktree 2.  
+   */
+  IMAGE_STORAGE_PORT?: number;
+  
+  /**
+   * **IMAGE_STORAGE_ENDPOINT**  
+   * Address of the S3-compatible storage that keeps task images, such as http://localhost:5620 for the Garage container of worktree 2, or a hosted S3 address.  
+   */
+  IMAGE_STORAGE_ENDPOINT: string;
+  
+  /**
+   * **IMAGE_STORAGE_REGION**  
+   * Region of the image storage, such as garage for the Garage container.  
+   */
+  IMAGE_STORAGE_REGION: string;
+  
+  /**
+   * **IMAGE_STORAGE_BUCKET**  
+   * Bucket that keeps the task images, such as run-my-day-images.  
+   */
+  IMAGE_STORAGE_BUCKET: string;
+  
+  /**
+   * **IMAGE_STORAGE_ACCESS_KEY_ID** 🔐 _sensitive_  
+   * Access key ID of the image storage. For the Garage container, create one with printf 'GK%s\n' "$(openssl rand -hex 12)".  
+   */
+  IMAGE_STORAGE_ACCESS_KEY_ID: string;
+  
+  /**
+   * **IMAGE_STORAGE_SECRET_ACCESS_KEY** 🔐 _sensitive_  
+   * Secret access key of the image storage. For the Garage container, create one with openssl rand -hex 32.  
+   */
+  IMAGE_STORAGE_SECRET_ACCESS_KEY: string;
+  
+  /**
+   * **GARAGE_RPC_SECRET** 🔐 _sensitive_  
+   * Secret that the Garage container needs for its own node communication. Create one with openssl rand -hex 32.  
+   */
+  GARAGE_RPC_SECRET?: string;
+  
+  /**
    * **LOG_FORMAT**  
    * Log format: json for a log service that reads one JSON object per line, or pretty for reading in a terminal.  
    */
@@ -187,11 +229,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_8a156f45 = CoercedEnvSchema;
+type _CoercedEnvSchema_6313a284 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_8a156f45> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_8a156f45, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'GOOGLE_CLIENT_ID' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_6313a284> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_6313a284, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'GOOGLE_CLIENT_ID' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -201,4 +243,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_8a156f45 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_6313a284 = EnvSchemaAsStrings;

@@ -39,3 +39,10 @@ export class StoredTokenUnreadableError extends Error {
     this.name = 'StoredTokenUnreadableError';
   }
 }
+
+export class GoogleClientRefusedError extends Error {
+  constructor() {
+    super("Google refused the server's Google client ID or secret");
+    this.name = 'GoogleClientRefusedError';
+  }
+}

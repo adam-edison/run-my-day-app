@@ -22,6 +22,7 @@ export type NoteBlock =
   | { type: 'quote'; blocks: NoteBlock[] }
   | ({ type: 'code'; text: string } & NoteSource)
   | { type: 'rule' }
+  | ({ type: 'image'; path: string; altText: string } & NoteSource)
   | { type: 'section'; summary: string; blocks: NoteBlock[] };
 
 export type NoteContainer =

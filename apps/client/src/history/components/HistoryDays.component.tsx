@@ -29,6 +29,11 @@ export function HistoryDays({ days, onOpenEntry }: HistoryDaysProps) {
                 <HistoryKindIcon kind={entry.kind} />
                 <View style={styles.details}>
                   <ThemedText style={styles.title}>{entry.title}</ThemedText>
+                  {entry.routineName === null ? null : (
+                    <ThemedText variant="muted" style={styles.change}>
+                      {entry.routineName}
+                    </ThemedText>
+                  )}
                   <ThemedText variant="muted" style={styles.change}>
                     {entry.change}
                   </ThemedText>

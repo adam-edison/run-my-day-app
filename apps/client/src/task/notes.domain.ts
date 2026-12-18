@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { TextProps } from 'react-native';
 
 export interface TaskNotesProps {
+  taskId: string;
   notes: string;
   notesError: string | null;
   canEdit: boolean;
@@ -28,6 +29,10 @@ export interface CaretPoint {
 
 export interface NoteBlocksProps {
   blocks: NoteBlock[];
+}
+
+export interface NoteImageProps {
+  block: Extract<NoteBlock, { type: 'image' }>;
 }
 
 export interface NoteBlockViewProps {

@@ -7,7 +7,6 @@ import {
   isPageInsideScreenWidth,
   isTextWholeOnOneLine,
 } from './boxes';
-import type { ThemeChoiceLayout } from './layout.domain';
 
 export const lightBackground = 'rgb(251, 247, 239)';
 export const darkBackground = 'rgb(34, 33, 30)';
@@ -23,6 +22,14 @@ export function readPageBackground(page: Page): Promise<string> {
 
     return element === null ? transparent : getComputedStyle(element).backgroundColor;
   });
+}
+
+export interface ThemeChoiceLayout {
+  isGroupOnScreen: boolean;
+  areOptionsInsideGroup: boolean;
+  areOptionsApart: boolean;
+  isEachOptionOnOneLine: boolean;
+  isPageInsideScreenWidth: boolean;
 }
 
 export async function readThemeChoiceLayout(page: Page): Promise<ThemeChoiceLayout> {
