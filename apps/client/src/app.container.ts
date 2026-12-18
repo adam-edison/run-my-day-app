@@ -12,6 +12,8 @@ import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { AuthorizationPageClient } from './calendar/api/authorization-page.client';
+import { CalendarApiClient } from './calendar/api/calendar-api.client';
 import { ClockClient } from './clock/api/clock.client';
 import { ConnectionEventsClient } from './connection/api/connection-events.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
@@ -25,6 +27,7 @@ import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
+import { ThemeChoiceClient } from './theme/api/theme-choice.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -61,6 +64,8 @@ export function createAppClients(): AppClients {
     healthApi: new HealthApiClient({ serverConnection }),
     connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    calendarApi: new CalendarApiClient({ serverConnection }),
+    authorizationPage: new AuthorizationPageClient(),
     deviceTimeZone: new DeviceTimeZoneClient(),
     clock: new ClockClient(),
     screenWakeLock: new ScreenWakeLockClient(),
@@ -73,5 +78,6 @@ export function createAppClients(): AppClients {
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
+    themeChoice: new ThemeChoiceClient(),
   };
 }
