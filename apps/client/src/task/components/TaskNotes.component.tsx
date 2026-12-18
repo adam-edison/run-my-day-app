@@ -3,7 +3,7 @@ import type { TextInputInstance } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
-import { useCaretScroll } from '../hooks/use-caret-scroll.hook';
+import { useCaretScroll } from '../../form/hooks/use-caret-scroll.hook';
 import type { TaskNotesProps } from '../notes.domain';
 import { FormattedNotes } from './FormattedNotes.component';
 
