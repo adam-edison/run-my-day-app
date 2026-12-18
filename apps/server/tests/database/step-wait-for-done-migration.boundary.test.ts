@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('step wait for done migration', () => {
   it('turns wait for done off for each saved step and in the step and task events of History', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0028_step_wait_for_done');
+    await migrateBefore(settings, '0029_step_wait_for_done');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });
