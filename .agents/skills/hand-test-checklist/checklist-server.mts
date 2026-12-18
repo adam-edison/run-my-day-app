@@ -300,7 +300,7 @@ function indexRow(ticket: string, address: string, pullRequests: PullRequest[]):
   return `<li>${link}${details}${pullRequestRow}${revised}${submitted}</li>`;
 }
 
-function indexPage(): string {
+async function indexPage(): Promise<string> {
   const copies = readCopies(PLACES);
   const pullRequests = readOpenPullRequests();
   const tickets = listTickets(PLACES);
@@ -317,7 +317,7 @@ function indexPage(): string {
   const list = (tickets: string[]) => `<ol class="index">${rows(tickets)}</ol>`;
   const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
   const submittedList = submitted.length ? list(submitted) : '';
-  const sections = routineSections(PLACES, pullRequests);
+  const sections = await routineSections(routine, pullRequests);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
 <body><main>${decisionSection()}${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}${repliesSection()}${sections.notes}${sections.notSetUp}${sections.leftovers}</main></body></html>`;
 }
@@ -368,7 +368,7 @@ function handleScreenshot(request: IncomingMessage, response: ServerResponse): b
   return true;
 }
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   const path = request.url ?? '/';
   const resultMatch = path.match(/^\/results\/(\d+)$/);
   if (request.method === 'POST' && resultMatch) {
@@ -393,7 +393,7 @@ createServer((request, response) => {
   if (handleDesign(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
-    const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();
+    const html = ticketMatch ? ticketPage(ticketMatch[1]) : await indexPage();
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
   } catch (error) {
     response.writeHead(404).end(String(error));

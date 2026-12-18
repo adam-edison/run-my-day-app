@@ -20,6 +20,8 @@ const DEFAULT_ANSWERS: Record<string, string> = {
   'gh pr list --state open': '[]',
   'gh pr list --state merged': '[]',
   'git rev-parse origin/main': 'main-commit',
+  'git rev-parse origin/main^{tree}': 'main-tree',
+  'git merge-tree --write-tree': 'merged-tree',
 };
 
 export function makePlaces(): Places {
