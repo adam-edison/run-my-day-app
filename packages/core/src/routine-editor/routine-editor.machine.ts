@@ -9,6 +9,7 @@ import {
   toAutosaveRegion,
   toLoadingStates,
 } from '../editor/editor-regions.helpers';
+import { createdTaskRegion, historyRegion } from './routine-editor-history-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
 
@@ -84,6 +85,9 @@ export function createRoutineEditorMachine(
       taskTitleError: null,
       taskAddProblem: null,
       selectedKeys: [],
+      undoEntries: [],
+      redoEntries: [],
+      createdTaskProblem: null,
       retryCount: 0,
       hasPendingChange: false,
       isLeaving: false,
@@ -96,7 +100,7 @@ export function createRoutineEditorMachine(
         type: 'parallel',
         on: {
           nameChanged: { guard: not('isArchived'), actions: 'raiseNameChange' },
-          draftRestored: { guard: not('isArchived'), actions: 'raiseRestored' },
+          draftRestored: { guard: not('isArchived'), actions: ['clearHistory', 'raiseRestored'] },
         },
         states: {
           entries: {
@@ -159,12 +163,12 @@ export function createRoutineEditorMachine(
               refused: { entry: 'refreshOnStaleEntries' },
               saved: {
                 always: {
-                  guard: and(['isLeaving', not('isTaskPending')]),
+                  guard: and(['isLeaving', not('isTaskWaiting')]),
                   target: '#routineEditor.done',
                 },
                 on: {
                   leaveRequested: [
-                    { guard: 'isTaskPending', actions: 'markLeaving' },
+                    { guard: 'isTaskWaiting', actions: 'markLeaving' },
                     { target: '#routineEditor.done' },
                   ],
                 },
@@ -189,6 +193,8 @@ export function createRoutineEditorMachine(
             },
           },
           dialog: dialogRegion,
+          history: historyRegion,
+          createdTask: createdTaskRegion,
         },
       },
       done: { type: 'final' },

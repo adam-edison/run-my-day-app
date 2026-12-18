@@ -5,6 +5,7 @@ import {
   createRoutineEditorMachine,
   type RoutineEditorApiInterface,
 } from '../../../src/routine-editor/routine-editor';
+import type { TaskEditorApiInterface } from '../../../src/task-editor/task-editor.domain';
 import type { TaskApiInterface } from '../../../src/task-screen/task-screen.domain';
 import type { Task } from '../../../src/task/task';
 import { startOpenActor } from '../open-actor';
@@ -54,6 +55,7 @@ export async function startReadyRoutineEditor({
     .fn<RoutineEditorApiInterface['saveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine }),
   createTask = vi.fn<TaskApiInterface['createTask']>(),
+  saveTask = vi.fn<TaskEditorApiInterface['saveTask']>(),
   archiveRoutine = vi
     .fn<RoutineEditorApiInterface['archiveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine: { ...routine, isArchived: true } }),
@@ -67,6 +69,7 @@ export async function startReadyRoutineEditor({
   routines?: Routine[];
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
+  saveTask?: TaskEditorApiInterface['saveTask'];
   archiveRoutine?: RoutineEditorApiInterface['archiveRoutine'];
   restoreRoutine?: RoutineEditorApiInterface['restoreRoutine'];
   now?: string;
@@ -78,7 +81,7 @@ export async function startReadyRoutineEditor({
     archiveRoutine,
     restoreRoutine,
   };
-  const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask };
+  const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask, saveTask };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };
   const effects = {
     createKey: () => crypto.randomUUID(),

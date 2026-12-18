@@ -9,8 +9,12 @@ import type {
   RoutineRejection,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
-import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
-import type { Task, TaskRejection } from '../task/task.domain';
+import type {
+  SaveStatus,
+  SaveTiming,
+  TaskEditorApiInterface,
+} from '../task-editor/task-editor.domain';
+import type { Task, TaskRejection, UpdateTaskRequest } from '../task/task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
@@ -21,6 +25,13 @@ export interface RoutineDraft {
   name: string;
   entries: EntryDraft[];
 }
+
+export interface RoutineHistoryEntry {
+  draft: RoutineDraft;
+  createdTask: Task | null;
+}
+
+export type CreatedTaskChange = 'archive' | 'restore';
 
 export type RoutineEditorRejection =
   | RoutineRejection
@@ -52,9 +63,11 @@ export interface RoutineEditorApiInterface {
   restoreRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
 }
 
+type RoutineEditorTaskApiInterface = TaskApiInterface & Pick<TaskEditorApiInterface, 'saveTask'>;
+
 export interface RoutineEditorApis {
   routineApi: RoutineEditorApiInterface;
-  taskApi: TaskApiInterface;
+  taskApi: RoutineEditorTaskApiInterface;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
@@ -78,6 +91,8 @@ interface RoutineEditorStatus {
   entryMode: EntryMode;
   isAddingTask: boolean;
   isLeaveBlocked: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export interface RoutineEditorContext {
@@ -94,6 +109,9 @@ export interface RoutineEditorContext {
   taskTitleError: string | null;
   taskAddProblem: TaskAddProblem | null;
   selectedKeys: string[];
+  undoEntries: RoutineHistoryEntry[];
+  redoEntries: RoutineHistoryEntry[];
+  createdTaskProblem: CreatedTaskChange | null;
   retryCount: number;
   hasPendingChange: boolean;
   isLeaving: boolean;
@@ -122,7 +140,17 @@ export type RoutineEditorEvent =
   | { type: 'nameChanged'; name: string }
   | { type: 'draftRestored'; draft: RoutineDraft }
   | { type: 'entryMoved'; key: string; toIndex: number }
-  | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
+  | {
+      type: 'draftChanged';
+      draft: RoutineDraft;
+      timing: SaveTiming;
+      historyEntry: RoutineHistoryEntry | null;
+    }
+  | { type: 'undoRequested' }
+  | { type: 'redoRequested' }
+  | { type: 'createdTaskChangeRequested'; change: CreatedTaskChange; request: UpdateTaskRequest }
+  | { type: 'createdTaskChangeSaved'; task: Task }
+  | { type: 'createdTaskChangeFailed'; change: CreatedTaskChange }
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'routineChosen'; routine: Routine }
@@ -182,6 +210,7 @@ export interface RoutineEditorState
       | 'taskTitleError'
       | 'taskAddProblem'
       | 'selectedKeys'
+      | 'createdTaskProblem'
     > {}
 
 export interface MatchingEntriesInput {

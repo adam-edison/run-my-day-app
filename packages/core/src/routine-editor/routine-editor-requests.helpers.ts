@@ -2,8 +2,10 @@ import { fromCallback } from 'xstate';
 
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
+import type { UpdateTaskRequest } from '../task/task.domain';
 import type {
   AttemptRoutineEditorRequest,
+  CreatedTaskChange,
   RoutineEditorApiInterface,
   RoutineEditorApis,
   RoutineEditorEvent,
@@ -62,6 +64,18 @@ export function createRoutineEditorRequests({
       attemptArchiveChange({ request, change: 'restore' }, signal, (...args) =>
         routineApi.restoreRoutine(...args)
       )
+    ),
+    saveCreatedTask: fromAttempt<{ change: CreatedTaskChange; request: UpdateTaskRequest }>(
+      async ({ change, request }, signal) => {
+        try {
+          const result = await taskApi.saveTask(request, signal);
+          return result.type === 'saved'
+            ? { type: 'createdTaskChangeSaved', task: result.savedTask.task }
+            : { type: 'createdTaskChangeFailed', change };
+        } catch {
+          return { type: 'createdTaskChangeFailed', change };
+        }
+      }
     ),
     createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
       try {

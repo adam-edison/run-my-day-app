@@ -33,3 +33,17 @@ export interface EditorConfirmationsProps {
   onLeave: () => void;
   onCancelLeave: () => void;
 }
+
+export interface UndoControls {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+}
+
+export interface SelectAndUndoButtonsProps {
+  selectLabel: string;
+  canSelect: boolean;
+  onSelect: () => void;
+  undoControls: UndoControls;
+}

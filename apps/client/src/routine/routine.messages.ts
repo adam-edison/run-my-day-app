@@ -5,6 +5,7 @@ import {
   routineTooLongMessage,
 } from '@run-my-day/core/routine';
 import type {
+  CreatedTaskChange,
   RoutineEditorRejection,
   TaskAddProblem,
   UnconfirmedRoutineChange,
@@ -71,6 +72,15 @@ export function toRoutineEditorError(
   }
 
   return unconfirmedChange === null ? null : UNCONFIRMED_CHANGES[unconfirmedChange];
+}
+
+const CREATED_TASK_ERRORS: Record<CreatedTaskChange, string> = {
+  archive: 'The server did not confirm the archive of the new task. Check it on the Tasks page.',
+  restore: 'The server did not confirm the restore of the new task. Check it on the Tasks page.',
+};
+
+export function toCreatedTaskError(problem: CreatedTaskChange | null): string | null {
+  return problem === null ? null : CREATED_TASK_ERRORS[problem];
 }
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';

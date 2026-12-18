@@ -36,6 +36,7 @@ export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
     ...errors,
     rejection: null,
     unconfirmedChange: null,
+    createdTaskProblem: null,
     retryCount: 0,
     isTaskPending: false,
   };

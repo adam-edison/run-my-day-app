@@ -1,5 +1,6 @@
 export type {
   ArchiveRoutineResult,
+  CreatedTaskChange,
   EntryContent,
   EntryDraft,
   EntryMode,
