@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import type { PageScroll } from './bottom-bar.domain';
 import { bottomEdge } from './layout';
 
-const scrollingOverflows = new Set(['auto', 'scroll']);
+const scrollingOverflows = ['auto', 'scroll'];
 
 export async function expectLastRowClearOfBottomBar(page: Page, lastRow: Locator): Promise<void> {
   const areas = page.getByRole('tablist', { name: 'Areas' });
@@ -36,17 +36,14 @@ export async function expectLastRowClearOfBottomBar(page: Page, lastRow: Locator
 }
 
 function readPageScroll(content: Locator): Promise<PageScroll> {
-  return content.evaluate(
-    (element, overflows) => {
-      let scroller = element.parentElement;
-      while (scroller !== null && !overflows.includes(getComputedStyle(scroller).overflowY)) {
-        scroller = scroller.parentElement;
-      }
-      return {
-        top: Math.round(scroller?.scrollTop ?? 0),
-        visibleHeight: scroller?.clientHeight ?? 0,
-      };
-    },
-    [...scrollingOverflows]
-  );
+  return content.evaluate((element, overflows) => {
+    let scroller = element.parentElement;
+    while (scroller !== null && !overflows.includes(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    return {
+      top: Math.round(scroller?.scrollTop ?? 0),
+      visibleHeight: scroller?.clientHeight ?? 0,
+    };
+  }, scrollingOverflows);
 }
