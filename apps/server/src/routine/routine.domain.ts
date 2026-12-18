@@ -1,5 +1,6 @@
 import type {
   CreateRoutineRequest,
+  EstimatedTask,
   Routine,
   RoutineEntryRequest,
   RoutineIdRequest,
@@ -42,6 +43,7 @@ export interface RoutineServiceInterface {
   getRoutine(request: RoutineIdRequest): Promise<Routine>;
   updateRoutine(request: UpdateRoutineRequest): Promise<Routine>;
   deleteRoutine(request: RoutineIdRequest): Promise<void>;
+  refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void>;
 }
 
 export interface RoutineRepositoryInput {
