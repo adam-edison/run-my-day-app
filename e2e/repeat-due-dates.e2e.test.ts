@@ -7,7 +7,13 @@ import {
   repeatByBox,
   unitBox,
 } from './_fixtures/custom-repeat';
-import { dayFromToday, toHistoryDayText, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
+import {
+  dayFromToday,
+  dayFromUserToday,
+  toHistoryDayText,
+  toIsoDate,
+  toShortWeekdayName,
+} from './_fixtures/dates';
 import { historyField, historyRow } from './_fixtures/history';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
@@ -101,7 +107,7 @@ test.describe('due dates of a repeating task', () => {
     await createAccount(page, 'repeat-after-completion@example.com');
     await addAndOpenTask(page, 'Clean the fridge');
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromToday(-1)));
+    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromUserToday(-1)));
     await dialog.getByLabel('Date', { exact: true }).blur();
     await chooseCustom(page, 'Does not repeat');
     await everyField(page).fill('7');
@@ -115,6 +121,6 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue(toIsoDate(dayFromToday(7)));
+    await expect(due).toHaveValue(toIsoDate(dayFromUserToday(7)));
   });
 });
