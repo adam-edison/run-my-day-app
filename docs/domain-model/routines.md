@@ -96,6 +96,14 @@ Dec 16  Stretch plays; you complete it -> next due Dec 17
 Dec 17  Stretch plays again
 ```
 
+Undoing the add of a task you created as you added it takes its entry out of the routine and archives the task. Redoing the add restores the task to the status it had and puts its entry back in the same place. Nothing is deleted.
+
+```text
+add the new task "Stretch" to Morning routine   -> Stretch: Ready; Morning routine: Shower, Stretch
+undo                                            -> Stretch: Archived; Morning routine: Shower
+redo                                            -> Stretch: Ready; Morning routine: Shower, Stretch
+```
+
 A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, Canceled, or Archived, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
