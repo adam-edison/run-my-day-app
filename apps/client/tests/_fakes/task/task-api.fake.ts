@@ -161,6 +161,24 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return task === null ? notFound : { type: 'markedDone', task };
   }
 
+  async interruptStep(request: MarkStepDoneRequest) {
+    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (saved === undefined) {
+      return notFound;
+    }
+    if (isStepDone(saved.steps, request.stepId)) {
+      return { type: 'rejected' as const, rejection: 'alreadyDone' as const };
+    }
+    saved.steps = saved.steps.map(step => {
+      if (step.id !== request.stepId) {
+        return step;
+      }
+      const elapsed = (step.timeSpentSeconds ?? 0) + Math.max(0, request.timeSpentSeconds ?? 0);
+      return { ...step, status: 'interrupted' as const, timeSpentSeconds: elapsed };
+    });
+    return { type: 'interrupted' as const, task: { ...saved } };
+  }
+
   async completeTask(request: TaskIdRequest): Promise<CompleteTaskResult> {
     this.completedTasks.push(request);
     const task = this.changeProgress(request.id, completeAllSteps);

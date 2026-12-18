@@ -6,6 +6,7 @@ import type {
 import type {
   Due,
   DueDraft,
+  InterruptStepRequest,
   MarkStepDoneRequest,
   RestoreProgressRequest,
   SavedTask,
@@ -45,6 +46,8 @@ export type SaveTaskResult =
 
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
+type InterruptStepResult = { type: 'interrupted'; task: Task } | TaskEditorRefusal;
+
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
 
 export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
@@ -53,6 +56,7 @@ export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
+  interruptStep(request: InterruptStepRequest, signal: AbortSignal): Promise<InterruptStepResult>;
   completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
   restoreProgress(
     request: RestoreProgressRequest,

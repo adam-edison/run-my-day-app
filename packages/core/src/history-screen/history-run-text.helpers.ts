@@ -30,14 +30,20 @@ export function toStepRunText({ changes }: StepRunEvent): string {
 }
 
 export function toRunFields(event: RunEvent): HistoryField[] {
-  const routine = toTextField('Routine', event.changes.routineName);
+  if (event.eventType === 'runEnded' && !('routineName' in event.changes)) {
+    return [];
+  }
+  const routineName = 'routineName' in event.changes ? event.changes.routineName : '';
+  const routine = toTextField('Routine', routineName);
 
   if (event.eventType === 'runStarted') {
     return [routine];
   }
 
   if (event.eventType === 'runEnded') {
-    return [routine, toTextField('Outcome', 'Complete')];
+    const outcome = 'outcome' in event.changes ? event.changes.outcome : 'complete';
+    const label = outcome === 'incomplete' ? 'Incomplete' : 'Complete';
+    return [routine, toTextField('Outcome', label)];
   }
 
   const { estimateSeconds, realSeconds, outcome } = event.changes;

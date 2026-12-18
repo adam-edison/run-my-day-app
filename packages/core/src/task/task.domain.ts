@@ -11,6 +11,7 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
+import { stepStatusSchema, taskStatusSchema } from './task-status.domain';
 
 export function createRequiredTextSchemas(fieldWord: string) {
   const canonical = z
@@ -40,41 +41,13 @@ export const dueTimeSchema = z.iso.time({
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
 
-export const taskStatusSchema = z.enum([
-  'inbox',
-  'ready',
-  'started',
-  'done',
-  'canceled',
-  'archived',
-]);
-
-export const stepStatusSchema = z.enum([
-  'ready',
-  'current',
-  'background',
-  'interrupted',
-  'done',
-  'skipped',
-]);
-
-export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
-  inbox: 'Inbox',
-  ready: 'Ready',
-  started: 'Started',
-  done: 'Done',
-  canceled: 'Canceled',
-  archived: 'Archived',
-};
-
-export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
-  ready: 'Ready',
-  current: 'Current',
-  background: 'Background',
-  interrupted: 'Interrupted',
-  done: 'Done',
-  skipped: 'Skipped',
-};
+export {
+  stepStatusLabels,
+  stepStatusSchema,
+  taskStatusLabels,
+  taskStatusSchema,
+} from './task-status.domain';
+export type { ChosenTaskStatus, StepStatus, TaskStatus } from './task-status.domain';
 
 export const defaultStepEstimateSeconds = 300;
 
@@ -171,6 +144,11 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   timeSpentSeconds: timeSpentSecondsSchema,
 });
 
+export const interruptStepRequestSchema = markStepDoneRequestSchema.extend({
+  routineId: z.uuid(),
+  completedSteps: z.int().min(0),
+});
+
 export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
@@ -205,17 +183,16 @@ export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
-export type TaskStatus = z.infer<typeof taskStatusSchema>;
-
-export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
-
-export type StepStatus = z.infer<typeof stepStatusSchema>;
-
 export type TaskOutcome = 'complete' | 'skipped' | 'open';
 
 export type StepRequest = z.infer<typeof stepRequestSchema>;
 
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
+
+export type InterruptStepRequest = MarkStepDoneRequest & {
+  routineId: string;
+  completedSteps: number;
+};
 
 export type TaskProgress = z.infer<typeof taskProgressSchema>;
 
@@ -246,14 +223,11 @@ export interface DueStatusInput {
 }
 
 export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
-
 export interface WeekdayHeader {
   day: DayOfTheWeek;
   letter: string;
 }
-
 export type CompletionMoment = Omit<DueStatusInput, 'due'>;
-
 export type NextDueTask = { type: 'moved'; task: Task } | { type: 'ended' };
 
 function hasDueForRepeat({ due, repeat }: { due: unknown; repeat: unknown }): boolean {

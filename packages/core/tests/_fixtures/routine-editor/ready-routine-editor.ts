@@ -83,6 +83,8 @@ export async function startReadyRoutineEditor({
     saveRoutine,
     archiveRoutine,
     restoreRoutine,
+    pauseRun: vi.fn().mockResolvedValue({}),
+    resumeRun: vi.fn().mockResolvedValue({}),
   };
   const taskApi = {
     listTasks: vi.fn().mockResolvedValue(tasks),

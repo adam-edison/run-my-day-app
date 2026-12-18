@@ -39,6 +39,10 @@ export class TaskController {
         const result = context.scope.cradle.taskProgressService.markStepDone(input);
         return resolveApiResult(result, toTaskApiError);
       }),
+      interruptStep: tasks.interruptStep.handler(({ context, input }) => {
+        const result = context.scope.cradle.taskProgressService.interruptStep(input);
+        return resolveApiResult(result, toTaskApiError);
+      }),
       restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
         const result = context.scope.cradle.taskProgressService.restoreProgress(input);
         return resolveApiResult(result, toTaskApiError);

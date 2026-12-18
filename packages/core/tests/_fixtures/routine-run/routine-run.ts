@@ -109,8 +109,29 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
 
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
-    routineApi: { getRoutine },
-    taskApi: { markStepDone },
+    routineApi: {
+      getRoutine,
+      pauseRun: vi.fn().mockResolvedValue({}),
+      resumeRun: vi.fn().mockResolvedValue({}),
+    },
+    taskApi: {
+      markStepDone,
+      interruptStep: vi.fn().mockResolvedValue({
+        type: 'interrupted',
+        task: {
+          id: 't',
+          createdAt: '2026-12-15T06:00:00.000Z',
+          lastCompletedAt: null,
+          title: 'Interrupted',
+          status: 'ready',
+          priority: 'none',
+          notes: '',
+          steps: [],
+          due: null,
+          repeat: null,
+        },
+      }),
+    },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
   };

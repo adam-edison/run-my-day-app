@@ -108,6 +108,18 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
+  async interruptStep(
+    request: MarkStepDoneRequest & { routineId: string; completedSteps: number },
+    signal: AbortSignal
+  ) {
+    try {
+      const task = await this.serverConnection.rpc.tasks.interruptStep(request, { signal });
+      return { type: 'interrupted' as const, task };
+    } catch (error) {
+      return this.toEditorRejection(error, MARK_REJECTION_BY_CODE);
+    }
+  }
+
   async restoreProgress(
     request: RestoreProgressRequest,
     signal: AbortSignal

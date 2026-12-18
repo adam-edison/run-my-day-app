@@ -7,7 +7,12 @@ import type { CountdownProps } from '../routine-run.domain';
 
 const OVERTIME_BORDER_WIDTH = 2;
 
-export function Countdown({ leftMilliseconds, totalMilliseconds, isOvertime }: CountdownProps) {
+export function Countdown({
+  leftMilliseconds,
+  totalMilliseconds,
+  isOvertime,
+  isPaused,
+}: CountdownProps) {
   const styles = useStyles();
 
   if (isOvertime) {
@@ -32,7 +37,12 @@ export function Countdown({ leftMilliseconds, totalMilliseconds, isOvertime }: C
   return (
     <View style={styles.box}>
       <View style={[styles.fill, { height: `${fillPercent}%` }]} />
-      <Text role="timer" aria-label="Time left" style={styles.time}>
+      {isPaused && <Text style={styles.label}>Paused</Text>}
+      <Text
+        role="timer"
+        aria-label="Time left"
+        style={[styles.time, isPaused && styles.pausedTime]}
+      >
         {toCountdownText(left)}
       </Text>
     </View>
@@ -65,5 +75,15 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontSize: sizes.pageTitle * 2.2,
     fontVariant: ['tabular-nums'],
   },
+  pausedTime: { color: colors.mutedForeground },
   overtimeTime: { color: colors.accentForeground },
+  label: {
+    position: 'absolute',
+    top: 18,
+    color: colors.mutedForeground,
+    fontFamily: fontFamily.semibold,
+    fontSize: 13.5,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
 }));

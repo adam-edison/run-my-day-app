@@ -43,6 +43,14 @@ export class RoutineController {
         const result = context.scope.cradle.routineService.setArchived(input, false);
         return resolveApiResult(result, toRoutineApiError);
       }),
+      pauseRun: routines.pauseRun.handler(async ({ context, input }) => {
+        await context.scope.cradle.routineService.pauseRun(input);
+        return {};
+      }),
+      resumeRun: routines.resumeRun.handler(async ({ context, input }) => {
+        await context.scope.cradle.routineService.resumeRun(input);
+        return {};
+      }),
     };
   }
 }

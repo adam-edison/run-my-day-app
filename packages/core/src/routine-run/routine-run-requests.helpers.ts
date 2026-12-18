@@ -5,6 +5,7 @@ import type {
   RoutineRunApis,
   RoutineRunEvent,
   SaveNoteReason,
+  StepInterrupt,
   StepSave,
 } from './routine-run.domain';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
@@ -21,6 +22,11 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
     saveStep: fromCallback<RoutineRunEvent, StepSave>(({ input, sendBack }) => {
       const { signal } = new AbortController();
       const answer = attemptStepSave(apis.taskApi, input, signal);
+      void answer.then(sendBack);
+    }),
+    interruptStep: fromCallback<RoutineRunEvent, StepInterrupt>(({ input, sendBack }) => {
+      const { signal } = new AbortController();
+      const answer = attemptStepInterrupt(apis.taskApi, input, signal);
       void answer.then(sendBack);
     }),
     recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
@@ -72,6 +78,21 @@ async function attemptStepSave(
       : { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) };
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
+  }
+}
+
+async function attemptStepInterrupt(
+  taskApi: RoutineRunApis['taskApi'],
+  { request }: StepInterrupt,
+  signal: AbortSignal
+): Promise<RoutineRunEvent> {
+  try {
+    const result = await taskApi.interruptStep(request, signal);
+    return result.type === 'interrupted'
+      ? { type: 'interrupted' }
+      : { type: 'interruptRefused', reason: toSaveNoteReason(result.rejection) };
+  } catch {
+    return { type: 'interruptRefused', reason: 'unconfirmed' };
   }
 }
 

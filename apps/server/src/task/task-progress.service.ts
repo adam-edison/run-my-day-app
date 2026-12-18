@@ -6,6 +6,7 @@ import {
 import {
   applyStepProgress,
   completeAllSteps,
+  interruptStep,
   markStepDone,
   isStepDone,
   isLockedStatus,
@@ -45,19 +46,39 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
-    const before = await this.lockTaskWithStep(id, stepId);
-
-    if (isLockedStatus(before.status)) {
-      throw new TaskLockedError();
-    }
-
-    if (isStepDone(before.steps, stepId)) {
-      throw new StepAlreadyDoneError();
-    }
-
+    const before = await this.loadEditableStep(id, stepId);
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
     const status = toStatusAfterSteps(steps, before.status);
     return this.saveProgress(before, steps, status);
+  }
+
+  async interruptStep({
+    id,
+    stepId,
+    timeSpentSeconds,
+    routineId,
+    completedSteps,
+  }: MarkStepDoneRequest & { routineId: string; completedSteps: number }): Promise<Task> {
+    const before = await this.loadEditableStep(id, stepId);
+    const steps = interruptStep(before.steps, stepId, timeSpentSeconds ?? 0);
+    const task = await this.saveProgress(before, steps, before.status);
+    const occurredAt = this.readTime();
+    await this.activityLogRepository.addEvents(
+      [
+        {
+          occurredAt,
+          itemType: 'routine',
+          itemId: routineId,
+          eventType: 'runEnded',
+          changes: {
+            outcome: { old: null, new: 'incomplete' },
+            completedSteps: { old: null, new: completedSteps },
+          },
+        },
+      ],
+      this.userId
+    );
+    return task;
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
@@ -109,12 +130,20 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return after;
   }
 
-  private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
+  private async loadEditableStep(id: string, stepId: string): Promise<Task> {
     const task = await this.taskRepository.lockTask({ id }, this.userId);
     const hasStep = task.steps.some(step => step.id === stepId);
 
     if (!hasStep) {
       throw new StepNotFoundError();
+    }
+
+    if (isLockedStatus(task.status)) {
+      throw new TaskLockedError();
+    }
+
+    if (isStepDone(task.steps, stepId)) {
+      throw new StepAlreadyDoneError();
     }
 
     return task;

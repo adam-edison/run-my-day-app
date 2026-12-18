@@ -1,11 +1,7 @@
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 import { toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
-import {
-  type EntryContent,
-  type EntryDraft,
-  type MatchingEntriesInput,
-} from './routine-editor.domain';
+import type { EntryContent, EntryDraft } from './routine-editor.domain';
 
 export function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
   return entries.map(entry =>
@@ -43,7 +39,15 @@ export function refreshEntryDrafts(
   });
 }
 
-export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInput) {
+export function toMatchingEntries({
+  tasks,
+  routines,
+  text,
+}: {
+  tasks: Task[];
+  routines: Routine[];
+  text: string;
+}) {
   const searched = text.trim().toLocaleLowerCase();
   const taskMatches = toUnarchivedTasks(tasks)
     .filter(task => isMatch(task.title, searched))

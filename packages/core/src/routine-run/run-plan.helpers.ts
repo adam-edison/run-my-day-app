@@ -25,6 +25,13 @@ export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: st
   });
 }
 
+function toStepRunSeconds(
+  step: Pick<Task['steps'][number], 'estimateSeconds' | 'timeSpentSeconds'>
+): number {
+  const remaining = step.estimateSeconds - (step.timeSpentSeconds ?? 0);
+  return Math.max(0, remaining);
+}
+
 function toEntryTasks(routine: Routine): Task[] {
   return routine.entries.flatMap(entry => {
     if ('task' in entry) {
@@ -43,7 +50,9 @@ function toOpenRunSteps(task: Task): RunStep[] {
       taskTitle: task.title,
       stepId: step.id,
       stepTitle: step.title,
-      estimateSeconds: step.estimateSeconds,
+      estimateSeconds: toStepRunSeconds(step),
+      totalEstimateSeconds: step.estimateSeconds,
+      timeSpentSeconds: step.timeSpentSeconds ?? 0,
       waitForDone: step.waitForDone,
     }));
 }

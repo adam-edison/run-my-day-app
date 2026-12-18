@@ -15,13 +15,21 @@ export const routineRunStartedEventSchema = routineEventFieldsSchema.extend({
   changes: z.strictObject({ runId: z.uuid(), routineName: routineNameSchema }),
 });
 
+const runEndedRecordSchema = z.strictObject({
+  runId: z.uuid(),
+  routineName: routineNameSchema,
+  outcome: z.enum(['complete', 'incomplete']),
+  completedSteps: z.int().min(0).optional(),
+});
+
+const runEndedOutcomeSchema = z.strictObject({
+  outcome: z.strictObject({ old: z.null(), new: z.enum(['incomplete', 'complete']) }),
+  completedSteps: z.strictObject({ old: z.null(), new: z.int().min(0) }),
+});
+
 export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   eventType: z.literal('runEnded'),
-  changes: z.strictObject({
-    runId: z.uuid(),
-    routineName: routineNameSchema,
-    outcome: z.literal('complete'),
-  }),
+  changes: z.union([runEndedRecordSchema, runEndedOutcomeSchema]),
 });
 
 export const stepRunEventSchema = runEventFieldsSchema.extend({
@@ -34,7 +42,7 @@ export const stepRunEventSchema = runEventFieldsSchema.extend({
     taskId: z.uuid(),
     estimateSeconds: stepEstimateSecondsSchema,
     realSeconds: timeSpentSecondsSchema.unwrap(),
-    outcome: z.literal('done'),
+    outcome: z.enum(['done', 'interrupted']),
   }),
 });
 

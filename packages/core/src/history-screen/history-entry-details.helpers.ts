@@ -1,16 +1,19 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
-import { toDayText } from '../task/due-text.helpers';
-import { toRepeatText } from '../task/repeat-text.helpers';
-import type { Repeat } from '../task/repeat.domain';
-import { formatEstimate } from '../task/task-estimate.helpers';
 import {
-  type Due,
-  type StepStatus,
-  stepStatusLabels,
-  type TaskStatus,
-  taskStatusLabels,
-} from '../task/task.domain';
-import { type TaskPriority, taskPriorityLabels } from '../task/task-priority.domain';
+  toCount,
+  toDueFormat,
+  toLength,
+  toLoops,
+  toPriority,
+  toRepeat,
+  toRunOutcome,
+  toStepOrderFormat,
+  toStepStatus,
+  toSteps,
+  toTaskStatus,
+  toTextOr,
+  toYesNo,
+} from './history-entry-values.helpers';
 import {
   type HistoryCommentEvent,
   type HistoryDetailsMoment,
@@ -19,11 +22,8 @@ import {
   type HistoryFieldMaker,
   historyKindLabels,
   type HistoryStepEvent,
-  type HistoryStepValue,
   type HistoryTaskEvent,
-  type HistoryValue,
 } from './history-screen.domain';
-import { toList, toText, toTextOr, toYesNo } from './history-value.helpers';
 import { toRunFields } from './history-run-text.helpers';
 
 export const historyEventTypeTexts = {
@@ -36,6 +36,8 @@ export const historyEventTypeTexts = {
   runStarted: 'Run started',
   runEnded: 'Run ended',
   run: 'Run',
+  runPaused: 'Run paused',
+  runResumed: 'Run resumed',
 } as const;
 
 export function toEntryDetails(
@@ -43,11 +45,11 @@ export function toEntryDetails(
   moment: HistoryDetailsMoment
 ): HistoryEntryDetails {
   const kind = historyKindLabels[event.itemType];
-  const happened = historyEventTypeTexts[event.eventType];
+  const happened =
+    historyEventTypeTexts[event.eventType as keyof typeof historyEventTypeTexts] ?? event.eventType;
   const heading = [kind, happened, moment.dayLabel, moment.time].join(' · ');
   const title = event.itemType === 'comment' ? toCommentTaskTitle(event, moment) : moment.title;
-  const fields = toFields(event, moment);
-  return { title, heading, fields };
+  return { title, heading, fields: toFields(event, moment) };
 }
 
 function toCommentTaskTitle(event: HistoryCommentEvent, moment: HistoryDetailsMoment): string {
@@ -56,30 +58,51 @@ function toCommentTaskTitle(event: HistoryCommentEvent, moment: HistoryDetailsMo
 }
 
 function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryField[] {
-  if (
-    event.eventType === 'runStarted' ||
-    event.eventType === 'runEnded' ||
-    event.eventType === 'run'
-  ) {
+  if (event.eventType === 'runStarted' || event.eventType === 'run') {
+    return toRunFields(event);
+  }
+  if (event.eventType === 'runEnded' && 'runId' in event.changes) {
     return toRunFields(event);
   }
 
   const toField = toFieldMaker(event);
+  const itemFields = toItemFields(event, moment, toField);
+  if (itemFields.length > 0) {
+    return itemFields;
+  }
+  return toRoutineFields(event, toField);
+}
 
+function toItemFields(
+  event: ActivityEvent,
+  moment: HistoryDetailsMoment,
+  toField: HistoryFieldMaker
+): HistoryField[] | [] {
   if (event.itemType === 'task') {
     return toTaskFields(event, moment, toField);
   }
-
-  if (event.itemType === 'step') {
+  if (event.itemType === 'step' && event.eventType !== 'run') {
     return toStepFields(event, toField);
   }
-
   if (event.itemType === 'comment') {
     const toComment = toTextOr('No comment');
     return toField('Comment', event.changes.text, toComment);
   }
+  return [];
+}
 
-  return toField('Archived', event.changes.isArchived, toYesNo);
+function toRoutineFields(event: ActivityEvent, toField: HistoryFieldMaker): HistoryField[] {
+  if (event.eventType === 'runEnded') {
+    const { outcome, completedSteps } = toRunEndChanges(event.changes);
+    return [
+      toField('Outcome', outcome, toRunOutcome),
+      toField('Completed steps', completedSteps, toCount),
+    ].flat();
+  }
+  if (event.eventType === 'archived' || event.eventType === 'restored') {
+    return toField('Archived', event.changes.isArchived, toYesNo);
+  }
+  return [];
 }
 
 function toTaskFields(
@@ -128,8 +151,33 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
     toField('Title', title, toTitle),
     toField('Length', estimateSeconds, toLength),
     toField('Loops', loopCount, toLoops),
-    toField('Wait for done', waitForDone, on => toText(on ? 'On' : 'Off')),
+    toField('Wait for done', waitForDone, value => ({
+      type: 'text',
+      text: value ? 'On' : 'Off',
+    })),
   ].flat();
+}
+
+function toRunEndChanges(changes: Extract<ActivityEvent, { eventType: 'runEnded' }>['changes']) {
+  if ('completedSteps' in changes) {
+    return {
+      outcome: toChangeValue(changes.outcome),
+      completedSteps: toChangeValue(changes.completedSteps),
+    };
+  }
+  return { outcome: noChange, completedSteps: noChange };
+}
+
+const noChange = { old: null, new: null };
+
+function toChangeValue<Value>(value: Value | { old: Value | null; new: Value | null } | undefined) {
+  if (value === undefined) {
+    return noChange;
+  }
+  if (typeof value === 'object' && value !== null && 'old' in value && 'new' in value) {
+    return value as { old: Value | null; new: Value | null };
+  }
+  return { old: null, new: value as Value };
 }
 
 function toFieldMaker(event: ActivityEvent): HistoryFieldMaker {
@@ -152,76 +200,4 @@ function toFieldMaker(event: ActivityEvent): HistoryFieldMaker {
     const after = format(change.new);
     return [{ label, type: 'change', before, after }];
   };
-}
-
-function toDueFormat(today: string) {
-  return function toDue(due: Due | null): HistoryValue {
-    const text = toDueText(due, today);
-    return toText(text);
-  };
-}
-
-function toStepOrderFormat(titles: Map<string, string>) {
-  return function toStepOrder(order: string[] | null): HistoryValue {
-    const ids = order ?? [];
-    const items = ids.map(id => titles.get(id) ?? '');
-    const known = items.filter(item => item !== '');
-    return toList(known);
-  };
-}
-
-function toTaskStatus(status: TaskStatus | null): HistoryValue {
-  return toText(status === null ? '' : taskStatusLabels[status]);
-}
-
-function toStepStatus(status: StepStatus | null): HistoryValue {
-  return toText(status === null ? '' : stepStatusLabels[status]);
-}
-
-function toPriority(priority: TaskPriority | null): HistoryValue {
-  return toText(taskPriorityLabels[priority ?? 'none']);
-}
-
-function toRepeat(repeat: Repeat | null): HistoryValue {
-  if (repeat === null) {
-    return toText('No repeat');
-  }
-
-  const text = toRepeatText(repeat);
-  return toText(`Repeats ${text}`);
-}
-
-function toLength(seconds: number | null): HistoryValue {
-  if (seconds === null) {
-    return toText('None');
-  }
-
-  const text = formatEstimate(seconds);
-  return toText(text);
-}
-
-function toLoops(count: number | null): HistoryValue {
-  return toText(`${count ?? ''}`);
-}
-
-function toSteps(steps: HistoryStepValue[] | null): HistoryValue {
-  const values = steps ?? [];
-  const items = values.map(toStepText);
-  return toList(items);
-}
-
-function toStepText({ title, estimateSeconds, loopCount }: HistoryStepValue): string {
-  const loops = loopCount === 1 ? '' : ` × ${loopCount}`;
-  const length = formatEstimate(estimateSeconds);
-  return `${title} · ${length}${loops}`;
-}
-
-function toDueText(due: Due | null, today: string): string {
-  if (due === null) {
-    return 'No due date';
-  }
-
-  const time = due.time === null ? '' : ` ${due.time}`;
-  const day = toDayText(due.date, today);
-  return `${day}${time}`;
 }

@@ -66,12 +66,15 @@ describe('the end time of a run', () => {
           stepId: 's',
           stepTitle: 'Shower',
           estimateSeconds: 600,
+          totalEstimateSeconds: 600,
+          timeSpentSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:52:59.000Z'),
       timeZone: 'America/New_York',
+      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:45:00.000Z'));
@@ -88,6 +91,8 @@ describe('the end time of a run', () => {
           stepId: 's1',
           stepTitle: 'Pack',
           estimateSeconds: 300,
+          totalEstimateSeconds: 300,
+          timeSpentSeconds: 0,
           waitForDone: false,
         },
         {
@@ -96,12 +101,15 @@ describe('the end time of a run', () => {
           stepId: 's2',
           stepTitle: 'Go',
           estimateSeconds: 600,
+          totalEstimateSeconds: 600,
+          timeSpentSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:05:00.000Z'),
       timeZone: 'America/New_York',
+      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:07:00.000Z'));
@@ -118,12 +126,15 @@ describe('the end time of a run', () => {
           stepId: 's',
           stepTitle: 'Read',
           estimateSeconds: 900,
+          totalEstimateSeconds: 900,
+          timeSpentSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-17T05:05:00.000Z'),
       timeZone: 'America/New_York',
+      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-17T04:50:00.000Z'));

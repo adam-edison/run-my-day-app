@@ -30,6 +30,17 @@ export function useRoutineRun(id: string) {
     confirmDone(): void {
       send({ type: 'doneConfirmed' });
     },
+    pause(): void {
+      if (state.phase === 'paused') {
+        void routineApi.resumeRun({ id }, new AbortController().signal);
+      } else {
+        void routineApi.pauseRun({ id }, new AbortController().signal);
+      }
+      send({ type: 'pauseToggled' });
+    },
+    stop(): void {
+      send({ type: 'stopConfirmed' });
+    },
     retry(): void {
       send({ type: 'retried' });
     },

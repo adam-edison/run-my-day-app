@@ -17,11 +17,26 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
+  totalEstimateSeconds: number;
+  timeSpentSeconds: number;
   waitForDone: boolean;
 }
 
 export interface StepSave {
   request: MarkStepDoneRequest;
+  stepTitle: string;
+}
+
+interface InterruptRequest {
+  id: string;
+  stepId: string;
+  timeSpentSeconds: number;
+  routineId: string;
+  completedSteps: number;
+}
+
+export interface StepInterrupt {
+  request: InterruptRequest;
   stepTitle: string;
 }
 
@@ -33,8 +48,11 @@ export interface SaveNote {
 }
 
 export interface RoutineRunApis {
-  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
-  taskApi: Pick<TaskEditorApiInterface, 'markStepDone'>;
+  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'> & {
+    pauseRun(request: { id: string }, signal: AbortSignal): Promise<unknown>;
+    resumeRun(request: { id: string }, signal: AbortSignal): Promise<unknown>;
+  };
+  taskApi: Pick<TaskEditorApiInterface, 'markStepDone' | 'interruptStep'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
 }
@@ -57,7 +75,9 @@ export interface RoutineRunContext extends RoutineRunInput {
   currentStartedAt: number;
   runStartedAt: string;
   stepRuns: StepRunRecord[];
+  pausedLeft: number | null;
   saves: StepSave[];
+  interrupts: StepInterrupt[];
   notes: SaveNote[];
 }
 
@@ -67,8 +87,12 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
+  | { type: 'pauseToggled' }
+  | { type: 'stopConfirmed' }
   | { type: 'saved' }
-  | { type: 'saveRefused'; reason: SaveNoteReason };
+  | { type: 'saveRefused'; reason: SaveNoteReason }
+  | { type: 'interrupted' }
+  | { type: 'interruptRefused'; reason: SaveNoteReason };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -81,7 +105,8 @@ export interface RoutineRunPieceInput {
   event: RoutineRunEvent;
 }
 
-export type RoutineRunPhase = 'loading' | 'loadFailed' | 'notFound' | 'running' | 'complete';
+export type RoutineRunPhase =
+  'loading' | 'loadFailed' | 'notFound' | 'running' | 'paused' | 'stopped' | 'complete';
 
 export interface RoutineRunState {
   phase: RoutineRunPhase;
@@ -89,6 +114,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  pausedLeft: number | null;
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];

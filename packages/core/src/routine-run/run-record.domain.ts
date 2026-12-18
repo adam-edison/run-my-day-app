@@ -23,6 +23,8 @@ export const runEndRecordSchema = z.strictObject({
   routineId: z.uuid(),
   routineName: routineNameSchema,
   endedAt: z.iso.datetime(),
+  completedSteps: z.int().min(0).optional(),
+  outcome: z.enum(['complete', 'incomplete']).optional(),
   stepRuns: z.array(stepRunRecordSchema),
 });
 
