@@ -56,7 +56,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     const status = await agent.get('/api/settings/calendar');
 
     expect(address).toBe('/settings?calendar=connected');
-    expect(status.body).toMatchObject({ state: 'connected' });
+    expect(status.body).toMatchObject({ state: 'connected', lastReadAt: null });
   });
 
   it('stores the refresh token without its plain text', async () => {
@@ -88,7 +88,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     const aliceStatus = await alice.agent.get('/api/settings/calendar');
 
     expect(bobStatus.body).toEqual({ state: 'notConnected' });
-    expect(aliceStatus.body).toMatchObject({ state: 'connected' });
+    expect(aliceStatus.body).toMatchObject({ state: 'connected', lastReadAt: null });
     expect(google.revokedTokens).toEqual([]);
   });
 

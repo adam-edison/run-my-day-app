@@ -6,7 +6,10 @@ import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
-import type { CalendarServiceInterface } from '../calendar/calendar.domain';
+import type {
+  CalendarEventsReadServiceInterface,
+  CalendarServiceInterface,
+} from '../calendar/calendar.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
@@ -35,6 +38,7 @@ interface ApiServices {
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
   calendarService: CalendarServiceInterface;
+  calendarEventsReadService: CalendarEventsReadServiceInterface;
 }
 
 export interface ApiContext {

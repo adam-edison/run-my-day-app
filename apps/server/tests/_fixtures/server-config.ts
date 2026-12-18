@@ -15,6 +15,7 @@ const SERVER_SETTINGS: AppSettings = {
   BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
   BETTER_AUTH_URL: 'http://localhost:3100',
   AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+  CALENDAR_CHECK_MINUTES: 5,
   LOG_FORMAT: 'json',
   LOG_LEVEL: 'info',
   IMAGE_STORAGE_ENDPOINT: 'http://localhost:5610',

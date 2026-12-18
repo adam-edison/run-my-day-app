@@ -12,6 +12,8 @@ import {
   type CalendarCallbackQuery,
   type CalendarConnectionRepositoryInterface,
   type CalendarCryptoClientInterface,
+  type CalendarEventsReadServiceInterface,
+  type CalendarEventRepositoryInterface,
   type CalendarServiceInput,
   type CalendarServiceInterface,
   GOOGLE_CALENDAR_SCOPES,
@@ -33,9 +35,11 @@ export class CalendarService implements CalendarServiceInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
   private readonly userId: string;
   private readonly repository: CalendarConnectionRepositoryInterface;
+  private readonly calendarEventRepository: CalendarEventRepositoryInterface;
   private readonly cryptoClient: CalendarCryptoClientInterface;
   private readonly googleOAuthClient: GoogleOAuthClientInterface;
   private readonly calendarListService: CalendarListServiceInterface;
+  private readonly calendarEventsReadService: CalendarEventsReadServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
@@ -43,9 +47,11 @@ export class CalendarService implements CalendarServiceInterface {
     this.googleCalendar = input.config.googleCalendar;
     this.userId = input.signedInUser.id;
     this.repository = input.calendarConnectionRepository;
+    this.calendarEventRepository = input.calendarEventRepository;
     this.cryptoClient = input.calendarCryptoClient;
     this.googleOAuthClient = input.googleOAuthClient;
     this.calendarListService = input.calendarListService;
+    this.calendarEventsReadService = input.calendarEventsReadService;
     this.clockClient = input.clockClient;
     this.loggerClient = input.loggerClient;
   }
@@ -82,7 +88,9 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     await this.repository.saveBlocksCalendar({ userId: this.userId, blocksCalendar });
-    return { ...status, blocksCalendar };
+    await this.calendarEventsReadService.readEvents();
+    const [connection] = await this.repository.findConnections(this.userId);
+    return { ...status, blocksCalendar, lastReadAt: connection?.lastReadAt?.toISOString() ?? null };
   }
 
   startConnection(): CalendarConnectionStart {
@@ -115,6 +123,7 @@ export class CalendarService implements CalendarServiceInterface {
 
   async disconnect(): Promise<CalendarStatus> {
     const connections = await this.repository.deleteConnections(this.userId);
+    await this.calendarEventRepository.deleteEvents(this.userId);
 
     for (const { encryptedRefreshToken } of connections) {
       await this.revokeStoredToken(encryptedRefreshToken);

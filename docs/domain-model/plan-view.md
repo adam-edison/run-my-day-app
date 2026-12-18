@@ -3,7 +3,7 @@
 The plan view shows the blocks ahead, with the work expected in each block. It shows one day or one week, with back and forward buttons, up to the end of the calendar read window.
 
 ```text
-Today: Monday, Mar 2; calendar read window: 30 days
+Today: Monday, Mar 2; calendar read window: 48 hours
 Week view   -> Mon Mar 2 to Sun Mar 8
 Forward     -> Mon Mar 9 to Sun Mar 15
 Day view    -> Mon Mar 2; forward stops at Wed Apr 1, the last day read

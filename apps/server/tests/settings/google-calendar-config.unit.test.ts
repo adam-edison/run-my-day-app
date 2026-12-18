@@ -18,6 +18,7 @@ describe('Google Calendar config', () => {
         BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
         BETTER_AUTH_URL: 'http://localhost:3100',
         AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        CALENDAR_CHECK_MINUTES: 5,
         IMAGE_STORAGE_ENDPOINT: 'http://localhost:5610',
         IMAGE_STORAGE_REGION: 'garage',
         IMAGE_STORAGE_BUCKET: 'run-my-day-images',
@@ -41,6 +42,7 @@ describe('Google Calendar config', () => {
           revoke: 'https://oauth2.googleapis.com/revoke',
           calendar: 'https://www.googleapis.com/calendar/v3',
         },
+        checkIntervalMilliseconds: 300_000,
       });
     });
   });
@@ -59,6 +61,7 @@ describe('Google Calendar config', () => {
         BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
         BETTER_AUTH_URL: 'https://run-my-day.example.com',
         AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        CALENDAR_CHECK_MINUTES: 5,
         IMAGE_STORAGE_ENDPOINT: 'http://localhost:5610',
         IMAGE_STORAGE_REGION: 'garage',
         IMAGE_STORAGE_BUCKET: 'run-my-day-images',
@@ -97,6 +100,7 @@ describe('Google Calendar config', () => {
         BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
         BETTER_AUTH_URL: 'http://localhost:3100',
         AUTHENTICATION_SIGN_UPS_PER_HOUR: 10,
+        CALENDAR_CHECK_MINUTES: 5,
         IMAGE_STORAGE_ENDPOINT: 'http://localhost:5610',
         IMAGE_STORAGE_REGION: 'garage',
         IMAGE_STORAGE_BUCKET: 'run-my-day-images',

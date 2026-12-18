@@ -1,5 +1,6 @@
 import type {
   CalendarConnectionStart,
+  CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
 } from '@run-my-day/core/calendar';
@@ -16,6 +17,7 @@ export class CalendarApiFake implements CalendarApiInterface {
   failsDisconnect = false;
   failsChoose = false;
   disconnectCount = 0;
+  readCount = 0;
   readonly chosenCalendarIds: string[] = [];
 
   constructor(status: CalendarStatus = { state: 'notConnected' }) {
@@ -64,5 +66,13 @@ export class CalendarApiFake implements CalendarApiInterface {
     this.chosenCalendarIds.push(calendarId);
     this.status = { ...this.status, blocksCalendar };
     return { type: 'chosen', status: this.status };
+  }
+
+  async readEvents(): Promise<CalendarEventsRead> {
+    this.readCount += 1;
+    return {
+      events: [],
+      lastReadAt: this.status.state === 'connected' ? this.status.lastReadAt : null,
+    };
   }
 }

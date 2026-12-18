@@ -20,6 +20,7 @@ const storedConnectionColumns = {
   ...connectionColumns,
   blocksCalendarId: googleCalendarConnection.blocksCalendarId,
   blocksCalendarName: googleCalendarConnection.blocksCalendarName,
+  lastReadAt: googleCalendarConnection.lastReadAt,
 };
 
 export class CalendarConnectionRepository implements CalendarConnectionRepositoryInterface {
@@ -54,6 +55,11 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
       .update(googleCalendarConnection)
       .set({ blocksCalendarId: blocksCalendar.id, blocksCalendarName: blocksCalendar.name })
       .where(ownedByUser);
+  }
+
+  async saveLastReadAt(userId: string, lastReadAt: Date): Promise<void> {
+    const ownedByUser = eq(googleCalendarConnection.userId, userId);
+    await this.transaction.update(googleCalendarConnection).set({ lastReadAt }).where(ownedByUser);
   }
 
   deleteConnections(userId: string): Promise<CalendarConnection[]> {

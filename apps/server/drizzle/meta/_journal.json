@@ -211,6 +211,13 @@
       "when": 1798913810000,
       "tag": "0032_task_image",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1799000209000,
+      "tag": "0034_calendar_events",
+      "breakpoints": true
     }
   ]
 }

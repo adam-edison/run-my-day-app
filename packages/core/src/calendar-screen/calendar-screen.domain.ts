@@ -1,6 +1,7 @@
 import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
+  CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
 } from '../calendar/calendar.domain';
@@ -16,6 +17,7 @@ export interface CalendarApiInterface {
     request: ChooseBlocksCalendarRequest,
     signal: AbortSignal
   ): Promise<ChooseBlocksCalendarResult>;
+  readEvents(): Promise<CalendarEventsRead>;
 }
 
 export interface CalendarScreenEffects {

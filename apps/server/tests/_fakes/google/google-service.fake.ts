@@ -4,6 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 
 import type { GoogleEndpoints } from '../../../src/app-config.domain';
 import { CALENDAR_LIST_PATH, GoogleCalendarListFake, sendJson } from './google-calendar-list.fake';
+import { GoogleCalendarEventsFake } from './google-calendar-events.fake';
 
 export const FAKE_GOOGLE_CLIENT_ID = 'fake-client-id.apps.googleusercontent.com';
 
@@ -31,6 +32,7 @@ export class GoogleServiceFake {
   failsRevoke = false;
   refusedClientError: RefusedClientError | null = null;
   readonly calendarList = new GoogleCalendarListFake();
+  readonly calendarEvents = new GoogleCalendarEventsFake();
   readonly authorizationRequests: URLSearchParams[] = [];
   readonly issuedRefreshTokens: string[] = [];
   readonly revokedTokens: string[] = [];
@@ -86,6 +88,11 @@ export class GoogleServiceFake {
 
     if (url.pathname === CALENDAR_LIST_PATH) {
       this.calendarList.answer(request, url.searchParams, response);
+      return;
+    }
+
+    if (/^\/calendar\/v3\/calendars\/[^/]+\/events$/.test(url.pathname)) {
+      this.calendarEvents.handle(request, url, response);
       return;
     }
 
@@ -197,6 +204,7 @@ export class GoogleServiceFake {
     }
 
     const accessToken = this.calendarList.issueAccessToken();
+    this.calendarEvents.issueAccessToken(accessToken);
     sendJson(response, 200, { access_token: accessToken, expires_in: 3599, token_type: 'Bearer' });
   }
 

@@ -129,6 +129,12 @@ export type CoercedEnvSchema = {
   AUTHENTICATION_SIGN_UPS_PER_HOUR?: number;
   
   /**
+   * **CALENDAR_CHECK_MINUTES**  
+   * Minutes between backup calendar reads on the server. Each round reads the calendar of every signed-in user who chose a blocks calendar.  
+   */
+  CALENDAR_CHECK_MINUTES?: number;
+  
+  /**
    * **GOOGLE_CLIENT_ID**  
    * Client ID of the Google Cloud OAuth client, of type Web application, that connects Google Calendar.  
    * Add <BETTER_AUTH_URL>/api/calendar/google/callback as an authorized redirect URI of the client.  

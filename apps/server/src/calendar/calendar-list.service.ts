@@ -37,10 +37,16 @@ export class CalendarListService implements CalendarListServiceInterface {
   async findConnectedStatus({
     encryptedRefreshToken,
     blocksCalendar,
+    lastReadAt,
   }: StoredCalendarConnection): Promise<CalendarStatus> {
     try {
       const calendars = await this.listCalendars(encryptedRefreshToken);
-      return { state: 'connected', calendars, blocksCalendar };
+      return {
+        state: 'connected',
+        calendars,
+        blocksCalendar,
+        lastReadAt: lastReadAt?.toISOString() ?? null,
+      };
     } catch (error) {
       return this.toFailureStatus(error);
     }

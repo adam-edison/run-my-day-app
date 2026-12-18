@@ -10,6 +10,7 @@ describe('blocks calendar choice', () => {
   it('lists the Google calendars in the order the server sends and saves the chosen one', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'primary', name: 'ada@example.com' },
         { id: 'errands', name: 'Errands' },
@@ -41,6 +42,7 @@ describe('blocks calendar choice', () => {
   it('shows the saved blocks calendar when Settings opens', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'primary', name: 'ada@example.com' },
         { id: 'workouts', name: 'Workouts' },
@@ -59,6 +61,7 @@ describe('blocks calendar choice', () => {
   it('names a blocks calendar that is no longer in the Google calendar list and asks for another', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'primary', name: 'ada@example.com' },
         { id: 'errands', name: 'Errands' },
@@ -87,6 +90,7 @@ describe('blocks calendar choice', () => {
   it('explains a calendar removed at Google while the list was open', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'primary', name: 'ada@example.com' },
         { id: 'errands', name: 'Errands' },
@@ -101,6 +105,7 @@ describe('blocks calendar choice', () => {
     );
     calendarApi.status = {
       state: 'connected',
+      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
     };
@@ -120,6 +125,7 @@ describe('blocks calendar choice', () => {
   it('keeps the earlier choice and shows a message when the server does not save', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'primary', name: 'ada@example.com' },
         { id: 'errands', name: 'Errands' },
@@ -153,6 +159,7 @@ describe('blocks calendar choice', () => {
     ).toBeOnTheScreen();
     calendarApi.status = {
       state: 'connected',
+      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
     };
