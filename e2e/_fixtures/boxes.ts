@@ -142,6 +142,14 @@ export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   return results.length > 0 && results.every(Boolean);
 }
 
+export function isOnTop(locator: Locator): Promise<boolean> {
+  return locator.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return element.contains(top);
+  });
+}
+
 export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {
   const buttons = await page.getByRole('toolbar', { name }).getByRole('button').all();
   const boxes = await Promise.all(buttons.map(button => readBox(button)));
