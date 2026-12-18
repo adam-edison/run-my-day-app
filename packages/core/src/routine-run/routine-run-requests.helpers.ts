@@ -33,14 +33,6 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
   };
 }
 
-export function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
-  if (rejection === 'notFound') {
-    return 'deleted';
-  }
-
-  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
-}
-
 export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) {
   assertEvent(event, 'stepRefused');
   const step = context.steps.find(runStep => runStep.stepId === event.stepId);
@@ -48,6 +40,14 @@ export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) 
   return step === undefined
     ? {}
     : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
+}
+
+function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
+  if (rejection === 'notFound') {
+    return 'deleted';
+  }
+
+  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
 }
 
 async function attemptRecord(record: () => Promise<void>): Promise<void> {
