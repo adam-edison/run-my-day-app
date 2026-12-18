@@ -50,6 +50,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     const taskApi = new TaskApiFake([task]);
     const ids = new IdClientFake([
       '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      '5a7c9e1f-3b5d-4f7a-9c1e-3f5a7c9e1b3d',
       '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
     ]);
     await openTasks(createAppClientsFake({ taskApi, ids }), '/tasks/a');
