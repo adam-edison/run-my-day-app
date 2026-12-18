@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { decisionSection, handleDecision } from './decisions.mts';
+import { handleDesign } from './designs.mts';
 import {
   PLACES,
   caseKey,
@@ -15,7 +16,9 @@ import {
   readMergeQueue,
   readPasses,
   stepsFile,
-  type TestCase,
+  toCopyAddress,
+  pageCases,
+  type PageCase,
 } from './hand-tests.mts';
 import { routineSections } from './routine-sections.mts';
 import { runRoutineSteps } from './routine-steps.mts';
@@ -79,8 +82,8 @@ function stepItem(step: string): string {
   return `<li>${formatText(text)}<div class="code-block">${block}<button class="copy" type="button">Copy</button></div></li>`;
 }
 
-function caseSection(testCase: TestCase, index: number, passes: Record<string, string>): string {
-  const passedAt = passes[caseKey(testCase)];
+function caseSection({ key, testCase }: PageCase, index: number, passes: Record<string, string>): string {
+  const passedAt = passes[key];
   const note = earlierPassNote(passedAt, Object.keys(passes).length > 0);
   const passedAttribute = passedAt ? ' data-passed-earlier="true"' : '';
   const preconditions = testCase.preconditions
@@ -245,17 +248,13 @@ const NEW_TAB_TEXT =
   'Use a new browser tab, so DevTools settings from another test, such as Offline ' +
   'or a time zone override, do not apply here.';
 
-function toCopyAddress(text: string, address: string): string {
-  return text.replaceAll(/http:\/\/localhost:\d+/g, address);
-}
-
 function ticketPage(ticket: string): string {
   const handTest = readHandTest(PLACES, ticket);
   const address = readCopies(PLACES)[ticket] ?? '';
   const version = statSync(stepsFile(PLACES, ticket)).mtimeMs;
   const passes = readPasses(PLACES, ticket);
-  const sections = handTest.cases
-    .map((testCase, index) => caseSection(testCase, index, passes))
+  const sections = pageCases(handTest.cases, address)
+    .map((pageCase, index) => caseSection(pageCase, index, passes))
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>#${ticket} hand test</title><style>${STYLE}</style></head>
@@ -374,6 +373,7 @@ createServer((request, response) => {
   }
   if (handleScreenshot(request, response)) return;
   if (handleDecision(request, response, STYLE)) return;
+  if (handleDesign(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
     const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();

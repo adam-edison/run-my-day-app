@@ -37,6 +37,22 @@ describe('starting copies for ready pull requests', () => {
     expect(linesOf(routine)).toEqual(['AUTO COPY 600 http://localhost:3400']);
   });
 
+  it('leaves the steps file as written when the copy starts', async () => {
+    const places = makePlaces();
+    const steps = `${places.handTestsFolder}/test-steps-600.md`;
+    const text = '# Hand test for #600: Archive\n\nPreconditions: Open http://localhost:3100.\n';
+    writeFileSync(steps, text);
+    const answers = {
+      'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive' }]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers });
+
+    await runRoutineSteps(routine);
+
+    expect(readFileSync(steps, 'utf8')).toBe(text);
+  });
+
   it('does not start a copy for a draft pull request', async () => {
     const places = makePlaces();
     writeFileSync(`${places.handTestsFolder}/test-steps-600.md`, '# Hand test for #600: Archive\n');
