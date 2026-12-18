@@ -14,7 +14,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 
@@ -79,6 +79,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           editable={canEdit}
         />
         <EntryList
+          undoControls={editor.undoControls}
           entries={editor.entryItems}
           entriesError={errors.entries}
           canEdit={canEdit}
@@ -105,6 +106,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           />
         )}
         <FormErrorMessage message={errors.screen} />
+        <FormErrorMessage message={errors.createdTask} />
       </View>
       <EditorConfirmations
         archiveTitle="Archive this routine?"
@@ -122,10 +124,20 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
 function toShownErrors(state: RoutineEditorState, isPickerOpen: boolean) {
   const screenError = toRoutineEditorError(state.rejection, state.unconfirmedChange);
   if (isPickerOpen) {
-    return { entries: null, screen: null, picker: state.entriesError ?? screenError };
+    return {
+      entries: null,
+      screen: null,
+      createdTask: null,
+      picker: state.entriesError ?? screenError,
+    };
   }
 
-  return { entries: state.entriesError, screen: screenError, picker: null };
+  return {
+    entries: state.entriesError,
+    screen: screenError,
+    createdTask: toCreatedTaskError(state.createdTaskProblem),
+    picker: null,
+  };
 }
 
 const styles = StyleSheet.create({

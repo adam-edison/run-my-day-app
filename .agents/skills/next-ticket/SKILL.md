@@ -14,7 +14,10 @@ Build one ticket at a time.
    - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
    - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
    - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
-3. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
+3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, bring the oldest open pull request up to date with step 14, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
+   - Add no ticket for the hand test tooling, such as the checklist page or test copies, unless a hand test cannot run without it.
+
+   Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
 
    ```bash
    gh project item-list 4 --owner adam-edison --limit 200 --format json --jq '[.items[] | select(.status != "Done")][0] | {number: .content.number, title: .content.title}'
@@ -37,7 +40,8 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Show the developer the plan: the steps files, each screen with its design file or "no design", each domain rule it follows, and each behavior that the domain model and the design do not state, as a question.
+   - Ask the developer every question from step 4 first, one decision at a time, and wait for every answer. Then write the steps files with those answers. A plan written before its questions are settled comes back to be redone.
+   - Show the developer the plan: the steps files, each screen with its design file, each domain rule it follows, and each answer it uses. The plan has no open question.
    - Wait for the developer's own confirmation of the plan before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
@@ -57,7 +61,7 @@ Build one ticket at a time.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
-14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
+14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks and every test file from step 8, the end-to-end files included, and push. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
 15. Publish screenshots of every screen the hand test checks, by following the pr-screenshots skill. When the branch has no screen, say so in the pull request description instead.
 16. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.

@@ -8,18 +8,22 @@ const dialogPhases = ['confirmingLeave', 'confirmingArchive', 'archiving', 'rest
 export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEditorState {
   const { draft, tasks, routines, dayAndTimeHistory } = snapshot.context;
   const { nameError, entriesError, isArchived, rejection, unconfirmedChange } = snapshot.context;
-  const { taskTitleError, taskAddProblem, selectedKeys } = snapshot.context;
+  const { taskTitleError, taskAddProblem, selectedKeys, createdTaskProblem } = snapshot.context;
   const phase = toPhase(snapshot);
   const saveStatus = toSaveStatus(snapshot);
   const isSelecting = snapshot.matches({ open: { entries: 'selecting' } });
   const isAddingTask = snapshot.matches({ open: { adding: 'creating' } });
+  const isChangingTask = snapshot.matches({ open: { createdTask: 'sending' } });
+  const isEditable = phase === 'ready' && !isArchived && !isAddingTask && !isChangingTask;
   return {
     ...draft,
     phase,
     saveStatus,
     entryMode: isSelecting ? 'selecting' : 'editing',
     isAddingTask,
-    isLeaveBlocked: phase !== 'done' && (saveStatus !== 'saved' || isAddingTask),
+    isLeaveBlocked: phase !== 'done' && (saveStatus !== 'saved' || isAddingTask || isChangingTask),
+    canUndo: isEditable && snapshot.context.undoEntries.length > 0,
+    canRedo: isEditable && snapshot.context.redoEntries.length > 0,
     tasks,
     routines,
     dayAndTimeHistory,
@@ -31,6 +35,7 @@ export function toRoutineEditorState(snapshot: RoutineEditorSnapshot): RoutineEd
     taskTitleError,
     taskAddProblem,
     selectedKeys,
+    createdTaskProblem,
   };
 }
 

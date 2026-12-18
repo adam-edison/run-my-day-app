@@ -1,6 +1,7 @@
 interface StepSetup {
   title: string;
   estimateSeconds: number;
+  waitForDone?: boolean;
 }
 
 export interface TaskSetup {
@@ -48,5 +49,5 @@ export interface RunStepSheetLayout {
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null }[];
+  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

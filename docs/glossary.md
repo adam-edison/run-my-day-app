@@ -180,7 +180,7 @@ Example: "Pay rent" is a one-time task due Dec 1.
 
 ### Due time
 
-A due time is an optional clock time on a due date.
+A due time is an optional clock time on a due date. It keeps its clock time when the time zone in your settings changes, unless keep the moment is on.
 
 Example: "Due Fri 02:00" means 02:00 on calendar Friday.
 
@@ -279,6 +279,12 @@ Example: The "Ride" background step of 12 minutes ends at 09:12 and interrupts "
 An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
+
+### Keep the moment
+
+Keep the moment is a due time setting under which the due time stays the same moment, in the time zone it was set in, after the time zone in your settings changes.
+
+Example: "Call the New York office" is due 9:00 with keep the moment on, set in New York, so in London it is due 14:00.
 
 ### Learned estimate
 
@@ -441,12 +447,6 @@ Example: Push-ups is a progression with L5 as its active level.
 A progression level is a level of a progression, with a set of sessions and one rotation for them.
 
 Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
-
-### Project
-
-A project is an ordered list of one-time tasks.
-
-Example: The "Move house" project has the tasks Book movers, Pack kitchen, and Return keys, in that order. Pack kitchen runs only after Book movers is complete.
 
 ### Prompt
 

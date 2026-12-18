@@ -6,6 +6,7 @@ import {
   toRoutineStepSummaryText,
 } from '@run-my-day/core/routine';
 import type {
+  CreatedTaskProblem,
   RoutineEditorRejection,
   TaskAddProblem,
   UnconfirmedRoutineChange,
@@ -86,6 +87,27 @@ export function toRoutineEditorError(
   }
 
   return unconfirmedChange === null ? null : UNCONFIRMED_CHANGES[unconfirmedChange];
+}
+
+const CREATED_TASK_RESULTS: Record<CreatedTaskProblem['change'], string> = {
+  archive: 'archived',
+  restore: 'restored',
+};
+
+const CREATED_TASK_VERBS: Record<CreatedTaskProblem['change'], string> = {
+  archive: 'archive',
+  restore: 'restore',
+};
+
+export function toCreatedTaskError(problem: CreatedTaskProblem | null): string | null {
+  if (problem === null) {
+    return null;
+  }
+
+  const remedy = 'Check it on the Tasks page.';
+  return problem.type === 'refused'
+    ? `The server refused to ${CREATED_TASK_VERBS[problem.change]} "${problem.title}". ${remedy}`
+    : `The server did not confirm that "${problem.title}" is ${CREATED_TASK_RESULTS[problem.change]}. ${remedy}`;
 }
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';

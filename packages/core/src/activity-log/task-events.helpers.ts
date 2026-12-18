@@ -1,6 +1,7 @@
 import { toSortedJson } from '../task/sorted-json.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import { toFieldChange } from './field-change.helpers';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
   return {
@@ -119,17 +120,13 @@ function toStepStatusChangedEvents(
   return [event];
 }
 
-function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
-  const isChanged = JSON.stringify(old) !== JSON.stringify(value);
-  return isChanged ? ({ [field]: { old, new: value } } as Record<Field, FieldChange<Value>>) : {};
-}
-
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds, loopCount }) => ({
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
     id,
     title,
     estimateSeconds,
     loopCount,
+    waitForDone,
   }));
 }
 

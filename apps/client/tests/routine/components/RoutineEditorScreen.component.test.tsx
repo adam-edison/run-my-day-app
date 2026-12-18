@@ -37,6 +37,7 @@ describe('routine editor', () => {
       title: 'Take vitamins',
       estimateSeconds: 60,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };

@@ -94,3 +94,9 @@ export function readStepTitles(page: Page): Promise<string[]> {
     .getByRole('textbox')
     .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
 }
+
+export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {
+  const response = await page.request.get('/api/tasks', { headers: csrf });
+  const tasks: { title: string; status: string }[] = await response.json();
+  return Object.fromEntries(tasks.map(task => [task.title, task.status]));
+}

@@ -142,6 +142,13 @@ export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   return results.length > 0 && results.every(Boolean);
 }
 
+export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {
+  const buttons = await page.getByRole('toolbar', { name }).getByRole('button').all();
+  const boxes = await Promise.all(buttons.map(button => readBox(button)));
+  const inside = await Promise.all(buttons.map(button => isInsideScreen(page, button)));
+  return hasNoOverlaps(boxes) && inside.every(Boolean);
+}
+
 async function isEachBox(
   items: Locator,
   outer: Locator,

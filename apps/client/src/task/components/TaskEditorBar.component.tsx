@@ -1,10 +1,9 @@
-import ListChecks from 'lucide-react-native/icons/list-checks';
 import Plus from 'lucide-react-native/icons/plus';
 import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
+import { SelectAndUndoButtons } from '../../form/components/SelectAndUndoButtons.component';
 import type { TaskEditorBarProps } from '../task.domain';
-import { UndoRedoButtons } from './UndoRedoButtons.component';
 
 export function TaskEditorBar({ undoControls, canEdit, onAddStep, onSelect }: TaskEditorBarProps) {
   return (
@@ -16,14 +15,12 @@ export function TaskEditorBar({ undoControls, canEdit, onAddStep, onSelect }: Ta
         disabled={!canEdit}
         onPress={onAddStep}
       />
-      <LabeledIconButton
-        label="Select steps"
-        shortLabel="Select"
-        icon={ListChecks}
-        disabled={!canEdit}
-        onPress={onSelect}
+      <SelectAndUndoButtons
+        selectLabel="Select steps"
+        canSelect={canEdit}
+        onSelect={onSelect}
+        undoControls={undoControls}
       />
-      <UndoRedoButtons {...undoControls} />
     </View>
   );
 }

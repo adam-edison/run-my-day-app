@@ -35,6 +35,7 @@ describe('clearing the due date of a repeating task', () => {
           title: 'Take out recycling',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

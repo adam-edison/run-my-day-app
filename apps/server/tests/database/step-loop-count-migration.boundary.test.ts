@@ -79,17 +79,17 @@ describe('step loop count migration', () => {
           eventType: 'added',
           changes: {
             title: { old: null, new: 'Core' },
-            steps: { old: null, new: [{ ...plank, loopCount: 1 }] },
+            steps: { old: null, new: [{ ...plank, loopCount: 1, waitForDone: false }] },
           },
         },
         {
           eventType: 'edited',
           changes: {
             steps: {
-              old: [{ ...plank, loopCount: 1 }],
+              old: [{ ...plank, loopCount: 1, waitForDone: false }],
               new: [
-                { ...plank, loopCount: 1 },
-                { ...squat, loopCount: 1 },
+                { ...plank, loopCount: 1, waitForDone: false },
+                { ...squat, loopCount: 1, waitForDone: false },
               ],
             },
           },
@@ -102,6 +102,7 @@ describe('step loop count migration', () => {
             title: { old: null, new: 'Plank' },
             estimateSeconds: { old: null, new: 60 },
             loopCount: { old: null, new: 1 },
+            waitForDone: { old: null, new: false },
           },
         },
         {
@@ -110,6 +111,7 @@ describe('step loop count migration', () => {
             title: { old: 'Plank', new: null },
             estimateSeconds: { old: 60, new: null },
             loopCount: { old: 1, new: null },
+            waitForDone: { old: false, new: null },
           },
         },
         { eventType: 'edited', changes: { estimateSeconds: { old: 60, new: 90 } } },
