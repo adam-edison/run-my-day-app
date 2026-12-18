@@ -141,6 +141,26 @@ describe('connection machine', () => {
     expect(healthApi.signals).toHaveLength(1);
   });
 
+  it('checks the health again 5 seconds after a server that is not answering', async () => {
+    const healthApi = new HealthApiStub({ type: 'unreachable' });
+    startConnection(healthApi);
+    await vi.advanceTimersByTimeAsync(0);
+
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    expect(healthApi.signals).toHaveLength(2);
+  });
+
+  it('waits 30 seconds to check again after a lost network', async () => {
+    const healthApi = new HealthApiStub({ type: 'unreachable' });
+    startConnection(healthApi, true);
+    await vi.advanceTimersByTimeAsync(0);
+
+    await vi.advanceTimersByTimeAsync(29_999);
+
+    expect(healthApi.signals).toHaveLength(1);
+  });
+
   it('checks the health when the app returns to the foreground', async () => {
     const healthApi = new HealthApiStub(running);
     const actor = startConnection(healthApi);
@@ -151,13 +171,13 @@ describe('connection machine', () => {
     expect(healthApi.signals).toHaveLength(2);
   });
 
-  it('clears a server problem when a later check answers', async () => {
+  it('clears a server problem 5 seconds later when the server answers again', async () => {
     const healthApi = new HealthApiStub('failure');
     const actor = startConnection(healthApi);
     await vi.advanceTimersByTimeAsync(0);
 
     healthApi.answerWith(running);
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(5_000);
 
     expect(readState(actor)).toEqual({
       status: 'online',

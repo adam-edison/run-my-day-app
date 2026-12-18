@@ -10,8 +10,9 @@ import {
   HEALTH_CHECK_TIMEOUT_MILLISECONDS,
   initialConnectionContext,
   MINIMUM_CONNECTING_MILLISECONDS,
+  SERVER_RECHECK_MILLISECONDS,
 } from './connection.domain';
-import { toCheckCauses, toSeenCauses } from './offline-causes.helpers';
+import { hasServerCause, toCheckCauses, toSeenCauses } from './offline-causes.helpers';
 
 export function createConnectionMachine(healthApi: HealthApiInterface) {
   return setup({
@@ -31,7 +32,8 @@ export function createConnectionMachine(healthApi: HealthApiInterface) {
     delays: {
       minimumConnectingTime: MINIMUM_CONNECTING_MILLISECONDS,
       healthCheckTimeout: HEALTH_CHECK_TIMEOUT_MILLISECONDS,
-      healthCheckInterval: HEALTH_CHECK_INTERVAL_MILLISECONDS,
+      healthCheckInterval: ({ context }) =>
+        hasServerCause(context) ? SERVER_RECHECK_MILLISECONDS : HEALTH_CHECK_INTERVAL_MILLISECONDS,
     },
   }).createMachine({
     id: 'connection',

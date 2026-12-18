@@ -78,7 +78,7 @@ test.describe('offline badge', () => {
     await expect(badge).toBeHidden({ timeout: 10_000 });
   });
 
-  test('shows a server that is not answering 5 seconds after the health check starts', async ({
+  test('shows a server that is not answering 5 seconds after the health check starts, and clears it within 10 seconds of the server answering', async ({
     page,
   }) => {
     await createAccount(page, 'offline-no-answer@example.com');
@@ -96,6 +96,11 @@ test.describe('offline badge', () => {
     await expect(page.getByRole('dialog', { name: 'Offline' }).getByRole('listitem')).toHaveText([
       'The server is not answering.',
     ]);
+
+    await page.keyboard.press('Escape');
+    await restoreHealthAnswers(page);
+
+    await expect(badge).toBeHidden({ timeout: 10_000 });
   });
 
   test('shows a server problem as a new reason, lists it after the lost network, and clears both', async ({

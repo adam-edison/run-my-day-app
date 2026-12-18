@@ -30,8 +30,11 @@ export function toCheckCauses(result: CheckResult, isNetworkLost: boolean): Offl
 }
 
 export function toSeenCauses(context: ConnectionContext): OfflineCause[] {
-  const causes = [...context.seenCauses, ...toOfflineCauses(context)];
-  return causeOrder.filter(cause => causes.includes(cause));
+  return [...new Set([...context.seenCauses, ...toOfflineCauses(context)])];
+}
+
+export function hasServerCause(context: ConnectionContext): boolean {
+  return (context.checkCauses ?? []).some(cause => cause !== 'networkLost');
 }
 
 export function toConnectionState(context: ConnectionContext): ConnectionState {
