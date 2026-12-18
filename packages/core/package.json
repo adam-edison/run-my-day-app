@@ -9,6 +9,8 @@
     "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
     "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
+    "./calendar": "./src/calendar/calendar.ts",
+    "./calendar-screen": "./src/calendar-screen/calendar-screen.ts",
     "./connection": "./src/connection/connection.ts",
     "./contract": "./src/contract/contract.ts",
     "./contract-version": "./src/contract-version/contract-version.ts",
@@ -34,7 +36,8 @@
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
-    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts"
+    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts",
+    "./theme": "./src/theme/theme.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

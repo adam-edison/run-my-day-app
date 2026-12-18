@@ -1,6 +1,6 @@
 # Calendar
 
-You connect Google Calendar in its own step after sign-in. The connect step asks Google only for permission to read calendar events.
+You can connect Google Calendar in its own step after sign-in. The connection is optional. Without it, blocks do not run automatically. The connect step asks Google only for permission to read calendar events and the list of your calendars.
 
 Run My Day reads the calendar and never changes it. It reads events from 24 hours back to a set number of days ahead. How far ahead is a setting in your app settings: 30 days by default, at least 2 days, at most 90 days. A failed read keeps the events from the last good read.
 

@@ -1,3 +1,4 @@
+import type { GoogleCalendarSetting } from '@run-my-day/core/calendar';
 import type { TypedEnvSchema } from 'varlock/env';
 
 import type { DatabaseConnection } from './database/database.domain';
@@ -20,7 +21,16 @@ export type AppSettings = Required<
     | 'LOG_LEVEL'
   >
 > &
-  Pick<TypedEnvSchema, 'SENTRY_DSN' | 'WEB_DIRECTORY' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT'>;
+  Pick<
+    TypedEnvSchema,
+    | 'SENTRY_DSN'
+    | 'WEB_DIRECTORY'
+    | 'TAILSCALE_HOST'
+    | 'TAILSCALE_HTTPS_PORT'
+    | 'GOOGLE_CLIENT_ID'
+    | 'GOOGLE_CLIENT_SECRET'
+    | 'CALENDAR_TOKEN_ENCRYPTION_KEY'
+  >;
 
 export type OwnerSettings = Required<
   Pick<
@@ -73,6 +83,25 @@ interface AuthenticationConfig {
   signUpsPerHour: number;
 }
 
+export interface GoogleEndpoints {
+  authorization: string;
+  token: string;
+  revoke: string;
+}
+
+export interface GoogleCalendarCredentials {
+  clientId: string;
+  clientSecret: string;
+  tokenEncryptionKey: Buffer;
+}
+
+export interface GoogleCalendarConfig {
+  credentials: GoogleCalendarCredentials | null;
+  missingSettings: GoogleCalendarSetting[];
+  redirectUri: string;
+  endpoints: GoogleEndpoints;
+}
+
 export interface AppConfig {
   version: string;
   port: number;
@@ -81,6 +110,7 @@ export interface AppConfig {
   rateLimit: RateLimitConfig;
   database: AppDatabaseConfig;
   authentication: AuthenticationConfig;
+  googleCalendar: GoogleCalendarConfig;
   webDirectory?: string;
 }
 

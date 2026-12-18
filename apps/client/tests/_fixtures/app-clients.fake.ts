@@ -1,4 +1,5 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -16,6 +17,7 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
+import type { AuthorizationPageInterface } from '../../src/calendar/calendar.domain';
 import type { ConnectionEventsInterface } from '../../src/connection/connection.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
@@ -26,6 +28,8 @@ import { PasswordStrengthFake } from '../_fakes/authentication/password-strength
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../_fakes/authentication/session.fake';
 import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
+import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
+import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
@@ -39,6 +43,8 @@ import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
+import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
+import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
   AppUpdateInterface,
@@ -54,6 +60,8 @@ interface AppClientFakes {
   connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
+  calendarApi?: CalendarApiInterface;
+  authorizationPage?: AuthorizationPageInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
   screenWakeLock?: ScreenWakeLockInterface;
@@ -65,6 +73,7 @@ interface AppClientFakes {
   contractVersionCheck?: ContractVersionCheckInterface;
   appUpdate?: AppUpdateInterface;
   passwordStrength?: PasswordStrengthInterface;
+  themeChoice?: ThemeChoiceInterface;
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -72,14 +81,23 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const deviceClients = createDeviceClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
+  const calendarClients = createCalendarClientsFake(fakes);
   const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
   return {
     ...dataClients,
     ...deviceClients,
     ...authenticationClients,
     ...appUpdateClients,
+    ...calendarClients,
     connectionEvents,
   };
+}
+
+function createCalendarClientsFake({
+  calendarApi = new CalendarApiFake(),
+  authorizationPage = new AuthorizationPageFake(),
+}: AppClientFakes) {
+  return { calendarApi, authorizationPage };
 }
 
 function createAppUpdateClientsFake({
@@ -118,8 +136,9 @@ function createDeviceClientsFake({
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
+  themeChoice = new ThemeChoiceFake(),
 }: AppClientFakes) {
-  return { deviceTimeZone, clock, screenWakeLock, ids };
+  return { deviceTimeZone, clock, screenWakeLock, ids, themeChoice };
 }
 
 function createAuthenticationClientsFake({
