@@ -12,6 +12,7 @@ import { EditorConfirmations } from '../../form/components/EditorConfirmations.c
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
@@ -52,6 +53,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection, unconfirmedChange } = state;
+  useScreenTitle(state.title);
   const header = (
     <EditorHeaderActions
       phase={phase}

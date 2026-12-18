@@ -1,9 +1,12 @@
 import { Link } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useChildTrailParams } from '../hooks/use-child-trail-params.hook';
 import type { RowLinkProps } from '../navigation.domain';
 
-export function RowLink({ href, label, isDisabled, style, children }: RowLinkProps) {
+export function RowLink({ pathname, id, label, isDisabled, style, children }: RowLinkProps) {
+  const trailParams = useChildTrailParams();
+
   if (isDisabled) {
     return (
       <View aria-label={label} style={style}>
@@ -13,7 +16,7 @@ export function RowLink({ href, label, isDisabled, style, children }: RowLinkPro
   }
 
   return (
-    <Link href={href} asChild>
+    <Link href={{ pathname, params: { id, ...trailParams } }} asChild>
       <Pressable aria-label={label} style={style}>
         {children}
       </Pressable>
