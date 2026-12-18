@@ -2,12 +2,14 @@ import type {
   TaskCommentListState,
   TaskCommentRejection,
 } from '@run-my-day/core/task-comment-list';
+import { insertImageMarkdown } from '@run-my-day/core/task-image';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { DeleteConfirmation } from '../../form/components/DeleteConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
+import { useImageUpload } from '../../task-image/hooks/use-image-upload.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskComments } from '../hooks/use-task-comments.hook';
@@ -30,6 +32,10 @@ export function TaskComments({
   const comments = useTaskComments(taskId);
   const { state } = comments;
   const { phase } = state;
+  const imageUpload = useImageUpload(taskId, markdown => {
+    const newText = insertImageMarkdown(state.newText, markdown, null);
+    comments.changeNewText(newText);
+  });
 
   if (phase === 'loading') {
     return <ThemedText aria-live="polite">Loading comments…</ThemedText>;
@@ -59,6 +65,8 @@ export function TaskComments({
           canAdd={canEdit && (phase === 'ready' || phase === 'adding')}
           isSaving={phase === 'adding'}
           isUnconfirmed={state.unconfirmedChange === 'add'}
+          canAddImage={canEdit}
+          imageUpload={imageUpload}
           onChangeText={comments.changeNewText}
           onAdd={comments.addComment}
         />
