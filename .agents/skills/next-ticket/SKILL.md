@@ -58,7 +58,8 @@ Build one ticket at a time.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
 14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
+15. Publish screenshots of every screen the hand test checks, by following the pr-screenshots skill. When the branch has no screen, say so in the pull request description instead.
+16. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 
