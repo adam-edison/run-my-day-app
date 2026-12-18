@@ -1,6 +1,7 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -24,6 +25,11 @@ export type TaskSummary = Pick<
   | 'repeatText'
   | 'lastDoneText'
 >;
+
+export interface KeptNewTaskDraft {
+  draft: NewTaskDraft;
+  chosenFields: NewTaskValueField[];
+}
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
