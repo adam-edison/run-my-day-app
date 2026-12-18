@@ -1,15 +1,14 @@
 import type { Task } from '../task/task.domain';
-import {
-  type ActivityEvent,
-  editEventWindowMilliseconds,
-  type EditEventAction,
-  type PresentStepState,
-  type StepChange,
-  type StepChangeEvent,
-  type StepEditedChanges,
-  type StepEventFields,
-  type StepState,
-} from './activity-log.domain';
+import type { ActivityEvent, EditEventAction } from './activity-log.domain';
+import { toMergedEditAction } from './edit-merging.helpers';
+import type {
+  PresentStepState,
+  StepChange,
+  StepChangeEvent,
+  StepEditedChanges,
+  StepEventFields,
+  StepState,
+} from './step-events.domain';
 
 export function toStepChanges(before: Task, after: Task): StepChange[] {
   const stepIds = [...after.steps, ...before.steps].map(step => step.id);
@@ -22,17 +21,6 @@ export function toStepChanges(before: Task, after: Task): StepChange[] {
   return changes.filter(change => !isSameState(change.before, change.after));
 }
 
-export function toOpenStepEvents(
-  latestEvents: ActivityEvent[],
-  eventId: string,
-  now: string
-): ActivityEvent[] {
-  const since = Date.parse(now) - editEventWindowMilliseconds;
-  return latestEvents.filter(
-    event => event.id === eventId && Date.parse(event.occurredAt) >= since
-  );
-}
-
 export function toStepEditAction(
   openEvents: ActivityEvent[],
   change: StepChange,
@@ -42,14 +30,7 @@ export function toStepEditAction(
   const visitStart = open === undefined ? change.before : toVisitStart(open, change.before);
   const fields = { itemId: change.stepId, occurredAt };
   const [event] = toStepChangeEvents(visitStart, change.after, fields);
-
-  if (open === undefined) {
-    return event === undefined ? { type: 'none' } : { type: 'add', event };
-  }
-
-  return event === undefined
-    ? { type: 'delete', id: open.id }
-    : { type: 'replace', event: { ...event, id: open.id } };
+  return toMergedEditAction(open, event);
 }
 
 function toStepChangeEvents(

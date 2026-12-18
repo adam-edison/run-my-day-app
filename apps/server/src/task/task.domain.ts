@@ -17,6 +17,7 @@ import type {
 import type {
   ActivityLogRepositoryInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
@@ -94,6 +95,7 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;

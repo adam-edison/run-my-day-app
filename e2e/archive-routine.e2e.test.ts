@@ -1,6 +1,6 @@
 import {
   archiveOpenRoutine,
-  readArchiveDialogLayout,
+  readConfirmationDialogLayout,
   readRoutineLinks,
   readVisibleName,
 } from './_fixtures/routine-archive';
@@ -45,7 +45,7 @@ test.describe('archive a routine', () => {
     await expect(dialog.getByRole('button', { name: 'Archive', exact: true })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
     await expect
-      .poll(() => readArchiveDialogLayout(page, 'Archive this routine?'))
+      .poll(() => readConfirmationDialogLayout(page, 'Archive this routine?', 'Archive'))
       .toEqual(dialogLaidOut);
 
     await dialog.getByRole('button', { name: 'Cancel' }).click();
