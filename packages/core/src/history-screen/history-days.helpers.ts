@@ -178,13 +178,15 @@ function toRepeatChangeText(repeat: Repeat | null, isStatusMoment: boolean): str
 function toStepEditParts(
   event: Extract<ActivityEvent, { itemType: 'step'; eventType: 'edited' }>
 ): string[] {
-  const { title, estimateSeconds, loopCount } = event.changes;
+  const { title, estimateSeconds, loopCount, waitForDone } = event.changes;
   const estimate =
     estimateSeconds === undefined
       ? ''
       : `Length ${formatEstimate(estimateSeconds.old)} → ${formatEstimate(estimateSeconds.new)}`;
   const loops = loopCount === undefined ? '' : `Loops ${loopCount.old} → ${loopCount.new}`;
-  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate, loops];
+  const waiting =
+    waitForDone === undefined ? '' : `Wait for done ${waitForDone.new ? 'on' : 'off'}`;
+  return [title === undefined ? '' : `Renamed from ${title.old}`, estimate, loops, waiting];
 }
 
 function toStatusChangeText(event: Extract<ActivityEvent, { eventType: 'statusChanged' }>): string {

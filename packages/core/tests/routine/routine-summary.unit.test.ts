@@ -11,20 +11,20 @@ describe('routine summary', () => {
       {
         task: {
           steps: [
-            { estimateSeconds: 3600, loopCount: 1 },
-            { estimateSeconds: 1800, loopCount: 1 },
+            { estimateSeconds: 3600, loopCount: 1, waitForDone: false },
+            { estimateSeconds: 1800, loopCount: 1, waitForDone: false },
           ],
         },
       },
       {
         task: {
           steps: [
-            { estimateSeconds: 900, loopCount: 1 },
-            { estimateSeconds: 300, loopCount: 1 },
+            { estimateSeconds: 900, loopCount: 1, waitForDone: false },
+            { estimateSeconds: 300, loopCount: 1, waitForDone: false },
           ],
         },
       },
-      { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+      { task: { steps: [{ estimateSeconds: 300, loopCount: 1, waitForDone: false }] } },
     ];
 
     expect(toRoutineSummaryText(entries)).toBe('3 tasks · 5 steps · 1 h 55 min');
@@ -35,12 +35,12 @@ describe('routine summary', () => {
       id: 'cleaning',
       name: 'Cleaning routine',
       entries: [
-        { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
-        { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+        { task: { steps: [{ estimateSeconds: 300, loopCount: 1, waitForDone: false }] } },
+        { task: { steps: [{ estimateSeconds: 300, loopCount: 1, waitForDone: false }] } },
       ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+      { task: { steps: [{ estimateSeconds: 300, loopCount: 1, waitForDone: false }] } },
       { routine: cleaning },
     ];
 
@@ -48,7 +48,9 @@ describe('routine summary', () => {
   });
 
   it('uses the singular for one task with one step', () => {
-    const entries = [{ task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } }];
+    const entries = [
+      { task: { steps: [{ estimateSeconds: 300, loopCount: 1, waitForDone: false }] } },
+    ];
 
     expect(toRoutineSummaryText(entries)).toBe('1 task · 1 step · 5 min');
   });
@@ -67,15 +69,15 @@ describe('included routine summary', () => {
         {
           task: {
             steps: [
-              { estimateSeconds: 300, loopCount: 1 },
-              { estimateSeconds: 300, loopCount: 1 },
+              { estimateSeconds: 300, loopCount: 1, waitForDone: false },
+              { estimateSeconds: 300, loopCount: 1, waitForDone: false },
             ],
           },
         },
       ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 600, loopCount: 1 }] } },
+      { task: { steps: [{ estimateSeconds: 600, loopCount: 1, waitForDone: false }] } },
       { routine: kitchen },
     ];
 

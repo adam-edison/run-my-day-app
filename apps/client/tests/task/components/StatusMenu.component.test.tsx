@@ -31,6 +31,7 @@ describe('task status choice', () => {
           title: 'Paint the bedroom',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

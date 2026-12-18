@@ -31,6 +31,7 @@ describe('queued and retried saves in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -51,6 +52,7 @@ describe('queued and retried saves in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -115,6 +117,7 @@ describe('queued and retried saves in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -139,6 +142,7 @@ describe('queued and retried saves in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
       {
@@ -146,6 +150,7 @@ describe('queued and retried saves in the task editor machine', () => {
         title: 'Step 2',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];

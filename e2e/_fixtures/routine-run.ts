@@ -88,7 +88,7 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
   const parts: Locator[] = [
     page.getByText(/^Step \d+ of \d+$/),
     step,
-    page.getByRole('timer', { name: 'Time left' }),
+    page.getByRole('timer'),
     page.getByRole('button', { name: 'Done', exact: true }),
   ];
   const side = page

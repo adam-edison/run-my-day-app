@@ -30,6 +30,7 @@ describe('saving after an empty title in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -41,6 +42,7 @@ describe('saving after an empty title in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];

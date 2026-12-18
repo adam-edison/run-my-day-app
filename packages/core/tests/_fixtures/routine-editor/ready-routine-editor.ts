@@ -15,6 +15,7 @@ export function toTask(title: string, estimateSeconds: number): Task {
     title: 'Do it',
     estimateSeconds,
     loopCount: 1,
+    waitForDone: false,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };

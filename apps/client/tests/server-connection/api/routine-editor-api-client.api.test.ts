@@ -25,6 +25,7 @@ describe('client RPC adapters for the routine editor', () => {
           title: 'Shower',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

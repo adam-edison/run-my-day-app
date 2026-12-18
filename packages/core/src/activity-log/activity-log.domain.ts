@@ -107,6 +107,7 @@ const stepAddedEventSchema = stepEventFieldsSchema.extend({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
     loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
+    waitForDone: z.strictObject({ old: z.null(), new: z.boolean() }),
   }),
 });
 
@@ -116,6 +117,7 @@ const stepDeletedEventSchema = stepEventFieldsSchema.extend({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
     loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
+    waitForDone: z.strictObject({ old: z.boolean(), new: z.null() }),
   }),
 });
 
@@ -128,6 +130,7 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
         .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
         .optional(),
       loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
+      waitForDone: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
@@ -198,7 +201,13 @@ export interface OpenEditEventInput {
 
 export type StepState =
   | { type: 'missing' }
-  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
+  | {
+      type: 'present';
+      title: string;
+      estimateSeconds: number;
+      loopCount: number;
+      waitForDone: boolean;
+    };
 
 export type PresentStepState = Extract<StepState, { type: 'present' }>;
 

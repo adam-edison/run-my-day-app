@@ -1,6 +1,7 @@
 interface StepSetup {
   title: string;
   estimateSeconds: number;
+  waitForDone?: boolean;
 }
 
 export interface TaskSetup {

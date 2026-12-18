@@ -23,6 +23,7 @@ describe('priority events in the activity log', () => {
           title: 'Call the bank',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

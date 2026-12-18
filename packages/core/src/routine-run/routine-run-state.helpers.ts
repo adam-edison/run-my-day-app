@@ -9,6 +9,7 @@ export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState
     steps,
     currentIndex,
     currentEndsAt: toCurrentEndsAt(snapshot.context),
+    isOvertime: snapshot.matches({ active: { run: 'overtime' } }),
     notes,
   };
 }

@@ -1,11 +1,11 @@
 import IterationCw from 'lucide-react-native/icons/iteration-cw';
-import { Pressable } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import type { StepLoopButtonProps } from '../step.domain';
+import { StepActionButton } from './StepActionButton.component';
 
 export function StepLoopButton({ name, loopCount, canEdit, onPress }: StepLoopButtonProps) {
   const styles = useStyles();
@@ -13,11 +13,9 @@ export function StepLoopButton({ name, loopCount, canEdit, onPress }: StepLoopBu
   const loopText = loopCount === 1 ? '1 loop' : `${loopCount} loops`;
 
   return (
-    <Pressable
-      role="button"
-      aria-label={`Change the loop count of ${name}, ${loopText}`}
-      disabled={!canEdit}
-      style={[styles.button, !canEdit && styles.disabledButton]}
+    <StepActionButton
+      label={`Change the loop count of ${name}, ${loopText}`}
+      canEdit={canEdit}
       onPress={onPress}
     >
       <IterationCw
@@ -31,21 +29,10 @@ export function StepLoopButton({ name, loopCount, canEdit, onPress }: StepLoopBu
           {`× ${loopCount}`}
         </ThemedText>
       )}
-    </Pressable>
+    </StepActionButton>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minWidth: 32,
-    height: 32,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
-  },
-  disabledButton: { opacity: 0.4 },
   count: { fontSize: fontSize.caption },
 }));

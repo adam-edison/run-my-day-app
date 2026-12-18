@@ -100,6 +100,7 @@ export const stepRequestSchema = z.strictObject({
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema.optional(),
+  waitForDone: z.boolean().optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -175,6 +176,7 @@ export const stepSchema = z.strictObject({
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });

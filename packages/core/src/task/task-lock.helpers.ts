@@ -14,11 +14,12 @@ export function isLockedTaskEdited(saved: Task, edit: TaskEdit): boolean {
 }
 
 function toEditedFields({ title, priority, notes, steps, due, repeat }: TaskEdit): string {
-  const stepFields = steps.map(({ id, title: stepTitle, estimateSeconds, loopCount }) => ({
-    id,
-    title: stepTitle,
-    estimateSeconds,
-    loopCount,
+  const stepFields = steps.map(step => ({
+    id: step.id,
+    title: step.title,
+    estimateSeconds: step.estimateSeconds,
+    loopCount: step.loopCount,
+    waitForDone: step.waitForDone,
   }));
   return JSON.stringify({ title, priority, notes, steps: stepFields, due, repeat });
 }

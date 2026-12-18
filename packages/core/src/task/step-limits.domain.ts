@@ -6,6 +6,8 @@ export const maxStepLoopCount = 999;
 
 export const defaultStepLoopCount = 1;
 
+export const defaultStepWaitForDone = false;
+
 export const fewerThanOneLoopMessage = 'Enter at least 1 loop.';
 
 export const tooManyLoopsMessage = `A step can loop at most ${maxStepLoopCount} times.`;

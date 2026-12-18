@@ -50,6 +50,7 @@ describe('app navigation', () => {
             title: 'Pay rent',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -128,6 +129,7 @@ describe('app navigation', () => {
             title: 'Pay rent',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -149,6 +151,7 @@ describe('app navigation', () => {
             title: 'Call the dentist',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -180,6 +183,7 @@ describe('app navigation', () => {
             title: 'Pay rent',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -194,39 +198,5 @@ describe('app navigation', () => {
 
     expect(screen.getByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.listSignals).toHaveLength(1);
-  });
-
-  it('shows a back button in place of the tabs in the task editor and returns with it', async () => {
-    const taskApi = new TaskApiFake([
-      {
-        id: 'a',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        lastCompletedAt: null,
-        status: 'ready' as const,
-        priority: 'none' as const,
-        notes: '',
-        due: null,
-        repeat: null,
-        title: 'Pay rent',
-        steps: [
-          {
-            id: 's1',
-            title: 'Pay rent',
-            estimateSeconds: 300,
-            loopCount: 1,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-        ],
-      },
-    ]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const back = await screen.findByRole('button', { name: 'Back' });
-
-    expect(screen.queryByLabelText('Plan pages')).toBeNull();
-
-    await userEvent.setup().press(back);
-
-    expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
   });
 });

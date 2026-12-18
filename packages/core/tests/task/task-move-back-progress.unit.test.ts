@@ -19,6 +19,7 @@ describe('a Done task moves back to another status', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 720,
         },
@@ -27,6 +28,7 @@ describe('a Done task moves back to another status', () => {
           title: 'Counters',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 300,
         },
@@ -40,19 +42,24 @@ describe('a Done task moves back to another status', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
         title: 'Counters',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const withFloor = {
       title: 'Clean kitchen',
       priority: 'none' as const,
       notes: '',
-      steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600, loopCount: 1 }],
+      steps: [
+        ...sameSteps,
+        { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+      ],
       due: null,
       repeat: null,
     };
@@ -83,6 +90,7 @@ describe('a Done task moves back to another status', () => {
       title: 'Floor',
       estimateSeconds: 600,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready',
       timeSpentSeconds: null,
     });
@@ -97,6 +105,7 @@ describe('a Done task moves back to another status', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 240,
         },
@@ -108,6 +117,7 @@ describe('a Done task moves back to another status', () => {
         title: 'Pay rent',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
 

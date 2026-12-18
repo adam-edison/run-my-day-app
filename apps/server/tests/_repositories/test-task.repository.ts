@@ -95,6 +95,7 @@ export class TestTaskRepository {
         title,
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

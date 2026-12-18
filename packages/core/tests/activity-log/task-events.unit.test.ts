@@ -21,6 +21,7 @@ describe('task events in the activity log', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -56,6 +57,7 @@ describe('task events in the activity log', () => {
         title: 'Pay rent',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -102,6 +104,7 @@ describe('task events in the activity log', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -115,6 +118,7 @@ describe('task events in the activity log', () => {
           title: 'Dishes',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -125,8 +129,20 @@ describe('task events in the activity log', () => {
     expect(toStepChanges(before, after)).toEqual([
       {
         stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        before: { type: 'present', title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-        after: { type: 'present', title: 'Dishes', estimateSeconds: 300, loopCount: 1 },
+        before: {
+          type: 'present',
+          title: 'Dishes',
+          estimateSeconds: 600,
+          loopCount: 1,
+          waitForDone: false,
+        },
+        after: {
+          type: 'present',
+          title: 'Dishes',
+          estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+        },
       },
     ]);
   });

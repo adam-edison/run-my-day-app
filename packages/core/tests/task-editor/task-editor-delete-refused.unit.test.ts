@@ -30,6 +30,7 @@ describe('a refused delete in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

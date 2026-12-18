@@ -135,6 +135,13 @@ export class MigratedTaskRepository {
     );
   }
 
+  async insertReadyStepWithOneLoop({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
+    await this.database.execute(
+      sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "loop_count", "status")
+        values (${userId}, ${taskId}, 0, ${title}, 300, 1, 'ready')`
+    );
+  }
+
   async findSteps(taskId: string): Promise<MigratedStep[]> {
     const result = await this.database.execute<MigratedStep>(
       sql`select "user_id" as "userId", "position", "title", "estimate_seconds" as "estimateSeconds"

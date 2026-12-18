@@ -32,6 +32,7 @@ describe('notes changes on the History page', () => {
               title: 'Fix sink',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

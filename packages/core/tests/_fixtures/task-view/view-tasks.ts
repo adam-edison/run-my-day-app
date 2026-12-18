@@ -21,6 +21,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     title: fields.title,
     estimateSeconds: 300,
     loopCount: 1,
+    waitForDone: false,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
