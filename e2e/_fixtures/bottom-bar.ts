@@ -26,6 +26,8 @@ export async function expectBarUsableUnderLastRow(page: Page, lastRow: Locator):
   await expect(areas).toBeVisible();
   expect(await readPageScroll(lastRow)).toEqual(atEnd);
 
+  expect(await isPageUnderBarEdge(page)).toBe(true);
+
   await page.getByRole('button', { name: 'Quick capture a task' }).click();
 
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -44,4 +46,12 @@ function readPageScroll(content: Locator): Promise<PageScroll> {
       visibleHeight: scroller?.clientHeight ?? 0,
     };
   }, scrollingOverflows);
+}
+
+function isPageUnderBarEdge(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const bar = document.querySelector('[role="tablist"][aria-label="Areas"]');
+    const touched = document.elementFromPoint(4, window.innerHeight - 4);
+    return bar !== null && touched !== null && !touched.contains(bar) && !bar.contains(touched);
+  });
 }
