@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { writeJson } from './hand-tests.mts';
+import { readHandTest, writeJson } from './hand-tests.mts';
 import {
   callsOf,
   linesOf,
@@ -59,6 +59,34 @@ describe('starting copies for ready pull requests', () => {
         'Preconditions: Open http://localhost:3200.\n\n' +
         '1. Open http://localhost:3200/tasks.\n'
     );
+  });
+
+  it('shows the copy address in every step and expected line of the page', async () => {
+    const places = makePlaces();
+    writeFileSync(
+      `${places.handTestsFolder}/test-steps-600.md`,
+      '# Hand test for #600: Archive\n\n' +
+        'Preconditions: Open http://localhost:3100.\n\n' +
+        '## 1. Archive a task\n\n' +
+        'Steps:\n1. Open http://localhost:3100/tasks.\n\n' +
+        'Expected:\n- http://localhost:3100/archive lists the task.\n'
+    );
+    const answers = {
+      'gh pr list --state open': pullRequestList([{ number: 601, branch: '600-archive' }]),
+      'git worktree list': worktreeList([{ path: '/w/600', branch: '600-archive' }]),
+    };
+    const routine = makeRoutine(places, { answers });
+
+    await runRoutineSteps(routine);
+
+    expect(readHandTest(places, '600').cases).toEqual([
+      {
+        title: 'Archive a task',
+        preconditions: '',
+        steps: ['Open http://localhost:3200/tasks.'],
+        expected: ['http://localhost:3200/archive lists the task.'],
+      },
+    ]);
   });
 
   it('leaves the steps file alone when the copy does not start', async () => {

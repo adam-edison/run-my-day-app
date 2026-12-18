@@ -5,7 +5,6 @@ import { resolve } from 'node:path';
 import { lineKinds, splitCases } from './fences.mts';
 
 export interface Places {
-  stepsFolder: string;
   handTestsFolder: string;
   resultsFolder: string;
   passesFolder: string;
@@ -22,7 +21,6 @@ export interface Places {
 const HAND_TESTS_FOLDER = `${homedir()}/run-my-day-hand-tests`;
 
 export const PLACES: Places = {
-  stepsFolder: '/tmp',
   handTestsFolder: HAND_TESTS_FOLDER,
   resultsFolder: `${HAND_TESTS_FOLDER}/results`,
   passesFolder: `${HAND_TESTS_FOLDER}/results/passes`,
@@ -89,7 +87,7 @@ export function readMergeQueue(places: Places): QueuedMerge[] {
 }
 
 export function stepsFile(places: Places, ticket: string): string {
-  return `${places.stepsFolder}/test-steps-${ticket}.md`;
+  return `${places.handTestsFolder}/test-steps-${ticket}.md`;
 }
 
 export function readHandTest(places: Places, ticket: string): HandTest {
@@ -108,7 +106,7 @@ export function readHandTest(places: Places, ticket: string): HandTest {
 
 export function listTickets(places: Places): string[] {
   const copies = readCopies(places);
-  return readdirSync(places.stepsFolder)
+  return readdirSync(places.handTestsFolder)
     .map(name => name.match(/^test-steps-(\d+)\.md$/)?.[1])
     .filter((ticket): ticket is string => Boolean(ticket && copies[ticket]));
 }
