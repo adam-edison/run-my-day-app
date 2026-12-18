@@ -155,6 +155,62 @@
       "when": 1798222609000,
       "tag": "0022_task_last_completed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798309009000,
+      "tag": "0023_task_removed_repeat",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798395409000,
+      "tag": "0024_task_comment",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798654609000,
+      "tag": "0027_task_status_without_backlog",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798741009000,
+      "tag": "0028_archive_tasks_and_routines",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798741010000,
+      "tag": "0029_step_wait_for_done",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798827409000,
+      "tag": "0030_google_calendar_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798913809000,
+      "tag": "0031_blocks_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798913810000,
+      "tag": "0032_task_image",
+      "breakpoints": true
     }
   ]
 }

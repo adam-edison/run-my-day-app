@@ -23,8 +23,14 @@ describe('task repeat API', () => {
         id,
         title: 'Water plants',
         steps: [
-          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, loopCount: 1 },
-          { title: 'Water', estimateSeconds: 300, loopCount: 1 },
+          {
+            id: steps[0].id,
+            title: 'Fill the can',
+            estimateSeconds: 120,
+            loopCount: 1,
+            waitForDone: false,
+          },
+          { title: 'Water', estimateSeconds: 300, loopCount: 1, waitForDone: false },
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: {
@@ -60,6 +66,7 @@ describe('task repeat API', () => {
           title: 'Fill the can',
           estimateSeconds: 120,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -68,6 +75,7 @@ describe('task repeat API', () => {
           title: 'Water',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -94,7 +102,15 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, loopCount: 1 }],
+        steps: [
+          {
+            id: steps[0].id,
+            title: 'Water plants',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+          },
+        ],
         due: { date: '2026-06-01', time: null },
         repeat: {
           type: 'completionDate',
@@ -135,7 +151,15 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, loopCount: 1 }],
+        steps: [
+          {
+            id: steps[0].id,
+            title: 'Water plants',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+          },
+        ],
         due: { date: '2026-06-01', time: null },
         repeat: {
           type: 'completionDate',

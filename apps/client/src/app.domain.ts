@@ -1,4 +1,5 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -6,7 +7,9 @@ import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor'
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 
@@ -20,21 +23,33 @@ import type {
   AppUpdateInterface,
   ContractVersionCheckInterface,
 } from './app-update/app-update.domain';
+import type { AuthorizationPageInterface } from './calendar/calendar.domain';
+import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
+import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
+import type { ImagePickerInterface } from './task-image/task-image.domain';
+import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  taskCommentApi: TaskCommentApiInterface;
+  taskImageApi: TaskImageApiInterface;
+  imagePicker: ImagePickerInterface;
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
+  connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  calendarApi: CalendarApiInterface;
+  authorizationPage: AuthorizationPageInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;
+  screenWakeLock: ScreenWakeLockInterface;
   ids: IdClientInterface;
   authentication: AuthenticationInterface;
   authenticationEffects: SignInEffects & SignOutEffects;
@@ -44,4 +59,5 @@ export interface AppClients {
   contractVersionCheck: ContractVersionCheckInterface;
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;
+  themeChoice: ThemeChoiceInterface;
 }

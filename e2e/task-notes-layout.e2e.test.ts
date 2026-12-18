@@ -55,7 +55,7 @@ test.describe('task notes layout', () => {
       await expect(notes.getByText('Buy a washer')).toBeVisible();
       expect(await readNotesLayout(page, notes)).toEqual(laidOut);
 
-      await page.getByRole('button', { name: 'Edit notes' }).click();
+      await notes.click({ position: { x: 4, y: 4 } });
       await field.fill(longNotes);
       expect(
         await field.evaluate(

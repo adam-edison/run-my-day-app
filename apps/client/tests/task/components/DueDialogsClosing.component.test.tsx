@@ -32,6 +32,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -64,6 +65,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -103,6 +105,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -144,6 +147,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -152,7 +156,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Delete task' }));
+    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
     await fireEvent(screen.getByLabelText('Due'), 'focus');
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();

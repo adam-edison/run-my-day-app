@@ -107,8 +107,10 @@ test.describe('clear button of the date field in the date dialog', () => {
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await expect(dateField).toHaveValue(toIsoDate(today));
 
     await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await clearDate.click();
     await setDate.click();
     await expect(dialog).toBeHidden();
     await expect(dueField).toHaveValue('');

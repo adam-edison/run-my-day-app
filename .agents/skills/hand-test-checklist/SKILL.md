@@ -34,12 +34,13 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - After `COPY READY`, the server adds the copy to `/tmp/test-copy/copies.json` and logs `AUTO COPY <number> http://localhost:<port>`. On `AUTO COPY FAILED <number>`, read the reason or the copy's log, fix it, and push. The server tries again on the next commit.
 - When the copy needs a secret, such as the Google settings, the developer starts it, because Claude cannot run Doppler. Add `"<number>": "http://localhost:<port>"` to `/tmp/test-copy/copies.json` before `gh pr ready`, so the server does not start a second copy. The first test cases then give each setup task the developer does, with every command to run in a code block, ending with the `doppler run --` command that starts the copy.
 - Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
-- The page shows the copy's address in place of the address in the preconditions.
+- The page shows the copy's address in place of every `http://localhost:<port>` address in the steps, so the steps may name any localhost port. The steps file itself keeps its text, so passed cases stay passed.
+- When a phone test needs a secure page, give the copy its own Tailscale address, so one address always points to one copy. Run `tailscale serve --bg --https=<copy port + 1043> http://localhost:<copy port>`, such as 4943 for a copy on 3900. Start the copy with `TAILSCALE_HOST` set to the Mac's Tailscale name and `TAILSCALE_HTTPS_PORT` set to that port. The steps name the address with its port, such as `https://<Tailscale name>:4943`. Never serve a copy on the default port 443. Run `tailscale serve --https=<port> off` when the copy stops.
 
 ## 4. Put the checklist on the page
 
-- The page lists a ticket once `/tmp/test-copy/copies.json` has its copy and `/tmp/test-steps-<number>.md` exists.
-- The developer starts the checklist server once, from a terminal with Doppler access, because it restarts the port 3100 server, which runs through Doppler. The command is `cd <main checkout> && node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts >> /tmp/test-copy/checklist-server.log 2>&1`.
+- The page lists a ticket once `/tmp/test-copy/copies.json` has its copy and `~/run-my-day-hand-tests/test-steps-<number>.md` exists. The page reads its steps from that file.
+- The developer starts the checklist server once, from a terminal with Doppler access, because it restarts the port 3100 server, which runs through Doppler. The command is `cd <main checkout> && npm run checklist`. It moves the main checkout to the newest main, reinstalls packages when package-lock.json changed, and starts the server with its output in `/tmp/test-copy/checklist-server.log`.
 - When the checklist server does not answer at http://localhost:3099, ask the developer to start it with that command.
 - Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|COPY|AUTO|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
 
@@ -58,6 +59,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - When every case has passed but the newest result has notes, the page lists the ticket under "Notes to handle". Act on each note. When no note asks for a change, add the ticket's pull requests to the merge queue yourself, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`.
 - Add a pull request with nothing to test on screen to the merge queue the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links.
 - Each `AUTO FAILED: <reason>` line means a routine step stopped partway that minute. Read the reason, fix what it names, and tell the developer when you cannot.
+- Every reply to the developer's question or request also goes on the page under "Replies". Write it with the Write tool as `~/run-my-day-hand-tests/replies/<short-name>.md`, with `# <title>` as the first line, then the full reply. The developer's "Mark read" button moves it to `replies/read/`.
 - The page lists each open pull request with no hand test on the page and no merge entry under "Not set up yet". Set up its hand test, add it to the merge queue, or leave it while its builder works on it.
 
 ## Ask the developer a decision
@@ -65,14 +67,15 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 Every question for the developer, including a build plan to confirm, goes on the checklist page, never only in chat.
 
 - Write `~/run-my-day-hand-tests/decisions/<ticket>-<short-name>.md`. Its first line is `# <the question>`. Then give the background, the current code with file and lines, and the proposed change, in short paragraphs. Write each option as a list item that starts `- **A. <option>**`, with its cost, and mark the recommended one.
-- Write each link to a local page with the Mac's network address from `ipconfig getifaddr en0`, such as `http://192.168.1.153:3091/`, never `localhost`, so the developer can open it on the phone. Serve design files with `python3 -m http.server <port> --bind 0.0.0.0`.
+- Write each link to a local page with the Mac's network address from `ipconfig getifaddr en0`, never `localhost`, so the developer can open it on the phone.
+- Link each design file as `http://<network address>:3099/design/<worktree folder name>/<path under docs/design>`, such as `http://192.168.1.153:3099/design/run-my-day-app-597/index.html`. The checklist server serves only html, css, png, webp, and svg files under the `docs/design` folder of a worktree in `~/repositories` whose folder name starts with `run-my-day-app`.
 - The page lists each decision without a newer answer under "Decisions waiting for you", with a choice for each option letter and a notes field.
 - Each `RESULTS decision-<file name>` line means the developer answered in `~/run-my-day-hand-tests/results/decision-<file name>-<time>.md`. Read it at once and act on it.
 - In chat, say only that a decision is waiting on the page, with its title.
 
 ## After a fix
 
-Run sections 1, 2, and 4 again, and restart the copy with a fresh database. Rebuild before the walk, so it checks what the developer will see.
+Run sections 1, 2, and 4 again, copy the steps file to `~/run-my-day-hand-tests/` again, and restart the copy with a fresh database. Rebuild before the walk, so it checks what the developer will see.
 
 ## After the merge
 

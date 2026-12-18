@@ -52,7 +52,8 @@ with the decisions next to each screen.
   - The page background is `#FBF7EF`, the cards are `#FFFDF8`, and the accent is `#E2A33B`.
 - The dark theme uses a dark warm gray page with lighter cards and a gold accent.
   - The page background is `#22211E`, the cards are `#393834`, and the accent is `#DEBE73`.
-  - The dark theme draws each panel with one solid fill color, without a colored glow.
+  - The dark theme draws each panel with one solid fill color, without a glow of its own.
+  - Behind the panels, the dark page background has grey-white glows in the same places as the light theme's honey glows, like moonlight to its sunlight.
 - Text and controls use the Outfit font.
 - Cards have a corner radius of 28 pixels. Rows have a corner radius of 12 pixels.
 - Buttons, inputs, switches, and segmented controls use a pill shape.
@@ -94,6 +95,12 @@ with the decisions next to each screen.
   - `All` is always the first saved search.
 - Trophies use illustrated medals for goals and level shields for progressions.
   - An orange dot marks each new trophy.
+- The top bar shows the connection state left of the account button.
+  - While the app connects, the top bar shows `Connecting…` with a spinning icon.
+  - While the app is offline, the top bar shows an `Offline` pill with a crossed-out cloud icon.
+  - An orange dot on the `Offline` pill marks a reason the user has not seen yet.
+  - Pressing the pill opens a popover titled `Offline` with one line for each current reason.
+  - Online shows nothing.
 
 ## Open questions for KIV-349 and KIV-260
 

@@ -45,6 +45,7 @@ describe('loading the task editor', () => {
           title: 'Transfer money',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

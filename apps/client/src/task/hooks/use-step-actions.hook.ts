@@ -3,6 +3,7 @@ import {
   addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   deleteStepDrafts,
   pasteStepDrafts,
   renameStepDraft,
@@ -42,6 +43,11 @@ export function useStepActions(actor: TaskEditorActor) {
     changeStepLoopCount(key: string, loopCount: number): void {
       const steps = readSteps(actor);
       const changed = changeStepLoopCountDraft(steps, key, loopCount);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepWaitForDone(key: string, waitForDone: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
       changeSteps(actor, changed, 'tapped');
     },
     moveStep(key: string, toIndex: number): void {

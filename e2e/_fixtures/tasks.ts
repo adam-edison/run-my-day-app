@@ -56,9 +56,47 @@ export async function markStepDoneThroughApi(
   });
 }
 
+export async function saveTaskStepsThroughApi(
+  page: Page,
+  { id, title, steps }: { id: string; title: string; steps: object[] }
+): Promise<void> {
+  const data = { title, steps, due: null, repeat: null, editEventId: null };
+  await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
+}
+
+export async function addTaskWithLoopedStepsThroughApi(
+  page: Page,
+  title: string,
+  steps: object[]
+): Promise<string> {
+  const created = await page.request.post('/api/tasks', { headers: csrf, data: { title } });
+  const { id } = await created.json();
+  await saveTaskStepsThroughApi(page, { id, title, steps });
+  return id;
+}
+
+export async function setStepLoops(
+  page: Page,
+  { stepTitle, from, to }: { stepTitle: string; from: number; to: number }
+): Promise<void> {
+  const dialog = page.getByRole('dialog', { name: 'Step loops' });
+  const name = `Change the loop count of ${stepTitle}, ${from} loops`;
+  await page.getByRole('button', { name }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type(String(to));
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+}
+
 export function readStepTitles(page: Page): Promise<string[]> {
   return page
     .getByRole('list', { name: 'Steps' })
     .getByRole('textbox')
     .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
+}
+
+export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {
+  const response = await page.request.get('/api/tasks', { headers: csrf });
+  const tasks: { title: string; status: string }[] = await response.json();
+  return Object.fromEntries(tasks.map(task => [task.title, task.status]));
 }

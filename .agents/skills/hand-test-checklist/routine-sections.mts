@@ -9,7 +9,8 @@ import {
   ticketPullRequests,
   type Places,
 } from './hand-tests.mts';
-import type { Leftover, RoutinePullRequest } from './routine.mts';
+import { pruneLeftovers } from './merge-cleanup.mts';
+import type { Leftover, Routine, RoutinePullRequest } from './routine.mts';
 
 export interface RoutineSections {
   notes: string;
@@ -17,11 +18,14 @@ export interface RoutineSections {
   leftovers: string;
 }
 
-export function routineSections(places: Places, open: RoutinePullRequest[]): RoutineSections {
+export async function routineSections(
+  routine: Routine,
+  open: RoutinePullRequest[]
+): Promise<RoutineSections> {
   return {
-    notes: notesSection(places, open),
-    notSetUp: notSetUpSection(places, open),
-    leftovers: leftoversSection(places),
+    notes: notesSection(routine.places, open),
+    notSetUp: notSetUpSection(routine.places, open),
+    leftovers: await leftoversSection(routine),
   };
 }
 
@@ -54,8 +58,9 @@ function notSetUpSection(places: Places, open: RoutinePullRequest[]): string {
   return rows.length ? `<h1>Not set up yet</h1><ol class="index">${rows.join('\n')}</ol>` : '';
 }
 
-function leftoversSection(places: Places): string {
-  const rows = readJson<Leftover[]>(places.leftoversFile, []).map(leftover => {
+async function leftoversSection(routine: Routine): Promise<string> {
+  await pruneLeftovers(routine);
+  const rows = readJson<Leftover[]>(routine.places.leftoversFile, []).map(leftover => {
     const name = `${leftover.kind === 'branch' ? 'Branch' : 'Worktree'} ${leftover.name}`;
     return `<li><b>${escapeHtml(name)}</b><div>${escapeHtml(leftover.reason)}</div></li>`;
   });

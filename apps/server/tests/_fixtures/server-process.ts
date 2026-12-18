@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 
-import { onTestFinished, vi } from 'vitest';
+import { inject, onTestFinished, vi } from 'vitest';
 
 import type { DatabaseTestSettings } from './database/database.domain';
 import {
@@ -20,7 +20,7 @@ export async function startServerProcess(
 ): Promise<RunningServer> {
   const serverAddress = await findFreeServerAddress();
   const { baseUrl } = serverAddress;
-  const env = createServerEnv(databaseSettings, serverAddress);
+  const env = createServerEnv(databaseSettings, inject('imageStorageSettings'), serverAddress);
   const child = startServerChild(env, ['ignore', 'pipe', 'inherit']);
   const closed = once(child, 'close');
   const outputChunks: string[] = [];
@@ -40,7 +40,7 @@ export async function runServerProcessWithSettings(
   changedSettings: NodeJS.ProcessEnv
 ): Promise<ServerExit> {
   const serverAddress = await findFreeServerAddress();
-  const env = createServerEnv(databaseSettings, serverAddress);
+  const env = createServerEnv(databaseSettings, inject('imageStorageSettings'), serverAddress);
   return runServerUntilExit({ ...env, ...changedSettings });
 }
 
@@ -49,7 +49,7 @@ export async function runServerProcessWithoutSetting(
   settingName: string
 ): Promise<ServerExit> {
   const serverAddress = await findFreeServerAddress();
-  const env = createServerEnv(databaseSettings, serverAddress);
+  const env = createServerEnv(databaseSettings, inject('imageStorageSettings'), serverAddress);
   const envEntries = Object.entries(env).filter(([name]) => name !== settingName);
   const envWithoutSetting = Object.fromEntries(envEntries);
   return runServerUntilExit(envWithoutSetting);

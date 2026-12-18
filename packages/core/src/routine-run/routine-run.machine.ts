@@ -1,6 +1,6 @@
 import { assertEvent, assign, setup } from 'xstate';
 
-import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type {
   RoutineRunApis,
   RoutineRunClock,
@@ -23,6 +23,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     guards: {
       isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
       hasSaveWaiting: ({ context }) => context.saves.length > 0,
+      isWaitingForDone: ({ context }) => context.steps[context.currentIndex]?.waitForDone === true,
     },
     actions: {
       startRun: assign(({ context, event }) => {
@@ -31,7 +32,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         const moment = now.toISOString();
         const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
         const steps = toRunSteps(event.routine, history, moment);
-        return { routineName: event.routine.name, steps, currentStartedAt: now.getTime() };
+        const timeZone = toTimeZoneAt(history, moment);
+        return {
+          routineName: event.routine.name,
+          timeZone,
+          steps,
+          currentStartedAt: now.getTime(),
+        };
       }),
       endStepAtTimeUp: assign(({ context }) => {
         const step = context.steps[context.currentIndex];
@@ -51,6 +58,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     context: ({ input }) => ({
       ...input,
       routineName: '',
+      timeZone: '',
       steps: [],
       currentIndex: 0,
       currentStartedAt: 0,
@@ -79,7 +87,15 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 always: [{ guard: 'isRunOver', target: 'complete' }, { target: 'running' }],
               },
               running: {
-                after: { stepTimeLeft: { target: 'advancing', actions: 'endStepAtTimeUp' } },
+                after: {
+                  stepTimeLeft: [
+                    { guard: 'isWaitingForDone', target: 'overtime' },
+                    { target: 'advancing', actions: 'endStepAtTimeUp' },
+                  ],
+                },
+                on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
+              },
+              overtime: {
                 on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
               },
               complete: {},

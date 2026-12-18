@@ -1,4 +1,4 @@
-import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
+import { addRoutineThroughApi, addTaskThroughApi, addThroughPicker } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -9,7 +9,6 @@ test.describe('open an included routine', () => {
     page,
   }) => {
     const name = page.getByLabel('Name', { exact: true }).filter({ visible: true });
-    const field = page.getByRole('combobox', { name: 'Task or routine' }).filter({ visible: true });
     const row = page.getByRole('link', {
       name: 'Cleaning routine, Included routine · 2 steps · 10 min',
     });
@@ -25,11 +24,10 @@ test.describe('open an included routine', () => {
       .getByRole('link', { name: 'Cleaning routine, Included routine · 1 step · 5 min' })
       .click();
 
-    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}$`));
+    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
     await expect(page.getByText('Wipe counter', { exact: true })).toBeVisible();
-    await field.fill('Sweep floor');
-    await field.press('Enter');
+    await addThroughPicker(page, 'Sweep floor');
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
@@ -78,7 +76,7 @@ test.describe('open an included routine by touch', () => {
       .getByRole('link', { name: 'Cleaning routine, Included routine · 0 steps · 0 min' })
       .tap();
 
-    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}$`));
+    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
 
     await page.getByRole('button', { name: 'Back to routines' }).tap();

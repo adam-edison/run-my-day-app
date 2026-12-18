@@ -19,6 +19,27 @@ export function holdTaskInsert(heldTask: HeldTask): Promise<HeldTaskLock> {
   return holdTransaction(databaseTransaction => insertTaskRow(databaseTransaction, heldTask));
 }
 
+export async function readBackendProcess(databaseTransaction: DatabaseTransaction) {
+  const result = await databaseTransaction.execute<BackendProcess>(
+    sql`SELECT pg_backend_pid() AS pid`
+  );
+  return result.rows[0]?.pid ?? 0;
+}
+
+export async function countBlockedSessions(database: Database, holderId: number): Promise<number> {
+  const result = await database.execute<BlockedSessionCount>(sql`
+    WITH RECURSIVE blocked (pid) AS (
+      SELECT pid FROM pg_stat_activity WHERE ${holderId} = ANY (pg_blocking_pids(pid))
+      UNION
+      SELECT activity.pid
+      FROM pg_stat_activity AS activity
+      JOIN blocked ON blocked.pid = ANY (pg_blocking_pids(activity.pid))
+    )
+    SELECT count(*)::int AS count FROM blocked
+  `);
+  return result.rows[0]?.count ?? 0;
+}
+
 async function holdTransaction(
   work: (databaseTransaction: DatabaseTransaction) => Promise<number>
 ): Promise<HeldTaskLock> {
@@ -65,27 +86,8 @@ async function insertTaskRow(databaseTransaction: DatabaseTransaction, heldTask:
   const row = { ...heldTask, status: 'ready' as const, priority: 'none' as const };
   const stepRow = { taskId: id, userId, title, position: 0, estimateSeconds: 300, loopCount: 1 };
   await databaseTransaction.insert(task).values(row);
-  await databaseTransaction.insert(step).values({ ...stepRow, status: 'ready' });
+  await databaseTransaction
+    .insert(step)
+    .values({ ...stepRow, waitForDone: false, status: 'ready' });
   return readBackendProcess(databaseTransaction);
-}
-
-async function readBackendProcess(databaseTransaction: DatabaseTransaction) {
-  const result = await databaseTransaction.execute<BackendProcess>(
-    sql`SELECT pg_backend_pid() AS pid`
-  );
-  return result.rows[0]?.pid ?? 0;
-}
-
-async function countBlockedSessions(database: Database, holderId: number): Promise<number> {
-  const result = await database.execute<BlockedSessionCount>(sql`
-    WITH RECURSIVE blocked (pid) AS (
-      SELECT pid FROM pg_stat_activity WHERE ${holderId} = ANY (pg_blocking_pids(pid))
-      UNION
-      SELECT activity.pid
-      FROM pg_stat_activity AS activity
-      JOIN blocked ON blocked.pid = ANY (pg_blocking_pids(activity.pid))
-    )
-    SELECT count(*)::int AS count FROM blocked
-  `);
-  return result.rows[0]?.count ?? 0;
 }

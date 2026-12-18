@@ -1,0 +1,32 @@
+import type { NewTask } from './task.domain';
+import { step } from './step.schema';
+import { task } from './task.schema';
+
+export const taskColumns = {
+  id: task.id,
+  title: task.title,
+  status: task.status,
+  priority: task.priority,
+  notes: task.notes,
+  createdAt: task.createdAt,
+  dueDate: task.dueDate,
+  dueTime: task.dueTime,
+  repeat: task.repeat,
+  lastCompletedAt: task.lastCompletedAt,
+};
+
+export const stepColumns = {
+  id: step.id,
+  taskId: step.taskId,
+  position: step.position,
+  title: step.title,
+  estimateSeconds: step.estimateSeconds,
+  loopCount: step.loopCount,
+  waitForDone: step.waitForDone,
+  status: step.status,
+  timeSpentSeconds: step.timeSpentSeconds,
+};
+
+export function toDueColumns(due: NewTask['due']) {
+  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
+}

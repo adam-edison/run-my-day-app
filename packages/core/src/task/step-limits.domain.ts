@@ -2,9 +2,13 @@ import { z } from 'zod';
 
 export const maxStepEstimateSeconds = 24 * 60 * 60;
 
+export const maxTaskEstimateSeconds = 24 * 60 * 60;
+
 export const maxStepLoopCount = 999;
 
 export const defaultStepLoopCount = 1;
+
+export const defaultStepWaitForDone = false;
 
 export const fewerThanOneLoopMessage = 'Enter at least 1 loop.';
 
@@ -12,11 +16,15 @@ export const tooManyLoopsMessage = `A step can loop at most ${maxStepLoopCount} 
 
 export const stepTooLongMessage = 'A step can be at most 24 hours.';
 
+export const taskTooLongMessage = 'A task can be at most 24 hours.';
+
 export const timeSpentTooLongMessage = 'A time spent can be at most 2,147,483,647 seconds.';
 
 export const repeatedStepMessage = 'Each step can appear once.';
 
 export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'timeSpentTooLong';
+
+export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLong';
 
 export const stepEstimateSecondsSchema = z
   .int()

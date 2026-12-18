@@ -92,7 +92,7 @@ export function createRoutineScreenMachine(
 
 function toLoadedContents({ event }: RoutineScreenPieceInput) {
   assertEvent(event, 'loaded');
-  return { routines: event.routines };
+  return { routines: event.routines.filter(routine => !routine.isArchived) };
 }
 
 function isSubmittedNameInvalid({ event }: RoutineScreenPieceInput): boolean {

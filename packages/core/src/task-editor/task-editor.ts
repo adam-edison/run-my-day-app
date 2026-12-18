@@ -1,7 +1,6 @@
 export type {
   CompletionPhase,
   CompleteTaskResult,
-  DeleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -25,6 +24,7 @@ export type {
 } from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toStepRefusals } from './step-refusal.helpers';
+export { toTooLongRoutineNames } from './routine-refusal.helpers';
 export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
@@ -38,6 +38,7 @@ export {
   addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
   pasteStepDrafts,
