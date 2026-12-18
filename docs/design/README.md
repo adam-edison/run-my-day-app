@@ -53,6 +53,7 @@ with the decisions next to each screen.
 - The dark theme uses a dark warm gray page with lighter cards and a gold accent.
   - The page background is `#22211E`, the cards are `#393834`, and the accent is `#DEBE73`.
   - The dark theme draws each panel with one solid fill color, without a colored glow.
+  - The dark theme has grey-white glows behind the page in the same places as the light theme's honey glows, like moonlight to its sunlight.
 - Text and controls use the Outfit font.
 - Cards have a corner radius of 28 pixels. Rows have a corner radius of 12 pixels.
 - Buttons, inputs, switches, and segmented controls use a pill shape.
