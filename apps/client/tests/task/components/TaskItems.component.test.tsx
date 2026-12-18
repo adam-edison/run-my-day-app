@@ -11,7 +11,7 @@ describe('task list rows', () => {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
-        status: 'backlog' as const,
+        status: 'started' as const,
         priority: 'none' as const,
         notes: '',
         due: null,
@@ -79,7 +79,7 @@ describe('task list rows', () => {
     const shownLinks = await screen.findAllByRole('link');
     expect(shownLinks).toHaveLength(1);
     expect(shownLinks[0]).toHaveAccessibleName('Paint the bedroom');
-    expect(screen.getByLabelText('Backlog')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Started')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Done')).toBeNull();
     expect(screen.queryByLabelText('Canceled')).toBeNull();
 

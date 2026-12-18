@@ -24,8 +24,7 @@ export function toTaskViewTasks<ViewTask extends Task>(
 ): ViewTask[] {
   const today = toUserDate(context.history, context.now);
   const moment: TaskViewMoment = { ...context, today };
-  const shownTasks = tasks.filter(task => isShownByInboxRule(filter, task));
-  const matchingTasks = shownTasks.filter(task => isGroupMatch(filter, task, moment));
+  const matchingTasks = tasks.filter(task => isGroupMatch(filter, task, moment));
   const sortedTasks: TaskViewSortedTask<ViewTask>[] = matchingTasks.map(task => ({
     task,
     values: sorts.map(sort => toSortValue(sort, task, moment)),
@@ -34,20 +33,16 @@ export function toTaskViewTasks<ViewTask extends Task>(
   return sortedTasks.map(sorted => sorted.task);
 }
 
-function isShownByInboxRule(filter: TaskViewGroup, task: Task): boolean {
-  return task.status !== 'inbox' || isInboxNamed(filter);
-}
+export function resolveTaskViewOperand(
+  operand: TaskViewOperand | undefined,
+  today: string
+): TaskViewResolvedOperand {
+  if (typeof operand !== 'object' || Array.isArray(operand)) {
+    return operand;
+  }
 
-function isInboxNamed(group: TaskViewGroup): boolean {
-  return group.conditions.some(item =>
-    item.type === 'group' ? isInboxNamed(item) : isInboxCondition(item)
-  );
-}
-
-function isInboxCondition({ property, operator, value }: TaskViewCondition): boolean {
-  const isInboxIs = operator === 'is' && value === 'inbox';
-  const isInboxInList = operator === 'isAnyOf' && Array.isArray(value) && value.includes('inbox');
-  return property === 'status' && (isInboxIs || isInboxInList);
+  const date = Temporal.PlainDate.from(today).add({ days: operand.daysFromToday });
+  return date.toString();
 }
 
 function isGroupMatch(group: TaskViewGroup, task: Task, moment: TaskViewMoment): boolean {
@@ -76,21 +71,8 @@ function isConditionMatch(
   moment: TaskViewMoment
 ): boolean {
   const propertyValue = taskViewProperties[property].read(task, moment);
-  const operand = resolveOperand(value, moment);
+  const operand = resolveTaskViewOperand(value, moment.today);
   return taskViewOperators[operator](propertyValue, operand);
-}
-
-function resolveOperand(
-  operand: TaskViewOperand | undefined,
-  moment: TaskViewMoment
-): TaskViewResolvedOperand {
-  if (typeof operand !== 'object' || Array.isArray(operand)) {
-    return operand;
-  }
-
-  const today = Temporal.PlainDate.from(moment.today);
-  const date = today.add({ days: operand.daysFromToday });
-  return date.toString();
 }
 
 function toSortValue({ property }: TaskViewSort, task: Task, moment: TaskViewMoment) {

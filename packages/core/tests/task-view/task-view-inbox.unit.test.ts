@@ -1,53 +1,44 @@
 import { describe, expect, it } from 'vitest';
 
-import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
-import { toNewYorkContext, toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
+import { toPickedTasks } from '../../src/task-view-picker/picked-tasks.helpers';
+import { inboxTaskView } from '../../src/task-view-picker/task-view-picker.domain';
+import { toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
 
-describe('Inbox tasks in a task view', () => {
-  it('shows every task but the Inbox task "Call the dentist" for a filter with no conditions', () => {
-    const tasks = [
-      toViewTask({ title: 'Prep slides', status: 'ready' }),
-      toViewTask({ title: 'Call the dentist', status: 'inbox' }),
-      toViewTask({ title: 'Old report', status: 'done' }),
-    ];
+const pickedInput = {
+  search: '',
+  routineTaskIds: [],
+  dayAndTimeHistory: [],
+  deviceTimeZone: 'America/New_York',
+  now: '2026-12-16T15:00:00.000Z',
+};
 
-    const shown = toTaskViewTasks(
-      { filter: { type: 'group', match: 'all', conditions: [] }, sorts: [] },
-      tasks,
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
-
-    expect(toTitles(shown)).toEqual(['Prep slides', 'Old report']);
-  });
-
-  it('shows "Call the dentist" when a status condition names Inbox', () => {
+describe('the built-in Inbox view', () => {
+  it('shows "Prep slides" and "Call the dentist" for All tasks, and only "Call the dentist" for the Inbox view', () => {
     const tasks = [
       toViewTask({ title: 'Prep slides', status: 'ready' }),
       toViewTask({ title: 'Call the dentist', status: 'inbox' }),
     ];
-    const filter = {
-      type: 'group' as const,
-      match: 'all' as const,
-      conditions: [
-        {
-          type: 'condition' as const,
-          property: 'status' as const,
-          operator: 'isAnyOf' as const,
-          value: ['inbox', 'ready'],
-        },
-      ],
-    };
 
-    const shown = toTaskViewTasks(
-      { filter, sorts: [] },
-      tasks,
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
+    const allTasks = toPickedTasks({ ...pickedInput, tasks, view: null });
+    const inbox = toPickedTasks({ ...pickedInput, tasks, view: inboxTaskView });
 
-    expect(toTitles(shown)).toEqual(['Prep slides', 'Call the dentist']);
+    expect(toTitles(allTasks)).toEqual(['Prep slides', 'Call the dentist']);
+    expect(toTitles(inbox)).toEqual(['Call the dentist']);
   });
 
-  it('hides the Inbox task "Call the dentist" even when an ID condition names it', () => {
+  it('shows the Inbox task "Call the dentist" for a filter with no conditions', () => {
+    const tasks = [
+      toViewTask({ title: 'Prep slides', status: 'ready' }),
+      toViewTask({ title: 'Call the dentist', status: 'inbox' }),
+    ];
+    const filter = { type: 'group' as const, match: 'all' as const, conditions: [] };
+
+    const picked = toPickedTasks({ ...pickedInput, tasks, view: { filter, sorts: [] } });
+
+    expect(toTitles(picked)).toEqual(['Prep slides', 'Call the dentist']);
+  });
+
+  it('shows the Inbox task "Call the dentist" when an ID condition names it', () => {
     const callDentist = toViewTask({ title: 'Call the dentist', status: 'inbox' });
     const filter = {
       type: 'group' as const,
@@ -62,78 +53,23 @@ describe('Inbox tasks in a task view', () => {
       ],
     };
 
-    const shown = toTaskViewTasks(
-      { filter, sorts: [] },
-      [callDentist],
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
+    const picked = toPickedTasks({
+      ...pickedInput,
+      tasks: [callDentist],
+      view: { filter, sorts: [] },
+    });
 
-    expect(shown).toEqual([]);
+    expect(toTitles(picked)).toEqual(['Call the dentist']);
   });
 
-  it('shows Inbox tasks when a nested group names the Inbox status', () => {
-    const tasks = [
-      toViewTask({ title: 'Call the dentist', status: 'inbox' }),
-      toViewTask({ title: 'Prep slides', status: 'ready' }),
-    ];
-    const filter = {
-      type: 'group' as const,
-      match: 'any' as const,
-      conditions: [
-        {
-          type: 'group' as const,
-          match: 'all' as const,
-          conditions: [
-            {
-              type: 'condition' as const,
-              property: 'status' as const,
-              operator: 'is' as const,
-              value: 'inbox',
-            },
-          ],
-        },
-      ],
-    };
+  it('leaves "Call the dentist" out of the Inbox view after its status is set to Ready', () => {
+    const callDentist = toViewTask({ title: 'Call the dentist', status: 'inbox' });
+    const before = toPickedTasks({ ...pickedInput, tasks: [callDentist], view: inboxTaskView });
 
-    const shown = toTaskViewTasks(
-      { filter, sorts: [] },
-      tasks,
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
+    const ready = { ...callDentist, status: 'ready' as const };
+    const after = toPickedTasks({ ...pickedInput, tasks: [ready], view: inboxTaskView });
 
-    expect(toTitles(shown)).toEqual(['Call the dentist']);
-  });
-
-  it('keeps the Inbox task "Call bank" hidden when the only Inbox condition is "status is none of (Inbox)"', () => {
-    const tasks = [
-      toViewTask({ title: 'Call bank', status: 'inbox' }),
-      toViewTask({ title: 'Pay bank fee', status: 'ready' }),
-    ];
-    const filter = {
-      type: 'group' as const,
-      match: 'any' as const,
-      conditions: [
-        {
-          type: 'condition' as const,
-          property: 'status' as const,
-          operator: 'isNoneOf' as const,
-          value: ['inbox'],
-        },
-        {
-          type: 'condition' as const,
-          property: 'title' as const,
-          operator: 'contains' as const,
-          value: 'bank',
-        },
-      ],
-    };
-
-    const shown = toTaskViewTasks(
-      { filter, sorts: [] },
-      tasks,
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
-
-    expect(toTitles(shown)).toEqual(['Pay bank fee']);
+    expect(toTitles(before)).toEqual(['Call the dentist']);
+    expect(after).toEqual([]);
   });
 });

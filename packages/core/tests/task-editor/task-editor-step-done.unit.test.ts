@@ -150,11 +150,11 @@ describe('marking a step done in the task editor machine', () => {
     const { actor, taskApi } = await startReadyEditor({ task });
     const { draft } = actor.getSnapshot().context;
 
-    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'backlog' } });
+    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'inbox' } });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status: 'backlog' }),
+      expect.objectContaining({ status: 'inbox' }),
       expect.any(AbortSignal)
     );
   });

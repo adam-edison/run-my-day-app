@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run My Day · Routine editor · breadcrumbs option C · Android · light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+.frame{position:relative;width:393px;height:659px;display:flex;flex-direction:column;background:#FBF7EF;color:#2A2116;font-family:'Outfit',ui-sans-serif,system-ui,sans-serif;font-size:14px;overflow:hidden;box-sizing:border-box}
+.icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:#2A2116;cursor:pointer}
+.avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:rgba(226,163,59,.18);color:#875100;font:600 16px/1 'Outfit',ui-sans-serif,system-ui,sans-serif}
+.trail{display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;padding:0 16px 0 12px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border-radius:999px;color:#875100;font-size:14.5px;font-weight:500;text-decoration:none}
+.current{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:#2A2116;font-size:14.5px;font-weight:600}
+.separator{display:inline-flex;color:#9C8C70}
+h1{margin:0;padding:6px 20px 4px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.summary{padding:0 20px 10px;font-size:14px;color:#6B5C47}
+ol{list-style:none;margin:0;padding:0 16px;display:flex;flex-direction:column;gap:8px}
+li{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:12px;background:#FFFDF8;border:1px solid #EADFC9}
+li .name{flex:1;font-size:15px;font-weight:500}
+li .length{font-size:13.5px;color:#6B5C47;font-variant-numeric:tabular-nums}
+.footer{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;padding:6px;border-radius:999px;background:#FFFDF8;border:1px solid #EADFC9}
+.primary{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;border:0;border-radius:999px;background:#E2A33B;color:#2A2116;font:600 16px 'Outfit',ui-sans-serif,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="frame">
+<header style="display:flex;align-items:center;gap:4px;padding:10px 12px 0 8px">
+<button type="button" aria-label="Back to Cleaning routine" style="display:inline-flex;align-items:center;gap:6px;height:44px;max-width:220px;padding:0 16px 0 10px;border:1px solid #9C8C70;border-radius:999px;background:transparent;color:#2A2116;font:500 15px 'Outfit',ui-sans-serif,system-ui,sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span style="overflow:hidden;text-overflow:ellipsis">Cleaning routine</span></button>
+<span style="flex:1"></span>
+<button type="button" class="icon-button" aria-label="Delete routine"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+<button type="button" class="avatar" aria-label="Account menu">A</button>
+</header>
+<div style="position:relative">
+<button type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Path to Kitchen routine" style="display:inline-flex;align-items:center;gap:6px;margin:6px 10px 0;padding:4px 10px;min-height:44px;border:0;border-radius:999px;background:transparent;color:#2A2116;font:600 26px 'Outfit',ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer"><span role="heading" aria-level="1">Kitchen routine</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5C47" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+<div role="menu" aria-label="Path to Kitchen routine" style="position:absolute;z-index:2;top:58px;left:16px;width:240px;padding:6px;border-radius:20px;background:#FFFDF8;border:1px solid #EADFC9;box-shadow:0 14px 36px -22px rgba(42,33,22,.3)">
+<a role="menuitem" href="#" style="display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;color:#2A2116;font-size:15px;text-decoration:none">Routines</a>
+<a role="menuitem" href="#" style="display:flex;align-items:center;min-height:48px;padding:0 14px 0 30px;border-radius:12px;color:#2A2116;font-size:15px;text-decoration:none">Cleaning routine</a>
+<span role="menuitem" aria-current="page" aria-disabled="true" style="display:flex;align-items:center;min-height:48px;padding:0 14px 0 46px;border-radius:12px;background:rgba(226,163,59,.18);color:#875100;font-size:15px;font-weight:600">Kitchen routine</span>
+</div>
+</div>
+<div class="summary">4 steps · 30 min</div>
+<ol>
+<li><span class="name">Wipe counters</span><span class="length">5 min</span></li>
+<li><span class="name">Clean sink</span><span class="length">5 min</span></li>
+<li><span class="name">Empty dishwasher</span><span class="length">10 min</span></li>
+<li><span class="name">Sweep floor</span><span class="length">10 min</span></li>
+</ol>
+<div class="footer"><button type="button" class="primary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Add step</button></div>
+</div>
+</body>
+</html>

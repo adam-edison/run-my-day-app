@@ -1,6 +1,6 @@
 import { assertEvent, assign, setup } from 'xstate';
 
-import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type {
   RoutineRunApis,
   RoutineRunClock,
@@ -32,7 +32,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         const moment = now.toISOString();
         const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
         const steps = toRunSteps(event.routine, history, moment);
-        return { routineName: event.routine.name, steps, currentStartedAt: now.getTime() };
+        const timeZone = toTimeZoneAt(history, moment);
+        return {
+          routineName: event.routine.name,
+          timeZone,
+          steps,
+          currentStartedAt: now.getTime(),
+        };
       }),
       endStepAtTimeUp: assign(({ context }) => {
         const step = context.steps[context.currentIndex];
@@ -52,6 +58,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     context: ({ input }) => ({
       ...input,
       routineName: '',
+      timeZone: '',
       steps: [],
       currentIndex: 0,
       currentStartedAt: 0,

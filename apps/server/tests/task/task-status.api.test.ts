@@ -13,7 +13,7 @@ describe('task status API', () => {
         due: null,
         repeat: null,
         title: 'Paint walls',
-        status: 'backlog',
+        status: 'inbox',
         steps: [
           {
             id: create.body.json.steps[0].id,
@@ -30,8 +30,8 @@ describe('task status API', () => {
     expect([create.status, update.status, get.status]).toEqual([200, 200, 200]);
     expect([create.body.json.status, update.body.json.task.status, get.body.json.status]).toEqual([
       'ready',
-      'backlog',
-      'backlog',
+      'inbox',
+      'inbox',
     ]);
   });
 

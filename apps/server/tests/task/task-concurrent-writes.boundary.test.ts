@@ -54,9 +54,9 @@ describe('two writes to one task at once with PostgreSQL', () => {
     const steps = toStepRequests(twoSteps.body.task.steps);
 
     const lock = await holdTaskLock(id);
-    const backlog = client
+    const inboxSave = client
       .patch('/api/tasks/' + id)
-      .send({ ...save, status: 'backlog', steps })
+      .send({ ...save, status: 'inbox', steps })
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(1);
     const dishesDone = client
@@ -65,11 +65,11 @@ describe('two writes to one task at once with PostgreSQL', () => {
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(2);
     await lock.release();
-    const writes = await Promise.all([backlog, dishesDone]);
+    const writes = await Promise.all([inboxSave, dishesDone]);
     const get = await client.get('/api/tasks/' + id);
 
     expect(writes.map(response => response.status)).toEqual([200, 200]);
-    expect(get.body.status).toBe('backlog');
+    expect(get.body.status).toBe('inbox');
     expect(get.body.steps).toEqual([
       {
         id: dishesId,
