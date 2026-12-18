@@ -25,7 +25,6 @@ const DEFAULT_ANSWERS: Record<string, string> = {
 export function makePlaces(): Places {
   const root = mkdtempSync(join(tmpdir(), 'routine-'));
   const places: Places = {
-    stepsFolder: `${root}/steps`,
     handTestsFolder: `${root}/hand-tests`,
     resultsFolder: `${root}/results`,
     passesFolder: `${root}/results/passes`,
@@ -38,7 +37,7 @@ export function makePlaces(): Places {
     devLogFile: `${root}/dev-environment.log`,
     mainCheckout: `${root}/main`,
   };
-  for (const folder of ['steps', 'hand-tests', 'results/passes', 'copies', 'logs', 'main']) {
+  for (const folder of ['hand-tests', 'results/passes', 'copies', 'logs', 'main']) {
     mkdirSync(`${root}/${folder}`, { recursive: true });
   }
   return places;
@@ -63,7 +62,7 @@ export function writeHandTest(places: Places, ticket: string, caseTitles: string
       `## ${index + 1}. ${title}\n\nSteps:\n1. Press "${title}".\n\nExpected:\n- ${title} works.\n`
   );
   const head = `# Hand test for #${ticket}: Ticket ${ticket}\n\nPreconditions: Open http://localhost:3200.\n`;
-  writeFileSync(`${places.stepsFolder}/test-steps-${ticket}.md`, [head, ...cases].join('\n'));
+  writeFileSync(`${places.handTestsFolder}/test-steps-${ticket}.md`, [head, ...cases].join('\n'));
 }
 
 export function passAllCases(places: Places, ticket: string, report: string): void {
