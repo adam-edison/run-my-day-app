@@ -180,7 +180,7 @@ Example: "Pay rent" is a one-time task due Dec 1.
 
 ### Due time
 
-A due time is an optional clock time on a due date.
+A due time is an optional clock time on a due date. It keeps its clock time when the time zone in your settings changes, unless keep the moment is on.
 
 Example: "Due Fri 02:00" means 02:00 on calendar Friday.
 
@@ -279,6 +279,12 @@ Example: The "Ride" background step of 12 minutes ends at 09:12 and interrupts "
 An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
+
+### Keep the moment
+
+Keep the moment is a due time setting under which the due time stays the same moment, in the time zone it was set in, after the time zone in your settings changes.
+
+Example: "Call the New York office" is due 9:00 with keep the moment on, set in New York, so in London it is due 14:00.
 
 ### Learned estimate
 
