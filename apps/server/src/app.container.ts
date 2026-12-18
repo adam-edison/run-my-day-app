@@ -12,7 +12,9 @@ import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInterface,
   EditEventIdClientInterface,
+  ItemEditLogServiceInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
@@ -59,12 +61,17 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
+import {
+  addTaskCommentServices,
+  type TaskCommentServices,
+} from './task-comment/task-comment.container';
 import { TaskViewController } from './task-view/task-view.controller';
 import type {
   TaskViewRepositoryInterface,
   TaskViewServiceInterface,
 } from './task-view/task-view.domain';
 import type {
+  TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
@@ -74,7 +81,7 @@ import { UserTransactionMiddleware } from './transactions/user-transaction.middl
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addRequestServices } from './request-services.container';
 
-interface AppServices extends CalendarServices {
+interface AppServices extends CalendarServices, TaskCommentServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -107,9 +114,12 @@ interface AppServices extends CalendarServices {
   healthController: HealthController;
   taskController: TaskController;
   taskService: TaskServiceInterface;
+  taskEditRefusalService: TaskEditRefusalServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
+  itemEditLogService: ItemEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
   routineController: RoutineController;
@@ -144,6 +154,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addServices(container);
   addRequestServices(container);
   addCalendarServices(container);
+  addTaskCommentServices(container);
   addMiddlewares(container);
 
   return container;

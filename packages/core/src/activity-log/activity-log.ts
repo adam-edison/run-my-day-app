@@ -1,5 +1,7 @@
 export * from './activity-log.domain';
-export { toEditEventAction, toOpenEditEvents } from './edit-merging.helpers';
+export type { CommentState } from './comment-events.domain';
+export { toCommentDeletedEvents, toCommentEditAction } from './comment-events.helpers';
+export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-merging.helpers';
 export {
   mergeTaskEditedChanges,
   toStatusChangedEvents,
@@ -8,5 +10,4 @@ export {
   toTaskEditedEvents,
 } from './task-events.helpers';
 export { toLastProgressEventIds } from './progress-events.helpers';
-export { toOpenStepEvents, toStepChanges, toStepEditAction } from './step-events.helpers';
-export { toRepeatBeforeRemoval } from './repeat-removal.helpers';
+export { toStepChanges, toStepEditAction } from './step-events.helpers';

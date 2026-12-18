@@ -187,6 +187,12 @@ test.describe('step loops', () => {
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
     await page.setViewportSize({ width: 393, height: 659 });
 
+    await steps
+      .nth(3)
+      .getByRole('button', { name: /^Change the length of / })
+      .click();
+    await page.keyboard.type('100');
+    await page.keyboard.press('Enter');
     await steps.nth(2).getByRole('textbox').fill('Push-ups again');
     await expect(saved).toBeVisible();
     await openHistory(page);

@@ -1,5 +1,5 @@
 {
-  "id": "121ed8ee-cfb0-44df-9cbc-d9b110ea6840",
+  "id": "f6c5aa51-2b83-4003-90b8-6cc2ed0cc649",
   "prevId": "de2f8b22-5853-47f0-b493-2735a66de7f1",
   "version": "7",
   "dialect": "postgresql",
@@ -1375,6 +1375,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "removed_repeat": {
+          "name": "removed_repeat",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "priority": {
           "name": "priority",
           "type": "text",
@@ -1488,98 +1494,6 @@
         "task_repeat_has_a_due_date": {
           "name": "task_repeat_has_a_due_date",
           "value": "\"task\".\"repeat\" is null or \"task\".\"due_date\" is not null"
-        }
-      },
-      "isRLSEnabled": true
-    },
-    "public.google_calendar_connection": {
-      "name": "google_calendar_connection",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "encrypted_refresh_token": {
-          "name": "encrypted_refresh_token",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "google_calendar_connection_user_id_index": {
-          "name": "google_calendar_connection_user_id_index",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "google_calendar_connection_user_id_user_id_fk": {
-          "name": "google_calendar_connection_user_id_user_id_fk",
-          "tableFrom": "google_calendar_connection",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {
-        "google_calendar_connection_encrypted_refresh_token_is_nonblank": {
-          "name": "google_calendar_connection_encrypted_refresh_token_is_nonblank",
-          "value": "\"google_calendar_connection\".\"encrypted_refresh_token\" <> ''"
         }
       },
       "isRLSEnabled": true
