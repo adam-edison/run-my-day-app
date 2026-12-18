@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { TextInputInstance } from 'react-native';
 
 import { FormField } from '../../form/components/FormField.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
+import { useCaretScroll } from '../hooks/use-caret-scroll.hook';
 import type { TaskNotesProps } from '../notes.domain';
 import { FormattedNotes } from './FormattedNotes.component';
 
@@ -13,18 +15,19 @@ export function TaskNotes({
   onChangeNotes,
 }: TaskNotesProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [isCaretAtEnd, setIsCaretAtEnd] = useState(false);
+  const [caret, setCaret] = useState<number | null>(null);
+  const inputRef = useRef<TextInputInstance>(null);
+  useCaretScroll(inputRef, caret);
   const isFormatted = notes.trim() !== '' && notesError === null && !isEditing;
-  const end = notes.length;
 
   if (isFormatted) {
     return (
       <FormattedNotes
         notes={notes}
         canEdit={canEdit}
-        onEdit={() => {
+        onEdit={position => {
           setIsEditing(true);
-          setIsCaretAtEnd(true);
+          setCaret(position);
         }}
       />
     );
@@ -33,6 +36,7 @@ export function TaskNotes({
   return (
     <ReadOnlyFields isReadOnly={isReadOnly}>
       <FormField
+        ref={inputRef}
         label="Notes"
         placeholder={canEdit ? 'Write notes in Markdown' : undefined}
         value={notes}
@@ -40,17 +44,22 @@ export function TaskNotes({
         isRequired={false}
         multiline
         autoFocus={isEditing}
-        selection={isCaretAtEnd ? { start: end, end } : undefined}
+        selection={caret === null ? undefined : { start: caret, end: caret }}
         editable={canEdit}
         focusable={canEdit}
         onChangeText={text => {
-          setIsCaretAtEnd(false);
+          setCaret(null);
           onChangeNotes(text);
+        }}
+        onKeyPress={event => {
+          if (event.nativeEvent.key === 'Escape') {
+            inputRef.current?.blur();
+          }
         }}
         onFocus={() => setIsEditing(true)}
         onBlur={() => {
           setIsEditing(false);
-          setIsCaretAtEnd(false);
+          setCaret(null);
         }}
       />
     </ReadOnlyFields>
