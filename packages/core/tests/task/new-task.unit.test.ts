@@ -19,10 +19,10 @@ describe('a new task request', () => {
     });
   });
 
-  it('keeps a Backlog status, a high priority, a due date, and a repeat chosen for the new task', () => {
+  it('keeps a Started status, a high priority, a due date, and a repeat chosen for the new task', () => {
     const request = createTaskRequestSchema.parse({
       title: 'Confirm catering',
-      status: 'backlog',
+      status: 'started',
       priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
@@ -30,7 +30,7 @@ describe('a new task request', () => {
 
     expect(request).toEqual({
       title: 'Confirm catering',
-      status: 'backlog',
+      status: 'started',
       priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
