@@ -132,7 +132,12 @@ function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
     return { type: 'saved', savedTask: result.savedTask };
   }
 
-  return { type: 'saveRefused', rejection: result.rejection };
+  if (result.type === 'routinesTooLong') {
+    const tooLongRoutineNames = result.routineNames;
+    return { type: 'saveRefused', rejection: 'routineTooLong', tooLongRoutineNames };
+  }
+
+  return { type: 'saveRefused', rejection: result.rejection, tooLongRoutineNames: [] };
 }
 
 async function toStepFoundDoneEvent(
