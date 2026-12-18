@@ -1,6 +1,6 @@
 {
-  "id": "ed545d80-ef78-405c-a00b-dcc5376d86b8",
-  "prevId": "e36afb97-4623-4044-bd4f-2b2bd5045ac0",
+  "id": "c1f2a3b4-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+  "prevId": "6d09fbaa-ddd2-43ac-ab15-3e682cdcb272",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1386,6 +1386,12 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "wait_for_done": {
+          "name": "wait_for_done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
@@ -1717,18 +1723,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "blocks_calendar_id": {
-          "name": "blocks_calendar_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "blocks_calendar_name": {
-          "name": "blocks_calendar_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1781,14 +1775,6 @@
         "google_calendar_connection_encrypted_refresh_token_is_nonblank": {
           "name": "google_calendar_connection_encrypted_refresh_token_is_nonblank",
           "value": "\"google_calendar_connection\".\"encrypted_refresh_token\" <> ''"
-        },
-        "google_calendar_connection_blocks_calendar_is_whole": {
-          "name": "google_calendar_connection_blocks_calendar_is_whole",
-          "value": "(\"google_calendar_connection\".\"blocks_calendar_id\" is null) = (\"google_calendar_connection\".\"blocks_calendar_name\" is null)"
-        },
-        "google_calendar_connection_blocks_calendar_id_is_nonblank": {
-          "name": "google_calendar_connection_blocks_calendar_id_is_nonblank",
-          "value": "\"google_calendar_connection\".\"blocks_calendar_id\" <> ''"
         }
       },
       "isRLSEnabled": true

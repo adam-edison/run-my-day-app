@@ -70,6 +70,10 @@ export function toMarkedDone(task: Task) {
   return vi.fn<MarkStepDone>().mockResolvedValue({ type: 'markedDone', task });
 }
 
+export function waitingForDone(task: Task): Task {
+  return { ...task, steps: task.steps.map(step => ({ ...step, waitForDone: true })) };
+}
+
 export function startRunOf(
   routine: Routine,
   getRoutine: RoutineRunApis['routineApi']['getRoutine'],

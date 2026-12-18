@@ -38,6 +38,7 @@ export {
   addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
   pasteStepDrafts,

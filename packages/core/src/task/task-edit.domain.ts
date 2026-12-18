@@ -1,6 +1,6 @@
 import type { Step, StepRequest, Task } from './task.domain';
 
-export type StepEdit = StepRequest & Pick<Step, 'loopCount'>;
+export type StepEdit = StepRequest & Pick<Step, 'loopCount' | 'waitForDone'>;
 
 export type StepUpdate = StepEdit & Pick<Step, 'status' | 'timeSpentSeconds'>;
 
