@@ -47,7 +47,7 @@ test.describe('task view picker', () => {
     await createTaskView(page, longName, { type: 'group', match: 'all', conditions: [] });
     await page.reload();
 
-    await expect(viewRows).toHaveText(['All tasks3', 'Replies2', `${longName}3`]);
+    await expect(viewRows).toHaveText(['All tasks3', 'Inbox0', 'Replies2', `${longName}3`]);
     await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
     await expect
       .poll(() =>
@@ -106,7 +106,7 @@ test.describe('task view picker', () => {
 
       await viewTitle.click();
       await dialog.getByLabel('Find a view').fill('');
-      await expect(viewRows).toHaveCount(31);
+      await expect(viewRows).toHaveCount(32);
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
@@ -126,7 +126,7 @@ test.describe('task view picker', () => {
 
       await viewTitle.click();
       await dialog.getByLabel('Find a view').fill('everything due this week for the house');
-      await expect(viewRows).toHaveText(['All tasks3', `${longName}3`]);
+      await expect(viewRows).toHaveText(['All tasks3', 'Inbox0', `${longName}3`]);
       await expect
         .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
         .toEqual(laidOut);
