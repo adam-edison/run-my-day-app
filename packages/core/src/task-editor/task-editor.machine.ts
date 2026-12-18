@@ -57,6 +57,13 @@ export function createTaskEditorMachine(
                   stepsChanged: { actions: 'raiseChange' },
                   dragStarted: 'dragging',
                   selectStarted: { target: 'selecting', actions: 'clearSelection' },
+                  insertStarted: 'inserting',
+                },
+              },
+              inserting: {
+                on: {
+                  stepInserted: { target: 'editing', actions: 'raiseChange' },
+                  insertEnded: 'editing',
                 },
               },
               dragging: { on: { dragEnded: 'editing' } },

@@ -9,6 +9,7 @@ export interface StepRowLeadProps extends Pick<
 > {
   name: string;
   height: number;
+  isSortable: boolean;
 }
 
 export interface StepDoneCheckboxProps {

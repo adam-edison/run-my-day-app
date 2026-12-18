@@ -1,7 +1,7 @@
 import { and, assign, enqueueActions, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
-import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor.domain';
+import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import {
   isDraftInvalid,
   isEventDraftInvalid,
