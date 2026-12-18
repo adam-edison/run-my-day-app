@@ -1,5 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { startCopy } from './routine-tools.mts';
+import { changesStartUp } from './startup-changes.mts';
 
 const COPIES_FOLDER = '/tmp/test-copy/copies';
 
@@ -23,6 +26,14 @@ function isRunning(pid: number): boolean {
   } catch {
     return false;
   }
+}
+
+async function waitForExit(pid: number): Promise<boolean> {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    if (!isRunning(pid)) return true;
+    await sleep(500);
+  }
+  return false;
 }
 
 function readCopies(): Copy[] {
@@ -68,7 +79,37 @@ function pushMerge(copy: Copy): void {
   }
 }
 
-function updateCopy(copy: Copy): void {
+function readCopyFile(port: number): Copy | undefined {
+  const file = `${COPIES_FOLDER}/${port}.json`;
+  if (!existsSync(file)) return undefined;
+  return JSON.parse(readFileSync(file, 'utf8')) as Copy;
+}
+
+async function relaunchCopy(copy: Copy, after: string): Promise<boolean> {
+  const { worktree, port, pid } = copy;
+  try {
+    process.kill(pid, 'SIGTERM');
+    const exited = await waitForExit(pid);
+    if (!exited) {
+      console.log(`COPY RELAUNCH FAILED ${port}: the copy process ${pid} did not stop within a minute`);
+      return false;
+    }
+    const started = await startCopy({ worktree, port, logFile: `/tmp/copy-${port}.log` });
+    if (!started) {
+      console.log(`COPY RELAUNCH FAILED ${port}: the copy did not answer its health check`);
+      return false;
+    }
+    const restarted = readCopyFile(port);
+    saveCopy({ ...(restarted ?? copy), worktree, port, commit: after });
+    console.log(`COPY RELAUNCHED ${port}, fresh database`);
+    return true;
+  } catch (error) {
+    console.log(`COPY RELAUNCH FAILED ${port}: ${String(error).split('\n')[0]}`);
+    return false;
+  }
+}
+
+async function updateCopy(copy: Copy): Promise<void> {
   const { worktree, port } = copy;
   const before = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (run(worktree, 'git', ['status', '--porcelain'])) {
@@ -80,11 +121,16 @@ function updateCopy(copy: Copy): void {
   const after = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (after === copy.commit) return;
   const diffArguments = ['diff', '--name-only', copy.commit ?? after, after];
-  const changed = run(worktree, 'git', diffArguments).split('\n');
+  const changed = run(worktree, 'git', diffArguments).split('\n').filter(Boolean);
   if (!copy.commit || changed.includes('package-lock.json')) {
     run(worktree, 'npm', ['install']);
   }
   run(worktree, 'npm', ['run', 'build:web']);
+  if (changesStartUp(changed)) {
+    const relaunched = await relaunchCopy(copy, after);
+    if (relaunched && before !== after) pushMerge(copy);
+    return;
+  }
   process.kill(copy.pid, 'SIGUSR2');
   saveCopy({ pid: copy.pid, worktree, port, commit: after });
   console.log(`COPY RESTARTED ${port} on ${after.slice(0, 8)}, ${worktree}`);
@@ -93,7 +139,7 @@ function updateCopy(copy: Copy): void {
 
 for (const copy of readCopies()) {
   try {
-    updateCopy(copy);
+    await updateCopy(copy);
   } catch (error) {
     console.log(`COPY UPDATE FAILED ${copy.port}: ${String(error).split('\n')[0]}`);
   }
