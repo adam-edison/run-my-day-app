@@ -31,6 +31,8 @@ Tue  Meditate ran 6 min  -> missed
 
 Time spent and completions also add up by category and by tag. A run counts for the category and the tags its task had when it ran. A tag's total includes every tag nested under it.
 
+When you rename a metric, its past entries take the new name, and goals and charts that use it keep working.
+
 When you rename a tag or a category, you choose whether past runs take the new name or keep the old one. With "keep the old one", the old name stays on past runs, and the new name applies from the rename on.
 
 ```text
