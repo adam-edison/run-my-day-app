@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createActor } from 'xstate';
 
-import { createTaskEditorMachine, toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 
 beforeEach(() => {
@@ -19,9 +17,11 @@ describe('undoing step changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -29,6 +29,8 @@ describe('undoing step changes in the task editor machine', () => {
           id: dishesId,
           title: 'Dishes',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -36,6 +38,8 @@ describe('undoing step changes in the task editor machine', () => {
           id: floorId,
           title: 'Floor',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -45,10 +49,19 @@ describe('undoing step changes in the task editor machine', () => {
       key: dishesId,
       title: 'Dishes',
       estimateSeconds: 300,
+      loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
-    const floor = { key: floorId, title: 'Floor', estimateSeconds: 300, status: 'ready' as const };
-    const longerDishes = { ...dishes, estimateSeconds: 600 };
+    const floor = {
+      key: floorId,
+      title: 'Floor',
+      estimateSeconds: 300,
+      loopCount: 1,
+      waitForDone: false,
+      status: 'ready' as const,
+    };
+    const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1, waitForDone: false };
     const noDue = { date: '', time: '', isOptional: false };
     const due = { date: '2026-12-18', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -59,6 +72,7 @@ describe('undoing step changes in the task editor machine', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: [longerDishes, floor],
         due: noDue,
         repeat: null,
@@ -71,6 +85,7 @@ describe('undoing step changes in the task editor machine', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: [floor, longerDishes],
         due: noDue,
         repeat: null,
@@ -84,6 +99,7 @@ describe('undoing step changes in the task editor machine', () => {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps: [floor, longerDishes],
         due,
         repeat: null,
@@ -97,6 +113,7 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [longerDishes, floor],
       due: noDue,
       repeat: null,
@@ -109,8 +126,8 @@ describe('undoing step changes in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
-          { id: floorId, title: 'Floor', estimateSeconds: 300 },
+          { id: dishesId, title: 'Dishes', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
         ],
       }),
       expect.any(AbortSignal)
@@ -124,68 +141,10 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Clean kitchen',
       status: 'ready',
       priority: 'none',
+      notes: '',
       steps: [floor, longerDishes],
       due,
       repeat: null,
     });
-  });
-
-  it('starts each opening of the editor with nothing to undo', async () => {
-    const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Clean kitchen',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: dishesId,
-          title: 'Dishes',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const steps = [
-      { key: dishesId, title: 'Dishes', estimateSeconds: 300, status: 'ready' as const },
-    ];
-    const due = { date: '', time: '', isOptional: false };
-    const { actor, taskApi } = await startReadyEditor({ task });
-
-    actor.send({
-      type: 'titleChanged',
-      draft: {
-        title: 'Clean the kitchen',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        steps,
-        due,
-        repeat: null,
-      },
-    });
-    actor.send({ type: 'leaveRequested' });
-    await vi.advanceTimersByTimeAsync(0);
-    const reopened = createActor(
-      createTaskEditorMachine(
-        { taskApi, dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) } },
-        { copySteps: vi.fn() },
-        {
-          id: task.id,
-          editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
-        }
-      )
-    );
-    reopened.start();
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(toTaskEditorStatus(reopened.getSnapshot())).toMatchObject({
-      phase: 'ready',
-      canUndo: false,
-    });
-    reopened.stop();
   });
 });

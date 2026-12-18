@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  createTaskRequestSchema,
   taskIdRequestSchema,
   taskSchema,
   taskTitleSchema,
   updateTaskRequestSchema,
 } from '../../src/task/task.domain';
+import { createTaskRequestSchema } from '../../src/task/task-create.domain';
 
 describe('task definition', () => {
   it('trims spaces around a task title', () => {
@@ -79,13 +79,17 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
+      lastCompletedAt: null,
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -108,6 +112,8 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -130,6 +136,8 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

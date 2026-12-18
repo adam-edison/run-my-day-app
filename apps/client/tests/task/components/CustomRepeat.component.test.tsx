@@ -23,8 +23,8 @@ describe('the custom repeat page in the due date dialog', () => {
       within(dialog).getByRole('button', { name: 'Repeat by, By due dates' })
     ).toBeOnTheScreen();
     expect(
-      within(dialog).getByText('Due dates keep the rhythm. Completion date keeps the gap.')
-    ).toBeOnTheScreen();
+      within(dialog).queryByText('Due dates keep the rhythm. Completion date keeps the gap.')
+    ).not.toBeOnTheScreen();
     expect(within(dialog).getByLabelText('Every')).toHaveDisplayValue('1');
     expect(within(dialog).getByRole('button', { name: 'Unit, Day' })).toBeOnTheScreen();
     expect(within(dialog).queryByRole('button', { name: 'Set date' })).not.toBeOnTheScreen();

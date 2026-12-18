@@ -1,10 +1,11 @@
 import type { Task } from '@run-my-day/core/task';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
 import { TaskRepository } from '../../src/task/task.repository';
 import { task } from '../../src/task/task.schema';
-import type { TasksAtTheSameTime } from './test-task.domain';
+import type { ReadDuringDelete, TasksAtTheSameTime } from './test-task.domain';
+import { runAfterFirstQuery } from '../_fixtures/database/query-hook';
 
 export class TestTaskRepository {
   private readonly databaseClient: DatabaseClientInterface;
@@ -86,6 +87,54 @@ export class TestTaskRepository {
       userId,
       run: transaction =>
         new TaskRepository({ databaseTransaction: transaction }).findTasks(userId),
+    });
+  }
+
+  async createTaskWithOneStep(userId: string, title: string): Promise<Task> {
+    const steps = [
+      {
+        title,
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const newTask = {
+      title,
+      status: 'ready' as const,
+      priority: 'none' as const,
+      due: null,
+      repeat: null,
+      steps,
+      userId,
+    };
+    const { task } = await this.databaseClient.runAsUser({
+      userId,
+      run: transaction =>
+        new TaskRepository({ databaseTransaction: transaction }).createTask(newTask),
+    });
+    return task;
+  }
+
+  deleteTask(userId: string, id: string): Promise<void> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: async transaction => {
+        await transaction.delete(task).where(eq(task.id, id));
+      },
+    });
+  }
+
+  findTasksWithADeleteAfterTheFirstQuery({ userId, deletedId }: ReadDuringDelete): Promise<Task[]> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction => {
+        const hook = () => this.deleteTask(userId, deletedId);
+        const hookedTransaction = runAfterFirstQuery(transaction, hook);
+        return new TaskRepository({ databaseTransaction: hookedTransaction }).findTasks(userId);
+      },
     });
   }
 

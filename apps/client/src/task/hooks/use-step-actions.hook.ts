@@ -1,8 +1,10 @@
+import { moveKeyedDraft } from '@run-my-day/core/editor';
 import {
   addStepDraft,
   changeStepEstimateDraft,
+  changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   deleteStepDrafts,
-  moveStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   type SaveTiming,
@@ -38,9 +40,19 @@ export function useStepActions(actor: TaskEditorActor) {
       const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
       changeSteps(actor, changed, 'tapped');
     },
+    changeStepLoopCount(key: string, loopCount: number): void {
+      const steps = readSteps(actor);
+      const changed = changeStepLoopCountDraft(steps, key, loopCount);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepWaitForDone(key: string, waitForDone: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
+      changeSteps(actor, changed, 'tapped');
+    },
     moveStep(key: string, toIndex: number): void {
       const steps = readSteps(actor);
-      const moved = moveStepDraft(steps, key, toIndex);
+      const moved = moveKeyedDraft(steps, key, toIndex);
       changeSteps(actor, moved, 'tapped');
     },
     startDrag(): void {
@@ -49,7 +61,7 @@ export function useStepActions(actor: TaskEditorActor) {
     endDrag(key: string, toIndex: number): void {
       actor.send({ type: 'dragEnded' });
       const steps = readSteps(actor);
-      const moved = moveStepDraft(steps, key, toIndex);
+      const moved = moveKeyedDraft(steps, key, toIndex);
       changeSteps(actor, moved, 'tapped');
     },
     startSelecting(): void {

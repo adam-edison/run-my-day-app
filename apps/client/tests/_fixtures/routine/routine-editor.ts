@@ -1,0 +1,65 @@
+import { screen, type userEvent } from '@testing-library/react-native';
+import type { Routine } from '@run-my-day/core/routine';
+import type { Task } from '@run-my-day/core/task';
+
+import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { createAppClientsFake } from '../app-clients.fake';
+
+export function toTask(id: string, title: string, stepMinutes: number[]): Task {
+  const steps = stepMinutes.map((minutes, index) => ({
+    id: `${id}-step-${index}`,
+    title: `Step ${index + 1}`,
+    estimateSeconds: minutes * 60,
+    loopCount: 1,
+    waitForDone: false,
+    status: 'ready' as const,
+    timeSpentSeconds: null,
+  }));
+  return {
+    id,
+    createdAt: '2026-12-10T09:00:00.000Z',
+    lastCompletedAt: null,
+    title,
+    status: 'ready',
+    priority: 'none',
+    notes: '',
+    steps,
+    due: null,
+    repeat: null,
+  };
+}
+
+export function toRoutine(id: string, name: string, contents: (Task | Routine)[]): Routine {
+  const entries = contents.map((content, index) =>
+    'title' in content
+      ? { id: `${id}-entry-${index}`, task: content }
+      : { id: `${id}-entry-${index}`, routine: content }
+  );
+  return { id, createdAt: '2026-12-10T10:00:00.000Z', name, isArchived: false, entries };
+}
+
+export function createRoutineClients(
+  routines: Routine[],
+  tasks: Task[],
+  fakes: Parameters<typeof createAppClientsFake>[0] = {}
+) {
+  const taskApi = new TaskApiFake(tasks);
+  const routineApi = new RoutineApiFake(routines, taskApi);
+  const clients = createAppClientsFake({ ...fakes, taskApi, routineApi });
+  return { clients, taskApi, routineApi };
+}
+
+export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
+  const entries = routineApi.savedRequests.at(-1)?.entries;
+  return entries?.map(entry => ('taskId' in entry ? entry.taskId : entry.routineId));
+}
+
+export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
+  await user.press(await screen.findByRole('button', { name: /^Add a task or routine/ }));
+  return screen.getByLabelText('Task or routine');
+}
+
+export function getAddOpener() {
+  return screen.getByRole('button', { name: /^Add a task or routine/ });
+}

@@ -133,6 +133,12 @@ An optional due date never makes its task overdue. When the date passes without 
 - **By due dates or by specific dates:** "Push-ups", optional, weekly on Monday, Wednesday, and Friday, is due Friday on Friday. Its steps start fresh, and a Started task goes back to Ready.
 - **No next date:** "Watch the lecture", optional, by specific dates Dec 16 and Dec 18, becomes Canceled on Dec 19. Its repeat stays as set.
 
+## Extra completions
+
+The extra completions setting is separate from the due date and the repeat. With it on, the task plays in every run that reaches it, even when it is not due. A completion while it is not due is an extra completion: the due date, the skip count, and "ends after N times" stay as they were.
+
+"Meditate", daily, due Tuesday, extra completions on. You complete it Tuesday morning, and it is due Wednesday. You run an extra meditation session Tuesday evening, and Meditate plays again. Completing it then is an extra completion, and Meditate stays due Wednesday.
+
 ## Progression level schedules
 
 A progression level has sessions, not tasks. A session has steps like a task, but no repeat of its own. A level's schedule is a rotation: an ordered list of slots, where each slot plays one of the level's sessions or is a rest day.

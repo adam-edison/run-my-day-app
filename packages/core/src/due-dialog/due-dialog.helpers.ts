@@ -16,6 +16,7 @@ import type {
   DialogDueInput,
   DueCalendarSettings,
   DueCalendarSettingsInput,
+  DueDialogEffects,
   DueDialogPieceInput,
   IfMissedShownInput,
   ShadedDialogDatesInput,
@@ -46,16 +47,6 @@ export function toDraftMonth(draft: string, shownMonth: string): string {
   return dueDateSchema.safeParse(draft).success ? toCalendarMonth(draft) : shownMonth;
 }
 
-export function toDialogDue(input: DialogDueInput): DueDraft {
-  const { openedDate, draft, timeDraft, isOptional } = input;
-
-  if (draft.trim() !== '') {
-    return { date: draft, time: timeDraft, isOptional };
-  }
-
-  return { date: '', time: openedDate === '' ? timeDraft : '', isOptional: false };
-}
-
 export function toShownPreset({ draft, repeat, preset }: ShownPresetInput): RepeatPreset {
   return preset ?? toRepeatPreset(repeat, draft);
 }
@@ -82,9 +73,13 @@ export function toDraftCompletedCount(context: ShownEndsInput): number {
   return toCompletedCount(repeat);
 }
 
-export function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
-  assertEvent(event, 'setPressed');
-  return toDraftRepeat({ ...context, draft: due.date, repeat: event.repeat });
+export function setDialogDue(
+  piece: DueDialogPieceInput,
+  effects: Pick<DueDialogEffects, 'setDue'>
+) {
+  const dialogDue = toDialogDue(piece.context);
+  const { repeat } = toDialogRepeat(piece, dialogDue);
+  effects.setDue(dialogDue, repeat);
 }
 
 export function toShadedDialogDates(input: ShadedDialogDatesInput): string[] {
@@ -122,12 +117,7 @@ export function toDraftErrorContents({ context }: DueDialogPieceInput) {
   return { error: dateIssue?.message ?? null, timeError: timeIssue?.message ?? null };
 }
 
-function readDraftIssues(input: DialogDueInput) {
-  const dialogDue = toDialogDue(input);
-  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
-}
-
-function toDraftRepeat(input: ShownEndsInput): RepeatChange {
+export function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   const { draft, repeat, preset, ends, custom } = input;
 
   if (preset === 'custom' && custom !== null) {
@@ -146,6 +136,26 @@ function toDraftRepeat(input: ShownEndsInput): RepeatChange {
   return { repeat: withIfMissed(kept, input.ifMissed) };
 }
 
+function toDialogDue(input: DialogDueInput): DueDraft {
+  const { openedDate, draft, timeDraft, isOptional } = input;
+
+  if (draft.trim() !== '') {
+    return { date: draft, time: timeDraft, isOptional };
+  }
+
+  return { date: '', time: openedDate === '' ? timeDraft : '', isOptional: false };
+}
+
+function toDialogRepeat({ context, event }: DueDialogPieceInput, due: DueDraft) {
+  assertEvent(event, 'setPressed');
+  return toDraftRepeat({ ...context, draft: due.date, repeat: event.repeat });
+}
+
 function withIfMissed(repeat: Repeat | null, ifMissed: IfMissed) {
   return repeat?.type === 'dueDates' ? { ...repeat, ifMissed } : repeat;
+}
+
+function readDraftIssues(input: DialogDueInput) {
+  const dialogDue = toDialogDue(input);
+  return dueDraftSchema.safeParse(dialogDue).error?.issues ?? [];
 }

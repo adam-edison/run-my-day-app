@@ -1,3 +1,5 @@
+import { taskTooLongMessage } from '@run-my-day/core/task';
+
 export class TaskNotFoundError extends Error {
   constructor() {
     super('Task not found');
@@ -28,7 +30,21 @@ export class StepNotFoundError extends Error {
 
 export class EndCountBelowCompletionsError extends Error {
   constructor() {
-    super('A repeat must end after more times than the task has been done.');
+    super('The number of times must be more than the completions so far.');
     this.name = 'EndCountBelowCompletionsError';
+  }
+}
+
+export class StepAlreadyDoneError extends Error {
+  constructor() {
+    super('This step is already done.');
+    this.name = 'StepAlreadyDoneError';
+  }
+}
+
+export class TaskTooLongError extends Error {
+  constructor() {
+    super(taskTooLongMessage);
+    this.name = 'TaskTooLongError';
   }
 }

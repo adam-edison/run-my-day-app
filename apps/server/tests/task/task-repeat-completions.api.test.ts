@@ -72,6 +72,6 @@ describe('the completions of a repeat that ends after a number of times', () => 
       count: 10,
       completedCount: 1,
     });
-    expect(lowered.status).toBe(409);
+    expect(lowered.status).toBe(412);
   });
 });

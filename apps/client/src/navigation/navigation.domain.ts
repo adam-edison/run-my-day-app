@@ -1,21 +1,25 @@
 import Calendar from 'lucide-react-native/icons/calendar';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import History from 'lucide-react-native/icons/history';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { Href } from 'expo-router';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { ScreenHeaderActions } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
-  path: '/tasks' | '/history';
+  path: '/routines' | '/tasks' | '/history';
   icon: ComponentType<IconProps>;
 }
 
 export interface NavigationArea {
   name: string;
   icon: ComponentType<IconProps>;
+  landingPath: NavigationPage['path'];
   pages: [NavigationPage, ...NavigationPage[]];
 }
 
@@ -28,27 +32,43 @@ export const navigationAreas: NavigationArea[] = [
   {
     name: 'Plan',
     icon: Calendar,
-    pages: [{ name: 'Tasks', path: '/tasks', icon: SquareCheck }],
+    landingPath: '/tasks',
+    pages: [
+      { name: 'Routines', path: '/routines', icon: RefreshCw },
+      { name: 'Tasks', path: '/tasks', icon: SquareCheck },
+    ],
   },
   {
     name: 'Progress',
     icon: ChartLine,
+    landingPath: '/history',
     pages: [{ name: 'History', path: '/history', icon: History }],
   },
 ];
 
 export type AppNavigationProps = PropsWithChildren<{ isShown: boolean; isExpired?: boolean }>;
 
-export type ScreenLayoutProps = PropsWithChildren<{ title: string; isWide?: boolean }>;
+export type ScreenLayoutProps = PropsWithChildren<{
+  title: string;
+  isWide?: boolean;
+  breadcrumbs?: ReactNode;
+}>;
 
 export interface ScreenHeaderProps {
   title: string;
+  breadcrumbs: ReactNode;
   count: number | null;
   actions: ScreenHeaderActions | null;
 }
 
+export type ActionRowProps = PropsWithChildren<Pick<ScreenHeaderProps, 'actions'>>;
+
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;
+}
+
+export interface BottomBarProps extends AreaLinksProps {
+  onHeightChange: (height: number) => void;
 }
 
 export interface AreaLinkProps {
@@ -62,4 +82,43 @@ export interface AreaTabsProps {
   currentPage: NavigationPage;
   count: number | null;
   isStretched: boolean;
+}
+
+type LeaveEvent =
+  { type: 'leaveRequested' } | { type: 'leaveCanceled' } | { type: 'changesDiscarded' };
+
+export interface BlockedLeaveInput {
+  isLeaveBlocked: boolean;
+  isDone: boolean;
+  onDone: () => void;
+  send: (event: LeaveEvent) => void;
+}
+
+export interface RowLinkProps extends PropsWithChildren {
+  pathname: '/routines/[id]' | '/tasks/[id]';
+  id: string;
+  label: string;
+  isDisabled: boolean;
+  style: StyleProp<ViewStyle>;
+}
+
+export interface CrumbRoot {
+  name: string;
+  path: '/routines' | '/tasks';
+}
+
+export interface Crumb {
+  key: string;
+  name: string;
+  href: Href;
+}
+
+export interface BreadcrumbsProps {
+  root: CrumbRoot;
+  trail: string[];
+}
+
+export interface CrumbLinkProps {
+  crumb: Crumb;
+  isRoot: boolean;
 }

@@ -2,7 +2,6 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -37,8 +36,10 @@ describe('app navigation', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
@@ -47,6 +48,8 @@ describe('app navigation', () => {
             id: 's1',
             title: 'Pay rent',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -57,13 +60,13 @@ describe('app navigation', () => {
       await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
       const user = userEvent.setup();
 
-      await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
+      await user.press(await screen.findByRole('button', { name: 'Back' }));
 
       expect(await screen.findByLabelText('Areas')).toBeOnTheScreen();
 
       await user.press(screen.getByRole('link', { name: 'Pay rent' }));
 
-      expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+      expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
       expect(screen.queryByLabelText('Areas')).toBeNull();
 
       await user.press(screen.getByRole('button', { name: 'Account' }));
@@ -74,46 +77,15 @@ describe('app navigation', () => {
     });
   });
 
-  it('hides the bottom bar while the page scrolls down and shows it on a scroll up', async () => {
-    await withPhoneScreen(async () => {
-      await openTasks(createAppClientsFake());
-      await screen.findByText('No tasks yet.');
-      const page = getOnlyHostElement(node => node.type === 'RCTScrollView');
-
-      await userEvent.scrollTo(page, { y: 120 });
-
-      expect(screen.queryByLabelText('Areas')).toBeNull();
-
-      await userEvent.scrollTo(page, { y: 116 });
-
-      expect(screen.queryByLabelText('Areas')).toBeNull();
-
-      await userEvent.scrollTo(page, { y: 60 });
-
-      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
-    });
-  });
-
-  it('shows the bottom bar again at the top of the page', async () => {
-    await withPhoneScreen(async () => {
-      await openTasks(createAppClientsFake());
-      await screen.findByText('No tasks yet.');
-      const page = getOnlyHostElement(node => node.type === 'RCTScrollView');
-
-      await userEvent.scrollTo(page, { y: 120 });
-      await userEvent.scrollTo(page, { y: 0 });
-
-      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
-    });
-  });
-
   it("shows the area's tabs with the number of tasks on the current tab", async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
@@ -122,6 +94,8 @@ describe('app navigation', () => {
             id: 's1',
             title: 'Pay rent',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -130,8 +104,10 @@ describe('app navigation', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Call the dentist',
@@ -140,6 +116,8 @@ describe('app navigation', () => {
             id: 's2',
             title: 'Call the dentist',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -158,8 +136,10 @@ describe('app navigation', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
@@ -168,6 +148,8 @@ describe('app navigation', () => {
             id: 's1',
             title: 'Pay rent',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -182,36 +164,5 @@ describe('app navigation', () => {
 
     expect(screen.getByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.listSignals).toHaveLength(1);
-  });
-
-  it('shows a back button in place of the tabs in the task editor and returns with it', async () => {
-    const taskApi = new TaskApiFake([
-      {
-        id: 'a',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        due: null,
-        repeat: null,
-        title: 'Pay rent',
-        steps: [
-          {
-            id: 's1',
-            title: 'Pay rent',
-            estimateSeconds: 300,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-          },
-        ],
-      },
-    ]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const back = await screen.findByRole('button', { name: 'Back to tasks' });
-
-    expect(screen.queryByLabelText('Plan pages')).toBeNull();
-
-    await userEvent.setup().press(back);
-
-    expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
   });
 });

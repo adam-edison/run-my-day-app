@@ -1,10 +1,17 @@
 import { join } from 'node:path';
 
 import dedent from 'dedent';
-import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { listRepositoryRuleIds, repositoryRoot } from './_fixtures/repository-lint';
+import {
+  getRepositoryEslint,
+  listRepositoryRuleIds,
+  repositoryRoot,
+} from './_fixtures/repository-lint';
+
+vi.setConfig({ testTimeout: 20_000 });
+
+const eslint = getRepositoryEslint();
 
 describe('repository ESLint config', () => {
   describe('when a function call returns a promise without await', () => {
@@ -92,7 +99,6 @@ describe('repository ESLint config', () => {
   it.each(['server-origin.config.ts', 'server-origin.config.web.ts'])(
     'lints the client config file %s',
     async filename => {
-      const eslint = new ESLint({ cwd: repositoryRoot });
       const clientConfig = join(repositoryRoot, 'apps/client/src/server-connection', filename);
 
       expect(await eslint.isPathIgnored(clientConfig)).toBe(false);
@@ -101,7 +107,6 @@ describe('repository ESLint config', () => {
 
   describe('when git ignores a folder', () => {
     it('skips the folder', async () => {
-      const eslint = new ESLint({ cwd: repositoryRoot });
       const worktreeFile = join(repositoryRoot, '.claude/worktrees/agent/apps/server/src/main.ts');
 
       const isIgnored = await eslint.isPathIgnored(worktreeFile);

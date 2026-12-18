@@ -53,24 +53,7 @@ export function DueFields({
           <RepeatLabel repeatText={toRepeatText(repeat)} />
         </View>
       )}
-      {dialog.isOpen && (
-        <DueDialog
-          draft={dialog.draft}
-          error={dialog.error}
-          canEdit={canEdit}
-          optional={dialog.optional}
-          ifMissed={dialog.ifMissed}
-          calendar={dialog.calendar}
-          time={dialog.time}
-          repeat={dialog.repeat}
-          repeatEnds={dialog.repeatEnds}
-          custom={dialog.custom}
-          setPresses={dialog.setPresses}
-          onChangeDraft={dialog.changeDraft}
-          onSet={dialog.set}
-          onDismiss={dialog.dismiss}
-        />
-      )}
+      {dialog.isOpen && <DueDialog {...dialog.dialogProps} canEdit={canEdit} />}
     </View>
   );
 }

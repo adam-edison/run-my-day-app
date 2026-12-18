@@ -2,20 +2,14 @@ import { useState } from 'react';
 import { type GestureResponderEvent, useWindowDimensions } from 'react-native';
 
 import type { MenuAnchor, MenuTriggerBox } from '../layout.domain';
-
-const MENU_GAP = 8;
+import { toMenuAnchor } from '../menu-position';
 
 export function useMenuAnchor() {
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [trigger, setTrigger] = useState<MenuTriggerBox | null>(null);
   const anchor: MenuAnchor | null =
-    trigger === null
-      ? null
-      : {
-          top: trigger.y + trigger.height + MENU_GAP,
-          right: windowWidth - trigger.x - trigger.width,
-        };
+    trigger === null ? null : toMenuAnchor(trigger, windowWidth, windowHeight);
 
   return {
     isOpen,

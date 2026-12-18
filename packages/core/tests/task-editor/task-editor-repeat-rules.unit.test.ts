@@ -22,9 +22,11 @@ describe('a repeat in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Take out recycling',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: null, isOptional: false },
       repeat,
       steps: [
@@ -32,6 +34,8 @@ describe('a repeat in the task editor machine', () => {
           id: stepId,
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -64,9 +68,11 @@ describe('a repeat in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Take out recycling',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-14', time: '19:00', isOptional: false },
       repeat,
       steps: [
@@ -74,6 +80,8 @@ describe('a repeat in the task editor machine', () => {
           id: stepId,
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -115,9 +123,11 @@ describe('a repeat in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Stretch',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       steps: [
@@ -125,6 +135,8 @@ describe('a repeat in the task editor machine', () => {
           id: stepId,
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -156,9 +168,11 @@ describe('a repeat in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
+      notes: '',
       due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       steps: [
@@ -166,6 +180,8 @@ describe('a repeat in the task editor machine', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

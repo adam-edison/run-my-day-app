@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
-import { dueDateDialog, setTodayWithRepeat } from './_fixtures/due';
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
+import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -7,7 +8,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test.describe('a Done or Canceled task is read-only', () => {
-  test('greys out a Canceled task until it is Ready, then a Done task until Undo, and still deletes it', async ({
+  test('greys out a Canceled task until it is Ready, then a Done task until Undo, and archives it with an Undo back to Done', async ({
     page,
   }) => {
     const account = {
@@ -49,7 +50,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect(page.getByRole('button', { name: 'Select steps' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Status, Canceled' })).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'Delete task' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Archive task' })).toBeEnabled();
 
     await title.click({ force: true });
     await page.keyboard.type(' today');
@@ -82,7 +83,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect(title).toHaveValue('Call the bank today');
 
     await completeAllSteps(page, 'Ready');
-    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
     await expect(title).not.toBeEditable();
     await expect(priority).toBeDisabled();
 
@@ -92,11 +93,29 @@ test.describe('a Done or Canceled task is read-only', () => {
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await page.getByRole('button', { name: 'Delete task' }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
     await page
-      .getByRole('dialog', { name: 'Delete this task?' })
-      .getByRole('button', { name: 'Delete' })
+      .getByRole('dialog', { name: 'Archive this task?' })
+      .getByRole('button', { name: 'Archive' })
       .click();
+    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeEnabled();
+    await expect(title).not.toBeEditable();
+    await expect(priority).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Archive task' })).toBeDisabled();
+    await expect(saved).toBeVisible();
+
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page
+      .getByRole('dialog', { name: 'Archive this task?' })
+      .getByRole('button', { name: 'Archive' })
+      .click();
+    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByLabel('Task title')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Call the bank today', exact: true })).toHaveCount(
       0
@@ -131,9 +150,9 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, longTitle);
-    await setTodayWithRepeat(page, 'Daily');
+    await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), 'Daily');
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await page.getByRole('button', { name: 'Add step' }).click();

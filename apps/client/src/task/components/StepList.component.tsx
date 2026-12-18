@@ -1,5 +1,5 @@
 import { toSelectedStepDrafts, type StepDraft } from '@run-my-day/core/task-editor';
-import { toTaskEstimateText } from '@run-my-day/core/task';
+import { toTaskSummaryText } from '@run-my-day/core/task';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -10,8 +10,10 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepListProps } from '../task.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
+import { StepLoopCountDialog } from './StepLoopCountDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
+import { StepSettingsDialog } from './StepSettingsDialog.component';
 import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 import { TaskEditorBar } from './TaskEditorBar.component';
 
@@ -27,13 +29,15 @@ export function StepList({
   toast,
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
+  const [loopStepKey, setLoopStepKey] = useState<string | null>(null);
+  const [settingsStepKey, setSettingsStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const doneStep = steps.find(step => step.key === doneStepKey);
+  const settingsStep = steps.find(step => step.key === settingsStepKey);
+  const settingsStepIndex = steps.findIndex(step => step.key === settingsStepKey);
   const isSelecting = stepMode === 'selecting';
   const canEditSteps = canEdit && stepMode === 'editing';
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
-  const estimate = toTaskEstimateText(steps);
-  const stepCount = toStepCount(steps.length);
   const bar = isSelecting ? (
     <StepSelectionBar
       undoControls={undoControls}
@@ -67,7 +71,7 @@ export function StepList({
     <View style={styles.section}>
       <View style={styles.header}>
         <ThemedText variant="label">Steps</ThemedText>
-        <ThemedText variant="muted">{`${stepCount} · ${estimate}`}</ThemedText>
+        <ThemedText variant="muted">{toTaskSummaryText(steps)}</ThemedText>
       </View>
       <View role="list" aria-label="Steps">
         <Sortable.Grid
@@ -87,6 +91,8 @@ export function StepList({
               canMarkDone={canMarkStepDone && stepMode === 'editing'}
               onRenameStep={stepActions.renameStep}
               onOpenEstimate={setEstimateStepKey}
+              onOpenLoopCount={setLoopStepKey}
+              onOpenSettings={setSettingsStepKey}
               onOpenTimeSpent={setDoneStepKey}
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
@@ -107,6 +113,25 @@ export function StepList({
           onClose={() => setEstimateStepKey(null)}
         />
       )}
+      {loopStepKey !== null && (
+        <StepLoopCountDialog
+          onChoose={loopCount => {
+            stepActions.changeStepLoopCount(loopStepKey, loopCount);
+            setLoopStepKey(null);
+          }}
+          onClose={() => setLoopStepKey(null)}
+        />
+      )}
+      {settingsStep !== undefined && (
+        <StepSettingsDialog
+          name={settingsStep.title.trim() || `Step ${settingsStepIndex + 1}`}
+          waitForDone={settingsStep.waitForDone}
+          onChangeWaitForDone={waitForDone =>
+            stepActions.changeStepWaitForDone(settingsStep.key, waitForDone)
+          }
+          onClose={() => setSettingsStepKey(null)}
+        />
+      )}
       {doneStep !== undefined && (
         <StepTimeSpentDialog
           stepTitle={doneStep.title}
@@ -120,10 +145,6 @@ export function StepList({
       )}
     </View>
   );
-}
-
-function toStepCount(count: number): string {
-  return count === 1 ? '1 step' : `${count} steps`;
 }
 
 const styles = StyleSheet.create({

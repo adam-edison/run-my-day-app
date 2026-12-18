@@ -16,6 +16,8 @@ export class TestStepRepository {
       position: 1,
       title: 'Pay',
       estimateSeconds: 300,
+      loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     await this.databaseClient.runAsUser({

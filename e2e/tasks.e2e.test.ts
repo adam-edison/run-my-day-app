@@ -80,14 +80,14 @@ test.describe('task list', () => {
 
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue('2099-01-15 17:00');
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Renew passport' });
 
     await expect(task).toContainText('Jan 15 2099 17:00');
   });
 
-  test('ignores Enter, renames a task, and removes it from the list after confirming deletion', async ({
+  test('ignores Enter, renames a task, and removes it from the list after confirming the archive', async ({
     page,
   }) => {
     const account = {
@@ -118,7 +118,7 @@ test.describe('task list', () => {
 
     await expect(title).toHaveValue('Pay December rent');
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const renamed = page.getByRole('link', { name: 'Pay December rent', exact: true });
 
@@ -127,13 +127,15 @@ test.describe('task list', () => {
 
     await renamed.click();
 
-    await page.getByRole('button', { name: 'Delete task' }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
 
-    await expect(page.getByText('Delete this task?')).toBeVisible();
+    await expect(page.getByText('Archive this task?')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByLabel('Task title')).toBeVisible();
     await expect(renamed).toHaveCount(0);
   });
 
@@ -175,7 +177,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
@@ -232,7 +234,7 @@ test.describe('task list', () => {
       'Counters'
     );
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
 
@@ -268,7 +270,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Buy stamps' });
 
-    await expect(task.getByRole('img', { name: 'Ready' })).toBeVisible();
+    await expect(task.getByRole('img', { name: 'Inbox' })).toBeVisible();
 
     await task.getByRole('link', { name: 'Buy stamps', exact: true }).click();
 
@@ -285,9 +287,9 @@ test.describe('task list', () => {
     await expect(page.getByRole('checkbox', { name: 'Buy stamps done' })).toBeChecked();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByText('Every task is Done or Canceled.')).toBeVisible();
+    await expect(page.getByText('Every task is Done, Canceled, or Archived.')).toBeVisible();
 
     await page.reload();
     await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();

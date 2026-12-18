@@ -1,5 +1,3 @@
-import CheckCheck from 'lucide-react-native/icons/check-check';
-import CircleOff from 'lucide-react-native/icons/circle-off';
 import ClipboardPaste from 'lucide-react-native/icons/clipboard-paste';
 import Copy from 'lucide-react-native/icons/copy';
 import Trash2 from 'lucide-react-native/icons/trash-2';
@@ -8,11 +6,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
+import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component';
+import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
 import { PasteMenu } from './PasteMenu.component';
-import { UndoRedoButtons } from './UndoRedoButtons.component';
 
 export function StepSelectionBar({
   undoControls,
@@ -39,22 +38,12 @@ export function StepSelectionBar({
         {`${selectedSteps.length} selected${copiedText}`}
       </ThemedText>
       <View style={styles.actions}>
-        {isAllSelected ? (
-          <LabeledIconButton
-            label="Select none"
-            shortLabel="None"
-            icon={CircleOff}
-            onPress={onSelectNone}
-          />
-        ) : (
-          <LabeledIconButton
-            label="Select all"
-            shortLabel="All"
-            icon={CheckCheck}
-            disabled={!canEdit}
-            onPress={onSelectAll}
-          />
-        )}
+        <SelectAllToggle
+          isAllSelected={isAllSelected}
+          canSelect={canEdit}
+          onSelectAll={onSelectAll}
+          onSelectNone={onSelectNone}
+        />
         <LabeledIconButton
           label="Copy"
           shortLabel="Copy"

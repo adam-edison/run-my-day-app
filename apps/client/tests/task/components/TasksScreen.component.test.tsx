@@ -29,8 +29,10 @@ describe('task screen', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
@@ -39,6 +41,8 @@ describe('task screen', () => {
             id: 's1',
             title: 'Pay rent',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -47,8 +51,10 @@ describe('task screen', () => {
       {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Call the dentist',
@@ -57,6 +63,8 @@ describe('task screen', () => {
             id: 's2',
             title: 'Call the dentist',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -79,8 +87,10 @@ describe('task screen', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
@@ -89,6 +99,8 @@ describe('task screen', () => {
             id: 's1',
             title: 'Pay rent',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -99,7 +111,7 @@ describe('task screen', () => {
 
     await userEvent.setup().press(await screen.findByText('5 min'));
 
-    expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
   });
 
   it("shows each task's estimate as the sum of its steps' estimates", async () => {
@@ -107,8 +119,10 @@ describe('task screen', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         due: null,
         repeat: null,
         title: 'Clean kitchen',
@@ -117,6 +131,8 @@ describe('task screen', () => {
             id: 's1',
             title: 'Dishes',
             estimateSeconds: 600,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -124,6 +140,8 @@ describe('task screen', () => {
             id: 's2',
             title: 'Counters',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -131,6 +149,8 @@ describe('task screen', () => {
             id: 's3',
             title: 'Floor',
             estimateSeconds: 600,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

@@ -17,9 +17,11 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -27,6 +29,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,6 +44,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 2100,
         },
@@ -66,9 +72,11 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -76,6 +84,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -89,6 +99,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: null,
         },
@@ -116,9 +128,11 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -126,6 +140,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -134,11 +150,11 @@ describe('marking a step done in the task editor machine', () => {
     const { actor, taskApi } = await startReadyEditor({ task });
     const { draft } = actor.getSnapshot().context;
 
-    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'backlog' } });
+    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'inbox' } });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status: 'backlog' }),
+      expect.objectContaining({ status: 'inbox' }),
       expect.any(AbortSignal)
     );
   });
@@ -148,9 +164,11 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -158,6 +176,8 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

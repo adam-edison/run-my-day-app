@@ -1,11 +1,9 @@
-import { and } from 'xstate';
-
+import { readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
 import {
-  isSaved,
-  isUnsaved,
-  readTaskIdRequest,
-  toSaveRequest,
-} from './task-editor-autosave.helpers';
+  toArchiveDialogStates,
+  toAutosaveRegion,
+  toLoadingStates,
+} from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { historyRegion } from './task-editor-history.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
@@ -14,6 +12,21 @@ import { completionRegion } from './task-editor-completion.helpers';
 import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-editor.domain';
 
 const change = { actions: 'raiseChange' } as const;
+
+const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...toArchiveDialogStates('taskEditor'),
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'closed', actions: 'raiseArchive' },
+      },
+    },
+  },
+} as const;
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,
@@ -25,21 +38,14 @@ export function createTaskEditorMachine(
     context: createTaskEditorContext(input),
     initial: 'loading',
     states: {
-      loading: {
-        invoke: { src: 'loadTask', input: readTaskIdRequest },
-        on: {
-          loaded: { target: 'open', actions: 'recordLoadedDraft' },
-          loadRefused: { target: 'loadFailed', actions: 'recordRefusal' },
-          loadFailed: 'loadFailed',
-        },
-      },
-      loadFailed: { on: { retried: { target: 'loading', actions: 'clearErrors' } } },
+      ...toLoadingStates('loadTask', readTaskIdRequest),
       open: {
         type: 'parallel',
         on: {
           titleChanged: change,
           statusChanged: change,
           priorityChanged: change,
+          notesChanged: change,
           dueChanged: change,
         },
         states: {
@@ -68,96 +74,11 @@ export function createTaskEditorMachine(
               },
             },
           },
-          autosave: {
-            initial: 'saved',
-            on: {
-              draftChanged: [
-                { guard: 'isEventDraftInvalid', target: '.invalid', actions: 'recordDraft' },
-                { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
-                { target: '.saving', actions: 'recordDraft' },
-              ],
-              deleteConfirmed: '.stopped',
-              deleteRefused: '.beforeDelete',
-              deleteUnconfirmed: '.beforeDelete',
-            },
-            states: {
-              saved: {
-                always: { guard: 'isLeaving', target: '#taskEditor.done' },
-                on: { leaveRequested: '#taskEditor.done' },
-              },
-              waiting: {
-                after: { typedChangeSaveDelay: 'saving' },
-                on: {
-                  draftChanged: {
-                    guard: 'isValidTypedChange',
-                    target: 'waiting',
-                    reenter: true,
-                    actions: 'recordDraft',
-                  },
-                  leaveRequested: { target: 'saving', actions: 'markLeaving' },
-                },
-              },
-              saving: {
-                entry: 'recordSaving',
-                invoke: { src: 'saveTask', input: toSaveRequest },
-                on: {
-                  draftChanged: { actions: ['recordDraft', 'markPendingChange'] },
-                  leaveRequested: { actions: 'markLeaving' },
-                  saved: [
-                    { guard: 'hasPendingChange', target: 'resuming', actions: 'recordSaved' },
-                    { target: 'saved', actions: 'recordSaved' },
-                  ],
-                  saveRefused: { target: 'refused', actions: 'recordRefusal' },
-                  saveUnconfirmed: 'retrying',
-                },
-              },
-              resuming: {
-                always: [{ guard: 'isDraftInvalid', target: 'invalid' }, { target: 'saving' }],
-              },
-              invalid: {},
-              retrying: { after: { retryDelay: 'resuming' }, exit: 'countRetry' },
-              refused: {},
-              stopped: { on: { draftChanged: {}, leaveRequested: {} } },
-              beforeDelete: { type: 'history' },
-            },
-          },
+          autosave: autosaveRegion,
           progress: progressRegion,
           completion: completionRegion,
           history: historyRegion,
-          dialog: {
-            initial: 'closed',
-            states: {
-              closed: {
-                always: {
-                  guard: and(['isLeaving', isUnsaved]),
-                  target: 'confirmingLeave',
-                  actions: 'clearLeaving',
-                },
-                on: {
-                  deleteRequested: 'confirmingDelete',
-                  leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' },
-                },
-              },
-              confirmingLeave: {
-                always: { guard: isSaved, target: '#taskEditor.done' },
-                on: { leaveCanceled: 'closed', changesDiscarded: '#taskEditor.done' },
-              },
-              confirmingDelete: {
-                on: {
-                  deleteCanceled: 'closed',
-                  deleteConfirmed: { target: 'deleting', actions: 'clearErrors' },
-                },
-              },
-              deleting: {
-                invoke: { src: 'deleteTask', input: readTaskIdRequest },
-                on: {
-                  deleted: '#taskEditor.done',
-                  deleteRefused: { target: 'closed', actions: 'recordRefusal' },
-                  deleteUnconfirmed: { target: 'closed', actions: 'recordDeleteUnconfirmed' },
-                },
-              },
-            },
-          },
+          dialog: dialogRegion,
         },
       },
       done: { type: 'final' },

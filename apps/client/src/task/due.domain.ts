@@ -68,6 +68,7 @@ export interface DueOptionalControls {
 export interface DueOptionalSwitchProps extends DueOptionalControls {
   canEdit: boolean;
 }
+export type DueDialogControls = Omit<DueDialogProps, 'canEdit'>;
 
 export interface DueDialogProps {
   draft: string;
@@ -81,7 +82,9 @@ export interface DueDialogProps {
   repeatEnds: RepeatEndsControls | null;
   custom: CustomRepeatControls | null;
   setPresses: number;
+  isRepeatFocused?: boolean;
   onChangeDraft: (draft: string) => void;
+  onClearDraft: () => void;
   onSet: () => void;
   onDismiss: () => void;
 }

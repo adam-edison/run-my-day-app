@@ -2,13 +2,14 @@ import type { DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { isAfter, toNextOccurrence } from './next-occurrence.helpers';
 import type { Repeat } from './repeat.domain';
+import { isLockedStatus } from './task-lock.helpers';
 import { toFreshSteps } from './task-progress.helpers';
 import type { CompletionMoment, Due, Task } from './task.domain';
 
 export function toCurrentTask(task: Task, moment: CompletionMoment): Task {
   const { due, status, repeat } = task;
 
-  if (due === null || !due.isOptional || status === 'done' || status === 'canceled') {
+  if (due === null || !due.isOptional || isLockedStatus(status)) {
     return task;
   }
 

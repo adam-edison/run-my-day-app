@@ -1,4 +1,13 @@
-import type { StepDraft } from './task-editor.domain';
+import type { StepStatus } from '../task/task.domain';
+
+export interface StepDraft {
+  key: string;
+  title: string;
+  estimateSeconds: number;
+  loopCount: number;
+  waitForDone: boolean;
+  status: StepStatus;
+}
 
 export interface DurationParts {
   hours: number;

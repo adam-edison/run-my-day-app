@@ -11,7 +11,7 @@ import {
   dueDateDialog,
   readDueTextDecoration,
   setRepeatCount,
-  setTodayWithRepeat,
+  chooseDueDateWithRepeat,
 } from './_fixtures/due';
 import { readCompletionToastLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
@@ -53,7 +53,11 @@ test.describe('the completion confirmation of a recurring task', () => {
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueDate).toHaveValue('');
 
-    await setTodayWithRepeat(page, `Weekly on ${toWeekdayName(today)}`);
+    await chooseDueDateWithRepeat(
+      page,
+      toIsoDate(dayFromToday(0)),
+      `Weekly on ${toWeekdayName(today)}`
+    );
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueDate).toHaveValue(toIsoDate(today));
     await expect(saved).toBeVisible();
@@ -117,15 +121,15 @@ test.describe('the completion confirmation of a recurring task', () => {
     await page.reload();
     await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Call the bank');
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(toast).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Water plants');
-    await setTodayWithRepeat(page, 'Daily');
+    await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), 'Daily');
     await setRepeatCount(page, 'Never', '1');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
@@ -134,9 +138,9 @@ test.describe('the completion confirmation of a recurring task', () => {
     await expect(dueDate).toHaveValue(toIsoDate(today));
     await expect(toast).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Renew the passport');
-    await setTodayWithRepeat(page, /^Yearly on /);
+    await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), /^Yearly on /);
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueDate).toHaveValue(`${toIsoDate(today)} 09:30`);

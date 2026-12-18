@@ -9,7 +9,7 @@ describe('task view sort', () => {
       toViewTask({ title: 'Pay rent', status: 'ready' }),
       toViewTask({ title: 'Book flight', status: 'started' }),
       toViewTask({ title: 'call bank', status: 'ready' }),
-      toViewTask({ title: 'Fix sink', status: 'backlog' }),
+      toViewTask({ title: 'Fix sink', status: 'inbox' }),
     ];
     const sorts = [
       { property: 'status' as const, direction: 'ascending' as const },

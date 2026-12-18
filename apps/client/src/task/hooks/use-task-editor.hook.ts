@@ -14,9 +14,9 @@ import {
   type TaskEditorState,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
+import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
-import { usePreventRemove } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
@@ -24,6 +24,7 @@ import {
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { CompletionView } from '../completion.domain';
 import { useStepActions } from './use-step-actions.hook';
 
@@ -38,52 +39,48 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
+    snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue } = snapshot.context;
+  const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const timeZone = deviceTimeZone.readTimeZone();
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    deviceTimeZone: timeZone,
     now: clock.now().toISOString(),
   });
   const stepActions = useStepActions(actor);
-  const blockedLeave = useRef<(() => void) | null>(null);
   const isOpen = snapshot.matches('open');
   const keptInputKey = useAddressKey('task-draft');
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
     send({ type: 'titleChanged', draft: kept })
   );
-  const errors = { titleError, stepsError, dueDateError, dueTimeError };
+  const errors = { titleError, notesError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,
     ...errors,
     ...status,
     rejection,
+    tooLongRoutineNames,
     unconfirmedChange,
     completedDue,
     selectedKeys,
   };
 
-  usePreventRemove(status.isLeaveBlocked, ({ repeat }) => {
-    blockedLeave.current = repeat;
-    send({ type: 'leaveRequested' });
+  const leaveActions = useBlockedLeave({
+    isLeaveBlocked: status.isLeaveBlocked,
+    isDone: status.phase === 'done',
+    onDone,
+    send,
   });
 
-  useEffect(() => {
-    if (status.phase !== 'done') {
-      return;
-    }
-
-    const repeatLeave = blockedLeave.current;
-    blockedLeave.current = null;
-    (repeatLeave ?? onDone)();
-  }, [status.phase, onDone]);
-
   return {
+    ...leaveActions,
     stepActions,
     state,
     calendarSettings,
+    dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
     completion: toCompletionView(state, calendarSettings.today),
     retryLoad(): void {
       send({ type: 'retried' });
@@ -99,6 +96,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changePriority(priority: TaskPriority): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'priorityChanged', draft: { ...latest, priority } });
+    },
+    changeNotes(notes: string): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'notesChanged', draft: { ...latest, notes } });
     },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });
@@ -117,25 +118,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     redo(): void {
       send({ type: 'redoRequested' });
     },
-    requestLeave(): void {
-      blockedLeave.current = null;
-      send({ type: 'leaveRequested' });
+    requestArchive(): void {
+      send({ type: 'archiveRequested' });
     },
-    cancelLeave(): void {
-      blockedLeave.current = null;
-      send({ type: 'leaveCanceled' });
+    cancelArchive(): void {
+      send({ type: 'archiveCanceled' });
     },
-    leaveWithoutChange(): void {
-      send({ type: 'changesDiscarded' });
-    },
-    requestDelete(): void {
-      send({ type: 'deleteRequested' });
-    },
-    cancelDelete(): void {
-      send({ type: 'deleteCanceled' });
-    },
-    confirmDelete(): void {
-      send({ type: 'deleteConfirmed' });
+    confirmArchive(): void {
+      send({ type: 'archiveConfirmed' });
     },
   };
 }

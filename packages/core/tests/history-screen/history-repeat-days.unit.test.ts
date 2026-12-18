@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
 
 describe('repeat changes on the History page', () => {
-  it('names a repeat set on a task and a repeat removed from it', () => {
+  it('opens a repeat set on a task and a repeat removed from it to the old and new repeat', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const weekly = {
       type: 'dueDates' as const,
@@ -31,19 +31,24 @@ describe('repeat changes on the History page', () => {
           changes: { repeat: { old: weekly, new: null } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Take out recycling',
           status: 'ready' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
               title: 'Take out recycling',
               estimateSeconds: 300,
+              loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },
@@ -57,13 +62,27 @@ describe('repeat changes on the History page', () => {
       filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.map(({ change }) => change)).toEqual([
-      'Repeat removed',
-      'Repeats weekly on Thursday',
+    expect(days[0]?.entries.map(({ details }) => details.fields)).toEqual([
+      [
+        {
+          label: 'Repeat',
+          type: 'change',
+          before: { type: 'text', text: 'Repeats weekly on Thursday' },
+          after: { type: 'text', text: 'No repeat' },
+        },
+      ],
+      [
+        {
+          label: 'Repeat',
+          type: 'change',
+          before: { type: 'text', text: 'No repeat' },
+          after: { type: 'text', text: 'Repeats weekly on Thursday' },
+        },
+      ],
     ]);
   });
 
-  it('names the completions after a completion and the repeat ended by the last completion', () => {
+  it('opens the repeat edits of two completions to the completions before and after, and the repeat ended by the last one', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const twice = {
       type: 'dueDates' as const,
@@ -108,19 +127,24 @@ describe('repeat changes on the History page', () => {
           changes: { repeat: { old: once, new: null } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           repeat: null,
           title: 'Vitamins',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
               title: 'Vitamins',
               estimateSeconds: 300,
+              loopCount: 1,
+              waitForDone: false,
               status: 'done' as const,
               timeSpentSeconds: 300,
             },
@@ -135,10 +159,28 @@ describe('repeat changes on the History page', () => {
     });
 
     expect(days[0]?.entries.map(({ change }) => change)).toEqual([
-      'Repeat ended',
-      'Status changed to Done',
-      '2 times · 1 done, 1 left',
-      'Status changed to Done',
+      'Edited',
+      'Status changed',
+      'Edited',
+      'Status changed',
+    ]);
+    expect([days[0]?.entries[0]?.details.fields, days[0]?.entries[2]?.details.fields]).toEqual([
+      [
+        {
+          label: 'Repeat',
+          type: 'change',
+          before: { type: 'text', text: 'Repeats daily, 2 times · 1 done, 1 left' },
+          after: { type: 'text', text: 'No repeat' },
+        },
+      ],
+      [
+        {
+          label: 'Repeat',
+          type: 'change',
+          before: { type: 'text', text: 'Repeats daily, 2 times · 0 done, 2 left' },
+          after: { type: 'text', text: 'Repeats daily, 2 times · 1 done, 1 left' },
+        },
+      ],
     ]);
   });
 });

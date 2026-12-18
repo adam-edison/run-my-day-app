@@ -1,12 +1,20 @@
-import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
-import type { StepDeletion, StepPasteInput, StepPastePosition } from './step-draft.domain';
-import type { StepDraft } from './task-editor.domain';
+import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
+import type { StepEdit } from '../task/task-edit.domain';
+import { defaultStepEstimateSeconds, type Step } from '../task/task.domain';
+import type {
+  StepDeletion,
+  StepDraft,
+  StepPasteInput,
+  StepPastePosition,
+} from './step-draft.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(({ id, title, estimateSeconds, status }) => ({
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone, status }) => ({
     key: id,
     title,
     estimateSeconds,
+    loopCount,
+    waitForDone,
     status,
   }));
 }
@@ -17,6 +25,8 @@ export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
     key,
     title,
     estimateSeconds: defaultStepEstimateSeconds,
+    loopCount: defaultStepLoopCount,
+    waitForDone: defaultStepWaitForDone,
     status: 'ready' as const,
   };
   return [...steps, step];
@@ -35,16 +45,20 @@ export function changeStepEstimateDraft(
   return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
 }
 
-export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
-  const step = steps.find(candidate => candidate.key === key);
-  const isInRange = toIndex >= 0 && toIndex < steps.length;
+export function changeStepLoopCountDraft(
+  steps: StepDraft[],
+  key: string,
+  loopCount: number
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, loopCount } : step));
+}
 
-  if (step === undefined || !isInRange) {
-    return steps;
-  }
-
-  const remaining = steps.filter(candidate => candidate.key !== key);
-  return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
+export function changeStepWaitForDoneDraft(
+  steps: StepDraft[],
+  key: string,
+  waitForDone: boolean
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, waitForDone } : step));
 }
 
 export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
@@ -78,8 +92,14 @@ export function pasteStepDrafts(
   return [...steps.slice(0, insertIndex), ...pasted, ...steps.slice(insertIndex)];
 }
 
-export function toStepRequests(steps: StepDraft[]): StepRequest[] {
-  return steps.map(({ key, title, estimateSeconds }) => ({ id: key, title, estimateSeconds }));
+export function toStepRequests(steps: StepDraft[]): StepEdit[] {
+  return steps.map(({ key, title, estimateSeconds, loopCount, waitForDone }) => ({
+    id: key,
+    title,
+    estimateSeconds,
+    loopCount,
+    waitForDone,
+  }));
 }
 
 function toPasteIndex(steps: StepDraft[], position: StepPastePosition): number {

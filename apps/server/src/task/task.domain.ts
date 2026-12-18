@@ -7,6 +7,7 @@ import type {
   SavedTask,
   StepUpdate,
   Task,
+  TaskEdit,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
@@ -16,37 +17,49 @@ import type {
 import type {
   ActivityLogRepositoryInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
+import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
 
-export interface NewTask extends CreateTaskRequest {
+export interface NewTask extends Pick<
+  CreateTaskRequest,
+  'title' | 'priority' | 'due' | 'repeat' | 'operationId'
+> {
   status: TaskStatus;
-  priority: TaskPriority;
   steps: StepUpdate[];
   userId: string;
+}
+
+export interface TaskCreation {
+  task: Task;
+  isNew: boolean;
 }
 
 export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
+  removedRepeat?: Repeat | null;
+  lastCompletedAt: string | null;
 }
 
 export interface TaskRepositoryInterface {
-  createTask(task: NewTask): Promise<Task>;
+  createTask(task: NewTask): Promise<TaskCreation>;
   findTasks(userId: string): Promise<Task[]>;
   findTasksByIds(ids: string[], userId: string): Promise<Task[]>;
   getTask(request: TaskIdRequest, userId: string): Promise<Task>;
   lockTask(request: TaskIdRequest, userId: string): Promise<Task>;
+  findRemovedRepeats(request: TaskIdRequest, userId: string): Promise<Repeat[]>;
   updateTask(update: TaskUpdate, userId: string): Promise<Task>;
-  deleteTask(request: TaskIdRequest, userId: string): Promise<void>;
 }
 
 export interface TaskServiceInterface {
@@ -54,7 +67,6 @@ export interface TaskServiceInterface {
   findTasks(): Promise<Task[]>;
   getTask(request: TaskIdRequest): Promise<Task>;
   updateTask(request: UpdateTaskRequest): Promise<SavedTask>;
-  deleteTask(request: TaskIdRequest): Promise<void>;
 }
 
 export interface TaskRecurrenceServiceInterface {
@@ -86,8 +98,27 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;
+  taskEditRefusalService: TaskEditRefusalServiceInterface;
+}
+
+export interface OpenTaskLockServiceInterface {
+  lockOpenTask(taskId: string): Promise<void>;
+}
+
+export interface OpenTaskLockServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+}
+
+export interface TaskEditRefusalServiceInterface {
+  refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
+}
+
+export interface TaskEditRefusalServiceInput {
+  routineService: RoutineServiceInterface;
 }
 
 export interface TaskControllerInput {

@@ -55,6 +55,14 @@ export interface RepeatFieldProps extends RepeatControls {
   canEdit: boolean;
 }
 
+export interface DueRepeatSettingsProps {
+  repeat: RepeatControls;
+  ifMissed: IfMissedControls | null;
+  repeatEnds: RepeatEndsControls | null;
+  buttonRef: RefObject<ComponentRef<typeof View> | null>;
+  canEdit: boolean;
+}
+
 interface RepeatEndCalendarControls {
   isOpen: boolean;
   hint: string;
@@ -143,8 +151,6 @@ export const repeatUnitsChoices: Choice[] = [
   { value: 'months', label: 'Months' },
   { value: 'years', label: 'Years' },
 ];
-
-export const repeatTypeHint = 'Due dates keep the rhythm. Completion date keeps the gap.';
 
 export const skipWeekendsHint = 'Saturday and Sunday dates are dropped, and counting goes on.';
 

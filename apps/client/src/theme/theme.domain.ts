@@ -1,3 +1,4 @@
+import type { ColorSchemeName, ThemeChoice } from '@run-my-day/core/theme';
 import type { ImageStyle, TextProps, TextStyle, ViewStyle } from 'react-native';
 
 type TextVariant = 'body' | 'muted' | 'label' | 'sectionTitle' | 'pageTitle' | 'error';
@@ -18,8 +19,10 @@ export interface ThemeColors {
   mutedForeground: string;
   accent: string;
   accentForeground: string;
+  highlight: string;
   destructive: string;
   destructiveTint: string;
+  newBadge: string;
   border: string;
   input: string;
   keyHint: string;
@@ -37,9 +40,18 @@ export interface ScreenSizes {
   authenticationCardPadding: number;
   inputHeight: number;
   buttonHeight: number;
+  quickAddPadding: number;
 }
 
-export type ColorSchemeName = 'light' | 'dark';
+export interface ThemeChoiceInterface {
+  read(): ThemeChoice;
+  save(choice: ThemeChoice): void;
+}
+
+export interface ThemeChoiceState {
+  choice: ThemeChoice;
+  choose: (choice: ThemeChoice) => void;
+}
 
 export type ScreenSizeName = 'desktop' | 'phone';
 
@@ -58,8 +70,10 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     mutedForeground: '#6B5C47',
     accent: '#F7E8CF',
     accentForeground: '#875100',
+    highlight: '#F1D4A3',
     destructive: '#A8321F',
     destructiveTint: 'rgba(168, 50, 31, 0.14)',
+    newBadge: '#E2731F',
     border: '#EADFC9',
     input: '#EADFC9',
     keyHint: '#F5EEDF',
@@ -80,8 +94,10 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     mutedForeground: '#C1BFB9',
     accent: '#494843',
     accentForeground: '#EBD28E',
+    highlight: '#71664D',
     destructive: '#F6B0A0',
     destructiveTint: '#42413D',
+    newBadge: '#F29A4E',
     border: 'rgba(255, 248, 238, 0.08)',
     input: '#575651',
     keyHint: '#42413D',
@@ -103,6 +119,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
     authenticationCardPadding: 36,
     inputHeight: 48,
     buttonHeight: 52,
+    quickAddPadding: 12,
   },
   phone: {
     pageTitle: 26,
@@ -112,6 +129,7 @@ export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
     authenticationCardPadding: 22,
     inputHeight: 52,
     buttonHeight: 56,
+    quickAddPadding: 8,
   },
 };
 
@@ -123,6 +141,7 @@ export const fontFamily = {
 
 export const fontSize = {
   sectionTitle: 22,
+  cardTitle: 18,
   caption: 13,
   iconLabel: 11,
   keyHint: 12,
@@ -133,6 +152,7 @@ export const fontSize = {
 
 export const radius = {
   row: 12,
+  base: 20,
   card: 28,
   pill: 999,
 };

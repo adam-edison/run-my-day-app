@@ -1,4 +1,4 @@
-import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
+import type { ComponentRef, PropsWithChildren, ReactNode } from 'react';
 import type { GestureResponderEvent, View } from 'react-native';
 
 export interface ScreenHeaderActions {
@@ -10,25 +10,27 @@ export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
+  setTitle: (title: string | null) => void;
 }
 
 export type ViewElement = ComponentRef<typeof View>;
 
-export interface EscapeListenerInput {
-  onEscape: () => void;
-  insideRef?: RefObject<ViewElement | null>;
+export interface EscapeLayer {
+  onEscape: (() => void) | null;
 }
 
 export type DialogProps = PropsWithChildren<{
   title: string;
   isOpen: boolean;
   isDismissible?: boolean;
+  isHeaderHidden?: boolean;
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
   scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
   onDismiss?: () => void;
+  onEscape?: () => void;
   onClose: () => void;
 }>;
 
@@ -37,7 +39,15 @@ interface DialogScrollRequest {
   count: number;
 }
 
+export type AnchoredDialogProps = PropsWithChildren<{
+  title: string;
+  isOpen: boolean;
+  top: number | null;
+  onClose: () => void;
+}>;
+
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
+  isHidden?: boolean;
   isDismissible: boolean;
 };
 
@@ -54,6 +64,7 @@ export interface DialogScrollView {
 
 export interface MenuItemProps {
   label: string;
+  spokenLabel?: string;
   leading?: ReactNode;
   isBusy?: boolean;
   isDisabled?: boolean;
@@ -70,7 +81,19 @@ export interface MenuTriggerBox {
 
 export interface MenuAnchor {
   top: number;
-  right: number;
+  bottom: number;
+  roomBelow: number;
+  roomAbove: number;
+  left?: number;
+  right?: number;
+}
+
+export interface MenuPosition {
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+  maxHeight: number;
 }
 
 export type MenuProps = PropsWithChildren<{
@@ -81,6 +104,8 @@ export type MenuProps = PropsWithChildren<{
   onClose: () => void;
 }>;
 
+export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onClose'>;
+
 export type MenuFieldProps = PropsWithChildren<{
   label: string;
   valueLabel: string;
@@ -89,4 +114,10 @@ export type MenuFieldProps = PropsWithChildren<{
   isSlidingIn?: boolean;
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
+}>;
+
+export type PopoverProps = PropsWithChildren<{
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  onClose: () => void;
 }>;
