@@ -58,6 +58,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 - When every case has passed but the newest result has notes, the page lists the ticket under "Notes to handle". Act on each note. When no note asks for a change, add the ticket's pull requests to the merge queue yourself, in merge order, as `{"number": <pull request>, "reason": "<one plain sentence>"}`.
 - Add a pull request with nothing to test on screen to the merge queue the same way, with a reason that says so. The checklist page lists the open ones under "Ready to merge" with links.
 - Each `AUTO FAILED: <reason>` line means a routine step stopped partway that minute. Read the reason, fix what it names, and tell the developer when you cannot.
+- Every reply to the developer's question or request also goes on the page under "Replies". Write it with the Write tool as `~/run-my-day-hand-tests/replies/<short-name>.md`, with `# <title>` as the first line, then the full reply. The developer's "Mark read" button moves it to `replies/read/`.
 - The page lists each open pull request with no hand test on the page and no merge entry under "Not set up yet". Set up its hand test, add it to the merge queue, or leave it while its builder works on it.
 
 ## Ask the developer a decision
