@@ -11,30 +11,32 @@ import { stepRequestSchema } from '../../src/task/task.domain';
 
 describe('step loops', () => {
   it('counts "10 push-ups", 2 min, x 3 loops as 6 min', () => {
-    const steps = [{ estimateSeconds: 120, loopCount: 3 }];
+    const steps = [{ estimateSeconds: 120, loopCount: 3, waitForDone: false }];
 
     expect(toTaskEstimateSeconds(steps)).toBe(360);
     expect(toTaskEstimateText(steps)).toBe('6 min');
   });
 
   it('counts a step with 1 loop as its own estimate', () => {
-    const steps = [{ estimateSeconds: 120, loopCount: 1 }];
+    const steps = [{ estimateSeconds: 120, loopCount: 1, waitForDone: false }];
 
     expect(toTaskEstimateSeconds(steps)).toBe(120);
   });
 
   it('adds each looped step to the task summary', () => {
     const steps = [
-      { estimateSeconds: 300, loopCount: 12 },
-      { estimateSeconds: 30, loopCount: 2 },
+      { estimateSeconds: 300, loopCount: 12, waitForDone: false },
+      { estimateSeconds: 30, loopCount: 2, waitForDone: false },
     ];
 
     expect(toTaskSummaryText(steps)).toBe('2 steps · 1 h 1 min');
   });
 
   it('counts the loops of a task step in a routine estimate', () => {
-    const pushUps = { task: { steps: [{ estimateSeconds: 120, loopCount: 3 }] } };
-    const squats = { task: { steps: [{ estimateSeconds: 60, loopCount: 1 }] } };
+    const pushUps = {
+      task: { steps: [{ estimateSeconds: 120, loopCount: 3, waitForDone: false }] },
+    };
+    const squats = { task: { steps: [{ estimateSeconds: 60, loopCount: 1, waitForDone: false }] } };
 
     expect(toRoutineEstimateSeconds([pushUps, squats])).toBe(420);
   });
@@ -44,6 +46,7 @@ describe('step loops', () => {
       title: '10 push-ups',
       estimateSeconds: 120,
       loopCount: 999,
+      waitForDone: false,
     });
 
     expect(result.success).toBe(true);
