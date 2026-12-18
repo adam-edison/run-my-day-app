@@ -14,9 +14,9 @@ import { useRoutineRun } from '../hooks/use-routine-run.hook';
 import type { RoutineRunScreenProps } from '../routine-run.domain';
 import { RunComplete } from './RunComplete.component';
 import { RunSaveNotes } from './RunSaveNotes.component';
+import { RunStepBar } from './RunStepBar.component';
 import { RunStepList } from './RunStepList.component';
 import { RunStepPanel } from './RunStepPanel.component';
-import { RunUpNext } from './RunUpNext.component';
 
 export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
   const styles = useStyles();
@@ -67,7 +67,7 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
       <View style={isPhone ? styles.column : styles.row}>
         <RunStepPanel state={state} now={now} onDone={confirmDone} />
         {isPhone ? (
-          <RunUpNext routineName={routineName} nextSteps={steps.slice(currentIndex + 1)} />
+          <RunStepBar routineName={routineName} steps={steps} currentIndex={currentIndex} />
         ) : (
           <RunStepList routineName={routineName} steps={steps} currentIndex={currentIndex} />
         )}
