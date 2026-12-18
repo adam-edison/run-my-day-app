@@ -44,10 +44,12 @@ test.describe('task views by keyboard alone', () => {
     await page.getByLabel('Find a view').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
     await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Bills' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Pay rent/]);
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press(' ');
     await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
@@ -105,6 +107,7 @@ test.describe('task views by keyboard alone', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Find a view')).toBeFocused();
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Bills', exact: true })).toBeFocused();
