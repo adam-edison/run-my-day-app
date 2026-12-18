@@ -170,6 +170,15 @@ export interface ReadOnlyEditorLayout {
   isBarAtBottom: boolean;
 }
 
+export interface CalendarCardLayout {
+  isPageInsideScreenWidth: boolean;
+  isHeadingOnScreen: boolean;
+  isEachPartInsideCard: boolean;
+  arePartsStacked: boolean;
+  arePartsApart: boolean;
+  isEachButtonOnOneLine: boolean;
+}
+
 export interface TimeZoneListLayout {
   isDialogInsideScreen: boolean;
   areChoicesInsideDialog: boolean;

@@ -10,8 +10,12 @@ import type { ServerAddress } from './server-process.domain';
 const SERVER_FOLDER = resolve(import.meta.dirname, '../..');
 const TSX_PATH = resolve(SERVER_FOLDER, '../../node_modules/.bin/tsx');
 
-export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): ChildProcess {
-  const serverArgs = ['--import', './src/instrument.script.ts', 'src/main.script.ts'];
+export function startServerChild(
+  env: NodeJS.ProcessEnv,
+  stdio: StdioOptions,
+  script = 'src/main.script.ts'
+): ChildProcess {
+  const serverArgs = ['--import', './src/instrument.script.ts', script];
   return spawn(TSX_PATH, serverArgs, { cwd: SERVER_FOLDER, env, stdio });
 }
 

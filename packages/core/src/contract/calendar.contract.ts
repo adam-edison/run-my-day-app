@@ -1,0 +1,31 @@
+import { oc } from '@orpc/contract';
+import { z } from 'zod';
+
+import { calendarConnectionStartSchema, calendarStatusSchema } from '../calendar/calendar.domain';
+
+export const calendarContract = {
+  status: oc
+    .route({
+      method: 'GET',
+      path: '/settings/calendar',
+      summary: 'Get whether Google Calendar is set up and connected',
+    })
+    .input(z.strictObject({}))
+    .output(calendarStatusSchema),
+  startConnection: oc
+    .route({
+      method: 'POST',
+      path: '/settings/calendar/connection-attempts',
+      summary: "Start a Google Calendar connection, and get the address of Google's consent page",
+    })
+    .input(z.strictObject({}))
+    .output(calendarConnectionStartSchema),
+  disconnect: oc
+    .route({
+      method: 'DELETE',
+      path: '/settings/calendar/connection',
+      summary: 'Disconnect Google Calendar, and delete the stored token',
+    })
+    .input(z.strictObject({}).optional())
+    .output(calendarStatusSchema),
+};

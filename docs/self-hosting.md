@@ -37,6 +37,16 @@ Run Run My Day on your own computer with Docker Compose. Open the web app from a
 
 Use a backup folder on another disk or copy the encrypted backups off this computer. A disk failure can destroy the database and any backups on that disk.
 
+## Google Calendar
+
+Run My Day reads Google Calendar through your own Google Cloud project. Without these settings, the app runs without a calendar.
+
+1. In the Google Cloud console, create a project, enable the Google Calendar API, and set up the OAuth consent screen.
+2. Create an OAuth client of type Web application. Add `<BETTER_AUTH_URL>/api/calendar/google/callback` as an authorized redirect URI, such as `http://localhost:3000/api/calendar/google/callback`.
+3. Put the client ID in `GOOGLE_CLIENT_ID` and the client secret in `GOOGLE_CLIENT_SECRET`.
+4. Run `openssl rand -base64 32` for `CALENDAR_TOKEN_ENCRYPTION_KEY`. Keep a copy of the key apart from the backups. Without the key, each user must connect Google Calendar again.
+5. Restart the containers, and connect Google Calendar in Settings.
+
 ## Update
 
 1. Read the release notes, get the new source, and build it with a new version tag.
