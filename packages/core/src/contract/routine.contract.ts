@@ -31,8 +31,16 @@ export const routineContract = {
     })
     .input(updateRoutineRequestSchema)
     .output(routineSchema),
-  delete: oc
-    .route({ method: 'DELETE', path: '/routines/{id}', summary: 'Delete a routine' })
+  archive: oc
+    .route({ method: 'POST', path: '/routines/{id}/archive', summary: 'Archive a routine' })
     .input(routineChangeRequestSchema)
-    .output(z.strictObject({})),
+    .output(routineSchema),
+  restore: oc
+    .route({
+      method: 'POST',
+      path: '/routines/{id}/restore',
+      summary: 'Restore an archived routine',
+    })
+    .input(routineChangeRequestSchema)
+    .output(routineSchema),
 };

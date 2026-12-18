@@ -4,7 +4,6 @@ import {
   findRefusedEntryIds,
   findRefusedItemIds,
   toSendableEntries,
-  withoutDeletedEntries,
   toKeptCopy,
 } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
@@ -74,28 +73,12 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
-  deleteTask(id: string, change: DeviceChange): void {
-    const matchesTask = eq(deviceTask.id, id);
-    this.database.transaction(transaction => {
-      transaction.delete(deviceTask).where(matchesTask).run();
-      removeEntriesOf(transaction, id);
-      queueChange(transaction, change);
-    });
-  }
-
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void {
     this.database.transaction(transaction => {
       const position = toNextPosition(transaction, deviceRoutine);
       const values = { id: routine.id, position, routine };
       const update = { set: { routine }, target: deviceRoutine.id };
       transaction.insert(deviceRoutine).values(values).onConflictDoUpdate(update).run();
-      queueChange(transaction, change);
-    });
-  }
-
-  deleteRoutine(id: string, change: DeviceChange): void {
-    this.database.transaction(transaction => {
-      removeEntriesOf(transaction, id);
       queueChange(transaction, change);
     });
   }
@@ -147,16 +130,6 @@ function toNextPosition(
   const last = max(table.position);
   const row = transaction.select({ last }).from(table).get();
   return (row?.last ?? -1) + 1;
-}
-
-function removeEntriesOf(transaction: DeviceTransaction, id: string): void {
-  const rows = readRoutineRows(transaction);
-  const savedRoutines = rows.map(row => row.routine);
-  const routines = withoutDeletedEntries(savedRoutines, id);
-  transaction.delete(deviceRoutine).run();
-  routines.forEach((routine, position) =>
-    transaction.insert(deviceRoutine).values({ id: routine.id, position, routine }).run()
-  );
 }
 
 function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {

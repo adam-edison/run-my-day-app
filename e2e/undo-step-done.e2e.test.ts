@@ -1,4 +1,5 @@
 import { isInsideScreen } from './_fixtures/boxes';
+import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { markStepDoneThroughApi, openHistory, readTaskThroughApi } from './_fixtures/tasks';
@@ -45,7 +46,9 @@ test.describe('undoing a step marked done by hand', () => {
     await openHistory(page);
 
     await expect(page.getByRole('listitem').filter({ hasText: 'Added' }).first()).toBeVisible();
-    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 12 min' })).toHaveCount(0);
+    await expect(
+      historyRow(page, { title: 'Clean kitchen 1', change: 'Status changed' })
+    ).toHaveCount(0);
 
     await page.goto(`/tasks/${id}`);
     await expect(markFirst).toBeEnabled();
@@ -77,7 +80,9 @@ test.describe('undoing a step marked done by hand', () => {
 
     await openHistory(page);
 
-    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 20 min' })).toHaveCount(1);
-    await expect(page.getByRole('listitem').filter({ hasText: 'Done · 12 min' })).toHaveCount(0);
+    const doneRow = { title: 'Clean kitchen 1', change: 'Status changed' };
+    await expect(historyRow(page, doneRow)).toHaveCount(1);
+    const done = await openHistoryEntry(page, doneRow);
+    await expect(historyField(done, 'Time spent')).toHaveText('Time spentBeforeNoneAfter20 min');
   });
 });

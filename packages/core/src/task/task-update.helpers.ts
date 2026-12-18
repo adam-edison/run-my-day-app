@@ -1,4 +1,5 @@
 import { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
+import { toRemovedRepeatChange } from './repeat-removal.helpers';
 import type {
   TaskEdit,
   TaskEditRefusal,
@@ -8,8 +9,8 @@ import type {
 import { isLockedTaskEdited } from './task-lock.helpers';
 import {
   isDoneStepChanged,
-  keepLoopCounts,
   keepStepProgress,
+  keepStepSettings,
   toLastCompletedAt,
   toStatusAfterSteps,
 } from './task-progress.helpers';
@@ -23,7 +24,7 @@ export function toTaskUpdate(
   const { id, title, status, priority, notes, steps, due, repeat } = request;
   const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
   const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
-  const stepEdits = keepLoopCounts(before.steps, steps);
+  const stepEdits = keepStepSettings(before.steps, steps);
   const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
   const [refusal] = findEditRefusals(before, edit);
 
@@ -35,8 +36,16 @@ export function toTaskUpdate(
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
   const lastCompletedAt = toLastCompletedAt(before, savedStatus, now);
-  const update = { ...edit, id, status: savedStatus, steps: savedSteps, lastCompletedAt };
-  return { type: 'update', update };
+  const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
+  const update = {
+    ...edit,
+    id,
+    status: savedStatus,
+    steps: savedSteps,
+    lastCompletedAt,
+    ...removal,
+  };
+  return { type: 'update', update, edit };
 }
 
 function findEditRefusals(before: Task, edit: TaskEdit): TaskEditRefusal[] {

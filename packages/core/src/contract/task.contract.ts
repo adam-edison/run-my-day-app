@@ -58,8 +58,4 @@ export const taskContract = {
     })
     .input(taskChangeRequestSchema)
     .output(taskSchema),
-  delete: oc
-    .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
-    .input(taskChangeRequestSchema)
-    .output(z.strictObject({})),
 };

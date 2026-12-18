@@ -16,6 +16,7 @@ import {
   useKeptInput,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import type { UndoControls } from '../../form/editor.domain';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
@@ -29,10 +30,16 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const taskTitleKey = useAddressKey('routine-task-title');
   const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
   const taskTitle = titleField.text;
+  const [isPickerOpen, setPickerOpen] = useState(false);
   const [machine] = useState(() =>
     createRoutineEditorMachine(
       { routineApi, taskApi, dayAndTimeApi },
-      { createKey: () => ids.createId(), clearTaskTitle: titleField.clearSubmittedText },
+      {
+        createKey: () => ids.createId(),
+        clearTaskTitle: titleField.clearSubmittedText,
+        readNow: () => clock.now().toISOString(),
+        readDeviceTimeZone: () => deviceTimeZone.readTimeZone(),
+      },
       { id }
     )
   );
@@ -78,6 +85,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   });
   const { tasks, routines } = state;
   const matches = toMatchingEntries({ tasks, routines, text: taskTitle });
+  const undoControls: UndoControls = {
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    onUndo: () => send({ type: 'undoRequested' }),
+    onRedo: () => send({ type: 'redoRequested' }),
+  };
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),
@@ -95,6 +108,13 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     taskTitle,
     matches,
     entryActions,
+    isPickerOpen: isPickerOpen && !state.isArchived,
+    openPicker(): void {
+      send({ type: 'selectEnded' });
+      setPickerOpen(true);
+    },
+    closePicker: () => setPickerOpen(false),
+    undoControls,
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
     changeTaskTitle(title: string): void {
@@ -110,8 +130,9 @@ export function useRoutineEditor(id: string, onDone: () => void) {
       );
     },
     submitTaskTitle: () => send({ type: 'newTaskRequested', title: titleField.submitText() }),
-    requestDelete: () => send({ type: 'deleteRequested' }),
-    cancelDelete: () => send({ type: 'deleteCanceled' }),
-    confirmDelete: () => send({ type: 'deleteConfirmed' }),
+    requestArchive: () => send({ type: 'archiveRequested' }),
+    cancelArchive: () => send({ type: 'archiveCanceled' }),
+    confirmArchive: () => send({ type: 'archiveConfirmed' }),
+    restore: () => send({ type: 'restoreRequested' }),
   };
 }

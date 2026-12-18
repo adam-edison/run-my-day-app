@@ -15,6 +15,7 @@ import {
   type TaskEditorState,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
+import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -45,10 +46,11 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
     snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue } = snapshot.context;
+  const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const timeZone = deviceTimeZone.readTimeZone();
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    deviceTimeZone: timeZone,
     now: clock.now().toISOString(),
   });
   const stepActions = useStepActions(actor);
@@ -56,7 +58,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const showRefusal = useCallback(
     (refusal: string) => {
       if (isTaskEditorRejection(refusal)) {
-        send({ type: 'saveRefused', rejection: refusal });
+        send({ type: 'saveRefused', rejection: refusal, tooLongRoutineNames: [] });
       }
     },
     [send]
@@ -78,6 +80,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     ...errors,
     ...status,
     rejection,
+    tooLongRoutineNames,
     unconfirmedChange,
     completedDue,
     selectedKeys,
@@ -95,6 +98,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     stepActions,
     state,
     calendarSettings,
+    dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
     completion: toCompletionView(state, calendarSettings.today),
     retryLoad(): void {
       send({ type: 'retried' });
@@ -132,14 +136,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     redo(): void {
       send({ type: 'redoRequested' });
     },
-    requestDelete(): void {
-      send({ type: 'deleteRequested' });
+    requestArchive(): void {
+      send({ type: 'archiveRequested' });
     },
-    cancelDelete(): void {
-      send({ type: 'deleteCanceled' });
+    cancelArchive(): void {
+      send({ type: 'archiveCanceled' });
     },
-    confirmDelete(): void {
-      send({ type: 'deleteConfirmed' });
+    confirmArchive(): void {
+      send({ type: 'archiveConfirmed' });
     },
   };
 }

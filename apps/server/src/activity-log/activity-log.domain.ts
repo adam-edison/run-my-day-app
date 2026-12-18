@@ -1,4 +1,8 @@
-import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type {
+  ActivityEvent,
+  EditEventAction,
+  NewActivityEvent,
+} from '@run-my-day/core/activity-log';
 import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
@@ -16,7 +20,7 @@ export interface ActivityLogRepositoryInterface {
 }
 
 export interface EditEventIdClientInterface {
-  toStepEventId(editEventId: string, stepId: string): string;
+  toItemEventId(editEventId: string, itemId: string): string;
 }
 
 export interface StepEditRecord {
@@ -31,6 +35,37 @@ export interface StepEditLogServiceInterface {
 }
 
 export interface StepEditLogServiceInput {
+  itemEditLogService: ItemEditLogServiceInterface;
+}
+
+export interface TaskEditRecord {
+  taskId: string;
+  editEventId: string | null;
+  edits: NewActivityEvent[];
+  occurredAt: string;
+}
+
+export interface TaskEditLogServiceInterface {
+  recordTaskEdits(record: TaskEditRecord): Promise<string[]>;
+}
+
+export interface TaskEditLogServiceInput {
+  signedInUser: SignedInUser;
+  activityLogRepository: ActivityLogRepositoryInterface;
+}
+
+export interface ItemEdit {
+  itemId: string;
+  editEventId: string | null;
+  occurredAt: string;
+  toAction: (openEvents: ActivityEvent[]) => EditEventAction;
+}
+
+export interface ItemEditLogServiceInterface {
+  recordItemEdit(edit: ItemEdit): Promise<void>;
+}
+
+export interface ItemEditLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
   editEventIdClient: EditEventIdClientInterface;

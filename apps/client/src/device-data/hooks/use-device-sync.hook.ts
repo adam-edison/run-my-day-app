@@ -1,16 +1,11 @@
-import {
-  createSyncMachine,
-  type SyncActor,
-  type SyncState,
-  toSyncState,
-} from '@run-my-day/core/sync';
-import { useActorRef, useSelector } from '@xstate/react';
+import { createSyncMachine, type SyncActor } from '@run-my-day/core/sync';
+import { useActorRef } from '@xstate/react';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
 
-export function useDeviceSync(isShown: boolean): SyncState {
+export function useDeviceSync(isShown: boolean): void {
   const { syncApis, deviceData, connectionEvents } = useAppClients();
   const [machine] = useState(() => createSyncMachine(syncApis));
   const actor = useActorRef(machine);
@@ -40,8 +35,6 @@ export function useDeviceSync(isShown: boolean): SyncState {
       appState.remove();
     };
   }, [actor, connectionEvents, deviceData]);
-
-  return useSelector(actor, toSyncState, isSameSyncState);
 }
 
 function useSignedInUserId(): string | null {
@@ -65,8 +58,4 @@ function sendForeground(actor: SyncActor, state: string): void {
   if (state === 'active') {
     actor.send({ type: 'refreshRequested' });
   }
-}
-
-function isSameSyncState(first: SyncState, second: SyncState): boolean {
-  return first.phase === second.phase && first.isOffline === second.isOffline;
 }

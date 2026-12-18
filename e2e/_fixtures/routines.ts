@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
+import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 
 export async function openRoutineWithTasks(
@@ -10,7 +11,6 @@ export async function openRoutineWithTasks(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByRole('combobox', { name: 'Task or routine' });
   const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   await page.goto('/create-account');
   await fillNewAccount(page, account);
@@ -22,8 +22,7 @@ export async function openRoutineWithTasks(
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
   for (const title of titles) {
-    await taskField.fill(title);
-    await taskField.press('Enter');
+    await addThroughPicker(page, title);
     await expect(entries.getByText(title, { exact: true })).toBeVisible();
   }
   await expect(page.getByText('All changes saved')).toBeVisible();
@@ -31,7 +30,7 @@ export async function openRoutineWithTasks(
     .poll(() =>
       isAbove(
         entries.getByRole('listitem').last(),
-        page.getByRole('form', { name: 'Add a task or routine' })
+        page.getByRole('button', { name: 'Add a task or routine' })
       )
     )
     .toBe(true);
@@ -106,4 +105,33 @@ export async function removeEntry(page: Page, name: string): Promise<void> {
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
+}
+
+export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
+  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const row = entries.getByRole('listitem', { name: title, exact: true });
+  const due = row.getByRole('img', { name: 'Today', exact: true });
+  const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });
+  return {
+    row,
+    lineParts: [
+      due.getByText('Today', { exact: true }),
+      repeat.locator('svg'),
+      repeat.getByText('daily', { exact: true }),
+    ],
+    estimate: row.getByText('1 step · 5 min'),
+  };
+}
+
+export async function openAddPicker(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Add a task or routine' }).click();
+  await expect(page.getByRole('combobox', { name: 'Task or routine' })).toBeFocused();
+}
+
+export async function addThroughPicker(page: Page, text: string): Promise<void> {
+  const field = page.getByRole('combobox', { name: 'Task or routine' });
+  await openAddPicker(page);
+  await field.fill(text);
+  await field.press('Enter');
+  await expect(field).toBeHidden();
 }

@@ -55,7 +55,7 @@ test.describe('typing the due date', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('moves focus from the Due field past its clear and open buttons to the first step title when Tab is pressed', async ({
+  test('moves focus from the Due field past its clear and open buttons and the Add image button to the Notes field when Tab is pressed', async ({
     page,
   }) => {
     const due = page.getByLabel('Due', { exact: true });
@@ -68,8 +68,10 @@ test.describe('typing the due date', () => {
     await expect(due).toBeFocused();
 
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Add image' }).first()).toBeFocused();
+    await page.keyboard.press('Tab');
 
-    await expect(page.getByRole('textbox', { name: 'Step 1' })).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'Notes' })).toBeFocused();
     await expect(dueDateDialog(page)).toBeHidden();
   });
 });

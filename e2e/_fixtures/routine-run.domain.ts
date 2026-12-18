@@ -1,6 +1,7 @@
 interface StepSetup {
   title: string;
   estimateSeconds: number;
+  waitForDone?: boolean;
 }
 
 export interface TaskSetup {
@@ -21,6 +22,13 @@ export interface CreatedTask {
   steps: CreatedStep[];
 }
 
+export interface ArchivableTask {
+  title: string;
+  steps: { id: string; title: string; estimateSeconds: number }[];
+  due: unknown;
+  repeat: unknown;
+}
+
 export interface IncludedRoutine {
   routineId: string;
 }
@@ -32,8 +40,14 @@ export interface RunScreenLayout {
   areTextsInsideTheirCards: boolean;
 }
 
+export interface RunStepSheetLayout {
+  isSheetAtScreenBottom: boolean;
+  isHeaderInsideSheet: boolean;
+  areRowTextsInsideSheetWidth: boolean;
+}
+
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null }[];
+  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

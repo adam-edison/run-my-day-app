@@ -32,18 +32,21 @@ describe('server copy with refused items kept', () => {
     const cleaning = {
       id: '5a2b3c4d-0000-4000-8000-000000000001',
       createdAt: '2026-12-16T10:00:00.000Z',
+      isArchived: false,
       name: 'Cleaning routine',
       entries: [],
     };
     const weekday = {
       id: '5a2b3c4d-0000-4000-8000-000000000002',
       createdAt: '2026-12-16T10:00:00.000Z',
+      isArchived: false,
       name: 'Weekday routine',
       entries: [],
     };
     const morning = {
       id: '5a2b3c4d-0000-4000-8000-000000000003',
       createdAt: '2026-12-16T10:00:00.000Z',
+      isArchived: false,
       name: 'Morning routine',
       entries: [{ id: '5a2b3c4d-0000-4000-8000-000000000011', routineId: cleaning.id }],
     };

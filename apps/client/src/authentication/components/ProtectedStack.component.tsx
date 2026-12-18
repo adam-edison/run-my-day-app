@@ -2,9 +2,10 @@ import { Stack } from 'expo-router';
 
 import { useAppClients } from '../../app.context';
 import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-status.hook';
+import { ConnectionContext } from '../../connection/connection.context';
+import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
 import { useDeviceSync } from '../../device-data/hooks/use-device-sync.hook';
-import { SyncStateContext } from '../../device-data/sync-state.context';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useReturnAddress } from '../hooks/use-return-address.hook';
@@ -17,11 +18,12 @@ export function ProtectedStack() {
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
-  const syncState = useDeviceSync(isAppShown);
+  useDeviceSync(isAppShown);
+  const connection = useConnection(isAppShown);
   const colors = useThemeColors();
 
   return (
-    <SyncStateContext value={syncState}>
+    <ConnectionContext value={connection}>
       <AppNavigation isShown={isAppShown} isExpired={isExpired}>
         <Stack
           screenOptions={{
@@ -32,7 +34,7 @@ export function ProtectedStack() {
           <Stack.Protected guard={isAppShown}>
             <Stack.Screen name="index" />
             <Stack.Screen name="routines/index" />
-            <Stack.Screen name="routines/[id]" />
+            <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
             <Stack.Screen name="routines/[id]/run" />
             <Stack.Screen name="tasks/index" />
             <Stack.Screen name="tasks/[id]" />
@@ -48,6 +50,10 @@ export function ProtectedStack() {
           </Stack.Protected>
         </Stack>
       </AppNavigation>
-    </SyncStateContext>
+    </ConnectionContext>
   );
+}
+
+function toScreenId(_name: string, params: Record<string, unknown>): string {
+  return String(params.id);
 }

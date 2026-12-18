@@ -1,5 +1,5 @@
 import { toStepRefusals } from '../task-editor/step-refusal.helpers';
-import { defaultStepLoopCount } from '../task/step-limits.domain';
+import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isTerminalStatus } from '../task/task-lock.helpers';
@@ -22,7 +22,13 @@ import {
   type UpdateTaskRequest,
   updateTaskRequestSchema,
 } from '../task/task.domain';
-import type { DeviceMoment, DeviceTaskChange, NewDeviceTask } from './device-changes.domain';
+import { findTaskLengthRefusals } from './task-length.helpers';
+import type {
+  DeviceMoment,
+  DeviceTaskChange,
+  DeviceTaskSave,
+  NewDeviceTask,
+} from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
   const { operationId, stepId, title, status, priority, due, repeat } = request;
@@ -31,6 +37,7 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     title,
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
+    waitForDone: defaultStepWaitForDone,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
@@ -42,7 +49,7 @@ export function applyTaskSave(
   before: Task,
   request: UpdateTaskRequest,
   moment: DeviceMoment
-): DeviceTaskChange {
+): DeviceTaskSave {
   const parsed = updateTaskRequestSchema.safeParse(request);
 
   if (!parsed.success) {
@@ -59,7 +66,13 @@ export function applyTaskSave(
     return { type: 'rejected', rejection: result.refusal };
   }
 
-  const { update } = result;
+  const [lengthRefusal] = findTaskLengthRefusals(before, result.edit, moment.routines);
+
+  if (lengthRefusal !== undefined) {
+    return lengthRefusal;
+  }
+
+  const { removedRepeat: _removedRepeat, ...update } = result.update;
   const task = { ...before, ...update, steps: toSteps(update.steps) };
   const isOpen = before.status !== 'done';
   return { type: 'changed', task: isOpen ? restartIfRecurring(task, moment) : task };

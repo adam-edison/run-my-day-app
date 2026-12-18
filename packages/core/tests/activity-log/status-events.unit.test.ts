@@ -23,12 +23,13 @@ describe('status events in the activity log', () => {
           title: 'Paint the bedroom',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
-    const after = { ...before, status: 'backlog' as const };
+    const after = { ...before, status: 'inbox' as const };
 
     expect(toTaskEditedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([]);
     expect(toStatusChangedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([
@@ -37,7 +38,7 @@ describe('status events in the activity log', () => {
         itemType: 'task',
         itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         eventType: 'statusChanged',
-        changes: { status: { old: 'ready', new: 'backlog' } },
+        changes: { status: { old: 'ready', new: 'inbox' } },
       },
     ]);
   });
@@ -59,6 +60,7 @@ describe('status events in the activity log', () => {
           title: 'Buy stamps',
           estimateSeconds: 1200,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -73,6 +75,7 @@ describe('status events in the activity log', () => {
           title: 'Buy stamps',
           estimateSeconds: 1200,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 2100,
         },
@@ -117,6 +120,7 @@ describe('status events in the activity log', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -125,6 +129,7 @@ describe('status events in the activity log', () => {
           title: 'Floor',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -138,6 +143,7 @@ describe('status events in the activity log', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: null,
         },
@@ -146,6 +152,7 @@ describe('status events in the activity log', () => {
           title: 'Floor',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

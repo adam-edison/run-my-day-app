@@ -22,6 +22,7 @@ export interface TaskViewApiClientInput {
 export interface TaskViewListProps {
   phase: TaskViewPickerPhase;
   allTasksCount: number;
+  builtInChoices: TaskViewChoice[];
   choices: TaskViewChoice[];
   chosenViewId: string | null;
   focusReturnViewId: string | null;

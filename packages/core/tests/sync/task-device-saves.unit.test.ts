@@ -33,6 +33,7 @@ describe('task saves on the device', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -57,6 +58,7 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -77,11 +79,16 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
         },
       ],
     };
 
-    const change = applyTaskSave(before, request, { history: [], now: '2026-12-16T11:00:00.000Z' });
+    const change = applyTaskSave(before, request, {
+      history: [],
+      now: '2026-12-16T11:00:00.000Z',
+      routines: [],
+    });
 
     expect(change).toEqual({
       type: 'changed',
@@ -106,6 +113,7 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -126,11 +134,16 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
         },
       ],
     };
 
-    const change = applyTaskSave(before, request, { history: [], now: '2026-12-16T11:00:00.000Z' });
+    const change = applyTaskSave(before, request, {
+      history: [],
+      now: '2026-12-16T11:00:00.000Z',
+      routines: [],
+    });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'invalidTitle' });
   });
@@ -152,6 +165,7 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -172,11 +186,16 @@ describe('task saves on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
         },
       ],
     };
 
-    const change = applyTaskSave(before, request, { history: [], now: '2026-12-16T11:00:00.000Z' });
+    const change = applyTaskSave(before, request, {
+      history: [],
+      now: '2026-12-16T11:00:00.000Z',
+      routines: [],
+    });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'taskLocked' });
   });

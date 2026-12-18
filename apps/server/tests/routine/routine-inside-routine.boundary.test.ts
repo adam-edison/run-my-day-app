@@ -4,7 +4,7 @@ import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
 
 describe('routines inside routines with PostgreSQL', () => {
-  it('saves a routine inside a routine and drops a deleted task from the inner routine', async () => {
+  it('saves a routine inside a routine and keeps an archived task in the inner routine', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.130');
     const wipe = await client.post('/api/tasks').send({ title: 'Wipe counter' });
@@ -21,10 +21,16 @@ describe('routines inside routines with PostgreSQL', () => {
     const saved = await client
       .patch(morningPath)
       .send({ name: 'Morning routine', entries: [{ routineId: cleaning.body.id }] });
-    await client.delete('/api/tasks/' + sweep.body.id);
+    const archived = await client.patch('/api/tasks/' + sweep.body.id).send({
+      title: 'Sweep floor',
+      status: 'archived',
+      steps: [{ id: sweep.body.steps[0].id, title: 'Sweep floor', estimateSeconds: 300 }],
+      due: null,
+      repeat: null,
+    });
     const morningGet = await client.get(morningPath);
 
-    expect(saved.status).toBe(200);
+    expect([saved.status, archived.status]).toEqual([200, 200]);
     expect(morningGet.body.entries).toEqual([
       {
         id: expect.any(String),
@@ -32,7 +38,11 @@ describe('routines inside routines with PostgreSQL', () => {
           id: cleaning.body.id,
           createdAt: cleaning.body.createdAt,
           name: 'Cleaning routine',
-          entries: [{ id: expect.any(String), task: wipe.body }],
+          isArchived: false,
+          entries: [
+            { id: expect.any(String), task: wipe.body },
+            { id: expect.any(String), task: archived.body.task },
+          ],
         },
       },
     ]);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { changeIdShape } from '../change/change-id.domain';
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
@@ -11,20 +12,7 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
-import { changeIdShape } from '../change/change-id.domain';
-
-export function createRequiredTextSchemas(fieldWord: string) {
-  const canonical = z
-    .string()
-    .min(1, `Enter a ${fieldWord}.`)
-    .refine(
-      text => !text.includes('\0'),
-      `Remove the unsupported character from the ${fieldWord}.`
-    );
-  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
-  const request = z.string().trim().pipe(canonical);
-  return { stored, request };
-}
+import { createRequiredTextSchemas } from './required-text.domain';
 
 const titleSchemas = createRequiredTextSchemas('title');
 
@@ -43,11 +31,11 @@ export const dueTimeSchema = z.iso.time({
 
 export const taskStatusSchema = z.enum([
   'inbox',
-  'backlog',
   'ready',
   'started',
   'done',
   'canceled',
+  'archived',
 ]);
 
 export const stepStatusSchema = z.enum([
@@ -61,11 +49,11 @@ export const stepStatusSchema = z.enum([
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
   inbox: 'Inbox',
-  backlog: 'Backlog',
   ready: 'Ready',
   started: 'Started',
   done: 'Done',
   canceled: 'Canceled',
+  archived: 'Archived',
 };
 
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
@@ -101,6 +89,7 @@ export const stepRequestSchema = z.strictObject({
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema.optional(),
+  waitForDone: z.boolean().optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -179,6 +168,7 @@ export const stepSchema = z.strictObject({
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });

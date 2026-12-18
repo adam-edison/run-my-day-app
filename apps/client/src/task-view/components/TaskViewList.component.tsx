@@ -11,6 +11,7 @@ import { TaskViewRow } from './TaskViewRow.component';
 export function TaskViewList({
   phase,
   allTasksCount,
+  builtInChoices,
   choices,
   chosenViewId,
   focusReturnViewId,
@@ -35,6 +36,15 @@ export function TaskViewList({
             isChosen={chosenViewId === null}
             onPress={() => onChoose(null)}
           />
+          {builtInChoices.map(choice => (
+            <TaskViewRow
+              key={choice.id}
+              name={choice.name}
+              count={choice.count}
+              isChosen={choice.id === chosenViewId}
+              onPress={() => onChoose(choice.id)}
+            />
+          ))}
           <ThemedText style={styles.heading}>Views</ThemedText>
           {phase === 'loading' && <ThemedText variant="muted">Loading your views…</ThemedText>}
           {phase === 'loadFailed' && (

@@ -33,9 +33,7 @@ export interface DeviceStoreInterface {
   readSavedEntries(): SavedEntries;
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
-  deleteTask(id: string, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
-  deleteRoutine(id: string, change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
 }
@@ -99,13 +97,6 @@ export interface SyncServerClientInput {
   deviceData: DeviceDataInterface;
   serverApis: DeviceServerApis;
   clock: ClockClientInterface;
-}
-
-export type ConnectionListener = (isOnline: boolean) => void;
-
-export interface ConnectionEventsInterface {
-  isOnline(): boolean;
-  subscribe(listener: ConnectionListener): () => void;
 }
 
 export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];

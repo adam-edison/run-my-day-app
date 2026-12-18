@@ -18,7 +18,7 @@ test.describe('routine entries', () => {
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
@@ -49,7 +49,7 @@ test.describe('routine entries', () => {
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await page.setViewportSize({ width: 1280, height: 800 });

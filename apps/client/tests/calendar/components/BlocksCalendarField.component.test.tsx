@@ -1,0 +1,183 @@
+import { userEvent } from '@testing-library/react-native';
+import { screen } from 'expo-router/testing-library';
+
+import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
+import { withWebPlatform } from '../../_fixtures/web-platform';
+
+describe('blocks calendar choice', () => {
+  it('lists the Google calendars in the order the server sends and saves the chosen one', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [
+        { id: 'primary', name: 'ada@example.com' },
+        { id: 'errands', name: 'Errands' },
+        { id: 'workouts', name: 'Workouts' },
+      ],
+      blocksCalendar: null,
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
+    );
+    const radios = screen.getAllByRole('radio');
+
+    expect(radios).toHaveLength(3);
+    expect(radios[0]).toHaveTextContent('ada@example.com');
+    expect(radios[1]).toHaveTextContent('Errands');
+    expect(radios[2]).toHaveTextContent('Workouts');
+
+    await user.press(screen.getByRole('radio', { name: 'Workouts' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Blocks calendar, Workouts' })
+    ).toBeOnTheScreen();
+    expect(calendarApi.chosenCalendarIds).toEqual(['workouts']);
+  });
+
+  it('shows the saved blocks calendar when Settings opens', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [
+        { id: 'primary', name: 'ada@example.com' },
+        { id: 'workouts', name: 'Workouts' },
+      ],
+      blocksCalendar: { id: 'workouts', name: 'Workouts' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Blocks calendar, Workouts' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('names a blocks calendar that is no longer in the Google calendar list and asks for another', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [
+        { id: 'primary', name: 'ada@example.com' },
+        { id: 'errands', name: 'Errands' },
+      ],
+      blocksCalendar: { id: 'workouts', name: 'Workouts' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+
+    expect(
+      await screen.findByText(
+        'Your blocks calendar "Workouts" is no longer in your Google calendars. ' +
+          'Choose another blocks calendar.'
+      )
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }));
+    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Blocks calendar, Errands' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/is no longer in your Google calendars/)).toBeNull();
+  });
+
+  it('explains a calendar removed at Google while the list was open', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [
+        { id: 'primary', name: 'ada@example.com' },
+        { id: 'errands', name: 'Errands' },
+      ],
+      blocksCalendar: null,
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
+    );
+    calendarApi.status = {
+      state: 'connected',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: null,
+    };
+    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+
+    expect(
+      await screen.findByText(
+        'That calendar is no longer in your Google calendars. Choose another.'
+      )
+    ).toBeOnTheScreen();
+    await user.press(
+      await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
+    );
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+  });
+
+  it('keeps the earlier choice and shows a message when the server does not save', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [
+        { id: 'primary', name: 'ada@example.com' },
+        { id: 'errands', name: 'Errands' },
+      ],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+    calendarApi.failsChoose = true;
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', { name: 'Blocks calendar, ada@example.com' })
+    );
+    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+
+    expect(
+      await screen.findByText('Your blocks calendar was not saved. Try again.')
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Blocks calendar, ada@example.com' })
+    ).toBeOnTheScreen();
+  });
+
+  it('offers Try again when Google does not send the calendar list', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'calendarsUnavailable' });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    expect(
+      await screen.findByText('Your Google calendars could not be loaded. Try again.')
+    ).toBeOnTheScreen();
+    calendarApi.status = {
+      state: 'connected',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: null,
+    };
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('Your Google calendars could not be loaded. Try again.')).toBeNull();
+  });
+
+  it('asks to connect again when Google no longer accepts the connection', async () => {
+    await withWebPlatform(async () => {
+      const calendarApi = new CalendarApiFake({ state: 'reconnectNeeded' });
+
+      await openSettings(createAppClientsFake({ calendarApi }));
+
+      expect(
+        await screen.findByText(
+          'Google no longer accepts the connection. Connect Google Calendar again.'
+        )
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Connect Google Calendar' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
+    });
+  });
+});

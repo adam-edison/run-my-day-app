@@ -19,6 +19,7 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
+  waitForDone: boolean;
 }
 
 export interface StepSave {
@@ -50,6 +51,7 @@ interface RoutineRunInput {
 
 export interface RoutineRunContext extends RoutineRunInput {
   routineName: string;
+  timeZone: string;
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
@@ -86,6 +88,8 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  isOvertime: boolean;
+  timeZone: string;
   notes: SaveNote[];
 }
 

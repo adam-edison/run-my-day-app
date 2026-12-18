@@ -178,10 +178,19 @@ export interface TimeZoneListLayout {
   fieldLineCount: number;
 }
 
-export interface DeleteDialogLayout {
-  isDialogInsideScreen: boolean;
-  arePartsInsideDialog: boolean;
+export interface TaskRefusalLayout {
+  isPageInsideScreenWidth: boolean;
+  isAlertInsideScreen: boolean;
+  isAlertApartFromStepsAndBar: boolean;
+}
+
+export interface CommentsLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideEditor: boolean;
   arePartsApart: boolean;
+  areActionsOnDateLine: boolean;
+  isEachTextInsideItsRow: boolean;
+  areEditButtonsSideBySide: boolean;
 }
 
 export interface NotesLayout {

@@ -76,7 +76,7 @@ test.describe('app navigation', () => {
     await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
   });
 
-  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and keeps it hidden at the bottom', async ({
+  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and shows it at the bottom', async ({
     page,
   }) => {
     const account = {
@@ -125,6 +125,6 @@ test.describe('app navigation', () => {
 
     await page.mouse.wheel(0, 5000);
 
-    await expect(areas).toHaveCount(0);
+    await expect(areas).toBeVisible();
   });
 });

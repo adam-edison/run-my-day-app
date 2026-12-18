@@ -1,9 +1,6 @@
-import { isTerminalStatus } from '@run-my-day/core/task';
-import type {
-  TaskEditorRejection,
-  TaskEditorState,
-  UnconfirmedTaskChange,
-} from '@run-my-day/core/task-editor';
+import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
+import { isLockedStatus } from '@run-my-day/core/task';
+import type { TaskEditorState, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -12,35 +9,38 @@ import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.c
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
+import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
-import { TASK_EDITOR_ERRORS } from '../task.messages';
+import { SHORTEN_TASK_MESSAGE, TASK_EDITOR_ERRORS } from '../task.messages';
 import { CompletionToast } from './CompletionToast.component';
-
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
   complete: 'The server did not confirm that the task is done. Open the task again to check.',
   restore: 'The server did not confirm the undo. Open the task again to check.',
-  delete: 'The server did not confirm the deletion. See whether your task list still has it.',
 };
 
 export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
-  const { phase, saveStatus, rejection, unconfirmedChange } = state;
+  const { phase, saveStatus, rejection } = state;
   const saveStatusText = useSaveStatusText(saveStatus);
+  useScreenTitle(state.title);
   const header = (
     <EditorHeaderActions
       phase={phase}
       backLabel="Back"
-      deleteLabel="Delete task"
+      archiveLabel="Archive task"
+      isArchived={false}
+      canArchive={state.status !== 'archived'}
       onLeave={editor.requestLeave}
       onClose={onDone}
-      onDelete={editor.requestDelete}
+      onArchive={editor.requestArchive}
     />
   );
 
@@ -57,7 +57,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     return (
       <View style={styles.form}>
         {header}
-        <FormErrorMessage message={toLoadErrorMessage(rejection)} />
+        <FormErrorMessage message={toLoadErrorMessage(state)} />
         {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
     );
@@ -68,14 +68,15 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   }
 
   const access = toEditAccess(state);
-  const errorMessage = toErrorMessage(rejection, unconfirmedChange);
+  const errorMessage = toErrorMessage(state);
   const undoControls = {
     canUndo: state.canUndo,
     canRedo: state.canRedo,
     onUndo: editor.undo,
     onRedo: editor.redo,
   };
-  const { completion } = editor;
+  const { completion, dayAndTimeHistory } = editor;
+  const { today } = editor.calendarSettings;
   const toast = (
     <CompletionToast
       nextDueText={completion.nextDueText}
@@ -89,6 +90,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     <Card role="form" aria-label="Edit task">
       {header}
       <TaskEditorForm
+        taskId={id}
         title={state.title}
         titleError={state.titleError}
         saveStatusText={saveStatusText}
@@ -123,11 +125,18 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         undoControls={undoControls}
         toast={toast}
       />
+      <TaskComments
+        taskId={id}
+        dayAndTimeHistory={dayAndTimeHistory}
+        today={today}
+        isReadOnly={access.isReadOnly}
+        canEdit={access.canEdit}
+      />
       <EditorConfirmations
-        deleteTitle="Delete this task?"
+        archiveTitle="Archive this task?"
         phase={phase}
-        onConfirmDelete={editor.confirmDelete}
-        onCancelDelete={editor.cancelDelete}
+        onConfirmArchive={editor.confirmArchive}
+        onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}
         onCancelLeave={editor.cancelLeave}
       />
@@ -137,7 +146,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
 
 function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEditorState) {
   const canChangeStatus = phase === 'ready';
-  const isReadOnly = isTerminalStatus(status);
+  const isReadOnly = isLockedStatus(status);
   const canEdit = canChangeStatus && !isReadOnly;
   const isSettled = saveStatus === 'saved' && !isSavingProgress;
   const canComplete = canChangeStatus && isSettled;
@@ -151,23 +160,27 @@ function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEdito
   };
 }
 
-function toLoadErrorMessage(rejection: TaskEditorRejection | null): string {
-  if (rejection === null) {
-    return 'Your task could not be loaded.';
-  }
-
-  return TASK_EDITOR_ERRORS[rejection];
+function toLoadErrorMessage(state: TaskEditorState): string {
+  return toRejectionMessage(state) ?? 'Your task could not be loaded.';
 }
 
-function toErrorMessage(
-  rejection: TaskEditorRejection | null,
-  unconfirmedChange: UnconfirmedTaskChange | null
-): string | null {
-  if (rejection !== null) {
-    return TASK_EDITOR_ERRORS[rejection];
+function toErrorMessage(state: TaskEditorState): string | null {
+  const { unconfirmedChange } = state;
+  const unconfirmedMessage =
+    unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return toRejectionMessage(state) ?? unconfirmedMessage;
+}
+
+function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
+  if (rejection === 'routineTooLong') {
+    const routineMessage =
+      tooLongRoutineNames.length === 0
+        ? routineTooLongMessage
+        : toContainerTooLongMessage(tooLongRoutineNames);
+    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
   }
 
-  return unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }
 
 const styles = StyleSheet.create({

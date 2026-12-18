@@ -10,23 +10,23 @@ describe('backup names', () => {
       const backupName = toBackupName(createdAt, '51c07f6a-47ff-4ef5-bc9b-8f114473f713');
 
       expect(backupName).toBe(
-        'run-my-day-2026-12-02T14-00-05.123Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age'
+        'run-my-day-2026-12-02T14-00-05.123Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.tar.age'
       );
     });
   });
 
   describe('when a folder has backups and other files', () => {
-    it('lists only backups, newest first', () => {
+    it('lists backups with and without images, newest first', () => {
       const backups = listBackups([
         'run-my-day-2026-12-01T14-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age',
         'notes.txt',
         'run-my-day-2026-12-02T14-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age.partial',
-        'run-my-day-2026-12-02T13-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age',
+        'run-my-day-2026-12-02T13-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.tar.age',
       ]);
 
       expect(backups).toEqual([
         {
-          name: 'run-my-day-2026-12-02T13-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age',
+          name: 'run-my-day-2026-12-02T13-00-00.000Z-51c07f6a-47ff-4ef5-bc9b-8f114473f713.tar.age',
           createdAt: new Date('2026-12-02T13:00:00Z'),
         },
         {

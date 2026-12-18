@@ -19,7 +19,7 @@ describe('step loop count API', () => {
           due: null,
           repeat: null,
           title: 'Push-ups',
-          steps: [{ id: stepId, title: '10 push-ups', estimateSeconds: 120, loopCount }],
+          steps: [{ id: stepId, title: '10 push-ups', estimateSeconds: 60, loopCount }],
         },
       });
       statuses.push(update.status);

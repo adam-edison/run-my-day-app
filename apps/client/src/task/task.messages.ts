@@ -50,12 +50,12 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   none: 'No priority',
 };
 
-export const REPEAT_NEEDS_DATE_REASON = 'choose a date first';
+export const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
 
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-export const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
+export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
   invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
@@ -65,13 +65,15 @@ export const TASK_EDITOR_ERRORS: Record<TaskEditorRejection, string> = {
     'This task was completed elsewhere, so the number of times is now too low. ' +
     'Choose a higher number to save.',
   taskLocked:
-    'This task is Done or Canceled, so it cannot be edited. ' + 'Your changes are not saved.',
+    'This task was made Done, Canceled, or Archived elsewhere, so it cannot be edited. ' +
+    'Your changes are not saved.',
   alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
+  taskTooLong: `A task can be at most 24 hours. ${SHORTEN_TASK_MESSAGE}`,
 };
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
-  return Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+  return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
 }

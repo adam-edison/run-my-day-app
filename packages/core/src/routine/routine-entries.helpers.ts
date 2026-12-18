@@ -12,8 +12,14 @@ export function findRoutineUpdateRefusals(
   request: UpdateRoutineRequest,
   saved: SavedEntries
 ): RoutineUpdateRefusal[] {
-  if (!saved.routinesById.has(request.id)) {
+  const routine = saved.routinesById.get(request.id);
+
+  if (routine === undefined) {
     return [{ rejection: 'notFound', message: null }];
+  }
+
+  if (routine.isArchived) {
+    return [{ rejection: 'routineLocked', message: null }];
   }
 
   if (!request.entries.every(entry => hasSavedEntry(entry, saved))) {

@@ -15,6 +15,8 @@ import type {
   MigratedRepeatingTask,
   MigratedTask,
   MigratedTaskStep,
+  MigratedTaskView,
+  MigratedTaskViewFilter,
 } from './migrated-task.domain';
 
 export class MigratedTaskRepository {
@@ -55,6 +57,41 @@ export class MigratedTaskRepository {
     }
 
     return row.id;
+  }
+
+  async insertBacklogTask({ userId, title }: MigratedTask): Promise<string> {
+    const result = await this.database.execute<{ id: string }>(
+      sql`insert into "task" ("user_id", "title", "status", "priority")
+        values (${userId}, ${title}, 'backlog', 'none') returning "id"`
+    );
+    const [row] = result.rows;
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no task after inserting it');
+    }
+
+    return row.id;
+  }
+
+  async insertTaskView({ userId, name, filter }: MigratedTaskView): Promise<string> {
+    const result = await this.database.execute<{ id: string }>(
+      sql`insert into "task_view" ("user_id", "name", "filter", "sorts")
+        values (${userId}, ${name}, ${JSON.stringify(filter)}::jsonb, '[]'::jsonb) returning "id"`
+    );
+    const [row] = result.rows;
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no task view after inserting it');
+    }
+
+    return row.id;
+  }
+
+  async findTaskViewFilters(viewId: string): Promise<MigratedTaskViewFilter[]> {
+    const result = await this.database.execute<MigratedTaskViewFilter>(
+      sql`select "filter" from "task_view" where "id" = ${viewId}`
+    );
+    return result.rows;
   }
 
   async insertRepeatingTask({ userId, title, repeat }: MigratedRepeatingTask): Promise<string> {
@@ -132,6 +169,13 @@ export class MigratedTaskRepository {
     await this.database.execute(
       sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "status")
         values (${userId}, ${taskId}, 0, ${title}, 60, 'ready')`
+    );
+  }
+
+  async insertReadyStepWithOneLoop({ userId, taskId, title }: MigratedTaskStep): Promise<void> {
+    await this.database.execute(
+      sql`insert into "step" ("user_id", "task_id", "position", "title", "estimate_seconds", "loop_count", "status")
+        values (${userId}, ${taskId}, 0, ${title}, 300, 1, 'ready')`
     );
   }
 

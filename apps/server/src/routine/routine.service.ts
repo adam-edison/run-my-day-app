@@ -1,7 +1,11 @@
+import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
+  findRoutinesTooLongWithTask,
   findRoutineUpdateRefusals,
+  type EstimatedTask,
   type Routine,
+  toContainerTooLongMessage,
   type RoutineEntryRequest,
   type RoutineIdRequest,
   type RoutineUpdateRefusal,
@@ -11,6 +15,8 @@ import {
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
+import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type { ClockClientInterface } from '../clock/clock.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type {
   RoutineRepositoryInterface,
@@ -18,22 +24,28 @@ import type {
   RoutineServiceInterface,
 } from './routine.domain';
 import {
+  RoutineArchivedError,
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
   RoutineTooDeepError,
+  RoutinesWithTaskTooLongError,
   RoutineTooLongError,
 } from './routine.error';
 
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, routineRepository, taskRepository }: RoutineServiceInput) {
-    this.userId = signedInUser.id;
-    this.routineRepository = routineRepository;
-    this.taskRepository = taskRepository;
+  constructor(input: RoutineServiceInput) {
+    this.userId = input.signedInUser.id;
+    this.routineRepository = input.routineRepository;
+    this.taskRepository = input.taskRepository;
+    this.activityLogRepository = input.activityLogRepository;
+    this.clockClient = input.clockClient;
   }
 
   async createRoutine(request: CreateRoutineRequest): Promise<Routine> {
@@ -70,8 +82,31 @@ export class RoutineService implements RoutineServiceInterface {
     return toRoutine(updated, saved);
   }
 
-  deleteRoutine(request: RoutineIdRequest): Promise<void> {
-    return this.routineRepository.deleteRoutine(request, this.userId);
+  async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine> {
+    const { isChanged } = await this.routineRepository.setArchived(
+      request,
+      isArchived,
+      this.userId
+    );
+
+    if (isChanged) {
+      const occurredAt = this.clockClient.now().toISOString();
+      const event = toRoutineArchiveEvent(request.id, isArchived, occurredAt);
+      await this.activityLogRepository.addEvents([event], this.userId);
+    }
+
+    return this.getRoutine(request);
+  }
+
+  async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
+    await this.routineRepository.lockRoutines(this.userId);
+    const routines = await this.findRoutines();
+    const routineNames = findRoutinesTooLongWithTask(routines, task);
+
+    if (routineNames.length > 0) {
+      const message = toContainerTooLongMessage(routineNames);
+      throw new RoutinesWithTaskTooLongError(message, routineNames);
+    }
   }
 
   private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
@@ -87,6 +122,10 @@ export class RoutineService implements RoutineServiceInterface {
 }
 
 function toRefusalError(refusal: RoutineUpdateRefusal): Error {
+  if (refusal.rejection === 'routineLocked') {
+    return new RoutineArchivedError();
+  }
+
   if (refusal.message === null) {
     return refusal.rejection === 'notFound'
       ? new RoutineNotFoundError()

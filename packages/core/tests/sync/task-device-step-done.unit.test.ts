@@ -20,6 +20,7 @@ describe('steps marked done on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -31,7 +32,11 @@ describe('steps marked done on the device', () => {
       timeSpentSeconds: 240,
     };
 
-    const change = applyStepDone(before, request, { history: [], now: '2026-12-16T11:00:00.000Z' });
+    const change = applyStepDone(before, request, {
+      history: [],
+      now: '2026-12-16T11:00:00.000Z',
+      routines: [],
+    });
 
     expect(change).toMatchObject({
       type: 'changed',
@@ -56,6 +61,7 @@ describe('steps marked done on the device', () => {
           title: 'Call',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 240,
         },
@@ -64,6 +70,7 @@ describe('steps marked done on the device', () => {
           title: 'Write it down',
           estimateSeconds: 60,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -75,7 +82,11 @@ describe('steps marked done on the device', () => {
       timeSpentSeconds: 240,
     };
 
-    const change = applyStepDone(before, request, { history: [], now: '2026-12-16T11:00:00.000Z' });
+    const change = applyStepDone(before, request, {
+      history: [],
+      now: '2026-12-16T11:00:00.000Z',
+      routines: [],
+    });
 
     expect(change).toEqual({ type: 'rejected', rejection: 'alreadyDone' });
   });

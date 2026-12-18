@@ -1,6 +1,6 @@
 import type { Step, StepRequest, Task } from './task.domain';
 
-export type StepEdit = StepRequest & Pick<Step, 'loopCount'>;
+export type StepEdit = StepRequest & Pick<Step, 'loopCount' | 'waitForDone'>;
 
 export type StepUpdate = StepEdit & Pick<Step, 'status' | 'timeSpentSeconds'>;
 
@@ -15,12 +15,14 @@ export type TaskUpdate = Pick<
   'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat' | 'lastCompletedAt'
 > & {
   steps: StepUpdate[];
+  removedRepeat?: Task['repeat'];
 };
 
 export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
 
 export type TaskUpdateResult =
-  { type: 'update'; update: TaskUpdate } | { type: 'refused'; refusal: TaskEditRefusal };
+  | { type: 'update'; update: TaskUpdate; edit: TaskEdit }
+  | { type: 'refused'; refusal: TaskEditRefusal };
 
 export interface TaskUpdateMoment {
   previousRepeat: Task['repeat'];

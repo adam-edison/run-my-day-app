@@ -24,7 +24,7 @@ test.describe('Quick add after an expired session', () => {
     await title.fill('Call the bank');
     await form.getByRole('button', { name: 'More properties' }).click();
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
-    await page.getByRole('menuitem', { name: 'Backlog' }).click();
+    await page.getByRole('menuitem', { name: 'Started' }).click();
     await expect(page.getByRole('menu')).toHaveCount(0);
     await form.getByRole('button', { name: 'Priority', exact: true }).click();
     await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();
@@ -39,13 +39,13 @@ test.describe('Quick add after an expired session', () => {
     await expect(page).toHaveURL('/tasks');
     const bank = page.getByRole('link', { name: 'Call the bank, Priority 1, Urgent', exact: true });
     await expect(bank).toBeVisible();
-    await expect(bank.getByRole('img', { name: 'Backlog' })).toBeVisible();
+    await expect(bank.getByRole('img', { name: 'Started' })).toBeVisible();
     await expect
       .poll(async () => {
         const tasks = await readServerTasks(page);
         return tasks.map(({ title: savedTitle, status }) => ({ title: savedTitle, status }));
       })
-      .toEqual([{ title: 'Call the bank', status: 'backlog' }]);
+      .toEqual([{ title: 'Call the bank', status: 'started' }]);
 
     await title.fill('Pay rent');
     await title.press('Enter');

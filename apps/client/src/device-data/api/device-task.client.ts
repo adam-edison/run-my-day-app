@@ -5,11 +5,13 @@ import {
   applyTaskSave,
   type DeviceMoment,
   type DeviceTaskChange,
+  type DeviceTaskSave,
   type OutboxChange,
   toCreateTaskRequest,
   toNewDeviceTask,
   withStepIds,
 } from '@run-my-day/core/sync';
+import { toRoutines } from '@run-my-day/core/routine';
 import {
   type CreateTaskInput,
   type CreateTaskResult,
@@ -22,7 +24,6 @@ import {
 } from '@run-my-day/core/task';
 import type {
   CompleteTaskResult,
-  DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
   RestoreProgressResult,
@@ -118,24 +119,11 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
   }
 
-  async deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
-    const { store } = await this.deviceLoader.whenLoaded(signal);
-
-    if (store.readTask(request.id) === null) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    const entry = { id: this.ids.createId(), change: { type: 'deleteTask' as const, request } };
-    store.deleteTask(request.id, { entry, itemId: request.id });
-    this.deviceLoader.queueChange();
-    return { type: 'deleted' };
-  }
-
-  private async changeTask(
+  private async changeTask<Result extends DeviceTaskSave>(
     change: Extract<OutboxChange, { request: TaskIdRequest }>,
     signal: AbortSignal,
-    apply: (before: Task, moment: DeviceMoment) => DeviceTaskChange
-  ): Promise<DeviceTaskChange> {
+    apply: (before: Task, moment: DeviceMoment) => Result
+  ): Promise<Result | DeviceTaskChange> {
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const before = store.readTask(change.request.id);
 
@@ -156,6 +144,8 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
   }
 
   private readMoment(store: DeviceStoreInterface): DeviceMoment {
-    return { history: store.readHistory(), now: this.clock.now().toISOString() };
+    const saved = store.readSavedEntries();
+    const routines = toRoutines(saved);
+    return { history: store.readHistory(), now: this.clock.now().toISOString(), routines };
   }
 }

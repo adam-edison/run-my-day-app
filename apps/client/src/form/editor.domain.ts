@@ -2,6 +2,8 @@ import type { EditorPhase } from '@run-my-day/core/editor';
 
 export interface DeleteConfirmationProps {
   title: string;
+  actionTitle?: string;
+  busyTitle?: string;
   isOpen: boolean;
   isDeleting: boolean;
   problem?: string | null;
@@ -13,17 +15,33 @@ export interface DeleteConfirmationProps {
 export interface EditorHeaderActionsProps {
   phase: EditorPhase;
   backLabel: string;
-  deleteLabel: string;
+  archiveLabel: string;
+  isArchived: boolean;
+  canArchive: boolean;
   onLeave: () => void;
   onClose: () => void;
-  onDelete: () => void;
+  onArchive: () => void;
 }
 
 export interface EditorConfirmationsProps {
-  deleteTitle: string;
+  archiveTitle: string;
   phase: EditorPhase;
-  onConfirmDelete: () => void;
-  onCancelDelete: () => void;
+  onConfirmArchive: () => void;
+  onCancelArchive: () => void;
   onLeave: () => void;
   onCancelLeave: () => void;
+}
+
+export interface UndoControls {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+}
+
+export interface SelectAndUndoButtonsProps {
+  selectLabel: string;
+  canSelect: boolean;
+  onSelect: () => void;
+  undoControls: UndoControls;
 }

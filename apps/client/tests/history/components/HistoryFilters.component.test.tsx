@@ -22,6 +22,7 @@ describe('History search and filters', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const historyApi = new HistoryApiFake([
@@ -81,7 +82,7 @@ describe('History search and filters', () => {
     expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
   });
 
-  it('finds an entry by the repeat in its detail line', async () => {
+  it('finds an entry by what happened', async () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const steps = [
       {
@@ -89,6 +90,7 @@ describe('History search and filters', () => {
         title: 'Water plants',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const historyApi = new HistoryApiFake([
@@ -125,9 +127,9 @@ describe('History search and filters', () => {
 
     expect(await screen.findByText('Added')).toBeOnTheScreen();
 
-    await user.type(screen.getByLabelText('Search history'), 'weekly');
+    await user.type(screen.getByLabelText('Search history'), 'edited');
 
-    expect(screen.getByText('Due 14 Dec · Repeats weekly on Monday')).toBeOnTheScreen();
+    expect(screen.getByText('Edited')).toBeOnTheScreen();
     expect(screen.queryByText('Added')).not.toBeOnTheScreen();
   });
 });

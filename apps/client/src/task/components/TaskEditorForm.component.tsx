@@ -13,6 +13,7 @@ import { StepList } from './StepList.component';
 import { TaskNotes } from './TaskNotes.component';
 
 export function TaskEditorForm({
+  taskId,
   title,
   titleError,
   saveStatusText,
@@ -86,6 +87,7 @@ export function TaskEditorForm({
         />
       </ReadOnlyFields>
       <TaskNotes
+        taskId={taskId}
         notes={notes}
         notesError={notesError}
         canEdit={canEdit}

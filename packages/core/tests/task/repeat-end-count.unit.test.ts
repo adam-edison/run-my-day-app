@@ -38,6 +38,7 @@ describe('a repeat that ends after a number of times', () => {
           title: 'Take a pill',
           estimateSeconds: 60,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 60,
         },

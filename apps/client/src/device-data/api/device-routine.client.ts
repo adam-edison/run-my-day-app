@@ -3,19 +3,20 @@ import {
   type CreateRoutineResult,
   createRoutineRequestSchema,
   type Routine,
+  type RoutineChangeRequest,
   type RoutineIdRequest,
   toRoutine,
   toRoutines,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
-  DeleteRoutineResult,
+  ArchiveRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   SaveRoutineResult,
 } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
-import { applyRoutineSave } from '@run-my-day/core/sync';
+import { applyRoutineArchive, applyRoutineSave } from '@run-my-day/core/sync';
 
 import type { DeviceClientInput } from '../device-data.domain';
 
@@ -42,7 +43,8 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
     const { store } = await this.device.deviceLoader.whenOpen();
     const id = parsed.data.operationId ?? this.device.ids.createId();
     const request = { ...parsed.data, operationId: id };
-    const routine = { id, createdAt: this.device.clock.now().toISOString(), name: request.name };
+    const createdAt = this.device.clock.now().toISOString();
+    const routine = { id, createdAt, name: request.name, isArchived: false };
     const entry = { id, change: { type: 'createRoutine' as const, request } };
     store.saveRoutine({ ...routine, entries: [] }, { entry, itemId: id });
     this.device.deviceLoader.queueChange();
@@ -83,22 +85,39 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
     return { type: 'saved', routine: toRoutine(result.routine, saved) };
   }
 
-  async deleteRoutine(
-    request: RoutineIdRequest,
+  archiveRoutine(
+    request: RoutineChangeRequest,
     signal: AbortSignal
-  ): Promise<DeleteRoutineResult> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+  ): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, true, signal);
+  }
 
-    if (!store.readSavedEntries().routinesById.has(request.id)) {
+  restoreRoutine(
+    request: RoutineChangeRequest,
+    signal: AbortSignal
+  ): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, false, signal);
+  }
+
+  private async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    signal: AbortSignal
+  ): Promise<ArchiveRoutineResult> {
+    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const saved = store.readSavedEntries();
+    const before = saved.routinesById.get(id);
+
+    if (before === undefined) {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const entry = {
-      id: this.device.ids.createId(),
-      change: { type: 'deleteRoutine' as const, request },
-    };
-    store.deleteRoutine(request.id, { entry, itemId: request.id });
+    const routine = applyRoutineArchive(before, isArchived);
+    const type = isArchived ? ('archiveRoutine' as const) : ('restoreRoutine' as const);
+    const entry = { id: this.device.ids.createId(), change: { type, request: { id } } };
+    store.saveRoutine(routine, { entry, itemId: id });
     this.device.deviceLoader.queueChange();
-    return { type: 'deleted' };
+    saved.routinesById.set(id, routine);
+    return { type: 'saved', routine: toRoutine(routine, saved) };
   }
 }

@@ -12,7 +12,7 @@ export {
   toNewDeviceTask,
   withStepIds,
 } from './task-device-changes.helpers';
-export { applyRoutineSave, withoutDeletedEntries } from './routine-device-changes.helpers';
+export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,
   findItemRefusals,

@@ -43,8 +43,6 @@ test.describe('renaming and deleting task views at the edges', () => {
     await page.keyboard.press('Enter');
     await moreForReading.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
-    await page.keyboard.press('Tab');
     await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(nameField).toBeFocused();

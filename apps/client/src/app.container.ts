@@ -12,9 +12,11 @@ import { SessionStateClient } from './authentication/api/session-state.client';
 import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
+import { AuthorizationPageClient } from './calendar/api/authorization-page.client';
+import { CalendarApiClient } from './calendar/api/calendar-api.client';
 import { ClockClient } from './clock/api/clock.client';
+import { ConnectionEventsClient } from './connection/api/connection-events.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
-import { ConnectionEventsClient } from './device-data/api/connection-events.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
@@ -30,9 +32,14 @@ import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
+import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
+import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
+import { ImagePickerClient } from './task-image/api/image-picker.client';
+import { TaskImageApiClient } from './task-image/api/task-image-api.client';
+import { ThemeChoiceClient } from './theme/api/theme-choice.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -76,15 +83,21 @@ export function createAppClients(): AppClients {
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new TaskViewApiClient({ serverConnection, routineApi }),
     routineApi,
+    taskCommentApi: new TaskCommentApiClient({ serverConnection }),
+    taskImageApi: new TaskImageApiClient({ serverConnection }),
+    imagePicker: new ImagePickerClient(),
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
+    connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
+    calendarApi: new CalendarApiClient({ serverConnection }),
+    authorizationPage: new AuthorizationPageClient(),
     deviceTimeZone: new DeviceTimeZoneClient(),
     deviceData,
-    connectionEvents: new ConnectionEventsClient(),
     tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     clock,
+    screenWakeLock: new ScreenWakeLockClient(),
     ids,
     authentication,
     authenticationEffects,
@@ -94,5 +107,6 @@ export function createAppClients(): AppClients {
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
+    themeChoice: new ThemeChoiceClient(),
   };
 }

@@ -2,7 +2,6 @@ import { findRoutineUpdateRefusals } from '../routine/routine-entries.helpers';
 import {
   type SavedEntries,
   type SavedRoutine,
-  type SavedRoutineEntry,
   type UpdateRoutineRequest,
   updateRoutineRequestSchema,
 } from '../routine/routine.domain';
@@ -28,14 +27,6 @@ export function applyRoutineSave(
   return { type: 'changed', routine: { ...before, name: request.name, entries } };
 }
 
-export function withoutDeletedEntries(routines: SavedRoutine[], deletedId: string): SavedRoutine[] {
-  const kept = routines.filter(routine => routine.id !== deletedId);
-  return kept.map(routine => {
-    const entries = routine.entries.filter(entry => !isEntryOf(entry, deletedId));
-    return { ...routine, entries };
-  });
-}
-
-function isEntryOf(entry: SavedRoutineEntry, id: string): boolean {
-  return 'taskId' in entry ? entry.taskId === id : entry.routineId === id;
+export function applyRoutineArchive(before: SavedRoutine, isArchived: boolean): SavedRoutine {
+  return { ...before, isArchived };
 }

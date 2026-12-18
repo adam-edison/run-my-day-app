@@ -17,10 +17,10 @@ export type OutboxChange =
   | { type: 'markStepDone'; request: MarkStepDoneRequest }
   | { type: 'completeTask'; request: TaskIdRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
-  | { type: 'deleteTask'; request: TaskIdRequest }
   | { type: 'createRoutine'; request: CreateRoutineRequest }
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }
-  | { type: 'deleteRoutine'; request: RoutineIdRequest };
+  | { type: 'archiveRoutine'; request: RoutineIdRequest }
+  | { type: 'restoreRoutine'; request: RoutineIdRequest };
 
 export interface OutboxEntry {
   id: string;

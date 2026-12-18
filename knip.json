@@ -10,10 +10,8 @@
       "ignoreFiles": ["drizzle/migrations.d.ts"]
     },
     "apps/server": {
-      "entry": ["drizzle.config.ts", "bin/*.script.ts"],
-      "drizzle": {
-        "config": []
-      }
+      "entry": ["drizzle.config.ts", "bin/*.script.ts", "tests/_fixtures/*.script.ts"],
+      "drizzle": { "config": [] }
     },
     "packages/static-checks": {
       "ignoreDependencies": ["eslint-import-resolver-typescript"],

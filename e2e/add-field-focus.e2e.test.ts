@@ -1,8 +1,9 @@
 import { createAccount, fillNewAccount } from './_fixtures/account';
 import {
   addRoutineThroughApi,
-  addTaskThroughApi,
   addTasksAndOpenRoutine,
+  addTaskThroughApi,
+  openAddPicker,
 } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -13,37 +14,41 @@ test.describe('add field focus', () => {
     { width: 393, height: 659 },
     { width: 1280, height: 800 },
   ]) {
-    test(`adds two tasks to a routine in a row with no click between them at ${size.width} by ${size.height}`, async ({
+    test(`adds two tasks to a routine in a row with the keyboard only at ${size.width} by ${size.height}`, async ({
       page,
     }) => {
       const field = page.getByRole('combobox', { name: 'Task or routine' });
+      const opener = page.getByRole('button', { name: 'Add a task or routine' });
       const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
       await page.setViewportSize(size);
       await addTasksAndOpenRoutine(page, `add-focus-${size.width}@example.com`, ['Shower']);
       await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-      await field.click();
+      await openAddPicker(page);
       await page.keyboard.type('Stretch');
       await page.keyboard.press('Enter');
 
+      await expect(field).toBeHidden();
       await expect(entries.getByRole('listitem')).toHaveText([/Stretch/]);
-      await expect(field).toHaveValue('');
-      await expect(field).toBeFocused();
+      await expect(opener).toBeFocused();
 
+      await page.keyboard.press('Enter');
+      await expect(field).toBeFocused();
       await page.keyboard.type('Vitamins');
       await page.keyboard.press('Enter');
 
+      await expect(field).toBeHidden();
       await expect(entries.getByRole('listitem')).toHaveText([/Stretch/, /Vitamins/]);
-      await expect(field).toHaveValue('');
-      await expect(field).toBeFocused();
+      await expect(opener).toBeFocused();
       await expect(page.getByText('All changes saved')).toBeVisible();
     });
   }
 
-  test('adds an included routine with Enter, then a typed task, with no click between them', async ({
+  test('adds an included routine with Enter, then a typed task, with the keyboard only', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'add-focus-included@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
@@ -53,21 +58,23 @@ test.describe('add field focus', () => {
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-    await field.click();
+    await openAddPicker(page);
     await page.keyboard.type('Cleaning');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
+    await expect(opener).toBeFocused();
 
+    await page.keyboard.press('Enter');
+    await expect(field).toBeFocused();
     await page.keyboard.type('Stretch');
     await page.keyboard.press('Enter');
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/, /Stretch/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
+    await expect(opener).toBeFocused();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
@@ -76,7 +83,7 @@ test.describe('add field focus', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
 
-    await field.click();
+    await openAddPicker(page);
     await page.keyboard.type('Shower');
     await page.keyboard.press('Enter');
 

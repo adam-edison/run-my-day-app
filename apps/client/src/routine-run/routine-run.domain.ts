@@ -24,9 +24,17 @@ export interface RunStepListProps {
   currentIndex: number;
 }
 
-export interface RunUpNextProps {
-  routineName: string;
-  nextSteps: RunStep[];
+export interface RunStepRowsProps {
+  steps: RunStep[];
+  currentIndex: number;
+  onCurrentRowLayout?: (top: number) => void;
+}
+
+export type RunStepBarProps = RunStepListProps;
+
+export interface RunStepSheetProps extends RunStepListProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export interface RunCompleteProps {
@@ -42,6 +50,7 @@ export interface RunSaveNotesProps {
 export interface CountdownProps {
   leftMilliseconds: number;
   totalMilliseconds: number;
+  isOvertime: boolean;
 }
 
 export interface RefusedStepRead {

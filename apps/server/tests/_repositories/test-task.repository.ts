@@ -1,5 +1,5 @@
 import type { Task } from '@run-my-day/core/task';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
 import { TaskRepository } from '../../src/task/task.repository';
@@ -95,6 +95,7 @@ export class TestTaskRepository {
         title,
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -119,8 +120,9 @@ export class TestTaskRepository {
   deleteTask(userId: string, id: string): Promise<void> {
     return this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).deleteTask({ id }, userId),
+      run: async transaction => {
+        await transaction.delete(task).where(eq(task.id, id));
+      },
     });
   }
 
