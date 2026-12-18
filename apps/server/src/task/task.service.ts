@@ -19,6 +19,8 @@ import {
   type Task,
   type TaskIdRequest,
   toLastCompletedAt,
+  toRemovedRepeatChange,
+  toRepeatBeforeEdit,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -101,10 +103,10 @@ export class TaskService implements TaskServiceInterface {
     const { id, title, status, priority, notes, steps, due, repeat } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
     const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
-    const previousRepeat = await this.taskRecurrenceService.findRepeatBeforeRemoval(
-      before,
-      request
-    );
+    const removedRepeats = request.undoRepeatRemoval
+      ? await this.taskRepository.findRemovedRepeats({ id }, this.userId)
+      : [];
+    const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
     const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
     const stepEdits = keepLoopCounts(before.steps, steps);
     const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
@@ -123,6 +125,7 @@ export class TaskService implements TaskServiceInterface {
       steps: savedSteps,
       due,
       repeat: savedRepeat,
+      ...toRemovedRepeatChange(before.repeat, savedRepeat),
       lastCompletedAt: toLastCompletedAt(before, savedStatus, occurredAt),
     };
     const task = await this.taskRepository.updateTask(update, this.userId);
@@ -134,12 +137,11 @@ export class TaskService implements TaskServiceInterface {
     await this.stepEditLogService.recordStepEdits(stepEdit);
     const statusEvents = toStatusChangedEvents(before, task, occurredAt);
     await this.activityLogRepository.addEvents(statusEvents, this.userId);
-    const [editEventId = null] = editEventIds;
     const wasOpen = before.status !== 'done';
     const restarted = wasOpen
       ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
       : task;
-    return { task: restarted, editEventId };
+    return { task: restarted, editEventId: taskEditEventId };
   }
 
   async deleteTask(request: TaskIdRequest): Promise<void> {
