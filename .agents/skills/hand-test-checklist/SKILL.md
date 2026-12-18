@@ -39,7 +39,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 ## 4. Put the checklist on the page
 
 - The page lists a ticket once `/tmp/test-copy/copies.json` has its copy and `~/run-my-day-hand-tests/test-steps-<number>.md` exists. The page reads its steps from that file.
-- The developer starts the checklist server once, from a terminal with Doppler access, because it restarts the port 3100 server, which runs through Doppler. The command is `cd <main checkout> && node_modules/.bin/tsx .agents/skills/hand-test-checklist/checklist-server.mts >> /tmp/test-copy/checklist-server.log 2>&1`.
+- The developer starts the checklist server once, from a terminal with Doppler access, because it restarts the port 3100 server, which runs through Doppler. The command is `cd <main checkout> && npm run checklist`. It moves the main checkout to the newest main, reinstalls packages when package-lock.json changed, and starts the server with its output in `/tmp/test-copy/checklist-server.log`.
 - When the checklist server does not answer at http://localhost:3099, ask the developer to start it with that command.
 - Watch for results with the Monitor tool, using the command `tail -n 0 -F /tmp/test-copy/checklist-server.log | grep --line-buffered -E "RESULTS|CHECKS FAILED|CONFLICTS|COPY|AUTO|Error|EADDRINUSE"` and a timeout of 30 minutes. Start it again each time it ends, while any checklist is on the page. Never use `grep -m 1` here, because `tail` keeps the command running after the first match, so it never reports.
 
