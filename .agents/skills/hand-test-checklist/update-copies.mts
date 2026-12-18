@@ -120,7 +120,7 @@ async function updateCopy(copy: Copy): Promise<void> {
   if (!mergeMain(copy)) return;
   const after = run(worktree, 'git', ['rev-parse', 'HEAD']);
   if (after === copy.commit) return;
-  const diffArguments = ['diff', '--name-only', copy.commit ?? after, after];
+  const diffArguments = ['diff', '--name-only', copy.commit ?? before, after];
   const changed = run(worktree, 'git', diffArguments).split('\n').filter(Boolean);
   if (!copy.commit || changed.includes('package-lock.json')) {
     run(worktree, 'npm', ['install']);
