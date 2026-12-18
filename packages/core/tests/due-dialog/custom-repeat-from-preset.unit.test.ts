@@ -40,7 +40,7 @@ describe('the custom repeat page opened after a preset', () => {
       today: '2026-12-15',
     });
     actor.send({ type: 'presetChosen', preset });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toEqual({
       type: 'dueDates',
@@ -62,7 +62,7 @@ describe('the custom repeat page opened after a preset', () => {
       },
       today: '2026-12-14',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-14' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toEqual({
       type: 'dueDates',
@@ -84,11 +84,11 @@ describe('the custom repeat page opened after a preset', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'intervalChanged', interval: '2' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toEqual({
       type: 'dueDates',
@@ -115,7 +115,7 @@ describe('the custom repeat page opened after a preset', () => {
       today: '2026-12-15',
     });
     actor.send({ type: 'presetChosen', preset: 'none' });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toEqual({
       type: 'dueDates',
