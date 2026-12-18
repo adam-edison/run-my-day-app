@@ -25,7 +25,7 @@ test.describe('run a routine by hand', () => {
   }) => {
     const timer = page.getByRole('timer', { name: 'Time left' });
     const current = page.getByRole('region', { name: 'Current step' });
-    const upNext = page.getByRole('region', { name: 'Up next' });
+    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await page.clock.install();
     await createAccount(page, 'run-routine@example.com');
@@ -47,8 +47,7 @@ test.describe('run a routine by hand', () => {
     await expect(current.getByText('Step 1 of 3')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     await expect(timer).toHaveText('1:00');
-    await expect(upNext).toContainText('Morning routine');
-    await expect(upNext).toContainText('Up next: Fold blanket');
+    await expect(stepBar).toContainText('Up next: Fold blanket');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
 
     await page.clock.fastForward('01:01');
@@ -57,14 +56,15 @@ test.describe('run a routine by hand', () => {
     await expect(current.getByText('Make bed', { exact: true })).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Fold blanket' })).toBeVisible();
     await expect(timer).toHaveText(/^4:5\d$|^5:00$/);
-    await expect(upNext).toContainText('Up next: Shower');
+    await expect(stepBar).toContainText('Previous: Make bed');
+    await expect(stepBar).toContainText('Up next: Shower');
 
     await page.clock.fastForward('00:20');
     await done.click();
 
     await expect(current.getByText('Step 3 of 3')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(upNext).toContainText('Last step');
+    await expect(stepBar).toContainText('Last step');
 
     await page.setViewportSize({ width: 1280, height: 800 });
     const stepList = page.getByRole('list', { name: 'Steps in this run' });
