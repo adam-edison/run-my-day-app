@@ -1,14 +1,8 @@
-export interface PageScroll {
-  offset: number;
-  visibleHeight: number;
-}
-
 export interface BottomBarContents {
   lastOffset: number;
-  lastVisibleHeight: number | null;
 }
 
-type BottomBarEvent = ({ type: 'pageScrolled' } & PageScroll) | { type: 'pageOpened' };
+type BottomBarEvent = { type: 'pageScrolled'; offset: number } | { type: 'pageOpened' };
 
 export interface BottomBarMachineTypes {
   context: BottomBarContents;
@@ -20,11 +14,6 @@ export interface BottomBarPieceInput {
   event: BottomBarEvent;
 }
 
-export const initialBottomBarContents: BottomBarContents = {
-  lastOffset: 0,
-  lastVisibleHeight: null,
-};
+export const initialBottomBarContents: BottomBarContents = { lastOffset: 0 };
 
 export const bottomBarScrollDistance = 8;
-
-export const bottomEdgeTolerance = 1;

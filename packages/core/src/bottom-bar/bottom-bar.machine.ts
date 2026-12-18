@@ -4,7 +4,6 @@ import {
   type BottomBarMachineTypes,
   type BottomBarPieceInput,
   bottomBarScrollDistance,
-  bottomEdgeTolerance,
   initialBottomBarContents,
 } from './bottom-bar.domain';
 
@@ -12,7 +11,6 @@ export function createBottomBarMachine() {
   return setup({
     types: {} as BottomBarMachineTypes,
     guards: {
-      isMovedByResize: isMovedByResize,
       isScrolledDown: isScrolledDown,
       isScrolledUp: isScrolledUp,
     },
@@ -30,7 +28,6 @@ export function createBottomBarMachine() {
       shown: {
         on: {
           pageScrolled: [
-            { guard: 'isMovedByResize', actions: 'recordOffset' },
             { guard: 'isScrolledDown', target: 'hidden', actions: 'recordOffset' },
             { guard: 'isScrolledUp', actions: 'recordOffset' },
           ],
@@ -39,7 +36,6 @@ export function createBottomBarMachine() {
       hidden: {
         on: {
           pageScrolled: [
-            { guard: 'isMovedByResize', actions: 'recordOffset' },
             { guard: 'isScrolledUp', target: 'shown', actions: 'recordOffset' },
             { guard: 'isScrolledDown', actions: 'recordOffset' },
           ],
@@ -47,19 +43,6 @@ export function createBottomBarMachine() {
       },
     },
   });
-}
-
-function isMovedByResize({ context, event }: BottomBarPieceInput): boolean {
-  assertEvent(event, 'pageScrolled');
-  const { lastOffset, lastVisibleHeight } = context;
-
-  if (lastVisibleHeight === null || event.visibleHeight === lastVisibleHeight) {
-    return false;
-  }
-
-  const bottomEdge = event.offset + event.visibleHeight;
-  const lastBottomEdge = lastOffset + lastVisibleHeight;
-  return Math.abs(bottomEdge - lastBottomEdge) <= bottomEdgeTolerance;
 }
 
 function isScrolledDown({ context, event }: BottomBarPieceInput): boolean {
@@ -74,5 +57,5 @@ function isScrolledUp({ context, event }: BottomBarPieceInput): boolean {
 
 function toOffsetContents({ event }: BottomBarPieceInput) {
   assertEvent(event, 'pageScrolled');
-  return { lastOffset: event.offset, lastVisibleHeight: event.visibleHeight };
+  return { lastOffset: event.offset };
 }

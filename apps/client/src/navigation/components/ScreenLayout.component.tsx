@@ -7,6 +7,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
+import { BottomBarSpaceContext } from '../bottom-bar-space.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
 import { ScreenHeader } from './ScreenHeader.component';
@@ -21,9 +22,10 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
   const [footerHeight, setFooterHeight] = useState(0);
   const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
   const reportScroll = useContext(PageScrollContext);
+  const barSpace = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
-  const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
-  const scrollPadding: object = { scrollPaddingBottom: footerHeight + spacing.md };
+  const bottomSpace = (hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl) + barSpace;
+  const scrollPadding: object = { scrollPaddingBottom: footerHeight + barSpace + spacing.md };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -32,12 +34,7 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
-        onScroll={({ nativeEvent }) =>
-          reportScroll({
-            offset: nativeEvent.contentOffset.y,
-            visibleHeight: nativeEvent.layoutMeasurement.height,
-          })
-        }
+        onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
       >
         <View style={[styles.column, isWide && styles.wideColumn]}>
           <ScreenHeader title={title} count={count} actions={headerActions} />
