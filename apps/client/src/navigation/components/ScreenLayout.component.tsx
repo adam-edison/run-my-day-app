@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
+import { ScreenBackgroundGlow } from '../../layout/components/ScreenBackgroundGlow.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
@@ -28,6 +29,7 @@ export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: S
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <ScreenBackgroundGlow />
       <ScrollView
         style={scrollPadding}
         contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
