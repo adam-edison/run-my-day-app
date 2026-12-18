@@ -23,6 +23,7 @@ import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
+import { ThemeChoiceClient } from './theme/api/theme-choice.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -69,5 +70,6 @@ export function createAppClients(): AppClients {
     contractVersionCheck,
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
+    themeChoice: new ThemeChoiceClient(),
   };
 }

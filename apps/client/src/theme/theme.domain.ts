@@ -1,3 +1,4 @@
+import type { ColorSchemeName, ThemeChoice } from '@run-my-day/core/theme';
 import type { ImageStyle, TextProps, TextStyle, ViewStyle } from 'react-native';
 
 type TextVariant = 'body' | 'muted' | 'label' | 'sectionTitle' | 'pageTitle' | 'error';
@@ -41,7 +42,15 @@ export interface ScreenSizes {
   quickAddPadding: number;
 }
 
-export type ColorSchemeName = 'light' | 'dark';
+export interface ThemeChoiceInterface {
+  read(): ThemeChoice;
+  save(choice: ThemeChoice): void;
+}
+
+export interface ThemeChoiceState {
+  choice: ThemeChoice;
+  choose: (choice: ThemeChoice) => void;
+}
 
 export type ScreenSizeName = 'desktop' | 'phone';
 

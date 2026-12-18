@@ -25,6 +25,7 @@ import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
+import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
@@ -46,4 +47,5 @@ export interface AppClients {
   contractVersionCheck: ContractVersionCheckInterface;
   appUpdate: AppUpdateInterface;
   passwordStrength: PasswordStrengthInterface;
+  themeChoice: ThemeChoiceInterface;
 }

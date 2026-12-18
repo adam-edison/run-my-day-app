@@ -2,12 +2,14 @@ import { DayAndTimeScreen } from '../day-and-time/components/DayAndTimeScreen.sc
 import { HealthMessage } from '../health/components/HealthMessage.component';
 import { BackButton } from '../navigation/components/BackButton.component';
 import { ScreenLayout } from '../navigation/components/ScreenLayout.component';
+import { DisplaySettings } from '../theme/components/DisplaySettings.component';
 
 export default function Settings() {
   return (
     <ScreenLayout title="Settings">
       <BackButton />
       <DayAndTimeScreen />
+      <DisplaySettings />
       <HealthMessage />
     </ScreenLayout>
   );
