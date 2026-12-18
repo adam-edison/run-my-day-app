@@ -78,7 +78,9 @@ test.describe('add field focus', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('adds two new tasks in a row and keeps the field focused', async ({ page }) => {
+  test('closes the picker when a new task is added, lists the task, and focuses the add button', async ({
+    page,
+  }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
@@ -87,16 +89,9 @@ test.describe('add field focus', () => {
     await page.keyboard.type('Shower');
     await page.keyboard.press('Enter');
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-
-    await page.keyboard.type('Floss');
-    await page.keyboard.press('Enter');
-
-    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Floss/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
   });
 
   test('adds two routines in a row with no click between them', async ({ page }) => {

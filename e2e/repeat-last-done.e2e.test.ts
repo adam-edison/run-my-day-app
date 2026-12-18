@@ -11,7 +11,7 @@ import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { isAbove } from './_fixtures/boxes';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { readCrowdedTaskRowLayout } from './_fixtures/task-row-layout';
-import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
+import { addTaskWithLoopedStepsThroughApi, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -56,7 +56,7 @@ test.describe('the last done date of a repeating task', () => {
         plantsRepeat.getByText(weekday, { exact: true }),
         plantsLastDone,
       ],
-      estimate: plants.getByText(/^\d+ min$/),
+      estimate: plants.getByText(/^\d+ h \d+ min$/),
     };
 
     await page.goto('/create-account');
@@ -66,7 +66,11 @@ test.describe('the last done date of a repeating task', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
-    await addAndOpenTask(page, 'Water the plants');
+    await expect(page.getByLabel('Task title')).toBeVisible();
+    const plantsId = await addTaskWithLoopedStepsThroughApi(page, 'Water the plants', [
+      { title: 'Water', estimateSeconds: 5400, loopCount: 1 },
+    ]);
+    await page.goto('/tasks/' + plantsId);
     await chooseDueDateWithRepeat(page, toIsoDate(today), `Weekly on ${toWeekdayName(today)}`);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
