@@ -21,6 +21,7 @@ describe('routines screen', () => {
         id: 'morning',
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Morning routine',
+        isArchived: false,
         entries: [
           {
             id: 'e1',
@@ -58,7 +59,13 @@ describe('routines screen', () => {
           },
         ],
       },
-      { id: 'evening', createdAt: '2026-12-10T11:00:00.000Z', name: 'Bedtime', entries: [] },
+      {
+        id: 'evening',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        name: 'Bedtime',
+        isArchived: false,
+        entries: [],
+      },
     ]);
 
     await openTasks(createAppClientsFake({ routineApi }), '/routines');
@@ -74,6 +81,32 @@ describe('routines screen', () => {
       '0 tasks · 0 steps · 0 min',
     ]);
     expect(screen.getByRole('tab', { name: 'Routines 2' })).toBeSelected();
+  });
+
+  it('leaves the archived "Cleaning routine" out of the list and the count', async () => {
+    const routineApi = new RoutineApiFake([
+      {
+        id: 'cleaning',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        name: 'Cleaning routine',
+        isArchived: true,
+        entries: [],
+      },
+      {
+        id: 'evening',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        name: 'Bedtime',
+        isArchived: false,
+        entries: [],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+
+    const list = await screen.findByLabelText('Routines');
+    expect(within(list).getByText('Bedtime')).toBeOnTheScreen();
+    expect(within(list).queryByText('Cleaning routine')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
   });
 
   it('adds a routine with the typed name and clears the field', async () => {

@@ -30,6 +30,7 @@ describe('repeat changes on the History page', () => {
           changes: { repeat: { old: weekly, new: null } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,
@@ -110,6 +111,7 @@ describe('repeat changes on the History page', () => {
           changes: { repeat: { old: once, new: null } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,

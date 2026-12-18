@@ -44,6 +44,7 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
@@ -98,6 +99,7 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [
         {
           id: taskId,

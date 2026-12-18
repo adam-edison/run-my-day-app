@@ -2,6 +2,7 @@ import { screen, within } from 'expo-router/testing-library';
 
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { HistoryApiFake } from '../../_fakes/history/history-api.fake';
+import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -68,6 +69,57 @@ describe('History screen', () => {
     expect(within(earlier).getByText('10:00')).toBeOnTheScreen();
     expect(within(earlier).getByText('Pay rent')).toBeOnTheScreen();
     expect(within(earlier).getByText('Added')).toBeOnTheScreen();
+  });
+
+  it('lists a routine archived and restored by its name, under the Routine kind', async () => {
+    const routineId = '8b0c2d4e-6f8a-4b0c-9d2e-4f6a8b0c2d4e';
+    const historyApi = new HistoryApiFake([
+      {
+        id: '1a3c5e7a-9b1d-4f3a-8c5e-7a9b1d3f5a7c',
+        occurredAt: '2026-12-18T14:00:00.000Z',
+        itemType: 'routine',
+        itemId: routineId,
+        eventType: 'archived',
+        changes: { isArchived: { old: false, new: true } },
+      },
+      {
+        id: '2b4d6f8b-0c2e-4a4b-9d6f-8b0c2e4a6b8d',
+        occurredAt: '2026-12-18T14:30:00.000Z',
+        itemType: 'routine',
+        itemId: routineId,
+        eventType: 'restored',
+        changes: { isArchived: { old: true, new: false } },
+      },
+    ]);
+    const routineApi = new RoutineApiFake([
+      {
+        id: routineId,
+        createdAt: '2026-12-10T10:00:00.000Z',
+        name: 'Cleaning routine',
+        isArchived: false,
+        entries: [],
+      },
+    ]);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+
+    await openTasks(createAppClientsFake({ historyApi, routineApi, clock }), '/history');
+
+    const today = await screen.findByLabelText('Today · Fri 18 Dec');
+    const texts = within(today)
+      .getAllByText(/./)
+      .map(text => text.props.children);
+
+    expect(texts).toEqual([
+      'Today · Fri 18 Dec',
+      '9:30',
+      'Cleaning routine',
+      'Restored',
+      'Routine',
+      '9:00',
+      'Cleaning routine',
+      'Archived',
+      'Routine',
+    ]);
   });
 
   it('says nothing has happened yet when the activity log is empty', async () => {

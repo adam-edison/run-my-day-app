@@ -4,6 +4,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { ReactNode } from 'react';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
@@ -116,13 +117,6 @@ export interface CopiedStepsInterface {
   getSteps(): StepDraft[];
   subscribe(listener: () => void): () => void;
   copy(steps: StepDraft[]): void;
-}
-
-export interface UndoControls {
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
 }
 
 export interface StepSelectionBarProps {

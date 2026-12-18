@@ -8,6 +8,7 @@ import {
   isPageInsideScreenWidth,
 } from './boxes';
 import type {
+  ArchivableTask,
   CreatedTask,
   IncludedRoutine,
   RunScreenLayout,
@@ -141,8 +142,20 @@ export async function readRunStepSheetLayout(
   };
 }
 
-export async function deleteTask(page: Page, task: CreatedTask): Promise<void> {
-  await page.request.delete(`/api/tasks/${task.id}`, {
+export async function archiveTask(page: Page, task: CreatedTask): Promise<void> {
+  const response = await page.request.get(`/api/tasks/${task.id}`, {
+    headers: CSRF_HEADERS,
+    failOnStatusCode: true,
+  });
+  const saved: ArchivableTask = await response.json();
+  await page.request.patch(`/api/tasks/${task.id}`, {
+    data: {
+      title: saved.title,
+      steps: saved.steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds })),
+      due: saved.due,
+      repeat: saved.repeat,
+      status: 'archived',
+    },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });

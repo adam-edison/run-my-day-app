@@ -76,7 +76,7 @@ test.describe('routines inside routines', () => {
     );
   });
 
-  test('follows an inner routine changed and a task deleted in another tab', async ({
+  test('follows an inner routine changed in another tab, and keeps a task archived there', async ({
     page,
     context,
   }) => {
@@ -105,16 +105,16 @@ test.describe('routines inside routines', () => {
 
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Sweep floor', exact: true }).click();
-    await otherTab.getByRole('button', { name: 'Delete task' }).click();
-    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
-    await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
-    await deleted;
+    await otherTab.getByRole('button', { name: 'Archive task' }).click();
+    const archived = otherTab.waitForResponse('**/rpc/tasks/update');
+    await otherTab.getByRole('button', { name: 'Archive', exact: true }).click();
+    await archived;
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
+    await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
     await expect(
-      page.getByText('2 tasks · 2 steps · 10 min', { exact: true }).filter({ visible: true })
+      page.getByText('3 tasks · 3 steps · 15 min', { exact: true }).filter({ visible: true })
     ).toBeVisible();
   });
 

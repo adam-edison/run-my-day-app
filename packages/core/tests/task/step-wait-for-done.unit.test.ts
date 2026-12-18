@@ -134,6 +134,7 @@ describe('wait for done on a step', () => {
           changes: { waitForDone: { old: true, new: false } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',

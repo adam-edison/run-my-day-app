@@ -1,5 +1,5 @@
 import { type CommentState, toCommentEditAction } from '@run-my-day/core/activity-log';
-import { isTerminalStatus } from '@run-my-day/core/task';
+import { isLockedStatus } from '@run-my-day/core/task';
 import type {
   AddTaskCommentRequest,
   EditTaskCommentRequest,
@@ -84,7 +84,7 @@ export class TaskCommentService implements TaskCommentServiceInterface {
   private async lockOpenTask(taskId: string): Promise<void> {
     const task = await this.taskRepository.lockTask({ id: taskId }, this.userId);
 
-    if (isTerminalStatus(task.status)) {
+    if (isLockedStatus(task.status)) {
       throw new TaskLockedError();
     }
   }

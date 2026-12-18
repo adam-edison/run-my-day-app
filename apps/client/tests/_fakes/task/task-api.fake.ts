@@ -22,7 +22,6 @@ import {
 } from '@run-my-day/core/task';
 import type {
   CompleteTaskResult,
-  DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
   RestoreProgressResult,
@@ -50,7 +49,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly savedRequests: UpdateTaskRequest[] = [];
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly completedTasks: TaskIdRequest[] = [];
-  readonly deletedTasks: TaskIdRequest[] = [];
   private readonly savedTasks: Task[];
   private readonly taskIdsByOperation = new Map<string, string>();
   private readonly now: string;
@@ -181,17 +179,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.repeat = request.repeat;
     task.lastCompletedAt = request.lastCompletedAt;
     return { type: 'restored', task: { ...task } };
-  }
-
-  async deleteTask(request: TaskIdRequest): Promise<DeleteTaskResult> {
-    this.deletedTasks.push(request);
-    const index = this.savedTasks.findIndex(task => task.id === request.id);
-    if (index === -1) {
-      return { type: 'rejected', rejection: 'notFound' };
-    }
-
-    this.savedTasks.splice(index, 1);
-    return { type: 'deleted' };
   }
 
   private changeProgress(id: string, change: (steps: Step[]) => Step[]): Task | null {

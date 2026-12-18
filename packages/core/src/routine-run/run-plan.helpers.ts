@@ -26,9 +26,13 @@ export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: st
 }
 
 function toEntryTasks(routine: Routine): Task[] {
-  return routine.entries.flatMap(entry =>
-    'task' in entry ? [entry.task] : toEntryTasks(entry.routine)
-  );
+  return routine.entries.flatMap(entry => {
+    if ('task' in entry) {
+      return [entry.task];
+    }
+
+    return entry.routine.isArchived ? [] : toEntryTasks(entry.routine);
+  });
 }
 
 function toOpenRunSteps(task: Task): RunStep[] {

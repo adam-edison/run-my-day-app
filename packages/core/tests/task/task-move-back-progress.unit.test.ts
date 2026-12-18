@@ -126,4 +126,80 @@ describe('a Done task moves back to another status', () => {
     expect(canceled.map(step => [step.status, step.timeSpentSeconds])).toEqual([['ready', null]]);
     expect(toStatusAfterSteps(canceled, 'canceled')).toBe('canceled');
   });
+
+  it('keeps the steps of Done "Clean kitchen" when it is archived, and resets them when it is restored to Ready', () => {
+    const steps = [
+      {
+        id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'done' as const,
+        timeSpentSeconds: 720,
+      },
+    ];
+    const stepEdits = [
+      {
+        id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+      },
+    ];
+    const done = { status: 'done' as const, steps };
+    const archived = { status: 'archived' as const, steps };
+
+    const archivedSteps = keepStepProgress(done, stepEdits, 'archived');
+    const undoneSteps = keepStepProgress(archived, stepEdits, 'done');
+    const restoredSteps = keepStepProgress(archived, stepEdits, 'ready');
+
+    expect(archivedSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
+      ['done', 720],
+    ]);
+    expect(toStatusAfterSteps(archivedSteps, 'archived')).toBe('archived');
+    expect(undoneSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([['done', 720]]);
+    expect(restoredSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
+      ['ready', null],
+    ]);
+    expect(toStatusAfterSteps(restoredSteps, 'ready')).toBe('ready');
+  });
+
+  it('keeps the progress of a Started task when it is archived and restored', () => {
+    const steps = [
+      {
+        id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'done' as const,
+        timeSpentSeconds: 720,
+      },
+      {
+        id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
+        title: 'Counters',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
+    ];
+    const stepEdits = steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
+      id,
+      title,
+      estimateSeconds,
+      loopCount,
+      waitForDone,
+    }));
+
+    const restoredSteps = keepStepProgress({ status: 'archived', steps }, stepEdits, 'started');
+
+    expect(restoredSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
+      ['done', 720],
+      ['ready', null],
+    ]);
+  });
 });

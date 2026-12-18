@@ -6,7 +6,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task comments', () => {
-  test('adds two comments, edits one, deletes the other, finds the result after a reload, and logs each change with its task', async ({
+  test('adds two comments, edits one, deletes the other, finds the result after a reload, logs each change with its task, and keeps the comments read-only when the task is archived', async ({
     page,
   }) => {
     const account = {
@@ -155,25 +155,24 @@ test.describe('task comments', () => {
       await expect(button).toBeDisabled();
     }
 
-    await page.getByRole('button', { name: 'Delete task' }).click();
-    await page
-      .getByRole('dialog', { name: 'Delete this task?' })
-      .getByRole('button', { name: 'Delete' })
-      .click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
+    await expect(rows).toHaveText([/Called the plumber/, /Valve ordered, arrives Friday/]);
+    await expect(newComment).not.toBeEditable();
+    for (const button of await rows.getByRole('button', { name: /comment$/ }).all()) {
+      await expect(button).toBeDisabled();
+    }
     const finalLog = await page.request.get('/api/activity-log', { headers: csrf });
-    const finalEvents: { itemType: string; eventType: string }[] = await finalLog.json();
+    const finalEvents: { itemType: string; eventType: string; changes: object }[] =
+      await finalLog.json();
     const deletions = finalEvents.filter(
       event => event.itemType === 'comment' && event.eventType === 'deleted'
     );
-    expect(deletions.slice(-2)).toEqual([
+    expect(deletions).toEqual([
       expect.objectContaining({
         taskId,
-        changes: { text: { old: 'Called the plumber', new: null } },
-      }),
-      expect.objectContaining({
-        taskId,
-        changes: { text: { old: 'Valve ordered, arrives Friday', new: null } },
+        changes: { text: { old: 'Plumber says the valve is worn', new: null } },
       }),
     ]);
   });

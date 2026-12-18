@@ -14,6 +14,39 @@ afterEach(() => {
 });
 
 describe('a Done or Canceled task in the task editor', () => {
+  it('greys out every field but the status of an Archived task', async () => {
+    const task = {
+      id: 'a',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      status: 'archived' as const,
+      priority: 'none' as const,
+      notes: '',
+      due: null,
+      repeat: null,
+      title: 'Old report',
+      steps: [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Old report',
+          estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          status: 'ready' as const,
+          timeSpentSeconds: null,
+        },
+      ],
+    };
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+
+    expect(await screen.findByRole('button', { name: 'Status, Archived' })).toBeEnabled();
+    expect(screen.getByLabelText('Title')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeDisabled();
+    expect(screen.getByLabelText('Due')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Archive task' })).toBeDisabled();
+  });
+
   it('greys out every field of a Done task, and Undo of its completion makes them work again', async () => {
     const task = {
       id: 'a',
@@ -54,7 +87,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Select steps' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Delete task' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Archive task' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
