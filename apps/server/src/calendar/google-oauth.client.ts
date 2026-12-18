@@ -14,6 +14,7 @@ import {
 } from './calendar.domain';
 import {
   CalendarNotConfiguredError,
+  GoogleClientRefusedError,
   GoogleGrantRejectedError,
   GoogleRequestError,
 } from './calendar.error';
@@ -27,7 +28,13 @@ const tokenResponseSchema = z.looseObject({
 
 const accessTokenResponseSchema = z.looseObject({ access_token: z.string().min(1) });
 
-const rejectedGrantResponseSchema = z.looseObject({ error: z.literal('invalid_grant') });
+const rejectedGrantResponseSchema = z.looseObject({
+  error: z.enum(['invalid_grant', 'unauthorized_client']),
+});
+
+const refusedClientResponseSchema = z.looseObject({
+  error: z.enum(['invalid_client', 'deleted_client']),
+});
 
 export class GoogleOAuthClient implements GoogleOAuthClientInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
@@ -56,9 +63,8 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
 
   async exchangeCode({ code, codeVerifier }: CodeExchange): Promise<GoogleGrant> {
     const credentials = this.requireCredentials();
-    const { redirectUri, endpoints } = this.googleCalendar;
-
-    const response = await this.post('token', endpoints.token, {
+    const { redirectUri } = this.googleCalendar;
+    const { response, body } = await this.requestToken('token', {
       grant_type: 'authorization_code',
       code,
       code_verifier: codeVerifier,
@@ -66,7 +72,11 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
       client_secret: credentials.clientSecret,
       redirect_uri: redirectUri,
     });
-    const body: unknown = await response.json();
+
+    if (!response.ok) {
+      throw new GoogleRequestError(`Google answered the token request with ${response.status}`);
+    }
+
     const grant = tokenResponseSchema.safeParse(body);
 
     if (!grant.success) {
@@ -84,13 +94,12 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
 
   async refreshAccessToken(refreshToken: string): Promise<string> {
     const credentials = this.requireCredentials();
-    const response = await this.send('refresh', this.googleCalendar.endpoints.token, {
+    const { response, body } = await this.requestToken('refresh', {
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
       client_id: credentials.clientId,
       client_secret: credentials.clientSecret,
     });
-    const body = await this.readJson(response);
 
     if (rejectedGrantResponseSchema.safeParse(body).success) {
       throw new GoogleGrantRejectedError();
@@ -105,13 +114,30 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
     return answer.data.access_token;
   }
 
-  private async readJson(response: Response): Promise<unknown> {
+  private async requestToken(
+    request: string,
+    fields: Record<string, string>
+  ): Promise<{ response: Response; body: unknown }> {
+    const response = await this.send(request, this.googleCalendar.endpoints.token, fields);
+    const body = await this.readJson(request, response);
+
+    if (refusedClientResponseSchema.safeParse(body).success) {
+      throw new GoogleClientRefusedError();
+    }
+
+    return { response, body };
+  }
+
+  private async readJson(request: string, response: Response): Promise<unknown> {
     try {
       return await response.json();
     } catch (error) {
-      throw new GoogleRequestError('Google sent a refresh answer that is not JSON', {
-        cause: error,
-      });
+      throw new GoogleRequestError(
+        `Google sent a ${request} answer with ${response.status} that is not JSON`,
+        {
+          cause: error,
+        }
+      );
     }
   }
 

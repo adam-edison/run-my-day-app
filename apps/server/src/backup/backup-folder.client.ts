@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, rename, rm, stat } from 'node:fs/promises';
+import type { Dirent } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 import {
   type Backup,
@@ -60,4 +61,27 @@ export class BackupFolderClient implements BackupFolderClientInterface {
   async deleteFileIfPresent(path: string): Promise<void> {
     await rm(path, { force: true });
   }
+
+  async writeFile(path: string, bytes: Uint8Array): Promise<void> {
+    const folder = dirname(path);
+    await mkdir(folder, { recursive: true });
+    await writeFile(path, bytes);
+  }
+
+  async readFile(path: string): Promise<Uint8Array> {
+    const buffer = await readFile(path);
+    return new Uint8Array(buffer);
+  }
+
+  async listFiles(folder: string): Promise<string[]> {
+    const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+    const files = entries.filter(entry => entry.isFile());
+    return files.map(entry => toRelativeKey(folder, entry));
+  }
+}
+
+function toRelativeKey(folder: string, entry: Dirent): string {
+  const path = join(entry.parentPath, entry.name);
+  const relativePath = relative(folder, path);
+  return relativePath.split(sep).join('/');
 }

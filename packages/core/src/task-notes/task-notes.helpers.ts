@@ -1,5 +1,6 @@
 import markdownIt, { type Token } from 'markdown-it';
 
+import { isOwnImage, splitImages, toImageBlock } from './task-notes-image.helpers';
 import { locate, toCodeSource, toLineStarts, toLocator } from './task-notes-source.helpers';
 import type {
   NoteBlock,
@@ -75,13 +76,35 @@ function addCodeBlock(stack: NoteContainer[], token: Token, parse: NoteParse): v
 function addTextBlock(stack: NoteContainer[], token: Token, parse: NoteParse): void {
   const { previous } = parse;
   const locator = toLocator(token, parse);
-  const spans = toSpans(token.children ?? [], locator);
 
   if (previous?.type === 'heading_open') {
+    const spans = toSpans(token.children ?? [], locator);
     const levelText = previous.tag.slice(1);
     const level = Number(levelText);
     addBlock(stack, { type: 'heading', level, spans });
-  } else {
+    return;
+  }
+
+  const pieces = splitImages(token.children ?? []);
+
+  for (const piece of pieces) {
+    addParagraphPiece(stack, piece, locator);
+  }
+}
+
+function addParagraphPiece(stack: NoteContainer[], piece: Token[], locator: NoteLocator): void {
+  const [first] = piece;
+
+  if (piece.length === 1 && first !== undefined && isOwnImage(first)) {
+    const imageBlock = toImageBlock(first, locator);
+    addBlock(stack, imageBlock);
+    return;
+  }
+
+  const spans = toSpans(piece, locator);
+  const hasText = spans.some(span => span.text.trim() !== '');
+
+  if (hasText) {
     addBlock(stack, { type: 'paragraph', spans });
   }
 }

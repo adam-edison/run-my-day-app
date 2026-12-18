@@ -17,7 +17,7 @@ export const COMMENT_SAVE_ERRORS: Record<TaskCommentRejection, string> = {
   notFound: 'This task or comment could not be found.',
   unauthorized: 'Your session expired, so this comment change was not saved.',
   forbidden: 'You do not have permission to change these comments.',
-  taskLocked: 'This task was made Done or Canceled elsewhere, so its comments cannot change.',
+  taskLocked: 'This task is now Done, Canceled, or Archived, so its comments cannot change.',
 };
 
 export const COMMENT_LOAD_ERRORS: Record<TaskCommentRejection | 'failed', string> = {

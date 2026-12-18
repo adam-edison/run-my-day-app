@@ -16,7 +16,7 @@ import {
   isPageInsideScreenWidth,
   isStacked,
 } from './boxes';
-import type { CalendarCardLayout, CalendarDialogLayout } from './layout.domain';
+import type { CalendarCardLayout, CalendarDialogLayout } from './calendar-layout.domain';
 import { expect, test } from './test-with-server';
 
 export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
