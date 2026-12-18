@@ -86,7 +86,7 @@ export function TaskNotes({
           />
         </ReadOnlyFields>
       )}
-      <FormErrorMessage message={upload.errorMessage} />
+      <FormErrorMessage message={canEdit ? upload.errorMessage : null} />
     </View>
   );
 }

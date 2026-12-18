@@ -59,6 +59,27 @@ describe('images in task notes and comments', () => {
     expect(taskImageApi.uploads).toEqual([]);
   });
 
+  it('hides "This image is larger than 20 MB." under the comment field once the task is Done', async () => {
+    const oneStepTask = toOneStepTask('a', 'Fix the bike light', 'ready');
+    const step = { ...oneStepTask.steps[0]!, id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f' };
+    const taskApi = new TaskApiFake([{ ...oneStepTask, steps: [step] }]);
+    const image = new File([new Uint8Array(20 * 1024 * 1024 + 1)], 'large.jpg', {
+      type: 'image/jpeg',
+    });
+    const imagePicker = new ImagePickerFake([image]);
+    await openTasks(createAppClientsFake({ taskApi, imagePicker }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.press((await screen.findAllByRole('button', { name: 'Add image' })).at(-1)!);
+    await screen.findByText('This image is larger than 20 MB.');
+
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
+    await screen.findByRole('button', { name: 'Status, Done' });
+
+    expect(screen.queryByText('This image is larger than 20 MB.')).toBeNull();
+  });
+
   it('shows the locked message when the task was made Done elsewhere, and keeps the notes', async () => {
     const task = { ...toOneStepTask('a', 'Fix the bike light', 'ready'), notes: 'Old light' };
     const taskApi = new TaskApiFake([task]);
@@ -72,7 +93,7 @@ describe('images in task notes and comments', () => {
 
     expect(
       await screen.findByText(
-        'This task was made Done or Canceled elsewhere, so images cannot be added.'
+        'This task is now Done, Canceled, or Archived, so images cannot be added.'
       )
     ).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.notes)).toEqual(['Old light']);

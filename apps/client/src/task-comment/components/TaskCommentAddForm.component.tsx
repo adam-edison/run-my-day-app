@@ -38,7 +38,7 @@ export function TaskCommentAddForm({
       />
       <FormErrorMessage message={saveError} />
       {isUnconfirmed && <FormErrorMessage message={UNCONFIRMED_COMMENT_MESSAGE} />}
-      <FormErrorMessage message={imageUpload.errorMessage} />
+      <FormErrorMessage message={canAddImage ? imageUpload.errorMessage : null} />
       <View style={styles.buttons}>
         {canAddImage && (
           <AddImageButton
