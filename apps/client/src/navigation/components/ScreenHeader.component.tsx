@@ -6,28 +6,37 @@ import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
-import type { ScreenHeaderProps } from '../navigation.domain';
+import type { ActionRowProps, ScreenHeaderProps } from '../navigation.domain';
 import { AccountMenu } from './AccountMenu.component';
 import { AreaTabs } from './AreaTabs.component';
 import { CaptureButton } from './CaptureButton.component';
 
-export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
+export function ScreenHeader({ title, breadcrumbs, count, actions }: ScreenHeaderProps) {
   const styles = useStyles();
   const { area, page } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
 
+  if (breadcrumbs) {
+    return (
+      <View style={styles.nestedHeader}>
+        <ActionRow actions={actions}>
+          <View style={styles.grow} />
+        </ActionRow>
+        {breadcrumbs}
+        <ThemedText role="heading" variant="pageTitle">
+          {title}
+        </ThemedText>
+      </View>
+    );
+  }
+
   if (area === null || page === null) {
     return (
-      <View style={styles.row}>
-        {actions?.start}
+      <ActionRow actions={actions}>
         <ThemedText role="heading" variant="pageTitle" style={styles.grow}>
           {title}
         </ThemedText>
-        {actions?.end}
-        {!isPhone && <CaptureButton />}
-        <ConnectionBadge />
-        <AccountMenu />
-      </View>
+      </ActionRow>
     );
   }
 
@@ -52,8 +61,25 @@ export function ScreenHeader({ title, count, actions }: ScreenHeaderProps) {
   );
 }
 
+function ActionRow({ actions, children }: ActionRowProps) {
+  const styles = useStyles();
+  const isPhone = useScreenSizeName() === 'phone';
+
+  return (
+    <View style={styles.row}>
+      {actions?.start}
+      {children}
+      {actions?.end}
+      {!isPhone && <CaptureButton />}
+      <ConnectionBadge />
+      <AccountMenu />
+    </View>
+  );
+}
+
 const useStyles = themedStyles(colors => ({
   areaHeader: { gap: spacing.md },
+  nestedHeader: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   grow: { flex: 1 },
   areaName: {

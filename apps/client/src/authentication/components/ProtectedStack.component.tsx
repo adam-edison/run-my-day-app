@@ -32,7 +32,7 @@ export function ProtectedStack() {
           <Stack.Protected guard={isAppShown}>
             <Stack.Screen name="index" />
             <Stack.Screen name="routines/index" />
-            <Stack.Screen name="routines/[id]" />
+            <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
             <Stack.Screen name="routines/[id]/run" />
             <Stack.Screen name="tasks/index" />
             <Stack.Screen name="tasks/[id]" />
@@ -50,4 +50,8 @@ export function ProtectedStack() {
       </AppNavigation>
     </ConnectionContext>
   );
+}
+
+function toScreenId(_name: string, params: Record<string, unknown>): string {
+  return String(params.id);
 }
