@@ -1,5 +1,5 @@
 {
-  "id": "8be373db-1f48-46c7-92fd-60246758bd28",
+  "id": "f6c5aa51-2b83-4003-90b8-6cc2ed0cc649",
   "prevId": "de2f8b22-5853-47f0-b493-2735a66de7f1",
   "version": "7",
   "dialect": "postgresql",
@@ -930,13 +930,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "is_archived": {
-          "name": "is_archived",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {
@@ -1382,6 +1375,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "removed_repeat": {
+          "name": "removed_repeat",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "priority": {
           "name": "priority",
           "type": "text",
@@ -1482,7 +1481,7 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'backlog', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status\" in ('inbox', 'backlog', 'ready', 'started', 'done', 'canceled')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

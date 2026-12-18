@@ -66,6 +66,19 @@ export type Routine = z.infer<typeof routineSchema>;
 
 export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: EstimatedRoutine };
 
+export interface EstimatedTask {
+  id: string;
+  steps: EstimatedStep[];
+}
+
+export type TaskHoldingEntry = { task: EstimatedTask } | { routine: TaskHoldingRoutine };
+
+export interface TaskHoldingRoutine {
+  id: string;
+  name: string;
+  entries: TaskHoldingEntry[];
+}
+
 export interface RoutineCounts {
   taskCount: number;
   stepCount: number;
