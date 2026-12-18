@@ -10,6 +10,7 @@ export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
+  setTitle: (title: string | null) => void;
 }
 
 export type ViewElement = ComponentRef<typeof View>;

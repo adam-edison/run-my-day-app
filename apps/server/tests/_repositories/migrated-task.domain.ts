@@ -51,3 +51,13 @@ export interface MigratedEventChanges extends Record<string, unknown> {
   eventType: string;
   changes: object;
 }
+
+export interface MigratedTaskView {
+  userId: string;
+  name: string;
+  filter: object;
+}
+
+export interface MigratedTaskViewFilter extends Record<string, unknown> {
+  filter: object;
+}
