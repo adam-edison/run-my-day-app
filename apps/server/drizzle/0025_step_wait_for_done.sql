@@ -9,15 +9,11 @@ SET "changes" = "changes" || '{"waitForDone": {"old": false, "new": null}}'::jso
 WHERE "item_type" = 'step' AND "event_type" = 'deleted' AND NOT "changes" ? 'waitForDone';
 --> statement-breakpoint
 UPDATE "activity_log"
-SET "changes" = jsonb_set("changes", '{steps,old}', (
-	SELECT jsonb_agg("value" || '{"waitForDone": false}'::jsonb ORDER BY "ordinality")
-	FROM jsonb_array_elements("changes" #> '{steps,old}') WITH ORDINALITY
+SET "changes" = jsonb_set("changes", '{steps}', (
+	SELECT jsonb_object_agg("side", CASE WHEN jsonb_typeof("list") = 'array' THEN (
+		SELECT jsonb_agg("step" || '{"waitForDone": false}'::jsonb ORDER BY "position")
+		FROM jsonb_array_elements("list") WITH ORDINALITY AS "steps"("step", "position")
+	) ELSE "list" END)
+	FROM jsonb_each("changes" -> 'steps') AS "sides"("side", "list")
 ))
-WHERE "item_type" = 'task' AND jsonb_typeof("changes" #> '{steps,old}') = 'array';
---> statement-breakpoint
-UPDATE "activity_log"
-SET "changes" = jsonb_set("changes", '{steps,new}', (
-	SELECT jsonb_agg("value" || '{"waitForDone": false}'::jsonb ORDER BY "ordinality")
-	FROM jsonb_array_elements("changes" #> '{steps,new}') WITH ORDINALITY
-))
-WHERE "item_type" = 'task' AND jsonb_typeof("changes" #> '{steps,new}') = 'array';
+WHERE "item_type" = 'task' AND jsonb_typeof("changes" -> 'steps') = 'object';
