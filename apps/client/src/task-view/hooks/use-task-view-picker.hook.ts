@@ -1,4 +1,6 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import { toUnarchivedTasks } from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/task-view-builder';
@@ -12,6 +14,7 @@ import {
   toDraftQuery,
   toFoundChoices,
   toKnownViews,
+  toNewTaskValues,
   toPickedTasks,
   toShownQuery,
   type ShownTaskViewQuery,
@@ -92,6 +95,9 @@ export function useTaskViewPicker(
     onRetry: refresh,
   };
 
+  const { today } = toDueCalendarSettings(input);
+  const newTaskQuery = { filter: shownQuery.query.filter, defaults: emptyNewTaskDraft, today };
+  const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const pickedTasks = toPickedTasks(input);
   const { filter, sorts } = toDraftQuery(context);
   const filterBuilderProps: FilterBuilderProps = {
@@ -113,6 +119,7 @@ export function useTaskViewPicker(
     isQueried,
     conditionCount: toConditionCount(shownQuery.query.filter),
     chosenName: chosenView?.name ?? allTasksName,
+    newTaskValues,
     isNarrowed: isQueried || search.trim() !== '',
     search,
     pickedTasks,

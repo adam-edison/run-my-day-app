@@ -17,7 +17,7 @@ import type {
   TaskViewSortValuePair,
 } from './task-view.domain';
 
-const hiddenStatuses = new Set<TaskStatus>(['inbox', 'archived']);
+const hiddenStatuses = new Set<TaskStatus>(['archived']);
 
 export function toTaskViewTasks<ViewTask extends Task>(
   { filter, sorts }: TaskViewQuery,
@@ -38,6 +38,18 @@ export function toTaskViewTasks<ViewTask extends Task>(
 
 export function toUnarchivedTasks<ViewTask extends Task>(tasks: ViewTask[]): ViewTask[] {
   return tasks.filter(task => task.status !== 'archived');
+}
+
+export function resolveTaskViewOperand(
+  operand: TaskViewOperand | undefined,
+  today: string
+): TaskViewResolvedOperand {
+  if (typeof operand !== 'object' || Array.isArray(operand)) {
+    return operand;
+  }
+
+  const date = Temporal.PlainDate.from(today).add({ days: operand.daysFromToday });
+  return date.toString();
 }
 
 function isShownByHiddenStatusRule(filter: TaskViewGroup, task: Task): boolean {
@@ -85,21 +97,8 @@ function isConditionMatch(
   moment: TaskViewMoment
 ): boolean {
   const propertyValue = taskViewProperties[property].read(task, moment);
-  const operand = resolveOperand(value, moment);
+  const operand = resolveTaskViewOperand(value, moment.today);
   return taskViewOperators[operator](propertyValue, operand);
-}
-
-function resolveOperand(
-  operand: TaskViewOperand | undefined,
-  moment: TaskViewMoment
-): TaskViewResolvedOperand {
-  if (typeof operand !== 'object' || Array.isArray(operand)) {
-    return operand;
-  }
-
-  const today = Temporal.PlainDate.from(moment.today);
-  const date = today.add({ days: operand.daysFromToday });
-  return date.toString();
 }
 
 function toSortValue({ property }: TaskViewSort, task: Task, moment: TaskViewMoment) {

@@ -228,7 +228,7 @@ Example: A built-in goal is a 30-day streak.
 
 ### Group
 
-A group is a set of consecutive steps in a task or a session that can loop together. A group contains only steps and other groups.
+A group is a set of consecutive steps in a task or a session that can loop together. A group contains steps, or groups that contain only steps.
 
 Example: the group "Round", looped 8 times, runs "Work" 20 s and "Rest" 10 s eight times.
 
@@ -258,9 +258,9 @@ Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is s
 
 ### Inbox
 
-Inbox is the status of a new task that has not been reviewed yet.
+Inbox is the status of a new task.
 
-Example: During the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" has the Inbox status until you accept it that evening.
+Example: During the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" has the Inbox status until you set it to Ready that evening.
 
 ### Interval metric
 
@@ -578,7 +578,7 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 ### Status
 
-A status is a task's state: Inbox, Backlog, Ready, Started, Done, Canceled, or Archived.
+A status is a task's state: Inbox, Ready, Started, Done, Canceled, or Archived.
 
 Example: You set "Fix sink" to Started when you start on it.
 

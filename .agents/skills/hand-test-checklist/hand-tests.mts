@@ -198,3 +198,14 @@ function readList(block: string, label: string): string[] {
 function readLine(block: string, label: string): string {
   return block.match(new RegExp(`^${label}:[ \\t]*(\\S.*)$`, 'm'))?.[1]?.trim() ?? '';
 }
+
+export interface WaitingState {
+  casesToTest: number;
+  stepsChangedAt: number;
+  submittedAt: number | undefined;
+}
+
+export function isWaitingForDeveloper(state: WaitingState): boolean {
+  if (state.casesToTest === 0) return false;
+  return state.submittedAt === undefined || state.stepsChangedAt > state.submittedAt;
+}

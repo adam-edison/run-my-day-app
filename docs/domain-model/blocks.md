@@ -186,4 +186,13 @@ A block started by hand may overlap an event on either calendar. The calendar pr
        -> a block from 14:00 to 14:40
 ```
 
-A routine cannot be edited while it runs. An edit is refused until the run ends.
+A run keeps the routine as it was when the run started. An edit applies from the next run.
+
+```text
+08:00  you start the "Morning" routine: Shower, Vitamins
+08:02  you add Stretch to the end of Morning -> saved
+       this run: Shower, Vitamins
+08:10  the run ends with Shower and Vitamins done
+08:15  you start Morning again
+       this run: Stretch
+```
