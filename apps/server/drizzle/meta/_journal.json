@@ -167,7 +167,14 @@
       "idx": 23,
       "version": "7",
       "when": 1798395409000,
-      "tag": "0024_task_status_without_backlog",
+      "tag": "0024_task_comment",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798654609000,
+      "tag": "0027_task_status_without_backlog",
       "breakpoints": true
     }
   ]
