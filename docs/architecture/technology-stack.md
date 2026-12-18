@@ -57,7 +57,7 @@
 
 ## Calendar
 
-- [Google Calendar API](https://developers.google.com/workspace/calendar/api/guides/push) - Read by the server, with push notifications, a backup check every 5 minutes by default, and incremental sync. The backup check interval is a server setting. Outlook and iCloud are added later.
+- [Google Calendar API](https://developers.google.com/workspace/calendar/api/guides/push) - Read by the server, with push notifications, a backup check every 5 minutes by default, and a read of the whole read window each time. The backup check interval is a server setting. Outlook and iCloud are added later.
 
 ## Alerts
 

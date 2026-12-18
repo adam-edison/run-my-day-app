@@ -1,7 +1,8 @@
 # DR-0087: Google Calendar Push with a Backup Check
 
 **Status:** Accepted  
-**Date:** 2026-12-05
+**Date:** 2026-12-05  
+**Revised:** 2026-12-18
 
 ## Context and Problem Statement
 
@@ -20,7 +21,8 @@ Chosen option: "Google push notifications, with a regular backup check", because
 ### Consequences
 
 - Good, because one way of reading changes serves the hosted and self-hosted versions.
-- Good, because each check uses incremental sync, so it reads only the changes since the last check.
+- Good, because each check reads the whole read window, and Google expands repeating events into single events, so the server keeps no repeat rules of its own.
+- Bad, because each check reads every event in the read window, not only the changes since the last check.
 - Good, because the server also checks a user's calendars when the app is opened.
 - Good, because the interval of the backup check is a server setting, so an operator can shorten it.
 - Bad, because Google has no automatic renewal, so the server renews each watch before it expires.
@@ -85,10 +87,14 @@ Retrieved 2026-11-27.
 
   > Currently, there's no automatic way to renew a notification channel.
 
-### [Synchronize resources efficiently | Google Calendar](https://developers.google.com/workspace/calendar/api/guides/sync)
+### [Events: list | Google Calendar](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
 
-Retrieved 2026-11-27.
+Retrieved 2026-12-18.
 
-- Incremental sync returns only the changes since the last check.
+- Google expands repeating events into single events.
 
-  > Incremental sync allows you to retrieve all the resources that have been modified since the last sync request.
+  > Whether to expand recurring events into instances and only return single one-off events
+
+- A read within a time window cannot use incremental sync, because a sync token refuses the window's bounds.
+
+  > There are several query parameters that cannot be specified together with nextSyncToken
