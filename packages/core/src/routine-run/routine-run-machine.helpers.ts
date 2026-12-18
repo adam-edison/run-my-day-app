@@ -113,6 +113,8 @@ export function toStopContents(context: RoutineRunContext, clock: RoutineRunCloc
     stepId: step.stepId,
     timeSpentSeconds: toElapsedSeconds(context, clock),
     routineId: context.routineId,
+    runId: context.runId,
+    routineName: context.routineName,
     completedSteps: context.currentIndex,
   };
   return { interrupts: [...context.interrupts, { request, stepTitle: step.stepTitle }] };

@@ -2,6 +2,7 @@ import { ORPCError } from '@orpc/client';
 import type {
   CreateTaskInput,
   CreateTaskResult,
+  InterruptStepRequest,
   MarkStepDoneRequest,
   RestoreProgressRequest,
   Task,
@@ -108,10 +109,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async interruptStep(
-    request: MarkStepDoneRequest & { routineId: string; completedSteps: number },
-    signal: AbortSignal
-  ) {
+  async interruptStep(request: InterruptStepRequest, signal: AbortSignal) {
     try {
       const task = await this.serverConnection.rpc.tasks.interruptStep(request, { signal });
       return { type: 'interrupted' as const, task };

@@ -89,7 +89,8 @@ function toEntry(
 function toChangeText(event: ActivityEvent, stepRunCounts: Map<string, number>): string {
   if (event.eventType === 'runEnded') {
     if ('runId' in event.changes) {
-      return toRunEndedText(stepRunCounts.get(event.changes.runId) ?? 0);
+      const { runId, outcome, completedSteps } = event.changes;
+      return toRunEndedText(completedSteps ?? stepRunCounts.get(runId) ?? 0, outcome);
     }
     return toRoutineEndText(event);
   }

@@ -32,6 +32,8 @@ interface InterruptRequest {
   stepId: string;
   timeSpentSeconds: number;
   routineId: string;
+  runId: string;
+  routineName: string;
   completedSteps: number;
 }
 

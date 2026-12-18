@@ -146,6 +146,8 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
 
 export const interruptStepRequestSchema = markStepDoneRequestSchema.extend({
   routineId: z.uuid(),
+  runId: z.uuid(),
+  routineName: z.string().min(1),
   completedSteps: z.int().min(0),
 });
 
@@ -189,10 +191,7 @@ export type StepRequest = z.infer<typeof stepRequestSchema>;
 
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
 
-export type InterruptStepRequest = MarkStepDoneRequest & {
-  routineId: string;
-  completedSteps: number;
-};
+export type InterruptStepRequest = z.infer<typeof interruptStepRequestSchema>;
 
 export type TaskProgress = z.infer<typeof taskProgressSchema>;
 

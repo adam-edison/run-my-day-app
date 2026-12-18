@@ -12,7 +12,15 @@ describe('interrupt step API', () => {
     const stepId = task.steps[0]?.id ?? '';
 
     const interrupted = await client.post('/rpc/tasks/interruptStep').send({
-      json: { id: task.id, stepId, timeSpentSeconds: 180, routineId, completedSteps: 1 },
+      json: {
+        id: task.id,
+        stepId,
+        timeSpentSeconds: 180,
+        routineId,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
+        completedSteps: 1,
+      },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id: task.id } });
     const log = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -34,12 +42,20 @@ describe('interrupt step API', () => {
           }),
         }),
         expect.objectContaining({
+          itemType: 'step',
+          itemId: stepId,
+          eventType: 'run',
+          changes: expect.objectContaining({ realSeconds: 180, outcome: 'interrupted' }),
+        }),
+        expect.objectContaining({
           itemType: 'routine',
           itemId: routineId,
           eventType: 'runEnded',
           changes: {
-            outcome: { old: null, new: 'incomplete' },
-            completedSteps: { old: null, new: 1 },
+            runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+            routineName: 'Morning routine',
+            outcome: 'incomplete',
+            completedSteps: 1,
           },
         }),
       ])
@@ -53,7 +69,15 @@ describe('interrupt step API', () => {
     await client.post('/rpc/routines/pauseRun').send({ json: { id: routineId } });
 
     const interrupted = await client.post('/rpc/tasks/interruptStep').send({
-      json: { id: task.id, stepId, timeSpentSeconds: 180, routineId, completedSteps: 0 },
+      json: {
+        id: task.id,
+        stepId,
+        timeSpentSeconds: 180,
+        routineId,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
+        completedSteps: 0,
+      },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id: task.id } });
     const log = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -81,12 +105,20 @@ describe('interrupt step API', () => {
           changes: {},
         }),
         expect.objectContaining({
+          itemType: 'step',
+          itemId: stepId,
+          eventType: 'run',
+          changes: expect.objectContaining({ realSeconds: 180, outcome: 'interrupted' }),
+        }),
+        expect.objectContaining({
           itemType: 'routine',
           itemId: routineId,
           eventType: 'runEnded',
           changes: {
-            outcome: { old: null, new: 'incomplete' },
-            completedSteps: { old: null, new: 0 },
+            runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+            routineName: 'Morning routine',
+            outcome: 'incomplete',
+            completedSteps: 0,
           },
         }),
       ])
@@ -102,7 +134,15 @@ describe('interrupt step API', () => {
     });
 
     const interrupted = await client.post('/rpc/tasks/interruptStep').send({
-      json: { id: task.id, stepId, timeSpentSeconds: 60, routineId, completedSteps: 0 },
+      json: {
+        id: task.id,
+        stepId,
+        timeSpentSeconds: 60,
+        routineId,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
+        completedSteps: 0,
+      },
     });
 
     expect(interrupted.status).toBe(423);
@@ -118,6 +158,8 @@ describe('interrupt step API', () => {
         stepId: '11111111-1111-4111-8111-111111111111',
         timeSpentSeconds: 60,
         routineId,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
         completedSteps: 0,
       },
     });
@@ -130,7 +172,15 @@ describe('interrupt step API', () => {
     const routineId = await addRoutine(client, 'Morning routine');
     const stepId = task.steps[0]?.id ?? '';
     await client.post('/rpc/tasks/interruptStep').send({
-      json: { id: task.id, stepId, timeSpentSeconds: 180, routineId, completedSteps: 0 },
+      json: {
+        id: task.id,
+        stepId,
+        timeSpentSeconds: 180,
+        routineId,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
+        completedSteps: 0,
+      },
     });
 
     const get = await client.post('/rpc/tasks/get').send({ json: { id: task.id } });

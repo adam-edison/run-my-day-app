@@ -95,6 +95,8 @@ describe('run interruption', () => {
         stepId: task?.steps[0]?.id ?? '',
         timeSpentSeconds: 180,
         routineId: routine.id,
+        runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
+        routineName: 'Morning routine',
         completedSteps: 0,
       },
       expect.any(AbortSignal)

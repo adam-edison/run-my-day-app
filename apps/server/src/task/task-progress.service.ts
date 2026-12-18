@@ -9,6 +9,7 @@ import {
   interruptStep,
   markStepDone,
   isStepDone,
+  type InterruptStepRequest,
   isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
@@ -57,23 +58,38 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     stepId,
     timeSpentSeconds,
     routineId,
+    runId,
+    routineName,
     completedSteps,
-  }: MarkStepDoneRequest & { routineId: string; completedSteps: number }): Promise<Task> {
+  }: InterruptStepRequest): Promise<Task> {
     const before = await this.loadEditableStep(id, stepId);
     const steps = interruptStep(before.steps, stepId, timeSpentSeconds ?? 0);
     const task = await this.saveProgress(before, steps, before.status);
     const occurredAt = this.readTime();
+    const estimateSeconds = before.steps.find(step => step.id === stepId)?.estimateSeconds ?? 0;
     await this.activityLogRepository.addEvents(
       [
+        {
+          occurredAt,
+          itemType: 'step',
+          itemId: stepId,
+          eventType: 'run',
+          changes: {
+            runId,
+            routineId,
+            routineName,
+            taskId: id,
+            estimateSeconds,
+            realSeconds: timeSpentSeconds ?? 0,
+            outcome: 'interrupted',
+          },
+        },
         {
           occurredAt,
           itemType: 'routine',
           itemId: routineId,
           eventType: 'runEnded',
-          changes: {
-            outcome: { old: null, new: 'incomplete' },
-            completedSteps: { old: null, new: completedSteps },
-          },
+          changes: { runId, routineName, outcome: 'incomplete', completedSteps },
         },
       ],
       this.userId
