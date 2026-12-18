@@ -14,12 +14,12 @@ import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.c
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
+import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { CompletionToast } from './CompletionToast.component';
-
 import { TaskEditorForm } from './TaskEditorForm.component';
 
 const repeatedStepMessage =
@@ -100,7 +100,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     onUndo: editor.undo,
     onRedo: editor.redo,
   };
-  const { completion } = editor;
+  const { completion, dayAndTimeHistory } = editor;
+  const { today } = editor.calendarSettings;
   const toast = (
     <CompletionToast
       nextDueText={completion.nextDueText}
@@ -147,6 +148,13 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         stepActions={stepActions}
         undoControls={undoControls}
         toast={toast}
+      />
+      <TaskComments
+        taskId={id}
+        dayAndTimeHistory={dayAndTimeHistory}
+        today={today}
+        isReadOnly={access.isReadOnly}
+        canEdit={access.canEdit}
       />
       <EditorConfirmations
         deleteTitle="Delete this task?"
