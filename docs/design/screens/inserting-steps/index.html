@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inserting steps and ordering tasks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="doc">
+<h1>Inserting steps and ordering tasks (#453)</h1>
+<p>Option B is the recommendation. You tap Insert in the task editor bar, a tappable line appears in every gap between steps, and you tap the gap where the new step goes. The same gaps then serve inserting a task in a routine, moving to an exact position, and pasting.</p>
+
+<h2>What exists today</h2>
+<p>The task editor bar has Add, Select, Undo, and Redo. Add puts an empty step at the end. Select shows All, Copy, Paste, Delete, Undo, Redo, and Done. Paste opens a dialog with "Paste before" the first selected step, "Paste after" the last selected step, and "Paste at the end".</p>
+<p>Select has no insert above or below. The only before and after choice is for pasting copied steps.</p>
+<p>Each step row already shows its number, a drag handle, and up and down arrows. The routine editor bar has only Select, and routine rows show no numbers.</p>
+
+<h2>Options</h2>
+<table>
+<tr><th>Option</th><th>Cost to build</th></tr>
+<tr><td><a href="option-a-tap-a-step.html">A. Insert, then tap a step</a></td><td>Medium: an Insert mode, an Above and Below switch, a press preview line, and a new insert position in the step list.</td></tr>
+<tr><td><a href="option-b-tap-a-gap.html">B. Insert, then tap a gap</a></td><td>Medium: an Insert mode and one gap target component, reused for routines, moving, and pasting.</td></tr>
+<tr><td><a href="option-c-drag-add.html">C. Drag the Add button</a></td><td>High: a new drag gesture from the bar into the list, and it still needs A or B as a no-drag way.</td></tr>
+<tr><td><a href="option-d-enter-adds-below.html">D. Enter adds a step below</a></td><td>Low: Enter in a step title adds a step below it, but it cannot insert above the first step.</td></tr>
+</table>
+
+<h2>A. Insert, then tap a step</h2>
+<p>This is the developer's idea. Insert sits in the main bar. In Insert mode the bar shows a guide line, an Above and Below switch, and Cancel. Pressing a step shows a line where the new step will go. Lifting the finger inserts an empty step there, with its title ready for typing, and the mode ends.</p>
+<ul>
+<li>Inserting a task in a routine: the same mode in the routine editor, and the "Add a task or routine" field opens at the chosen place.</li>
+<li>Moving to an exact position: a Move button in the Select bar enters the same mode, and the selected steps move above or below the tapped step.</li>
+<li>Numbering: steps keep their numbers, and routine rows gain the same number.</li>
+<li>Weakness: it still asks for two choices, a step and a direction, which is the before and after problem in a new place.</li>
+</ul>
+
+<h2>B. Insert, then tap a gap (recommended)</h2>
+<p>Insert sits in the main bar. In Insert mode a dashed line with a plus appears before the first step, between every pair of steps, and after the last step. Each line is a 44 pixel tall target. The bar shows the guide "Tap where the new step goes." and Cancel. Tapping a line inserts an empty step there, with its title ready for typing, and the mode ends.</p>
+<ul>
+<li>Inserting a task in a routine: screens 5 to 7. The routine bar gains Insert, and tapping a gap opens the "Add a task or routine" field in that gap.</li>
+<li>Moving to an exact position: screens 8 and 9. The Select bar gains Move, and the gaps appear without plus signs. The gaps next to the selected step are left out, because they would not change anything.</li>
+<li>Pasting: the paste dialog can be replaced by the same gaps.</li>
+<li>Numbering: steps keep their numbers, and routine rows gain the same number, as in screen 5.</li>
+<li>Cost: the list grows by one 44 pixel line per gap while the mode is on.</li>
+</ul>
+
+<h2>C. Drag the Add button</h2>
+<p>Tapping Add still puts a step at the end. Holding Add and dragging it into the list shows a line between steps, and letting go inserts a step there. Todoist and Things work this way.</p>
+<ul>
+<li>Inserting a task in a routine: the routine bar would need its own Add button to drag.</li>
+<li>Moving to an exact position: dragging a step already does this, so C adds nothing for moving.</li>
+<li>Numbering: the same as A and B.</li>
+<li>Weakness: nothing on screen shows the gesture, and accessibility rules require a way that needs no dragging.</li>
+</ul>
+
+<h2>D. Enter adds a step below</h2>
+<p>Pressing Enter in a step title adds an empty step below it and moves typing there. Apple Notes checklists work this way. Today the step title ignores Enter.</p>
+<ul>
+<li>Inserting a task in a routine: routine rows have no text field, so D does not extend.</li>
+<li>Moving to an exact position: D does not help.</li>
+<li>Numbering: the same as A and B.</li>
+<li>Weakness: it cannot insert above the first step, and it works only while typing in a step.</li>
+</ul>
+
+<h2>Why B</h2>
+<ul>
+<li>B asks for one choice, the place, and the line is the place. A asks for a step and a direction.</li>
+<li>Apple's guidance on drag and drop says to "display an insertion point" to show where content lands. B shows that insertion point before the tap.</li>
+<li>Todoist, Things, and Notion all put a new item where a line or a drop shows. Their way needs dragging, and B gives the same place with one tap.</li>
+<li>WCAG 2.5.7 requires every drag action to have a way that needs no dragging. B is that way for inserting and moving.</li>
+<li>Apple and Android both ask for touch targets of at least 44 points and 48 dp. The gaps between rows today are about 9 pixels, so B makes each gap a 44 pixel line only while the mode is on.</li>
+<li>Nielsen Norman Group says a mode needs clear signs that it is on. B dims the rows and shows the guide in the bar, the same place where Select shows its count.</li>
+</ul>
+
+<h2>Research</h2>
+<ul>
+<li>Todoist inserts a task where you drop the Dynamic Add button. The article describes no visual guide for placing tasks. <a href="https://todoist.com/help/articles/360008608939">Todoist: Use the Dynamic Add button</a></li>
+<li>The Todoist context menu on a task has no add above or below. <a href="https://todoist.com/help/articles/360013727120">Todoist: Use context menus with Todoist for iOS</a></li>
+<li>Things inserts a to-do where you drop the Magic Plus button. It has no tap to insert between items. <a href="https://culturedcode.com/things/support/articles/2803582/">Things support: Magic Plus button</a></li>
+<li>Apple Notes adds a new checklist item each time you tap Return. <a href="https://support.apple.com/102296">Apple: Create a checklist with Notes</a></li>
+<li>Apple Reminders adds a new reminder at the end, and you drag it into place. <a href="https://support.apple.com/102484">Apple: Use Reminders</a></li>
+<li>Google Keep adds new items at the top or bottom, set by "Add new items to the bottom", and you drag them into place. <a href="https://support.google.com/keep/answer/6395451">Google Keep: Make a list</a></li>
+<li>Notion on a phone creates all content from the toolbar above the keyboard. On a computer, blue guides show where a dragged block will go. <a href="https://www.notion.com/help/writing-and-editing-basics">Notion: Writing and editing basics</a></li>
+<li>An Apple Shortcuts user describes moving an action by copying it and choosing "paste above or paste below". This comes from a user forum, not from Apple. <a href="https://applevis.com/comment/174978">AppleVis forum comment</a></li>
+<li>Before iOS 18, Shortcuts sometimes dropped an action dragged between two others above both. <a href="https://forums.appleinsider.com/discussion/236773">AppleInsider: Shortcuts redesign in iOS 18</a></li>
+<li>Apple: "Offer alternative ways to accomplish drag-and-drop actions", and "display an insertion point" only where content can land. <a href="https://developer.apple.com/design/human-interface-guidelines/drag-and-drop">Apple HIG: Drag and drop</a></li>
+<li>Apple: "Aim to keep modal tasks simple, short, and streamlined", and "Always give people an obvious way to dismiss a modal view." <a href="https://developer.apple.com/design/human-interface-guidelines/modality">Apple HIG: Modality</a></li>
+<li>Apple lists 44 by 44 points as the default control size on iOS. <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG: Accessibility</a></li>
+<li>Android pads touch targets to at least 48 dp. <a href="https://developer.android.com/develop/ui/compose/accessibility/api-defaults">Android: Accessibility defaults</a></li>
+<li>Android's contextual action mode shows actions for selected items in a bar, and ends with Done or Back. <a href="https://developer.android.com/develop/ui/views/components/menus">Android: Menus</a></li>
+<li>Material banners stay until dismissed, sit below the top bar, and show one at a time. <a href="https://m2.material.io/components/banners">Material: Banners</a></li>
+<li>Modes need at least two visible signs that they are on. <a href="https://www.nngroup.com/articles/modes/">Nielsen Norman Group: Modes in user interfaces</a></li>
+<li>Every drag action needs a single-pointer way without dragging. <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">WCAG 2.2: Dragging movements</a></li>
+</ul>
+<p>No source found covers tapping a gap between rows to insert on a phone. Google Keep and Workflowy have no documented way to insert between items, other than adding and dragging.</p>
+</main>
+</body>
+</html>
