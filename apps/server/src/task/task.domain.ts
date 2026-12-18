@@ -17,6 +17,7 @@ import type {
 import type {
   ActivityLogRepositoryInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
@@ -24,6 +25,7 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
+import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -96,7 +98,9 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
+  taskCommentRepository: TaskCommentRepositoryInterface;
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
 }

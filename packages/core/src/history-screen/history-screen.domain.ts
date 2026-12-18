@@ -16,7 +16,7 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'task' | 'step';
+type HistoryItemKind = 'task' | 'step' | 'comment';
 
 export type HistoryKindFilter = 'all' | 'routine' | 'step' | 'task' | 'metric';
 
@@ -46,6 +46,7 @@ export const historyRangeChoices: { value: HistoryRange; label: string }[] = [
 export const historyKindLabels: Record<HistoryItemKind, string> = {
   task: 'Task',
   step: 'Step',
+  comment: 'Comment',
 };
 
 export interface HistoryEntry {
