@@ -33,7 +33,6 @@ export async function startReadyEditor({
     markStepDone,
     completeTask,
     restoreProgress,
-    deleteTask: vi.fn().mockResolvedValue({ type: 'deleted' }),
   };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };
   const machine = createTaskEditorMachine(

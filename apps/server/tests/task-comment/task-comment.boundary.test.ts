@@ -132,33 +132,6 @@ describe('task comments with PostgreSQL', () => {
     expect(edit.status).toBe(404);
   });
 
-  it('removes a task’s comments with the task and logs a deletion for each with its task', async () => {
-    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
-    const client = await signUpAgent(app, '203.0.113.215');
-    const task = await client.post('/api/tasks').send({ title: 'Fix sink' });
-    const taskId = task.body.id;
-    const path = `/api/tasks/${taskId}/comments`;
-    const comment = await client.post(path).send({
-      text: 'Plumber says the valve is worn',
-      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-    });
-
-    const deleted = await client.delete(`/api/tasks/${taskId}`);
-    const list = await client.get(path);
-    const log = await client.get('/api/activity-log');
-
-    expect([deleted.status, list.status]).toEqual([200, 404]);
-    expect(log.body.at(-2)).toEqual(
-      expect.objectContaining({
-        itemType: 'comment',
-        itemId: comment.body.id,
-        taskId,
-        eventType: 'deleted',
-        changes: { text: { old: 'Plumber says the valve is worn', new: null } },
-      })
-    );
-  });
-
   it('rejects a comment insert for another user', async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();

@@ -109,29 +109,4 @@ describe('task notes API', () => {
       changes: { notes: { old: '', new: '- Washer' } },
     });
   });
-
-  it('records the notes as an old value when the task is deleted', async () => {
-    const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
-    const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
-    const { id, steps } = create.body.json;
-    await client.post('/rpc/tasks/update').send({
-      json: {
-        id,
-        title: 'Fix sink',
-        notes: '- Washer',
-        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }],
-        due: null,
-        repeat: null,
-      },
-    });
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
-    const list = await client.post('/rpc/activityLog/list').send({ json: {} });
-
-    expect([deleted.status, list.status]).toEqual([200, 200]);
-    expect(list.body.json.at(-1)).toMatchObject({
-      itemId: id,
-      eventType: 'deleted',
-      changes: { notes: { old: '- Washer', new: null } },
-    });
-  });
 });
