@@ -56,6 +56,7 @@ export async function startReadyRoutineEditor({
     .mockResolvedValue({ type: 'saved', routine }),
   createTask = vi.fn<TaskApiInterface['createTask']>(),
   saveTask = vi.fn<TaskEditorApiInterface['saveTask']>(),
+  restoreProgress = vi.fn<TaskEditorApiInterface['restoreProgress']>(),
   archiveRoutine = vi
     .fn<RoutineEditorApiInterface['archiveRoutine']>()
     .mockResolvedValue({ type: 'saved', routine: { ...routine, isArchived: true } }),
@@ -70,6 +71,7 @@ export async function startReadyRoutineEditor({
   saveRoutine?: RoutineEditorApiInterface['saveRoutine'];
   createTask?: TaskApiInterface['createTask'];
   saveTask?: TaskEditorApiInterface['saveTask'];
+  restoreProgress?: TaskEditorApiInterface['restoreProgress'];
   archiveRoutine?: RoutineEditorApiInterface['archiveRoutine'];
   restoreRoutine?: RoutineEditorApiInterface['restoreRoutine'];
   now?: string;
@@ -81,7 +83,12 @@ export async function startReadyRoutineEditor({
     archiveRoutine,
     restoreRoutine,
   };
-  const taskApi = { listTasks: vi.fn().mockResolvedValue(tasks), createTask, saveTask };
+  const taskApi = {
+    listTasks: vi.fn().mockResolvedValue(tasks),
+    createTask,
+    saveTask,
+    restoreProgress,
+  };
   const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) };
   const effects = {
     createKey: () => crypto.randomUUID(),

@@ -81,7 +81,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isRecordedChange,
       canUndo: and([hasUndo, isEditable]),
       canRedo: and([hasRedo, isEditable]),
-      isTaskWaiting: or([({ context }) => context.isTaskPending, isCreatedTaskSending]),
+      isTaskWaiting: or(['isTaskPending', isCreatedTaskSending]),
     },
     actions: {
       raiseNameChange: raise(toNameChange),

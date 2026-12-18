@@ -1,13 +1,15 @@
 import { assertEvent } from 'xstate';
 
-import type { ChosenTaskStatus, Task, UpdateTaskRequest } from '../task/task.domain';
+import type { Task } from '../task/task.domain';
+import { toTaskProgress } from '../task/task-progress.helpers';
+import { toStatusRequest } from '../task/task-status-request.helpers';
 import { refreshEntryDrafts } from './entry-draft.helpers';
 import type {
-  CreatedTaskChange,
   RoutineEditorContext,
   RoutineEditorEvent,
   RoutineEditorPieceInput,
 } from './routine-editor.domain';
+import type { CreatedTaskRequest } from './created-task.domain';
 import type { RoutineHistoryStep, RoutineHistoryStepInput } from './routine-editor-history.domain';
 
 export function hasUndo({ context }: RoutineEditorPieceInput): boolean {
@@ -36,11 +38,11 @@ export function toUndoStep({ context }: RoutineEditorPieceInput): RoutineHistory
     throw new Error('Undo needs a change to reverse.');
   }
 
-  const createdTasks = toLatestTasks(context, entry.createdTask);
-  const opposite = { draft: context.draft, createdTask: createdTasks.at(0) ?? null };
+  const createdTask = entry.createdTask && toLatestTask(context, entry.createdTask);
+  const opposite = { draft: context.draft, createdTask };
   const undoEntries = context.undoEntries.slice(0, -1);
   const redoEntries = [...context.redoEntries, opposite];
-  const changes = createdTasks.map(task => toCreatedTaskChange('archive', task, 'archived'));
+  const changes = createdTask === null ? [] : [toArchiveChange(createdTask)];
   return toHistoryStep({ context, entry, history: { undoEntries, redoEntries }, changes });
 }
 
@@ -54,9 +56,8 @@ export function toRedoStep({ context }: RoutineEditorPieceInput): RoutineHistory
   const opposite = { draft: context.draft, createdTask: entry.createdTask };
   const redoEntries = context.redoEntries.slice(0, -1);
   const undoEntries = [...context.undoEntries, opposite];
-  const status = toChosenStatus(entry.createdTask?.status ?? 'ready');
-  const createdTasks = toLatestTasks(context, entry.createdTask);
-  const changes = createdTasks.map(task => toCreatedTaskChange('restore', task, status));
+  const { createdTask } = entry;
+  const changes = createdTask === null ? [] : [toRestoreChange(createdTask, context)];
   return toHistoryStep({ context, entry, history: { undoEntries, redoEntries }, changes });
 }
 
@@ -69,12 +70,13 @@ export function toCreatedTaskSavedContents({ context, event }: RoutineEditorPiec
 
 export function toCreatedTaskProblemContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'createdTaskChangeFailed');
-  return { createdTaskProblem: event.change };
+  return { createdTaskProblem: event.problem };
 }
 
 export function readCreatedTaskRequest({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'createdTaskChangeRequested');
-  return { change: event.change, request: event.request };
+  const { change, title, request } = event;
+  return { change, title, request };
 }
 
 function toHistoryStep({
@@ -96,35 +98,25 @@ function toHistoryStep({
   return { contents: { ...history, selectedKeys }, events: [draftEvent, ...changes] };
 }
 
-function toLatestTasks(context: RoutineEditorContext, task: Task | null): Task[] {
-  if (task === null) {
-    return [];
+function toLatestTask(context: RoutineEditorContext, task: Task): Task {
+  return context.tasks.find(({ id }) => id === task.id) ?? task;
+}
+
+function toArchiveChange(task: Task): RoutineEditorEvent {
+  const request = { type: 'update' as const, request: toStatusRequest(task, 'archived') };
+  return { type: 'createdTaskChangeRequested', change: 'archive', title: task.title, request };
+}
+
+function toRestoreChange(before: Task, context: RoutineEditorContext): RoutineEditorEvent {
+  const latest = toLatestTask(context, before);
+  const request = toRestoreRequest(before, latest);
+  return { type: 'createdTaskChangeRequested', change: 'restore', title: latest.title, request };
+}
+
+function toRestoreRequest(before: Task, latest: Task): CreatedTaskRequest {
+  if (before.status === 'done') {
+    return { type: 'progress', request: { id: before.id, ...toTaskProgress(before) } };
   }
 
-  const latest = context.tasks.find(({ id }) => id === task.id);
-  return [latest ?? task];
-}
-
-function toChosenStatus(status: Task['status']): ChosenTaskStatus {
-  return status === 'done' ? 'ready' : status;
-}
-
-function toCreatedTaskChange(
-  change: CreatedTaskChange,
-  task: Task,
-  status: ChosenTaskStatus
-): RoutineEditorEvent {
-  const request = toStatusRequest(task, status);
-  return { type: 'createdTaskChangeRequested', change, request };
-}
-
-function toStatusRequest(task: Task, status: ChosenTaskStatus): UpdateTaskRequest {
-  const steps = task.steps.map(({ id, title, estimateSeconds, loopCount }) => ({
-    id,
-    title,
-    estimateSeconds,
-    loopCount,
-  }));
-  const { id, title, priority, notes, due, repeat } = task;
-  return { id, title, status, priority, notes, steps, due, repeat, editEventId: null };
+  return { type: 'update', request: toStatusRequest(latest, before.status) };
 }

@@ -2,15 +2,14 @@ import { fromCallback } from 'xstate';
 
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
-import type { UpdateTaskRequest } from '../task/task.domain';
 import type {
   AttemptRoutineEditorRequest,
-  CreatedTaskChange,
   RoutineEditorApiInterface,
   RoutineEditorApis,
   RoutineEditorEvent,
   UnconfirmedRoutineChange,
 } from './routine-editor.domain';
+import type { CreatedTaskInput } from './created-task.domain';
 
 export function createRoutineEditorRequests({
   routineApi,
@@ -65,17 +64,8 @@ export function createRoutineEditorRequests({
         routineApi.restoreRoutine(...args)
       )
     ),
-    saveCreatedTask: fromAttempt<{ change: CreatedTaskChange; request: UpdateTaskRequest }>(
-      async ({ change, request }, signal) => {
-        try {
-          const result = await taskApi.saveTask(request, signal);
-          return result.type === 'saved'
-            ? { type: 'createdTaskChangeSaved', task: result.savedTask.task }
-            : { type: 'createdTaskChangeFailed', change };
-        } catch {
-          return { type: 'createdTaskChangeFailed', change };
-        }
-      }
+    saveCreatedTask: fromAttempt<CreatedTaskInput>((input, signal) =>
+      attemptCreatedTaskChange(taskApi, input, signal)
     ),
     createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
       try {
@@ -88,6 +78,30 @@ export function createRoutineEditorRequests({
       }
     }),
   };
+}
+
+async function attemptCreatedTaskChange(
+  taskApi: RoutineEditorApis['taskApi'],
+  { change, title, request }: CreatedTaskInput,
+  signal: AbortSignal
+): Promise<RoutineEditorEvent> {
+  try {
+    const result =
+      request.type === 'update'
+        ? await taskApi.saveTask(request.request, signal)
+        : await taskApi.restoreProgress(request.request, signal);
+    if (result.type === 'saved') {
+      return { type: 'createdTaskChangeSaved', task: result.savedTask.task };
+    }
+
+    if (result.type === 'restored') {
+      return { type: 'createdTaskChangeSaved', task: result.task };
+    }
+
+    return { type: 'createdTaskChangeFailed', problem: { type: 'refused', change, title } };
+  } catch {
+    return { type: 'createdTaskChangeFailed', problem: { type: 'unconfirmed', change, title } };
+  }
 }
 
 async function attemptArchiveChange(

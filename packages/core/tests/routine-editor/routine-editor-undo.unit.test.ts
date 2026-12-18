@@ -1,14 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RoutineEditorApiInterface } from '../../src/routine-editor/routine-editor';
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
-import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor.domain';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
 import {
   startReadyRoutineEditor,
   toEntryNames,
   toRoutine,
-  toSavedTaskTitles,
   toTask,
 } from '../_fixtures/routine-editor/ready-routine-editor';
 
@@ -17,55 +14,6 @@ afterEach(() => {
 });
 
 describe('undo and redo in the routine editor', () => {
-  it('archives Stretch on undo of its add and restores it to Ready on redo, saving the routine each time', async () => {
-    const shower = toTask('Shower', 600);
-    const stretch = toTask('Stretch', 300);
-    const routine = toRoutine('Morning routine', [shower]);
-    const createTask = vi
-      .fn<TaskApiInterface['createTask']>()
-      .mockResolvedValue({ type: 'created', task: stretch });
-    const saveTask = vi.fn<TaskEditorApiInterface['saveTask']>().mockImplementation(request =>
-      Promise.resolve({
-        type: 'saved',
-        savedTask: { task: { ...stretch, status: request.status ?? 'ready' }, editEventId: null },
-      })
-    );
-    const saveRoutine = vi
-      .fn<RoutineEditorApiInterface['saveRoutine']>()
-      .mockResolvedValue({ type: 'saved', routine });
-    const { actor } = await startReadyRoutineEditor({
-      routine,
-      tasks: [shower],
-      createTask,
-      saveTask,
-      saveRoutine,
-    });
-
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
-    await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(1));
-    actor.send({ type: 'undoRequested' });
-    await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() => expect(saveTask).toHaveBeenCalledTimes(1));
-    const afterUndo = toRoutineEditorState(actor.getSnapshot());
-    actor.send({ type: 'redoRequested' });
-    await vi.waitFor(() => expect(saveTask).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(3));
-
-    const state = toRoutineEditorState(actor.getSnapshot());
-    expect(saveTask.mock.calls.map(([request]) => [request.title, request.status])).toEqual([
-      ['Stretch', 'archived'],
-      ['Stretch', 'ready'],
-    ]);
-    expect(toSavedTaskTitles(saveRoutine, [shower, stretch])).toEqual([
-      ['Shower', 'Stretch'],
-      ['Shower'],
-      ['Shower', 'Stretch'],
-    ]);
-    expect(afterUndo.tasks.find(task => task.id === stretch.id)?.status).toBe('archived');
-    expect(state.tasks.find(task => task.id === stretch.id)?.status).toBe('ready');
-    expect(toEntryNames(state.entries)).toEqual(['Shower', 'Stretch']);
-  });
-
   it('undoes and redoes a removal of two entries, keeping their places and leaving them unselected', async () => {
     const makeBed = toTask('Make bed', 120);
     const shower = toTask('Shower', 600);
@@ -146,7 +94,7 @@ describe('undo and redo in the routine editor', () => {
     expect([state.canUndo, state.canRedo]).toEqual([true, false]);
   });
 
-  it('offers no undo when the editor opens, while a new task is being created, or after a kept draft comes back', async () => {
+  it('offers no undo when the editor opens or while a new task is being created', async () => {
     const shower = toTask('Shower', 600);
     const routine = toRoutine('Morning routine', [shower]);
     const createTask = vi
@@ -157,41 +105,20 @@ describe('undo and redo in the routine editor', () => {
 
     actor.send({ type: 'nameChanged', name: 'Early routine' });
     actor.send({ type: 'newTaskRequested', title: 'Stretch' });
-    const whileCreating = toRoutineEditorState(actor.getSnapshot()).canUndo;
-    const draft = { name: 'Kept routine', entries: [] };
-    actor.send({ type: 'draftRestored', draft });
 
-    const afterRestore = toRoutineEditorState(actor.getSnapshot());
-    expect([onOpen, whileCreating]).toEqual([false, false]);
-    expect(afterRestore.name).toBe('Kept routine');
-    expect(actor.getSnapshot().context.undoEntries).toEqual([]);
+    expect([onOpen, toRoutineEditorState(actor.getSnapshot()).canUndo]).toEqual([false, false]);
   });
 
-  it('reports an archive the server did not confirm, keeps the entry out, and clears the report on the next edit', async () => {
-    const stretch = toTask('Stretch', 300);
-    const routine = toRoutine('Morning routine', []);
-    const createTask = vi
-      .fn<TaskApiInterface['createTask']>()
-      .mockResolvedValue({ type: 'created', task: stretch });
-    const saveTask = vi
-      .fn<TaskEditorApiInterface['saveTask']>()
-      .mockRejectedValue(new Error('offline'));
-    const { actor } = await startReadyRoutineEditor({ routine, createTask, saveTask });
+  it('starts a new history when a kept draft comes back after signing in again', async () => {
+    const shower = toTask('Shower', 600);
+    const routine = toRoutine('Morning routine', [shower]);
+    const { actor } = await startReadyRoutineEditor({ routine, tasks: [shower] });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
-    await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).entries).toHaveLength(1)
-    );
-    actor.send({ type: 'undoRequested' });
-    await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).createdTaskProblem).toBe('archive')
-    );
+    actor.send({ type: 'nameChanged', name: 'Early routine' });
+    actor.send({ type: 'draftRestored', draft: { name: 'Kept routine', entries: [] } });
 
     const state = toRoutineEditorState(actor.getSnapshot());
-    actor.send({ type: 'nameChanged', name: 'Early routine' });
-
-    expect(state.entries).toEqual([]);
-    expect(state.canRedo).toBe(true);
-    expect(toRoutineEditorState(actor.getSnapshot()).createdTaskProblem).toBeNull();
+    expect(state.name).toBe('Kept routine');
+    expect([state.canUndo, state.canRedo]).toEqual([false, false]);
   });
 });

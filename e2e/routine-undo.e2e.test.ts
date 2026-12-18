@@ -172,7 +172,7 @@ test.describe('undo and redo in the routine editor', () => {
       .getByRole('list', { name: 'Tasks and routines in this routine' })
       .getByRole('listitem');
     const problem = page.getByText(
-      'The server did not confirm the archive of the new task. Check it on the Tasks page.'
+      'The server did not confirm that "Shower" is archived. Check it on the Tasks page.'
     );
     await openRoutineWithTasks(page, 'routine-undo-archive-error@example.com', ['Shower']);
     await page.route('**/rpc/tasks/update', route => route.fulfill({ status: 500, body: '{}' }));

@@ -14,7 +14,8 @@ import type {
   SaveTiming,
   TaskEditorApiInterface,
 } from '../task-editor/task-editor.domain';
-import type { Task, TaskRejection, UpdateTaskRequest } from '../task/task.domain';
+import type { Task, TaskRejection } from '../task/task.domain';
+import type { CreatedTaskInput, CreatedTaskProblem } from './created-task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
@@ -30,8 +31,6 @@ export interface RoutineHistoryEntry {
   draft: RoutineDraft;
   createdTask: Task | null;
 }
-
-export type CreatedTaskChange = 'archive' | 'restore';
 
 export type RoutineEditorRejection =
   | RoutineRejection
@@ -63,7 +62,8 @@ export interface RoutineEditorApiInterface {
   restoreRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
 }
 
-type RoutineEditorTaskApiInterface = TaskApiInterface & Pick<TaskEditorApiInterface, 'saveTask'>;
+type RoutineEditorTaskApiInterface = TaskApiInterface &
+  Pick<TaskEditorApiInterface, 'saveTask' | 'restoreProgress'>;
 
 export interface RoutineEditorApis {
   routineApi: RoutineEditorApiInterface;
@@ -111,7 +111,7 @@ export interface RoutineEditorContext {
   selectedKeys: string[];
   undoEntries: RoutineHistoryEntry[];
   redoEntries: RoutineHistoryEntry[];
-  createdTaskProblem: CreatedTaskChange | null;
+  createdTaskProblem: CreatedTaskProblem | null;
   retryCount: number;
   hasPendingChange: boolean;
   isLeaving: boolean;
@@ -148,9 +148,9 @@ export type RoutineEditorEvent =
     }
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
-  | { type: 'createdTaskChangeRequested'; change: CreatedTaskChange; request: UpdateTaskRequest }
+  | ({ type: 'createdTaskChangeRequested' } & CreatedTaskInput)
   | { type: 'createdTaskChangeSaved'; task: Task }
-  | { type: 'createdTaskChangeFailed'; change: CreatedTaskChange }
+  | { type: 'createdTaskChangeFailed'; problem: CreatedTaskProblem }
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'routineChosen'; routine: Routine }
