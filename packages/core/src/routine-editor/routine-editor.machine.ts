@@ -1,7 +1,7 @@
 import { and, not, or, stateIn } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
-import { readNewTaskTitle } from './routine-editor-changes.helpers';
+import { toNewTaskRequest } from './routine-editor-changes.helpers';
 import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
 import {
   toArchiveDialogStates,
@@ -139,7 +139,7 @@ export function createRoutineEditorMachine(
                 },
               },
               creating: {
-                invoke: { src: 'createTask', input: readNewTaskTitle },
+                invoke: { src: 'createTask', input: input => toNewTaskRequest(effects, input) },
                 on: {
                   taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedEntry] },
                   taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },

@@ -132,7 +132,15 @@ describe('routine editor entries', () => {
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(createTask.mock.calls[0]?.[0]).toEqual({ title: 'Pack gym bag' });
+    expect(createTask.mock.calls[0]?.[0]).toEqual({
+      title: 'Pack gym bag',
+      due: { date: '2026-12-16', time: null },
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+    });
     expect(state.tasks.map(task => task.title)).toEqual(['Pack gym bag']);
     expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag])).toEqual([['Pack gym bag']]);
   });

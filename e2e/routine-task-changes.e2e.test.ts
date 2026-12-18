@@ -85,6 +85,7 @@ test.describe('routine after task changes', () => {
     await openRoutineWithTasks(page, 'routine-task-done@example.com', ['Shower', 'Vitamins']);
 
     await vitamins.getByRole('link').click();
+    await page.getByRole('button', { name: 'Clear the due date' }).click();
     await page.getByRole('button', { name: 'Status, Ready' }).click();
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();

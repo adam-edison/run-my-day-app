@@ -1,7 +1,7 @@
 import { fromCallback } from 'xstate';
 
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
-import { taskTitleSchema } from '../task/task.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import type {
   AttemptRoutineEditorRequest,
   RoutineEditorApiInterface,
@@ -63,9 +63,8 @@ export function createRoutineEditorRequests({
         routineApi.restoreRoutine(...args)
       )
     ),
-    createTask: fromAttempt<string>(async (title, signal) => {
+    createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
       try {
-        const request = { title: taskTitleSchema.parse(title) };
         const result = await taskApi.createTask(request, signal);
         return result.type === 'created'
           ? { type: 'taskCreated', task: result.task }

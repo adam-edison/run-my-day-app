@@ -61,6 +61,8 @@ export interface RoutineEditorApis {
 export interface RoutineEditorEffects {
   createKey(): string;
   clearTaskTitle(): void;
+  readNow(): string;
+  readDeviceTimeZone(): string;
 }
 
 export type EntryMode = 'editing' | 'selecting';
