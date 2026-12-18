@@ -75,6 +75,7 @@ describe('History days with step edits', () => {
 
     const days = toHistoryDays({
       events,
+      routines: [],
       tasks,
       dayAndTimeHistory: [
         {

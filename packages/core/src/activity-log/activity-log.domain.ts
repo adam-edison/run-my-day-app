@@ -132,6 +132,22 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
+const routineEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('routine') });
+
+const routineArchivedEventSchema = routineEventFieldsSchema.extend({
+  eventType: z.literal('archived'),
+  changes: z.strictObject({
+    isArchived: z.strictObject({ old: z.literal(false), new: z.literal(true) }),
+  }),
+});
+
+const routineRestoredEventSchema = routineEventFieldsSchema.extend({
+  eventType: z.literal('restored'),
+  changes: z.strictObject({
+    isArchived: z.strictObject({ old: z.literal(true), new: z.literal(false) }),
+  }),
+});
+
 const commentText = z.string().min(1);
 const noCommentText = z.null();
 const commentAddedEventSchema = toCommentEventSchema('added', noCommentText, commentText);
@@ -147,6 +163,8 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineArchivedEventSchema,
+  routineRestoredEventSchema,
   commentAddedEventSchema,
   commentEditedEventSchema,
   commentDeletedEventSchema,
@@ -163,6 +181,8 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineArchivedEventSchema.extend({ id: z.uuid() }),
+  routineRestoredEventSchema.extend({ id: z.uuid() }),
   commentAddedEventSchema.extend({ id: z.uuid() }),
   commentEditedEventSchema.extend({ id: z.uuid() }),
   commentDeletedEventSchema.extend({ id: z.uuid() }),
@@ -180,13 +200,6 @@ export type TaskEditedChanges = Extract<
   NewActivityEvent,
   { itemType: 'task'; eventType: 'edited' }
 >['changes'];
-
-export type StepChangeEvent = Extract<
-  NewActivityEvent,
-  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
->;
-
-export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
 
 export interface FieldChange<Value> {
   old: Value;
@@ -206,23 +219,6 @@ export interface OpenEditEventInput {
   latestEvents: ActivityEvent[];
   editEventId: string | null;
   now: string;
-}
-
-export type StepState =
-  | { type: 'missing' }
-  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
-
-export type PresentStepState = Extract<StepState, { type: 'present' }>;
-
-export interface StepChange {
-  stepId: string;
-  before: StepState;
-  after: StepState;
-}
-
-export interface StepEventFields {
-  itemId: string;
-  occurredAt: string;
 }
 
 function toCommentEventSchema<

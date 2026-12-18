@@ -1,2 +1,2 @@
 export * from './task-view.domain';
-export { toTaskViewTasks } from './task-view-tasks.helpers';
+export { toTaskViewTasks, toUnarchivedTasks } from './task-view-tasks.helpers';

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  activityEventSchema,
-  toCommentDeletedEvents,
-  toCommentEditAction,
-} from '../../src/activity-log/activity-log';
+import { activityEventSchema, toCommentEditAction } from '../../src/activity-log/activity-log';
 
 describe('comment events', () => {
   it('records an add with the text and the task', () => {
@@ -145,46 +141,6 @@ describe('comment events', () => {
         changes: { text: { old: 'Valve ordered', new: null } },
       },
     });
-  });
-
-  it('records a deletion with the old text and the task for each comment of a deleted task', () => {
-    const comments = [
-      {
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        text: 'Valve ordered',
-      },
-      {
-        id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-        createdAt: '2026-12-10T09:00:00.000Z',
-        text: 'Plumber says the valve is worn',
-      },
-    ];
-
-    expect(
-      toCommentDeletedEvents(
-        comments,
-        '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
-        '2026-12-11T09:00:00.000Z'
-      )
-    ).toEqual([
-      {
-        occurredAt: '2026-12-11T09:00:00.000Z',
-        itemType: 'comment',
-        itemId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        taskId: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
-        eventType: 'deleted',
-        changes: { text: { old: 'Valve ordered', new: null } },
-      },
-      {
-        occurredAt: '2026-12-11T09:00:00.000Z',
-        itemType: 'comment',
-        itemId: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-        taskId: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
-        eventType: 'deleted',
-        changes: { text: { old: 'Plumber says the valve is worn', new: null } },
-      },
-    ]);
   });
 
   it('refuses a stored comment event without its task', () => {
