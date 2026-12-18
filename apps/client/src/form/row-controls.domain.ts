@@ -9,6 +9,7 @@ export interface RowDragHandleProps {
   name: string;
   height: number;
   isDraggable: boolean;
+  isSortable?: boolean;
   onMove?: (offset: number) => void;
 }
 

@@ -28,6 +28,7 @@ describe('inserting a step in the task editor machine', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -78,6 +79,7 @@ describe('inserting a step in the task editor machine', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -86,6 +88,7 @@ describe('inserting a step in the task editor machine', () => {
           title: 'Floor',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -96,6 +99,7 @@ describe('inserting a step in the task editor machine', () => {
       title: 'Dishes',
       estimateSeconds: 600,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const floor = {
@@ -103,6 +107,7 @@ describe('inserting a step in the task editor machine', () => {
       title: 'Floor',
       estimateSeconds: 600,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const inserted = {
@@ -110,6 +115,7 @@ describe('inserting a step in the task editor machine', () => {
       title: 'Step 2',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -133,16 +139,24 @@ describe('inserting a step in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-          { id: newId, title: 'Step 2', estimateSeconds: 300, loopCount: 1 },
-          { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1 },
+          {
+            id: dishesId,
+            title: 'Dishes',
+            estimateSeconds: 600,
+            loopCount: 1,
+            waitForDone: false,
+          },
+          { id: newId, title: 'Step 2', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
         ],
       }),
       expect.any(AbortSignal)
     );
 
     actor.send({ type: 'undoRequested' });
-
     expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, floor]);
+
+    actor.send({ type: 'redoRequested' });
+    expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, inserted, floor]);
   });
 });

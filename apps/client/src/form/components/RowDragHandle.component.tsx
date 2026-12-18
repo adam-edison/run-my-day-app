@@ -9,32 +9,42 @@ import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { RowDragHandleProps } from '../row-controls.domain';
 import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
 
-export function RowDragHandle({ name, height, isDraggable, onMove }: RowDragHandleProps) {
+export function RowDragHandle({
+  name,
+  height,
+  isDraggable,
+  isSortable = true,
+  onMove,
+}: RowDragHandleProps) {
   const colors = useThemeColors();
   const handleRef = useRef<ViewElement>(null);
   const move = isDraggable ? onMove : undefined;
   useElementKeyDown({ elementRef: handleRef, onKeyDown: move && toAltArrowMove(move) });
 
-  return (
-    <Sortable.Handle mode={isDraggable ? 'draggable' : 'non-draggable'}>
-      <View
-        ref={handleRef}
-        aria-label={`Move ${name}`}
-        focusable={move !== undefined}
-        aria-keyshortcuts={move === undefined ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
-        accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
-        onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
-        style={[styles.handle, { height }]}
-      >
-        <GripVertical
-          size={16}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
-      </View>
-    </Sortable.Handle>
+  const handle = (
+    <View
+      ref={handleRef}
+      aria-label={`Move ${name}`}
+      focusable={move !== undefined}
+      aria-keyshortcuts={move === undefined ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
+      accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
+      onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
+      style={[styles.handle, { height }]}
+    >
+      <GripVertical
+        size={16}
+        color={colors.mutedForeground}
+        strokeWidth={iconStrokeWidth}
+        aria-hidden
+      />
+    </View>
   );
+
+  if (!isDraggable || !isSortable) {
+    return handle;
+  }
+
+  return <Sortable.Handle>{handle}</Sortable.Handle>;
 }
 
 function toAltArrowMove(move: (offset: number) => void) {
