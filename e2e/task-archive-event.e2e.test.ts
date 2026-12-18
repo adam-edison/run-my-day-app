@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -90,8 +91,11 @@ test.describe('task archive event', () => {
       .getByRole('tab', { name: 'Progress' })
       .click();
 
-    const archived = page.getByRole('listitem').filter({ hasText: 'Status changed to Archived' });
+    const archived = await openHistoryEntry(page, {
+      title: 'Renew passport',
+      change: 'Status changed',
+    });
 
-    await expect(archived).toContainText('Renew passport');
+    await expect(historyField(archived, 'Status')).toContainText('AfterArchived');
   });
 });
