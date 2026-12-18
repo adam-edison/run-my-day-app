@@ -1,4 +1,4 @@
-import type { AppConfig, AppSettings } from '../../src/app-config.domain';
+import type { AppConfig, AppSettings, GoogleCalendarConfig } from '../../src/app-config.domain';
 import { toAppConfig, toMigrationUrl } from '../../src/app.config';
 import type { DatabaseTestSettings } from './database/database.domain';
 import type { ImageStorageTestSettings } from './image-storage/image-storage.domain';
@@ -38,4 +38,10 @@ export function toOwnerTestConfig(databaseSettings: DatabaseTestSettings): AppCo
   const config = toDatabaseTestConfig(databaseSettings);
   const ownerUrl = toMigrationUrl(databaseSettings);
   return { ...config, database: { ...config.database, appUrl: ownerUrl } };
+}
+
+export function toGoogleCalendarTestConfig(
+  googleSettings: Partial<AppSettings>
+): GoogleCalendarConfig {
+  return toAppConfig({ ...SERVER_SETTINGS, ...googleSettings }).googleCalendar;
 }

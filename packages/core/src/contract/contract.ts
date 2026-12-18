@@ -1,4 +1,5 @@
 import { activityLogContract } from './activity-log.contract';
+import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
 import { healthContract } from './health.contract';
 import { routineContract } from './routine.contract';
@@ -20,4 +21,5 @@ export const contract = {
   taskViews: taskViewContract,
   activityLog: activityLogContract,
   dayAndTime: dayAndTimeContract,
+  calendar: calendarContract,
 };

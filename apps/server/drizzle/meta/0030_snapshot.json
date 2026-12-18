@@ -1,5 +1,5 @@
 {
-  "id": "3a037295-c80c-4fd0-a306-554b9999d17e",
+  "id": "c1f2a3b4-5d6e-4f70-8a9b-0c1d2e3f4a5b",
   "prevId": "6d09fbaa-ddd2-43ac-ab15-3e682cdcb272",
   "version": "7",
   "dialect": "postgresql",
@@ -1687,8 +1687,8 @@
       },
       "isRLSEnabled": true
     },
-    "public.task_image": {
-      "name": "task_image",
+    "public.google_calendar_connection": {
+      "name": "google_calendar_connection",
       "schema": "",
       "columns": {
         "id": {
@@ -1718,43 +1718,16 @@
           "primaryKey": false,
           "notNull": true
         },
-        "task_id": {
-          "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "storage_key": {
-          "name": "storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content_type": {
-          "name": "content_type",
+        "encrypted_refresh_token": {
+          "name": "encrypted_refresh_token",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {
-        "task_image_task_id_index": {
-          "name": "task_image_task_id_index",
-          "columns": [
-            {
-              "expression": "task_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "task_image_user_id_index": {
-          "name": "task_image_user_id_index",
+        "google_calendar_connection_user_id_index": {
+          "name": "google_calendar_connection_user_id_index",
           "columns": [
             {
               "expression": "user_id",
@@ -1763,16 +1736,16 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
         }
       },
       "foreignKeys": {
-        "task_image_user_id_user_id_fk": {
-          "name": "task_image_user_id_user_id_fk",
-          "tableFrom": "task_image",
+        "google_calendar_connection_user_id_user_id_fk": {
+          "name": "google_calendar_connection_user_id_user_id_fk",
+          "tableFrom": "google_calendar_connection",
           "tableTo": "user",
           "columnsFrom": [
             "user_id"
@@ -1782,31 +1755,10 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "task_image_task_id_task_id_fk": {
-          "name": "task_image_task_id_task_id_fk",
-          "tableFrom": "task_image",
-          "tableTo": "task",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "task_image_storage_key_unique": {
-          "name": "task_image_storage_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "storage_key"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {
         "row_of_signed_in_user": {
           "name": "row_of_signed_in_user",
@@ -1815,14 +1767,14 @@
           "to": [
             "public"
           ],
-          "using": "\"task_image\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"task_image\".\"user_id\" = signed_in_user_id()"
+          "using": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()",
+          "withCheck": "\"google_calendar_connection\".\"user_id\" = signed_in_user_id()"
         }
       },
       "checkConstraints": {
-        "task_image_content_type_is_known": {
-          "name": "task_image_content_type_is_known",
-          "value": "\"task_image\".\"content_type\" in ('image/jpeg', 'image/png')"
+        "google_calendar_connection_encrypted_refresh_token_is_nonblank": {
+          "name": "google_calendar_connection_encrypted_refresh_token_is_nonblank",
+          "value": "\"google_calendar_connection\".\"encrypted_refresh_token\" <> ''"
         }
       },
       "isRLSEnabled": true

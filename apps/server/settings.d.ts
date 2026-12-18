@@ -129,6 +129,27 @@ export type CoercedEnvSchema = {
   AUTHENTICATION_SIGN_UPS_PER_HOUR?: number;
   
   /**
+   * **GOOGLE_CLIENT_ID**  
+   * Client ID of the Google Cloud OAuth client, of type Web application, that connects Google Calendar.  
+   * Add <BETTER_AUTH_URL>/api/calendar/google/callback as an authorized redirect URI of the client.  
+   * Leave it empty to run without Google Calendar.  
+   */
+  GOOGLE_CLIENT_ID?: string;
+  
+  /**
+   * **GOOGLE_CLIENT_SECRET** 🔐 _sensitive_  
+   * Client secret of the Google Cloud OAuth client. Leave it empty to run without Google Calendar.  
+   */
+  GOOGLE_CLIENT_SECRET?: string;
+  
+  /**
+   * **CALENDAR_TOKEN_ENCRYPTION_KEY** 🔐 _sensitive_  
+   * Key that encrypts the stored Google Calendar refresh tokens. Create a key with openssl rand -base64 32.  
+   * Keep a copy apart from the database backups. Without the key, each user must connect Google Calendar again.  
+   */
+  CALENDAR_TOKEN_ENCRYPTION_KEY?: string;
+  
+  /**
    * **BACKUP_DIRECTORY**  
    * Folder that holds the encrypted backups.  
    */
@@ -208,11 +229,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_fdba23e7 = CoercedEnvSchema;
+type _CoercedEnvSchema_6313a284 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_fdba23e7> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_fdba23e7, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_6313a284> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_6313a284, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'GOOGLE_CLIENT_ID' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -222,4 +243,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_fdba23e7 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_6313a284 = EnvSchemaAsStrings;

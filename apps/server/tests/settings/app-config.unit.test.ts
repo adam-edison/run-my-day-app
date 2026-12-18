@@ -52,6 +52,7 @@ describe('app config', () => {
           accessKeyId: 'GK0123456789abcdef01234567',
           secretAccessKey: 'image-storage-secret',
         },
+        googleCalendar: expect.objectContaining({ credentials: null }),
         webDirectory: undefined,
       });
     });

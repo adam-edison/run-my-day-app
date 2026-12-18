@@ -16,8 +16,6 @@ import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { OpenTaskLockService } from './task/open-task-lock.service';
 import { TaskService } from './task/task.service';
-import { TaskCommentRepository } from './task-comment/task-comment.repository';
-import { TaskCommentService } from './task-comment/task-comment.service';
 import { TaskImageRepository } from './task-image/task-image.repository';
 import { TaskImageService } from './task-image/task-image.service';
 import { TaskViewRepository } from './task-view/task-view.repository';
@@ -36,8 +34,6 @@ export function addRequestServices(container: AppContainer): void {
     itemEditLogService: asClass(ItemEditLogService).scoped(),
     editEventIdClient: asClass(EditEventIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),
-    taskCommentService: asClass(TaskCommentService).scoped(),
-    taskCommentRepository: asClass(TaskCommentRepository).scoped(),
     taskImageService: asClass(TaskImageService).scoped(),
     taskImageRepository: asClass(TaskImageRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),

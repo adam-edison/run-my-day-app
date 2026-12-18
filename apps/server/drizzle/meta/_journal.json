@@ -194,8 +194,15 @@
     {
       "idx": 27,
       "version": "7",
-      "when": 1798827410000,
-      "tag": "0030_task_image",
+      "when": 1798827409000,
+      "tag": "0030_google_calendar_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798913809000,
+      "tag": "0031_task_image",
       "breakpoints": true
     }
   ]

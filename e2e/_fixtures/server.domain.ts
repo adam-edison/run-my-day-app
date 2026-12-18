@@ -10,3 +10,8 @@ export interface WebBuildFixtures {
   isWebBuildCopied: boolean;
   webDirectory: string;
 }
+
+export interface ServerOptions {
+  serverEnv: Record<string, string>;
+  serverScript: string;
+}
