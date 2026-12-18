@@ -6,7 +6,7 @@ A progression is an ordered list of levels. Each level is a whole training plan:
 
 ## Session
 
-A session is a planned bout of practice inside a progression level, such as "Tree pose" or "Wide push-ups". A session has a title, steps, and an estimate, and its steps record metrics, the same as a task. A session is not a task: it has no repeat, no due date, no unlock conditions, and no place in a project or a task view. The level's rotation sets when a session is due. You can also run a session on demand.
+A session is a planned bout of practice inside a progression level, such as "Tree pose" or "Wide push-ups". A session has a title, steps, and an estimate, and its steps record metrics, the same as a task. A session is not a task: it has no repeat, no due date, no unlock conditions, and no place in a task view. The level's rotation sets when a session is due. You can also run a session on demand.
 
 A session belongs to exactly one level of one progression. When two levels or two progressions use the same exercise, each has its own session with its own events in the activity log. Progress across them is tracked through a shared metric, such as "Tree hold, seconds".
 

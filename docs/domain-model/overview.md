@@ -30,11 +30,10 @@ flowchart LR
     Session -->|ordered, at least one| Step
 ```
 
-## Inside a project and a task
+## Inside a task
 
 ```mermaid
 flowchart LR
-    Project -->|ordered, one-time only| Task
     Task -->|ordered, at least one| Step
 ```
 

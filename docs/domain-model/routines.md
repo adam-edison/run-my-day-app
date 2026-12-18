@@ -91,7 +91,7 @@ Dec 16  Stretch plays; you complete it -> next due Dec 17
 Dec 17  Stretch plays again
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox or Canceled, is complete, or has an unlock condition that is not met.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins
