@@ -19,6 +19,7 @@ export function AddForm({
   autoFocus = false,
   leading,
   fieldProps,
+  fieldRef,
   onChangeValue,
   onSubmit,
 }: AddFormProps) {
@@ -33,6 +34,7 @@ export function AddForm({
     <View role="form" aria-label={texts.formLabel} style={styles.form}>
       <FormField
         {...fieldProps}
+        ref={fieldRef}
         label={texts.fieldLabel}
         isLabelShown={false}
         placeholder={texts.placeholder}

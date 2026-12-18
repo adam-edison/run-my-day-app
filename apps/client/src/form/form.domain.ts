@@ -206,6 +206,7 @@ export interface AddFormProps {
   autoFocus?: boolean;
   leading?: ReactNode;
   fieldProps?: TextInputProps;
+  fieldRef?: Ref<ComponentRef<typeof TextInput>>;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
 }

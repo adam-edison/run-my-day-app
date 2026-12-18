@@ -123,7 +123,7 @@ test.describe('routine add field', () => {
     await expect(field).toBeFocused();
   });
 
-  test('colors no row under a resting pointer, colors a match on mouse hover like the highlight, and adds it with a click', async ({
+  test('colors no row under a resting pointer, colors a match on mouse hover like the highlight, adds it with a click, and stops coloring it once typing starts', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
@@ -151,6 +151,14 @@ test.describe('routine add field', () => {
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
     await expect(page.getByText('All changes saved')).toBeAttached();
+
+    await field.pressSequentially('S');
+
+    await expect(matches.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'false');
+    await expect(matches.getByRole('option').nth(1)).toHaveCSS(
+      'background-color',
+      'rgba(0, 0, 0, 0)'
+    );
   });
 });
 

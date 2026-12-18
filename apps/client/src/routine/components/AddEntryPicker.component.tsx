@@ -1,6 +1,6 @@
 import Search from 'lucide-react-native/icons/search';
-import { useEffect, useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { Platform, ScrollView, type TextInput, View } from 'react-native';
 
 import { AddForm } from '../../form/components/AddForm.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -36,6 +36,7 @@ export function AddEntryPicker({
   const colors = useThemeColors();
   const isPhone = useScreenSizeName() === 'phone';
   const [isHoverShown, setHoverShown] = useState(false);
+  const fieldRef = useRef<ComponentRef<typeof TextInput>>(null);
   const highlight = useMatchHighlight({ title, matches, onChooseEntry, onSubmitTitle });
   const { options, highlightedOption } = highlight;
   const highlightedId = highlightedOption && toAddOptionId(highlightedOption);
@@ -69,6 +70,7 @@ export function AddEntryPicker({
           isSaving={isAdding}
           unconfirmedSave={null}
           autoFocus
+          fieldRef={fieldRef}
           leading={
             <Search
               size={17}
@@ -82,7 +84,10 @@ export function AddEntryPicker({
             role: 'combobox',
             'aria-expanded': true,
             autoCapitalize: 'sentences',
-            onKeyPress: highlight.onKeyPress,
+            onKeyPress: event => {
+              setHoverShown(false);
+              highlight.onKeyPress(event);
+            },
           }}
           onChangeValue={value => {
             highlight.reset();
@@ -109,7 +114,10 @@ export function AddEntryPicker({
                 highlightedOption={highlightedOption}
                 isHoverShown={isHoverShown}
                 isDisabled={!canAdd || isAdding}
-                onChoose={highlight.choose}
+                onChoose={option => {
+                  highlight.choose(option);
+                  fieldRef.current?.focus();
+                }}
               />
             ))}
           </View>
