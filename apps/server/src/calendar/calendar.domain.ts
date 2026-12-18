@@ -2,6 +2,8 @@ import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarStatus,
+  ChooseBlocksCalendarRequest,
+  GoogleCalendar,
 } from '@run-my-day/core/calendar';
 
 import type { api } from '../api/api.domain';
@@ -13,6 +15,10 @@ import type { LoggerClientInterface } from '../logging/logging.domain';
 
 export const GOOGLE_CALENDAR_CALLBACK_PATH = '/api/calendar/google/callback';
 
+export function toTokenData(userId: string): string {
+  return `refresh-token:${userId}`;
+}
+
 export const GOOGLE_CALENDAR_SCOPES = [
   'https://www.googleapis.com/auth/calendar.events.readonly',
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
@@ -21,6 +27,20 @@ export const GOOGLE_CALENDAR_SCOPES = [
 export interface CalendarConnection {
   userId: string;
   encryptedRefreshToken: string;
+}
+
+export interface StoredCalendarConnection extends CalendarConnection {
+  blocksCalendar: GoogleCalendar | null;
+}
+
+export interface StoredConnectionRow extends CalendarConnection {
+  blocksCalendarId: string | null;
+  blocksCalendarName: string | null;
+}
+
+export interface BlocksCalendarChoice {
+  userId: string;
+  blocksCalendar: GoogleCalendar;
 }
 
 export interface CalendarCallbackQuery {
@@ -40,8 +60,9 @@ export interface CodeExchange {
 }
 
 export interface CalendarConnectionRepositoryInterface {
-  findConnections(userId: string): Promise<CalendarConnection[]>;
+  findConnections(userId: string): Promise<StoredCalendarConnection[]>;
   saveConnection(connection: CalendarConnection): Promise<void>;
+  saveBlocksCalendar(choice: BlocksCalendarChoice): Promise<void>;
   deleteConnections(userId: string): Promise<CalendarConnection[]>;
 }
 
@@ -72,6 +93,29 @@ export interface GoogleOAuthClientInterface {
   createAuthorizationUrl(request: AuthorizationRequest): string;
   exchangeCode(exchange: CodeExchange): Promise<GoogleGrant>;
   revokeToken(token: string): Promise<void>;
+  refreshAccessToken(refreshToken: string): Promise<string>;
+}
+
+export interface GoogleCalendarListClientInterface {
+  listCalendars(accessToken: string): Promise<GoogleCalendar[]>;
+}
+
+export interface CalendarListEntry {
+  id: string;
+  summary?: string;
+  summaryOverride?: string;
+  primary?: boolean;
+}
+
+export interface CalendarListServiceInterface {
+  listCalendars(encryptedRefreshToken: string): Promise<GoogleCalendar[]>;
+}
+
+export interface CalendarListServiceInput {
+  signedInUser: SignedInUser;
+  calendarCryptoClient: CalendarCryptoClientInterface;
+  googleOAuthClient: GoogleOAuthClientInterface;
+  googleCalendarListClient: GoogleCalendarListClientInterface;
 }
 
 export interface CalendarServiceInterface {
@@ -79,6 +123,7 @@ export interface CalendarServiceInterface {
   startConnection(): CalendarConnectionStart;
   finishConnection(query: CalendarCallbackQuery): Promise<CalendarConnectionResult>;
   disconnect(): Promise<CalendarStatus>;
+  chooseBlocksCalendar(request: ChooseBlocksCalendarRequest): Promise<CalendarStatus>;
 }
 
 export interface CalendarConnectionRepositoryInput {
@@ -91,6 +136,7 @@ export interface CalendarServiceInput {
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   calendarCryptoClient: CalendarCryptoClientInterface;
   googleOAuthClient: GoogleOAuthClientInterface;
+  calendarListService: CalendarListServiceInterface;
   clockClient: ClockClientInterface;
   loggerClient: LoggerClientInterface;
 }

@@ -1,6 +1,12 @@
+import { isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { readRoutineHeaderLayout } from './_fixtures/routine-layout';
-import { addRoutineThroughApi, addTaskWithStepsThroughApi } from './_fixtures/routines';
+import {
+  addRoutineThroughApi,
+  addTaskWithStepsThroughApi,
+  openAddPicker,
+  addThroughPicker,
+} from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -32,10 +38,11 @@ test.describe('routine editor labels', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const select = page.getByRole('button', { name: 'Select tasks and routines', exact: true });
+    const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const header = {
       heading: editor.getByText('Tasks and routines', { exact: true }),
       summary: editor.getByText('0 tasks · 0 steps · 0 min', { exact: true }),
-      field,
+      field: opener,
     };
     await createAccount(page, 'routine-labels@example.com');
     await addRoutineThroughApi(page, 'Cleaning routine', []);
@@ -45,8 +52,7 @@ test.describe('routine editor labels', () => {
 
     await expect(header.heading).toBeVisible();
     await expect(page.getByText('No tasks or routines yet.', { exact: true })).toBeVisible();
-    await expect(field).toHaveAttribute('placeholder', 'Add a task or routine, press Enter');
-    await expect(page.getByRole('form', { name: 'Add a task or routine' })).toBeVisible();
+    await expect(opener).toHaveText('Add a task or routine, press Enter');
     await expect(select).toBeDisabled();
     await expect(select).toHaveText('Select');
     for (const size of sizes) {
@@ -55,15 +61,16 @@ test.describe('routine editor labels', () => {
     }
     await page.setViewportSize(phone);
 
-    await field.fill('Shower');
-    await field.press('Enter');
+    await addThroughPicker(page, 'Shower');
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
     await expect(page.getByText('No tasks or routines yet.', { exact: true })).toBeHidden();
 
+    await openAddPicker(page);
     await field.fill('Cleaning');
     await matches.getByRole('option', { name: 'Add Cleaning routine' }).click();
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([
       /Shower/,
       /Cleaning routine.*Included routine/,
@@ -85,22 +92,20 @@ test.describe('routine editor labels', () => {
     await expect(select).toBeVisible();
   });
 
-  test('keeps the heading, summary, hint, and rows apart with long names and an error', async ({
+  test('keeps the heading, summary, add field, and rows apart with long names, and shows the title error inside the picker', async ({
     page,
   }) => {
     const longPart = 'before the early train on the days with a gym class and a long meeting';
     const editor = page.getByRole('form', { name: 'Edit routine' });
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+    const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const header = {
       heading: editor.getByText('Tasks and routines', { exact: true }),
       summary: editor.getByText('11 tasks · 44 steps · 3 h 40 min', { exact: true }),
-      field,
+      field: opener,
     };
-    const list = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
-      rows: entries.getByRole('listitem'),
-    };
+    const list = { form: opener, rows: entries.getByRole('listitem') };
     await createAccount(page, 'routine-labels-long@example.com');
     const fourSteps = Array.from({ length: 4 }, () => 300);
     const taskIds: string[] = [];
@@ -118,10 +123,15 @@ test.describe('routine editor labels', () => {
     await page.goto(`/routines/${morning}`);
     await expect(entries.getByRole('listitem')).toHaveCount(11);
 
+    await openAddPicker(page);
     await field.fill(' ');
     await field.press('Enter');
 
     await expect(page.getByText('Enter a title.')).toBeVisible();
+    await expect.poll(() => isInsideScreen(page, page.getByText('Enter a title.'))).toBe(true);
+
+    await field.press('Escape');
+
     for (const size of sizes) {
       await page.setViewportSize(size);
       await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);

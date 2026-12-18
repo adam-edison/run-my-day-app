@@ -1,5 +1,6 @@
 import { createAccount, fillSignIn } from './_fixtures/account';
 import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtures/routine-run';
+import { openAddPicker } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 const phone = { width: 393, height: 659 };
@@ -36,6 +37,7 @@ test.describe('a run keeps the routine it started with', () => {
     await expect(editor.getByRole('tablist', { name: 'Areas' })).toBeVisible();
     await editor.goto('/routines');
     await editor.getByRole('link', { name: 'Morning routine' }).click();
+    await openAddPicker(editor);
     await editor.getByRole('combobox', { name: 'Task or routine' }).fill('Stretch');
     await editor.getByRole('option', { name: 'Add Stretch' }).click();
     const entries = editor.getByRole('list', { name: 'Tasks and routines in this routine' });

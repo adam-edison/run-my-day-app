@@ -1,7 +1,11 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { calendarConnectionStartSchema, calendarStatusSchema } from '../calendar/calendar.domain';
+import {
+  calendarConnectionStartSchema,
+  calendarStatusSchema,
+  chooseBlocksCalendarSchema,
+} from '../calendar/calendar.domain';
 
 export const calendarContract = {
   status: oc
@@ -27,5 +31,13 @@ export const calendarContract = {
       summary: 'Disconnect Google Calendar, and delete the stored token',
     })
     .input(z.strictObject({}).optional())
+    .output(calendarStatusSchema),
+  chooseBlocksCalendar: oc
+    .route({
+      method: 'PUT',
+      path: '/settings/calendar/blocks-calendar',
+      summary: 'Choose the Google calendar whose events start blocks',
+    })
+    .input(chooseBlocksCalendarSchema)
     .output(calendarStatusSchema),
 };

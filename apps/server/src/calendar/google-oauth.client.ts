@@ -12,7 +12,11 @@ import {
   type GoogleGrant,
   type GoogleOAuthClientInterface,
 } from './calendar.domain';
-import { CalendarNotConfiguredError, GoogleRequestError } from './calendar.error';
+import {
+  CalendarNotConfiguredError,
+  GoogleGrantRejectedError,
+  GoogleRequestError,
+} from './calendar.error';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -20,6 +24,10 @@ const tokenResponseSchema = z.looseObject({
   refresh_token: z.string().min(1),
   scope: z.string(),
 });
+
+const accessTokenResponseSchema = z.looseObject({ access_token: z.string().min(1) });
+
+const rejectedGrantResponseSchema = z.looseObject({ error: z.literal('invalid_grant') });
 
 export class GoogleOAuthClient implements GoogleOAuthClientInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
@@ -72,6 +80,39 @@ export class GoogleOAuthClient implements GoogleOAuthClientInterface {
 
   async revokeToken(token: string): Promise<void> {
     await this.post('revoke', this.googleCalendar.endpoints.revoke, { token });
+  }
+
+  async refreshAccessToken(refreshToken: string): Promise<string> {
+    const credentials = this.requireCredentials();
+    const response = await this.send('refresh', this.googleCalendar.endpoints.token, {
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+    });
+    const body = await this.readJson(response);
+
+    if (rejectedGrantResponseSchema.safeParse(body).success) {
+      throw new GoogleGrantRejectedError();
+    }
+
+    const answer = accessTokenResponseSchema.safeParse(body);
+
+    if (!response.ok || !answer.success) {
+      throw new GoogleRequestError(`Google answered the refresh request with ${response.status}`);
+    }
+
+    return answer.data.access_token;
+  }
+
+  private async readJson(response: Response): Promise<unknown> {
+    try {
+      return await response.json();
+    } catch (error) {
+      throw new GoogleRequestError('Google sent a refresh answer that is not JSON', {
+        cause: error,
+      });
+    }
   }
 
   private requireCredentials(): GoogleCalendarCredentials {

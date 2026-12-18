@@ -1,7 +1,7 @@
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
-import { openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
+import { openAddPicker, openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -75,11 +75,13 @@ test.describe('new task added from the routine editor', () => {
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(stretch.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
     await expect(stretch.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
+    await openAddPicker(page);
     await entryField.fill('Rea');
     await page
       .getByRole('listbox', { name: 'Matching tasks and routines' })
       .getByRole('option', { name: 'Add Read' })
       .click();
+    await expect(entryField).toBeHidden();
 
     await expect(read).toBeVisible();
     await expect(saved).toBeVisible();
@@ -139,8 +141,10 @@ test.describe('new task added from the routine editor', () => {
       const shower = entries.getByRole('listitem', { name: 'Shower', exact: true });
       await expect(shower.getByRole('img', { name: /, overdue$/ })).toBeVisible();
 
+      await openAddPicker(page);
       await taskField.fill('Stretch');
       await taskField.press('Enter');
+      await expect(taskField).toBeHidden();
       const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
       await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
       await stretch.getByRole('link').click();

@@ -1,5 +1,12 @@
-import type { CalendarConnectionStart, CalendarStatus } from '@run-my-day/core/calendar';
-import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
+import type {
+  CalendarConnectionStart,
+  CalendarStatus,
+  ChooseBlocksCalendarRequest,
+} from '@run-my-day/core/calendar';
+import type {
+  CalendarApiInterface,
+  ChooseBlocksCalendarResult,
+} from '@run-my-day/core/calendar-screen';
 
 export const FAKE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth?state=fake';
 
@@ -7,7 +14,9 @@ export class CalendarApiFake implements CalendarApiInterface {
   status: CalendarStatus;
   failsStart = false;
   failsDisconnect = false;
+  failsChoose = false;
   disconnectCount = 0;
+  readonly chosenCalendarIds: string[] = [];
 
   constructor(status: CalendarStatus = { state: 'notConnected' }) {
     this.status = status;
@@ -33,5 +42,27 @@ export class CalendarApiFake implements CalendarApiInterface {
     this.disconnectCount += 1;
     this.status = { state: 'notConnected' };
     return this.status;
+  }
+
+  async chooseBlocksCalendar({
+    calendarId,
+  }: ChooseBlocksCalendarRequest): Promise<ChooseBlocksCalendarResult> {
+    if (this.failsChoose) {
+      throw new Error('The server did not answer');
+    }
+
+    if (this.status.state !== 'connected') {
+      return { type: 'chosen', status: this.status };
+    }
+
+    const blocksCalendar = this.status.calendars.find(calendar => calendar.id === calendarId);
+
+    if (blocksCalendar === undefined) {
+      return { type: 'calendarMissing' };
+    }
+
+    this.chosenCalendarIds.push(calendarId);
+    this.status = { ...this.status, blocksCalendar };
+    return { type: 'chosen', status: this.status };
   }
 }

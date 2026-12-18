@@ -4,6 +4,7 @@ import { bottomEdge } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
+  openAddPicker,
   openRoutineWithTasks,
 } from './_fixtures/routines';
 import { readTaskStatusesThroughApi } from './_fixtures/tasks';
@@ -124,8 +125,10 @@ test.describe('undo and redo in the routine editor', () => {
     await expect(rows).toHaveText([/Make bed/, /Vitamins/, /Shower/]);
 
     await undo.click();
+    await openAddPicker(page);
     await field.fill('Flo');
     await page.getByRole('option', { name: /Floss/ }).click();
+    await openAddPicker(page);
     await field.fill('Even');
     await page.getByRole('option', { name: /Evening routine/ }).click();
 

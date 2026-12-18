@@ -1,4 +1,4 @@
-import { assign, fromPromise, setup } from 'xstate';
+import { assertEvent, assign, fromPromise, setup } from 'xstate';
 
 import type {
   CalendarConnectionResult,
@@ -10,6 +10,7 @@ import type {
   CalendarScreenContext,
   CalendarScreenEffects,
   CalendarScreenEvent,
+  ChooseBlocksCalendarResult,
 } from './calendar-screen.domain';
 
 export function createCalendarScreenMachine(
@@ -29,6 +30,9 @@ export function createCalendarScreenMachine(
       disconnect: fromPromise<CalendarStatus>(({ signal }) =>
         calendarApi.disconnectCalendar(signal)
       ),
+      chooseBlocksCalendar: fromPromise<ChooseBlocksCalendarResult, string>(({ input, signal }) =>
+        calendarApi.chooseBlocksCalendar({ calendarId: input }, signal)
+      ),
     },
   }).createMachine({
     context: {
@@ -47,8 +51,17 @@ export function createCalendarScreenMachine(
       loadFailed: { on: { retried: 'loading' } },
       ready: {
         on: {
+          retried: { target: 'reloading', actions: assign({ message: null }) },
           connectPressed: { target: 'connecting', actions: assign({ message: null }) },
           disconnectPressed: { target: 'disconnecting', actions: assign({ message: null }) },
+          chosen: { target: 'choosing', actions: assign({ message: null }) },
+        },
+      },
+      reloading: {
+        invoke: {
+          src: 'loadStatus',
+          onDone: { target: 'ready', actions: assign({ status: ({ event }) => event.output }) },
+          onError: 'loadFailed',
         },
       },
       connecting: {
@@ -65,6 +78,30 @@ export function createCalendarScreenMachine(
           src: 'disconnect',
           onDone: { target: 'ready', actions: assign({ status: ({ event }) => event.output }) },
           onError: { target: 'ready', actions: assign({ message: 'disconnectFailed' }) },
+        },
+      },
+      choosing: {
+        invoke: {
+          src: 'chooseBlocksCalendar',
+          input: ({ event }) => {
+            assertEvent(event, 'chosen');
+            return event.calendarId;
+          },
+          onDone: [
+            {
+              guard: ({ event }) => event.output.type === 'calendarMissing',
+              target: 'reloading',
+              actions: assign({ message: 'chosenCalendarMissing' }),
+            },
+            {
+              target: 'ready',
+              actions: assign({
+                status: ({ context, event }) =>
+                  event.output.type === 'chosen' ? event.output.status : context.status,
+              }),
+            },
+          ],
+          onError: { target: 'ready', actions: assign({ message: 'chooseFailed' }) },
         },
       },
     },

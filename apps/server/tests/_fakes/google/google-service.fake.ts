@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import type { GoogleEndpoints } from '../../../src/app-config.domain';
+import { CALENDAR_LIST_PATH, GoogleCalendarListFake, sendJson } from './google-calendar-list.fake';
 
 export const FAKE_GOOGLE_CLIENT_ID = 'fake-client-id.apps.googleusercontent.com';
 
@@ -26,9 +27,11 @@ export class GoogleServiceFake {
   consentAnswer: ConsentAnswer = 'allow';
   failsTokenExchange = false;
   failsRevoke = false;
+  readonly calendarList = new GoogleCalendarListFake();
   readonly authorizationRequests: URLSearchParams[] = [];
   readonly issuedRefreshTokens: string[] = [];
   readonly revokedTokens: string[] = [];
+  private readonly rejectedRefreshTokens = new Set<string>();
   private readonly issuedCodes = new Map<string, IssuedCode>();
   private readonly server: Server;
   private origin = '';
@@ -59,6 +62,12 @@ export class GoogleServiceFake {
     this.origin = `http://127.0.0.1:${address.port}`;
   }
 
+  rejectIssuedRefreshTokens(): void {
+    for (const token of this.issuedRefreshTokens) {
+      this.rejectedRefreshTokens.add(token);
+    }
+  }
+
   async stop(): Promise<void> {
     this.server.closeAllConnections();
     await this.server[Symbol.asyncDispose]();
@@ -69,6 +78,11 @@ export class GoogleServiceFake {
 
     if (url.pathname === '/o/oauth2/v2/auth') {
       this.answerConsent(url.searchParams, response);
+      return;
+    }
+
+    if (url.pathname === CALENDAR_LIST_PATH) {
+      this.calendarList.answer(request, url.searchParams, response);
       return;
     }
 
@@ -106,6 +120,15 @@ export class GoogleServiceFake {
   }
 
   private answerToken(form: URLSearchParams, response: ServerResponse): void {
+    if (form.get('grant_type') === 'refresh_token') {
+      this.answerRefresh(form, response);
+      return;
+    }
+
+    this.answerCodeExchange(form, response);
+  }
+
+  private answerCodeExchange(form: URLSearchParams, response: ServerResponse): void {
     const issuedCode = this.issuedCodes.get(form.get('code') ?? '');
     const verifier = form.get('code_verifier') ?? '';
     const challenge = createHash('sha256').update(verifier).digest('base64url');
@@ -138,6 +161,24 @@ export class GoogleServiceFake {
     });
   }
 
+  private answerRefresh(form: URLSearchParams, response: ServerResponse): void {
+    const refreshToken = form.get('refresh_token') ?? '';
+    const isValid =
+      this.issuedRefreshTokens.includes(refreshToken) &&
+      !this.rejectedRefreshTokens.has(refreshToken) &&
+      !this.revokedTokens.includes(refreshToken) &&
+      form.get('client_id') === FAKE_GOOGLE_CLIENT_ID &&
+      form.get('client_secret') === FAKE_GOOGLE_CLIENT_SECRET;
+
+    if (!isValid) {
+      sendJson(response, 400, { error: 'invalid_grant' });
+      return;
+    }
+
+    const accessToken = this.calendarList.issueAccessToken();
+    sendJson(response, 200, { access_token: accessToken, expires_in: 3599, token_type: 'Bearer' });
+  }
+
   private answerRevoke(form: URLSearchParams, response: ServerResponse): void {
     if (this.failsRevoke) {
       sendJson(response, 503, { error: 'unavailable' });
@@ -154,6 +195,7 @@ export function toFakeGoogleEndpoints(origin: string): GoogleEndpoints {
     authorization: `${origin}/o/oauth2/v2/auth`,
     token: `${origin}/token`,
     revoke: `${origin}/revoke`,
+    calendar: `${origin}/calendar/v3`,
   };
 }
 
@@ -166,9 +208,4 @@ async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
 
   const body = Buffer.concat(chunks).toString('utf8');
   return new URLSearchParams(body);
-}
-
-function sendJson(response: ServerResponse, status: number, body: object): void {
-  const text = JSON.stringify(body);
-  response.writeHead(status, { 'Content-Type': 'application/json' }).end(text);
 }

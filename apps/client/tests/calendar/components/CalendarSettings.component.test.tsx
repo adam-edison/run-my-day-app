@@ -78,7 +78,11 @@ describe('calendar settings', () => {
 
   it('shows the connection and disconnects it when Disconnect is pressed', async () => {
     await withWebPlatform(async () => {
-      const calendarApi = new CalendarApiFake({ state: 'connected' });
+      const calendarApi = new CalendarApiFake({
+        state: 'connected',
+        calendars: [{ id: 'primary', name: 'ada@example.com' }],
+        blocksCalendar: null,
+      });
 
       await openSettings(createAppClientsFake({ calendarApi }));
       const user = userEvent.setup();
@@ -92,7 +96,11 @@ describe('calendar settings', () => {
   });
 
   it('keeps the connection and shows a message when the server does not disconnect', async () => {
-    const calendarApi = new CalendarApiFake({ state: 'connected' });
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: null,
+    });
     calendarApi.failsDisconnect = true;
 
     await openSettings(createAppClientsFake({ calendarApi }));
@@ -118,7 +126,11 @@ describe('calendar settings', () => {
   });
 
   it('shows no message after Google sends the browser back connected', async () => {
-    const calendarApi = new CalendarApiFake({ state: 'connected' });
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: null,
+    });
 
     await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=connected');
 

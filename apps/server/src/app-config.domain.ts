@@ -106,6 +106,7 @@ export interface GoogleEndpoints {
   authorization: string;
   token: string;
   revoke: string;
+  calendar: string;
 }
 
 export interface GoogleCalendarCredentials {

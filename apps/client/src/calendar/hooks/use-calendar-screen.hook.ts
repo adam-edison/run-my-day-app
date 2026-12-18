@@ -40,5 +40,8 @@ export function useCalendarScreen() {
     disconnect(): void {
       send({ type: 'disconnectPressed' });
     },
+    chooseBlocksCalendar(calendarId: string): void {
+      send({ type: 'chosen', calendarId });
+    },
   };
 }
