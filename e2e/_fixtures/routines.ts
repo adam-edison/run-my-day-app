@@ -107,6 +107,25 @@ export async function removeEntry(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Done' }).click();
 }
 
+export async function openEmptyRoutine(page: Page, email: string): Promise<void> {
+  const account = { name: 'Ada', email, password: 'a-long-test-password' };
+  await page.goto('/create-account');
+  await fillNewAccount(page, account);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('No tasks yet.')).toBeVisible();
+  await page.goto('/routines');
+  await page.getByLabel('Routine name').fill('Morning routine');
+  await page.getByLabel('Routine name').press('Enter');
+  await page.getByRole('link', { name: 'Morning routine' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
+}
+
+export async function openTasksPage(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Back to routines' }).click();
+  await page.getByRole('tab', { name: /Tasks/ }).click();
+  await expect(page.getByLabel('Task title')).toBeVisible();
+}
+
 export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
   const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   const row = entries.getByRole('listitem', { name: title, exact: true });

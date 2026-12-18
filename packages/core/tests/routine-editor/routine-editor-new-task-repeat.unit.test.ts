@@ -20,7 +20,11 @@ describe('new task added from the routine editor', () => {
       now: '2026-12-16T15:00:00.000Z',
     });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
 
     await vi.waitFor(() => expect(createTask).toHaveBeenCalledOnce());
     const request = createTask.mock.calls[0]![0];
@@ -56,7 +60,11 @@ describe('new task added from the routine editor', () => {
       now: '2026-12-17T02:00:00.000Z',
     });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
 
     await vi.waitFor(() => expect(createTask).toHaveBeenCalledOnce());
     expect(createTask.mock.calls[0]![0].due).toEqual({ date: '2026-12-16', time: null });

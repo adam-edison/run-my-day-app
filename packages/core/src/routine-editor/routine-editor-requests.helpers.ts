@@ -74,7 +74,7 @@ export function createRoutineEditorRequests({
           ? { type: 'taskCreated', task: result.task }
           : { type: 'taskCreateRefused', rejection: result.rejection };
       } catch {
-        return { type: 'taskCreateUnconfirmed' };
+        return { type: 'taskCreateUnconfirmed', request };
       }
     }),
   };

@@ -118,7 +118,13 @@ export function useRoutineEditor(id: string, onDone: () => void) {
           : { type: 'routineChosen', routine: content.routine }
       );
     },
-    submitTaskTitle: () => send({ type: 'newTaskRequested', title: titleField.submitText() }),
+    submitTaskTitle(): void {
+      send({
+        type: 'newTaskRequested',
+        title: titleField.submitText(),
+        operationId: ids.createId(),
+      });
+    },
     requestArchive: () => send({ type: 'archiveRequested' }),
     cancelArchive: () => send({ type: 'archiveCanceled' }),
     confirmArchive: () => send({ type: 'archiveConfirmed' }),

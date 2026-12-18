@@ -60,7 +60,11 @@ function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void 
 }
 
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
-  if (event.eventType === 'statusChanged' || event.itemType === 'routine') {
+  if (event.itemType === 'routine') {
+    return 'routineName' in event.changes ? event.changes.routineName : laterTitle;
+  }
+
+  if (event.eventType === 'statusChanged' || event.eventType === 'run') {
     return laterTitle;
   }
 
