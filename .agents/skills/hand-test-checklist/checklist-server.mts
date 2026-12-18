@@ -227,6 +227,17 @@ function lastSubmission(ticket: string, caseCount: number): string {
   const latest = latestResult(PLACES, ticket);
   if (!latest) return 'Not submitted yet';
   const submittedAt = new Date(statSync(latest).mtimeMs);
+  const report = readFileSync(latest, 'utf8');
+  const { passed, failed, unchecked } = countResults(report, caseCount);
+  const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
+  return `Last submitted ${readableTime(submittedAt)}: ${counts}`;
+}
+
+function lastRevision(ticket: string): string {
+  return `Steps revised ${readableTime(new Date(stepsChangedAt(ticket)))}`;
+}
+
+function readableTime(date: Date): string {
   const dateFormat: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     month: 'short',
@@ -234,11 +245,7 @@ function lastSubmission(ticket: string, caseCount: number): string {
     hour: 'numeric',
     minute: '2-digit',
   };
-  const readable = submittedAt.toLocaleString('en-US', dateFormat);
-  const report = readFileSync(latest, 'utf8');
-  const { passed, failed, unchecked } = countResults(report, caseCount);
-  const counts = `<span class="passed-count">${passed} passed</span> · <span class="failed-count">${failed} failed</span> · ${unchecked} not checked`;
-  return `Last submitted ${readable} (${timeAgo(submittedAt)}): ${counts}`;
+  return `${date.toLocaleString('en-US', dateFormat)} (${timeAgo(date)})`;
 }
 
 function timeAgo(date: Date): string {
@@ -268,6 +275,7 @@ function ticketPage(ticket: string): string {
 <p><a href="/">All hand tests</a></p>
 ${pullRequestLinks(ticket, readOpenPullRequests())}
 <h1>#${ticket}: ${escapeHtml(handTest.title)}</h1>
+<p class="revised">${lastRevision(ticket)}</p>
 <p class="submitted">${lastSubmission(ticket, handTest.cases.length)}</p>
 <div class="setup"><b>Before you start:</b> ${NEW_TAB_TEXT} ${formatText(toCopyAddress(handTest.preconditions, address) || `Open ${address} and sign in as hand-test@example.com with the password a-long-test-password.`)}</div>
 ${sections}</main>
@@ -286,8 +294,10 @@ function indexRow(ticket: string, address: string, pullRequests: PullRequest[]):
       ? `${caseCount} ${plural(caseCount)}`
       : `${toTest} of ${caseCount} ${plural(caseCount)} to test`;
   const details = `<div>${toTestText} · ${address}</div>`;
+  const revised = `<div class="revised">${lastRevision(ticket)}</div>`;
   const submitted = `<div class="submitted">${lastSubmission(ticket, caseCount)}</div>`;
-  return `<li>${link}${details}${pullRequestLinks(ticket, pullRequests)}${submitted}</li>`;
+  const pullRequestRow = pullRequestLinks(ticket, pullRequests);
+  return `<li>${link}${details}${pullRequestRow}${revised}${submitted}</li>`;
 }
 
 function indexPage(): string {
