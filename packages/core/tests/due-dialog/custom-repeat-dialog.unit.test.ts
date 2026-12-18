@@ -13,7 +13,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().matches({ open: 'custom' })).toBe(true);
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toEqual({
@@ -36,7 +36,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'intervalChanged', interval: '2' });
     page?.send({ type: 'unitChosen', unit: 'weeks' });
@@ -69,7 +69,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn });
@@ -91,7 +91,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'years' });
     page?.send({ type: 'backPressed' });
@@ -121,7 +121,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'typeChosen', repeatType: 'completionDate' });
     page?.send({ type: 'intervalChanged', interval: '3' });
@@ -148,7 +148,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'typeChosen', repeatType: 'specificDates' });
     page?.send({ type: 'dateToggled', date: '2027-02-03' });
@@ -178,7 +178,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toMatchObject({
       interval: '2',
@@ -187,7 +187,7 @@ describe('custom repeat page in the due date dialog', () => {
     });
   });
 
-  it('sets no repeat when the due date is cleared', () => {
+  it('sets no repeat when the due date is cleared after a custom repeat', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
@@ -196,9 +196,9 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'draftChanged', draft: '' });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.send({ type: 'draftChanged', draft: '' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
@@ -213,7 +213,7 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
     actor.send({ type: 'dismissed' });
 

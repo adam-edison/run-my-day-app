@@ -527,18 +527,21 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 ## Groups
 
-A task or a session can put consecutive steps into a group. A group contains only steps and other groups. Groups nest at most 3 levels deep, counting the outer group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
+A task or a session can put consecutive steps into a group. Groups go two levels deep: a group contains steps, or groups that contain only steps. A group inside a group cannot contain another group. A group can loop a set number of times. Each loop runs every item of the group in order, with their own loops. A group's estimate is the sum of its items' estimates times its loop count.
 
 ```text
-Tabata task
+Push-up workout task
   Group "Set"              x 3 loops
-    Group "Round"          x 8 loops
-      Step "Work"  20 s
-      Step "Rest"  10 s
-    Step "Set break"  60 s
+    Group "Rep"            x 10 loops
+      Step "Down"  2 s
+      Step "Up"    2 s
+    Step "Rest"  60 s
 
-runs: 8 x (Work, Rest), Set break, three times
-estimate: ((20 s + 10 s) x 8 + 60 s) x 3 = 15 min
+runs: 10 x (Down, Up), then Rest, three times; Rest also runs after the third set
+estimate: ((2 s + 2 s) x 10 + 60 s) x 3 = 5 min
+the task completes once, when the third Rest ends
+
+put a group inside Group "Rep"   -> refused, Group "Rep" is already inside Group "Set"
 ```
 
 ## Loops
