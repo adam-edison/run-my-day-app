@@ -2,6 +2,7 @@ import express, { type Express } from 'express';
 
 import type { ApiMiddleware } from './api/api.middleware';
 import type { AuthenticationMiddleware } from './authentication/authentication.middleware';
+import type { CalendarCallbackMiddleware } from './calendar/calendar-callback.middleware';
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
 import type { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
@@ -17,6 +18,7 @@ interface AppRouterInput {
   requestLoggingMiddleware: RequestLoggingMiddleware;
   rateLimitMiddleware: RateLimitMiddleware;
   authenticationMiddleware: AuthenticationMiddleware;
+  calendarCallbackMiddleware: CalendarCallbackMiddleware;
   apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
@@ -57,12 +59,14 @@ export class AppRouter {
   private addRoutes(app: Express): void {
     const {
       authenticationMiddleware,
+      calendarCallbackMiddleware,
       apiMiddleware,
       unknownRouteMiddleware,
       webHostingMiddleware,
     } = this.input;
 
     authenticationMiddleware.register(app);
+    calendarCallbackMiddleware.register(app);
     apiMiddleware.register(app);
     unknownRouteMiddleware.register(app);
     webHostingMiddleware.register(app);

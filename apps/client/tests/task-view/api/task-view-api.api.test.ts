@@ -32,6 +32,7 @@ describe('task view RPC adapter', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },

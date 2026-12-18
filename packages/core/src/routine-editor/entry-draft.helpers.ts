@@ -5,7 +5,6 @@ import {
   type EntryContent,
   type EntryDraft,
   type MatchingEntriesInput,
-  matchingEntryLimit,
 } from './routine-editor.domain';
 
 export function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
@@ -46,11 +45,6 @@ export function refreshEntryDrafts(
 
 export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInput) {
   const searched = text.trim().toLocaleLowerCase();
-
-  if (searched === '') {
-    return [];
-  }
-
   const taskMatches = toUnarchivedTasks(tasks)
     .filter(task => isMatch(task.title, searched))
     .map(task => ({ task }));
@@ -58,7 +52,7 @@ export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInpu
     .filter(routine => !routine.isArchived && isMatch(routine.name, searched))
     .map(routine => ({ routine }));
   const matches: EntryContent[] = [...taskMatches, ...routineMatches];
-  return matches.slice(0, matchingEntryLimit);
+  return matches;
 }
 
 function isMatch(name: string, searched: string): boolean {

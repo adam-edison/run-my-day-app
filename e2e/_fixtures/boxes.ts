@@ -33,6 +33,13 @@ export function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
   return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }
 
+export async function isPointOn(locator: Locator, x: number, y: number): Promise<boolean> {
+  const box = await locator.boundingBox();
+  return (
+    box !== null && x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
+  );
+}
+
 export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> {
   const upperBox = await upper.boundingBox();
   const lowerBox = await lower.boundingBox();
@@ -62,17 +69,6 @@ export function hasNoOverlaps(boxes: (Box | null)[]): boolean {
 
 export async function isPageInsideScreenWidth(page: Page): Promise<boolean> {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-}
-
-export async function isPlaceholderWhole(field: Locator): Promise<boolean> {
-  return field.evaluate(element => {
-    const input = element as HTMLInputElement;
-    const typed = input.value;
-    input.value = input.placeholder;
-    const isWhole = input.scrollWidth <= input.clientWidth;
-    input.value = typed;
-    return isWhole;
-  });
 }
 
 export async function countTextLines(part: Locator): Promise<number> {
@@ -144,6 +140,14 @@ export async function isEachAsWideAs(items: Locator, outer: Locator): Promise<bo
 export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
   const results = await Promise.all((await items.all()).map(isRoundInItsCell));
   return results.length > 0 && results.every(Boolean);
+}
+
+export function isOnTop(locator: Locator): Promise<boolean> {
+  return locator.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return element.contains(top);
+  });
 }
 
 export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {

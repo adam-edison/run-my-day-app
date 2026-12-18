@@ -17,6 +17,7 @@ export function toOneStepTask(id: string, title: string, status: TaskStatus): Ta
         title,
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },

@@ -13,6 +13,7 @@ describe('task priority with PostgreSQL', () => {
         title: 'Pay rent',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

@@ -170,6 +170,23 @@ export interface ReadOnlyEditorLayout {
   isBarAtBottom: boolean;
 }
 
+export interface CalendarCardLayout {
+  isPageInsideScreenWidth: boolean;
+  isHeadingOnScreen: boolean;
+  isEachPartInsideCard: boolean;
+  arePartsStacked: boolean;
+  arePartsApart: boolean;
+  isEachButtonOnOneLine: boolean;
+}
+
+export interface CalendarDialogLayout {
+  isDialogOnScreen: boolean;
+  isListInsideDialog: boolean;
+  isCancelOnScreen: boolean;
+  isLastCalendarReachable: boolean;
+  isLastNameWhole: boolean;
+}
+
 export interface TimeZoneListLayout {
   isDialogInsideScreen: boolean;
   areChoicesInsideDialog: boolean;
@@ -206,4 +223,12 @@ export interface PartsLayout {
   arePartsApart: boolean;
   arePartsInsideFrame: boolean;
   isEachPartOnOneLine: boolean;
+}
+
+export interface ThemeChoiceLayout {
+  isGroupOnScreen: boolean;
+  areOptionsInsideGroup: boolean;
+  areOptionsApart: boolean;
+  isEachOptionOnOneLine: boolean;
+  isPageInsideScreenWidth: boolean;
 }

@@ -3,6 +3,7 @@ import {
   routineDepthLimitMessage,
   type RoutineRejection,
   routineTooLongMessage,
+  toRoutineStepSummaryText,
 } from '@run-my-day/core/routine';
 import type {
   CreatedTaskProblem,
@@ -10,10 +11,12 @@ import type {
   TaskAddProblem,
   UnconfirmedRoutineChange,
 } from '@run-my-day/core/routine-editor';
+import { toTaskSummaryText } from '@run-my-day/core/task';
 
 import type { AddFormTexts } from '../form/form.domain';
 import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import { toTaskSaveError } from '../task/task.messages';
+import type { AddOption } from './routine.domain';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -37,12 +40,24 @@ export const ADD_ROUTINE_TEXTS: QuickAddTexts = {
   addLabel: 'Add routine',
 };
 
+export const ADD_ENTRY_OPENER_TEXT = 'Add a task or routine, press Enter';
+
 export const ADD_ENTRY_TEXTS: AddFormTexts = {
   formLabel: 'Add a task or routine',
   fieldLabel: 'Task or routine',
-  placeholder: 'Add a task or routine, press Enter',
+  placeholder: 'Search tasks and routines',
   savingMessage: 'Adding task…',
 };
+
+export function toAddOpenerLabel(title: string): string {
+  const typed = title.trim();
+  return typed === '' ? ADD_ENTRY_TEXTS.formLabel : `${ADD_ENTRY_TEXTS.formLabel}, ${typed}`;
+}
+
+export function toAddPickerTitle(routineName: string): string {
+  const name = routineName.trim();
+  return name === '' ? 'Add to this routine' : `Add to ${name}`;
+}
 
 const ARCHIVED_ELSEWHERE = 'This routine was archived elsewhere, so it cannot be edited.';
 
@@ -105,4 +120,27 @@ export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   }
 
   return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
+}
+
+export function toAddOptionId(option: AddOption): string {
+  return toAddOptionText(option).id;
+}
+
+export function toAddOptionText(option: AddOption) {
+  if ('create' in option) {
+    return { id: 'create-task', name: toCreateTaskText(option.create), caption: null };
+  }
+
+  if ('task' in option) {
+    const { id, title, steps } = option.task;
+    return { id: `matching-task-${id}`, name: title, caption: toTaskSummaryText(steps) };
+  }
+
+  const { id, name, entries } = option.routine;
+  const caption = `Routine · ${toRoutineStepSummaryText(entries)}`;
+  return { id: `matching-routine-${id}`, name, caption };
+}
+
+function toCreateTaskText(title: string): string {
+  return `Create task “${title}”`;
 }

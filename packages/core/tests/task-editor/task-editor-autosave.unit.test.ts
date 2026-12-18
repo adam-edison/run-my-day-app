@@ -31,6 +31,7 @@ describe('saving each change in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -42,6 +43,7 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -85,7 +87,9 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay December rent',
         priority: 'none',
         notes: '',
-        steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300, loopCount: 1 }],
+        steps: [
+          { id: payStepId, title: 'Pay', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+        ],
         due: null,
         repeat: null,
         editEventId,
@@ -113,6 +117,7 @@ describe('saving each change in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -125,6 +130,7 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];

@@ -3,12 +3,12 @@ import { Platform } from 'react-native';
 
 import type { ViewElement } from '../layout.domain';
 
-export function useMenuFocus(isOpen: boolean, isPositioned: boolean) {
+export function useMenuFocus(isPositioned: boolean) {
   const chosenItemRef = useRef<ViewElement>(null);
   const menuRef = useRef<ViewElement>(null);
 
   useEffect(() => {
-    const isReady = isOpen && isPositioned && Platform.OS === 'web';
+    const isReady = isPositioned && Platform.OS === 'web';
     const element = isReady ? toHtmlElement(menuRef.current) : null;
 
     if (element === null) {
@@ -20,7 +20,7 @@ export function useMenuFocus(isOpen: boolean, isPositioned: boolean) {
     globalThis.document.addEventListener('keydown', listener);
 
     return () => globalThis.document.removeEventListener('keydown', listener);
-  }, [isOpen, isPositioned]);
+  }, [isPositioned]);
 
   return { menuRef, chosenItemRef };
 }
