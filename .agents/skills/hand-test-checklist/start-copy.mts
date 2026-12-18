@@ -31,15 +31,19 @@ mkdirSync(copiesFolder, { recursive: true });
 writeFileSync(copyFile, JSON.stringify({ pid: process.pid, worktree: root, port }));
 console.log(`COPY READY ${baseUrl}`);
 
+function passedSettings(): Record<string, string | undefined> {
+  const hasTailscale = Boolean(process.env.TAILSCALE_HOST && process.env.TAILSCALE_HTTPS_PORT);
+  const pattern = hasTailscale ? /^(GOOGLE_|CALENDAR_|TAILSCALE_)/ : /^(GOOGLE_|CALENDAR_)/;
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => pattern.test(name)));
+}
+
 async function startServer(): Promise<ChildProcess> {
   await migrateTestDatabase(postgres.settings);
   const env = {
     ...createServerEnv(postgres.settings, { port, baseUrl }),
     WEB_DIRECTORY: `${root}/apps/client/dist`,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '100',
-    ...Object.fromEntries(
-      Object.entries(process.env).filter(([name]) => /^(GOOGLE_|CALENDAR_|TAILSCALE_)/.test(name))
-    ),
+    ...passedSettings(),
   };
   const server = startServerChild(env, 'inherit');
   for (let attempt = 0; attempt < 60; attempt += 1) {
