@@ -41,7 +41,7 @@ test.describe('task archive event', () => {
       headers: csrf,
       data: {
         title: 'Renew passport',
-        status: 'backlog',
+        status: 'inbox',
         priority: 'high',
         steps,
         due: { date: '2026-12-18', time: '17:00' },
@@ -72,7 +72,7 @@ test.describe('task archive event', () => {
       itemType: 'task',
       itemId: task.id,
       eventType: 'statusChanged',
-      changes: { status: { old: 'backlog', new: 'archived' } },
+      changes: { status: { old: 'inbox', new: 'archived' } },
     });
 
     const saved = await page.request.get('/api/tasks/' + task.id, { headers: csrf });

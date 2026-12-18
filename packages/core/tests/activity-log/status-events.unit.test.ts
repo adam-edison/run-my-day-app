@@ -28,7 +28,7 @@ describe('status events in the activity log', () => {
         },
       ],
     };
-    const after = { ...before, status: 'backlog' as const };
+    const after = { ...before, status: 'inbox' as const };
 
     expect(toTaskEditedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([]);
     expect(toStatusChangedEvents(before, after, '2026-12-10T10:05:00.000Z')).toEqual([
@@ -37,7 +37,7 @@ describe('status events in the activity log', () => {
         itemType: 'task',
         itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         eventType: 'statusChanged',
-        changes: { status: { old: 'ready', new: 'backlog' } },
+        changes: { status: { old: 'ready', new: 'inbox' } },
       },
     ]);
   });

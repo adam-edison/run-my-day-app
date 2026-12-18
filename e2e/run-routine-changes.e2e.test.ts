@@ -15,7 +15,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('which entries a run plays, and changes during a run', () => {
-  test('passes over a Backlog task and a task due in two days, plays a task due yesterday that repeats every 7 days, and moves its due date past today', async ({
+  test('passes over an Inbox task and a task due in two days, plays a task due yesterday that repeats every 7 days, and moves its due date past today', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -23,7 +23,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     const inTwoDays = toIsoDate(dayFromToday(2));
     const today = toIsoDate(dayFromToday(0));
     await createAccount(page, 'run-routine-plays@example.com');
-    const vitamins = await addTask(page, { title: 'Vitamins', status: 'backlog' });
+    const vitamins = await addTask(page, { title: 'Vitamins', status: 'inbox' });
     const stretch = await addTask(page, { title: 'Stretch', due: { date: inTwoDays, time: null } });
     const waterPlants = await addTask(page, {
       title: 'Water plants',

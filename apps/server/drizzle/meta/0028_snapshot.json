@@ -1,6 +1,6 @@
 {
   "id": "8be373db-1f48-46c7-92fd-60246758bd28",
-  "prevId": "12d29d60-347f-47c4-b501-6d44cc90fa30",
+  "prevId": "b94be141-c7a6-4b56-9541-a53e9ffcec3c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1664,7 +1664,7 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'backlog', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

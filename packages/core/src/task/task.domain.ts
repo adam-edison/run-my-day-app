@@ -42,7 +42,6 @@ export const dueTimeSchema = z.iso.time({
 
 export const taskStatusSchema = z.enum([
   'inbox',
-  'backlog',
   'ready',
   'started',
   'done',
@@ -61,7 +60,6 @@ export const stepStatusSchema = z.enum([
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
   inbox: 'Inbox',
-  backlog: 'Backlog',
   ready: 'Ready',
   started: 'Started',
   done: 'Done',

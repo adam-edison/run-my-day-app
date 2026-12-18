@@ -51,7 +51,7 @@ test.describe('Archived view', () => {
 
     await viewTitle.click();
     await expect(page.getByLabel('Choose a view')).toBeVisible();
-    await expect(viewRows).toHaveText(['All tasks0', 'Archived1']);
+    await expect(viewRows).toHaveText(['All tasks0', 'Inbox0', 'Archived1']);
     await expect(views.getByRole('button', { name: 'More for Archived' })).toHaveCount(0);
 
     await views.getByRole('button', { name: 'Archived', exact: true }).click();
