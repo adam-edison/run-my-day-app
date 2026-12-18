@@ -39,13 +39,19 @@ export function toHistoryDays({
     const title = titles.get(event.id) ?? '';
     const related = relatedTitles.get(event.id) ?? new Map<string, string>();
     const date = toUserDate(history, event.occurredAt);
-    const dayLabel = toDayLabel(date, today);
-    const entry = toEntry(event, { title, related, dayLabel }, moment);
+    const shownTexts = {
+      title,
+      kind: event.itemType,
+      change: historyEventTypeTexts[event.eventType],
+    };
     const lastDay = days.at(-1);
 
-    if (!isShown(entry, date, { filter, today })) {
+    if (!isShown(shownTexts, date, { filter, today })) {
       continue;
     }
+
+    const dayLabel = toDayLabel(date, today);
+    const entry = toEntry(event, { title, related, dayLabel }, moment);
 
     if (lastDay?.date === date) {
       lastDay.entries.push(entry);

@@ -151,7 +151,8 @@ function toStepOrderFormat(titles: Map<string, string>) {
   return function toStepOrder(order: string[] | null): HistoryValue {
     const ids = order ?? [];
     const items = ids.map(id => titles.get(id) ?? '');
-    return toList(items);
+    const known = items.filter(item => item !== '');
+    return toList(known);
   };
 }
 

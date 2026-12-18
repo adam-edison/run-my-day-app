@@ -94,7 +94,7 @@ test.describe('History entry details', () => {
   test('scrolls a 2,000-character comment edit inside the dialog at phone size', async ({
     page,
   }) => {
-    const longText = 'Ask about the fees. '.repeat(99) + 'end text';
+    const longText = 'Ask about the fees. '.repeat(99) + 'final words end text';
     const comments = page.getByRole('group', { name: 'Comments' });
     const editField = comments.getByRole('textbox', { name: 'Comment text' });
 

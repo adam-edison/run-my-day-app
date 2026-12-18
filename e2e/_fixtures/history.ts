@@ -2,19 +2,16 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { HistoryRowName } from './history.domain';
 
-export function historyRow(page: Page, { title, change }: HistoryRowName): Locator {
+export function historyRow(page: Page, { title, change, kind }: HistoryRowName): Locator {
   const name = `${toPattern(title)}, ${toPattern(change)}`;
-  const pattern = new RegExp(`^\\d+:\\d\\d, ${name}(, |$)`);
+  const end = kind === undefined ? ', ' : `, ${toPattern(kind)}$`;
+  const pattern = new RegExp(`^\\d+:\\d\\d, ${name}${end}`);
   return page.getByRole('button', { name: pattern });
 }
 
 export async function openHistoryEntry(page: Page, row: HistoryRowName): Promise<Locator> {
   await historyRow(page, row).first().click();
   return historyDialog(page);
-}
-
-export function historyDialog(page: Page): Locator {
-  return page.locator('[role="dialog"][aria-label]');
 }
 
 export function historyField(dialog: Locator, label: string): Locator {
@@ -39,6 +36,10 @@ export async function readHistoryFieldTexts(
     await expect(dialog).toBeHidden();
   }
   return texts;
+}
+
+function historyDialog(page: Page): Locator {
+  return page.locator('[role="dialog"][aria-label]');
 }
 
 function toPattern(text: string): string {

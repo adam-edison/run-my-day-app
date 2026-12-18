@@ -5,7 +5,7 @@ import { toHistoryDays } from '../../src/history-screen/history-screen';
 describe('History edit days', () => {
   it('names an edit by the title the task had then, and opens it to each changed field', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
-    const oneStep = [
+    const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay',
@@ -14,9 +14,6 @@ describe('History edit days', () => {
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
-    ];
-    const twoSteps = [
-      ...oneStep,
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Check',
@@ -36,7 +33,10 @@ describe('History edit days', () => {
           itemId: taskId,
           eventType: 'edited',
           changes: {
-            steps: { old: oneStep, new: twoSteps },
+            stepOrder: {
+              old: ['7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60'],
+              new: ['8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'],
+            },
             due: { old: { date: '2026-12-18', time: null }, new: null },
           },
         },
@@ -59,7 +59,7 @@ describe('History edit days', () => {
           status: 'ready' as const,
           priority: 'none' as const,
           notes: '',
-          steps: twoSteps,
+          steps,
           due: null,
           repeat: null,
         },
@@ -82,10 +82,10 @@ describe('History edit days', () => {
         after: { type: 'text', text: 'No due date' },
       },
       {
-        label: 'Steps',
+        label: 'Step order',
         type: 'change',
-        before: { type: 'list', items: ['Pay · 5 min'] },
-        after: { type: 'list', items: ['Pay · 5 min', 'Check · 5 min'] },
+        before: { type: 'list', items: ['Pay', 'Check'] },
+        after: { type: 'list', items: ['Check', 'Pay'] },
       },
     ]);
   });

@@ -65,7 +65,7 @@ test.describe('repeat end count flows', () => {
     await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
 
     await openHistory(page);
-    const statusRow = { title: 'Vitamins', change: 'Status changed, Task' };
+    const statusRow = { title: 'Vitamins', change: 'Status changed', kind: 'Task' };
     const editRow = { title: 'Vitamins', change: 'Edited' };
     const statuses = await readHistoryFieldTexts(page, statusRow, 'Status');
     const repeats = await readHistoryFieldTexts(page, editRow, 'Repeat');
