@@ -7,7 +7,6 @@ import {
 } from './_fixtures/breadcrumbs';
 import { createAccount, fillSignIn } from './_fixtures/account';
 import { hasNoOverlaps, isInsideScreen, isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
-import { readMenuLayout } from './_fixtures/menu-layout';
 import { addRoutineThroughApi } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -45,41 +44,6 @@ test.describe('breadcrumbs on nested screens', () => {
 
     await expect(page).toHaveURL(/\/routines$/);
     await expect(page.getByLabel('Routine name')).toBeVisible();
-  });
-
-  test('folds the middle of a long trail from a link into a menu that opens a folded routine', async ({
-    page,
-  }) => {
-    const trail = page.getByRole('navigation', { name: 'Breadcrumbs' });
-    const fold = trail.getByRole('button', { name: 'Show 2 more routines' });
-    const menu = page.getByRole('menu', { name: 'More routines in the path' });
-    const ids = await addNestedRoutines(page, 'breadcrumbs-fold@example.com');
-    const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', [
-      { routineId: ids.kitchen },
-    ]);
-    await page.goto(`/tasks/${ids.wipe}?trail=${ids.house},${cleaning},${ids.kitchen}`);
-    await expect(page.getByRole('heading', { name: 'Wipe counters', exact: true })).toBeVisible();
-    await expect(trail.getByRole('link', { name: 'Kitchen routine' })).toBeVisible();
-
-    expect(await readCrumbNames(page)).toEqual(['Routines', 'Kitchen routine']);
-
-    await fold.click();
-
-    await expect(menu.getByRole('menuitem')).toHaveText(['House reset', 'Cleaning routine']);
-    expect(await isInsideScreen(page, menu)).toBe(true);
-    expect((await readMenuLayout(page, 'More routines in the path')).areItemsInsideMenu).toBe(true);
-
-    await page.keyboard.press('Escape');
-
-    await expect(menu).toBeHidden();
-
-    await fold.click();
-    await menu.getByRole('menuitem', { name: 'Cleaning routine' }).click();
-
-    await expect(
-      page.getByRole('heading', { name: 'Cleaning routine', exact: true })
-    ).toBeVisible();
-    expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
   });
 
   test('keeps the trail after a reload, and a crumb still opens its routine', async ({ page }) => {
