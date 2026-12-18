@@ -1,16 +1,15 @@
 import {
-  toCommentDeletedEvents,
   toStatusChangedEvents,
   toTaskAddedEvent,
-  toTaskDeletedEvent,
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
+  defaultStepWaitForDone,
   keepCompletions,
-  keepLoopCounts,
+  keepStepSettings,
   keepStepProgress,
   type SavedTask,
   type Task,
@@ -28,7 +27,6 @@ import type {
   TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { TaskCommentRepositoryInterface } from '../task-comment/task-comment.domain';
 import type {
   TaskEditRefusalServiceInterface,
   TaskRecurrenceServiceInterface,
@@ -43,7 +41,6 @@ export class TaskService implements TaskServiceInterface {
   private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly taskEditLogService: TaskEditLogServiceInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
-  private readonly taskCommentRepository: TaskCommentRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
   private readonly userId: string;
@@ -55,7 +52,6 @@ export class TaskService implements TaskServiceInterface {
     stepEditLogService,
     taskEditLogService,
     taskRecurrenceService,
-    taskCommentRepository,
     clockClient,
     taskEditRefusalService,
   }: TaskServiceInput) {
@@ -65,7 +61,6 @@ export class TaskService implements TaskServiceInterface {
     this.stepEditLogService = stepEditLogService;
     this.taskEditLogService = taskEditLogService;
     this.taskRecurrenceService = taskRecurrenceService;
-    this.taskCommentRepository = taskCommentRepository;
     this.clockClient = clockClient;
     this.taskEditRefusalService = taskEditRefusalService;
   }
@@ -76,6 +71,7 @@ export class TaskService implements TaskServiceInterface {
         title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
+        waitForDone: defaultStepWaitForDone,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -113,7 +109,7 @@ export class TaskService implements TaskServiceInterface {
       : [];
     const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
     const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
-    const stepEdits = keepLoopCounts(before.steps, steps);
+    const stepEdits = keepStepSettings(before.steps, steps);
     const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
 
     await this.taskEditRefusalService.refuseEdit(before, edit);
@@ -148,17 +144,6 @@ export class TaskService implements TaskServiceInterface {
       ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
       : task;
     return { task: restarted, editEventId: taskEditEventId };
-  }
-
-  async deleteTask(request: TaskIdRequest): Promise<void> {
-    const task = await this.taskRepository.lockTask(request, this.userId);
-    const commentsRequest = { taskId: task.id };
-    const comments = await this.taskCommentRepository.findComments(commentsRequest, this.userId);
-    await this.taskRepository.deleteTask(request, this.userId);
-    const occurredAt = this.readTime();
-    const commentEvents = toCommentDeletedEvents(comments, task.id, occurredAt);
-    const event = toTaskDeletedEvent(task, occurredAt);
-    await this.activityLogRepository.addEvents([...commentEvents, event], this.userId);
   }
 
   private readTime(): string {

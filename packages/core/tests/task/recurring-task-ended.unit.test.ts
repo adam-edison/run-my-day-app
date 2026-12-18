@@ -34,6 +34,7 @@ describe('a recurring task at the end of its repeat', () => {
           title: 'Take antibiotics',
           estimateSeconds: 60,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: null,
         },

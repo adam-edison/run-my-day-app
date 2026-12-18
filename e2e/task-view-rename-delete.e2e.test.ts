@@ -34,7 +34,14 @@ test.describe('renaming and deleting task views', () => {
     }
     await page.reload();
     await viewTitle.click();
-    await expect(viewRows).toHaveText(['All tasks0', 'Inbox0', 'Errands0', 'Reading0', 'Chores0']);
+    await expect(viewRows).toHaveText([
+      'All tasks0',
+      'Inbox0',
+      'Archived0',
+      'Errands0',
+      'Reading0',
+      'Chores0',
+    ]);
 
     await views.getByRole('button', { name: 'Errands', exact: true }).click();
     await expect(viewTitle).toHaveAccessibleName('View, Errands');
@@ -60,6 +67,7 @@ test.describe('renaming and deleting task views', () => {
     await expect(viewRows).toHaveText([
       'All tasks0',
       'Inbox0',
+      'Archived0',
       'Errands0',
       'Books to read0',
       'Chores0',
@@ -77,6 +85,7 @@ test.describe('renaming and deleting task views', () => {
     await expect(viewRows).toHaveText([
       'All tasks0',
       'Inbox0',
+      'Archived0',
       'Chores0',
       'Books to read0',
       'Chores0',

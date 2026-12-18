@@ -1,5 +1,4 @@
 import { type CommentState, toCommentEditAction } from '@run-my-day/core/activity-log';
-import { isTerminalStatus } from '@run-my-day/core/task';
 import type {
   AddTaskCommentRequest,
   EditTaskCommentRequest,
@@ -10,8 +9,7 @@ import type {
 
 import type { ItemEditLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { TaskRepositoryInterface } from '../task/task.domain';
-import { TaskLockedError } from '../task/task.error';
+import type { OpenTaskLockServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
 import type {
   CommentChangeRecord,
   TaskCommentRepositoryInterface,
@@ -23,6 +21,7 @@ const missingComment: CommentState = { type: 'missing' };
 
 export class TaskCommentService implements TaskCommentServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly openTaskLockService: OpenTaskLockServiceInterface;
   private readonly taskCommentRepository: TaskCommentRepositoryInterface;
   private readonly itemEditLogService: ItemEditLogServiceInterface;
   private readonly clockClient: ClockClientInterface;
@@ -31,12 +30,14 @@ export class TaskCommentService implements TaskCommentServiceInterface {
   constructor({
     signedInUser,
     taskRepository,
+    openTaskLockService,
     taskCommentRepository,
     itemEditLogService,
     clockClient,
   }: TaskCommentServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
+    this.openTaskLockService = openTaskLockService;
     this.taskCommentRepository = taskCommentRepository;
     this.itemEditLogService = itemEditLogService;
     this.clockClient = clockClient;
@@ -49,7 +50,7 @@ export class TaskCommentService implements TaskCommentServiceInterface {
 
   async addComment({ editEventId, ...fields }: AddTaskCommentRequest): Promise<TaskComment> {
     const { taskId } = fields;
-    await this.lockOpenTask(taskId);
+    await this.openTaskLockService.lockOpenTask(taskId);
     const { comment, isNew } = await this.taskCommentRepository.addComment({
       ...fields,
       userId: this.userId,
@@ -65,7 +66,7 @@ export class TaskCommentService implements TaskCommentServiceInterface {
 
   async editComment(request: EditTaskCommentRequest): Promise<TaskComment> {
     const { taskId, editEventId } = request;
-    await this.lockOpenTask(taskId);
+    await this.openTaskLockService.lockOpenTask(taskId);
     const before = await this.taskCommentRepository.findComment(request, this.userId);
     const comment = await this.taskCommentRepository.editComment(request, this.userId);
     const change = { before: toCommentState(before), after: toCommentState(comment) };
@@ -75,18 +76,10 @@ export class TaskCommentService implements TaskCommentServiceInterface {
 
   async deleteComment(request: TaskCommentIdRequest): Promise<void> {
     const { taskId, editEventId } = request;
-    await this.lockOpenTask(taskId);
+    await this.openTaskLockService.lockOpenTask(taskId);
     const comment = await this.taskCommentRepository.deleteComment(request, this.userId);
     const before = toCommentState(comment);
     await this.recordChange({ taskId, comment, editEventId, before, after: missingComment });
-  }
-
-  private async lockOpenTask(taskId: string): Promise<void> {
-    const task = await this.taskRepository.lockTask({ id: taskId }, this.userId);
-
-    if (isTerminalStatus(task.status)) {
-      throw new TaskLockedError();
-    }
   }
 
   private async recordChange({

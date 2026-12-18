@@ -40,7 +40,14 @@ export const dueTimeSchema = z.iso.time({
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
 
-export const taskStatusSchema = z.enum(['inbox', 'ready', 'started', 'done', 'canceled']);
+export const taskStatusSchema = z.enum([
+  'inbox',
+  'ready',
+  'started',
+  'done',
+  'canceled',
+  'archived',
+]);
 
 export const stepStatusSchema = z.enum([
   'ready',
@@ -57,6 +64,7 @@ export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> 
   started: 'Started',
   done: 'Done',
   canceled: 'Canceled',
+  archived: 'Archived',
 };
 
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
@@ -92,6 +100,7 @@ export const stepRequestSchema = z.strictObject({
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema.optional(),
+  waitForDone: z.boolean().optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -167,6 +176,7 @@ export const stepSchema = z.strictObject({
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
   loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });

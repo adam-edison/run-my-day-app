@@ -8,6 +8,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewRoutine,
+  ArchiveChange,
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
   SavedRoutine,
@@ -21,6 +22,7 @@ const routineColumns = {
   id: routine.id,
   createdAt: routine.createdAt,
   name: routine.name,
+  isArchived: routine.isArchived,
 };
 
 const entryColumns = {
@@ -101,16 +103,24 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return toSavedRoutine(row, savedEntries);
   }
 
-  async deleteRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+  async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    userId: string
+  ): Promise<ArchiveChange> {
     const matchesRoutine = ownedRoutine(id, userId);
-    const [row] = await this.transaction
-      .delete(routine)
+    const [before] = await this.transaction
+      .select({ isArchived: routine.isArchived })
+      .from(routine)
       .where(matchesRoutine)
-      .returning({ id: routine.id });
+      .for('update');
 
-    if (row === undefined) {
+    if (before === undefined) {
       throw new RoutineNotFoundError();
     }
+
+    await this.transaction.update(routine).set({ isArchived }).where(matchesRoutine);
+    return { isChanged: before.isArchived !== isArchived };
   }
 
   private async insertEntries(
@@ -181,8 +191,11 @@ function toSavedEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEnt
   throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
 }
 
-function toSavedRoutine({ id, createdAt, name }: RoutineRow, entries: SavedRoutineEntry[]) {
-  return { id, createdAt: createdAt.toISOString(), name, entries };
+function toSavedRoutine(
+  { id, createdAt, name, isArchived }: RoutineRow,
+  entries: SavedRoutineEntry[]
+) {
+  return { id, createdAt: createdAt.toISOString(), name, isArchived, entries };
 }
 
 function ownedRoutine(id: string, userId: string) {

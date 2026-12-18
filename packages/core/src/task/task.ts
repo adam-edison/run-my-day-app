@@ -25,7 +25,7 @@ export {
   completeAllSteps,
   isDoneStepChanged,
   isStepDone,
-  keepLoopCounts,
+  keepStepSettings,
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
@@ -33,7 +33,7 @@ export {
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
-export { isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
+export { isLockedStatus, isLockedTaskEdited } from './task-lock.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';

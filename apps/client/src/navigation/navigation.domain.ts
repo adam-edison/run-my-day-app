@@ -67,6 +67,10 @@ export interface AreaLinksProps {
   currentArea: NavigationArea | null;
 }
 
+export interface BottomBarProps extends AreaLinksProps {
+  onHeightChange: (height: number) => void;
+}
+
 export interface AreaLinkProps {
   area: NavigationArea;
   isCurrent: boolean;
@@ -107,12 +111,6 @@ export interface Crumb {
   key: string;
   name: string;
   href: Href;
-}
-
-export interface ShownCrumbs {
-  start: Crumb[];
-  folded: Crumb[];
-  end: Crumb[];
 }
 
 export interface BreadcrumbsProps {

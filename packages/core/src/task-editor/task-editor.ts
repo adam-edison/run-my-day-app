@@ -1,7 +1,6 @@
 export type {
   CompletionPhase,
   CompleteTaskResult,
-  DeleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -39,6 +38,7 @@ export {
   addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
   pasteStepDrafts,

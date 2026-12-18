@@ -26,6 +26,7 @@ describe('task notes with PostgreSQL', () => {
               title: 'Fix sink',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready',
               timeSpentSeconds: null,
             },

@@ -14,6 +14,7 @@ describe('History days and the day start', () => {
           changes: { due: { old: null, new: { date: '2026-12-18', time: '17:00' } } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -29,6 +30,7 @@ describe('History days and the day start', () => {
               title: 'Pay',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },
@@ -61,7 +63,19 @@ describe('History days and the day start', () => {
             time: '2:00',
             title: 'Pay rent',
             kind: 'task',
-            change: 'Due 18 Dec 17:00',
+            change: 'Edited',
+            details: {
+              title: 'Pay rent',
+              heading: 'Task · Edited · Yesterday · Fri 11 Dec · 2:00',
+              fields: [
+                {
+                  label: 'Due',
+                  type: 'change',
+                  before: { type: 'text', text: 'No due date' },
+                  after: { type: 'text', text: '18 Dec 17:00' },
+                },
+              ],
+            },
           },
         ],
       },

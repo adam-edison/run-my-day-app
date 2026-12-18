@@ -9,10 +9,12 @@ import {
 
 import type { DatabaseMaintenanceConfig } from './app-config.domain';
 import { readDatabaseMaintenanceConfig } from './app.config';
-import { AgeClient } from './backup/age.client';
+import type { AgeClient } from './backup/age.client';
+import { backupClientRegistrations } from './backup-clients.container';
 import { BackupService } from './backup/backup.service';
-import { BackupFolderClient } from './backup/backup-folder.client';
+import type { BackupFolderClient } from './backup/backup-folder.client';
 import { BackupStatusRepository } from './backup/backup-status.repository';
+import type { TarClient } from './backup/tar.client';
 import { PostgresDumpClient } from './backup/postgres-dump.client';
 import { ChildProcessClient } from './child-process/child-process.client';
 import { ClockClient } from './clock/clock.client';
@@ -27,6 +29,9 @@ import {
   type DatabasePoolClientInterface,
 } from './database/database.domain';
 import { PostgresReadinessClient } from './database/postgres-readiness.client';
+import { ImageSweepService } from './image-storage/image-sweep.service';
+import type { S3ImageStorageClient } from './image-storage/s3-image-storage.client';
+import { StoredImageKeyRepository } from './image-storage/stored-image-key.repository';
 import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 import { SentryClient } from './monitoring/sentry.client';
@@ -40,14 +45,18 @@ interface DatabaseMaintenanceServices {
   clockClient: MaintenanceClockClientInterface;
   postgresDumpClient: PostgresDumpClient;
   ageClient: AgeClient;
+  archiveClient: TarClient;
   backupFolderClient: BackupFolderClient;
+  imageStorageClient: S3ImageStorageClient;
   readyFileClient: ReadyFileClient;
   databaseMigrationClient: DatabaseMigrationClient;
   databaseReadinessClient: PostgresReadinessClient;
   databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseHandle;
   backupStatusRepository: BackupStatusRepository;
+  storedImageKeyRepository: StoredImageKeyRepository;
   backupService: BackupService;
+  imageSweepService: ImageSweepService;
   databaseMaintenanceService: DatabaseMaintenanceService;
 }
 
@@ -76,8 +85,7 @@ function addClients(container: DatabaseMaintenanceContainer): void {
     childProcessClient: asClass(ChildProcessClient).singleton(),
     clockClient: asClass(ClockClient).singleton(),
     postgresDumpClient: asClass(PostgresDumpClient).singleton(),
-    ageClient: asClass(AgeClient).singleton(),
-    backupFolderClient: asClass(BackupFolderClient).singleton(),
+    ...backupClientRegistrations,
     readyFileClient: asClass(ReadyFileClient).singleton(),
     databaseMigrationClient: asClass(DatabaseMigrationClient).singleton(),
     databaseReadinessClient: asClass(PostgresReadinessClient).singleton(),
@@ -99,12 +107,14 @@ function openOwnerDatabase({
 function addRepositories(container: DatabaseMaintenanceContainer): void {
   container.register({
     backupStatusRepository: asClass(BackupStatusRepository).singleton(),
+    storedImageKeyRepository: asClass(StoredImageKeyRepository).singleton(),
   });
 }
 
 function addServices(container: DatabaseMaintenanceContainer): void {
   container.register({
     backupService: asClass(BackupService).singleton(),
+    imageSweepService: asClass(ImageSweepService).singleton(),
     databaseMaintenanceService: asClass(DatabaseMaintenanceService).singleton(),
   });
 }

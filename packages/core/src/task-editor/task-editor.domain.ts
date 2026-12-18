@@ -43,8 +43,6 @@ export type SaveTaskResult =
   | TaskEditorRefusal
   | { type: 'routinesTooLong'; routineNames: string[] };
 
-export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
-
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
@@ -60,7 +58,6 @@ export interface TaskEditorApiInterface {
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult>;
-  deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
 export interface TaskEditorEffects {
@@ -77,7 +74,7 @@ type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -161,12 +158,12 @@ export type TaskEditorEvent =
   | { type: 'copied'; steps: StepDraft[] }
   | { type: 'pasted'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
-  | { type: 'deleteRequested' }
+  | { type: 'archiveRequested' }
   | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
-  | { type: 'deleteCanceled' }
-  | { type: 'deleteConfirmed' }
+  | { type: 'archiveCanceled' }
+  | { type: 'archiveConfirmed' }
   | { type: 'loaded'; task: Task; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
@@ -186,10 +183,7 @@ export type TaskEditorEvent =
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }
-  | { type: 'restoreUnconfirmed' }
-  | { type: 'deleted' }
-  | { type: 'deleteRefused'; rejection: TaskEditorRejection }
-  | { type: 'deleteUnconfirmed' };
+  | { type: 'restoreUnconfirmed' };
 
 interface DraftChangedEvent {
   type: 'draftChanged';

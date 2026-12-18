@@ -9,6 +9,7 @@ import {
   taskStatusSchema,
 } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
+import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -17,6 +18,7 @@ const taskStepValueSchema = z.strictObject({
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
   loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
@@ -107,6 +109,7 @@ const stepAddedEventSchema = stepEventFieldsSchema.extend({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
     loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
+    waitForDone: z.strictObject({ old: z.null(), new: z.boolean() }),
   }),
 });
 
@@ -116,6 +119,7 @@ const stepDeletedEventSchema = stepEventFieldsSchema.extend({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
     loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
+    waitForDone: z.strictObject({ old: z.boolean(), new: z.null() }),
   }),
 });
 
@@ -128,6 +132,7 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
         .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
         .optional(),
       loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
+      waitForDone: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
@@ -147,6 +152,8 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineArchivedEventSchema,
+  routineRestoredEventSchema,
   commentAddedEventSchema,
   commentEditedEventSchema,
   commentDeletedEventSchema,
@@ -163,6 +170,8 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineArchivedEventSchema.extend({ id: z.uuid() }),
+  routineRestoredEventSchema.extend({ id: z.uuid() }),
   commentAddedEventSchema.extend({ id: z.uuid() }),
   commentEditedEventSchema.extend({ id: z.uuid() }),
   commentDeletedEventSchema.extend({ id: z.uuid() }),
@@ -180,13 +189,6 @@ export type TaskEditedChanges = Extract<
   NewActivityEvent,
   { itemType: 'task'; eventType: 'edited' }
 >['changes'];
-
-export type StepChangeEvent = Extract<
-  NewActivityEvent,
-  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
->;
-
-export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
 
 export interface FieldChange<Value> {
   old: Value;
@@ -206,23 +208,6 @@ export interface OpenEditEventInput {
   latestEvents: ActivityEvent[];
   editEventId: string | null;
   now: string;
-}
-
-export type StepState =
-  | { type: 'missing' }
-  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
-
-export type PresentStepState = Extract<StepState, { type: 'present' }>;
-
-export interface StepChange {
-  stepId: string;
-  before: StepState;
-  after: StepState;
-}
-
-export interface StepEventFields {
-  itemId: string;
-  occurredAt: string;
 }
 
 function toCommentEventSchema<

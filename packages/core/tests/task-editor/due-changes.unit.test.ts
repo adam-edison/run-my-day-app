@@ -10,6 +10,7 @@ describe('due date and time in the task editor', () => {
         title: 'Submit form',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -35,6 +36,7 @@ describe('due date and time in the task editor', () => {
         title: 'Submit form',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -60,6 +62,7 @@ describe('due date and time in the task editor', () => {
         title: 'Submit form',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -85,6 +88,7 @@ describe('due date and time in the task editor', () => {
         title: 'Submit form',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -116,6 +120,7 @@ describe('due date and time in the task editor', () => {
         title: 'Submit form',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];

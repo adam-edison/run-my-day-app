@@ -6,12 +6,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
+import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component';
 import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
 import { PasteMenu } from './PasteMenu.component';
-import { UndoRedoButtons } from './UndoRedoButtons.component';
 
 export function StepSelectionBar({
   undoControls,

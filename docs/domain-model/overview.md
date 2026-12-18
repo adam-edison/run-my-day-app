@@ -12,13 +12,13 @@ flowchart LR
     Block -->|has, in order| TaskView["Task view"]
     Routine -->|entry, in order| Task
     Routine -->|entry, in order| Progression
-    Routine -->|entry, in order| Routine
+    Routine -->|entry, in order, one level deep| Routine
     TaskView -->|filter matches| Task
 ```
 
-Any routine entry can loop a set number of times.
+A routine entry never loops. Steps and groups loop.
 
-You can also run any routine, task, or session on demand, without the calendar.
+You can also run any routine, task, or session on demand, without the calendar. Only one run goes at a time, and whatever starts pauses everything else.
 
 ## Inside a progression
 
@@ -30,15 +30,17 @@ flowchart LR
     Session -->|ordered, at least one| Step
 ```
 
-## Inside a project and a task
+## Inside a task
 
 ```mermaid
 flowchart LR
-    Project -->|ordered, one-time only| Task
     Task -->|ordered, at least one| Step
+    Task -->|ordered| Group
+    Group -->|ordered| Step
+    Group -->|ordered, one level deep| Group
 ```
 
-Any step can loop a set number of times.
+Any step or group can loop a set number of times.
 
 ## Task fields
 

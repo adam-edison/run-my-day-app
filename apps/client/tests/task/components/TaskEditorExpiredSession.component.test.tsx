@@ -29,6 +29,7 @@ describe('the task editor after an expired session', () => {
             title: 'Dial the number',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready',
             timeSpentSeconds: null,
           },

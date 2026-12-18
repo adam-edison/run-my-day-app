@@ -6,6 +6,8 @@ import type { DeleteConfirmationProps } from '../editor.domain';
 
 export function DeleteConfirmation({
   title,
+  actionTitle = 'Delete',
+  busyTitle = 'Deleting…',
   isOpen,
   isDeleting,
   problem = null,
@@ -17,9 +19,9 @@ export function DeleteConfirmation({
     <Dialog title={title} isOpen={isOpen} onDismiss={onDismiss} onClose={onCancel}>
       <FormErrorMessage message={problem} />
       <SubmitButton
-        title="Delete"
+        title={actionTitle}
         variant="destructive"
-        busyTitle="Deleting…"
+        busyTitle={busyTitle}
         isBusy={isDeleting}
         onPress={onConfirm}
       />

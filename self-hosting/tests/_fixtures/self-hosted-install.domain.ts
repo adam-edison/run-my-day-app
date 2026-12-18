@@ -59,3 +59,15 @@ export interface AuthRequest {
   path: string;
   content: Record<string, string>;
 }
+
+export interface ImageRequest {
+  install: SelfHostedInstall;
+  path: string;
+  headers: Record<string, string>;
+  body: string | FormData;
+}
+
+export interface RestoredAccess {
+  signInStatuses: number[];
+  isImageServed: boolean;
+}
