@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { hasNoOverlaps, isBoxWithin, isInsideScreen, isPageInsideScreenWidth } from './boxes';
-import type { DeleteDialogLayout, RoutineEditorErrorLayout } from './layout.domain';
+import type { DeleteDialogLayout, RoutineEditorErrorLayout } from './routine-delete.domain';
 
 export function readVisibleName(page: Page): Locator {
   return page.getByLabel('Name', { exact: true }).filter({ visible: true });
