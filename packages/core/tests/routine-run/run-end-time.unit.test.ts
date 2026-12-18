@@ -66,6 +66,7 @@ describe('the end time of a run', () => {
           stepId: 's',
           stepTitle: 'Shower',
           estimateSeconds: 600,
+          waitForDone: false,
         },
       ],
       currentIndex: 0,
@@ -81,8 +82,22 @@ describe('the end time of a run', () => {
   it('counts a step past its countdown as 0 time left, so the end time moves with the clock', () => {
     const state = {
       steps: [
-        { taskId: 't1', taskTitle: 'Pack', stepId: 's1', stepTitle: 'Pack', estimateSeconds: 300 },
-        { taskId: 't2', taskTitle: 'Go', stepId: 's2', stepTitle: 'Go', estimateSeconds: 600 },
+        {
+          taskId: 't1',
+          taskTitle: 'Pack',
+          stepId: 's1',
+          stepTitle: 'Pack',
+          estimateSeconds: 300,
+          waitForDone: false,
+        },
+        {
+          taskId: 't2',
+          taskTitle: 'Go',
+          stepId: 's2',
+          stepTitle: 'Go',
+          estimateSeconds: 600,
+          waitForDone: false,
+        },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:05:00.000Z'),
@@ -97,7 +112,14 @@ describe('the end time of a run', () => {
   it('shows an end time after midnight as the clock time, with no day', () => {
     const state = {
       steps: [
-        { taskId: 't', taskTitle: 'Read', stepId: 's', stepTitle: 'Read', estimateSeconds: 900 },
+        {
+          taskId: 't',
+          taskTitle: 'Read',
+          stepId: 's',
+          stepTitle: 'Read',
+          estimateSeconds: 900,
+          waitForDone: false,
+        },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-17T05:05:00.000Z'),

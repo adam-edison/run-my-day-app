@@ -6,6 +6,7 @@ import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
+import type { CalendarServiceInterface } from '../calendar/calendar.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
@@ -31,6 +32,7 @@ interface ApiServices {
   taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
+  calendarService: CalendarServiceInterface;
 }
 
 export interface ApiContext {
@@ -46,6 +48,7 @@ export interface ApiRouterInput {
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+  calendarController: { routes: Router<typeof contract.calendar, ApiContext> };
 }
 
 export const api = implement(contract).$context<ApiContext>();

@@ -1,6 +1,4 @@
-import type { Crumb, CrumbRoot, ShownCrumbs } from './navigation.domain';
-
-const MOST_CRUMBS_SHOWN = 3;
+import type { Crumb, CrumbRoot } from './navigation.domain';
 
 export const routinesRoot: CrumbRoot = { name: 'Routines', path: '/routines' };
 
@@ -33,15 +31,4 @@ export function toCrumbs(
   });
 
   return [{ key: root.path, name: root.name, href: root.path }, ...routineCrumbs];
-}
-
-export function toShownCrumbs(crumbs: Crumb[]): ShownCrumbs {
-  const [first, ...rest] = crumbs;
-  const last = rest.at(-1);
-
-  if (crumbs.length <= MOST_CRUMBS_SHOWN || first === undefined || last === undefined) {
-    return { start: crumbs, folded: [], end: [] };
-  }
-
-  return { start: [first], folded: rest.slice(0, -1), end: [last] };
 }

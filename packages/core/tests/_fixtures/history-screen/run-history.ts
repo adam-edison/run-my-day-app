@@ -108,6 +108,7 @@ export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
       title,
       estimateSeconds: 600,
       loopCount: 1,
+      waitForDone: false,
       status: 'done',
       timeSpentSeconds: 600,
     })),

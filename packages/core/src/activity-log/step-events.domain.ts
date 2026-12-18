@@ -9,7 +9,13 @@ export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }
 
 export type StepState =
   | { type: 'missing' }
-  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
+  | {
+      type: 'present';
+      title: string;
+      estimateSeconds: number;
+      loopCount: number;
+      waitForDone: boolean;
+    };
 
 export type PresentStepState = Extract<StepState, { type: 'present' }>;
 

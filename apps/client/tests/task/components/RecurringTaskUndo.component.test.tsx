@@ -36,6 +36,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
           title: 'Take out recycling',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

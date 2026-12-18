@@ -25,6 +25,7 @@ describe('client RPC adapters for the task editor', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -35,6 +36,7 @@ describe('client RPC adapters for the task editor', () => {
       title: 'Pay rent',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'done' as const,
       timeSpentSeconds: 2100,
     };
@@ -66,7 +68,15 @@ describe('client RPC adapters for the task editor', () => {
     const { id } = task;
 
     await expect(taskApi.getTask({ id }, signal)).resolves.toEqual({ type: 'loaded', task });
-    const steps = [{ id: doneStep.id, title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }];
+    const steps = [
+      {
+        id: doneStep.id,
+        title: 'Pay rent',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
+    ];
     const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
     const due = { date: '2026-12-18', time: '17:00' };
     await expect(
@@ -152,7 +162,7 @@ describe('client RPC adapters for the task editor', () => {
     const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
     for (const { rejection } of failures) {
-      const steps = [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }];
+      const steps = [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1, waitForDone: false }];
       await expect(
         taskApi.saveTask(
           { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null },

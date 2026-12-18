@@ -1,3 +1,4 @@
+import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
@@ -61,6 +62,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   }
 
   const canEdit = phase === 'ready' && !state.isArchived;
+  const errors = toShownErrors(state, editor.isPickerOpen);
 
   return (
     <Card role="form" aria-label="Edit routine">
@@ -79,7 +81,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         <EntryList
           undoControls={editor.undoControls}
           entries={editor.entryItems}
-          entriesError={state.entriesError}
+          entriesError={errors.entries}
           canEdit={canEdit}
           entryMode={state.entryMode}
           selectedKeys={state.selectedKeys}
@@ -87,20 +89,24 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         />
         {!state.isArchived && (
           <AddEntryForm
+            routineName={state.name}
             title={editor.taskTitle}
             titleError={state.taskTitleError}
             saveError={toTaskAddError(state.taskAddProblem)}
+            editorError={errors.picker}
             matches={editor.matches}
             canAdd={canEdit}
             isAdding={state.isAddingTask}
             onChangeTitle={editor.changeTaskTitle}
             onChooseEntry={editor.chooseEntry}
             onSubmitTitle={editor.submitTaskTitle}
-            onFocusField={editor.entryActions.stopSelecting}
+            isPickerOpen={editor.isPickerOpen}
+            onOpenPicker={editor.openPicker}
+            onClosePicker={editor.closePicker}
           />
         )}
-        <FormErrorMessage message={toRoutineEditorError(rejection, state.unconfirmedChange)} />
-        <FormErrorMessage message={toCreatedTaskError(state.createdTaskProblem)} />
+        <FormErrorMessage message={errors.screen} />
+        <FormErrorMessage message={errors.createdTask} />
       </View>
       <EditorConfirmations
         archiveTitle="Archive this routine?"
@@ -113,6 +119,25 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       />
     </Card>
   );
+}
+
+function toShownErrors(state: RoutineEditorState, isPickerOpen: boolean) {
+  const screenError = toRoutineEditorError(state.rejection, state.unconfirmedChange);
+  if (isPickerOpen) {
+    return {
+      entries: null,
+      screen: null,
+      createdTask: null,
+      picker: state.entriesError ?? screenError,
+    };
+  }
+
+  return {
+    entries: state.entriesError,
+    screen: screenError,
+    createdTask: toCreatedTaskError(state.createdTaskProblem),
+    picker: null,
+  };
 }
 
 const styles = StyleSheet.create({

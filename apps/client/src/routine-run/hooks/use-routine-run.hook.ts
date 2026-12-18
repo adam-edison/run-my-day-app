@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { ClockClientInterface } from '../../clock/clock.domain';
+import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
 
 const TICK_MILLISECONDS = 250;
 
@@ -18,11 +19,14 @@ export function useRoutineRun(id: string) {
     input: { runId, routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
-  const now = useTicker(clock, state.phase === 'running');
+  const isRunning = state.phase === 'running';
+  const now = useTicker(clock, isRunning);
+  const screenOn = useKeptScreenOn(isRunning);
 
   return {
     state,
     now,
+    screenOn,
     confirmDone(): void {
       send({ type: 'doneConfirmed' });
     },

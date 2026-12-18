@@ -99,6 +99,10 @@ interface RunFakes {
   runLogApi?: RunLogApiInterface;
 }
 
+export function waitingForDone(task: Task): Task {
+  return { ...task, steps: task.steps.map(step => ({ ...step, waitForDone: true })) };
+}
+
 export function startRunOf(routine: Routine, fakes: RunFakes) {
   return startRunWith(routine, toApis(fakes));
 }

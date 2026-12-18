@@ -20,6 +20,7 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Fill the can',
       estimateSeconds: 120,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -28,6 +29,7 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Water each pot',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -70,6 +72,7 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Call the bank',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -108,6 +111,7 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Fill the can',
       estimateSeconds: 120,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };

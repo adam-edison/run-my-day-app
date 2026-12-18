@@ -43,6 +43,7 @@ describe('History days with status changes', () => {
             title: 'Buy stamps',
             estimateSeconds: 1200,
             loopCount: 1,
+            waitForDone: false,
             status: 'done' as const,
             timeSpentSeconds: 2100,
           },
