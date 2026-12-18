@@ -42,6 +42,14 @@ Pack gym bag, estimate 5 min, wait for done
            countdown 0    you confirm done -> overtime +2:15, real time 7:15
 ```
 
+While a run plays, it shows when it will end: now, plus the current step's time left, plus the estimates of the steps after it. A step in overtime has no time left. A step that ends early moves the end time earlier. Overtime and a pause move it later, because the clock runs while the current step's time left stays the same. An extension moves it later by its length. A skipped step takes its remaining time out.
+
+```text
+07:30  run starts: Make bed 5 min, Shower 10 min, Dress 5 min -> ends 07:50
+07:33  you confirm Make bed done, 2 min early                  -> ends 07:48
+07:43  Shower's time runs out, Dress starts                    -> ends 07:48
+```
+
 Run My Day announces nothing when a step's countdown reaches zero. When a step without "wait for done" reaches zero, it ends and the next step starts. The only sound then is the next step's start announcement, if that step has it on. When a step with "wait for done" reaches zero, it enters overtime with no sound. The only sound in overtime is the nag, if the step has nagging on.
 
 Nagging is a repeated announcement that plays while a step needs your input. Nagging is a setting on the step, off by default. Turning it on requires an interval of at least 30 seconds, 30 seconds by default. A step needs your input in two cases:
