@@ -22,6 +22,7 @@ export const stepColumns = {
   title: step.title,
   estimateSeconds: step.estimateSeconds,
   loopCount: step.loopCount,
+  waitForDone: step.waitForDone,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
 };

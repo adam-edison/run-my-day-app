@@ -44,6 +44,7 @@ describe('the next due date sliding in after a recurring task is completed', () 
             title: 'Take out recycling',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

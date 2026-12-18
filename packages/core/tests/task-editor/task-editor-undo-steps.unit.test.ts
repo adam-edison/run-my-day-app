@@ -30,6 +30,7 @@ describe('undoing step changes in the task editor machine', () => {
           title: 'Dishes',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -38,6 +39,7 @@ describe('undoing step changes in the task editor machine', () => {
           title: 'Floor',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -48,6 +50,7 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Dishes',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const floor = {
@@ -55,9 +58,10 @@ describe('undoing step changes in the task editor machine', () => {
       title: 'Floor',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
-    const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1 };
+    const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1, waitForDone: false };
     const noDue = { date: '', time: '' };
     const due = { date: '2026-12-18', time: '' };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -122,8 +126,8 @@ describe('undoing step changes in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 300, loopCount: 1 },
-          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1 },
+          { id: dishesId, title: 'Dishes', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
         ],
       }),
       expect.any(AbortSignal)

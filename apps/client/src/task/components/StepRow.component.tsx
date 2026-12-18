@@ -10,6 +10,7 @@ import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme
 import type { StepRowProps } from '../task.domain';
 import { StepLoopButton } from './StepLoopButton.component';
 import { StepRowLead } from './StepRowLead.component';
+import { StepSettingsButton } from './StepSettingsButton.component';
 
 const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING = 6;
@@ -24,6 +25,7 @@ export function StepRow({
   onRenameStep,
   onOpenEstimate,
   onOpenLoopCount,
+  onOpenSettings,
   onOpenTimeSpent,
   onMoveStep,
   isSelected,
@@ -89,12 +91,20 @@ export function StepRow({
         </Pressable>
       </View>
       <View style={styles.actionLine}>
-        <StepLoopButton
-          name={name}
-          loopCount={step.loopCount}
-          canEdit={canChangeStep}
-          onPress={() => onOpenLoopCount(step.key)}
-        />
+        <View style={styles.settingButtons}>
+          <StepLoopButton
+            name={name}
+            loopCount={step.loopCount}
+            canEdit={canChangeStep}
+            onPress={() => onOpenLoopCount(step.key)}
+          />
+          <StepSettingsButton
+            name={name}
+            waitForDone={step.waitForDone}
+            canEdit={canChangeStep}
+            onPress={() => onOpenSettings(step.key)}
+          />
+        </View>
         <MoveButtons
           name={name}
           index={index}
@@ -120,6 +130,7 @@ const useStyles = themedStyles(colors => ({
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   actionLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  settingButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   number: {
     paddingVertical: TITLE_PADDING,
     color: colors.mutedForeground,
