@@ -23,7 +23,7 @@ describe('task delete event API', () => {
       json: {
         id,
         title: 'Renew passport',
-        status: 'backlog',
+        status: 'inbox',
         priority: 'high',
         steps,
         due: { date: '2026-12-18', time: '17:00' },
@@ -54,7 +54,7 @@ describe('task delete event API', () => {
           ],
           new: null,
         },
-        status: { old: 'backlog', new: null },
+        status: { old: 'inbox', new: null },
         priority: { old: 'high', new: null },
         notes: { old: '', new: null },
         due: { old: { date: '2026-12-18', time: '17:00' }, new: null },

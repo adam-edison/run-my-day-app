@@ -67,7 +67,7 @@ test.describe('task view filters', () => {
     await page.getByRole('menuitem', { name: 'Status' }).click();
     await group.getByRole('button', { name: 'Condition, is' }).click();
     await page.getByRole('menuitem', { name: 'is any of' }).click();
-    for (const status of ['Inbox', 'Backlog', 'Ready', 'Started', 'Done', 'Canceled']) {
+    for (const status of ['Inbox', 'Ready', 'Started', 'Done', 'Canceled']) {
       await group.getByRole('button', { name: status, exact: true }).click();
     }
     await group.getByRole('button', { name: 'Add filter' }).click();
