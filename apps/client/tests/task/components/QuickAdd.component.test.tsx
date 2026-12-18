@@ -40,11 +40,11 @@ describe('quick add', () => {
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
     await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
-    await user.press(await screen.findByRole('menuitem', { name: 'Backlog' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
-    expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([['Pay rent', 'backlog']]);
+    expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([['Pay rent', 'started']]);
     expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
   });

@@ -47,8 +47,8 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: 'Add task' })).toBeEnabled();
 
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
-    await page.getByRole('menuitem', { name: 'Backlog' }).click();
-    await expect(form.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Started' }).click();
+    await expect(form.getByRole('button', { name: 'Status, Started' })).toBeVisible();
 
     await chooseQuickAddDate(form, page, toIsoDate(dueDay));
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
@@ -98,7 +98,7 @@ test.describe('Quick add', () => {
     await expect(title).toBeFocused();
 
     await row.click();
-    await expect(page.getByRole('button', { name: 'Status, Backlog' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Status, Started' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Priority, P2 - High' })).toBeVisible();
     await expect(page.getByLabel('Due', { exact: true })).toHaveValue(`${toIsoDate(dueDay)} 12:00`);
     await back.click();
@@ -146,7 +146,7 @@ test.describe('Quick add', () => {
     await form.getByLabel('Task title').fill(longTitle);
     await form.getByRole('button', { name: 'More properties' }).click();
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
-    await page.getByRole('menuitem', { name: 'Backlog' }).click();
+    await page.getByRole('menuitem', { name: 'Started' }).click();
     await chooseQuickAddDate(form, page, toIsoDate(dayFromToday(10)));
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
@@ -171,7 +171,7 @@ test.describe('Quick add', () => {
     const captureForm = quickAddForm(capture);
     await captureForm.getByLabel('Task title').fill(longTitle);
     await captureForm.getByRole('button', { name: 'Status, Inbox' }).click();
-    await page.getByRole('menuitem', { name: 'Backlog' }).click();
+    await page.getByRole('menuitem', { name: 'Started' }).click();
     await chooseQuickAddDate(captureForm, page, `${new Date().getFullYear() + 1}-12-18`);
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();

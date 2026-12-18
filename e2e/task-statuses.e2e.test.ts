@@ -14,12 +14,12 @@ const laidOut = {
 };
 
 test.describe('task statuses and steps marked done', () => {
-  test('lists the statuses in order, and shows Backlog on the task row after choosing it in the editor', async ({
+  test('lists the statuses in order, and shows Ready on the task row after choosing it in the editor', async ({
     page,
   }) => {
     const menu = page.getByRole('menu', { name: 'Status' });
     const row = page.getByRole('link', { name: 'Call the bank', exact: true });
-    await createAccount(page, 'statuses-backlog@example.com');
+    await createAccount(page, 'statuses-ready@example.com');
     await page.getByLabel('Task title').fill('Call the bank');
     await page.getByLabel('Task title').press('Enter');
     await row.click();
@@ -30,17 +30,16 @@ test.describe('task statuses and steps marked done', () => {
       .click();
     await expect(menu.getByRole('menuitem')).toHaveText([
       'Inbox',
-      'Backlog',
       'Ready',
       'Started',
       'Done',
       'Canceled',
     ]);
-    await menu.getByRole('menuitem', { name: 'Backlog' }).click();
+    await menu.getByRole('menuitem', { name: 'Ready' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
 
-    await expect(row.getByRole('img', { name: 'Backlog' })).toBeVisible();
+    await expect(row.getByRole('img', { name: 'Ready' })).toBeVisible();
   });
 
   test('redoes a step marked done, locks the done step, closes the completion question three ways, keeps the step time on completion, and undoes only the steps the completion closed', async ({
