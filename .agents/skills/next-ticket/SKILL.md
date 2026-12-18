@@ -17,11 +17,13 @@ Build one ticket at a time.
 3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, bring the oldest open pull request up to date with step 14, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
    - Add no ticket for the hand test tooling, such as the checklist page or test copies, unless a hand test cannot run without it.
 
-   Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
+   Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, finish started work first: take the first ticket in the "Run My Day build order" GitHub project whose status is In Progress. Take the first Todo ticket only when no ticket is In Progress. The project's order is the build order:
 
    ```bash
-   gh project item-list 4 --owner adam-edison --limit 200 --format json --jq '[.items[] | select(.status != "Done")][0] | {number: .content.number, title: .content.title}'
+   gh project item-list 4 --owner adam-edison --limit 300 --format json --jq '([.items[] | select(.status == "In Progress")] + [.items[] | select(.status == "Todo")])[0] | {number: .content.number, title: .content.title, status: .status}'
    ```
+
+   An In Progress ticket whose issue is closed is set to Done, and the next one is taken. An In Progress ticket resumes from its branch, plan, and decision answers in ~/run-my-day-hand-tests.
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
    - Before any plan or design, read every `docs/domain-model` file the feature touches. Read the developer's recent answers in `~/run-my-day-hand-tests/results/` and the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
