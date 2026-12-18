@@ -10,7 +10,7 @@ import { toRepeatStart } from './due-dialog-date-context.helpers';
 export function toCustomInput({ context, event }: DueDialogPieceInput): CustomRepeatInput {
   assertEvent(event, 'customChosen');
   const dialogDate = context.draft.trim();
-  const dueDate = dueDateSchema.safeParse(dialogDate).success ? dialogDate : event.today;
+  const dueDate = dueDateSchema.safeParse(dialogDate).success ? dialogDate : context.today;
   const draft =
     context.custom ?? toCustomDraft(toDraftRepeat({ ...context, draft: dueDate }).repeat);
   return { draft: toPageDraft(draft, dueDate), dueDate };

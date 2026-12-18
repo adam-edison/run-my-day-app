@@ -70,20 +70,31 @@ describe('choosing a repeat for a task with no due date', () => {
     const { actor } = startDueDialog();
 
     actor.send({ type: 'opened', due: { date: '', time: '' }, repeat: null, today: '2026-12-17' });
-    actor.send({ type: 'customChosen', today: '2026-12-17' });
+    actor.send({ type: 'customChosen' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
 
     expect(actor.getSnapshot().context.draft).toBe('2026-12-17');
   });
 
-  it('clears the time error when a repeat fills the empty date', () => {
-    const { actor } = startDueDialog();
+  it('clears the time error and saves the typed time once a repeat fills the empty date', () => {
+    const { actor, effects } = startDueDialog();
 
     actor.send({ type: 'opened', due: { date: '', time: '' }, repeat: null, today: '2026-12-17' });
     actor.send({ type: 'timeChanged', time: '09:30' });
+    actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
+    const errorBefore = actor.getSnapshot().context.timeError;
     actor.send({ type: 'presetChosen', preset: 'daily' });
+    const errorAfter = actor.getSnapshot().context.timeError;
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-17', firstDayOfWeek: 'monday' });
 
-    expect(actor.getSnapshot().value).toBe('closed');
+    expect([errorBefore, errorAfter]).toEqual(['Set the due date first.', null]);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-17', time: '09:30' },
+      {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      }
+    );
   });
 });

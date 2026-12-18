@@ -17,7 +17,7 @@ const frame = {
 };
 
 test.describe('choosing a repeat before a date', () => {
-  test('makes a quick add task due today from the Repeat chip, and clearing the date removes the repeat', async ({
+  test('makes a quick add task due today from the Repeat chip, removes the repeat when the date is cleared, and adds a daily task due today', async ({
     page,
   }) => {
     const today = dayFromToday(0);

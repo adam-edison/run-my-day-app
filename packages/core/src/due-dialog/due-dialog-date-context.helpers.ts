@@ -60,5 +60,10 @@ export function toRepeatStart(context: DueDialogPieceInput['context']) {
     return {};
   }
 
-  return { draft: context.today, error: null, month: toCalendarMonth(context.today) };
+  return {
+    draft: context.today,
+    error: null,
+    timeError: null,
+    month: toCalendarMonth(context.today),
+  };
 }

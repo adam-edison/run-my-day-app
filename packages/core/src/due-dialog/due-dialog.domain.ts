@@ -47,7 +47,7 @@ type DueDialogEvent =
   | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
-  | { type: 'customChosen'; today: string }
+  | { type: 'customChosen' }
   | { type: 'draftChanged'; draft: string }
   | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
