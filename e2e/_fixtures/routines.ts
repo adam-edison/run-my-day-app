@@ -11,7 +11,6 @@ export async function openRoutineWithTasks(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByRole('combobox', { name: 'Task or routine' });
   const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   await page.goto('/create-account');
   await fillNewAccount(page, account);
@@ -22,13 +21,10 @@ export async function openRoutineWithTasks(
   await page.getByLabel('Routine name').press('Enter');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
-  await openAddPicker(page);
   for (const title of titles) {
-    await taskField.fill(title);
-    await taskField.press('Enter');
-    await expect(entries.getByText(title, { exact: true })).toBeAttached();
+    await addThroughPicker(page, title);
+    await expect(entries.getByText(title, { exact: true })).toBeVisible();
   }
-  await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByText('All changes saved')).toBeVisible();
   await expect
     .poll(() =>
@@ -130,4 +126,12 @@ export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
 export async function openAddPicker(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Add a task or routine' }).click();
   await expect(page.getByRole('combobox', { name: 'Task or routine' })).toBeFocused();
+}
+
+export async function addThroughPicker(page: Page, text: string): Promise<void> {
+  const field = page.getByRole('combobox', { name: 'Task or routine' });
+  await openAddPicker(page);
+  await field.fill(text);
+  await field.press('Enter');
+  await expect(field).toBeHidden();
 }

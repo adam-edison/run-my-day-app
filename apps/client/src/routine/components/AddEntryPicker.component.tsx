@@ -10,6 +10,7 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
+import { useShownPick } from '../hooks/use-shown-pick.hook';
 import type { AddEntryPickerProps, AddOption } from '../routine.domain';
 import { ADD_ENTRY_TEXTS, toAddOptionId, toAddPickerTitle } from '../routine.messages';
 import { AddOptionGroup } from './AddOptionGroup.component';
@@ -39,7 +40,14 @@ export function AddEntryPicker({
   const fieldRef = useRef<ComponentRef<typeof TextInput>>(null);
   const highlight = useMatchHighlight({ title, matches, onChooseEntry, onSubmitTitle });
   const { options, highlightedOption } = highlight;
-  const highlightedId = highlightedOption && toAddOptionId(highlightedOption);
+  const shownPick = useShownPick({
+    error: titleError ?? saveError ?? editorError,
+    onPick: highlight.choose,
+    onClose,
+  });
+  const shownOption = shownPick.pickedOption ?? highlightedOption;
+  const highlightedId = shownOption && toAddOptionId(shownOption);
+  const isPicking = shownPick.pickedOption !== null;
   const groups = toOptionGroups(options);
   const comboboxAria: object = {
     'aria-controls': LIST_ID,
@@ -58,6 +66,10 @@ export function AddEntryPicker({
       isOpen
       isDismissible
       isFullScreenOnPhone
+      onEscape={() => {
+        onChangeTitle('');
+        onClose();
+      }}
       onClose={onClose}
     >
       <View style={styles.body}>
@@ -66,7 +78,7 @@ export function AddEntryPicker({
           value={title}
           fieldError={titleError}
           saveError={saveError}
-          canAdd={canAdd}
+          canAdd={canAdd && !isPicking}
           isSaving={isAdding}
           unconfirmedSave={null}
           autoFocus
@@ -93,7 +105,13 @@ export function AddEntryPicker({
             highlight.reset();
             onChangeTitle(value);
           }}
-          onSubmit={highlight.submit}
+          onSubmit={() => {
+            if (highlight.submittedOption === undefined) {
+              highlight.submit();
+            } else {
+              shownPick.pick(highlight.submittedOption);
+            }
+          }}
         />
         <FormErrorMessage message={editorError} />
         <ScrollView
@@ -111,13 +129,10 @@ export function AddEntryPicker({
                 key={group.key}
                 label={group.label}
                 options={group.options}
-                highlightedOption={highlightedOption}
+                highlightedId={highlightedId}
                 isHoverShown={isHoverShown}
-                isDisabled={!canAdd || isAdding}
-                onChoose={option => {
-                  highlight.choose(option);
-                  fieldRef.current?.focus();
-                }}
+                isDisabled={!canAdd || isAdding || isPicking}
+                onChoose={shownPick.pick}
               />
             ))}
           </View>

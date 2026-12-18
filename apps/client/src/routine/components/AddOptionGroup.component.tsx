@@ -10,7 +10,7 @@ import { AddOptionRow } from './AddOptionRow.component';
 export function AddOptionGroup({
   label,
   options,
-  highlightedOption,
+  highlightedId,
   isHoverShown,
   isDisabled,
   onChoose,
@@ -25,7 +25,7 @@ export function AddOptionGroup({
     <AddOptionRow
       key={toAddOptionId(option)}
       option={option}
-      isHighlighted={option === highlightedOption}
+      isHighlighted={toAddOptionId(option) === highlightedId}
       isHoverShown={isHoverShown}
       isDisabled={isDisabled}
       onPress={() => onChoose(option)}

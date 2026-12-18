@@ -17,12 +17,15 @@ export function useMatchHighlight({
   const startIndex = createTitle === '' ? null : 0;
   const highlightedIndex = movedIndex === undefined ? startIndex : movedIndex;
   const highlightedOption = highlightedIndex === null ? undefined : options[highlightedIndex];
+  const submittedOption: AddOption | undefined =
+    highlightedOption ?? (createTitle === '' ? undefined : { create: createTitle });
 
   const callbacks = { onChooseEntry, onSubmitTitle };
 
   return {
     options,
     highlightedOption,
+    submittedOption,
     reset: () => setMovedIndex(undefined),
     onKeyPress(event: TextInputKeyPressEvent): void {
       const step = STEPS[event.nativeEvent.key];

@@ -20,7 +20,7 @@ const taskTitles = [
 ];
 
 test.describe('routine add picker', () => {
-  test('lists every task and routine before typing, puts a highlighted Create task row first after typing, adds the row the arrow keys reach, and keeps the search field focused after a click', async ({
+  test('lists every task and routine before typing, puts a highlighted Create task row first after typing, adds the row the arrow keys reach, and closes the picker after each pick', async ({
     page,
   }) => {
     const picker = page.getByRole('dialog', { name: 'Add to Morning routine' });
@@ -89,26 +89,30 @@ test.describe('routine add picker', () => {
 
     await field.press('Enter');
 
+    await expect(options.getByRole('option', { name: 'Add Brush teeth' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await expect(picker).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Brush teeth/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-    await expect(options.getByRole('option', { name: /^Create task/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
 
+    await openAddPicker(page);
     await field.pressSequentially('Floss');
     await field.press('Enter');
 
+    await expect(picker).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Brush teeth/, /Floss/]);
+
+    await openAddPicker(page);
+
     await expect(field).toHaveValue('');
     await expect(options.getByRole('group', { name: 'Tasks' }).getByRole('option')).toHaveCount(9);
 
     await options.getByRole('option', { name: 'Add Fresh start' }).click();
 
-    await expect(entries.getByRole('listitem')).toHaveText([/Brush teeth/, /Floss/, /Fresh start/]);
-    await expect(field).toBeFocused();
-
-    await page.keyboard.press('Escape');
-
     await expect(picker).toBeHidden();
+    await expect(entries.getByRole('listitem')).toHaveText([/Brush teeth/, /Floss/, /Fresh start/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect(
       entries
@@ -117,7 +121,7 @@ test.describe('routine add picker', () => {
     ).toBeVisible();
   });
 
-  test('creates the typed task with a press on the Create task row and keeps the search field focused', async ({
+  test('creates the typed task with a press on the Create task row and closes the picker', async ({
     page,
   }) => {
     const picker = page.getByRole('dialog', { name: 'Add to Morning routine' });
@@ -132,12 +136,17 @@ test.describe('routine add picker', () => {
     await field.pressSequentially('Shower');
     await picker.getByRole('option', { name: 'Create task “Shower”' }).click();
 
+    await expect(picker).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
+
+    await openAddPicker(page);
+
     await expect(picker.getByRole('group', { name: 'Tasks' }).getByRole('option')).toHaveCount(2);
-    await expect(field).toBeFocused();
   });
 
-  test('shows the refusal inside the picker when the open routine is picked', async ({ page }) => {
+  test('shows the refusal inside the picker and keeps it open when the open routine is picked', async ({
+    page,
+  }) => {
     const picker = page.getByRole('dialog', { name: 'Add to Morning routine' });
     await createAccount(page, 'routine-add-picker-refused@example.com');
     const morning = await addRoutineThroughApi(page, 'Morning routine', []);
@@ -147,6 +156,7 @@ test.describe('routine add picker', () => {
     await picker.getByRole('option', { name: 'Add Morning routine' }).click();
 
     await expect(picker.getByRole('alert')).toHaveText('A routine cannot contain itself');
+    await expect(picker).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(1);
     await expect(page.getByText('Not saved. Fix the errors below to save.')).toBeAttached();
   });

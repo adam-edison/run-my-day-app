@@ -32,7 +32,7 @@ describe('routines inside routines in the routine editor', () => {
     await user.press(option);
 
     const list = screen.getByLabelText('Tasks and routines in this routine');
-    expect(within(list).getByText('Included routine · 2 steps · 10 min')).toBeOnTheScreen();
+    expect(await within(list).findByText('Included routine · 2 steps · 10 min')).toBeOnTheScreen();
     expect(screen.getByText('3 tasks · 3 steps · 15 min')).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'cleaning']);
@@ -72,7 +72,7 @@ describe('routines inside routines in the routine editor', () => {
     ).toBeNull();
   });
 
-  it('offers a routine that already contains the open routine, and refuses it on its row without saving', async () => {
+  it('offers a routine that already contains the open routine, refuses it on its row without saving, and keeps the picker open', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const morning = toRoutine('morning', 'Morning routine', [cleaning]);
     const { clients, routineApi } = createRoutineClients([cleaning, morning], []);
@@ -82,11 +82,32 @@ describe('routines inside routines in the routine editor', () => {
     await user.type(await openAddPicker(user), 'Morning');
     await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
 
+    expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
     const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
-    expect(screen.getByText('A routine cannot contain itself')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
     expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
+  });
+
+  it('closes the picker after a valid pick while an earlier refusal still shows', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
+    const morning = toRoutine('morning', 'Morning routine', [cleaning]);
+    const { clients } = createRoutineClients([cleaning, morning], [shower]);
+    await openTasks(clients, '/routines/cleaning');
+    const user = userEvent.setup();
+
+    await user.type(await openAddPicker(user), 'Morning');
+    await user.press(screen.getByRole('option', { name: 'Add Morning routine' }));
+    expect(await screen.findByText('A routine cannot contain itself')).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Task or routine'), 'Shower');
+    await user.press(screen.getByRole('option', { name: 'Add Shower' }));
+
+    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    const list = screen.getByLabelText('Tasks and routines in this routine');
+    expect(within(list).getByText('Shower')).toBeOnTheScreen();
+    expect(screen.getByText('A routine cannot contain itself')).toBeOnTheScreen();
   });
 
   it('opens an included routine from its row and returns to the outer routine with Back', async () => {

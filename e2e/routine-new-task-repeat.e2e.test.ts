@@ -81,7 +81,7 @@ test.describe('new task added from the routine editor', () => {
       .getByRole('listbox', { name: 'Matching tasks and routines' })
       .getByRole('option', { name: 'Add Read' })
       .click();
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(entryField).toBeHidden();
 
     await expect(read).toBeVisible();
     await expect(saved).toBeVisible();
@@ -144,8 +144,7 @@ test.describe('new task added from the routine editor', () => {
       await openAddPicker(page);
       await taskField.fill('Stretch');
       await taskField.press('Enter');
-      await expect(taskField).toHaveValue('');
-      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(taskField).toBeHidden();
       const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
       await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
       await stretch.getByRole('link').click();

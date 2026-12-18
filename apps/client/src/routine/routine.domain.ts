@@ -10,6 +10,8 @@ export interface RoutineApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
+export const pickShownMilliseconds = 400;
+
 export type RoutineListView = 'loading' | 'loadFailed' | 'empty' | 'routines';
 
 export interface RoutineListProps {
@@ -87,6 +89,12 @@ export interface MatchHighlightInput {
   onSubmitTitle: () => void;
 }
 
+export interface ShownPickInput {
+  error: string | null;
+  onPick: (option: AddOption) => void;
+  onClose: () => void;
+}
+
 export interface AddEntryPickerProps {
   routineName: string;
   title: string;
@@ -111,7 +119,7 @@ export interface AddEntryFormProps extends Omit<AddEntryPickerProps, 'onClose'> 
 export interface AddOptionGroupProps {
   label: string | null;
   options: AddOption[];
-  highlightedOption: AddOption | undefined;
+  highlightedId: string | undefined;
   isHoverShown: boolean;
   isDisabled: boolean;
   onChoose: (option: AddOption) => void;

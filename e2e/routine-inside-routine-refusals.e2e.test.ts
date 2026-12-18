@@ -38,7 +38,7 @@ test.describe('routine inside routine refusals', () => {
     await openAddPicker(page);
     await field.fill('routine');
 
-    await expect(matches.getByRole('option')).toHaveCount(4);
+    await expect(matches.getByRole('option')).toHaveCount(5);
     await matches.getByRole('option', { name: 'Add Morning routine' }).click();
 
     await expect(refusal).toBeVisible();
@@ -65,7 +65,7 @@ test.describe('routine inside routine refusals', () => {
 
     await expect(refusal).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Weekday routine/]);
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(field).toBeHidden();
 
     await removeEntry(page, 'Weekday routine');
 

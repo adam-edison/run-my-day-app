@@ -53,7 +53,7 @@ test.describe('routines inside routines', () => {
       /Shower/,
       /Cleaning routine.*Included routine · 2 steps · 10 min/,
     ]);
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(field).toBeHidden();
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -70,8 +70,7 @@ test.describe('routines inside routines', () => {
     await openAddPicker(page);
     await field.fill('Mop floor');
     await field.press('Enter');
-    await expect(field).toHaveValue('');
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(field).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
@@ -151,7 +150,7 @@ test.describe('routines inside routines', () => {
 
     await expect.poll(() => failedSaves.length).toBe(1);
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
-    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(field).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
@@ -174,13 +173,13 @@ test.describe('routines inside routines by touch', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).tap();
 
-    await page.getByRole('button', { name: 'Add a task or routine' }).tap();
     for (const round of [1, 2]) {
+      await page.getByRole('button', { name: 'Add a task or routine' }).tap();
       await field.fill('Clean');
       await page.getByRole('option', { name: 'Add Cleaning routine' }).tap();
+      await expect(field).toBeHidden();
       await expect(entries.getByRole('listitem')).toHaveCount(round + 1);
     }
-    await page.getByRole('button', { name: 'Close' }).tap();
 
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();

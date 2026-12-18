@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
@@ -8,7 +8,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 import { withWebDocument } from '../../_fixtures/web-platform';
 
 describe('adding tasks in the routine editor', () => {
-  it('adds two tasks in a row with Enter, keeps the field open during the save, and keeps what was typed during it', async () => {
+  it('creates a task with Enter, closes the picker during the save, and lists the task once it is saved', async () => {
     const taskApi = new PendingTaskSaveApiFake();
     const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
     await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
@@ -19,27 +19,19 @@ describe('adding tasks in the routine editor', () => {
 
     await user.type(field, 'Stretch', { submitEditing: true, skipBlur: true });
 
-    expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
-    expect(field).toBeEnabled();
-
-    await user.type(field, 'Vit', { skipBlur: true });
-
-    expect(field).toHaveDisplayValue('StretchVit');
+    expect(screen.getByRole('option', { name: 'Create task “Stretch”' })).toBeSelected();
+    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    expect(screen.getByText('Adding task…')).toBeOnTheScreen();
 
     await act(() => taskApi.finishSave());
 
     const list = await screen.findByLabelText('Tasks and routines in this routine');
-    expect(within(list).getByText('Stretch')).toBeOnTheScreen();
-    expect(field).toHaveDisplayValue('Vit');
-
-    await user.type(field, 'amins', { submitEditing: true, skipBlur: true });
-
-    expect(await within(list).findByText('Vitamins')).toBeOnTheScreen();
-    expect(field).toHaveDisplayValue('');
-    expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch', 'Vitamins']);
+    expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
+    expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
   });
 
-  it('ignores Enter during a save on the web, and stops the browser from leaving the field', async () => {
+  it('makes the field read-only on the web while the pick shows, so a second Enter adds nothing', async () => {
     await withWebDocument(async () => {
       const taskApi = new PendingTaskSaveApiFake();
       const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
@@ -52,15 +44,17 @@ describe('adding tasks in the routine editor', () => {
       await user.type(field, 'Stretch', { skipBlur: true });
       await act(() => fireEvent(field, 'keyPress', firstEnter));
 
-      expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
-      expect(firstEnter.preventDefault).toHaveBeenCalled();
+      expect(field).toBeDisabled();
 
       await act(() => fireEvent(field, 'keyPress', secondEnter));
+
+      await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
       await act(() => taskApi.finishSave());
 
       const list = await screen.findByLabelText('Tasks and routines in this routine');
+      expect(await within(list).findByText('Stretch')).toBeOnTheScreen();
       expect(within(list).getAllByText('Stretch')).toHaveLength(1);
-      expect(secondEnter.preventDefault).toHaveBeenCalled();
+      expect(firstEnter.preventDefault).toHaveBeenCalled();
       expect(taskApi.tasks.map(task => task.title)).toEqual(['Stretch']);
     });
   });

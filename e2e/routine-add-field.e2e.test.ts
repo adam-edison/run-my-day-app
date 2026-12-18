@@ -20,14 +20,15 @@ test.describe('routine add field', () => {
 
     await field.pressSequentially('Stretch');
     await field.press('Enter');
-    await page.getByRole('button', { name: 'Close' }).click();
+
+    await expect(field).toBeHidden();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Stretch/]);
     await expect(page.getByRole('button', { name: 'Select tasks and routines' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('moves the highlight from the Create task row through the matches, and adds the highlighted task with Enter', async ({
+  test('moves the highlight from the Create task row through the matches, and adds the highlighted task with Enter and closes the picker', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
@@ -62,10 +63,10 @@ test.describe('routine add field', () => {
 
     await field.press('Enter');
 
+    await expect(shower).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-    await expect(matches.getByRole('option', { selected: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
   });
 
   test('clears the highlight with Up from the Create task row, and Enter still creates the typed task', async ({
@@ -92,7 +93,8 @@ test.describe('routine add field', () => {
 
     await field.press('ArrowDown');
     await field.press('Enter');
-    await page.getByRole('button', { name: 'Close' }).click();
+
+    await expect(field).toBeHidden();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Show/]);
     await expect(entries.getByText('Show', { exact: true })).toBeVisible();
@@ -103,9 +105,7 @@ test.describe('routine add field', () => {
     await expect(page.getByRole('link', { name: 'Show notes', exact: true })).toBeVisible();
   });
 
-  test('closes the picker with Escape and keeps the typed text on the add field', async ({
-    page,
-  }) => {
+  test('closes the picker with Escape and clears the typed text', async ({ page }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const opener = page.getByRole('button', { name: 'Add a task or routine' });
     await addTasksAndOpenRoutine(page, 'routine-add-escape@example.com', ['Shower']);
@@ -115,15 +115,16 @@ test.describe('routine add field', () => {
     await field.press('Escape');
 
     await expect(page.getByRole('dialog', { name: 'Add to Morning routine' })).toBeHidden();
-    await expect(opener).toHaveText('Sho');
+    await expect(opener).toHaveText('Add a task or routine, press Enter');
+    await expect(opener).toBeFocused();
 
     await opener.click();
 
-    await expect(field).toHaveValue('Sho');
+    await expect(field).toHaveValue('');
     await expect(field).toBeFocused();
   });
 
-  test('colors no row under a resting pointer, colors a match on mouse hover like the highlight, adds it with a click, and stops coloring it once typing starts', async ({
+  test('colors no row under a resting pointer, colors a match on mouse hover like the highlight, stops coloring it once typing starts, and adds it with a click', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
@@ -147,18 +148,18 @@ test.describe('routine add field', () => {
     await expect(shower).toHaveCSS('background-color', 'rgb(241, 212, 163)');
     await expect(shower).toHaveAttribute('aria-selected', 'false');
 
+    await field.pressSequentially('e');
+
+    await expect(matches.getByRole('option')).toHaveCount(2);
+    await expect(shower).toHaveAttribute('aria-selected', 'false');
+    await expect(shower).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
     await shower.click();
 
+    await expect(shower).toHaveAttribute('aria-selected', 'true');
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
-    await expect(page.getByText('All changes saved')).toBeAttached();
-
-    await field.pressSequentially('S');
-
-    await expect(matches.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'false');
-    await expect(matches.getByRole('option').nth(1)).toHaveCSS(
-      'background-color',
-      'rgba(0, 0, 0, 0)'
-    );
+    await expect(page.getByText('All changes saved')).toBeVisible();
   });
 });
 
@@ -181,11 +182,8 @@ test.describe('routine add field by touch', () => {
     await field.fill('Vit');
     await page.getByRole('option', { name: 'Add Vitamins' }).tap();
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/, /Vitamins/]);
-    await expect(field).toHaveValue('');
-
-    await page.getByRole('button', { name: 'Close' }).tap();
-
     await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
   });

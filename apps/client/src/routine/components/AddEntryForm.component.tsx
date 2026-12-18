@@ -2,14 +2,14 @@ import Plus from 'lucide-react-native/icons/plus';
 import { type ComponentRef, useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { SaveStatus } from '../../form/components/SaveStatus.component';
 import { inputPaddingHorizontal } from '../../form/form.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { AddEntryFormProps } from '../routine.domain';
-import { ADD_ENTRY_OPENER_TEXT, toAddOpenerLabel } from '../routine.messages';
+import { ADD_ENTRY_OPENER_TEXT, ADD_ENTRY_TEXTS, toAddOpenerLabel } from '../routine.messages';
 import { AddEntryPicker } from './AddEntryPicker.component';
 
 export function AddEntryForm({
@@ -20,7 +20,7 @@ export function AddEntryForm({
 }: AddEntryFormProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { title, saveError, canAdd } = picker;
+  const { title, saveError, canAdd, isAdding } = picker;
   const isBlank = title.trim() === '';
   const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
   const wasPickerOpen = useRef(isPickerOpen);
@@ -52,7 +52,14 @@ export function AddEntryForm({
           {isBlank ? ADD_ENTRY_OPENER_TEXT : title}
         </ThemedText>
       </Pressable>
-      {!isPickerOpen && <FormErrorMessage message={saveError} />}
+      {!isPickerOpen && (
+        <SaveStatus
+          isSaving={isAdding}
+          savingMessage={ADD_ENTRY_TEXTS.savingMessage}
+          saveError={saveError}
+          unconfirmedSave={null}
+        />
+      )}
       {isPickerOpen && <AddEntryPicker {...picker} onClose={onClosePicker} />}
     </View>
   );

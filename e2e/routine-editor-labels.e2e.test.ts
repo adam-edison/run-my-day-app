@@ -5,6 +5,7 @@ import {
   addRoutineThroughApi,
   addTaskWithStepsThroughApi,
   openAddPicker,
+  addThroughPicker,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -60,21 +61,20 @@ test.describe('routine editor labels', () => {
     }
     await page.setViewportSize(phone);
 
-    await openAddPicker(page);
-    await field.fill('Shower');
-    await field.press('Enter');
+    await addThroughPicker(page, 'Shower');
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
     await expect(page.getByText('No tasks or routines yet.', { exact: true })).toBeHidden();
 
+    await openAddPicker(page);
     await field.fill('Cleaning');
     await matches.getByRole('option', { name: 'Add Cleaning routine' }).click();
 
+    await expect(field).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([
       /Shower/,
       /Cleaning routine.*Included routine/,
     ]);
-    await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();

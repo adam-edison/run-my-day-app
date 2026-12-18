@@ -104,7 +104,7 @@ describe('routine editor', () => {
     expect(routineApi.savedRequests).toEqual([]);
   });
 
-  it('adds an existing task picked from the matching tasks and clears the field', async () => {
+  it('shows a pressed task as selected, then closes the picker and lists the task in the routine', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const packBag = toTask('pack-bag', 'Pack gym bag', [3, 2]);
     const routine = toRoutine('morning', 'Morning routine', [shower]);
@@ -117,10 +117,13 @@ describe('routine editor', () => {
     expect(within(matches).getByText('2 steps · 5 min')).toBeOnTheScreen();
     await user.press(within(matches).getByRole('option', { name: 'Add Pack gym bag' }));
 
+    expect(screen.getByRole('option', { name: 'Add Pack gym bag' })).toBeSelected();
+    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
+    const list = screen.getByLabelText('Tasks and routines in this routine');
+    expect(within(list).getByText('Pack gym bag')).toBeOnTheScreen();
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'pack-bag']);
-    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('');
-    expect(screen.queryByRole('option', { name: /^Create task/ })).not.toBeOnTheScreen();
-    expect(screen.getByRole('option', { name: 'Add Pack gym bag' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeOnTheScreen();
   });
 
   it('creates a new task from the typed title when Enter is pressed and adds it', async () => {
