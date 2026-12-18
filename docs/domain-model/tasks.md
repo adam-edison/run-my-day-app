@@ -2,7 +2,7 @@
 
 ## Task view
 
-A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task except Inbox tasks. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
+A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
 A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
@@ -22,7 +22,70 @@ The laptop deletes "Errands".
 -> saving it as "Milk run" makes a new view with that filter
 ```
 
-A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Backlog), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
+The built-in Inbox view shows only Inbox tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
+
+```text
+"Prep slides" is Ready. "Call the dentist" is Inbox.
+
+All tasks       -> Prep slides, Call the dentist
+Inbox view      -> Call the dentist
+no conditions   -> Prep slides, Call the dentist
+```
+
+A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
+
+- "is" offers the value it names.
+- "is not" offers every other value, in the field's order.
+- "is any of" offers its values in the order listed.
+- "is none of" offers every value it leaves out, in the field's order.
+- "is empty" offers no value.
+- "is not empty" offers today for a date, and every value in the field's order otherwise.
+- "before" a date offers today, then the day before that date.
+- "on or before" a date offers today, then that date.
+- "after" a date offers today, then the day after that date.
+- "on or after" a date offers today, then that date.
+
+The title is always what you type, so a title condition changes nothing. "Repeat is checked" gives a daily repeat, and a new task with no due date becomes due today. When no due date can satisfy the due conditions, the task gets no repeat. "Repeat is not checked" keeps no repeat.
+
+When no offered value satisfies every condition on the field, the field keeps its default. A field that a new task cannot set, such as its estimate or the date it was created, also keeps its default. You can change any value before you add the task.
+
+```text
+Today is Wednesday, December 16. A new task starts in Inbox, with no priority and no due date.
+
+view filter                                   new task starts with
+no view chosen                             -> Inbox, no priority, no due date
+Inbox view                                 -> Inbox
+status is Ready                            -> Ready
+status is not Inbox                        -> Ready
+status is not Ready                        -> Inbox, the default
+status is any of (Started, Ready)          -> Started
+status is none of (Inbox, Ready)           -> Started
+status is none of (Inbox, Ready, Started)  -> Inbox; no value can satisfy it
+status is Done                             -> Inbox; a new task cannot be Done
+status is empty                            -> Inbox; a status is never empty
+status is not Inbox, status is Started     -> Started
+priority is High                           -> Inbox, High
+priority is not empty                      -> no priority, the default
+due is December 24                         -> due December 24
+due is empty                               -> no due date
+due is not empty                           -> due December 16
+due before Friday, December 18             -> due December 16
+due before Monday, December 14             -> due December 13
+due on or before Monday, December 14       -> due December 14
+due after Friday, December 18              -> due December 19
+due after Monday, December 14              -> due December 16
+due on or after Friday, December 18        -> due December 18
+due after December 18 and before December 19 -> no due date; no date can satisfy both
+estimate greater than 30 min               -> no change; a new task's estimate is set by its step
+title contains "milk"                      -> no change; the title is what you type
+repeat is checked                          -> repeats daily, due December 16
+repeat is checked, due is December 24      -> repeats daily, due December 24
+repeat is checked, due is empty            -> no repeat, no due date; a repeat needs a due date
+repeat is not checked                      -> no repeat, the default
+status is Ready, you choose Started        -> Started
+```
+
+A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Inbox), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
 
 ## Task
 
@@ -125,7 +188,7 @@ A repeat needs a due date. A recurring task's due date is removed only together 
 
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
-A task has one status. There are seven fixed statuses, in this order: Inbox, Backlog, Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+A task has one status. There are six fixed statuses, in this order: Inbox, Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
 Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
 
@@ -141,17 +204,9 @@ Done and Canceled are terminal statuses. A task with a terminal status cannot be
   you set its due date to Friday  -> saved
 ```
 
-The Inbox status marks a new task that has not been reviewed yet. You can quick capture a task from any screen. A task created by quick add, by quick capture, by an import, or by an AI tool gets the Inbox status. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run. Inbox tasks are hidden from task views unless a status condition anywhere in the filter names the Inbox status. A status condition names Inbox only when it asks for Inbox, as "is Inbox" or "is any of" a list with Inbox. "Is none of (Inbox)" keeps Inbox tasks hidden. A condition that matches an Inbox task by its ID does not show it.
+The Inbox status marks a new task. Every new task starts in Inbox, except a task added to a routine in the routine editor and a task created on the Tasks page with a view chosen. A task added to a routine in the routine editor is Ready, repeats daily, and is due today. A task created on the Tasks page with a view chosen follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run.
 
-```text
-"Prep slides" is Ready. "Call the dentist" is Inbox.
-
-no conditions                     -> Prep slides
-status is any of (Inbox, Ready)   -> Prep slides, Call the dentist
-ID in ["Call the dentist"]        -> no tasks; no status condition names Inbox
-```
-
-Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status, the same way as Inbox tasks. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
+Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status. A status condition names Archived only when it asks for Archived, as "is Archived" or "is any of" a list with Archived. A condition that matches an archived task by its ID does not show it. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
 
 The built-in Archived view shows only archived tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
 
@@ -167,16 +222,7 @@ ID in ["Old report"]                 -> no tasks; no status condition names Arch
 you set "Old report" to Ready        -> All tasks shows Prep slides, Old report
 ```
 
-A task created in the task editor gets the Ready status. You move a task to Backlog, or create it in Backlog, when you don't plan to do it soon.
-
-A task in the inbox is reviewed with one of these actions:
-
-- Accept moves the task to Ready.
-- Decline moves the task to Canceled.
-- Mark as duplicate moves the task to Canceled and links it to the existing task.
-- Snooze hides the task from the inbox until a time you choose. The task keeps the Inbox status.
-
-Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you accept it, and it moves to Ready.
+Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you open the Inbox view, find "Call the dentist", and set its status to Ready.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority, unless you choose one when you quick add it.
 
