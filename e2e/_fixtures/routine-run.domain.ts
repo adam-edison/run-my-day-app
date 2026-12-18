@@ -39,6 +39,12 @@ export interface RunScreenLayout {
   areTextsInsideTheirCards: boolean;
 }
 
+export interface RunStepSheetLayout {
+  isSheetAtScreenBottom: boolean;
+  isHeaderInsideSheet: boolean;
+  areRowTextsInsideSheetWidth: boolean;
+}
+
 export interface SavedTask {
   status: string;
   due: { date: string } | null;

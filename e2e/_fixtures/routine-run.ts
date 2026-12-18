@@ -1,11 +1,18 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
+import {
+  hasNoOverlaps,
+  isEachInside,
+  isEachInsideWidth,
+  isInsideScreen,
+  isPageInsideScreenWidth,
+} from './boxes';
 import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
   RunScreenLayout,
+  RunStepSheetLayout,
   SavedTask,
   TaskSetup,
 } from './routine-run.domain';
@@ -93,7 +100,7 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
     page.getByRole('button', { name: 'Done', exact: true }),
   ];
   const side = page
-    .getByRole('region', { name: 'Up next' })
+    .getByRole('button', { name: /Up next|Last step/ })
     .or(page.getByRole('list', { name: 'Steps in this run' }));
   const allParts = [...parts, side];
   const boxes = await Promise.all(allParts.map(part => part.boundingBox()));
@@ -105,6 +112,33 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
     arePartsOnScreen: onScreen.every(Boolean),
     arePartsApart: hasNoOverlaps(boxes),
     areTextsInsideTheirCards: await isEachInside(card.getByText(/./), card),
+  };
+}
+
+export async function readRunStepSheetLayout(
+  page: Page,
+  routineName: string
+): Promise<RunStepSheetLayout> {
+  const sheet = page.getByRole('dialog', { name: `${routineName} steps` });
+  const header = [
+    sheet.getByRole('heading', { name: routineName }),
+    sheet.getByRole('button', { name: 'Close steps' }),
+  ];
+  const sheetBox = await sheet.boundingBox();
+  const size = page.viewportSize();
+  const headerInside = await Promise.all(header.map(part => isEachInside(part, sheet)));
+
+  return {
+    isSheetAtScreenBottom:
+      sheetBox !== null &&
+      size !== null &&
+      (await isInsideScreen(page, sheet)) &&
+      Math.abs(sheetBox.y + sheetBox.height - size.height) <= 1,
+    isHeaderInsideSheet: headerInside.every(Boolean),
+    areRowTextsInsideSheetWidth: await isEachInsideWidth(
+      sheet.getByRole('listitem').getByText(/./),
+      sheet
+    ),
   };
 }
 
