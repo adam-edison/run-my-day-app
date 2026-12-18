@@ -44,7 +44,7 @@ export const screenBackgroundGlows: Record<ColorSchemeName, ScreenBackgroundGlow
   ],
   dark: [
     {
-      top: -200,
+      bottom: -200,
       right: -220,
       width: 560,
       height: 460,
@@ -53,7 +53,7 @@ export const screenBackgroundGlows: Record<ColorSchemeName, ScreenBackgroundGlow
       transparentColor: 'rgba(240, 240, 236, 0)',
     },
     {
-      top: 300,
+      bottom: 300,
       left: -260,
       width: 480,
       height: 480,
@@ -62,7 +62,7 @@ export const screenBackgroundGlows: Record<ColorSchemeName, ScreenBackgroundGlow
       transparentColor: 'rgba(226, 226, 222, 0)',
     },
     {
-      bottom: -180,
+      top: -180,
       right: -120,
       width: 520,
       height: 360,

@@ -70,9 +70,9 @@ describe('screen background glow', () => {
     const glow1 = screen.getByTestId('screen-background-glow-dark-1');
     const glow2 = screen.getByTestId('screen-background-glow-dark-2');
 
-    expect(glow0).toHaveStyle({ top: -200, right: -220, width: 560, height: 460 });
-    expect(glow1).toHaveStyle({ top: 300, left: -260, width: 480, height: 480 });
-    expect(glow2).toHaveStyle({ bottom: -180, right: -120, width: 520, height: 360 });
+    expect(glow0).toHaveStyle({ bottom: -200, right: -220, width: 560, height: 460 });
+    expect(glow1).toHaveStyle({ bottom: 300, left: -260, width: 480, height: 480 });
+    expect(glow2).toHaveStyle({ top: -180, right: -120, width: 520, height: 360 });
 
     expect(glow0.props.style).toEqual(
       expect.arrayContaining([
