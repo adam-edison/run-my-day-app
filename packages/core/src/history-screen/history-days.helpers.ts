@@ -24,9 +24,17 @@ import type {
   HistoryMoment,
 } from './history-screen.domain';
 
+const eventTypeTexts = {
+  added: 'Added',
+  deleted: 'Deleted',
+  archived: 'Archived',
+  restored: 'Restored',
+} as const;
+
 export function toHistoryDays({
   events,
   tasks,
+  routines,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
@@ -35,7 +43,7 @@ export function toHistoryDays({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
-  const titles = toEventTitles(newestFirst, tasks);
+  const titles = toEventTitles(newestFirst, tasks, routines);
   const statusMoments = toStatusMoments(events);
   const stepRunCounts = toStepRunCounts(events);
   const moment = { history, today, statusMoments, stepRunCounts };
@@ -98,7 +106,7 @@ function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
   }
 
   if (event.eventType !== 'edited') {
-    return event.eventType === 'added' ? 'Added' : 'Deleted';
+    return eventTypeTexts[event.eventType];
   }
 
   if (event.itemType === 'comment') {

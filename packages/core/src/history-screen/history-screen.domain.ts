@@ -4,6 +4,7 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
+import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
 export interface HistoryApiInterface {
@@ -13,6 +14,7 @@ export interface HistoryApiInterface {
 export interface HistoryScreenApis {
   historyApi: HistoryApiInterface;
   taskApi: { listTasks(signal: AbortSignal): Promise<Task[]> };
+  routineApi: { listRoutines(signal: AbortSignal): Promise<Routine[]> };
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
@@ -68,6 +70,7 @@ export interface HistoryDay {
 export interface HistoryDaysInput {
   events: ActivityEvent[];
   tasks: Task[];
+  routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;
@@ -84,6 +87,7 @@ export interface HistoryMoment {
 export interface HistoryScreenContext {
   events: ActivityEvent[];
   tasks: Task[];
+  routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
   filter: HistoryFilter;
 }
@@ -97,6 +101,7 @@ export type HistoryScreenEvent =
       type: 'loaded';
       events: ActivityEvent[];
       tasks: Task[];
+      routines: Routine[];
       dayAndTimeHistory: DayAndTimeVersion[];
     }
   | { type: 'loadFailed' };
@@ -109,6 +114,7 @@ export interface HistoryScreenMachineTypes {
 export const initialHistoryScreenContext: HistoryScreenContext = {
   events: [],
   tasks: [],
+  routines: [],
   dayAndTimeHistory: [],
   filter: { search: '', kind: 'all', range: 'last7Days' },
 };

@@ -1,10 +1,16 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
+import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
-export function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {
+export function toEventTitles(
+  newestFirst: ActivityEvent[],
+  tasks: Task[],
+  routines: Routine[]
+): Map<string, string> {
   const taskEntries = tasks.map(task => [task.id, task.title] as const);
   const stepEntries = tasks.flatMap(task => task.steps.map(step => [step.id, step.title] as const));
-  const currentTitles = new Map([...taskEntries, ...stepEntries]);
+  const routineEntries = routines.map(routine => [routine.id, routine.name] as const);
+  const currentTitles = new Map([...taskEntries, ...stepEntries, ...routineEntries]);
   const titles = new Map<string, string>();
 
   for (const event of newestFirst) {
@@ -37,7 +43,7 @@ function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void 
 
 function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   if (event.itemType === 'routine') {
-    return event.changes.routineName;
+    return 'routineName' in event.changes ? event.changes.routineName : laterTitle;
   }
 
   if (event.eventType === 'statusChanged' || event.eventType === 'run') {

@@ -1,6 +1,6 @@
 import { and, assertEvent, not, stateIn } from 'xstate';
 
-import { isMovingBack } from '../task/task-lock.helpers';
+import { isMovingBack } from '../task/task-progress.helpers';
 import { keepCurrentProgress } from './task-editor-saved-progress.helpers';
 import type { HistoryEntry, TaskDraft, TaskEditorPieceInput } from './task-editor.domain';
 
@@ -16,7 +16,7 @@ export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
 
 export function isMovingBackChange({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return isMovingBack(event.previous.status, event.draft.status);
+  return isMovingBack(event.previous, event.draft.status);
 }
 
 export function isSameTypedField({ context, event }: TaskEditorPieceInput): boolean {
@@ -53,6 +53,11 @@ export function toUndoChangeEvent({ context }: TaskEditorPieceInput) {
 
   if (entry?.kind === 'progress') {
     return { type: 'progressRestoreRequested' as const, progress: entry.before };
+  }
+
+  if (entry?.draft.status === 'done' && context.draft.status === 'archived') {
+    const progress = { ...context.savedProgress, status: 'done' as const };
+    return { type: 'progressRestoreRequested' as const, progress };
   }
 
   return toHistoryChangeEvent(entry?.draft ?? context.draft, context.draft, 'undo');

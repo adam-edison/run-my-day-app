@@ -9,6 +9,7 @@ import {
   taskStatusSchema,
 } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
+import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
 import {
   routineRunEndedEventSchema,
   routineRunStartedEventSchema,
@@ -155,6 +156,8 @@ export const newActivityEventSchema = z.union([
   routineRunStartedEventSchema,
   routineRunEndedEventSchema,
   stepRunEventSchema,
+  routineArchivedEventSchema,
+  routineRestoredEventSchema,
   commentAddedEventSchema,
   commentEditedEventSchema,
   commentDeletedEventSchema,
@@ -174,6 +177,8 @@ export const activityEventSchema = z.union([
   routineRunStartedEventSchema.extend({ id: z.uuid() }),
   routineRunEndedEventSchema.extend({ id: z.uuid() }),
   stepRunEventSchema.extend({ id: z.uuid() }),
+  routineArchivedEventSchema.extend({ id: z.uuid() }),
+  routineRestoredEventSchema.extend({ id: z.uuid() }),
   commentAddedEventSchema.extend({ id: z.uuid() }),
   commentEditedEventSchema.extend({ id: z.uuid() }),
   commentDeletedEventSchema.extend({ id: z.uuid() }),

@@ -22,6 +22,7 @@ import type {
   AppUpdateInterface,
   ContractVersionCheckInterface,
 } from './app-update/app-update.domain';
+import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
@@ -36,6 +37,7 @@ export interface AppClients {
   historyApi: HistoryApiInterface;
   runLogApi: RunLogApiInterface;
   healthApi: HealthApiInterface;
+  connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;

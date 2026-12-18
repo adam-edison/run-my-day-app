@@ -7,7 +7,7 @@ import type {
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
-  DeleteRoutineResult,
+  ArchiveRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   RoutineEditorRejection,
@@ -38,6 +38,7 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, RoutineEditorRejection>> = 
   CONTAINS_ITSELF: 'containsItself',
   TOO_DEEP: 'tooDeep',
   UNPROCESSABLE_CONTENT: 'tooLong',
+  LOCKED: 'routineLocked',
 };
 
 export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiInterface {
@@ -84,13 +85,25 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
     }
   }
 
-  async deleteRoutine(
+  async archiveRoutine(
     request: RoutineIdRequest,
     signal: AbortSignal
-  ): Promise<DeleteRoutineResult> {
+  ): Promise<ArchiveRoutineResult> {
     try {
-      await this.serverConnection.rpc.routines.delete(request, { signal });
-      return { type: 'deleted' };
+      const routine = await this.serverConnection.rpc.routines.archive(request, { signal });
+      return { type: 'saved', routine };
+    } catch (error) {
+      return toRejection(error, LOAD_REJECTION_BY_CODE);
+    }
+  }
+
+  async restoreRoutine(
+    request: RoutineIdRequest,
+    signal: AbortSignal
+  ): Promise<ArchiveRoutineResult> {
+    try {
+      const routine = await this.serverConnection.rpc.routines.restore(request, { signal });
+      return { type: 'saved', routine };
     } catch (error) {
       return toRejection(error, LOAD_REJECTION_BY_CODE);
     }

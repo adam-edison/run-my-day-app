@@ -23,6 +23,7 @@ export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInpu
   const days = toHistoryDays({
     events,
     tasks,
+    routines: [],
     dayAndTimeHistory,
     deviceTimeZone: 'UTC',
     now: '2026-03-03T12:00:00.000Z',

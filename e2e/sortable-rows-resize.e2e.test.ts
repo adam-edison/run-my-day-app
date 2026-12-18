@@ -10,7 +10,7 @@ test.describe('sortable rows after a window resize', () => {
   test('keeps routine editor rows and step rows as wide as their list after shrinking and growing', async ({
     page,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const entryRows = entries.getByRole('listitem');
     const steps = page.getByRole('list', { name: 'Steps' });
     const stepRows = steps.getByRole('listitem');
