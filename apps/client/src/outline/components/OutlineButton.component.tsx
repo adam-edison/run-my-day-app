@@ -1,7 +1,8 @@
 import ListTree from 'lucide-react-native/icons/list-tree';
 import { usePathname, useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 
+import { SaveStatusContext } from '../../layout/save-status.context';
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { toOutlineAction, toOutlineLocation } from '../outline.domain';
 import { outlineMessages } from '../outline.messages';
@@ -20,7 +21,8 @@ export function OutlineButton() {
     () => toOutlineLocation(pathname, { id, trail, step }),
     [pathname, id, trail, step]
   );
-  const { status, load } = useOutline(location, isOpen);
+  const saveStatus = useContext(SaveStatusContext);
+  const { status, load } = useOutline(location, isOpen, saveStatus === 'saving');
 
   return (
     <>

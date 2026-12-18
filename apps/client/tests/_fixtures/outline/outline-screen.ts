@@ -4,8 +4,19 @@ import { createRoutineClients, toRoutine, toTask } from '../routine/routine-edit
 
 export function toTabata() {
   const [first] = toTask('tabata', 'Tabata', [15]).steps;
-  const work = { ...first!, id: 'work', title: 'Work', estimateSeconds: 300, loopCount: 3 };
-  const rest = { ...first!, id: 'rest', title: 'Rest', estimateSeconds: 300 };
+  const work = {
+    ...first!,
+    id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+    title: 'Work',
+    estimateSeconds: 300,
+    loopCount: 3,
+  };
+  const rest = {
+    ...first!,
+    id: '8a2d3e4f-5c6b-4d7e-9f0a-1b2c3d4e5f60',
+    title: 'Rest',
+    estimateSeconds: 300,
+  };
   return { ...toTask('tabata', 'Tabata', []), steps: [work, rest] };
 }
 
@@ -14,7 +25,7 @@ export function createOutlineClients() {
   const stretch = toTask('stretch', 'Stretch', [5]);
   const circuit = toRoutine('circuit', 'Circuit', [tabata]);
   const morning = toRoutine('morning', 'Morning routine', [circuit, stretch]);
-  return createRoutineClients([morning, circuit], [tabata, stretch]).clients;
+  return createRoutineClients([morning, circuit], [tabata, stretch]);
 }
 
 export function getDialog() {

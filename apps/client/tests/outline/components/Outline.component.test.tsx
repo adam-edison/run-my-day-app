@@ -17,7 +17,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('outline', () => {
   it('lists Morning routine, Circuit, Tabata, its steps, and Stretch and marks Tabata as the place', async () => {
-    await openTasks(createOutlineClients(), '/tasks/tabata?trail=morning,circuit');
+    await openTasks(createOutlineClients().clients, '/tasks/tabata?trail=morning,circuit');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);
@@ -37,7 +37,7 @@ describe('outline', () => {
   });
 
   it('shows the loop count of Work and the times of each line', async () => {
-    await openTasks(createOutlineClients(), '/tasks/tabata?trail=morning,circuit');
+    await openTasks(createOutlineClients().clients, '/tasks/tabata?trail=morning,circuit');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);
@@ -53,7 +53,7 @@ describe('outline', () => {
   });
 
   it('opens the task editor at the pressed step and keeps the routines in the breadcrumbs', async () => {
-    await openTasks(createOutlineClients(), '/tasks/stretch?trail=morning');
+    await openTasks(createOutlineClients().clients, '/tasks/stretch?trail=morning');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);
@@ -66,7 +66,7 @@ describe('outline', () => {
   });
 
   it('opens a routine editor from a routine line of the outline of a routine', async () => {
-    await openTasks(createOutlineClients(), '/routines/morning');
+    await openTasks(createOutlineClients().clients, '/routines/morning');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);
@@ -80,7 +80,7 @@ describe('outline', () => {
   });
 
   it('opens the task editor of a task line pressed in the outline of a routine', async () => {
-    await openTasks(createOutlineClients(), '/routines/morning');
+    await openTasks(createOutlineClients().clients, '/routines/morning');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);
@@ -91,7 +91,7 @@ describe('outline', () => {
   });
 
   it('closes the outline with the down arrow and leaves the editor where it is', async () => {
-    await openTasks(createOutlineClients(), '/tasks/stretch?trail=morning');
+    await openTasks(createOutlineClients().clients, '/tasks/stretch?trail=morning');
     const user = userEvent.setup();
 
     await openOutline(user);
@@ -102,7 +102,7 @@ describe('outline', () => {
   });
 
   it('lists only the task and its steps for a task outside any routine', async () => {
-    await openTasks(createOutlineClients(), '/tasks/tabata');
+    await openTasks(createOutlineClients().clients, '/tasks/tabata');
     const user = userEvent.setup();
 
     const dialog = await openOutline(user);

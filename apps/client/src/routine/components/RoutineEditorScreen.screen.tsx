@@ -8,6 +8,7 @@ import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.c
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -23,6 +24,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
   useScreenTitle(state.name);
+  useScreenSaveStatus(saveStatus);
   const header = (
     <EditorHeaderActions
       phase={phase}
