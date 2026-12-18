@@ -363,15 +363,15 @@ Run My Day has a sound mode: normal, vibrate, or silent. The sound mode applies 
 
 A change of sound mode takes effect at once. Switching to vibrate stops the music. Switching to normal announces the current step at once and restarts the music: from the beginning, or from its saved position for a routine set to resume.
 
-When an appointment starts, the sound mode switches to vibrate, because spoken text can contain private information. Vibrate mode stays on until you resume, even when the appointment ends early. Resuming switches the sound mode back to normal.
+When an appointment starts, the sound mode switches to vibrate, because spoken text can contain private information. When the appointment ends, the sound mode switches back to what it was before. The paused run speaks nothing until you resume.
 
 When an appointment ends and you have not resumed, a return reminder repeats on an interval until you resume or pause again. The interval is a setting in your app settings, 10 minutes by default. The return reminder plays a sound and never speaks. It follows the sound mode, so in vibrate mode it vibrates, and in silent mode it plays nothing.
 
 ```text
 Dentist 10:00-10:15, Housework block paused
 10:00  vibrate mode on; no spoken announcements
-10:15  Dentist ends -> Housework stays paused
-10:25  return reminder: one vibration, no speech
+10:15  Dentist ends -> the sound mode is normal again; Housework stays paused
+10:25  return reminder: a sound, no speech
 10:35  the same return reminder again
 10:38  you pause for 10 more minutes -> the return reminder stops
 10:48  the pause runs out -> spoken announcements return, Housework resumes
