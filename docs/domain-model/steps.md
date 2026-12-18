@@ -147,10 +147,11 @@ A loop number has no announcement of its own. To say it, you add a step with a s
 A count at the start of each round:
 
 ```text
-Circuit routine entry, x 3 loops
-  Round    step, 2 s, template "Round {loop number} of {loop total}"
-  Squats   step, 1 min
-  Lunges   step, 1 min
+Circuit task
+  Group "Circuit", x 3 loops
+    Round    step, 2 s, template "Round {loop number} of {loop total}"
+    Squats   step, 1 min
+    Lunges   step, 1 min
 
 07:00:00  "Round 1 of 3"
 07:00:02  "Squats, 1 minute"
@@ -161,11 +162,12 @@ Circuit routine entry, x 3 loops
 A count after each completed rep:
 
 ```text
-Breathing routine entry, x 10 loops
-  In       step, 4 s
-  Hold     step, 4 s
-  Out      step, 4 s
-  Count    step, 1 s, template "{loop number}"
+Breathing task
+  Group "Breath", x 10 loops
+    In       step, 4 s
+    Hold     step, 4 s
+    Out      step, 4 s
+    Count    step, 1 s, template "{loop number}"
 
  0 s  "In"
  4 s  "Hold"
@@ -247,14 +249,14 @@ Laundry, partway through
 
 A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
 
-You can start a step by hand, outside a run. It runs on demand, as a block with the step's estimate as its length. When you confirm it done, its real time is recorded, the same as in any run.
+You can start a step by hand, outside a run. It is an on-demand run, with no end time, as blocks.md describes. When you confirm it done, its real time is recorded, the same as in any run.
 
 ```text
 14:00  you start the step "Buy stamps", estimate 20 min
 14:35  you confirm done -> the step is Done with 35 min real time
 ```
 
-"Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. It runs on demand, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
+"Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. A background step is not a run, so starting a timer pauses nothing, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
 
 ```text
 14:00  you start a timer: "Laundry", 45 min
@@ -329,7 +331,7 @@ Clean kitchen (estimate 25 min)
 
 ## Pause
 
-You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
+You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
 
 ```text
 Dishes, estimate 10 min
@@ -339,7 +341,19 @@ Dishes, estimate 10 min
 
 A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes.
 
-An appointment pauses a running block with the same kind of pause. The pause lasts until you resume, even after the appointment ends.
+A quick capture pauses the running run while you capture. The run resumes as soon as you add the task or cancel the capture. A capture that you leave unfinished gets the return reminder described below, one interval after the capture started, until you add the task, cancel the capture, or pause.
+
+```text
+07:10  Shower running, 4 of 10 min elapsed
+07:10  you start a quick capture -> Morning pauses; Shower keeps 4 min elapsed
+07:11  you add "Buy stamps"      -> Morning resumes; Shower continues at 4 min elapsed
+
+08:20  you start a quick capture during Stretch and walk away
+08:30  return reminder sound
+08:32  you cancel the capture    -> Stretch resumes
+```
+
+An appointment pauses whatever is running with the same kind of pause. The pause lasts until you resume, even after the appointment ends.
 
 ```text
 Dishes running, 4 min elapsed
@@ -357,17 +371,18 @@ Run My Day has a sound mode: normal, vibrate, or silent. The sound mode applies 
 
 A change of sound mode takes effect at once. Switching to vibrate stops the music. Switching to normal announces the current step at once and restarts the music: from the beginning, or from its saved position for a routine set to resume.
 
-When an appointment starts, the sound mode switches to vibrate, because spoken text can contain private information. Vibrate mode stays on until you resume, even when the appointment ends early. Resuming switches the sound mode back to normal.
+When an appointment starts, the sound mode switches to vibrate, because spoken text can contain private information. When the appointment ends, the sound mode switches back to what it was before. The paused run speaks nothing until you resume.
 
-When an appointment ends and you have not resumed, a return reminder notification repeats on an interval until you resume. The interval is a setting in your app settings, 10 minutes by default. How the notification alerts you follows your device's notification settings. The notification shows the appointment and its end time.
+When an appointment ends and you have not resumed, a return reminder repeats on an interval until you resume or pause again. The interval is a setting in your app settings, 10 minutes by default. The return reminder plays a sound and never speaks. It follows the sound mode, so in vibrate mode it vibrates, and in silent mode it plays nothing.
 
 ```text
 Dentist 10:00-10:15, Housework block paused
 10:00  vibrate mode on; no spoken announcements
-10:15  Dentist ends
-10:25  notification: "Dentist Appointment ended at 10:15 am. Report back when you're ready."
-10:35  the same notification again
-10:38  you resume -> spoken announcements return, Housework resumes
+10:15  Dentist ends -> the sound mode is normal again; Housework stays paused
+10:25  return reminder: a sound, no speech
+10:35  the same return reminder again
+10:38  you pause for 10 more minutes -> the return reminder stops
+10:48  the pause runs out -> spoken announcements return, Housework resumes
 ```
 
 A block-end warning that falls due during a pause plays when you resume, with the time actually left. If the block ends before you resume, the block end announcement plays instead.
@@ -419,7 +434,7 @@ A background step is a kind of step that sits between two steps of a task, such 
 | Pause and appointments | its timer stops                     | its timer keeps running                          |
 | After it ends          | the next step starts at once        | the next step returns when the current step ends |
 
-When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns when the current step ends, so the returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
+When a background step starts, its task goes to the background, and Run My Day runs the block's other work in the foreground. When the background step's time runs out, the task returns into whatever is running when its current step ends, even when the task's own run is paused. The returning task does not cut the current step short. The task's resuming announcement plays, and its next step becomes the current step. A background step that ends during a pause returns its task when you resume.
 
 ```text
 Laundry task
@@ -461,7 +476,7 @@ When a background step with "interrupt when done" ends during a pause, including
 
 You can extend a background step like any other step, such as when the ride is running late. Extending a background step adds time to it for this run only.
 
-A task in the background returns when the current step of whatever is running ends, even after its block has ended: in free time, in another block, or in an on-demand run.
+A task in the background returns when the current step of whatever is running ends, even after its block has ended, and even while its own run is paused: in free time, in another block, or in an on-demand run.
 
 ```text
 Housework block 09:00-10:00
@@ -469,6 +484,15 @@ Housework block 09:00-10:00
 10:00  block ends; Laundry stays in the background
 11:27  Dry ends during the Work block -> when the current step ends,
        "Resuming Laundry", and Fold runs
+```
+
+```text
+Housework block 09:00-11:00: Laundry task, Tidy view
+09:05  Wash starts, ends 09:50
+09:30  you start the Stretch routine yourself -> Housework pauses
+09:50  Wash ends while "Hamstrings" runs in Stretch
+09:52  "Hamstrings" ends -> "Resuming Laundry", "Load dryer, 5 minutes"
+09:57  Load dryer done -> Dry starts; Stretch continues with its next step
 ```
 
 Background steps take no foreground time, so they do not count toward a block's room. Only normal steps count.
@@ -515,7 +539,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 ## Interruptions
 
-Each step has an elapsed time. A block end, an appointment, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
+Each step has an elapsed time. A block end, an appointment, the start of another run, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
@@ -546,7 +570,7 @@ put a group inside Group "Rep"   -> refused, Group "Rep" is already inside Group
 
 ## Loops
 
-A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step or a looped routine entry counts as its estimate multiplied by its loop count.
+A step can loop a set number of times, such as 3 sets of 10 push-ups. A loop count is a whole number from 1 to 999, where 1 means no loop. A step's estimate covers one loop. A looped step counts as its estimate multiplied by its loop count. Only steps and groups loop.
 
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops -> counts as 6 min
@@ -565,22 +589,21 @@ Road trip task
 Step "Rest" changed to x 9 loops     -> estimate 24 h 30 min, refused
 ```
 
-Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a routine entry at once: you skip each remaining step of it.
+Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a group at once: you skip each remaining step of it.
 
 ```text
-Workout routine
-  Circuit routine            x 3 loops
-    Push-up task
-      Step "10 push-ups"     x 2 loops
-    Squat task
-      Step "20 squats"
+Push-up workout task
+  Group "Set"              x 3 loops
+    Group "Rep"            x 10 loops
+      Step "Down"  2 s
+      Step "Up"    2 s
+    Step "Rest"  60 s
 
-round 2, first "10 push-ups":  Skip -> the second "10 push-ups" starts
-round 2, second "10 push-ups": Done -> "20 squats" starts
+set 2, rep 4, "Down":  Skip -> "Up" of rep 4 starts
+set 2, rep 10, "Up":   Done -> "Rest" of set 2 starts
 
-Core routine
-  Plank task
-    Step "Plank", 1 min      x 3 loops
+Plank task
+  Step "Plank", 1 min      x 3 loops
 loop 1: Extend 30 s -> loop 1 is 1 min 30 s; loops 2 and 3 stay 1 min
 ```
 

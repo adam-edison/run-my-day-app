@@ -22,14 +22,15 @@ The laptop deletes "Errands".
 -> saving it as "Milk run" makes a new view with that filter
 ```
 
-The built-in Inbox view shows only Inbox tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
+Run My Day has a built-in task view called "Recently Added". It cannot be deleted, renamed, or have its filter edited.
 
 ```text
-"Prep slides" is Ready. "Call the dentist" is Inbox.
-
-All tasks       -> Prep slides, Call the dentist
-Inbox view      -> Call the dentist
-no conditions   -> Prep slides, Call the dentist
+10:15  during the Housework block you quick capture "Call the dentist", tagged "calls"
+       -> "Call the dentist" is Ready and shows in Recently Added
+14:00  the Admin block starts; its Calls view matches tasks tagged "calls"
+       -> "Call the dentist" runs in the Admin block
+rename Recently Added to "New"   -> refused
+delete Recently Added            -> refused
 ```
 
 A task created on the Tasks page with a view chosen takes a value that satisfies each filter condition of the view. A field keeps its default when the default already satisfies every condition on that field. Otherwise, it takes the first value from its conditions that satisfies all of them, in filter order. Each condition type offers these values:
@@ -47,24 +48,23 @@ A task created on the Tasks page with a view chosen takes a value that satisfies
 
 The title is always what you type, so a title condition changes nothing. "Repeat is checked" gives a daily repeat, and a new task with no due date becomes due today. When no due date can satisfy the due conditions, the task gets no repeat. "Repeat is not checked" keeps no repeat.
 
-When no offered value satisfies every condition on the field, the field keeps its default. A field that a new task cannot set, such as its estimate or the date it was created, also keeps its default. You can change any value before you add the task.
+When no offered value satisfies every condition on the field, the field keeps its default. A field that a new task cannot set, such as its estimate or the date it was created, also keeps its default. A new task can be Ready or Started, never Done or Canceled. You can change any value before you add the task.
 
 ```text
-Today is Wednesday, December 16. A new task starts in Inbox, with no priority and no due date.
+Today is Wednesday, December 16. A new task starts Ready, with no priority and no due date.
 
 view filter                                   new task starts with
-no view chosen                             -> Inbox, no priority, no due date
-Inbox view                                 -> Inbox
+no view chosen                             -> Ready, no priority, no due date
 status is Ready                            -> Ready
-status is not Inbox                        -> Ready
-status is not Ready                        -> Inbox, the default
-status is any of (Started, Ready)          -> Started
-status is none of (Inbox, Ready)           -> Started
-status is none of (Inbox, Ready, Started)  -> Inbox; no value can satisfy it
-status is Done                             -> Inbox; a new task cannot be Done
-status is empty                            -> Inbox; a status is never empty
-status is not Inbox, status is Started     -> Started
-priority is High                           -> Inbox, High
+status is Started                          -> Started
+status is not Ready                        -> Started
+status is any of (Started, Ready)          -> Ready, the default
+status is none of (Ready)                  -> Started
+status is none of (Ready, Started)         -> Ready; no value can satisfy it
+status is Done                             -> Ready; a new task cannot be Done
+status is empty                            -> Ready; a status is never empty
+status is not Canceled, status is Started  -> Started
+priority is High                           -> Ready, High
 priority is not empty                      -> no priority, the default
 due is December 24                         -> due December 24
 due is empty                               -> no due date
@@ -85,7 +85,7 @@ repeat is not checked                      -> no repeat, the default
 status is Ready, you choose Started        -> Started
 ```
 
-A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "Fix sink" (Inbox), then "call bank" and "Pay rent" (Ready), then "Book flight" (Started).
+A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "call bank" and "Pay rent" (Ready), then "Book flight" (Started), then "Fix sink" (Done).
 
 ## Task
 
@@ -199,7 +199,23 @@ Choosing a repeat for a task with no due date makes the task due today, so the r
 
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
-A task has one status. There are five fixed statuses, in this order: Inbox, Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the skip count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
+
+```text
+"Meditate", repeats daily, ends after 30 times, due Dec 18, extra completions on
+Morning routine: Meditate      Evening routine: Meditate, Stretch
+
+Dec 18 07:00  Morning routine: Meditate plays; you complete it
+              -> due Dec 19, 30 times · 1 done, 29 left, skip count 0
+Dec 18 19:00  you start the Evening routine yourself; Meditate plays, though it is not due
+Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
+              -> still due Dec 19, 30 times · 1 done, 29 left, skip count 0
+
+"Stretch", repeats daily, due Dec 19, extra completions off
+Dec 18 19:00  Evening routine -> Stretch does not play
+```
+
+A task has one status. There are four fixed statuses, in this order: Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
 Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Deleting a task with a terminal status stays possible, because deleting is not an edit.
 
@@ -215,9 +231,9 @@ Done and Canceled are terminal statuses. A task with a terminal status cannot be
   you set its due date to Friday  -> saved
 ```
 
-The Inbox status marks a new task. Every new task starts in Inbox, except a task added to a routine in the routine editor and a task created on the Tasks page with a view chosen. A task added to a routine in the routine editor is Ready, repeats daily, and is due today. A task created on the Tasks page with a view chosen follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it. A task with the Inbox status cannot run.
+Every new task starts with the Ready status and can run right away. This includes a task created by quick add, by quick capture, by an import, or by an AI tool. A task created on the Tasks page with a view chosen follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it.
 
-Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Inbox status, and the routine keeps going. That evening you open the Inbox view, find "Call the dentist", and set its status to Ready.
+Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine pauses while you capture and resumes when you add the task, as steps.md describes.
 
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority, unless you choose one when you quick add it.
 
