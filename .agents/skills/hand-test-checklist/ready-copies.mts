@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { readCopies, stepsFile, ticketOf, toCopyAddress, writeJson } from './hand-tests.mts';
+import { existsSync } from 'node:fs';
+import { readCopies, stepsFile, ticketOf, writeJson } from './hand-tests.mts';
 import {
   firstLine,
   listWorktrees,
@@ -52,8 +52,6 @@ async function startCopy(routine: Routine, pullRequest: RoutinePullRequest, work
     return;
   }
   const address = `http://localhost:${port}`;
-  const steps = stepsFile(places, ticket);
-  if (existsSync(steps)) writeFileSync(steps, toCopyAddress(readFileSync(steps, 'utf8'), address));
   writeJson(places.copiesFile, { ...readCopies(places), [ticket]: address });
   tools.log(`AUTO COPY ${ticket} ${address}`);
 }

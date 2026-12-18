@@ -31,10 +31,10 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Every minute, the checklist server starts a copy for each ready pull request whose ticket has a steps file in `~/run-my-day-hand-tests/` and no copy yet. It needs a worktree that has the branch.
 - It runs `npm install` and `npm run build:web` in the worktree, and starts `start-copy.mts` on the next free port of 3200, 3300, 3400, and so on. The copy's output goes to `/tmp/copy-<number>.log`.
 - The copy has a fresh database and the account hand-test@example.com with the password a-long-test-password.
-- After `COPY READY`, the server replaces every `http://localhost:<port>` address in `~/run-my-day-hand-tests/test-steps-<number>.md` with the copy's address, so the steps may name any localhost port. Then it adds the copy to `/tmp/test-copy/copies.json` and logs `AUTO COPY <number> http://localhost:<port>`. On `AUTO COPY FAILED <number>`, read the reason or the copy's log, fix it, and push. The server tries again on the next commit.
+- After `COPY READY`, the server adds the copy to `/tmp/test-copy/copies.json` and logs `AUTO COPY <number> http://localhost:<port>`. On `AUTO COPY FAILED <number>`, read the reason or the copy's log, fix it, and push. The server tries again on the next commit.
 - When the copy needs a secret, such as the Google settings, the developer starts it, because Claude cannot run Doppler. Add `"<number>": "http://localhost:<port>"` to `/tmp/test-copy/copies.json` before `gh pr ready`, so the server does not start a second copy. The first test cases then give each setup task the developer does, with every command to run in a code block, ending with the `doppler run --` command that starts the copy.
 - Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
-- The page shows the copy's address in place of the address in the preconditions.
+- The page shows the copy's address in place of every `http://localhost:<port>` address in the steps, so the steps may name any localhost port. The steps file itself keeps its text, so passed cases stay passed.
 
 ## 4. Put the checklist on the page
 

@@ -78,6 +78,24 @@ export function toCopyAddress(text: string, address: string): string {
   return text.replaceAll(/http:\/\/localhost:\d+/g, address);
 }
 
+export interface PageCase {
+  key: string;
+  testCase: TestCase;
+}
+
+export function pageCases(cases: TestCase[], address: string): PageCase[] {
+  const show = (text: string) => toCopyAddress(text, address);
+  return cases.map(testCase => ({
+    key: caseKey(testCase),
+    testCase: {
+      title: show(testCase.title),
+      preconditions: show(testCase.preconditions),
+      steps: testCase.steps.map(show),
+      expected: testCase.expected.map(show),
+    },
+  }));
+}
+
 export function readCopies(places: Places): Record<string, string> {
   return readJson<Record<string, string>>(places.copiesFile, {});
 }
