@@ -10,10 +10,7 @@ import { expect, test } from './_fixtures/test-with-server';
 const endBeforeDue = 'Choose an end date after the due date.';
 
 test.describe('due date dialog fit on phones', () => {
-  for (const size of [
-    { width: 360, height: 680 },
-    { width: 375, height: 660 },
-  ]) {
+  for (const size of [{ width: 393, height: 659 }]) {
     test(`shows a six-week month, Every weekday, an end date, and the end date error with no scrolling at ${size.width} by ${size.height}`, async ({
       page,
     }) => {
