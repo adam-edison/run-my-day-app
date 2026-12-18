@@ -4,7 +4,11 @@ import {
   type RoutineRejection,
   routineTooLongMessage,
 } from '@run-my-day/core/routine';
-import type { RoutineEditorRejection, TaskAddProblem } from '@run-my-day/core/routine-editor';
+import type {
+  RoutineEditorRejection,
+  TaskAddProblem,
+  UnconfirmedRoutineChange,
+} from '@run-my-day/core/routine-editor';
 
 import type { AddFormTexts } from '../form/form.domain';
 import type { QuickAddTexts } from '../form/quick-add-box.domain';
@@ -39,6 +43,8 @@ export const ADD_ENTRY_TEXTS: AddFormTexts = {
   savingMessage: 'Adding task…',
 };
 
+const ARCHIVED_ELSEWHERE = 'This routine was archived elsewhere, so it cannot be edited.';
+
 const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   invalidName: 'The server rejected this name. Edit it to save again.',
   unauthorized: 'Your session has expired. Sign out and sign in again to change this routine.',
@@ -48,21 +54,23 @@ const ROUTINE_EDITOR_ERRORS: Record<RoutineEditorRejection, string> = {
   containsItself: routineContainsItselfMessage,
   tooLong: routineTooLongMessage,
   tooDeep: routineDepthLimitMessage,
+  routineLocked: `${ARCHIVED_ELSEWHERE} Your changes are not saved.`,
 };
 
-const UNCONFIRMED_DELETION = 'The server did not confirm the deletion.';
-
-const DELETE_UNCONFIRMED = `${UNCONFIRMED_DELETION} See whether your routine list still has it.`;
+const UNCONFIRMED_CHANGES: Record<UnconfirmedRoutineChange, string> = {
+  archive: 'The server did not confirm the archive. Open the routine again to check.',
+  restore: 'The server did not confirm the restore. Open the routine again to check.',
+};
 
 export function toRoutineEditorError(
   rejection: RoutineEditorRejection | null,
-  isDeleteUnconfirmed: boolean
+  unconfirmedChange: UnconfirmedRoutineChange | null
 ): string | null {
   if (rejection !== null) {
     return ROUTINE_EDITOR_ERRORS[rejection];
   }
 
-  return isDeleteUnconfirmed ? DELETE_UNCONFIRMED : null;
+  return unconfirmedChange === null ? null : UNCONFIRMED_CHANGES[unconfirmedChange];
 }
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';

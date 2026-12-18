@@ -46,6 +46,7 @@ export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
+  isArchived: z.boolean(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
     return z.array(routineEntrySchema);
   },

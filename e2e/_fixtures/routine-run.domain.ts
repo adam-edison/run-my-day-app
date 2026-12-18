@@ -21,6 +21,13 @@ export interface CreatedTask {
   steps: CreatedStep[];
 }
 
+export interface ArchivableTask {
+  title: string;
+  steps: { id: string; title: string; estimateSeconds: number }[];
+  due: unknown;
+  repeat: unknown;
+}
+
 export interface IncludedRoutine {
   routineId: string;
 }

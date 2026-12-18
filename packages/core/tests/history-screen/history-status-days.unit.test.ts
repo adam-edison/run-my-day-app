@@ -52,6 +52,7 @@ describe('History days with status changes', () => {
 
     const days = toHistoryDays({
       events,
+      routines: [],
       tasks,
       dayAndTimeHistory: [
         {

@@ -13,32 +13,32 @@ const laidOut = {
   arePartsApart: true,
 };
 
-test.describe('the dialog for deleting a task', () => {
-  test('shows Delete as a red outline button the size of Cancel, stays open on a press outside it, and closes on Cancel', async ({
+test.describe('the dialog for archiving a task', () => {
+  test('shows Archive as a red outline button the size of Cancel, stays open on a press outside it, and closes on Cancel', async ({
     page,
   }) => {
-    const dialog = page.getByRole('dialog', { name: 'Delete this task?' });
-    const remove = dialog.getByRole('button', { name: 'Delete', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
+    const archive = dialog.getByRole('button', { name: 'Archive', exact: true });
     const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
-    await createAccount(page, 'delete-task-dialog@example.com');
+    await createAccount(page, 'archive-task-dialog@example.com');
     await addAndOpenTask(page, 'Call the bank');
 
-    await page.getByRole('button', { name: 'Delete task' }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
-    await expect(remove).toHaveCSS('border-top-width', '1px');
-    await expect(remove).toHaveCSS('border-top-style', 'solid');
-    await expect(remove).toHaveCSS('border-top-color', 'rgb(168, 50, 31)');
-    await expect(remove.getByText('Delete', { exact: true })).toHaveCSS(
+    await expect(archive).toHaveCSS('border-top-width', '1px');
+    await expect(archive).toHaveCSS('border-top-style', 'solid');
+    await expect(archive).toHaveCSS('border-top-color', 'rgb(168, 50, 31)');
+    await expect(archive.getByText('Archive', { exact: true })).toHaveCSS(
       'color',
       'rgb(168, 50, 31)'
     );
-    const removeBox = await readBox(remove);
+    const archiveBox = await readBox(archive);
     const cancelBox = await readBox(cancel);
-    expect(removeBox.height).toBe(cancelBox.height);
-    expect(removeBox.width).toBe(cancelBox.width);
+    expect(archiveBox.height).toBe(cancelBox.height);
+    expect(archiveBox.width).toBe(cancelBox.width);
     const cancelRadius = await cancel.evaluate(element => getComputedStyle(element).borderRadius);
-    await expect(remove).toHaveCSS('border-radius', cancelRadius);
+    await expect(archive).toHaveCSS('border-radius', cancelRadius);
 
     await page.mouse.click(5, 5);
     await expect(dialog).toBeVisible();
@@ -50,11 +50,11 @@ test.describe('the dialog for deleting a task', () => {
   });
 
   test('fits the dialog at 393 by 659', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Delete this task?' });
+    const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
     await page.setViewportSize({ width: 393, height: 659 });
-    await createAccount(page, 'delete-task-fit@example.com');
+    await createAccount(page, 'archive-task-fit@example.com');
     await addAndOpenTask(page, 'Call the bank');
-    await page.getByRole('button', { name: 'Delete task' }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
     await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
   });
 });

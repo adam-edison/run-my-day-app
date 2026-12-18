@@ -2,7 +2,13 @@ import { assertEvent, fromCallback } from 'xstate';
 
 import type { TaskView, UpdateTaskViewRequest } from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
-import { isChosenViewSaved, isSameQuery, toDraftQuery } from './picked-tasks.helpers';
+import {
+  isChosenViewSaved,
+  isKnownView,
+  isSameQuery,
+  toDraftQuery,
+  toKnownViews,
+} from './picked-tasks.helpers';
 import type {
   KeptTaskViewEdit,
   TaskViewApiInterface,
@@ -109,7 +115,8 @@ export function toReplacedViews(taskViews: TaskView[], view: TaskView): TaskView
 
 export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskViewEdit[] {
   const { draft, saveName, renamingViewId, renameName } = context;
-  const viewId = isChosenViewSaved(context) ? context.chosenViewId : null;
+  const isKnown = isKnownView(context.taskViews, context.chosenViewId);
+  const viewId = isKnown ? context.chosenViewId : null;
   const renaming =
     renamingViewId === null ? {} : { renaming: { viewId: renamingViewId, name: renameName } };
   const isKept = draft !== null || saveName !== '' || renamingViewId !== null;
@@ -119,7 +126,7 @@ export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskView
 export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'editRestored');
   const { viewId, draft, saveName, renaming } = event.edit;
-  const view = context.taskViews.find(item => item.id === viewId);
+  const view = toKnownViews(context.taskViews).find(item => item.id === viewId);
   const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
   const renamed = context.taskViews.find(item => item.id === renaming?.viewId);
   const rename =

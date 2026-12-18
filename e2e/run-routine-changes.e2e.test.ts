@@ -4,7 +4,7 @@ import {
   addTask,
   readTask,
   toTimesSpent,
-  deleteTask,
+  archiveTask,
   markFirstStepDone,
   startRoutine,
 } from './_fixtures/routine-run';
@@ -172,7 +172,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(timer).toHaveText(/^9:5\d$|^10:00$/);
   });
 
-  test('keeps running when a task is deleted elsewhere or a save cannot reach the server, and says which step may not be saved', async ({
+  test('keeps running when a task is archived elsewhere or a save cannot reach the server, and says which step may not be saved', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -185,12 +185,12 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await startRoutine(page, 'Morning routine');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await deleteTask(page, makeBed);
+    await archiveTask(page, makeBed);
     await done.click();
 
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
     await expect(
-      page.getByText('“Make bed” was not saved, because it or its task was deleted.')
+      page.getByText('“Make bed” was not saved, because its task is Done, Canceled, or Archived.')
     ).toBeVisible();
 
     await failNextRequest(page, '**/rpc/tasks/markStepDone');
