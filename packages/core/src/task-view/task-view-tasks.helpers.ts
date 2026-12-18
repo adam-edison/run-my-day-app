@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { toUserDate } from '../day-and-time/user-date.helpers';
-import type { Task } from '../task/task.domain';
+import type { Task, TaskStatus } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
 import { compareTaskViewValues, taskViewOperators } from './task-view-operators.helpers';
 import type {
@@ -17,6 +17,8 @@ import type {
   TaskViewSortValuePair,
 } from './task-view.domain';
 
+const hiddenStatuses = new Set<TaskStatus>(['archived']);
+
 export function toTaskViewTasks<ViewTask extends Task>(
   { filter, sorts }: TaskViewQuery,
   tasks: ViewTask[],
@@ -24,13 +26,18 @@ export function toTaskViewTasks<ViewTask extends Task>(
 ): ViewTask[] {
   const today = toUserDate(context.history, context.now);
   const moment: TaskViewMoment = { ...context, today };
-  const matchingTasks = tasks.filter(task => isGroupMatch(filter, task, moment));
+  const shownTasks = tasks.filter(task => isShownByHiddenStatusRule(filter, task));
+  const matchingTasks = shownTasks.filter(task => isGroupMatch(filter, task, moment));
   const sortedTasks: TaskViewSortedTask<ViewTask>[] = matchingTasks.map(task => ({
     task,
     values: sorts.map(sort => toSortValue(sort, task, moment)),
   }));
   sortedTasks.sort((first, second) => compareSortedTasks(first, second, sorts));
   return sortedTasks.map(sorted => sorted.task);
+}
+
+export function toUnarchivedTasks<ViewTask extends Task>(tasks: ViewTask[]): ViewTask[] {
+  return tasks.filter(task => task.status !== 'archived');
 }
 
 export function resolveTaskViewOperand(
@@ -43,6 +50,25 @@ export function resolveTaskViewOperand(
 
   const date = Temporal.PlainDate.from(today).add({ days: operand.daysFromToday });
   return date.toString();
+}
+
+function isShownByHiddenStatusRule(filter: TaskViewGroup, task: Task): boolean {
+  return !hiddenStatuses.has(task.status) || isStatusNamed(filter, task.status);
+}
+
+function isStatusNamed(group: TaskViewGroup, status: TaskStatus): boolean {
+  return group.conditions.some(item =>
+    item.type === 'group' ? isStatusNamed(item, status) : isStatusCondition(item, status)
+  );
+}
+
+function isStatusCondition(
+  { property, operator, value }: TaskViewCondition,
+  status: TaskStatus
+): boolean {
+  const isStatusIs = operator === 'is' && value === status;
+  const isStatusInList = operator === 'isAnyOf' && Array.isArray(value) && value.includes(status);
+  return property === 'status' && (isStatusIs || isStatusInList);
 }
 
 function isGroupMatch(group: TaskViewGroup, task: Task, moment: TaskViewMoment): boolean {

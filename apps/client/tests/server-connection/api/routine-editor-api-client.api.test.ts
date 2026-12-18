@@ -34,6 +34,7 @@ describe('client RPC adapters for the routine editor', () => {
       id: '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d',
       createdAt: '2026-12-10T11:00:00.000Z',
       name: 'Morning routine',
+      isArchived: false,
       entries: [{ id: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e', task }],
     };
     const receive = vi.fn();
@@ -82,6 +83,7 @@ describe('client RPC adapters for the routine editor', () => {
       { code: 'UNPROCESSABLE_CONTENT', status: 422, rejection: 'tooLong' },
       { code: 'CONTAINS_ITSELF', status: 422, rejection: 'containsItself' },
       { code: 'TOO_DEEP', status: 422, rejection: 'tooDeep' },
+      { code: 'LOCKED', status: 423, rejection: 'routineLocked' },
     ];
     const replies = [...saveFailures, { code: 'BAD_REQUEST', status: 400 }].values();
     const origin = await startHttpServer((_request, response) => {
@@ -113,11 +115,19 @@ describe('client RPC adapters for the routine editor', () => {
     await expect(routineApi.getRoutine({ id: 'not-a-routine-id' }, signal)).rejects.toThrow();
   });
 
-  it('deletes a routine through RPC and reports a routine that is already gone', async () => {
+  it('archives and restores a routine through RPC and reports a routine that is gone', async () => {
     const id = '3a2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d';
+    const routine = {
+      id,
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Cleaning routine',
+      isArchived: true,
+      entries: [],
+    };
     const receive = vi.fn();
     const replies = [
-      { status: 200, body: { json: {} } },
+      { status: 200, body: { json: routine } },
+      { status: 200, body: { json: { ...routine, isArchived: false } } },
       { status: 404, body: { json: { defined: false, code: 'NOT_FOUND', status: 404 } } },
     ].values();
     const origin = await startHttpServer(async (request, response) => {
@@ -135,14 +145,22 @@ describe('client RPC adapters for the routine editor', () => {
     });
     const { signal } = new AbortController();
 
-    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({ type: 'deleted' });
-    await expect(routineApi.deleteRoutine({ id }, signal)).resolves.toEqual({
+    await expect(routineApi.archiveRoutine({ id }, signal)).resolves.toEqual({
+      type: 'saved',
+      routine,
+    });
+    await expect(routineApi.restoreRoutine({ id }, signal)).resolves.toEqual({
+      type: 'saved',
+      routine: { ...routine, isArchived: false },
+    });
+    await expect(routineApi.archiveRoutine({ id }, signal)).resolves.toEqual({
       type: 'rejected',
       rejection: 'notFound',
     });
     expect(receive.mock.calls).toEqual([
-      ['/rpc/routines/delete', { json: { id } }],
-      ['/rpc/routines/delete', { json: { id } }],
+      ['/rpc/routines/archive', { json: { id } }],
+      ['/rpc/routines/restore', { json: { id } }],
+      ['/rpc/routines/archive', { json: { id } }],
     ]);
   });
 });
