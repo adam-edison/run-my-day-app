@@ -9,7 +9,7 @@ Forward     -> Mon Mar 9 to Sun Mar 15
 Day view    -> Mon Mar 2; forward stops at Wed Apr 1, the last day read
 ```
 
-Each block shows its time, its length, the estimated work that fits in it, and the minutes it is overbooked by. Each block lists the routines and tasks expected in it, with their estimates, in the order they run. A task that a block would not reach before it ends is listed only in the next block it lands in. The plan follows the same placement as unscheduled tasks.
+Each block shows its time, its length, the estimated work that fits in it, and the minutes it is overbooked by. A block's length for the plan is its length minus its buffer. The estimated work counts only the tasks that play that day. Each block lists the routines and tasks expected in it, with their estimates, in the order they run. A task that a block would not reach before it ends is listed only in the next block it lands in. The plan follows the same placement as unscheduled tasks.
 
 ```text
 Thursday
@@ -20,4 +20,14 @@ Morning 07:00-08:00  60 min
 Evening 19:00-20:00  60 min
   15 min planned
   Call bank           15 min
+```
+
+```text
+Housework block, buffer 10 min: Weekday cleaning routine
+Weekday cleaning routine: Vacuum Mon, Dust Tue, Mop Wed, Bathroom Thu, Windows Fri, 10 min each
+
+Monday
+Housework 09:00-10:00  50 min
+  10 min planned
+  Weekday cleaning routine   10 min
 ```

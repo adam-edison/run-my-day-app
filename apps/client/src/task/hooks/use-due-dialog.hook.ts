@@ -25,6 +25,7 @@ import { createRef, useEffect, useRef, useState } from 'react';
 
 import type {
   DueCalendarControls,
+  DueDialogControls,
   DueDialogInput,
   DueFieldRef,
   DueTimeControls,
@@ -110,7 +111,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       const chosenPreset = repeatPresetSchema.parse(chosen);
       send(
         chosenPreset === 'custom'
-          ? { type: 'customChosen', today }
+          ? { type: 'customChosen' }
           : { type: 'presetChosen', preset: chosenPreset }
       );
     },
@@ -123,9 +124,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     }
   }, [focusRequests, fieldRef]);
 
-  return {
-    fieldRef,
-    isOpen: snapshot.matches('open'),
+  const dialogProps: DueDialogControls = {
     draft,
     error,
     calendar,
@@ -133,14 +132,21 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     repeat: repeatControls,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
     custom,
-    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
-    open: () => send({ type: 'opened', due, repeat, today }),
-    changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
     setPresses,
-    set: () => {
+    onChangeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
+    onClearDraft: () => send({ type: 'dateCleared' }),
+    onSet: () => {
       send({ type: 'setPressed', repeat, today, firstDayOfWeek });
       setSetPresses(count => count + 1);
     },
-    dismiss: () => send({ type: 'dismissed' }),
+    onDismiss: () => send({ type: 'dismissed' }),
+  };
+
+  return {
+    fieldRef,
+    isOpen: snapshot.matches('open'),
+    dialogProps,
+    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
+    open: () => send({ type: 'opened', due, repeat, today }),
   };
 }

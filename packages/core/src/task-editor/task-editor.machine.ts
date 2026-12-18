@@ -1,9 +1,9 @@
+import { readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
 import {
-  leaveDialogStates,
-  readTaskIdRequest,
-  toSaveRequest,
-} from './task-editor-autosave.helpers';
-import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
+  toArchiveDialogStates,
+  toAutosaveRegion,
+  toLoadingStates,
+} from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { historyRegion } from './task-editor-history.helpers';
 import { progressRegion } from './task-editor-step-done.helpers';
@@ -14,6 +14,19 @@ import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-
 const change = { actions: 'raiseChange' } as const;
 
 const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...toArchiveDialogStates('taskEditor'),
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'closed', actions: 'raiseArchive' },
+      },
+    },
+  },
+} as const;
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,
@@ -32,6 +45,7 @@ export function createTaskEditorMachine(
           titleChanged: change,
           statusChanged: change,
           priorityChanged: change,
+          notesChanged: change,
           dueChanged: change,
         },
         states: {
@@ -60,47 +74,11 @@ export function createTaskEditorMachine(
               },
             },
           },
-          autosave: {
-            ...autosaveRegion,
-            on: {
-              ...autosaveRegion.on,
-              deleteConfirmed: '.stopped',
-              deleteRefused: '.beforeDelete',
-              deleteUnconfirmed: '.beforeDelete',
-            },
-            states: {
-              ...autosaveRegion.states,
-              stopped: { on: { draftChanged: {}, leaveRequested: {} } },
-              beforeDelete: { type: 'history' },
-            },
-          },
+          autosave: autosaveRegion,
           progress: progressRegion,
           completion: completionRegion,
           history: historyRegion,
-          dialog: {
-            initial: 'closed',
-            states: {
-              ...leaveDialogStates,
-              closed: {
-                ...leaveDialogStates.closed,
-                on: { ...leaveDialogStates.closed.on, deleteRequested: 'confirmingDelete' },
-              },
-              confirmingDelete: {
-                on: {
-                  deleteCanceled: 'closed',
-                  deleteConfirmed: { target: 'deleting', actions: 'clearErrors' },
-                },
-              },
-              deleting: {
-                invoke: { src: 'deleteTask', input: readTaskIdRequest },
-                on: {
-                  deleted: '#taskEditor.done',
-                  deleteRefused: { target: 'closed', actions: 'recordRefusal' },
-                  deleteUnconfirmed: { target: 'closed', actions: 'recordDeleteUnconfirmed' },
-                },
-              },
-            },
-          },
+          dialog: dialogRegion,
         },
       },
       done: { type: 'final' },

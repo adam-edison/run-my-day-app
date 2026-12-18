@@ -32,6 +32,17 @@ export function toAutosaveGuards(machineId: string) {
   return { isSaved, isUnsaved, leaveDialogStates };
 }
 
+export function toArchiveDialogStates(machineId: string) {
+  const { leaveDialogStates } = toAutosaveGuards(machineId);
+  return {
+    ...leaveDialogStates,
+    closed: {
+      ...leaveDialogStates.closed,
+      on: { ...leaveDialogStates.closed.on, archiveRequested: 'confirmingArchive' },
+    },
+  } as const;
+}
+
 export function toLoadingStates<Load extends string, Input>(load: Load, input: Input) {
   return {
     loading: {

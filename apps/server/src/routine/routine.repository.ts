@@ -1,9 +1,14 @@
-import type { RoutineEntryRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
+import type {
+  RoutineEntryRequest,
+  RoutineIdRequest,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewRoutine,
+  ArchiveChange,
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
   SavedRoutine,
@@ -17,6 +22,7 @@ const routineColumns = {
   id: routine.id,
   createdAt: routine.createdAt,
   name: routine.name,
+  isArchived: routine.isArchived,
 };
 
 const entryColumns = {
@@ -97,6 +103,26 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return toSavedRoutine(row, savedEntries);
   }
 
+  async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    userId: string
+  ): Promise<ArchiveChange> {
+    const matchesRoutine = ownedRoutine(id, userId);
+    const [before] = await this.transaction
+      .select({ isArchived: routine.isArchived })
+      .from(routine)
+      .where(matchesRoutine)
+      .for('update');
+
+    if (before === undefined) {
+      throw new RoutineNotFoundError();
+    }
+
+    await this.transaction.update(routine).set({ isArchived }).where(matchesRoutine);
+    return { isChanged: before.isArchived !== isArchived };
+  }
+
   private async insertEntries(
     routineId: string,
     entries: RoutineEntryRequest[],
@@ -165,8 +191,11 @@ function toSavedEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEnt
   throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
 }
 
-function toSavedRoutine({ id, createdAt, name }: RoutineRow, entries: SavedRoutineEntry[]) {
-  return { id, createdAt: createdAt.toISOString(), name, entries };
+function toSavedRoutine(
+  { id, createdAt, name, isArchived }: RoutineRow,
+  entries: SavedRoutineEntry[]
+) {
+  return { id, createdAt: createdAt.toISOString(), name, isArchived, entries };
 }
 
 function ownedRoutine(id: string, userId: string) {

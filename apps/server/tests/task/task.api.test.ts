@@ -18,11 +18,15 @@ describe('task API', () => {
       title: 'Pay rent',
       status: 'ready',
       priority: 'none',
+      lastCompletedAt: null,
+      notes: '',
       steps: [
         {
           id: expect.any(String),
           title: 'Pay rent',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -69,18 +73,31 @@ describe('task API', () => {
     expect(list.body.json).toEqual([renamed]);
   });
 
-  it('removes a deleted task from the list and refuses to get it again', async () => {
+  it('keeps an archived task in the list, and restores it by choosing Ready', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
-    const id = create.body.json.id;
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
+    const { id, steps } = create.body.json;
+    const save = {
+      id,
+      title: 'Pay rent',
+      steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+      due: null,
+      repeat: null,
+    };
+    const archived = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { ...save, status: 'archived' } });
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
+    const restored = await client
+      .post('/rpc/tasks/update')
+      .send({ json: { ...save, status: 'ready' } });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
 
-    expect([create.status, deleted.status, list.status, get.status]).toEqual([200, 200, 200, 404]);
-    expect(deleted.body.json).toEqual({});
-    expect(list.body.json).toEqual([]);
-    expect(get.body.json).toMatchObject({ code: 'NOT_FOUND' });
+    expect([archived.status, list.status, restored.status, get.status]).toEqual([
+      200, 200, 200, 200,
+    ]);
+    expect(list.body.json).toEqual([{ ...create.body.json, status: 'archived' }]);
+    expect(get.body.json).toEqual({ ...create.body.json, status: 'ready' });
   });
 
   it('refuses task requests without a session', async () => {
@@ -115,7 +132,10 @@ describe('task API', () => {
       json: {
         id,
         title: 'Clean kitchen',
-        steps: [{ title: 'Floor', estimateSeconds: 300 }, ...steps],
+        steps: [
+          { title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          ...steps,
+        ],
         due: null,
         repeat: null,
         editEventId: null,
@@ -129,6 +149,8 @@ describe('task API', () => {
         id: expect.any(String),
         title: 'Floor',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -136,6 +158,8 @@ describe('task API', () => {
         id: create.body.json.steps[0].id,
         title: 'Clean kitchen',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },

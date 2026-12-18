@@ -4,11 +4,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
+import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { EntrySelectionBarProps } from '../routine.domain';
 
 export function EntrySelectionBar({
+  undoControls,
   selectedCount,
   entryCount,
   canEdit,
@@ -18,7 +20,7 @@ export function EntrySelectionBar({
   onDone,
 }: EntrySelectionBarProps) {
   return (
-    <View role="toolbar" aria-label="Selected tasks" style={styles.bar}>
+    <View role="toolbar" aria-label="Selected tasks and routines" style={styles.bar}>
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
         {`${selectedCount} selected`}
       </ThemedText>
@@ -36,6 +38,7 @@ export function EntrySelectionBar({
           disabled={!canEdit || selectedCount === 0}
           onPress={onRemove}
         />
+        <UndoRedoButtons {...undoControls} />
         <LabeledIconButton label="Done" shortLabel="Done" icon={X} onPress={onDone} />
       </View>
     </View>

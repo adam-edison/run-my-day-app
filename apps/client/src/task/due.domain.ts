@@ -55,6 +55,8 @@ export interface DueTimeFieldProps extends DueTimeControls {
   onSet: () => void;
 }
 
+export type DueDialogControls = Omit<DueDialogProps, 'canEdit'>;
+
 export interface DueDialogProps {
   draft: string;
   error: string | null;
@@ -65,7 +67,9 @@ export interface DueDialogProps {
   repeatEnds: RepeatEndsControls | null;
   custom: CustomRepeatControls | null;
   setPresses: number;
+  isRepeatFocused?: boolean;
   onChangeDraft: (draft: string) => void;
+  onClearDraft: () => void;
   onSet: () => void;
   onDismiss: () => void;
 }

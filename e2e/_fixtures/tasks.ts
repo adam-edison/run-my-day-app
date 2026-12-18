@@ -1,14 +1,29 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+
+import type { TaskProgress } from './saved-task.domain';
+
+const csrf = { 'X-CSRF-Token': 'orpc' };
 
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
-  await page.getByLabel('Task title').fill(title);
-  await page.getByLabel('Task title').press('Enter');
+  await addReadyTask(page, title);
   await page.getByRole('link', { name: title, exact: true }).click();
 }
 
+export async function addReadyTask(page: Page, title: string): Promise<void> {
+  await page.getByLabel('Task title').fill(title);
+  await page.getByRole('button', { name: 'Status, Inbox' }).click();
+  await page.getByRole('menuitem', { name: 'Ready' }).click();
+  await expect(page.getByRole('menu', { name: 'Status' })).toHaveCount(0);
+  await page.getByLabel('Task title').press('Enter');
+}
+
+export async function chooseStatus(page: Page, from: string, to: string): Promise<void> {
+  await page.getByRole('button', { name: `Status, ${from}` }).click();
+  await page.getByRole('menuitem', { name: to }).click();
+}
+
 export async function completeAllSteps(page: Page, status: string): Promise<void> {
-  await page.getByRole('button', { name: `Status, ${status}` }).click();
-  await page.getByRole('menuitem', { name: 'Done' }).click();
+  await chooseStatus(page, status, 'Done');
   await page.getByRole('button', { name: 'Complete all steps' }).click();
 }
 
@@ -19,4 +34,69 @@ export async function openHistory(page: Page): Promise<void> {
 
 export async function openPlan(page: Page): Promise<void> {
   await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Plan' }).click();
+}
+
+export async function readTaskThroughApi(page: Page, id: string): Promise<TaskProgress> {
+  const response = await page.request.get('/api/tasks/' + id, { headers: csrf });
+  return response.json();
+}
+
+export async function completeTaskThroughApi(page: Page, id: string): Promise<void> {
+  await page.request.post(`/api/tasks/${id}/complete`, { headers: csrf, failOnStatusCode: true });
+}
+
+export async function markStepDoneThroughApi(
+  page: Page,
+  { id, stepId, timeSpentSeconds }: { id: string; stepId: string; timeSpentSeconds: number }
+): Promise<void> {
+  await page.request.post(`/api/tasks/${id}/steps/${stepId}/done`, {
+    headers: csrf,
+    data: { timeSpentSeconds },
+    failOnStatusCode: true,
+  });
+}
+
+export async function saveTaskStepsThroughApi(
+  page: Page,
+  { id, title, steps }: { id: string; title: string; steps: object[] }
+): Promise<void> {
+  const data = { title, steps, due: null, repeat: null, editEventId: null };
+  await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
+}
+
+export async function addTaskWithLoopedStepsThroughApi(
+  page: Page,
+  title: string,
+  steps: object[]
+): Promise<string> {
+  const created = await page.request.post('/api/tasks', { headers: csrf, data: { title } });
+  const { id } = await created.json();
+  await saveTaskStepsThroughApi(page, { id, title, steps });
+  return id;
+}
+
+export async function setStepLoops(
+  page: Page,
+  { stepTitle, from, to }: { stepTitle: string; from: number; to: number }
+): Promise<void> {
+  const dialog = page.getByRole('dialog', { name: 'Step loops' });
+  const name = `Change the loop count of ${stepTitle}, ${from} loops`;
+  await page.getByRole('button', { name }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type(String(to));
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+}
+
+export function readStepTitles(page: Page): Promise<string[]> {
+  return page
+    .getByRole('list', { name: 'Steps' })
+    .getByRole('textbox')
+    .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
+}
+
+export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {
+  const response = await page.request.get('/api/tasks', { headers: csrf });
+  const tasks: { title: string; status: string }[] = await response.json();
+  return Object.fromEntries(tasks.map(task => [task.title, task.status]));
 }

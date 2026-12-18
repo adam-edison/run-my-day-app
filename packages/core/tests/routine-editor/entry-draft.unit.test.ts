@@ -15,19 +15,48 @@ describe('matching tasks and routines for the add field', () => {
     expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym']);
   });
 
-  it('lists nothing while the field is blank', () => {
-    const tasks = [toTask('Shower', 600)];
+  it('leaves out the archived task "Old gym plan" and the archived routine "Gym routine"', () => {
+    const tasks = [
+      toTask('Pack gym bag', 300),
+      { ...toTask('Old gym plan', 300), status: 'archived' as const },
+    ];
+    const routines = [
+      { ...toRoutine('Gym routine', []), isArchived: true },
+      toRoutine('Gym warm-up', []),
+    ];
 
-    expect(toMatchingEntries({ tasks, routines: [], text: '   ' })).toEqual([]);
+    const matches = toMatchingEntries({ tasks, routines, text: 'gym' });
+
+    expect(toEntryNames(matches)).toEqual(['Pack gym bag', 'Gym warm-up']);
   });
 
-  it('lists the matching tasks before the matching routines, five at most', () => {
+  it('lists every task and routine while the field is blank, including Done and Canceled tasks', () => {
+    const tasks = [
+      toTask('Shower', 600),
+      { ...toTask('Pay rent', 300), status: 'done' as const },
+      { ...toTask('Fix bike', 900), status: 'canceled' as const },
+    ];
+    const routines = [toRoutine('Fresh start', [])];
+
+    const matches = toMatchingEntries({ tasks, routines, text: '   ' });
+
+    expect(toEntryNames(matches)).toEqual(['Shower', 'Pay rent', 'Fix bike', 'Fresh start']);
+  });
+
+  it('lists every matching task before the matching routines, with no limit', () => {
     const tasks = ['Run 1', 'Run 2', 'Run 3', 'Run 4'].map(title => toTask(title, 600));
     const routines = [toRoutine('Run routine A', []), toRoutine('Run routine B', [])];
 
     const matches = toMatchingEntries({ tasks, routines, text: 'run' });
 
-    expect(toEntryNames(matches)).toEqual(['Run 1', 'Run 2', 'Run 3', 'Run 4', 'Run routine A']);
+    expect(toEntryNames(matches)).toEqual([
+      'Run 1',
+      'Run 2',
+      'Run 3',
+      'Run 4',
+      'Run routine A',
+      'Run routine B',
+    ]);
   });
 
   it('lists the open routine and the routines that contain it, so the add shows why it is refused', () => {

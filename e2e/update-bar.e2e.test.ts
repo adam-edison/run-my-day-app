@@ -1,5 +1,5 @@
+import { createAccount } from './_fixtures/account';
 import {
-  createAccount,
   openSignedInAppWithServiceWorker,
   READ_WAITING_WORKER,
   subscribeRequestUrls,
@@ -18,7 +18,7 @@ test.describe('update bar', () => {
     await publishNewServiceWorkerBuild(webDirectory);
     await page.evaluate("window.dispatchEvent(new Event('focus'))");
 
-    await expect(page.getByRole('status')).toHaveText(
+    await expect(page.getByTestId('update-bar')).toHaveText(
       'A new version of Run My Day is ready. Click Here to Update'
     );
   });
@@ -59,7 +59,7 @@ test.describe('update bar', () => {
     await publishNewServiceWorkerBuild(webDirectory);
     await page.clock.runFor(60_000);
 
-    await expect(page.getByRole('status')).toHaveText(
+    await expect(page.getByTestId('update-bar')).toHaveText(
       'A new version of Run My Day is ready. Click Here to Update'
     );
   });

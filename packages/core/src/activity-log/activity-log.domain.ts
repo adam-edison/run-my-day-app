@@ -1,9 +1,15 @@
 import { z } from 'zod';
 
 import { repeatSchema } from '../task/repeat.domain';
-import { timeSpentSecondsSchema } from '../task/step-limits.domain';
-import { dueSchema, stepStatusSchema, taskStatusSchema } from '../task/task.domain';
+import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+import {
+  dueSchema,
+  stepStatusSchema,
+  taskNotesSchema,
+  taskStatusSchema,
+} from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
+import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -11,6 +17,8 @@ const taskStepValueSchema = z.strictObject({
   id: z.uuid(),
   title: z.string().min(1),
   estimateSeconds: z.int().positive(),
+  loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);
@@ -36,6 +44,10 @@ const taskAddedEventSchema = eventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     steps: z.strictObject({ old: z.null(), new: taskStepsValueSchema }),
+    status: z.strictObject({ old: z.null(), new: taskStatusSchema }).optional(),
+    priority: z.strictObject({ old: z.null(), new: taskPrioritySchema }).optional(),
+    due: z.strictObject({ old: z.null(), new: dueSchema }).optional(),
+    repeat: z.strictObject({ old: z.null(), new: repeatSchema }).optional(),
   }),
 });
 
@@ -46,6 +58,7 @@ const taskDeletedEventSchema = eventFieldsSchema.extend({
     steps: z.strictObject({ old: taskStepsValueSchema, new: z.null() }),
     status: z.strictObject({ old: taskStatusSchema, new: z.null() }),
     priority: z.strictObject({ old: taskPrioritySchema, new: z.null() }),
+    notes: z.strictObject({ old: taskNotesSchema, new: z.null() }),
     due: z.strictObject({ old: taskDueValueSchema, new: z.null() }),
     repeat: z.strictObject({ old: taskRepeatValueSchema, new: z.null() }),
   }),
@@ -57,6 +70,7 @@ const taskEditedEventSchema = eventFieldsSchema.extend({
     .strictObject({
       title: z.strictObject({ old: taskTitleValueSchema, new: taskTitleValueSchema }).optional(),
       priority: z.strictObject({ old: taskPrioritySchema, new: taskPrioritySchema }).optional(),
+      notes: z.strictObject({ old: taskNotesSchema, new: taskNotesSchema }).optional(),
       steps: z.strictObject({ old: taskStepsValueSchema, new: taskStepsValueSchema }).optional(),
       stepOrder: z
         .strictObject({ old: stepOrderValueSchema, new: stepOrderValueSchema })
@@ -94,6 +108,8 @@ const stepAddedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: z.null(), new: taskTitleValueSchema }),
     estimateSeconds: z.strictObject({ old: z.null(), new: stepEstimateValueSchema }),
+    loopCount: z.strictObject({ old: z.null(), new: stepLoopCountSchema }),
+    waitForDone: z.strictObject({ old: z.null(), new: z.boolean() }),
   }),
 });
 
@@ -102,6 +118,8 @@ const stepDeletedEventSchema = stepEventFieldsSchema.extend({
   changes: z.strictObject({
     title: z.strictObject({ old: taskTitleValueSchema, new: z.null() }),
     estimateSeconds: z.strictObject({ old: stepEstimateValueSchema, new: z.null() }),
+    loopCount: z.strictObject({ old: stepLoopCountSchema, new: z.null() }),
+    waitForDone: z.strictObject({ old: z.boolean(), new: z.null() }),
   }),
 });
 
@@ -113,9 +131,17 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
       estimateSeconds: z
         .strictObject({ old: stepEstimateValueSchema, new: stepEstimateValueSchema })
         .optional(),
+      loopCount: z.strictObject({ old: stepLoopCountSchema, new: stepLoopCountSchema }).optional(),
+      waitForDone: z.strictObject({ old: z.boolean(), new: z.boolean() }).optional(),
     })
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
+
+const commentText = z.string().min(1);
+const noCommentText = z.null();
+const commentAddedEventSchema = toCommentEventSchema('added', noCommentText, commentText);
+const commentEditedEventSchema = toCommentEventSchema('edited', commentText, commentText);
+const commentDeletedEventSchema = toCommentEventSchema('deleted', commentText, noCommentText);
 
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
@@ -126,6 +152,11 @@ export const newActivityEventSchema = z.union([
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  routineArchivedEventSchema,
+  routineRestoredEventSchema,
+  commentAddedEventSchema,
+  commentEditedEventSchema,
+  commentDeletedEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -139,6 +170,11 @@ export const activityEventSchema = z.union([
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),
+  routineArchivedEventSchema.extend({ id: z.uuid() }),
+  routineRestoredEventSchema.extend({ id: z.uuid() }),
+  commentAddedEventSchema.extend({ id: z.uuid() }),
+  commentEditedEventSchema.extend({ id: z.uuid() }),
+  commentDeletedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;
@@ -153,11 +189,6 @@ export type TaskEditedChanges = Extract<
   NewActivityEvent,
   { itemType: 'task'; eventType: 'edited' }
 >['changes'];
-
-export type StepChangeEvent = Extract<
-  NewActivityEvent,
-  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
->;
 
 export interface FieldChange<Value> {
   old: Value;
@@ -179,16 +210,16 @@ export interface OpenEditEventInput {
   now: string;
 }
 
-export type StepState =
-  { type: 'missing' } | { type: 'present'; title: string; estimateSeconds: number };
-
-export interface StepChange {
-  stepId: string;
-  before: StepState;
-  after: StepState;
-}
-
-export interface StepEventFields {
-  itemId: string;
-  occurredAt: string;
+function toCommentEventSchema<
+  EventType extends string,
+  Old extends z.ZodType,
+  New extends z.ZodType,
+>(eventType: EventType, old: Old, next: New) {
+  const textChange = z.strictObject({ old, new: next });
+  return eventFieldsSchema.extend({
+    itemType: z.literal('comment'),
+    taskId: z.uuid(),
+    eventType: z.literal(eventType),
+    changes: z.strictObject({ text: textChange }),
+  });
 }

@@ -17,7 +17,9 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -31,6 +33,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -63,7 +67,9 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -77,6 +83,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           id: stepId,
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -99,7 +107,9 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
@@ -113,6 +123,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -154,7 +166,9 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
@@ -168,6 +182,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           id: '9b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
           title: 'Fill the bowl',
           estimateSeconds: 60,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

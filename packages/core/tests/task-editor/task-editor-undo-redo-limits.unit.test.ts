@@ -16,9 +16,11 @@ describe('limits on undo and redo in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -26,13 +28,22 @@ describe('limits on undo and redo in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
     const due = { date: '', time: '' };
     const { actor } = await startReadyEditor({ task });
@@ -43,6 +54,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         title: 'Pay the rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -56,6 +68,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,
@@ -68,14 +81,16 @@ describe('limits on undo and redo in the task editor machine', () => {
     });
   });
 
-  it('does not undo while the delete question is open', async () => {
+  it('does not undo while the archive question is open', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -83,13 +98,22 @@ describe('limits on undo and redo in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
     const due = { date: '', time: '' };
     const { actor } = await startReadyEditor({ task });
@@ -100,17 +124,18 @@ describe('limits on undo and redo in the task editor machine', () => {
         title: 'Pay the rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
       },
     });
-    actor.send({ type: 'deleteRequested' });
+    actor.send({ type: 'archiveRequested' });
     actor.send({ type: 'undoRequested' });
 
     expect(actor.getSnapshot().context.draft.title).toBe('Pay the rent');
     expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'confirmingDelete',
+      phase: 'confirmingArchive',
       canUndo: false,
     });
   });

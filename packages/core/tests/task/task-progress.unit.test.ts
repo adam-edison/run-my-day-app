@@ -14,6 +14,8 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -26,6 +28,8 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
         status: 'done',
         timeSpentSeconds: 2100,
       },
@@ -39,6 +43,8 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -49,6 +55,8 @@ describe('how a task ends', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
         status: 'done',
         timeSpentSeconds: null,
       },
@@ -92,24 +100,43 @@ describe('step progress on save', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
+        loopCount: 1,
+        waitForDone: false,
         status: 'done' as const,
         timeSpentSeconds: 2100,
       },
     ];
     const stepRequests = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Buy 10 stamps', estimateSeconds: 1200 },
-      { title: 'Post the letter', estimateSeconds: 300 },
-    ];
-
-    expect(keepStepProgress(savedSteps, stepRequests)).toEqual([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy 10 stamps',
         estimateSeconds: 1200,
-        status: 'done',
-        timeSpentSeconds: 2100,
+        loopCount: 1,
+        waitForDone: false,
       },
-      { title: 'Post the letter', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
-    ]);
+      { title: 'Post the letter', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+    ];
+
+    expect(keepStepProgress({ status: 'ready', steps: savedSteps }, stepRequests, 'ready')).toEqual(
+      [
+        {
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          title: 'Buy 10 stamps',
+          estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          status: 'done',
+          timeSpentSeconds: 2100,
+        },
+        {
+          title: 'Post the letter',
+          estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          status: 'ready',
+          timeSpentSeconds: null,
+        },
+      ]
+    );
   });
 });

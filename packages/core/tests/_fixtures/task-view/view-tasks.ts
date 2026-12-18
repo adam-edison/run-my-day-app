@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 
 import type { DayAndTimeHistory } from '../../../src/day-and-time/day-and-time.domain';
 import type { Task } from '../../../src/task/task.domain';
-import type { TaskViewContext } from '../../../src/task-view/task-view.domain';
+import type { TaskViewContext, TaskViewQuery } from '../../../src/task-view/task-view.domain';
+import type { PickedTasksInput } from '../../../src/task-view-picker/task-view-picker.domain';
 
 const newYorkHistory: DayAndTimeHistory = [
   {
@@ -20,14 +21,18 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     id: randomUUID(),
     title: fields.title,
     estimateSeconds: 300,
+    loopCount: 1,
+    waitForDone: false,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
   return {
     id,
     createdAt: '2026-12-01T15:00:00.000Z',
+    lastCompletedAt: null,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps: [step],
     due: null,
     repeat: null,
@@ -42,4 +47,20 @@ export function toNewYorkContext(now: string, routineTasks: Task[] = []): TaskVi
 
 export function toTitles(tasks: Task[]): string[] {
   return tasks.map(task => task.title);
+}
+
+export function toNewYorkPickedInput(
+  tasks: Task[],
+  view: TaskViewQuery | null,
+  now: string
+): PickedTasksInput<Task> {
+  return {
+    tasks,
+    view,
+    search: '',
+    routineTaskIds: [],
+    dayAndTimeHistory: [],
+    deviceTimeZone: 'America/New_York',
+    now,
+  };
 }

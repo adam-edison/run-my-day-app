@@ -1,11 +1,12 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
+import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
+import type { StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
   NextDueTask,
   Step,
   StepRequest,
-  StepUpdate,
   Task,
   TaskOutcome,
   TaskProgress,
@@ -20,6 +21,10 @@ export function markStepDone(
   return steps.map(step =>
     step.id === stepId && !isStepEnded(step) ? { ...step, status: 'done', timeSpentSeconds } : step
   );
+}
+
+export function isStepDone(steps: Step[], stepId: string): boolean {
+  return steps.some(step => step.id === stepId && step.status === 'done');
 }
 
 export function completeAllSteps(steps: Step[]): Step[] {
@@ -40,13 +45,34 @@ export function toTaskProgress({
   steps,
   due,
   repeat,
-}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat'>): TaskProgress {
+  lastCompletedAt,
+}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat' | 'lastCompletedAt'>): TaskProgress {
   const stepProgress = steps.map(({ id, status: stepStatus, timeSpentSeconds }) => ({
     id,
     status: stepStatus,
     timeSpentSeconds,
   }));
-  return { status, steps: stepProgress, due, repeat };
+  return { status, steps: stepProgress, due, repeat, lastCompletedAt };
+}
+
+export function toLastCompletedAt(
+  before: Pick<Task, 'status' | 'lastCompletedAt'>,
+  status: TaskStatus,
+  now: string
+) {
+  const isCompleted = status === 'done' && before.status !== 'done';
+  return isCompleted ? now : before.lastCompletedAt;
+}
+
+export function isMovingBack(
+  from: { status: TaskStatus; steps: Pick<Step, 'status'>[] },
+  to: TaskStatus
+): boolean {
+  if (to === 'done' || to === 'archived') {
+    return false;
+  }
+
+  return from.status === 'done' || isDoneBeforeArchive(from);
 }
 
 export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
@@ -61,7 +87,7 @@ export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
 }
 
 export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
-  return toTaskOutcome(steps) === 'complete' ? 'done' : status;
+  return status !== 'archived' && toTaskOutcome(steps) === 'complete' ? 'done' : status;
 }
 
 export function restartRecurringTask(task: Task, moment: CompletionMoment): Task {
@@ -83,23 +109,44 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepStepProgress(savedSteps: Step[], stepRequests: StepRequest[]): StepUpdate[] {
+export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
     const saved = savedSteps.find(step => step.id === stepRequest.id);
-    const status = saved?.status ?? 'ready';
-    const timeSpentSeconds = saved?.timeSpentSeconds ?? null;
-    return { ...stepRequest, status, timeSpentSeconds };
+    const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
+    const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
+    return { ...stepRequest, loopCount, waitForDone };
   });
 }
 
-export function isDoneStepChanged(savedSteps: Step[], stepRequests: StepRequest[]): boolean {
+export function keepStepProgress(
+  saved: Pick<Task, 'status' | 'steps'>,
+  stepEdits: StepEdit[],
+  status: TaskStatus
+): StepUpdate[] {
+  const isMovedBack = isMovingBack(saved, status);
+  return stepEdits.map(stepEdit => {
+    const savedStep = isMovedBack ? undefined : saved.steps.find(step => step.id === stepEdit.id);
+    const stepStatus = savedStep?.status ?? 'ready';
+    const timeSpentSeconds = savedStep?.timeSpentSeconds ?? null;
+    return { ...stepEdit, status: stepStatus, timeSpentSeconds };
+  });
+}
+
+export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): boolean {
   const doneSteps = savedSteps.filter(step => step.status === 'done');
   return doneSteps.some(doneStep => {
-    const requested = stepRequests.find(stepRequest => stepRequest.id === doneStep.id);
+    const requested = stepEdits.find(stepEdit => stepEdit.id === doneStep.id);
     const isSame =
-      requested?.title === doneStep.title && requested.estimateSeconds === doneStep.estimateSeconds;
+      requested?.title === doneStep.title &&
+      requested.estimateSeconds === doneStep.estimateSeconds &&
+      requested.loopCount === doneStep.loopCount &&
+      requested.waitForDone === doneStep.waitForDone;
     return !isSame;
   });
+}
+
+export function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
+  return status === 'done' || status === 'skipped';
 }
 
 function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueTask {
@@ -121,6 +168,6 @@ function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueT
   return { type: 'moved', task: moved };
 }
 
-function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
-  return status === 'done' || status === 'skipped';
+function isDoneBeforeArchive(task: { status: TaskStatus; steps: Pick<Step, 'status'>[] }): boolean {
+  return task.status === 'archived' && toTaskOutcome(task.steps) === 'complete';
 }

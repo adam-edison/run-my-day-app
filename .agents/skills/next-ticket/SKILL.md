@@ -14,15 +14,19 @@ Build one ticket at a time.
    - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
    - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
    - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
-3. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
+3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, bring the oldest open pull request up to date with step 14, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
+   - Add no ticket for the hand test tooling, such as the checklist page or test copies, unless a hand test cannot run without it.
+
+   Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, take the first ticket in the "Run My Day build order" GitHub project that is not done. The project's order is the build order:
 
    ```bash
    gh project item-list 4 --owner adam-edison --limit 200 --format json --jq '[.items[] | select(.status != "Done")][0] | {number: .content.number, title: .content.title}'
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
-   - Estimate the ticket's source lines: the lines that its branch will add or change, without tests, markdown, generated files such as migration snapshots, `package-lock.json`, and binary files.
-   - When the estimate is over 600 lines, propose a split into tickets that each fit, and wait for the developer's approval. Create the approved tickets in the build order, and start with the first one.
+   - Before any plan or design, read every `docs/domain-model` file the feature touches. Read the developer's recent answers in `~/run-my-day-hand-tests/results/` and the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
+   - Find the design file in `docs/design/screens` for every screen the ticket adds or changes, and follow it exactly. When a screen has no design file, the plan names it as a question.
+   - Build the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450.
 5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
    - First, set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
@@ -36,13 +40,14 @@ Build one ticket at a time.
 
    - Write the steps by following the hand-test-steps skill.
    - Propose the small tickets from step 4 that could join this ticket as one testable unit.
-   - Report the questions the steps raise, and wait for the answers before building.
+   - Ask the developer every question from step 4 first, one decision at a time, and wait for every answer. Then write the steps files with those answers. A plan written before its questions are settled comes back to be redone.
+   - Show the developer the plan: the steps files, each screen with its design file, each domain rule it follows, and each answer it uses. The plan has no open question.
+   - Wait for the developer's own confirmation of the plan before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
    - Put each corrected domain rule into `docs/domain-model` first. Screen details stay in the steps file.
 6. Switch to `main`, pull the latest commits, and create the branch `<number>-<short-kebab-title>`, such as `7-show-the-task-list`.
-   - When the ticket needs an unmerged ticket, build it as a GitHub stack instead. Check out the top branch of that ticket's stack, and add this branch with `gh stack add <branch>`. Use `gh stack init <branch>` when the unmerged ticket has no stack yet.
-   - To take new commits from main or a lower branch, run `gh stack rebase`, then `gh stack push`. Force pushes to stack branches are allowed; force pushes to main and develop stay blocked.
-7. Build everything that the ticket's scope and the corrected steps list. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
-   - A branch holds only its ticket's scope. When a question or finding needs work outside that scope, such as a missing piece that this ticket depends on, file it as its own ticket before this one in the build order, and build it on its own branch first.
+   - When the ticket needs work from an unmerged ticket, wait for that pull request to merge, or build the missing work on this branch and close both tickets with this pull request.
+7. Build everything that the confirmed plan lists, and nothing it does not list. When a gap appears during the build, stop and report it to the developer. Write each worked example from `docs/domain-model` that the ticket touches as a unit test.
+   - A branch holds only its feature. When a question or finding needs work outside the feature, file it as its own ticket. When the feature depends on a missing piece, build that piece on this branch.
 8. Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
    - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
    - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
@@ -51,15 +56,15 @@ Build one ticket at a time.
    - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
    - Fix each step that fails, and repeat steps 8 and 9.
    - Commit the test with the branch. The Browser tests workflow runs it on main.
-   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit in another tab, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Give each case its expected result, try it, and take screenshots at 1280 by 800 for a desktop and 393 by 659 for an iPhone 16 in Safari. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
+   - Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`. List each control by mouse, by touch, and by keyboard alone. List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text. Skip cases of the app open in more than one tab of the same browser, because the app allows one active tab. An edit from another device still counts. Give each case its expected result, try it, and take screenshots at 393 by 659 for an iPhone 16 in Safari. Until Alpha 2, skip desktop sizes, as DR-0105 states. Look at each screenshot. Add an end-to-end test for each case that changes data. Fix each case that fails, and ask the developer about each behavior that `docs/domain-model` does not settle.
 10. Follow the review skill.
 11. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 12. Push the branch with `git push -u origin <branch>`.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
-   - In a stack, run `gh stack submit --auto --open` after opening the pull request, so GitHub links it into the stack.
-14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`, or, in a stack, run `gh stack rebase` and `gh stack push`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
+14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks and every test file from step 8, the end-to-end files included, and push. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
+15. Publish screenshots of every screen the hand test checks, by following the pr-screenshots skill. When the branch has no screen, say so in the pull request description instead.
+16. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 

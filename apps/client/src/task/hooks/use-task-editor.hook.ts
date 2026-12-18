@@ -14,6 +14,7 @@ import {
   type TaskEditorState,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
+import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
 import { useState } from 'react';
 
@@ -38,12 +39,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
+  const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
+    snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
-  const { completedDue } = snapshot.context;
+  const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const timeZone = deviceTimeZone.readTimeZone();
   const calendarSettings = toDueCalendarSettings({
     dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    deviceTimeZone: timeZone,
     now: clock.now().toISOString(),
   });
   const stepActions = useStepActions(actor);
@@ -53,12 +56,13 @@ export function useTaskEditor(id: string, onDone: () => void) {
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
     send({ type: 'titleChanged', draft: kept })
   );
-  const errors = { titleError, stepsError, dueDateError, dueTimeError };
+  const errors = { titleError, notesError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,
     ...errors,
     ...status,
     rejection,
+    tooLongRoutineNames,
     unconfirmedChange,
     completedDue,
     selectedKeys,
@@ -76,6 +80,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     stepActions,
     state,
     calendarSettings,
+    dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
     completion: toCompletionView(state, calendarSettings.today),
     retryLoad(): void {
       send({ type: 'retried' });
@@ -91,6 +96,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     changePriority(priority: TaskPriority): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'priorityChanged', draft: { ...latest, priority } });
+    },
+    changeNotes(notes: string): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'notesChanged', draft: { ...latest, notes } });
     },
     completeTask(): void {
       send({ type: 'taskCompleteConfirmed' });
@@ -109,14 +118,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     redo(): void {
       send({ type: 'redoRequested' });
     },
-    requestDelete(): void {
-      send({ type: 'deleteRequested' });
+    requestArchive(): void {
+      send({ type: 'archiveRequested' });
     },
-    cancelDelete(): void {
-      send({ type: 'deleteCanceled' });
+    cancelArchive(): void {
+      send({ type: 'archiveCanceled' });
     },
-    confirmDelete(): void {
-      send({ type: 'deleteConfirmed' });
+    confirmArchive(): void {
+      send({ type: 'archiveConfirmed' });
     },
   };
 }

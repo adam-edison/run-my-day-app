@@ -4,6 +4,7 @@ import type {
   DayAndTimeVersion,
   DayOfTheWeek,
   SaveDayAndTimeRequest,
+  TimeZoneChoice,
   TimeZoneMode,
 } from '../day-and-time/day-and-time.domain';
 
@@ -23,6 +24,10 @@ export interface DayAndTimeDraft {
   timeZoneMode: TimeZoneMode;
   timeZone: string | null;
   firstDayOfWeek: DayOfTheWeek;
+}
+
+export interface TimeZoneOption extends TimeZoneChoice {
+  isChoosable: boolean;
 }
 
 type DayAndTimeScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving';

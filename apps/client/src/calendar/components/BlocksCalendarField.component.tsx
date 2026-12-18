@@ -25,7 +25,6 @@ export function BlocksCalendarField({
   return (
     <ChoiceField
       label="Blocks calendar"
-      description="Each event on this calendar starts a block."
       choices={choices}
       selectedValue={selectedValue}
       emptyLabel="Choose a calendar"

@@ -83,7 +83,7 @@ test.describe('task priority', () => {
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
 
-    await completeAllSteps(page, 'Ready');
+    await completeAllSteps(page, 'Inbox');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
 

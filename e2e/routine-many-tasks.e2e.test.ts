@@ -9,8 +9,8 @@ test.describe('routine with many tasks', () => {
     page,
   }) => {
     const titles = Array.from({ length: 16 }, (_, index) => `Task ${index + 1}`);
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+    const field = page.getByRole('button', { name: 'Add a task or routine' });
     await openRoutineWithTasks(page, 'routine-many-tasks@example.com', titles);
 
     await expect(page.getByText('16 tasks · 16 steps · 1 h 20 min')).toBeVisible();

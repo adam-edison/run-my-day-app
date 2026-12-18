@@ -5,7 +5,13 @@ import { toHistoryDays } from '../../src/history-screen/history-screen';
 describe('History search and filters', () => {
   it('shows only events whose title matches the search, of the chosen kind, within the date range', () => {
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
     ];
     const events = [
       {
@@ -38,6 +44,7 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
@@ -92,13 +99,16 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [
         {
           id: taskId,
           createdAt: '2026-12-10T10:00:00.000Z',
+          lastCompletedAt: null,
           title: 'Errands',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
           due: null,
           repeat: null,
           steps: [
@@ -106,6 +116,8 @@ describe('History search and filters', () => {
               id: stepId,
               title: 'Buy stamps',
               estimateSeconds: 1200,
+              loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

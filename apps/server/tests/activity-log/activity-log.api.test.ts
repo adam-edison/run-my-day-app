@@ -6,7 +6,7 @@ import { createTestApp } from '../_fixtures/test-app.container';
 import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('activity log API', () => {
-  it('lists the events after a task is added, renamed, and deleted', async () => {
+  it('lists the events after a task is added, renamed, and archived', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-12-10T10:00:00.000Z')
@@ -17,10 +17,20 @@ describe('activity log API', () => {
     const update = await client.post('/rpc/tasks/update').send({
       json: { id, title: 'Pay December rent', steps, due: null, repeat: null, editEventId: null },
     });
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
+    const archived = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Pay December rent',
+        status: 'archived',
+        steps,
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
+    });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
-    expect([create.status, update.status, deleted.status, list.status]).toEqual([
+    expect([create.status, update.status, archived.status, list.status]).toEqual([
       200, 200, 200, 200,
     ]);
     expect(list.body.json).toEqual([
@@ -34,7 +44,15 @@ describe('activity log API', () => {
           title: { old: null, new: 'Pay rent' },
           steps: {
             old: null,
-            new: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+            new: [
+              {
+                id: create.body.json.steps[0].id,
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                waitForDone: false,
+              },
+            ],
           },
         },
       },
@@ -51,18 +69,8 @@ describe('activity log API', () => {
         occurredAt: '2026-12-10T10:00:00.000Z',
         itemType: 'task',
         itemId: id,
-        eventType: 'deleted',
-        changes: {
-          title: { old: 'Pay December rent', new: null },
-          steps: {
-            old: [{ id: create.body.json.steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
-            new: null,
-          },
-          status: { old: 'ready', new: null },
-          priority: { old: 'none', new: null },
-          due: { old: null, new: null },
-          repeat: { old: null, new: null },
-        },
+        eventType: 'statusChanged',
+        changes: { status: { old: 'ready', new: 'archived' } },
       },
     ]);
   });
@@ -151,7 +159,7 @@ describe('activity log API', () => {
       json: {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay rent',
-        steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
+        steps: [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
         due: null,
         repeat: null,
         editEventId: null,

@@ -15,7 +15,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
-    const longer = [{ ...steps[0], estimateSeconds: 600 }];
+    const longer = [{ ...steps[0], estimateSeconds: 600, loopCount: 1, waitForDone: false }];
 
     const first = await client.patch(path).send({
       title: 'Submit form',
@@ -52,6 +52,8 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       id: '1a3c5e7f-9b2d-4f6a-8c0e-2b4d6f8a0c1e',
       title: 'Attach the receipt',
       estimateSeconds: 300,
+      loopCount: 1,
+      waitForDone: false,
     };
     const save = {
       title: 'Submit form',
@@ -79,6 +81,8 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       changes: {
         title: { old: null, new: 'Attach the receipt' },
         estimateSeconds: { old: null, new: 300 },
+        loopCount: { old: null, new: 1 },
+        waitForDone: { old: null, new: false },
       },
     });
   });

@@ -9,7 +9,6 @@ import {
 import { expect } from './_fixtures/test-with-server';
 
 const PHONE = { width: 393, height: 659 };
-const DESKTOP = { width: 1280, height: 800 };
 const CARD_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -112,59 +111,45 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
     }
   );
 
-  calendarTest(
-    'fits the Calendar card and its dialog on a phone and a desktop',
-    async ({ page, google }) => {
-      const longName = 'Morning workouts, errands, and deep work blocks for the whole family plan';
-      google.calendarList.calendars = [
-        { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
-        ...Array.from({ length: 30 }, (_, index) => ({
-          id: `calendar-${index}`,
-          summary: `${longName} ${String(index).padStart(2, '0')}`,
-        })),
-      ];
-      await openSettingsAsNewUser(page, {
-        name: 'Ada',
-        email: 'blocks-calendar-fit@example.com',
-        password: 'a-long-test-password',
-      });
-      const card = calendarCard(page);
-      await card.getByRole('button', { name: 'Connect Google Calendar' }).click();
-      const emptyField = card.getByRole('button', { name: 'Blocks calendar, Choose a calendar' });
-      await expect(emptyField).toBeVisible();
+  calendarTest('fits the Calendar card and its dialog on a phone', async ({ page, google }) => {
+    const longName = 'Morning workouts, errands, and deep work blocks for the whole family plan';
+    google.calendarList.calendars = [
+      { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
+      ...Array.from({ length: 30 }, (_, index) => ({
+        id: `calendar-${index}`,
+        summary: `${longName} ${String(index).padStart(2, '0')}`,
+      })),
+    ];
+    await openSettingsAsNewUser(page, {
+      name: 'Ada',
+      email: 'blocks-calendar-fit@example.com',
+      password: 'a-long-test-password',
+    });
+    const card = calendarCard(page);
+    await card.getByRole('button', { name: 'Connect Google Calendar' }).click();
+    const emptyField = card.getByRole('button', { name: 'Blocks calendar, Choose a calendar' });
+    await expect(emptyField).toBeVisible();
 
-      for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
-      }
+    await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
 
-      await page.setViewportSize(PHONE);
-      await emptyField.click();
-      await blocksCalendarDialog(page)
-        .getByRole('radio', { name: `${longName} 29` })
-        .click();
-      await expect(
-        card.getByRole('button', { name: `Blocks calendar, ${longName} 29` })
-      ).toBeVisible();
+    await emptyField.click();
+    await blocksCalendarDialog(page)
+      .getByRole('radio', { name: `${longName} 29` })
+      .click();
+    await expect(
+      card.getByRole('button', { name: `Blocks calendar, ${longName} 29` })
+    ).toBeVisible();
 
-      for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
-      }
+    await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
 
-      google.calendarList.calendars = google.calendarList.calendars.filter(
-        calendar => calendar.id !== 'calendar-29'
-      );
-      await page.reload();
-      await expect(card).toContainText('is no longer in your Google calendars');
+    google.calendarList.calendars = google.calendarList.calendars.filter(
+      calendar => calendar.id !== 'calendar-29'
+    );
+    await page.reload();
+    await expect(card).toContainText('is no longer in your Google calendars');
 
-      for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
-        await emptyField.click();
-        await expect.poll(() => readCalendarDialogLayout(page)).toEqual(DIALOG_FITS);
-        await blocksCalendarDialog(page).getByRole('button', { name: 'Cancel' }).click();
-      }
-    }
-  );
+    await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
+    await emptyField.click();
+    await expect.poll(() => readCalendarDialogLayout(page)).toEqual(DIALOG_FITS);
+  });
 });

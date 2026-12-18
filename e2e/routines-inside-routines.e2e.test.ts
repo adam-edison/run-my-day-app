@@ -2,9 +2,10 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
+  openAddPicker,
   saveRoutineThroughApi,
 } from './_fixtures/routines';
-import { createAccount } from './_fixtures/service-worker';
+import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -20,11 +21,11 @@ test.describe('routines inside routines', () => {
   test('puts a cleaning routine inside a morning routine by keyboard and finds it after a reload', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await createAccount(page, 'routine-inside-keyboard@example.com');
@@ -36,9 +37,11 @@ test.describe('routines inside routines', () => {
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
 
+    await openAddPicker(page);
     await field.fill('routine');
 
     await expect(matches.getByRole('option')).toHaveText([
+      'Create task “routine”',
       /Cleaning routine.*Routine · 2 steps · 10 min/,
       /Morning routine.*Routine · 1 step · 5 min/,
     ]);
@@ -50,6 +53,7 @@ test.describe('routines inside routines', () => {
       /Shower/,
       /Cleaning routine.*Included routine · 2 steps · 10 min/,
     ]);
+    await expect(field).toBeHidden();
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -63,8 +67,10 @@ test.describe('routines inside routines', () => {
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await page.getByRole('link', { name: 'Cleaning routine' }).click();
+    await openAddPicker(page);
     await field.fill('Mop floor');
     await field.press('Enter');
+    await expect(field).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
@@ -76,11 +82,11 @@ test.describe('routines inside routines', () => {
     );
   });
 
-  test('follows an inner routine changed and a task deleted in another tab', async ({
+  test('follows an inner routine changed in another tab, and keeps a task archived there', async ({
     page,
     context,
   }) => {
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-other-tab@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     const sweep = await addTaskThroughApi(page, 'Sweep floor', 300);
@@ -105,24 +111,24 @@ test.describe('routines inside routines', () => {
 
     await otherTab.goto('/tasks');
     await otherTab.getByRole('link', { name: 'Sweep floor', exact: true }).click();
-    await otherTab.getByRole('button', { name: 'Delete task' }).click();
-    const deleted = otherTab.waitForResponse('**/rpc/tasks/delete');
-    await otherTab.getByRole('button', { name: 'Delete', exact: true }).click();
-    await deleted;
+    await otherTab.getByRole('button', { name: 'Archive task' }).click();
+    const archived = otherTab.waitForResponse('**/rpc/tasks/update');
+    await otherTab.getByRole('button', { name: 'Archive', exact: true }).click();
+    await archived;
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
+    await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
     await expect(
-      page.getByText('2 tasks · 2 steps · 10 min', { exact: true }).filter({ visible: true })
+      page.getByText('3 tasks · 3 steps · 15 min', { exact: true }).filter({ visible: true })
     ).toBeVisible();
   });
 
   test('keeps an added routine on screen and saves it again after a server error', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const failedSaves: string[] = [];
     await createAccount(page, 'routine-inside-error@example.com');
     await addRoutineThroughApi(page, 'Cleaning routine', []);
@@ -138,11 +144,13 @@ test.describe('routines inside routines', () => {
       await route.fallback();
     });
 
+    await openAddPicker(page);
     await field.fill('Clean');
     await page.getByRole('option', { name: 'Add Cleaning routine' }).click();
 
     await expect.poll(() => failedSaves.length).toBe(1);
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
+    await expect(field).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
     await expect(entries.getByRole('listitem')).toHaveText([/Cleaning routine/]);
@@ -155,8 +163,8 @@ test.describe('routines inside routines by touch', () => {
   test('adds a routine by touch twice, removes one, and moves the other with the keyboard', async ({
     page,
   }) => {
-    const field = page.getByRole('combobox', { name: 'Task title' });
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await createAccount(page, 'routine-inside-touch@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
     await addRoutineThroughApi(page, 'Cleaning routine', [{ taskId: wipe }]);
@@ -166,15 +174,17 @@ test.describe('routines inside routines by touch', () => {
     await page.getByRole('link', { name: 'Morning routine' }).tap();
 
     for (const round of [1, 2]) {
+      await page.getByRole('button', { name: 'Add a task or routine' }).tap();
       await field.fill('Clean');
       await page.getByRole('option', { name: 'Add Cleaning routine' }).tap();
+      await expect(field).toBeHidden();
       await expect(entries.getByRole('listitem')).toHaveCount(round + 1);
     }
 
     await expect(page.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Select tasks' }).tap();
+    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
     await page.getByRole('checkbox', { name: 'Select Cleaning routine' }).last().tap();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
     await page.getByRole('button', { name: 'Done' }).tap();

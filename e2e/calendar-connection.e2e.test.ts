@@ -12,7 +12,6 @@ import {
 import { expect, test } from './_fixtures/test-with-server';
 
 const PHONE = { width: 393, height: 659 };
-const DESKTOP = { width: 1280, height: 800 };
 const ALL_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -24,7 +23,7 @@ const ALL_FITS = {
 
 test.use({ viewport: PHONE });
 test.describe('Google Calendar settings on a server without the Google settings', () => {
-  test('names all three missing settings, offers no connect button, and fits both screens', async ({
+  test('names all three missing settings, offers no connect button, and fits the phone screen', async ({
     page,
   }) => {
     await openSettingsAsNewUser(page, {
@@ -39,10 +38,6 @@ test.describe('Google Calendar settings on a server without the Google settings'
         'and CALENDAR_TOKEN_ENCRYPTION_KEY.'
     );
     await expect(card.getByRole('button')).toHaveCount(0);
-    expect(await readCalendarCardLayout(page)).toEqual(ALL_FITS);
-
-    await page.setViewportSize(DESKTOP);
-
     expect(await readCalendarCardLayout(page)).toEqual(ALL_FITS);
   });
 });

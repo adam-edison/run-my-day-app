@@ -10,6 +10,8 @@ describe('History days', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -42,6 +44,7 @@ describe('History days', () => {
           steps: { old: steps, new: null },
           status: { old: 'ready' as const, new: null },
           priority: { old: 'none' as const, new: null },
+          notes: { old: '' as const, new: null },
           due: { old: null, new: null },
           repeat: { old: null, new: null },
         },
@@ -50,6 +53,7 @@ describe('History days', () => {
 
     const days = toHistoryDays({
       events,
+      routines: [],
       tasks: [],
       dayAndTimeHistory: [
         {
@@ -109,6 +113,8 @@ describe('History days', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -119,6 +125,8 @@ describe('History days', () => {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Check',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -146,13 +154,16 @@ describe('History days', () => {
           changes: { title: { old: 'Pay rent', new: 'Pay December rent' } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
+          lastCompletedAt: null,
           title: 'Pay December rent',
           status: 'ready' as const,
           priority: 'none' as const,
+          notes: '',
           steps: twoSteps,
           due: null,
           repeat: null,

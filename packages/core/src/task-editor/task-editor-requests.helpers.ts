@@ -8,8 +8,6 @@ import type {
   UpdateTaskRequest,
 } from '../task/task.domain';
 import type {
-  AttemptTaskEditorRequest,
-  DeleteTaskResult,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
@@ -17,6 +15,7 @@ import type {
   TaskEditorApis,
   TaskEditorEvent,
 } from './task-editor.domain';
+import type { AttemptTaskEditorRequest } from './task-editor-actor.domain';
 
 export function createTaskEditorRequest<Request extends TaskIdRequest>(
   taskApi: TaskEditorApiInterface,
@@ -61,6 +60,11 @@ export async function attemptStepDone(
 ): Promise<TaskEditorEvent> {
   try {
     const result = await taskApi.markStepDone(request, signal);
+
+    if (result.type === 'rejected' && result.rejection === 'alreadyDone') {
+      return await toStepFoundDoneEvent(taskApi, request, signal);
+    }
+
     return toStepDoneEvent(result);
   } catch {
     return { type: 'markUnconfirmed' };
@@ -97,19 +101,6 @@ export async function attemptProgressRestore(
   }
 }
 
-export async function attemptTaskDelete(
-  taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
-  signal: AbortSignal
-): Promise<TaskEditorEvent> {
-  try {
-    const result = await taskApi.deleteTask(request, signal);
-    return toDeleteEvent(result);
-  } catch {
-    return { type: 'deleteUnconfirmed' };
-  }
-}
-
 async function attemptTaskLoad(
   { taskApi, dayAndTimeApi }: TaskEditorApis,
   request: TaskIdRequest,
@@ -141,7 +132,23 @@ function toSaveEvent(result: SaveTaskResult): TaskEditorEvent {
     return { type: 'saved', savedTask: result.savedTask };
   }
 
-  return { type: 'saveRefused', rejection: result.rejection };
+  if (result.type === 'routinesTooLong') {
+    const tooLongRoutineNames = result.routineNames;
+    return { type: 'saveRefused', rejection: 'routineTooLong', tooLongRoutineNames };
+  }
+
+  return { type: 'saveRefused', rejection: result.rejection, tooLongRoutineNames: [] };
+}
+
+async function toStepFoundDoneEvent(
+  taskApi: TaskEditorApiInterface,
+  { id }: MarkStepDoneRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  const result = await taskApi.getTask({ id }, signal);
+  return result.type === 'loaded'
+    ? { type: 'stepFoundDone', task: result.task }
+    : { type: 'markRefused', rejection: result.rejection };
 }
 
 function toStepDoneEvent(result: MarkStepDoneResult): TaskEditorEvent {
@@ -150,12 +157,4 @@ function toStepDoneEvent(result: MarkStepDoneResult): TaskEditorEvent {
   }
 
   return { type: 'markRefused', rejection: result.rejection };
-}
-
-function toDeleteEvent(result: DeleteTaskResult): TaskEditorEvent {
-  if (result.type === 'deleted') {
-    return { type: 'deleted' };
-  }
-
-  return { type: 'deleteRefused', rejection: result.rejection };
 }

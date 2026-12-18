@@ -6,7 +6,7 @@ import {
   toContainerTooLongMessage,
 } from '../../src/routine/routine-nesting.helpers';
 
-const wipeCounter = { task: { steps: [{ estimateSeconds: 300 }] } };
+const wipeCounter = { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } };
 
 describe('a routine that would contain itself', () => {
   it('is refused when the routine is its own entry', () => {
@@ -49,9 +49,9 @@ describe('a routine that would contain itself', () => {
 
 describe('routines that would pass 24 hours through a routine inside them', () => {
   it('names the routine that holds the changed routine and would be too long', () => {
-    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600 }] } };
-    const halfHour = { task: { steps: [{ estimateSeconds: 1800 }] } };
-    const hour = { task: { steps: [{ estimateSeconds: 3600 }] } };
+    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600, loopCount: 1 }] } };
+    const halfHour = { task: { steps: [{ estimateSeconds: 1800, loopCount: 1 }] } };
+    const hour = { task: { steps: [{ estimateSeconds: 3600, loopCount: 1 }] } };
     const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
     const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
     const other = { id: 'other', name: 'Other routine', entries: [{ routine: short }] };
@@ -63,8 +63,8 @@ describe('routines that would pass 24 hours through a routine inside them', () =
   });
 
   it('accepts a change that keeps every routine holding it within 24 hours', () => {
-    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600 }] } };
-    const halfHour = { task: { steps: [{ estimateSeconds: 1800 }] } };
+    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600, loopCount: 1 }] } };
+    const halfHour = { task: { steps: [{ estimateSeconds: 1800, loopCount: 1 }] } };
     const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
     const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
     const draft = { ...short, entries: [halfHour, halfHour] };
@@ -79,35 +79,32 @@ describe('routines that would pass 24 hours through a routine inside them', () =
   });
 });
 
-describe('routines nested more than 3 deep', () => {
-  it('saves Morning > Cleaning > Kitchen, 3 deep counting the outer routine', () => {
-    const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
-    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+describe('an included routine that would include another routine', () => {
+  it('saves Cleaning inside Morning', () => {
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [wipeCounter] };
     const draft = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
 
-    expect(findSaveProblems(draft, [kitchen, cleaning, draft])).toEqual([]);
+    expect(findSaveProblems(draft, [cleaning, draft])).toEqual([]);
   });
 
-  it('refuses Counters inside Kitchen, because Morning would then be 4 deep', () => {
-    const counters = { id: 'counters', name: 'Counters routine', entries: [wipeCounter] };
+  it('refuses Kitchen inside Cleaning, because Cleaning is included in Morning', () => {
     const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
-    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [wipeCounter] };
     const morning = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
-    const draft = { ...kitchen, entries: [{ routine: counters }] };
+    const draft = { ...cleaning, entries: [wipeCounter, { routine: kitchen }] };
 
-    expect(findSaveProblems(draft, [counters, kitchen, cleaning, morning])).toEqual([
-      { rejection: 'tooDeep', message: 'Routines can nest at most 3 deep' },
+    expect(findSaveProblems(draft, [kitchen, cleaning, morning])).toEqual([
+      { rejection: 'tooDeep', message: 'An included routine cannot include another routine' },
     ]);
   });
 
-  it('refuses a routine that would itself hold routines 4 deep', () => {
-    const kitchen = { id: 'kitchen', name: 'Kitchen routine', entries: [wipeCounter] };
-    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [{ routine: kitchen }] };
+  it('refuses Morning inside Day, because Morning includes Cleaning', () => {
+    const cleaning = { id: 'cleaning', name: 'Cleaning routine', entries: [wipeCounter] };
     const morning = { id: 'morning', name: 'Morning routine', entries: [{ routine: cleaning }] };
     const draft = { id: 'day', name: 'Day routine', entries: [{ routine: morning }] };
 
-    expect(findSaveProblems(draft, [kitchen, cleaning, morning])).toEqual([
-      { rejection: 'tooDeep', message: 'Routines can nest at most 3 deep' },
+    expect(findSaveProblems(draft, [cleaning, morning])).toEqual([
+      { rejection: 'tooDeep', message: 'An included routine cannot include another routine' },
     ]);
   });
 });

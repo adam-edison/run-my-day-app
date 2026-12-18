@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+import { optionalRepeatSchema } from './repeat.domain';
+import { taskPrioritySchema } from './task-priority.domain';
+import { dueDraftSchema, taskStatusSchema, taskTitleSchema, withRepeatRules } from './task.domain';
+
+export const newTaskStatusSchema = taskStatusSchema.extract(['inbox', 'ready', 'started']);
+
+const newTaskDraftShape = z.strictObject({
+  title: taskTitleSchema,
+  status: newTaskStatusSchema,
+  priority: taskPrioritySchema,
+  due: dueDraftSchema,
+  repeat: optionalRepeatSchema,
+});
+
+export const newTaskDraftSchema = withRepeatRules(newTaskDraftShape);
+
+export interface NewTaskErrors {
+  titleError: string | null;
+  dueError: string | null;
+}
+
+export type NewTaskStatus = z.infer<typeof newTaskStatusSchema>;
+
+export type NewTaskDraft = z.input<typeof newTaskDraftSchema>;
+
+export const emptyNewTaskDraft: NewTaskDraft = {
+  title: '',
+  status: 'inbox',
+  priority: 'none',
+  due: { date: '', time: '' },
+  repeat: null,
+};

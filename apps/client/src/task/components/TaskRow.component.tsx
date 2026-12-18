@@ -35,7 +35,12 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
         </ThemedText>
         <View style={styles.secondLine}>
           {task.dueText !== null && (
-            <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />
+            <DueLine
+              dueText={task.dueText}
+              isOverdue={isOverdue}
+              repeatText={task.repeatText}
+              lastDoneText={task.lastDoneText}
+            />
           )}
           <PriorityMark priority={task.priority} />
         </View>
@@ -48,7 +53,8 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
   const label = toRowLabel(task.title, task.priority);
   const link = (
     <RowLink
-      href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
+      pathname="/tasks/[id]"
+      id={task.id}
       label={label}
       isDisabled={isLinkDisabled}
       style={contentStyle}

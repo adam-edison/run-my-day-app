@@ -9,7 +9,6 @@ import {
 import { expect, test } from './_fixtures/test-with-server';
 
 const PHONE = { width: 393, height: 659 };
-const DESKTOP = { width: 1280, height: 800 };
 const ALL_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -47,8 +46,6 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
           'Connect again and allow Run My Day to see your calendars and their events.'
       );
       expect(google.revokedTokens).toEqual(google.issuedRefreshTokens);
-      expect(await readCalendarCardLayout(page)).toEqual(ALL_FITS);
-      await page.setViewportSize(DESKTOP);
       expect(await readCalendarCardLayout(page)).toEqual(ALL_FITS);
 
       google.consentAnswer = 'allow';

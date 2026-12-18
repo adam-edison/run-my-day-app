@@ -20,8 +20,8 @@ describe('steps with PostgreSQL', () => {
       due: null,
       repeat: null,
       steps: [
-        { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-        { id: floorId, title: 'Floor', estimateSeconds: 600 },
+        { id: dishesId, title: 'Dishes', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+        { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
       ],
       editEventId: null,
     });
@@ -33,8 +33,8 @@ describe('steps with PostgreSQL', () => {
       due: null,
       repeat: null,
       steps: [
-        { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-        { id: floorId, title: 'Mop floor', estimateSeconds: 600 },
+        { id: dishesId, title: 'Dishes', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+        { id: floorId, title: 'Mop floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
       ],
       editEventId: null,
     });
@@ -82,9 +82,15 @@ describe('steps with PostgreSQL', () => {
       due: null,
       repeat: null,
       steps: [
-        { title: 'Counters', estimateSeconds: 300 },
-        { title: 'Floor', estimateSeconds: 300 },
-        { id: firstStep.id, title: 'Clean kitchen', estimateSeconds: 300 },
+        { title: 'Counters', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+        { title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+        {
+          id: firstStep.id,
+          title: 'Clean kitchen',
+          estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+        },
       ],
     });
     const list = await client.get('/api/tasks');
@@ -95,6 +101,8 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Clean kitchen',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -104,6 +112,8 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -111,6 +121,8 @@ describe('steps with PostgreSQL', () => {
         id: expect.any(String),
         title: 'Floor',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready',
         timeSpentSeconds: null,
       },

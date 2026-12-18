@@ -1,3 +1,4 @@
+import { screen, type userEvent } from '@testing-library/react-native';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 
@@ -10,15 +11,19 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     id: `${id}-step-${index}`,
     title: `Step ${index + 1}`,
     estimateSeconds: minutes * 60,
+    loopCount: 1,
+    waitForDone: false,
     status: 'ready' as const,
     timeSpentSeconds: null,
   }));
   return {
     id,
     createdAt: '2026-12-10T09:00:00.000Z',
+    lastCompletedAt: null,
     title,
     status: 'ready',
     priority: 'none',
+    notes: '',
     steps,
     due: null,
     repeat: null,
@@ -31,7 +36,7 @@ export function toRoutine(id: string, name: string, contents: (Task | Routine)[]
       ? { id: `${id}-entry-${index}`, task: content }
       : { id: `${id}-entry-${index}`, routine: content }
   );
-  return { id, createdAt: '2026-12-10T10:00:00.000Z', name, entries };
+  return { id, createdAt: '2026-12-10T10:00:00.000Z', name, isArchived: false, entries };
 }
 
 export function createRoutineClients(
@@ -48,4 +53,13 @@ export function createRoutineClients(
 export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
   const entries = routineApi.savedRequests.at(-1)?.entries;
   return entries?.map(entry => ('taskId' in entry ? entry.taskId : entry.routineId));
+}
+
+export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
+  await user.press(await screen.findByRole('button', { name: /^Add a task or routine/ }));
+  return screen.getByLabelText('Task or routine');
+}
+
+export function getAddOpener() {
+  return screen.getByRole('button', { name: /^Add a task or routine/ });
 }

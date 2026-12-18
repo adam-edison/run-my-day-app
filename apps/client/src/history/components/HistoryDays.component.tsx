@@ -1,5 +1,7 @@
-import { historyKindLabels } from '@run-my-day/core/history-screen';
+import { historyKindLabels, toUnbrokenChangeText } from '@run-my-day/core/history-screen';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
+import MessageSquare from 'lucide-react-native/icons/message-square';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import { View } from 'react-native';
 
@@ -10,8 +12,10 @@ import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../th
 import type { HistoryDaysProps } from '../history.domain';
 
 const kindIcons = {
+  routine: RefreshCw,
   task: SquareCheck,
   step: CircleCheck,
+  comment: MessageSquare,
 };
 
 export function HistoryDays({ days }: HistoryDaysProps) {
@@ -41,7 +45,7 @@ export function HistoryDays({ days }: HistoryDaysProps) {
                 <View style={styles.details}>
                   <ThemedText style={styles.title}>{entry.title}</ThemedText>
                   <ThemedText variant="muted" style={styles.change}>
-                    {entry.change}
+                    {toUnbrokenChangeText(entry.change)}
                   </ThemedText>
                 </View>
                 <ThemedText variant="muted" style={styles.kind}>

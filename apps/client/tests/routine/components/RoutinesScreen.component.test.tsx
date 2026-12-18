@@ -1,6 +1,7 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { FailingRoutineListApiFake } from '../../_fakes/routine/failing-routine-list-api.fake';
+import { PendingRoutineSaveApiFake } from '../../_fakes/routine/pending-routine-save-api.fake';
 import { RefusingRoutineSaveApiFake } from '../../_fakes/routine/refusing-routine-save-api.fake';
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -20,15 +21,18 @@ describe('routines screen', () => {
         id: 'morning',
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Morning routine',
+        isArchived: false,
         entries: [
           {
             id: 'e1',
             task: {
               id: 'shower',
               createdAt: '2026-12-10T09:00:00.000Z',
+              lastCompletedAt: null,
               title: 'Shower',
               status: 'ready',
               priority: 'none',
+              notes: '',
               due: null,
               repeat: null,
               steps: [
@@ -36,6 +40,8 @@ describe('routines screen', () => {
                   id: 's1',
                   title: 'Wash',
                   estimateSeconds: 600,
+                  loopCount: 1,
+                  waitForDone: false,
                   status: 'ready',
                   timeSpentSeconds: null,
                 },
@@ -43,6 +49,8 @@ describe('routines screen', () => {
                   id: 's2',
                   title: 'Dry',
                   estimateSeconds: 300,
+                  loopCount: 1,
+                  waitForDone: false,
                   status: 'ready',
                   timeSpentSeconds: null,
                 },
@@ -51,7 +59,13 @@ describe('routines screen', () => {
           },
         ],
       },
-      { id: 'evening', createdAt: '2026-12-10T11:00:00.000Z', name: 'Bedtime', entries: [] },
+      {
+        id: 'evening',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        name: 'Bedtime',
+        isArchived: false,
+        entries: [],
+      },
     ]);
 
     await openTasks(createAppClientsFake({ routineApi }), '/routines');
@@ -69,6 +83,32 @@ describe('routines screen', () => {
     expect(screen.getByRole('tab', { name: 'Routines 2' })).toBeSelected();
   });
 
+  it('leaves the archived "Cleaning routine" out of the list and the count', async () => {
+    const routineApi = new RoutineApiFake([
+      {
+        id: 'cleaning',
+        createdAt: '2026-12-10T10:00:00.000Z',
+        name: 'Cleaning routine',
+        isArchived: true,
+        entries: [],
+      },
+      {
+        id: 'evening',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        name: 'Bedtime',
+        isArchived: false,
+        entries: [],
+      },
+    ]);
+
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+
+    const list = await screen.findByLabelText('Routines');
+    expect(within(list).getByText('Bedtime')).toBeOnTheScreen();
+    expect(within(list).queryByText('Cleaning routine')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
+  });
+
   it('adds a routine with the typed name and clears the field', async () => {
     const user = userEvent.setup();
     await openTasks(createAppClientsFake(), '/routines');
@@ -81,6 +121,39 @@ describe('routines screen', () => {
     expect(screen.getByText('0 tasks · 0 steps · 0 min')).toBeOnTheScreen();
     expect(field).toHaveDisplayValue('');
     expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
+  });
+
+  it('keeps Add routine disabled until the name has text, then adds the routine with it', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+
+    expect(screen.getByPlaceholderText('Type here to create a routine')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
+
+    const field = screen.getByLabelText('Routine name');
+    await user.type(field, 'Morning routine');
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeEnabled();
+    await user.press(screen.getByRole('button', { name: 'Add routine' }));
+
+    expect(await screen.findByText('Morning routine')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
+  });
+
+  it('empties the name and removes the name error when the user presses Clear', async () => {
+    const user = userEvent.setup();
+    await openTasks(createAppClientsFake(), '/routines');
+    await screen.findByText('No routines yet.');
+    const field = screen.getByLabelText('Routine name');
+
+    await user.type(field, ' ', { submitEditing: true });
+    expect(await screen.findByText('Enter a name.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Clear' }));
+
+    expect(field).toHaveDisplayValue('');
+    expect(screen.queryByText('Enter a name.')).toBeNull();
+    expect(screen.getByText('No routines yet.')).toBeOnTheScreen();
   });
 
   it('shows "Enter a name." for a name of only spaces and adds nothing', async () => {
@@ -130,5 +203,24 @@ describe('routines screen', () => {
     expect(routinesTab).toHaveAccessibleName('Routines 0');
     expect(tasksTab).toHaveAccessibleName('Tasks');
     expect(otherTabs).toEqual([]);
+  });
+
+  it('keeps the field open during a save, and keeps the name typed during it', async () => {
+    const routineApi = new PendingRoutineSaveApiFake();
+    await openTasks(createAppClientsFake({ routineApi }), '/routines');
+    await screen.findByText('No routines yet.');
+    const user = userEvent.setup();
+    const field = screen.getByLabelText('Routine name');
+
+    await user.type(field, 'Evening routine', { submitEditing: true, skipBlur: true });
+
+    expect(await screen.findByText('Adding routine…')).toBeOnTheScreen();
+    expect(field).toBeEnabled();
+
+    await user.type(field, 'Weekend', { skipBlur: true });
+    await act(() => routineApi.finishSave());
+
+    expect(await screen.findByText('Evening routine')).toBeOnTheScreen();
+    expect(field).toHaveDisplayValue('Weekend');
   });
 });

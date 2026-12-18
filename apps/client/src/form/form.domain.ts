@@ -1,7 +1,17 @@
-import type { ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type {
+  Animated,
+  GestureResponderEvent,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
+
+import type { UnconfirmedSave } from './save-status.domain';
 
 export interface FormErrorMessageProps {
   message: string | null;
@@ -39,6 +49,13 @@ export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
 }
 
+export interface SearchFieldProps {
+  label: string;
+  value: string;
+  style?: ComponentProps<typeof View>['style'];
+  onChangeText: (value: string) => void;
+}
+
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 
 export interface ButtonProps {
@@ -62,6 +79,14 @@ export interface SubmitButtonProps {
 export interface Choice {
   value: string;
   label: string;
+  isDisabled?: boolean;
+}
+
+export interface ChoiceOptionProps {
+  choice: Choice;
+  isSelected: boolean;
+  isOneLine?: boolean;
+  onChoose: (value: string) => void;
 }
 
 export interface ChoiceFieldProps {
@@ -129,6 +154,15 @@ export interface IconButtonProps {
   caption?: string;
   disabled?: boolean;
   isSkippedByTab?: boolean;
+  menuState?: 'open' | 'closed';
+  isPressed?: boolean;
+  tone?: 'muted' | 'destructive';
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface FieldClearButtonProps {
+  label: string;
+  disabled?: boolean;
   onPress: () => void;
 }
 
@@ -149,10 +183,11 @@ export interface IconProps {
   'aria-hidden'?: boolean;
 }
 
-interface UnconfirmedSave {
-  message: string;
-  actionTitle: string;
-  onAction: () => void;
+export interface WebKeyPress {
+  key: string;
+  isComposing?: boolean;
+  keyCode?: number;
+  shiftKey?: boolean;
 }
 
 export interface AddFormTexts {
@@ -171,38 +206,11 @@ export interface AddFormProps {
   isSaving: boolean;
   unconfirmedSave: UnconfirmedSave | null;
   autoFocus?: boolean;
+  leading?: ReactNode;
   fieldProps?: TextInputProps;
+  fieldRef?: Ref<ComponentRef<typeof TextInput>>;
   onChangeValue: (value: string) => void;
   onSubmit: () => void;
-}
-
-export interface RowSelectToggleProps {
-  name: string;
-  isSelected: boolean;
-  height: number;
-  onToggle: () => void;
-}
-
-export interface RowDragHandleProps {
-  name: string;
-  height: number;
-  isDraggable: boolean;
-  onMove?: (offset: number) => void;
-}
-
-export interface MoveButtonsProps {
-  name: string;
-  index: number;
-  count: number;
-  canMove: boolean;
-  onMove: (toIndex: number) => void;
-}
-
-export interface SelectAllToggleProps {
-  isAllSelected: boolean;
-  canSelect: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
 }
 
 export interface LeaveConfirmationProps {

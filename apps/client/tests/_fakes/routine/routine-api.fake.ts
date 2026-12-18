@@ -7,6 +7,7 @@ import {
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
+  ArchiveRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   SaveRoutineResult,
@@ -22,6 +23,7 @@ const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
+  readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
   private nextId = 1;
@@ -40,6 +42,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       id: `routine-${this.nextId}`,
       createdAt: '2026-12-18T06:00:00.000Z',
       name,
+      isArchived: false,
       entries: [],
     };
     this.nextId += 1;
@@ -92,6 +95,30 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate
     );
+    return { type: 'saved', routine: structuredClone(routine) };
+  }
+
+  archiveRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, true);
+  }
+
+  restoreRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, false);
+  }
+
+  protected async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean
+  ): Promise<ArchiveRoutineResult> {
+    this.archiveRequests.push({ id, isArchived });
+    const stored = this.routines.find(candidate => candidate.id === id);
+
+    if (stored === undefined) {
+      return notFound;
+    }
+
+    const routine = { ...stored, isArchived };
+    this.routines = this.routines.map(candidate => (candidate.id === id ? routine : candidate));
     return { type: 'saved', routine: structuredClone(routine) };
   }
 }
