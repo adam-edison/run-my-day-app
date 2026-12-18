@@ -15,7 +15,7 @@ describe('OpenAPI schemas', () => {
       expect(problems).toEqual([]);
     });
 
-    it('documents reading, saving, and deleting a task by ID', async () => {
+    it('documents reading and saving a task by ID, with no way to delete it', async () => {
       const generator = new OpenAPIGenerator({
         schemaConverters: [new ZodToJsonSchemaConverter()],
       });
@@ -24,8 +24,23 @@ describe('OpenAPI schemas', () => {
       expect(document.paths?.['/tasks/{id}']).toMatchObject({
         get: { summary: 'Get a task' },
         patch: { summary: "Save a task's title, status, notes, steps, and due date" },
-        delete: { summary: 'Delete a task' },
       });
+      expect(document.paths?.['/tasks/{id}']).not.toHaveProperty('delete');
+    });
+
+    it('documents archiving and restoring a routine by ID, with no way to delete it', async () => {
+      const generator = new OpenAPIGenerator({
+        schemaConverters: [new ZodToJsonSchemaConverter()],
+      });
+      const document = await generator.generate(contract);
+
+      expect(document.paths?.['/routines/{id}/archive']).toMatchObject({
+        post: { summary: 'Archive a routine' },
+      });
+      expect(document.paths?.['/routines/{id}/restore']).toMatchObject({
+        post: { summary: 'Restore an archived routine' },
+      });
+      expect(document.paths?.['/routines/{id}']).not.toHaveProperty('delete');
     });
   });
 

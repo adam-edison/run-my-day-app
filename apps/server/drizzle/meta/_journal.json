@@ -180,6 +180,13 @@
     {
       "idx": 25,
       "version": "7",
+      "when": 1798741009000,
+      "tag": "0028_archive_tasks_and_routines",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
       "when": 1798827409000,
       "tag": "0029_google_calendar_connection",
       "breakpoints": true

@@ -1,0 +1,25 @@
+import type { NewActivityEvent } from './activity-log.domain';
+
+export type StepChangeEvent = Extract<
+  NewActivityEvent,
+  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
+>;
+
+export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
+
+export type StepState =
+  | { type: 'missing' }
+  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
+
+export type PresentStepState = Extract<StepState, { type: 'present' }>;
+
+export interface StepChange {
+  stepId: string;
+  before: StepState;
+  after: StepState;
+}
+
+export interface StepEventFields {
+  itemId: string;
+  occurredAt: string;
+}

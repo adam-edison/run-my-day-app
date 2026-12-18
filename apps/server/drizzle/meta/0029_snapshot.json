@@ -1,6 +1,6 @@
 {
   "id": "e36afb97-4623-4044-bd4f-2b2bd5045ac0",
-  "prevId": "b94be141-c7a6-4b56-9541-a53e9ffcec3c",
+  "prevId": "8be373db-1f48-46c7-92fd-60246758bd28",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -936,6 +936,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -1657,7 +1664,7 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled')"
+          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

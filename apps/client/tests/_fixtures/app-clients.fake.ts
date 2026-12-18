@@ -18,6 +18,7 @@ import type {
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
 import type { AuthorizationPageInterface } from '../../src/calendar/calendar.domain';
+import type { ConnectionEventsInterface } from '../../src/connection/connection.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
@@ -31,6 +32,7 @@ import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
+import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
@@ -51,6 +53,7 @@ interface AppClientFakes {
   routineApi?: AppClients['routineApi'];
   taskCommentApi?: TaskCommentApiInterface;
   healthApi?: HealthApiInterface;
+  connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   calendarApi?: CalendarApiInterface;
@@ -72,7 +75,14 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
   const calendarClients = createCalendarClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients, ...calendarClients };
+  const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
+  return {
+    ...dataClients,
+    ...authenticationClients,
+    ...appUpdateClients,
+    ...calendarClients,
+    connectionEvents,
+  };
 }
 
 function createCalendarClientsFake({
