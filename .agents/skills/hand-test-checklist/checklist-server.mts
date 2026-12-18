@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { decisionSection, handleDecision } from './decisions.mts';
+import { handleDesign } from './designs.mts';
 import {
   PLACES,
   caseKey,
@@ -374,6 +375,7 @@ createServer((request, response) => {
   }
   if (handleScreenshot(request, response)) return;
   if (handleDecision(request, response, STYLE)) return;
+  if (handleDesign(request, response)) return;
   const ticketMatch = path.match(/^\/(\d+)$/);
   try {
     const html = ticketMatch ? ticketPage(ticketMatch[1]) : indexPage();
