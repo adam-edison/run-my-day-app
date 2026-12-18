@@ -1,38 +1,35 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { createHash, randomUUID } from 'node:crypto';
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
-import { homedir } from 'node:os';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { decisionSection, handleDecision } from './decisions.mts';
-import { lineKinds, splitCases } from './fences.mts';
+import {
+  PLACES,
+  caseKey,
+  casesToTest,
+  escapeHtml,
+  latestResult,
+  listTickets,
+  readCopies,
+  readHandTest,
+  readMergeQueue,
+  readPasses,
+  stepsFile,
+  type TestCase,
+} from './hand-tests.mts';
+import { routineSections } from './routine-sections.mts';
+import { runRoutineSteps } from './routine-steps.mts';
+import { realTools } from './routine-tools.mts';
+import type { RoutinePullRequest } from './routine.mts';
 
 const PORT = 3099;
-const STEPS_FOLDER = '/tmp';
-const COPIES_FILE = '/tmp/test-copy/copies.json';
-const MERGE_QUEUE_FILE = '/tmp/test-copy/merge-queue.json';
-const RESULTS_FOLDER = `${homedir()}/run-my-day-hand-tests/results`;
-const SCREENSHOTS_FOLDER = `${RESULTS_FOLDER}/screenshots`;
+const SCREENSHOTS_FOLDER = `${PLACES.resultsFolder}/screenshots`;
 mkdirSync(SCREENSHOTS_FOLDER, { recursive: true });
-const PASSES_FOLDER = `${RESULTS_FOLDER}/passes`;
-mkdirSync(PASSES_FOLDER, { recursive: true });
+mkdirSync(PLACES.passesFolder, { recursive: true });
 
-interface PullRequest {
-  number: number;
-  title: string;
-  url: string;
-  headRefName: string;
-  headRefOid: string;
+interface PullRequest extends RoutinePullRequest {
   statusCheckRollup: CheckRun[];
   mergeable: string;
-  isDraft: boolean;
 }
 
 interface CheckRun {
@@ -43,28 +40,6 @@ interface CheckRun {
 
 type CheckState = 'passing' | 'running' | 'failing';
 
-interface QueuedMerge {
-  number: number;
-  reason: string;
-}
-
-interface TestCase {
-  title: string;
-  preconditions: string;
-  steps: string[];
-  expected: string[];
-}
-
-interface HandTest {
-  title: string;
-  preconditions: string;
-  cases: TestCase[];
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
 function formatText(text: string): string {
   return escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -73,74 +48,12 @@ function formatText(text: string): string {
     .replace(/\[assumption\]/g, '<span class="assumption">assumption</span>');
 }
 
-function readCopies(): Record<string, string> {
-  return existsSync(COPIES_FILE) ? JSON.parse(readFileSync(COPIES_FILE, 'utf8')) : {};
-}
-
-function readList(block: string, label: string): string[] {
-  const items: string[] = [];
-  const lines = block.split('\n');
-  const kinds = lineKinds(lines);
-  let inside = false;
-  let indent = 0;
-  let code: string[] = [];
-  lines.forEach((line, index) => {
-    const kind = kinds[index];
-    if (kind === 'open') [indent, code] = [line.search(/\S/), []];
-    if (kind === 'code') code.push(line.slice(Math.min(indent, line.search(/\S|$/))));
-    const ownsCode = inside && items.length > 0;
-    if (kind === 'close' && ownsCode) items.push(`${items.pop()}\n${code.join('\n')}`);
-    if (kind !== 'text') return;
-    if (/^[A-Z][a-z]+:/.test(line)) {
-      inside = line.startsWith(`${label}:`);
-      return;
-    }
-    const item = line.match(/^\s*(?:\d+\.|-)\s+(.*)$/)?.[1]?.trim();
-    if (inside && item) items.push(item);
-  });
-  return items;
-}
-
-function readLine(block: string, label: string): string {
-  return block.match(new RegExp(`^${label}:[ \\t]*(\\S.*)$`, 'm'))?.[1]?.trim() ?? '';
-}
-
-function readHandTest(ticket: string): HandTest {
-  const text = readFileSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`, 'utf8');
-  const [head, ...blocks] = splitCases(text);
-  const heading = head.match(/^# (.+)$/m)?.[1] ?? `Ticket ${ticket}`;
-  const title = heading.replace(/^Hand test for (#\d+:\s*)?/, '');
-  const cases = blocks.map(block => ({
-    title: block.split('\n')[0].replace(/^\d+\.\s*/, '').trim(),
-    preconditions: readLine(block, 'Preconditions'),
-    steps: readList(block, 'Steps'),
-    expected: readList(block, 'Expected'),
-  }));
-  return { title, preconditions: readLine(head, 'Preconditions'), cases };
-}
-
-function listTickets(): string[] {
-  const copies = readCopies();
-  return readdirSync(STEPS_FOLDER)
-    .map(name => name.match(/^test-steps-(\d+)\.md$/)?.[1])
-    .filter((ticket): ticket is string => Boolean(ticket && copies[ticket]));
-}
-
 const STYLE = readFileSync(new URL('./checklist.css', import.meta.url), 'utf8');
 const SCRIPT = readFileSync(new URL('./checklist.js', import.meta.url), 'utf8');
 
-function caseKey(testCase: TestCase): string {
-  return createHash('sha256').update(JSON.stringify(testCase)).digest('hex').slice(0, 16);
-}
-
-function readPasses(ticket: string): Record<string, string> {
-  const file = `${PASSES_FOLDER}/${ticket}.json`;
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-}
-
 function recordPasses(ticket: string, results: ResultEntry[]) {
-  const passes = readPasses(ticket);
-  const cases = readHandTest(ticket).cases;
+  const passes = readPasses(PLACES, ticket);
+  const cases = readHandTest(PLACES, ticket).cases;
   for (const entry of results) {
     const testCase = cases[Number(entry.step) - 1];
     if (!testCase) continue;
@@ -148,12 +61,7 @@ function recordPasses(ticket: string, results: ResultEntry[]) {
     if (entry.result === 'passed') passes[key] ??= new Date().toISOString();
     if (entry.result === 'failed') delete passes[key];
   }
-  writeFileSync(`${PASSES_FOLDER}/${ticket}.json`, JSON.stringify(passes, null, 2));
-}
-
-function casesToTest(ticket: string): number {
-  const passes = readPasses(ticket);
-  return readHandTest(ticket).cases.filter(testCase => !passes[caseKey(testCase)]).length;
+  writeFileSync(`${PLACES.passesFolder}/${ticket}.json`, JSON.stringify(passes, null, 2));
 }
 
 function earlierPassNote(passedAt: string | undefined, hasEarlierPasses: boolean): string {
@@ -240,7 +148,7 @@ function reportOnce(reported: Set<string>, key: string, line: string) {
 }
 
 function reportFailingChecks() {
-  const queued = new Set(readMergeQueue().map(entry => entry.number));
+  const queued = new Set(readMergeQueue(PLACES).map(entry => entry.number));
   for (const pullRequest of readOpenPullRequests()) {
     const key = `${pullRequest.number}-${pullRequest.headRefOid}`;
     if (queued.has(pullRequest.number) && checkState(pullRequest) === 'failing') {
@@ -263,10 +171,6 @@ function readCriticalTickets(): Set<string> {
   }
 }
 
-function readMergeQueue(): QueuedMerge[] {
-  return existsSync(MERGE_QUEUE_FILE) ? JSON.parse(readFileSync(MERGE_QUEUE_FILE, 'utf8')) : [];
-}
-
 function pullRequestLinks(ticket: string, pullRequests: PullRequest[]): string {
   const links = pullRequests
     .filter(pullRequest => pullRequest.headRefName.startsWith(`${ticket}-`))
@@ -277,7 +181,7 @@ function pullRequestLinks(ticket: string, pullRequests: PullRequest[]): string {
 
 function mergeSection(pullRequests: PullRequest[]): string {
   const open = new Map(pullRequests.map(pullRequest => [pullRequest.number, pullRequest]));
-  const rows = readMergeQueue()
+  const rows = readMergeQueue(PLACES)
     .filter(entry => open.has(entry.number))
     .map(entry => {
       const pullRequest = open.get(entry.number) as PullRequest;
@@ -291,19 +195,12 @@ function mergeSection(pullRequests: PullRequest[]): string {
   return `<h1>Ready to merge, in this order</h1>${list}`;
 }
 
-function latestResult(ticket: string): string | undefined {
-  return readdirSync(RESULTS_FOLDER)
-    .filter(name => name.startsWith(`${ticket}-`))
-    .map(name => `${RESULTS_FOLDER}/${name}`)
-    .sort((first, second) => statSync(second).mtimeMs - statSync(first).mtimeMs)[0];
-}
-
 function stepsChangedAt(ticket: string): number {
-  return statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
+  return statSync(stepsFile(PLACES, ticket)).mtimeMs;
 }
 
 function submittedAt(ticket: string): number | undefined {
-  const latest = latestResult(ticket);
+  const latest = latestResult(PLACES, ticket);
   return latest ? statSync(latest).mtimeMs : undefined;
 }
 
@@ -314,11 +211,11 @@ function countResults(report: string, caseCount: number) {
 }
 
 function isWaiting(ticket: string): boolean {
-  return casesToTest(ticket) > 0;
+  return casesToTest(PLACES, ticket) > 0;
 }
 
 function lastSubmission(ticket: string, caseCount: number): string {
-  const latest = latestResult(ticket);
+  const latest = latestResult(PLACES, ticket);
   if (!latest) return 'Not submitted yet';
   const submittedAt = new Date(statSync(latest).mtimeMs);
   const dateFormat: Intl.DateTimeFormatOptions = {
@@ -353,10 +250,10 @@ function toCopyAddress(text: string, address: string): string {
 }
 
 function ticketPage(ticket: string): string {
-  const handTest = readHandTest(ticket);
-  const address = readCopies()[ticket];
-  const version = statSync(`${STEPS_FOLDER}/test-steps-${ticket}.md`).mtimeMs;
-  const passes = readPasses(ticket);
+  const handTest = readHandTest(PLACES, ticket);
+  const address = readCopies(PLACES)[ticket] ?? '';
+  const version = statSync(stepsFile(PLACES, ticket)).mtimeMs;
+  const passes = readPasses(PLACES, ticket);
   const sections = handTest.cases
     .map((testCase, index) => caseSection(testCase, index, passes))
     .join('\n');
@@ -374,10 +271,10 @@ ${sections}</main>
 }
 
 function indexRow(ticket: string, address: string, pullRequests: PullRequest[]): string {
-  const handTest = readHandTest(ticket);
+  const handTest = readHandTest(PLACES, ticket);
   const caseCount = handTest.cases.length;
   const link = `<a href="/${ticket}"><b>#${ticket}</b> ${escapeHtml(handTest.title)}</a>`;
-  const toTest = casesToTest(ticket);
+  const toTest = casesToTest(PLACES, ticket);
   const plural = (count: number) => (count === 1 ? 'test case' : 'test cases');
   const toTestText =
     toTest === caseCount
@@ -389,9 +286,9 @@ function indexRow(ticket: string, address: string, pullRequests: PullRequest[]):
 }
 
 function indexPage(): string {
-  const copies = readCopies();
+  const copies = readCopies(PLACES);
   const pullRequests = readOpenPullRequests();
-  const tickets = listTickets();
+  const tickets = listTickets(PLACES);
   const critical = readCriticalTickets();
   const rank = (ticket: string) => (critical.has(ticket) ? 0 : 1);
   const waiting = tickets
@@ -405,8 +302,9 @@ function indexPage(): string {
   const list = (tickets: string[]) => `<ol class="index">${rows(tickets)}</ol>`;
   const waitingList = waiting.length ? list(waiting) : '<p>Nothing waiting.</p>';
   const submittedList = submitted.length ? list(submitted) : '';
+  const sections = routineSections(PLACES, pullRequests);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Hand tests</title><style>${STYLE}</style></head>
-<body><main>${decisionSection()}${mergeSection(pullRequests)}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}</main></body></html>`;
+<body><main>${decisionSection()}${mergeSection(pullRequests)}${sections.notes}<h1>Waiting for you</h1>${waitingList}<h1>Already submitted</h1>${submittedList}${sections.notSetUp}${sections.leftovers}</main></body></html>`;
 }
 
 interface ResultEntry {
@@ -468,7 +366,7 @@ createServer((request, response) => {
       recordPasses(ticket, results);
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
       const report = `# Hand test results for #${ticket}\n\n${lines.join('\n')}\n`;
-      writeFileSync(`${RESULTS_FOLDER}/${ticket}-${stamp}.md`, report);
+      writeFileSync(`${PLACES.resultsFolder}/${ticket}-${stamp}.md`, report);
       console.log(`RESULTS ${ticket}`);
       response.writeHead(200).end('ok');
     });
@@ -488,16 +386,31 @@ createServer((request, response) => {
 setInterval(reportFailingChecks, 60_000);
 reportFailingChecks();
 
-let isUpdating = false;
+const routine = {
+  places: PLACES,
+  tools: realTools(PLACES),
+  reported: new Set<string>(),
+  hasStartedDevServer: false,
+};
+let isRunning = false;
 
-function updateCopies() {
-  if (isUpdating) return;
-  isUpdating = true;
-  const script = new URL('./update-copies.mts', import.meta.url).pathname;
-  spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' }).on('exit', () => {
-    isUpdating = false;
-  });
+async function runEachMinute() {
+  if (isRunning) return;
+  isRunning = true;
+  try {
+    await runRoutineSteps(routine);
+  } catch (error) {
+    console.log(`AUTO FAILED: ${String(error).split('\n')[0]}`);
+  }
+  await updateCopies();
+  isRunning = false;
 }
 
-setInterval(updateCopies, 60_000);
-updateCopies();
+function updateCopies(): Promise<void> {
+  const script = new URL('./update-copies.mts', import.meta.url).pathname;
+  const child = spawn(process.execPath, [...process.execArgv, script], { stdio: 'inherit' });
+  return new Promise(done => child.on('close', () => done()));
+}
+
+setInterval(() => void runEachMinute(), 60_000);
+void runEachMinute();
