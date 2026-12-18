@@ -1,3 +1,4 @@
+import { maxTaskEstimateSeconds } from './step-limits.domain';
 import type { EstimatedStep } from './task-edit.domain';
 
 const SECONDS_PER_MINUTE = 60;
@@ -5,6 +6,10 @@ const SECONDS_PER_HOUR = 3600;
 
 export function toTaskEstimateSeconds(steps: EstimatedStep[]): number {
   return steps.reduce((total, step) => total + step.estimateSeconds * step.loopCount, 0);
+}
+
+export function isTaskTooLong(steps: EstimatedStep[]): boolean {
+  return toTaskEstimateSeconds(steps) > maxTaskEstimateSeconds;
 }
 
 export function toTaskEstimateText(steps: EstimatedStep[]): string {
