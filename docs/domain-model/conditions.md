@@ -48,4 +48,4 @@ A condition is stored on the item that it changes.
 
 Conditions can never be circular: no task's unlock conditions can lead back to itself.
 
-Deleting anything that an unmet condition points at is refused, such as a level that an unreached goal points at, or a task that another task's unlock condition points at.
+Deleting anything that an unmet condition points at is refused, such as a level that an unreached goal points at. A task is never deleted, and archiving a task that another task's unlock condition points at is refused.

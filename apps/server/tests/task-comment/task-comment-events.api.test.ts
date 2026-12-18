@@ -54,49 +54,41 @@ describe('task comment events and locks in the API', () => {
     expect(log.body.json.filter(isCommentEvent)).toEqual([]);
   });
 
-  it('records a deletion with the old text and the task for each comment of a deleted task', async () => {
+  it('refuses to add, edit, or delete a comment on an archived task', async () => {
     const { client, taskId } = await openTaskWithComments(userId);
-    const worn = await client.post('/rpc/taskComments/add').send({
+    const add = await client.post('/rpc/taskComments/add').send({
+      json: { taskId, text: 'Valve ordered', operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' },
+    });
+    const { id } = add.body.json;
+    const task = await client.post('/rpc/tasks/get').send({ json: { id: taskId } });
+    const [step] = task.body.json.steps;
+    await client.post('/rpc/tasks/update').send({
       json: {
-        taskId,
-        text: 'Plumber says the valve is worn',
-        operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+        id: taskId,
+        title: 'Fix sink',
+        status: 'archived',
+        steps: [{ id: step.id, title: 'Fix sink', estimateSeconds: step.estimateSeconds }],
+        due: null,
+        repeat: null,
+        editEventId: null,
       },
     });
-    const ordered = await client.post('/rpc/taskComments/add').send({
+
+    const addOnArchived = await client.post('/rpc/taskComments/add').send({
       json: {
         taskId,
-        text: 'Valve ordered',
+        text: 'Valve replaced',
         operationId: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
       },
     });
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id: taskId } });
-    const log = await client.post('/rpc/activityLog/list').send({ json: {} });
-    const deletions = log.body.json
-      .filter(isCommentEvent)
-      .filter((event: { eventType: string }) => event.eventType === 'deleted');
+    const edit = await client
+      .post('/rpc/taskComments/edit')
+      .send({ json: { taskId, id, text: 'Valve replaced on Friday' } });
+    const deleted = await client.post('/rpc/taskComments/delete').send({ json: { taskId, id } });
+    const list = await client.post('/rpc/taskComments/list').send({ json: { taskId } });
 
-    expect(deleted.status).toBe(200);
-    expect(deletions).toEqual([
-      {
-        id: expect.any(String),
-        occurredAt: '2026-12-10T10:00:00.000Z',
-        itemType: 'comment',
-        itemId: ordered.body.json.id,
-        taskId,
-        eventType: 'deleted',
-        changes: { text: { old: 'Valve ordered', new: null } },
-      },
-      {
-        id: expect.any(String),
-        occurredAt: '2026-12-10T10:00:00.000Z',
-        itemType: 'comment',
-        itemId: worn.body.json.id,
-        taskId,
-        eventType: 'deleted',
-        changes: { text: { old: 'Plumber says the valve is worn', new: null } },
-      },
-    ]);
+    expect([addOnArchived.status, edit.status, deleted.status]).toEqual([423, 423, 423]);
+    expect(list.body.json).toEqual([add.body.json]);
   });
 
   it('refuses to add, edit, or delete a comment on a Done task', async () => {

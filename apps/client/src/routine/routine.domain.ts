@@ -2,6 +2,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { ReactNode } from 'react';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { TaskSummary } from '../task/task.domain';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -40,6 +41,7 @@ export interface EntryActions {
 export type EntryItem = { entry: EntryDraft } & ({ task: TaskSummary } | { routine: Routine });
 
 export interface EntryListProps {
+  undoControls: UndoControls;
   entries: EntryItem[];
   entriesError: string | null;
   canEdit: boolean;
@@ -58,11 +60,13 @@ export interface EntryRowProps {
 }
 
 export interface RoutineEditorBarProps {
+  undoControls: UndoControls;
   canEdit: boolean;
   onSelect: () => void;
 }
 
 export interface EntrySelectionBarProps {
+  undoControls: UndoControls;
   selectedCount: number;
   entryCount: number;
   canEdit: boolean;

@@ -1,5 +1,6 @@
+import Archive from 'lucide-react-native/icons/archive';
+import ArchiveRestore from 'lucide-react-native/icons/archive-restore';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import Trash2 from 'lucide-react-native/icons/trash-2';
 
 import { IconButton } from './IconButton.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
@@ -8,10 +9,12 @@ import type { EditorHeaderActionsProps } from '../editor.domain';
 export function EditorHeaderActions({
   phase,
   backLabel,
-  deleteLabel,
+  archiveLabel,
+  isArchived,
+  canArchive,
   onLeave,
   onClose,
-  onDelete,
+  onArchive,
 }: EditorHeaderActionsProps) {
   const isLoaded = phase !== 'loading' && phase !== 'loadFailed';
   const canAct = phase === 'ready' || !isLoaded;
@@ -26,7 +29,12 @@ export function EditorHeaderActions({
       />
     ),
     end: isLoaded ? (
-      <IconButton label={deleteLabel} icon={Trash2} disabled={!canAct} onPress={onDelete} />
+      <IconButton
+        label={archiveLabel}
+        icon={isArchived ? ArchiveRestore : Archive}
+        disabled={!canAct || !canArchive}
+        onPress={onArchive}
+      />
     ) : null,
   });
 

@@ -9,8 +9,13 @@ import type {
   RoutineRejection,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
-import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
+import type {
+  SaveStatus,
+  SaveTiming,
+  TaskEditorApiInterface,
+} from '../task-editor/task-editor.domain';
 import type { Task, TaskRejection } from '../task/task.domain';
+import type { CreatedTaskInput, CreatedTaskProblem } from './created-task.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
@@ -22,8 +27,19 @@ export interface RoutineDraft {
   entries: EntryDraft[];
 }
 
+export interface RoutineHistoryEntry {
+  draft: RoutineDraft;
+  createdTask: Task | null;
+}
+
 export type RoutineEditorRejection =
-  RoutineRejection | 'notFound' | 'entryMissing' | 'containsItself' | 'tooLong' | 'tooDeep';
+  | RoutineRejection
+  | 'notFound'
+  | 'entryMissing'
+  | 'containsItself'
+  | 'tooLong'
+  | 'tooDeep'
+  | 'routineLocked';
 
 interface RoutineEditorRefusal {
   type: 'rejected';
@@ -34,18 +50,24 @@ export type LoadRoutineResult = { type: 'loaded'; routine: Routine } | RoutineEd
 
 export type SaveRoutineResult = { type: 'saved'; routine: Routine } | RoutineEditorRefusal;
 
-export type DeleteRoutineResult = { type: 'deleted' } | RoutineEditorRefusal;
+export type ArchiveRoutineResult = { type: 'saved'; routine: Routine } | RoutineEditorRefusal;
+
+export type UnconfirmedRoutineChange = 'archive' | 'restore';
 
 export interface RoutineEditorApiInterface {
   listRoutines(signal: AbortSignal): Promise<Routine[]>;
   getRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult>;
   saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
-  deleteRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<DeleteRoutineResult>;
+  archiveRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
+  restoreRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
 }
+
+type RoutineEditorTaskApiInterface = TaskApiInterface &
+  Pick<TaskEditorApiInterface, 'saveTask' | 'restoreProgress'>;
 
 export interface RoutineEditorApis {
   routineApi: RoutineEditorApiInterface;
-  taskApi: TaskApiInterface;
+  taskApi: RoutineEditorTaskApiInterface;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
@@ -69,6 +91,8 @@ interface RoutineEditorStatus {
   entryMode: EntryMode;
   isAddingTask: boolean;
   isLeaveBlocked: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export interface RoutineEditorContext {
@@ -79,11 +103,15 @@ export interface RoutineEditorContext {
   dayAndTimeHistory: DayAndTimeVersion[];
   nameError: string | null;
   entriesError: string | null;
+  isArchived: boolean;
   rejection: RoutineEditorRejection | null;
-  isDeleteUnconfirmed: boolean;
+  unconfirmedChange: UnconfirmedRoutineChange | null;
   taskTitleError: string | null;
   taskAddProblem: TaskAddProblem | null;
   selectedKeys: string[];
+  undoEntries: RoutineHistoryEntry[];
+  redoEntries: RoutineHistoryEntry[];
+  createdTaskProblem: CreatedTaskProblem | null;
   retryCount: number;
   hasPendingChange: boolean;
   isLeaving: boolean;
@@ -112,7 +140,17 @@ export type RoutineEditorEvent =
   | { type: 'nameChanged'; name: string }
   | { type: 'draftRestored'; draft: RoutineDraft }
   | { type: 'entryMoved'; key: string; toIndex: number }
-  | { type: 'draftChanged'; draft: RoutineDraft; timing: SaveTiming }
+  | {
+      type: 'draftChanged';
+      draft: RoutineDraft;
+      timing: SaveTiming;
+      historyEntry: RoutineHistoryEntry | null;
+    }
+  | { type: 'undoRequested' }
+  | { type: 'redoRequested' }
+  | ({ type: 'createdTaskChangeRequested' } & CreatedTaskInput)
+  | { type: 'createdTaskChangeSaved'; task: Task }
+  | { type: 'createdTaskChangeFailed'; problem: CreatedTaskProblem }
   | { type: 'taskTitleChanged' }
   | { type: 'taskChosen'; task: Task }
   | { type: 'routineChosen'; routine: Routine }
@@ -132,12 +170,13 @@ export type RoutineEditorEvent =
   | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
-  | { type: 'deleteRequested' }
-  | { type: 'deleteCanceled' }
-  | { type: 'deleteConfirmed' }
-  | { type: 'deleted' }
-  | { type: 'deleteRefused'; rejection: RoutineEditorRejection }
-  | { type: 'deleteUnconfirmed' };
+  | { type: 'archiveRequested' }
+  | { type: 'archiveCanceled' }
+  | { type: 'archiveConfirmed' }
+  | { type: 'restoreRequested' }
+  | { type: 'archiveSaved'; routine: Routine }
+  | { type: 'archiveRefused'; rejection: RoutineEditorRejection }
+  | { type: 'archiveUnconfirmed'; change: UnconfirmedRoutineChange };
 
 export type AttemptRoutineEditorRequest<Input> = (
   input: Input,
@@ -165,11 +204,13 @@ export interface RoutineEditorState
       | 'dayAndTimeHistory'
       | 'nameError'
       | 'entriesError'
+      | 'isArchived'
       | 'rejection'
-      | 'isDeleteUnconfirmed'
+      | 'unconfirmedChange'
       | 'taskTitleError'
       | 'taskAddProblem'
       | 'selectedKeys'
+      | 'createdTaskProblem'
     > {}
 
 export interface MatchingEntriesInput {

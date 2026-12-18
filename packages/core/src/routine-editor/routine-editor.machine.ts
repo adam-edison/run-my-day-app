@@ -1,20 +1,66 @@
-import { and, not } from 'xstate';
+import { and, not, or, stateIn } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { toNewTaskRequest } from './routine-editor-changes.helpers';
 import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
 import {
+  toArchiveDialogStates,
+  toAutosaveGuards,
   toAutosaveRegion,
-  toDeleteDialogRegion,
   toLoadingStates,
-  withDeleteStops,
 } from '../editor/editor-regions.helpers';
+import { createdTaskRegion, historyRegion } from './routine-editor-history-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
 import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
 
-const savingRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
+const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
-const autosaveRegion = withDeleteStops(savingRegion);
+const archiveDialogStates = toArchiveDialogStates('routineEditor');
+
+const { isSaved } = toAutosaveGuards('routineEditor');
+
+const isUnsavable = or([
+  stateIn('#routineEditor.open.autosave.invalid'),
+  stateIn('#routineEditor.open.autosave.refused'),
+]);
+
+const archiveAnswers = {
+  archiveSaved: { target: 'closed', actions: 'recordArchiveSaved' },
+  archiveRefused: { target: 'closed', actions: 'recordRefusal' },
+  archiveUnconfirmed: { target: 'closed', actions: 'recordArchiveUnconfirmed' },
+} as const;
+
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...archiveDialogStates,
+    closed: {
+      ...archiveDialogStates.closed,
+      on: {
+        ...archiveDialogStates.closed.on,
+        restoreRequested: { target: 'restoring', actions: 'clearErrors' },
+      },
+    },
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'archiving', actions: 'clearErrors' },
+      },
+    },
+    archiving: {
+      initial: 'awaitingSave',
+      states: {
+        awaitingSave: { always: { guard: or([isSaved, isUnsavable]), target: 'sending' } },
+        sending: { invoke: { src: 'archiveRoutine', input: readRoutineIdRequest } },
+      },
+      on: archiveAnswers,
+    },
+    restoring: {
+      invoke: { src: 'restoreRoutine', input: readRoutineIdRequest },
+      on: archiveAnswers,
+    },
+  },
+} as const;
 
 const addedEntry = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedEntry'] as const;
 
@@ -34,10 +80,14 @@ export function createRoutineEditorMachine(
       nameError: null,
       entriesError: null,
       rejection: null,
-      isDeleteUnconfirmed: false,
+      isArchived: false,
+      unconfirmedChange: null,
       taskTitleError: null,
       taskAddProblem: null,
       selectedKeys: [],
+      undoEntries: [],
+      redoEntries: [],
+      createdTaskProblem: null,
       retryCount: 0,
       hasPendingChange: false,
       isLeaving: false,
@@ -49,8 +99,8 @@ export function createRoutineEditorMachine(
       open: {
         type: 'parallel',
         on: {
-          nameChanged: { actions: 'raiseNameChange' },
-          draftRestored: { actions: 'raiseRestored' },
+          nameChanged: { guard: not('isArchived'), actions: 'raiseNameChange' },
+          draftRestored: { guard: not('isArchived'), actions: ['clearHistory', 'raiseRestored'] },
         },
         states: {
           entries: {
@@ -58,8 +108,12 @@ export function createRoutineEditorMachine(
             states: {
               editing: {
                 on: {
-                  entryMoved: { actions: 'raiseMove' },
-                  selectStarted: { target: 'selecting', actions: 'clearSelection' },
+                  entryMoved: { guard: not('isArchived'), actions: 'raiseMove' },
+                  selectStarted: {
+                    guard: not('isArchived'),
+                    target: 'selecting',
+                    actions: 'clearSelection',
+                  },
                 },
               },
               selecting: {
@@ -79,9 +133,10 @@ export function createRoutineEditorMachine(
               idle: {
                 on: {
                   taskTitleChanged: { actions: 'clearTaskAddProblem' },
-                  taskChosen: { actions: addedEntry },
-                  routineChosen: { actions: addedEntry },
+                  taskChosen: { guard: not('isArchived'), actions: addedEntry },
+                  routineChosen: { guard: not('isArchived'), actions: addedEntry },
                   newTaskRequested: [
+                    { guard: 'isArchived' },
                     { guard: 'isNewTaskTitleInvalid', actions: 'recordInvalidTaskTitle' },
                     { target: 'creating', actions: ['clearTaskAddProblem', 'markTaskPending'] },
                   ],
@@ -101,15 +156,19 @@ export function createRoutineEditorMachine(
             ...autosaveRegion,
             states: {
               ...autosaveRegion.states,
+              waiting: {
+                ...autosaveRegion.states.waiting,
+                on: { ...autosaveRegion.states.waiting.on, archiveConfirmed: 'saving' },
+              },
               refused: { entry: 'refreshOnStaleEntries' },
               saved: {
                 always: {
-                  guard: and(['isLeaving', not('isTaskPending')]),
+                  guard: and(['isLeaving', not('isTaskWaiting')]),
                   target: '#routineEditor.done',
                 },
                 on: {
                   leaveRequested: [
-                    { guard: 'isTaskPending', actions: 'markLeaving' },
+                    { guard: 'isTaskWaiting', actions: 'markLeaving' },
                     { target: '#routineEditor.done' },
                   ],
                 },
@@ -133,7 +192,9 @@ export function createRoutineEditorMachine(
               },
             },
           },
-          dialog: toDeleteDialogRegion('routineEditor', 'deleteRoutine', readRoutineIdRequest),
+          dialog: dialogRegion,
+          history: historyRegion,
+          createdTask: createdTaskRegion,
         },
       },
       done: { type: 'final' },

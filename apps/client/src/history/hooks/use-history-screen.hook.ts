@@ -11,18 +11,19 @@ import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useHistoryScreen() {
-  const { historyApi, taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { historyApi, taskApi, routineApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
   const [machine] = useState(() =>
-    createHistoryScreenMachine({ historyApi, taskApi, dayAndTimeApi })
+    createHistoryScreenMachine({ historyApi, taskApi, routineApi, dayAndTimeApi })
   );
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
 
-  const { events, tasks, dayAndTimeHistory, filter } = snapshot.context;
+  const { events, tasks, routines, dayAndTimeHistory, filter } = snapshot.context;
   const days = toHistoryDays({
     events,
     tasks,
+    routines,
     dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),

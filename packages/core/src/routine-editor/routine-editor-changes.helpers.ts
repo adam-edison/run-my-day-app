@@ -18,12 +18,13 @@ import type {
 export function toNameChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'nameChanged');
   const draft = { ...context.draft, name: event.name };
-  return { type: 'draftChanged', draft, timing: 'typed' };
+  const historyEntry = { draft: context.draft, createdTask: null };
+  return { type: 'draftChanged', draft, timing: 'typed', historyEntry };
 }
 
 export function toRestoredChange({ event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
-  return { type: 'draftChanged', draft: event.draft, timing: 'tapped' };
+  return { type: 'draftChanged', draft: event.draft, timing: 'tapped', historyEntry: null };
 }
 
 export function toMoveChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
@@ -46,7 +47,8 @@ export function toAddedEntryChange(
   const content =
     event.type === 'routineChosen' ? { routine: event.routine } : { task: event.task };
   const entries = addEntryDraft(context.draft.entries, content, key);
-  return toEntriesEvent(context, entries);
+  const createdTask = event.type === 'taskCreated' ? event.task : null;
+  return toEntriesEvent(context, entries, createdTask);
 }
 
 export function toCreatedTaskContents({ context, event }: RoutineEditorPieceInput) {
@@ -70,7 +72,14 @@ export function toResaveAfterMissingTask({
   const entries = refreshEntryDrafts(context.draft.entries, event.tasks, event.routines);
   const hasDroppedEntry = entries.length < context.draft.entries.length;
   return context.rejection === 'entryMissing' && hasDroppedEntry
-    ? [{ type: 'draftChanged', draft: { ...context.draft, entries }, timing: 'tapped' }]
+    ? [
+        {
+          type: 'draftChanged',
+          draft: { ...context.draft, entries },
+          timing: 'tapped',
+          historyEntry: null,
+        },
+      ]
     : [];
 }
 
@@ -118,7 +127,12 @@ export function toAllSelected({ context }: RoutineEditorPieceInput) {
   return { selectedKeys };
 }
 
-function toEntriesEvent(context: RoutineEditorContext, entries: EntryDraft[]): RoutineEditorEvent {
+function toEntriesEvent(
+  context: RoutineEditorContext,
+  entries: EntryDraft[],
+  createdTask: Task | null = null
+): RoutineEditorEvent {
   const draft = { ...context.draft, entries };
-  return { type: 'draftChanged', draft, timing: 'tapped' };
+  const historyEntry = { draft: context.draft, createdTask };
+  return { type: 'draftChanged', draft, timing: 'tapped', historyEntry };
 }
