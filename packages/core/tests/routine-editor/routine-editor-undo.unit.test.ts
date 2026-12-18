@@ -104,7 +104,11 @@ describe('undo and redo in the routine editor', () => {
     const onOpen = toRoutineEditorState(actor.getSnapshot()).canUndo;
 
     actor.send({ type: 'nameChanged', name: 'Early routine' });
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
 
     expect([onOpen, toRoutineEditorState(actor.getSnapshot()).canUndo]).toEqual([false, false]);
   });

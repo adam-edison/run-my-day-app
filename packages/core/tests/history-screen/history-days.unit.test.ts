@@ -79,6 +79,7 @@ describe('History days', () => {
             time: '9:30',
             title: 'Pay December rent',
             kind: 'task',
+            routineName: null,
             change: 'Deleted',
             details: {
               title: 'Pay December rent',
@@ -98,6 +99,7 @@ describe('History days', () => {
             time: '9:00',
             title: 'Pay December rent',
             kind: 'task',
+            routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay December rent',
@@ -123,6 +125,7 @@ describe('History days', () => {
             time: '10:00',
             title: 'Pay rent',
             kind: 'task',
+            routineName: null,
             change: 'Added',
             details: {
               title: 'Pay rent',
