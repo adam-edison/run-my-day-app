@@ -75,7 +75,7 @@ describe('a routine run', () => {
   });
 
   it('completes at once when no entry plays', async () => {
-    const vitamins = { ...toTask('Vitamins', 60), status: 'backlog' as const };
+    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
     const markStepDone = toMarkedDone(vitamins);
     const actor = startRun([vitamins], markStepDone);
     await vi.advanceTimersByTimeAsync(0);
@@ -185,7 +185,7 @@ describe('a routine run', () => {
   });
 
   it('sends the run end of a routine with nothing to play only after the run start answers', async () => {
-    const vitamins = { ...toTask('Vitamins', 60), status: 'backlog' as const };
+    const vitamins = { ...toTask('Vitamins', 60), status: 'inbox' as const };
     const runLogApi = toRunLogApi();
     const startAnswer = toHeldAnswer();
     runLogApi.recordRunStart.mockReturnValue(startAnswer.promise);

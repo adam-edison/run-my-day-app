@@ -4,6 +4,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { monoFontFamily } from '../../theme/font-family.config';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { useNoteSourceRef } from '../hooks/use-note-source-ref.hook';
 import type { NoteBlockViewProps, NoteBlocksProps } from '../notes.domain';
 import { NoteSection } from './NoteSection.component';
 import { NoteText } from './NoteText.component';
@@ -29,6 +30,7 @@ export function NoteBlocks({ blocks }: NoteBlocksProps) {
 
 function NoteBlockView({ block }: NoteBlockViewProps) {
   const styles = useStyles();
+  const toSourceRef = useNoteSourceRef();
 
   if (block.type === 'heading') {
     const size = headingSizes[block.level - 1] ?? fontSize.body;
@@ -72,7 +74,11 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
   }
 
   if (block.type === 'code') {
-    return <Text style={styles.code}>{block.text}</Text>;
+    return (
+      <Text ref={toSourceRef(block)} style={styles.code}>
+        {block.text}
+      </Text>
+    );
   }
 
   if (block.type === 'rule') {

@@ -25,7 +25,7 @@ test.describe('open an included routine', () => {
       .getByRole('link', { name: 'Cleaning routine, Included routine · 1 step · 5 min' })
       .click();
 
-    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}$`));
+    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
     await expect(page.getByText('Wipe counter', { exact: true })).toBeVisible();
     await field.fill('Sweep floor');
@@ -78,7 +78,7 @@ test.describe('open an included routine by touch', () => {
       .getByRole('link', { name: 'Cleaning routine, Included routine · 0 steps · 0 min' })
       .tap();
 
-    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}$`));
+    await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
 
     await page.getByRole('button', { name: 'Back to routines' }).tap();

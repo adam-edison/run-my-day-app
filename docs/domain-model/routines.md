@@ -2,11 +2,12 @@
 
 A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
 
-Routines nest at most 3 levels deep, counting the outer routine. Saving a routine that would make any routine deeper is refused, including a routine that holds it.
+A routine can include routines, but an included routine cannot include another routine. Saving a routine that would break this is refused, including a save to a routine that holds it.
 
 ```text
-Morning routine > Cleaning routine > Kitchen routine   -> saved, 3 deep
-put Counters routine inside Kitchen routine            -> refused, Morning routine would be 4 deep
+Morning routine > Cleaning routine                     -> saved
+put Kitchen routine inside Cleaning routine            -> refused, Cleaning routine is included in Morning routine
+put Morning routine inside Day routine                 -> refused, Morning routine includes Cleaning routine
 ```
 
 ```text
@@ -90,7 +91,7 @@ Dec 16  Stretch plays; you complete it -> next due Dec 17
 Dec 17  Stretch plays again
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins

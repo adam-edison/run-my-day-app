@@ -2,6 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import {
+  toClockText,
   toDayAndTimeHistory,
   toShortDayName,
   toTimeZoneAt,
@@ -73,10 +74,8 @@ function toMomentKey(event: ActivityEvent): string {
 function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): HistoryEntry {
   const instant = Temporal.Instant.from(event.occurredAt);
   const timeZone = toTimeZoneAt(moment.history, event.occurredAt);
-  const clock = instant.toZonedDateTimeISO(timeZone).toPlainTime();
-  const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment);
-  const time = `${clock.hour}:${minute}`;
+  const time = toClockText(instant, timeZone);
   const routineName = event.eventType === 'run' ? event.changes.routineName : null;
   return { id: event.id, time, title, kind: event.itemType, routineName, change };
 }

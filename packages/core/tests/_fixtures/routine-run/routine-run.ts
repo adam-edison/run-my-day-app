@@ -1,7 +1,10 @@
 import { vi } from 'vitest';
 import { createActor } from 'xstate';
 
-import type { DayAndTimeHistory } from '../../../src/day-and-time/day-and-time.domain';
+import type {
+  DayAndTimeHistory,
+  DayAndTimeVersion,
+} from '../../../src/day-and-time/day-and-time.domain';
 import type { Routine } from '../../../src/routine/routine';
 import {
   createRoutineRunMachine,
@@ -67,6 +70,14 @@ export function toRunLogApi() {
   };
 }
 
+export function startRunWithSettings(tasks: Task[], versions: DayAndTimeVersion[]) {
+  const routine = toRoutine('Morning routine', tasks);
+  const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
+  const apis = toApis({ getRoutine, markStepDone: vi.fn() });
+  const listDayAndTimeHistory = vi.fn().mockResolvedValue(versions);
+  return startRunWith(routine, { ...apis, dayAndTimeApi: { listDayAndTimeHistory } });
+}
+
 export function startMissingRun() {
   const routine = toRoutine('Morning routine', []);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
@@ -85,16 +96,23 @@ export function toMarkedDone(task: Task) {
 interface RunFakes {
   getRoutine: RoutineRunApis['routineApi']['getRoutine'];
   markStepDone: MarkStepDone;
-  runLogApi: RunLogApiInterface;
+  runLogApi?: RunLogApiInterface;
 }
 
-function startRunOf(routine: Routine, { getRoutine, markStepDone, runLogApi }: RunFakes) {
-  const apis: RoutineRunApis = {
+export function startRunOf(routine: Routine, fakes: RunFakes) {
+  return startRunWith(routine, toApis(fakes));
+}
+
+function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
+  return {
     routineApi: { getRoutine },
     taskApi: { markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
   };
+}
+
+function startRunWith(routine: Routine, apis: RoutineRunApis) {
   const machine = createRoutineRunMachine(apis, { now: () => new Date() });
   const input = {
     runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
