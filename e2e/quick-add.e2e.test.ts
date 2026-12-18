@@ -40,7 +40,7 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: 'Add task' })).toBeDisabled();
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
+    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
     await expect(form.getByRole('button', { name: 'Priority', exact: true })).toHaveCount(0);
 
     await title.fill('Confirm catering');
@@ -86,7 +86,7 @@ test.describe('Quick add', () => {
     await expect(title).toHaveValue('');
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Date', exact: true })).toBeVisible();
-    await expect(form.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
+    await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
     await expect(form.getByRole('button', { name: 'Priority', exact: true })).toBeVisible();
     await expect(title).toBeFocused();
 
@@ -118,9 +118,7 @@ test.describe('Quick add', () => {
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
     await expect(capture.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
-    await expect(
-      capture.getByRole('button', { name: 'Repeat, choose a date first' })
-    ).toBeDisabled();
+    await expect(capture.getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
     await capture.getByLabel('Task title').fill('Book car service');
     await capture.getByRole('button', { name: 'Add task' }).click();
     await expect(capture).toHaveCount(0);

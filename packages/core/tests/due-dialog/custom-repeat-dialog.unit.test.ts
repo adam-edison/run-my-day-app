@@ -187,7 +187,7 @@ describe('custom repeat page in the due date dialog', () => {
     });
   });
 
-  it('sets no repeat when the due date is cleared', () => {
+  it('sets no repeat when the due date is cleared after a custom repeat', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
@@ -196,9 +196,9 @@ describe('custom repeat page in the due date dialog', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'draftChanged', draft: '' });
     actor.send({ type: 'customChosen', today: '2026-12-15' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.send({ type: 'draftChanged', draft: '' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);

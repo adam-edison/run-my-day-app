@@ -48,5 +48,3 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   low: 'P4 - Low',
   none: 'No priority',
 };
-
-export const REPEAT_NEEDS_DATE_REASON = 'choose a date first';

@@ -152,35 +152,40 @@ describe('quick add', () => {
     ]);
   });
 
-  it('keeps the Repeat chip disabled until a date is chosen, and removes the repeat and disables it again when the date is removed', async () => {
+  it('makes the new task due today when a repeat is chosen from the Repeat chip with no date', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
 
-    expect(screen.getByRole('button', { name: 'Repeat, choose a date first' })).toBeDisabled();
-
-    await user.press(screen.getByRole('button', { name: 'Date' }));
+    await user.press(screen.getByRole('button', { name: 'Repeat' }));
     const chooseDate = within(screen.getByLabelText('Choose the due date'));
-    await user.press(chooseDate.getByRole('button', { name: 'Today' }));
     await user.press(chooseDate.getByRole('button', { name: /^Repeat, / }));
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(chooseDate.getByRole('button', { name: 'Set date' }));
-    expect(await screen.findByRole('button', { name: 'Repeat, Daily' })).toBeEnabled();
 
-    await user.press(screen.getByRole('button', { name: /^Date, / }));
+    expect(await screen.findByRole('button', { name: 'Date, Today' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Repeat, Daily' })).toBeEnabled();
+    expect(taskApi.createSignals).toEqual([]);
+  });
+
+  it('removes the repeat and keeps the Repeat chip enabled when the date is cleared', async () => {
+    const taskApi = new TaskApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+
+    await user.press(screen.getByRole('button', { name: 'Repeat' }));
+    const chooseRepeat = within(screen.getByLabelText('Choose the due date'));
+    await user.press(chooseRepeat.getByRole('button', { name: /^Repeat, / }));
+    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(chooseRepeat.getByRole('button', { name: 'Set date' }));
+    await user.press(await screen.findByRole('button', { name: 'Date, Today' }));
     const clearDate = within(screen.getByLabelText('Choose the due date'));
     await user.press(clearDate.getByRole('button', { name: 'Clear the date' }));
     await user.press(clearDate.getByRole('button', { name: 'Set date' }));
 
-    expect(
-      await screen.findByRole('button', { name: 'Repeat, choose a date first' })
-    ).toBeDisabled();
-    await user.press(screen.getByRole('button', { name: 'Date' }));
-    const chooseAgain = within(screen.getByLabelText('Choose the due date'));
-    await user.press(chooseAgain.getByRole('button', { name: 'Today' }));
-    await user.press(chooseAgain.getByRole('button', { name: 'Set date' }));
-    expect(await screen.findByRole('button', { name: 'Repeat' })).toBeEnabled();
-    expect(taskApi.createSignals).toEqual([]);
+    expect(await screen.findByRole('button', { name: 'Date' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Repeat' })).toBeEnabled();
   });
 });

@@ -1,10 +1,11 @@
-import { assertEvent, type DoneActorEvent } from 'xstate';
+import { assertEvent } from 'xstate';
 
 import { dueDateSchema } from '../task/task.domain';
-import type { CustomRepeatDraft, CustomRepeatInput } from './custom-repeat.domain';
+import type { CustomRepeatInput } from './custom-repeat.domain';
 import { toCustomDraft, toPageDraft } from './custom-repeat.helpers';
-import type { DueDialogPieceInput } from './due-dialog.domain';
+import type { CustomDoneInput, DueDialogPieceInput } from './due-dialog.domain';
 import { toDraftRepeat } from './due-dialog.helpers';
+import { toRepeatStart } from './due-dialog-date-context.helpers';
 
 export function toCustomInput({ context, event }: DueDialogPieceInput): CustomRepeatInput {
   assertEvent(event, 'customChosen');
@@ -15,6 +16,11 @@ export function toCustomInput({ context, event }: DueDialogPieceInput): CustomRe
   return { draft: toPageDraft(draft, dueDate), dueDate };
 }
 
-export function toCustomDoneContents({ event }: { event: DoneActorEvent<CustomRepeatDraft> }) {
-  return { preset: 'custom' as const, custom: event.output, endsError: null };
+export function toCustomDoneContents({ context, event }: CustomDoneInput) {
+  return {
+    preset: 'custom' as const,
+    custom: event.output,
+    endsError: null,
+    ...toRepeatStart(context),
+  };
 }

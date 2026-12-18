@@ -1,3 +1,5 @@
+import type { DoneActorEvent } from 'xstate';
+
 import type { DayAndTimeVersion, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import type {
   Repeat,
@@ -15,6 +17,7 @@ export interface DueDialogEffects {
 }
 
 interface DueDialogContext {
+  today: string;
   openedDate: string;
   draft: string;
   error: string | null;
@@ -137,6 +140,11 @@ export interface DueDialogPieceInput {
   event: DueDialogEvent;
 }
 
+export interface CustomDoneInput {
+  context: DueDialogContext;
+  event: DoneActorEvent<CustomRepeatDraft>;
+}
+
 export interface DueCalendarSettingsInput {
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
@@ -153,6 +161,7 @@ export const lastTimeNote = 'This will be the last time this task comes due.';
 export const noDateNote = 'A repeating task needs a due date. Enter a date, or remove the repeat.';
 
 export const initialDueDialogContents: DueDialogContext = {
+  today: '',
   openedDate: '',
   draft: '',
   error: null,

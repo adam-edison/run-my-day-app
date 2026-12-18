@@ -20,9 +20,12 @@ export function toShortcutContents({ event }: DueDialogPieceInput) {
   return { draft, error: null, endsError: null, month: toCalendarMonth(draft) };
 }
 
-export function toPresetContents({ event }: DueDialogPieceInput) {
+export function toPresetContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'presetChosen');
-  return { preset: event.preset, custom: null, endsError: null };
+  const presetContents = { preset: event.preset, custom: null, endsError: null };
+  return event.preset === 'none'
+    ? presetContents
+    : { ...presetContents, ...toRepeatStart(context) };
 }
 
 export function toDraftContents({ context, event }: DueDialogPieceInput) {
@@ -42,6 +45,7 @@ export function toOpenContents({ event }: DueDialogPieceInput) {
   const todayMonth = toCalendarMonth(event.today);
   return {
     ...initialDueDialogContents,
+    today: event.today,
     openedDate: date,
     draft: date,
     timeDraft: time,
@@ -49,4 +53,12 @@ export function toOpenContents({ event }: DueDialogPieceInput) {
     month: toDraftMonth(date, todayMonth),
     repeat: event.repeat,
   };
+}
+
+export function toRepeatStart(context: DueDialogPieceInput['context']) {
+  if (context.draft.trim() !== '') {
+    return {};
+  }
+
+  return { draft: context.today, error: null, month: toCalendarMonth(context.today) };
 }
