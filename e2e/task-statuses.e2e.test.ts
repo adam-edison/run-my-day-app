@@ -1,5 +1,4 @@
 import { createAccount } from './_fixtures/account';
-import { isAbove, isInsideScreen } from './_fixtures/boxes';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
 import { addAndOpenTask, chooseStatus, readTaskThroughApi } from './_fixtures/tasks';
 import { readPopupLayout } from './_fixtures/popup-layout';
@@ -115,11 +114,6 @@ test.describe('task statuses and steps marked done', () => {
     await expect
       .poll(() => readPopupLayout(page, page.getByRole('menu', { name: 'Status' })))
       .toEqual(laidOut);
-    const hint = page.getByText('A task becomes Done when each of its steps is done or skipped', {
-      exact: false,
-    });
-    expect(await isInsideScreen(page, hint)).toBe(true);
-    expect(await isAbove(hint, page.getByText('Select', { exact: true }))).toBe(true);
     await page.getByRole('menuitem', { name: 'Done' }).click();
     const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
     await expect.poll(() => readPopupLayout(page, question)).toEqual(laidOut);

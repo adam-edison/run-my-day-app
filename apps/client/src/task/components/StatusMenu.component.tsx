@@ -1,13 +1,10 @@
 import { taskStatusLabels, taskStatusSchema } from '@run-my-day/core/task';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
 
 import { Menu } from '../../layout/components/Menu.component';
 import { MenuField } from '../../layout/components/MenuField.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { fontSize, spacing } from '../../theme/theme.domain';
 import type { StatusMenuProps } from '../task.domain';
 import { CancelRepeatingTaskConfirmation } from './CancelRepeatingTaskConfirmation.component';
 import { CompleteTaskConfirmation } from './CompleteTaskConfirmation.component';
@@ -41,11 +38,7 @@ export function StatusMenu({
         label="Status"
         isOpen={menu.isOpen}
         anchor={menu.anchor}
-        footer={
-          <ThemedText variant="muted" style={styles.hint}>
-            A task becomes Done when each of its steps is done or skipped, and at least one is done.
-          </ThemedText>
-        }
+        footer={null}
         onClose={menu.close}
       >
         {taskStatusSchema.options.map(option => (
@@ -92,7 +85,3 @@ export function StatusMenu({
     </MenuField>
   );
 }
-
-const styles = StyleSheet.create({
-  hint: { maxWidth: 236, paddingBottom: spacing.sm, fontSize: fontSize.caption },
-});
