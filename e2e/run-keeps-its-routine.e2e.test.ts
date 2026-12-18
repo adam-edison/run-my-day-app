@@ -18,7 +18,7 @@ test.describe('a run keeps the routine it started with', () => {
       password: 'a-long-test-password',
     };
     const current = page.getByRole('region', { name: 'Current step' });
-    const upNext = page.getByRole('region', { name: 'Up next' });
+    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, account.email);
     const shower = await addTask(page, { title: 'Shower' });
@@ -44,12 +44,12 @@ test.describe('a run keeps the routine it started with', () => {
     await otherDevice.close();
 
     await expect(current.getByText('Step 1 of 2')).toBeVisible();
-    await expect(upNext).toContainText('Up next: Vitamins');
+    await expect(stepBar).toContainText('Up next: Vitamins');
     await expect.poll(() => readRunScreenLayout(page)).toMatchObject({ arePartsOnScreen: true });
     await done.click();
     await expect(current.getByText('Step 2 of 2')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
-    await expect(upNext).toContainText('Last step');
+    await expect(stepBar).toContainText('Last step');
     await done.click();
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
 

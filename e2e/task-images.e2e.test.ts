@@ -6,7 +6,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task images', () => {
-  test('adds a JPEG to the notes and a PNG to a comment, shows both after a reload, refuses a large image, and keeps the images on a Done task without Add image', async ({
+  test('adds a JPEG to the notes, brings it back with undo after its line is removed, adds a PNG to a comment, shows both after a reload, refuses a large image, and keeps the images on a Done task without Add image', async ({
     page,
   }) => {
     const account = {
@@ -15,6 +15,9 @@ test.describe('task images', () => {
       password: 'a-long-test-password',
     };
     const field = page.getByPlaceholder('Write notes in Markdown');
+    const title = page
+      .getByRole('form', { name: 'Edit task' })
+      .getByLabel('Title', { exact: true });
     const notes = page.getByRole('region', { name: 'Notes' });
     const comments = page.getByRole('group', { name: 'Comments' });
     const notesAddImage = page.getByRole('button', { name: 'Add image' }).first();
@@ -31,6 +34,13 @@ test.describe('task images', () => {
     await chooseImage(page, notesAddImage, bikeLight);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect(notes.getByText('Old light')).toBeVisible();
+    await expect.poll(() => isImageShown(notes, 'bike-light')).toBe(true);
+
+    await notes.getByText('Old light').click();
+    await field.fill('Old light');
+    await title.click();
+    await expect(notes.locator('img[alt="bike-light"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect.poll(() => isImageShown(notes, 'bike-light')).toBe(true);
 
     const newBattery = await drawImageFile(page, 'new-battery.png', 'image/png');

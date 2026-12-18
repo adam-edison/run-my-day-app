@@ -1,15 +1,14 @@
 import type { Task } from '../task/task.domain';
-import {
-  type ActivityEvent,
-  type EditEventAction,
-  type PresentStepState,
-  type StepChange,
-  type StepChangeEvent,
-  type StepEditedChanges,
-  type StepEventFields,
-  type StepState,
-} from './activity-log.domain';
+import type { ActivityEvent, EditEventAction } from './activity-log.domain';
 import { toMergedEditAction } from './edit-merging.helpers';
+import type {
+  PresentStepState,
+  StepChange,
+  StepChangeEvent,
+  StepEditedChanges,
+  StepEventFields,
+  StepState,
+} from './step-events.domain';
 
 export function toStepChanges(before: Task, after: Task): StepChange[] {
   const stepIds = [...after.steps, ...before.steps].map(step => step.id);

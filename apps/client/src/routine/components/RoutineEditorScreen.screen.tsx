@@ -13,7 +13,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 
@@ -26,10 +26,12 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     <EditorHeaderActions
       phase={phase}
       backLabel="Back to routines"
-      deleteLabel="Delete routine"
+      archiveLabel={state.isArchived ? 'Restore routine' : 'Archive routine'}
+      isArchived={state.isArchived}
+      canArchive
       onLeave={editor.requestLeave}
       onClose={onDone}
-      onDelete={editor.requestDelete}
+      onArchive={state.isArchived ? editor.restore : editor.requestArchive}
     />
   );
 
@@ -47,7 +49,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <View style={styles.form}>
         {header}
         <FormErrorMessage
-          message={toRoutineEditorError(rejection, false) ?? 'Your routine could not be loaded.'}
+          message={toRoutineEditorError(rejection, null) ?? 'Your routine could not be loaded.'}
         />
         {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
@@ -58,7 +60,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     return null;
   }
 
-  const canEdit = phase === 'ready';
+  const canEdit = phase === 'ready' && !state.isArchived;
 
   return (
     <Card role="form" aria-label="Edit routine">
@@ -75,6 +77,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           editable={canEdit}
         />
         <EntryList
+          undoControls={editor.undoControls}
           entries={editor.entryItems}
           entriesError={state.entriesError}
           canEdit={canEdit}
@@ -82,26 +85,29 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           selectedKeys={state.selectedKeys}
           entryActions={editor.entryActions}
         />
-        <AddEntryForm
-          title={editor.taskTitle}
-          titleError={state.taskTitleError}
-          saveError={toTaskAddError(state.taskAddProblem)}
-          matches={editor.matches}
-          canAdd={canEdit}
-          isAdding={state.isAddingTask}
-          onChangeTitle={editor.changeTaskTitle}
-          onChooseEntry={editor.chooseEntry}
-          onSubmitTitle={editor.submitTaskTitle}
-          onFocusField={editor.entryActions.stopSelecting}
-        />
-        <FormErrorMessage message={toRoutineEditorError(rejection, state.isDeleteUnconfirmed)} />
+        {!state.isArchived && (
+          <AddEntryForm
+            title={editor.taskTitle}
+            titleError={state.taskTitleError}
+            saveError={toTaskAddError(state.taskAddProblem)}
+            matches={editor.matches}
+            canAdd={canEdit}
+            isAdding={state.isAddingTask}
+            onChangeTitle={editor.changeTaskTitle}
+            onChooseEntry={editor.chooseEntry}
+            onSubmitTitle={editor.submitTaskTitle}
+            onFocusField={editor.entryActions.stopSelecting}
+          />
+        )}
+        <FormErrorMessage message={toRoutineEditorError(rejection, state.unconfirmedChange)} />
+        <FormErrorMessage message={toCreatedTaskError(state.createdTaskProblem)} />
       </View>
       <EditorConfirmations
-        deleteTitle="Delete this routine?"
+        archiveTitle="Archive this routine?"
         phase={phase}
         saveStatus={saveStatus}
-        onConfirmDelete={editor.confirmDelete}
-        onCancelDelete={editor.cancelDelete}
+        onConfirmArchive={editor.confirmArchive}
+        onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}
         onCancelLeave={editor.cancelLeave}
       />

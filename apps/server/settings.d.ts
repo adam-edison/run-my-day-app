@@ -144,7 +144,7 @@ export type CoercedEnvSchema = {
    * **IMAGE_STORAGE_PORT**  
    * Port of the Garage container that keeps task images in dev, such as 5620 for worktree 2.  
    */
-  IMAGE_STORAGE_PORT: number;
+  IMAGE_STORAGE_PORT?: number;
   
   /**
    * **IMAGE_STORAGE_ENDPOINT**  

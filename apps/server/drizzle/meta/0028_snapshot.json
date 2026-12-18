@@ -1,5 +1,5 @@
 {
-  "id": "43ff5a2e-f88c-4561-9ede-7adfa8c114ba",
+  "id": "8be373db-1f48-46c7-92fd-60246758bd28",
   "prevId": "b94be141-c7a6-4b56-9541-a53e9ffcec3c",
   "version": "7",
   "dialect": "postgresql",
@@ -936,6 +936,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {
@@ -1170,146 +1177,6 @@
         "task_comment_text_is_nonblank": {
           "name": "task_comment_text_is_nonblank",
           "value": "\"task_comment\".\"text\" <> ''"
-        }
-      },
-      "isRLSEnabled": true
-    },
-    "public.task_image": {
-      "name": "task_image",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "storage_key": {
-          "name": "storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content_type": {
-          "name": "content_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "task_image_task_id_index": {
-          "name": "task_image_task_id_index",
-          "columns": [
-            {
-              "expression": "task_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "task_image_user_id_index": {
-          "name": "task_image_user_id_index",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "task_image_user_id_user_id_fk": {
-          "name": "task_image_user_id_user_id_fk",
-          "tableFrom": "task_image",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "task_image_task_id_task_id_fk": {
-          "name": "task_image_task_id_task_id_fk",
-          "tableFrom": "task_image",
-          "tableTo": "task",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "task_image_storage_key_unique": {
-          "name": "task_image_storage_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "storage_key"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"task_image\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"task_image\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {
-        "task_image_content_type_is_known": {
-          "name": "task_image_content_type_is_known",
-          "value": "\"task_image\".\"content_type\" in ('image/jpeg', 'image/png')"
         }
       },
       "isRLSEnabled": true
@@ -1797,7 +1664,7 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled')"
+          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

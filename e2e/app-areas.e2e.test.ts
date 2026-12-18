@@ -23,7 +23,7 @@ test.describe('app areas', () => {
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
 
     await expect(page.getByRole('toolbar', { name: 'Task actions' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Delete task' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Archive task' })).toBeVisible();
     await expect(areas).toHaveCount(0);
     await expect(planPages).toHaveCount(0);
 

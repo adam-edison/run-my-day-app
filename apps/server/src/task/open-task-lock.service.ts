@@ -1,4 +1,4 @@
-import { isTerminalStatus } from '@run-my-day/core/task';
+import { isLockedStatus } from '@run-my-day/core/task';
 
 import type {
   OpenTaskLockServiceInput,
@@ -19,7 +19,7 @@ export class OpenTaskLockService implements OpenTaskLockServiceInterface {
   async lockOpenTask(taskId: string): Promise<void> {
     const task = await this.taskRepository.lockTask({ id: taskId }, this.userId);
 
-    if (isTerminalStatus(task.status)) {
+    if (isLockedStatus(task.status)) {
       throw new TaskLockedError();
     }
   }

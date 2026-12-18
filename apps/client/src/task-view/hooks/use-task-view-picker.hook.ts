@@ -2,6 +2,7 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import { toUnarchivedTasks } from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/task-view-builder';
 import {
   builtInTaskViews,
@@ -80,7 +81,7 @@ export function useTaskViewPicker(
 
   const viewListProps: TaskViewListProps = {
     phase: toTaskViewPickerPhase(snapshot),
-    allTasksCount: shownTasks.length,
+    allTasksCount: toUnarchivedTasks(shownTasks).length,
     builtInChoices,
     choices: toFoundChoices(choices, find),
     chosenViewId: chosenView?.id ?? null,
