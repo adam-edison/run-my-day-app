@@ -1,6 +1,7 @@
 import { ORPCError } from '@orpc/server';
 
 import { resolveApiResult } from '../api/api.domain';
+import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
 import type { TaskControllerInput } from './task.domain';
 import {
   DoneStepChangedError,
@@ -9,6 +10,7 @@ import {
   StepNotFoundError,
   TaskLockedError,
   TaskNotFoundError,
+  TaskTooLongError,
 } from './task.error';
 
 export class TaskController {
@@ -65,6 +67,15 @@ function toTaskApiError(error: unknown): unknown {
 
   if (error instanceof EndCountBelowCompletionsError) {
     return new ORPCError('PRECONDITION_FAILED', { message: error.message });
+  }
+
+  if (error instanceof TaskTooLongError) {
+    return new ORPCError('TASK_TOO_LONG', { status: 422, message: error.message });
+  }
+
+  if (error instanceof RoutinesWithTaskTooLongError) {
+    const data = { routineNames: error.routineNames };
+    return new ORPCError('ROUTINE_TOO_LONG', { status: 422, message: error.message, data });
   }
 
   if (error instanceof TaskLockedError) {
