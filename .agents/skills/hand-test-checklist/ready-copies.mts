@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { readCopies, ticketOf, writeJson } from './hand-tests.mts';
+import { readCopies, stepsFile, ticketOf, writeJson } from './hand-tests.mts';
 import {
   firstLine,
   listWorktrees,
@@ -32,9 +32,8 @@ export async function startReadyCopies(
 }
 
 function isReady(routine: Routine, pullRequest: RoutinePullRequest): boolean {
-  const ticket = ticketOf(pullRequest.headRefName);
-  const steps = `${routine.places.handTestsFolder}/test-steps-${ticket}.md`;
-  return Boolean(ticket) && !pullRequest.isDraft && existsSync(steps);
+  const ticket = ticketOf(pullRequest.headRefName) ?? '';
+  return Boolean(ticket) && !pullRequest.isDraft && existsSync(stepsFile(routine.places, ticket));
 }
 
 async function startCopy(routine: Routine, pullRequest: RoutinePullRequest, worktree: string) {
