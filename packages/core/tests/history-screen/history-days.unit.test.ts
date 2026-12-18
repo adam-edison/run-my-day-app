@@ -52,6 +52,7 @@ describe('History days', () => {
 
     const days = toHistoryDays({
       events,
+      routines: [],
       tasks: [],
       dayAndTimeHistory: [
         {
@@ -150,6 +151,7 @@ describe('History days', () => {
           changes: { title: { old: 'Pay rent', new: 'Pay December rent' } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,

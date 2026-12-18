@@ -34,6 +34,7 @@ test.describe('task statuses and steps marked done', () => {
       'Started',
       'Done',
       'Canceled',
+      'Archived',
     ]);
     await menu.getByRole('menuitem', { name: 'Ready' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();

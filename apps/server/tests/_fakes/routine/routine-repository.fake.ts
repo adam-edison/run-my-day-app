@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { RoutineIdRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
 
 import type {
+  ArchiveChange,
   NewRoutine,
   RoutineRepositoryInterface,
   SavedRoutine,
@@ -13,7 +14,8 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   private readonly routinesByUser = new Map<string, SavedRoutine[]>();
 
   async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
-    const routine = { id: randomUUID(), createdAt: new Date().toISOString(), name, entries: [] };
+    const createdAt = new Date().toISOString();
+    const routine = { id: randomUUID(), createdAt, name, isArchived: false, entries: [] };
     const routines = this.routinesByUser.get(userId) ?? [];
     this.routinesByUser.set(userId, [...routines, routine]);
     return structuredClone(routine);
@@ -35,16 +37,15 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(routine);
   }
 
-  async deleteRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
-    this.requireRoutine(id, userId);
-    const routines = this.routinesByUser.get(userId) ?? [];
-    const kept = routines.filter(routine => routine.id !== id);
-    kept.forEach(routine => {
-      routine.entries = routine.entries.filter(
-        entry => !('routineId' in entry && entry.routineId === id)
-      );
-    });
-    this.routinesByUser.set(userId, kept);
+  async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    userId: string
+  ): Promise<ArchiveChange> {
+    const routine = this.requireRoutine(id, userId);
+    const isChanged = routine.isArchived !== isArchived;
+    routine.isArchived = isArchived;
+    return { isChanged };
   }
 
   private requireRoutine(id: string, userId: string): SavedRoutine {

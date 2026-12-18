@@ -15,7 +15,8 @@ export class HeldRoutineApi implements RoutineApiInterface {
   }
 
   createRoutine({ name }: CreateRoutineRequest): Promise<CreateRoutineResult> {
-    const routine = { id: crypto.randomUUID(), createdAt: '2026-12-18T06:00:00.000Z', name };
+    const createdAt = '2026-12-18T06:00:00.000Z';
+    const routine = { id: crypto.randomUUID(), createdAt, name, isArchived: false };
     const created = { type: 'created' as const, routine: { ...routine, entries: [] } };
     return new Promise(resolve => {
       this.releaseSave = () => resolve(created);

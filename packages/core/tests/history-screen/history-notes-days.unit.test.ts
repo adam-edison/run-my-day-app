@@ -17,6 +17,7 @@ describe('notes changes on the History page', () => {
           changes: { notes: { old: '', new: '## Parts\n\n- Washer' } },
         },
       ],
+      routines: [],
       tasks: [
         {
           id: taskId,
