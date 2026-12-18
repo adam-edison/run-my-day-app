@@ -23,6 +23,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     guards: {
       isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
       hasSaveWaiting: ({ context }) => context.saves.length > 0,
+      isWaitingForDone: ({ context }) => context.steps[context.currentIndex]?.waitForDone === true,
     },
     actions: {
       startRun: assign(({ context, event }) => {
@@ -86,7 +87,15 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 always: [{ guard: 'isRunOver', target: 'complete' }, { target: 'running' }],
               },
               running: {
-                after: { stepTimeLeft: { target: 'advancing', actions: 'endStepAtTimeUp' } },
+                after: {
+                  stepTimeLeft: [
+                    { guard: 'isWaitingForDone', target: 'overtime' },
+                    { target: 'advancing', actions: 'endStepAtTimeUp' },
+                  ],
+                },
+                on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
+              },
+              overtime: {
                 on: { doneConfirmed: { target: 'advancing', actions: 'endStepByDone' } },
               },
               complete: {},

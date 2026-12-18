@@ -10,6 +10,7 @@ describe('History search and filters', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
     ];
     const events = [
@@ -116,6 +117,7 @@ describe('History search and filters', () => {
               title: 'Buy stamps',
               estimateSeconds: 1200,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

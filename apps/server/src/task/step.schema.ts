@@ -1,6 +1,6 @@
 import { type StepStatus, stepStatusSchema } from '@run-my-day/core/task';
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 
 import {
   createKnownValueCheck,
@@ -20,6 +20,7 @@ export const step = pgTable(
     title: text('title').notNull(),
     estimateSeconds: integer('estimate_seconds').notNull(),
     loopCount: integer('loop_count').notNull(),
+    waitForDone: boolean('wait_for_done').notNull(),
     status: text('status').$type<StepStatus>().notNull(),
     timeSpentSeconds: integer('time_spent_seconds'),
   },

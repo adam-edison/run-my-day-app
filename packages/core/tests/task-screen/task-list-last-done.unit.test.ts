@@ -14,6 +14,7 @@ const steps = [
     title: 'Water the plants',
     estimateSeconds: 300,
     loopCount: 1,
+    waitForDone: false,
     status: 'ready' as const,
     timeSpentSeconds: null,
   },
