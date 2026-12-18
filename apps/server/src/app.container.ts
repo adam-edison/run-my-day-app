@@ -1,11 +1,4 @@
-import {
-  type AwilixContainer,
-  asClass,
-  asFunction,
-  asValue,
-  createContainer,
-  InjectionMode,
-} from 'awilix';
+import { type AwilixContainer, asClass, asValue, createContainer, InjectionMode } from 'awilix';
 
 import { ActivityLogController } from './activity-log/activity-log.controller';
 import type {
@@ -18,7 +11,7 @@ import type {
 } from './activity-log/activity-log.domain';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
-import { OrpcClient } from './api/orpc.client';
+import type { OrpcClient } from './api/orpc.client';
 import type { AppConfig } from './app-config.domain';
 import { AppRouter } from './app.router';
 import { BackupMonitorService } from './backup/backup-monitor.service';
@@ -28,20 +21,15 @@ import type {
   AuthenticationClientInterface,
   SignedInUser,
 } from './authentication/authentication.domain';
-import { BetterAuthClient } from './authentication/better-auth.client';
 import { addCalendarServices, type CalendarServices } from './calendar/calendar.container';
 import { SignedInUserMiddleware } from './authentication/signed-in-user.middleware';
-import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
-import { ClockClient } from './clock/clock.client';
 import type { ClockClientInterface } from './clock/clock.domain';
-import { DatabaseClient } from './database/database.client';
 import type {
   DatabaseClientInterface,
   DatabasePoolClientInterface,
   DatabaseTransaction,
 } from './database/database.domain';
-import { DatabasePoolClient } from './database/database-pool.client';
 import { DayAndTimeController } from './day-and-time/day-and-time.controller';
 import type {
   DayAndTimeRepositoryInterface,
@@ -51,9 +39,9 @@ import { ContractVersionMiddleware } from './contract-version/contract-version.m
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
 import { HealthController } from './health/health.controller';
+import type { ImageStorageClientInterface } from './image-storage/image-storage.domain';
 import type { HealthReaderInterface } from './health/health.domain';
 import { HealthService } from './health/health.service';
-import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
@@ -61,6 +49,12 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
+import { TaskImageController } from './task-image/task-image.controller';
+import type {
+  ImageIdClientInterface,
+  TaskImageRepositoryInterface,
+  TaskImageServiceInterface,
+} from './task-image/task-image.domain';
 import {
   addTaskCommentServices,
   type TaskCommentServices,
@@ -71,6 +65,7 @@ import type {
   TaskViewServiceInterface,
 } from './task-view/task-view.domain';
 import type {
+  OpenTaskLockServiceInterface,
   TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
@@ -79,6 +74,7 @@ import type {
 } from './task/task.domain';
 import { UserTransactionMiddleware } from './transactions/user-transaction.middleware';
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
+import { addAppClients } from './app-clients.container';
 import { addRequestServices } from './request-services.container';
 
 interface AppServices extends CalendarServices, TaskCommentServices {
@@ -91,6 +87,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   databasePoolClient: DatabasePoolClientInterface;
   databaseClient: DatabaseClientInterface;
   authenticationClient: AuthenticationClientInterface;
+  imageStorageClient: ImageStorageClientInterface;
   backupStatusRepository: BackupStatusRepository;
   backupMonitorService: BackupMonitorService;
   healthService: HealthReaderInterface;
@@ -114,6 +111,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   healthController: HealthController;
   taskController: TaskController;
   taskService: TaskServiceInterface;
+  openTaskLockService: OpenTaskLockServiceInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
@@ -122,6 +120,10 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   itemEditLogService: ItemEditLogServiceInterface;
   derivedIdClient: DerivedIdClientInterface;
   taskRepository: TaskRepositoryInterface;
+  taskImageController: TaskImageController;
+  taskImageService: TaskImageServiceInterface;
+  taskImageRepository: TaskImageRepositoryInterface;
+  imageIdClient: ImageIdClientInterface;
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
@@ -150,7 +152,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
 
   container.register({ appContainer: asValue(container), config: asValue(config) });
 
-  addClients(container);
+  addAppClients(container);
   addServices(container);
   addRequestServices(container);
   addCalendarServices(container);
@@ -160,23 +162,6 @@ export function createAppContainer(config: AppConfig): AppContainer {
   return container;
 }
 
-function addClients(container: AppContainer): void {
-  container.register({
-    logDestination: asFunction(LoggerClient.createDestination).singleton(),
-    loggerClient: asClass(LoggerClient).singleton(),
-    orpcClient: asClass(OrpcClient).singleton(),
-    clientAddressClient: asClass(ClientAddressClient).singleton(),
-    clockClient: asClass(ClockClient).singleton(),
-    databasePoolClient: asClass(DatabasePoolClient).singleton(),
-    databaseClient: asClass(DatabaseClient)
-      .singleton()
-      .disposer(databaseClient => databaseClient.close()),
-    authenticationClient: asClass(BetterAuthClient)
-      .singleton()
-      .disposer(authenticationClient => authenticationClient.close()),
-  });
-}
-
 function addServices(container: AppContainer): void {
   container.register({
     backupStatusRepository: asClass(BackupStatusRepository).singleton(),
@@ -184,6 +169,7 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    taskImageController: asClass(TaskImageController).singleton(),
     routineController: asClass(RoutineController).singleton(),
     taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),

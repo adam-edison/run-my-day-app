@@ -4,6 +4,7 @@ import {
   FailedDeletionBackupServiceFake,
   SecondBackupFailsServiceFake,
 } from '../_fakes/backup/backup-service.fake';
+import { ImageSweepServiceFake } from '../_fakes/image-storage/image-sweep-service.fake';
 import {
   runDatabaseMaintenance,
   toSavedBackupLine,
@@ -82,6 +83,20 @@ describe('hourly database backups', () => {
         readyFileWriteCount: 1,
         hourWaitCount: 2,
         logLines,
+      });
+    });
+  });
+
+  describe('when the hourly run deletes unused images', () => {
+    it('logs how many images it deleted', async () => {
+      const imageSweepService = new ImageSweepServiceFake(2);
+
+      const result = await runDatabaseMaintenance({ imageSweepService, passingHourCount: 1 });
+
+      expect(result.logLines).toContainEqual({
+        level: 'info',
+        message: 'Deleted the unused images',
+        details: { deletedCount: 2 },
       });
     });
   });

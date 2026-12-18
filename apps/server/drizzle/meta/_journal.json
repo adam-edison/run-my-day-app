@@ -204,6 +204,13 @@
       "when": 1798913809000,
       "tag": "0031_blocks_calendar",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798913810000,
+      "tag": "0032_task_image",
+      "breakpoints": true
     }
   ]
 }

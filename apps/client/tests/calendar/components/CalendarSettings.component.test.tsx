@@ -146,4 +146,37 @@ describe('calendar settings', () => {
     expect(await screen.findByText('Connect Google Calendar from the web app.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Connect Google Calendar' })).toBeNull();
   });
+
+  it('names the server settings to check when Google refuses the Google client', async () => {
+    await withWebPlatform(async () => {
+      const calendarApi = new CalendarApiFake({ state: 'clientRefused' });
+
+      await openSettings(createAppClientsFake({ calendarApi }));
+
+      expect(
+        await screen.findByText(
+          "Google does not accept this server's Google client ID or secret. " +
+            'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
+        )
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Connect Google Calendar' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
+    });
+  });
+
+  it('names the server settings to check when Google refused the client during connecting', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'notConnected' });
+
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=clientRefused');
+
+    expect(
+      await screen.findByText(
+        "Google Calendar was not connected, because Google does not accept this server's Google " +
+          'client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the ' +
+          'server settings.'
+      )
+    ).toBeOnTheScreen();
+  });
 });

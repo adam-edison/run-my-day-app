@@ -9,6 +9,8 @@ import type {
   AppDatabaseConfig,
   AppSettings,
   DatabaseMaintenanceConfig,
+  ImageStorageConfig,
+  ImageStorageSettings,
   GoogleCalendarConfig,
   GoogleCalendarCredentials,
   MaintenanceSettings,
@@ -69,6 +71,7 @@ export function toAppConfig(settings: AppSettings): AppConfig {
       trustedOrigins: toTailscaleOrigins(settings),
       signUpsPerHour: settings.AUTHENTICATION_SIGN_UPS_PER_HOUR,
     },
+    imageStorage: toImageStorageConfig(settings),
     googleCalendar: toGoogleCalendarConfig(settings),
     webDirectory: settings.WEB_DIRECTORY ? resolve(settings.WEB_DIRECTORY) : undefined,
   };
@@ -114,6 +117,17 @@ function toRestoreConfig(settings: RestoreSettings): RestoreConfig {
     log: toLogConfig(settings),
     database: { owner: toOwnerConnection(settings) },
     backup: { directory: settings.BACKUP_DIRECTORY },
+    imageStorage: toImageStorageConfig(settings),
+  };
+}
+
+function toImageStorageConfig(settings: ImageStorageSettings): ImageStorageConfig {
+  return {
+    endpoint: settings.IMAGE_STORAGE_ENDPOINT,
+    region: settings.IMAGE_STORAGE_REGION,
+    bucket: settings.IMAGE_STORAGE_BUCKET,
+    accessKeyId: settings.IMAGE_STORAGE_ACCESS_KEY_ID,
+    secretAccessKey: settings.IMAGE_STORAGE_SECRET_ACCESS_KEY,
   };
 }
 

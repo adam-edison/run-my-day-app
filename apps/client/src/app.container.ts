@@ -28,6 +28,8 @@ import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
+import { ImagePickerClient } from './task-image/api/image-picker.client';
+import { TaskImageApiClient } from './task-image/api/task-image-api.client';
 import { ThemeChoiceClient } from './theme/api/theme-choice.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
@@ -61,6 +63,8 @@ export function createAppClients(): AppClients {
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
+    taskImageApi: new TaskImageApiClient({ serverConnection }),
+    imagePicker: new ImagePickerClient(),
     historyApi: new HistoryApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),

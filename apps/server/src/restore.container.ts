@@ -9,11 +9,14 @@ import {
 
 import type { RestoreConfig } from './app-config.domain';
 import { readRestoreConfig } from './app.config';
-import { AgeClient } from './backup/age.client';
-import { BackupFolderClient } from './backup/backup-folder.client';
+import type { AgeClient } from './backup/age.client';
+import { backupClientRegistrations } from './backup-clients.container';
+import type { BackupFolderClient } from './backup/backup-folder.client';
+import type { TarClient } from './backup/tar.client';
 import { PostgresRestoreClient } from './backup/postgres-restore.client';
 import { RestoreService } from './backup/restore.service';
 import { ChildProcessClient } from './child-process/child-process.client';
+import type { S3ImageStorageClient } from './image-storage/s3-image-storage.client';
 import { LoggerClient } from './logging/logger.client';
 import type { LogDestination, LoggerClientInterface } from './logging/logging.domain';
 
@@ -24,7 +27,9 @@ interface RestoreServices {
   childProcessClient: ChildProcessClient;
   postgresRestoreClient: PostgresRestoreClient;
   ageClient: AgeClient;
+  archiveClient: TarClient;
   backupFolderClient: BackupFolderClient;
+  imageStorageClient: S3ImageStorageClient;
   restoreService: RestoreService;
 }
 
@@ -42,8 +47,7 @@ export function createRestoreContainer(): RestoreContainer {
     loggerClient: asClass(LoggerClient).singleton(),
     childProcessClient: asClass(ChildProcessClient).singleton(),
     postgresRestoreClient: asClass(PostgresRestoreClient).singleton(),
-    ageClient: asClass(AgeClient).singleton(),
-    backupFolderClient: asClass(BackupFolderClient).singleton(),
+    ...backupClientRegistrations,
     restoreService: asClass(RestoreService).singleton(),
   });
 
