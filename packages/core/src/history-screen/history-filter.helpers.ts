@@ -11,7 +11,7 @@ import {
 const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
 
 export function isShown(
-  entry: HistoryEntry,
+  entry: Pick<HistoryEntry, 'title' | 'kind' | 'change'>,
   date: string,
   { filter, today }: { filter: HistoryFilter; today: string }
 ): boolean {

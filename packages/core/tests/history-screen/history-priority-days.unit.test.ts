@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toHistoryDays } from '../../src/history-screen/history-days.helpers';
 
 describe('priority changes on the History page', () => {
-  it('names the new priority, including No priority', () => {
+  it('opens a priority edit to the old and new priority, including No priority', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
     const days = toHistoryDays({
@@ -59,9 +59,29 @@ describe('priority changes on the History page', () => {
       filter: { search: '', kind: 'all', range: 'allTime' },
     });
 
-    expect(days[0]?.entries.map(({ change }) => change)).toEqual([
-      'Renamed from Call bank · Priority changed to No priority',
-      'Priority changed to P1 Urgent',
+    expect(days[0]?.entries.map(({ details }) => details.fields)).toEqual([
+      [
+        {
+          label: 'Title',
+          type: 'change',
+          before: { type: 'text', text: 'Call bank' },
+          after: { type: 'text', text: 'Call the bank' },
+        },
+        {
+          label: 'Priority',
+          type: 'change',
+          before: { type: 'text', text: 'P1 Urgent' },
+          after: { type: 'text', text: 'No priority' },
+        },
+      ],
+      [
+        {
+          label: 'Priority',
+          type: 'change',
+          before: { type: 'text', text: 'No priority' },
+          after: { type: 'text', text: 'P1 Urgent' },
+        },
+      ],
     ]);
   });
 });

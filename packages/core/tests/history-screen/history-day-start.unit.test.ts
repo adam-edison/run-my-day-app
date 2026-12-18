@@ -63,7 +63,19 @@ describe('History days and the day start', () => {
             time: '2:00',
             title: 'Pay rent',
             kind: 'task',
-            change: 'Due 18 Dec 17:00',
+            change: 'Edited',
+            details: {
+              title: 'Pay rent',
+              heading: 'Task · Edited · Yesterday · Fri 11 Dec · 2:00',
+              fields: [
+                {
+                  label: 'Due',
+                  type: 'change',
+                  before: { type: 'text', text: 'No due date' },
+                  after: { type: 'text', text: '18 Dec 17:00' },
+                },
+              ],
+            },
           },
         ],
       },

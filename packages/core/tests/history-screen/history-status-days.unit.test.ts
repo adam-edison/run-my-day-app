@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toHistoryDays } from '../../src/history-screen/history-screen';
 describe('History days with status changes', () => {
-  it('shows a step marked done with its time spent, then the task status change to Done', () => {
+  it('shows a step marked done and the task status change to Done, and opens each to its old and new values', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const events = [
@@ -75,14 +75,44 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Errands',
         kind: 'task',
-        change: 'Status changed to Done',
+        change: 'Status changed',
+        details: {
+          title: 'Errands',
+          heading: 'Task · Status changed · Today · Sat 12 Dec · 15:00',
+          fields: [
+            {
+              label: 'Status',
+              type: 'change',
+              before: { type: 'text', text: 'Ready' },
+              after: { type: 'text', text: 'Done' },
+            },
+          ],
+        },
       },
       {
         id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
         time: '15:00',
         title: 'Buy stamps',
         kind: 'step',
-        change: 'Done · 35 min',
+        change: 'Status changed',
+        details: {
+          title: 'Buy stamps',
+          heading: 'Step · Status changed · Today · Sat 12 Dec · 15:00',
+          fields: [
+            {
+              label: 'Status',
+              type: 'change',
+              before: { type: 'text', text: 'Ready' },
+              after: { type: 'text', text: 'Done' },
+            },
+            {
+              label: 'Time spent',
+              type: 'change',
+              before: { type: 'text', text: 'None' },
+              after: { type: 'text', text: '35 min' },
+            },
+          ],
+        },
       },
     ]);
   });

@@ -64,7 +64,7 @@ describe('History screen', () => {
     expect(todayTimes.map(time => time.props.children)).toEqual(['9:30', '9:00']);
     expect(within(today).getAllByText('Pay December rent')).toHaveLength(2);
     expect(within(today).getByText('Deleted')).toBeOnTheScreen();
-    expect(within(today).getByText('Renamed from Pay rent')).toBeOnTheScreen();
+    expect(within(today).getByText('Edited')).toBeOnTheScreen();
     expect(days.map(day => day.props['aria-label'])).toEqual(['Today · Fri 18 Dec', 'Wed 16 Dec']);
     expect(within(earlier).getByText('10:00')).toBeOnTheScreen();
     expect(within(earlier).getByText('Pay rent')).toBeOnTheScreen();
