@@ -33,4 +33,8 @@ describe('finding a design file for a design address', () => {
   it('refuses the design folder itself', () => {
     expect(designFilePath('/r', '/design/run-my-day-app/.')).toBeUndefined();
   });
+
+  it('refuses an address with a broken percent code', () => {
+    expect(designFilePath('/r', '/design/run-my-day-app/%E0%A4%A.html')).toBeUndefined();
+  });
 });

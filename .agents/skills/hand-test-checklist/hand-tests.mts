@@ -76,6 +76,10 @@ export function ticketOf(branch: string): string | undefined {
   return branch.match(/^(\d+)-/)?.[1];
 }
 
+export function toCopyAddress(text: string, address: string): string {
+  return text.replaceAll(/http:\/\/localhost:\d+/g, address);
+}
+
 export function readCopies(places: Places): Record<string, string> {
   return readJson<Record<string, string>>(places.copiesFile, {});
 }

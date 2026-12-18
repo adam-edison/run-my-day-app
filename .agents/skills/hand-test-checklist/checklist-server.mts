@@ -16,6 +16,7 @@ import {
   readMergeQueue,
   readPasses,
   stepsFile,
+  toCopyAddress,
   type TestCase,
 } from './hand-tests.mts';
 import { routineSections } from './routine-sections.mts';
@@ -245,10 +246,6 @@ function timeAgo(date: Date): string {
 const NEW_TAB_TEXT =
   'Use a new browser tab, so DevTools settings from another test, such as Offline ' +
   'or a time zone override, do not apply here.';
-
-function toCopyAddress(text: string, address: string): string {
-  return text.replaceAll(/http:\/\/localhost:\d+/g, address);
-}
 
 function ticketPage(ticket: string): string {
   const handTest = readHandTest(PLACES, ticket);
