@@ -134,7 +134,7 @@ describe('task notes in the task editor', () => {
     expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
   });
 
-  it('opens the Notes field with the saved notes from the Edit notes button', async () => {
+  it('opens the Notes field with the saved notes and the cursor at their end when the notes are pressed outside any text', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -159,13 +159,17 @@ describe('task notes in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Edit notes' }));
+    expect(screen.queryByRole('button', { name: 'Edit notes' })).toBeNull();
 
-    expect(screen.getByPlaceholderText('Write notes in Markdown')).toHaveDisplayValue('- Washer');
+    await user.press(await screen.findByRole('region', { name: 'Notes' }));
+
+    const field = screen.getByPlaceholderText('Write notes in Markdown');
+    expect(field).toHaveDisplayValue('- Washer');
+    expect(field).toHaveProp('selection', { start: 8, end: 8 });
     expect(screen.queryByRole('region', { name: 'Notes' })).toBeNull();
   });
 
-  it('keeps the notes of a Done task formatted, without the Edit notes button', async () => {
+  it('keeps the notes of a Done task formatted when they are pressed', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -188,9 +192,12 @@ describe('task notes in the task editor', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const notes = await screen.findByRole('region', { name: 'Notes' });
 
+    await user.press(notes);
+
     expect(within(notes).getByText('Washer')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Edit notes' })).toBeNull();
+    expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
   });
 });
