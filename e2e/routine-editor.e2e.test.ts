@@ -43,7 +43,8 @@ test.describe('routine editor', () => {
     await expect(entries.getByText('Shower')).toBeVisible();
     await addThroughPicker(page, 'Vitamins');
     await expect(entries.getByText('Vitamins')).toBeVisible();
-    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    const editor = page.getByRole('form', { name: 'Edit routine' });
+    await expect(editor.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
     await expect.poll(() => isAbove(parts.rows.last(), parts.form)).toBe(true);
 
     await page

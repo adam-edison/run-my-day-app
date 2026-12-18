@@ -19,9 +19,10 @@ test.describe('routine after task changes', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page).toHaveURL(routineUrl);
+    const editor = page.getByRole('form', { name: 'Edit routine' });
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
     await expect(vitamins.getByRole('img', { name: 'Archived' })).toBeVisible();
-    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(editor.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
 
     await page.reload();
 
