@@ -43,4 +43,5 @@ export interface RunSaveNotesProps {
 export interface CountdownProps {
   leftMilliseconds: number;
   totalMilliseconds: number;
+  isOvertime: boolean;
 }

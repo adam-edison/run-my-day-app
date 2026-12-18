@@ -1,6 +1,6 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
-import { defaultStepLoopCount } from './step-limits.domain';
+import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
 import type { StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
@@ -109,11 +109,12 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
   return { ...next.task, status: 'ready', steps };
 }
 
-export function keepLoopCounts(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
+export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
   return stepRequests.map(stepRequest => {
     const saved = savedSteps.find(step => step.id === stepRequest.id);
     const loopCount = stepRequest.loopCount ?? saved?.loopCount ?? defaultStepLoopCount;
-    return { ...stepRequest, loopCount };
+    const waitForDone = stepRequest.waitForDone ?? saved?.waitForDone ?? defaultStepWaitForDone;
+    return { ...stepRequest, loopCount, waitForDone };
   });
 }
 
@@ -138,7 +139,8 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
     const isSame =
       requested?.title === doneStep.title &&
       requested.estimateSeconds === doneStep.estimateSeconds &&
-      requested.loopCount === doneStep.loopCount;
+      requested.loopCount === doneStep.loopCount &&
+      requested.waitForDone === doneStep.waitForDone;
     return !isSame;
   });
 }

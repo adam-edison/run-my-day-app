@@ -19,6 +19,7 @@ describe('repeated task saves in the activity log', () => {
       title: 'Check the amount',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
     };
     const save = {
       id,
@@ -66,6 +67,7 @@ describe('repeated task saves in the activity log', () => {
           title: { old: null, new: 'Check the amount' },
           estimateSeconds: { old: null, new: 300 },
           loopCount: { old: null, new: 1 },
+          waitForDone: { old: null, new: false },
         },
       },
     ]);

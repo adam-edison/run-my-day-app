@@ -1,18 +1,16 @@
-import ListChecks from 'lucide-react-native/icons/list-checks';
 import { StyleSheet, View } from 'react-native';
 
-import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
+import { SelectAndUndoButtons } from '../../form/components/SelectAndUndoButtons.component';
 import type { RoutineEditorBarProps } from '../routine.domain';
 
-export function RoutineEditorBar({ canEdit, onSelect }: RoutineEditorBarProps) {
+export function RoutineEditorBar({ undoControls, canEdit, onSelect }: RoutineEditorBarProps) {
   return (
     <View role="toolbar" aria-label="Routine actions" style={styles.bar}>
-      <LabeledIconButton
-        label="Select tasks and routines"
-        shortLabel="Select"
-        icon={ListChecks}
-        disabled={!canEdit}
-        onPress={onSelect}
+      <SelectAndUndoButtons
+        selectLabel="Select tasks and routines"
+        canSelect={canEdit}
+        onSelect={onSelect}
+        undoControls={undoControls}
       />
     </View>
   );

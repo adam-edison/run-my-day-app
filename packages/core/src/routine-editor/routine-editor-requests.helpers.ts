@@ -9,6 +9,7 @@ import type {
   RoutineEditorEvent,
   UnconfirmedRoutineChange,
 } from './routine-editor.domain';
+import type { CreatedTaskInput } from './created-task.domain';
 
 export function createRoutineEditorRequests({
   routineApi,
@@ -63,6 +64,9 @@ export function createRoutineEditorRequests({
         routineApi.restoreRoutine(...args)
       )
     ),
+    saveCreatedTask: fromAttempt<CreatedTaskInput>((input, signal) =>
+      attemptCreatedTaskChange(taskApi, input, signal)
+    ),
     createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
       try {
         const result = await taskApi.createTask(request, signal);
@@ -74,6 +78,30 @@ export function createRoutineEditorRequests({
       }
     }),
   };
+}
+
+async function attemptCreatedTaskChange(
+  taskApi: RoutineEditorApis['taskApi'],
+  { change, title, request }: CreatedTaskInput,
+  signal: AbortSignal
+): Promise<RoutineEditorEvent> {
+  try {
+    const result =
+      request.type === 'update'
+        ? await taskApi.saveTask(request.request, signal)
+        : await taskApi.restoreProgress(request.request, signal);
+    if (result.type === 'saved') {
+      return { type: 'createdTaskChangeSaved', task: result.savedTask.task };
+    }
+
+    if (result.type === 'restored') {
+      return { type: 'createdTaskChangeSaved', task: result.task };
+    }
+
+    return { type: 'createdTaskChangeFailed', problem: { type: 'refused', change, title } };
+  } catch {
+    return { type: 'createdTaskChangeFailed', problem: { type: 'unconfirmed', change, title } };
+  }
 }
 
 async function attemptArchiveChange(

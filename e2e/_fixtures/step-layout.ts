@@ -47,16 +47,20 @@ export async function readStepRowsLayout(page: Page): Promise<StepRowsLayout> {
 async function readStepRowLayout(row: Locator) {
   const length = row.getByRole('button', { name: /^Change the length of / });
   const loop = row.getByRole('button', { name: /^Change the loop count of / });
+  const settings = row.getByRole('button', { name: /^Step settings of / });
   const moveUp = row.getByRole('button', { name: / up$/ });
   const moveDown = row.getByRole('button', { name: / down$/ });
   const lengthBox = await length.boundingBox();
   const loopBox = await loop.boundingBox();
+  const settingsBox = await settings.boundingBox();
   const upBox = await moveUp.boundingBox();
   const downBox = await moveDown.boundingBox();
+  const actionBoxes = [loopBox, settingsBox, upBox, downBox];
+  const isInOrder = isBoxLeftOf(loopBox, settingsBox) && isBoxLeftOf(settingsBox, upBox);
 
   return {
-    isLoopBesideMove: isBoxLeftOf(loopBox, upBox) && hasLevelCenters([loopBox, upBox, downBox]),
+    isLoopBesideMove: isInOrder && hasLevelCenters(actionBoxes),
     isLengthAboveLoop: isBoxAbove(lengthBox, loopBox),
-    arePartsApart: hasNoOverlaps([lengthBox, loopBox, upBox, downBox]),
+    arePartsApart: hasNoOverlaps([lengthBox, ...actionBoxes]),
   };
 }

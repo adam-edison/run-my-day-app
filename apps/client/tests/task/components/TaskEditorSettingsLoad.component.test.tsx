@@ -32,6 +32,7 @@ describe('day and time settings in the task editor', () => {
           title: 'Renew passport',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

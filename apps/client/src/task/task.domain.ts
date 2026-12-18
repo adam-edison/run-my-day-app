@@ -4,6 +4,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { ReactNode } from 'react';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
@@ -97,6 +98,7 @@ interface StepActions {
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
+  changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
   moveStep: (key: string, toIndex: number) => void;
   startDrag: () => void;
   endDrag: (key: string, toIndex: number) => void;
@@ -115,13 +117,6 @@ export interface CopiedStepsInterface {
   getSteps(): StepDraft[];
   subscribe(listener: () => void): () => void;
   copy(steps: StepDraft[]): void;
-}
-
-export interface UndoControls {
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
 }
 
 export interface StepSelectionBarProps {
@@ -170,6 +165,7 @@ export interface StepRowProps {
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
   onOpenLoopCount: (key: string) => void;
+  onOpenSettings: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   isSelected: boolean;

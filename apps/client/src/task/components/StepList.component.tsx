@@ -13,6 +13,7 @@ import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepLoopCountDialog } from './StepLoopCountDialog.component';
 import { StepRow } from './StepRow.component';
 import { StepSelectionBar } from './StepSelectionBar.component';
+import { StepSettingsDialog } from './StepSettingsDialog.component';
 import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 import { TaskEditorBar } from './TaskEditorBar.component';
 
@@ -29,8 +30,11 @@ export function StepList({
 }: StepListProps) {
   const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
   const [loopStepKey, setLoopStepKey] = useState<string | null>(null);
+  const [settingsStepKey, setSettingsStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const doneStep = steps.find(step => step.key === doneStepKey);
+  const settingsStep = steps.find(step => step.key === settingsStepKey);
+  const settingsStepIndex = steps.findIndex(step => step.key === settingsStepKey);
   const isSelecting = stepMode === 'selecting';
   const canEditSteps = canEdit && stepMode === 'editing';
   const selectedSteps = toSelectedStepDrafts(steps, selectedKeys);
@@ -88,6 +92,7 @@ export function StepList({
               onRenameStep={stepActions.renameStep}
               onOpenEstimate={setEstimateStepKey}
               onOpenLoopCount={setLoopStepKey}
+              onOpenSettings={setSettingsStepKey}
               onOpenTimeSpent={setDoneStepKey}
               onMoveStep={stepActions.moveStep}
               isSelected={selectedKeys.includes(item.key)}
@@ -115,6 +120,16 @@ export function StepList({
             setLoopStepKey(null);
           }}
           onClose={() => setLoopStepKey(null)}
+        />
+      )}
+      {settingsStep !== undefined && (
+        <StepSettingsDialog
+          name={settingsStep.title.trim() || `Step ${settingsStepIndex + 1}`}
+          waitForDone={settingsStep.waitForDone}
+          onChangeWaitForDone={waitForDone =>
+            stepActions.changeStepWaitForDone(settingsStep.key, waitForDone)
+          }
+          onClose={() => setSettingsStepKey(null)}
         />
       )}
       {doneStep !== undefined && (

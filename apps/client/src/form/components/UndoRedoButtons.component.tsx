@@ -1,8 +1,8 @@
 import Redo2 from 'lucide-react-native/icons/redo-2';
 import Undo2 from 'lucide-react-native/icons/undo-2';
 
-import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
-import type { UndoControls } from '../task.domain';
+import type { UndoControls } from '../editor.domain';
+import { LabeledIconButton } from './LabeledIconButton.component';
 
 export function UndoRedoButtons({ canUndo, canRedo, onUndo, onRedo }: UndoControls) {
   return (

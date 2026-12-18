@@ -13,7 +13,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 
@@ -77,6 +77,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           editable={canEdit}
         />
         <EntryList
+          undoControls={editor.undoControls}
           entries={editor.entryItems}
           entriesError={state.entriesError}
           canEdit={canEdit}
@@ -99,6 +100,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           />
         )}
         <FormErrorMessage message={toRoutineEditorError(rejection, state.unconfirmedChange)} />
+        <FormErrorMessage message={toCreatedTaskError(state.createdTaskProblem)} />
       </View>
       <EditorConfirmations
         archiveTitle="Archive this routine?"
