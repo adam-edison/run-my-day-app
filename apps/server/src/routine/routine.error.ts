@@ -34,3 +34,13 @@ export class RoutineTooLongError extends Error {
     this.name = 'RoutineTooLongError';
   }
 }
+
+export class RoutinesWithTaskTooLongError extends Error {
+  readonly routineNames: string[];
+
+  constructor(message: string, routineNames: string[]) {
+    super(message);
+    this.name = 'RoutinesWithTaskTooLongError';
+    this.routineNames = routineNames;
+  }
+}

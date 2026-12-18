@@ -18,7 +18,7 @@ import type {
 } from '../task/task.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
-import type { StepLimitRefusal } from '../task/step-limits.domain';
+import type { TaskLimitRefusal } from '../task/step-limits.domain';
 import type { StepDraft } from './step-draft.domain';
 
 export interface TaskDraft {
@@ -32,13 +32,16 @@ export interface TaskDraft {
 }
 
 type TaskConflict = 'doneStepLocked' | 'endCountBelowCompletions' | 'taskLocked' | 'alreadyDone';
-export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | StepLimitRefusal;
+export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | TaskLimitRefusal;
 
 export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
-export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEditorRefusal;
+export type SaveTaskResult =
+  | { type: 'saved'; savedTask: SavedTask }
+  | TaskEditorRefusal
+  | { type: 'routinesTooLong'; routineNames: string[] };
 
 export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
 
@@ -86,6 +89,7 @@ interface TaskEditorFieldErrors {
 
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
+  tooLongRoutineNames: string[];
   unconfirmedChange: UnconfirmedTaskChange | null;
   completedDue: Due | null;
 }
@@ -167,7 +171,7 @@ export type TaskEditorEvent =
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
-  | { type: 'saveRefused'; rejection: TaskEditorRejection }
+  | { type: 'saveRefused'; rejection: TaskEditorRejection; tooLongRoutineNames: string[] }
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'stepMarkedDone'; task: Task }
