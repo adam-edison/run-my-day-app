@@ -14,6 +14,7 @@ import {
   toIsoDate,
   toShortWeekdayName,
 } from './_fixtures/dates';
+import { historyField, historyRow } from './_fixtures/history';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -49,12 +50,12 @@ test.describe('due dates of a repeating task', () => {
       .getByRole('tablist', { name: 'Areas' })
       .getByRole('tab', { name: 'Progress' })
       .click();
-    await expect(
-      page
-        .getByRole('listitem')
-        .filter({ hasText: `Due ${toHistoryDayText(threeDaysAgo)}` })
-        .filter({ hasText: 'Repeats daily' })
-    ).toHaveCount(1);
+    await historyRow(page, { title: 'Take vitamins', change: 'Edited' }).last().click();
+    const entry = page.getByRole('dialog', { name: 'Take vitamins' });
+    await expect(historyField(entry, 'Due')).toContainText(
+      `After${toHistoryDayText(threeDaysAgo)}`
+    );
+    await expect(historyField(entry, 'Repeat')).toContainText('AfterRepeats daily');
   });
 
   test('keeps a saved Monthly on the 31st when the due date moves to April 30 and completes it to May 31, lists the presets of April 30, and moves Monthly on the 30th to May 30 when completed', async ({

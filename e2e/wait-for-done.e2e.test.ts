@@ -8,6 +8,7 @@ import {
   startRoutine,
   toTimesSpent,
 } from './_fixtures/routine-run';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readStepRowsLayout } from './_fixtures/step-layout';
 import { openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -80,9 +81,8 @@ test.describe('wait for done', () => {
 
     await openHistory(page);
 
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Pack gym bag' }).getByText('Wait for done on')
-    ).toBeVisible();
+    const entry = await openHistoryEntry(page, { title: 'Pack gym bag', change: 'Edited' });
+    await expect(historyField(entry, 'Wait for done')).toHaveText('Wait for doneBeforeOffAfterOn');
   });
 
   test('runs a step with wait for done into overtime, confirms it done at +2:15, and finds the task Done with the overtime in its real time', async ({

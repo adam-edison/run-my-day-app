@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { historyRow } from './_fixtures/history';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('History', () => {
@@ -26,10 +27,10 @@ test.describe('History', () => {
       .click();
 
     await expect(page.getByLabel('Search history')).toBeVisible();
-    const rename = page.getByRole('listitem').filter({ hasText: 'Renamed from Pay rent' });
-    const add = page.getByRole('listitem').filter({ hasText: 'Added' });
+    const rename = historyRow(page, { title: 'Pay December rent', change: 'Edited' });
+    const add = historyRow(page, { title: 'Pay rent', change: 'Added' });
 
-    await expect(rename).toContainText('Pay December rent');
-    await expect(add).toContainText('Pay rent');
+    await expect(rename).toBeVisible();
+    await expect(add).toBeVisible();
   });
 });

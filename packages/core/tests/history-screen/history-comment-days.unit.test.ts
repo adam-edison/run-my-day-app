@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toHistoryEntryRows } from '../_fixtures/history-screen/history-entry-rows';
 
 describe('History days with comment adds, edits, and deletions', () => {
-  it('shows an added comment by its text, a deleted one by its old text, and an edit with its old text', () => {
+  it('shows an added comment by its text, a deleted one by its old text, and an edit by its new text', () => {
     const events = [
       {
         id: '0f1a2b3c-4d5e-4f6a-8b7c-9d0e1f2a3b4c',
@@ -38,7 +38,7 @@ describe('History days with comment adds, edits, and deletions', () => {
 
     expect(toHistoryEntryRows(events, 'all')).toEqual([
       ['Bought a new valve', 'comment', 'Deleted'],
-      ['Plumber says the valve is old', 'comment', 'Edited · was “Plumber says the valve is worn”'],
+      ['Plumber says the valve is old', 'comment', 'Edited'],
       ['Called the plumber', 'comment', 'Added'],
     ]);
   });

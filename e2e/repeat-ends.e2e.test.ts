@@ -16,6 +16,7 @@ import {
   repeatEndsBox,
 } from './_fixtures/due';
 import { isInsideScreen } from './_fixtures/boxes';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -139,11 +140,12 @@ test.describe('repeat ends', () => {
     await expect(saved).toBeVisible();
 
     await openHistory(page);
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Repeat ended' }).filter({
-        hasText: 'Take antibiotics',
-      })
-    ).toBeVisible();
+    const antibiotics = await openHistoryEntry(page, {
+      title: 'Take antibiotics',
+      change: 'Edited',
+    });
+    await expect(historyField(antibiotics, 'Repeat')).toContainText('AfterNo repeat');
+    await antibiotics.getByRole('button', { name: 'Close' }).click();
 
     await openPlan(page);
     await addAndOpenTask(page, 'Water the garden');
@@ -191,11 +193,9 @@ test.describe('repeat ends', () => {
     await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
     await expect(saved).toBeVisible();
     await openHistory(page);
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Repeat ended' }).filter({
-        hasText: 'Water the garden',
-      })
-    ).toBeVisible();
+    const garden = await openHistoryEntry(page, { title: 'Water the garden', change: 'Edited' });
+    await expect(historyField(garden, 'Repeat')).toContainText('AfterNo repeat');
+    await garden.getByRole('button', { name: 'Close' }).click();
 
     await openPlan(page);
     await addAndOpenTask(page, 'Stretch');

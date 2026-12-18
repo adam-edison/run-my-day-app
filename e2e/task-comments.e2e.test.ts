@@ -92,7 +92,7 @@ test.describe('task comments', () => {
       /\d+:\d\d.*Added/
     );
     await expect(commentEntries.filter({ hasText: 'Valve ordered' })).toHaveText([
-      /\d+:\d\dValve ordered, arrives FridayEdited\s·\swas\s“Valve\sordered”/,
+      /\d+:\d\dValve ordered, arrives FridayEdited/,
       /\d+:\d\dValve ordered.*Added/,
     ]);
     await expect(commentEntries.filter({ hasText: 'Plumber says the valve is worn' })).toHaveText([

@@ -1,4 +1,5 @@
 import { fillNewAccount, fillSignIn } from './_fixtures/account';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readNotesLayout } from './_fixtures/notes-layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -95,12 +96,8 @@ test.describe('task notes', () => {
     await expect(saved).toBeVisible();
 
     await openHistory(page);
-    await expect(
-      page
-        .getByRole('listitem')
-        .filter({ hasText: 'Fix the sink' })
-        .filter({ hasText: 'Notes changed' })
-    ).toBeVisible();
+    const entry = await openHistoryEntry(page, { title: 'Fix the sink', change: 'Edited' });
+    await expect(historyField(entry, 'Notes')).toBeVisible();
   });
 
   test('keeps the notes of a Done task formatted without the Edit notes button, and keeps them when the task is archived', async ({
