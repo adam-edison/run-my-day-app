@@ -1,6 +1,11 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 
-import { createRoutineClients, toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
+import {
+  createRoutineClients,
+  openAddPicker,
+  toRoutine,
+  toTask,
+} from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('undo and redo in the routine editor', () => {
@@ -14,7 +19,7 @@ describe('undo and redo in the routine editor', () => {
 
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
 
-    await user.type(screen.getByLabelText('Task or routine'), 'Stretch', {
+    await user.type(await openAddPicker(user), 'Stretch', {
       submitEditing: true,
       skipBlur: true,
     });

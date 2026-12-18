@@ -30,6 +30,7 @@ export type DialogProps = PropsWithChildren<{
   scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
   onDismiss?: () => void;
+  onEscape?: () => void;
   onClose: () => void;
 }>;
 

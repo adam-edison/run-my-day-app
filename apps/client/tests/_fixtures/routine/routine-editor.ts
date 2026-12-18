@@ -1,3 +1,4 @@
+import { screen, type userEvent } from '@testing-library/react-native';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 
@@ -52,4 +53,13 @@ export function createRoutineClients(
 export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
   const entries = routineApi.savedRequests.at(-1)?.entries;
   return entries?.map(entry => ('taskId' in entry ? entry.taskId : entry.routineId));
+}
+
+export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
+  await user.press(await screen.findByRole('button', { name: /^Add a task or routine/ }));
+  return screen.getByLabelText('Task or routine');
+}
+
+export function getAddOpener() {
+  return screen.getByRole('button', { name: /^Add a task or routine/ });
 }

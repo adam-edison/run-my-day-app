@@ -218,5 +218,3 @@ export interface MatchingEntriesInput {
   routines: Routine[];
   text: string;
 }
-
-export const matchingEntryLimit = 5;

@@ -19,13 +19,14 @@ export function Dialog({
   scrollRequest,
   onShow,
   onDismiss,
+  onEscape,
   onClose,
   children,
 }: DialogProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
   const isFullScreen = isFullScreenOnPhone && isPhone;
-  const onRequestClose = useCloseRequest(isOpen, onClose, isDismissible);
+  const onRequestClose = useCloseRequest(isOpen, onEscape ?? onClose, isDismissible);
 
   return (
     <Modal
