@@ -5,6 +5,7 @@ import { Button } from '../../form/components/Button.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
+import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -20,11 +21,11 @@ import { RunStepPanel } from './RunStepPanel.component';
 export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
-  const { state, now, confirmDone, retry } = useRoutineRun(id);
+  const { state, now, screenOn, confirmDone, retry } = useRoutineRun(id);
   const { phase, routineName, steps, currentIndex } = state;
   useScreenHeaderActions({
     start: <IconButton label="Back to routines" icon={ArrowLeft} onPress={onLeave} />,
-    end: null,
+    end: phase === 'running' ? <KeepScreenOnButton screenOn={screenOn} /> : null,
   });
 
   if (phase === 'loading') {

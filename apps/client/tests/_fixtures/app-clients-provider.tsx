@@ -2,11 +2,16 @@ import type { PropsWithChildren, ReactElement } from 'react';
 
 import type { AppClients } from '../../src/app.domain';
 import { AppClientsContext } from '../../src/app.context';
+import { ThemeChoiceProvider } from '../../src/theme/components/ThemeChoiceProvider.component';
 
 export function createAppClientsWrapper(clients: AppClients) {
   return FakeAppLayout.bind(undefined, clients);
 }
 
 function FakeAppLayout(clients: AppClients, { children }: PropsWithChildren): ReactElement {
-  return <AppClientsContext value={clients}>{children}</AppClientsContext>;
+  return (
+    <AppClientsContext value={clients}>
+      <ThemeChoiceProvider>{children}</ThemeChoiceProvider>
+    </AppClientsContext>
+  );
 }

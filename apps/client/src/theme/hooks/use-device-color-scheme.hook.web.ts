@@ -1,7 +1,6 @@
+import type { ColorSchemeName } from '@run-my-day/core/theme';
 import { useSyncExternalStore } from 'react';
 import { Appearance, type ColorSchemeName as AppearanceName } from 'react-native';
-
-import type { ColorSchemeName } from '../theme.domain';
 
 const listeners = new Set<() => void>();
 const startingAppearance = Appearance.getColorScheme();
@@ -12,7 +11,7 @@ Appearance.addChangeListener(({ colorScheme }) => {
   listeners.forEach(listener => listener());
 });
 
-export function useColorSchemeName(): ColorSchemeName {
+export function useDeviceColorScheme(): ColorSchemeName {
   return useSyncExternalStore(subscribeToColorScheme, readColorSchemeName, readColorSchemeName);
 }
 

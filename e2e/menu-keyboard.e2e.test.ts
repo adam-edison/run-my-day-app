@@ -94,7 +94,7 @@ test.describe('menus by keyboard', () => {
     await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(laidOut);
     await page.keyboard.press('End');
-    await expect(statusMenu.getByRole('menuitem', { name: 'Canceled', exact: true })).toBeFocused();
+    await expect(statusMenu.getByRole('menuitem', { name: 'Archived', exact: true })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(editorStatus).toBeFocused();
 
@@ -125,13 +125,14 @@ test.describe('menus by keyboard', () => {
     await releaseUpdate();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.setViewportSize({ width: 393, height: 420 });
+    await page.setViewportSize({ width: 393, height: 240 });
+    await editorStatus.evaluate(element => element.scrollIntoView({ block: 'start' }));
     await editorStatus.focus();
     await page.keyboard.press('Enter');
     await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(scrolled);
     await page.keyboard.press('End');
-    await expect(statusMenu.getByRole('menuitem', { name: 'Canceled', exact: true })).toBeFocused();
+    await expect(statusMenu.getByRole('menuitem', { name: 'Archived', exact: true })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(scrolled);
     await page.keyboard.press('Escape');
     await expect(editorStatus).toBeFocused();

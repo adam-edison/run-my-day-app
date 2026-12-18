@@ -10,7 +10,6 @@ Any task, one-time or recurring, can have a list of unlock conditions. Each task
 
 - another task completed a set number of times, including once
 - another task is due
-- another project complete
 - a metric condition
 - a time window
 

@@ -29,6 +29,7 @@ import type {
   SignedInUser,
 } from './authentication/authentication.domain';
 import { BetterAuthClient } from './authentication/better-auth.client';
+import { addCalendarServices, type CalendarServices } from './calendar/calendar.container';
 import { SignedInUserMiddleware } from './authentication/signed-in-user.middleware';
 import { ClientAddressClient } from './client-address/client-address.client';
 import type { ClientAddressClientInterface } from './client-address/client-address.domain';
@@ -60,11 +61,10 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
-import { TaskCommentController } from './task-comment/task-comment.controller';
-import type {
-  TaskCommentRepositoryInterface,
-  TaskCommentServiceInterface,
-} from './task-comment/task-comment.domain';
+import {
+  addTaskCommentServices,
+  type TaskCommentServices,
+} from './task-comment/task-comment.container';
 import { TaskViewController } from './task-view/task-view.controller';
 import type {
   TaskViewRepositoryInterface,
@@ -81,7 +81,7 @@ import { UserTransactionMiddleware } from './transactions/user-transaction.middl
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addRequestServices } from './request-services.container';
 
-interface AppServices {
+interface AppServices extends CalendarServices, TaskCommentServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -122,9 +122,6 @@ interface AppServices {
   itemEditLogService: ItemEditLogServiceInterface;
   editEventIdClient: EditEventIdClientInterface;
   taskRepository: TaskRepositoryInterface;
-  taskCommentController: TaskCommentController;
-  taskCommentService: TaskCommentServiceInterface;
-  taskCommentRepository: TaskCommentRepositoryInterface;
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
@@ -156,6 +153,8 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addClients(container);
   addServices(container);
   addRequestServices(container);
+  addCalendarServices(container);
+  addTaskCommentServices(container);
   addMiddlewares(container);
 
   return container;
@@ -185,7 +184,6 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
-    taskCommentController: asClass(TaskCommentController).singleton(),
     routineController: asClass(RoutineController).singleton(),
     taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
